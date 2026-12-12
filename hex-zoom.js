@@ -1,4 +1,4 @@
-/* 石盤盤面的縮放和拖曳：index.html 和 teams.html 共用。
+/* 石盤盤面的縮放和拖曳：index.html、teams.html 和 gear.html 共用。
  * 盤面外框是 .hexwrap，data-hex 是那一面盤的代號；倍率寫在外框的 --hex-z 上，格子和字的大小由各頁的樣式照這個值算。
  * 縮放的按鈕是 .hexzoom（同一個 data-hex）：裡面兩顆按鈕（data-dir="-1"／"1"）和一個 output。
  * 也可以在盤面上用兩指開合，或按住 Ctrl／⌘ 滾滾輪（觸控板的開合手勢也是這個）。

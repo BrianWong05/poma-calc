@@ -8,9 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="pair-picker.css">
 <style>
 /* 和傷害計算（index.html）、我的隊伍（teams.html）同一套樣式。
- * 版面：拍組（哪一隊、哪一組、比哪一招）→ 最強組合（招式、拍組招式各一張）→ 三個部位的候選裝備，每件下面直接寫它差多少。
+ * 版面：拍組（從哪一隊開始、哪一格、比哪一招；選中那一格可以換拍組、改培養和石盤）→ 最強組合（招式、拍組招式各一張）→ 三個部位的候選裝備，每件下面直接寫它差多少。
  * 寬螢幕三個部位並排；窄螢幕上下排 */
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
@@ -63,6 +64,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::before { content: "▸"; color: var(--color-muted); font-size: .8em; }
 details.more[open] > summary::before { content: "▾"; }
 details.more > summary:hover { color: var(--color-accent); }
+details.more > summary small { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); }
 details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-2xs); }
 .bd { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: var(--space-3xs) var(--space-xs); font-size: var(--text-sm); }
 .bd dt { color: var(--color-muted); }
@@ -75,10 +77,50 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
 .sc { display: grid; justify-items: center; gap: var(--space-4xs); min-width: 0; padding: var(--space-2xs) var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-card); text-align: center; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
 .sc:hover { background: var(--color-fill); }
-.sc:disabled { background: transparent; cursor: not-allowed; }
-.sc:disabled b { color: var(--color-muted); }
 .sc b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); font-weight: 400; font-size: var(--text-md); white-space: nowrap; }
+.sc.is-empty b { color: var(--color-muted); }
+.sc small { font-size: var(--text-xs); color: var(--color-accent); }
 .sc[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+/* 選中那一格：換拍組、培養、石盤。改動只存在這一頁 */
+.slot-ed { display: grid; gap: var(--space-2xs); }
+.chk { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); color: var(--color-ink); white-space: nowrap; cursor: pointer; }
+.chk input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+.chk:hover { color: var(--color-accent); }
+
+/* 石盤：和 teams.html 同一套畫法，格子照遊戲裡的位置排，放不下就在框裡捲動 */
+.hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain; }
+.hexboard { position: relative; width: calc((var(--w) * 1.5 + 2) * var(--hex-r)); height: calc((var(--h) + 1) * 1.732 * var(--hex-r)); margin: var(--space-2xs) auto; }
+.hex { position: absolute; left: calc(var(--x) * 1.5 * var(--hex-r)); top: calc(var(--y) * 1.732 * var(--hex-r)); display: grid; place-items: center; width: calc(2 * var(--hex-r) - 2px); height: calc(1.732 * var(--hex-r) - 2px); padding: 0; border: 0; background: var(--hex-c, var(--color-rule)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); font-size: calc(var(--text-2xs) * var(--hex-z, 1)); line-height: 1.2; color: var(--color-muted); touch-action: pan-x pan-y; }
+.hex::before { content: ""; position: absolute; inset: 2px; background: var(--color-fill); clip-path: inherit; transition: background-color var(--dur-short) var(--ease-out); }
+.hex > span { position: relative; display: -webkit-box; max-width: 66%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; text-wrap: balance; }
+button.hex { cursor: pointer; }
+button.hex:hover::before { background: color-mix(in oklab, var(--hex-c) 18%, var(--color-card)); }
+button.hex[aria-pressed="true"] { color: var(--color-ink); font-weight: 500; }
+button.hex[aria-pressed="true"]::before { inset: 3px; background: color-mix(in oklab, var(--hex-c) 55%, var(--color-card)); }
+button.hex:focus-visible { outline: 0; background: var(--color-ink); }
+button.hex:focus-visible::before { inset: 4px; }
+.hex.is-core { font-family: var(--font-display); font-size: calc(var(--text-xs) * var(--hex-z, 1)); color: var(--color-ink); }
+.hex.is-core::before { background: var(--color-card); }
+.hex.k-stat { --hex-c: var(--hex-stat); }
+.hex.k-power { --hex-c: var(--hex-power); }
+.hex.k-move { --hex-c: var(--hex-move); }
+.hex.k-passive { --hex-c: var(--hex-passive); }
+.hex.k-sync { --hex-c: var(--hex-sync); }
+.hex.k-max { --hex-c: var(--hex-max); }
+.hex.k-learn { --hex-c: var(--hex-learn); }
+.hexwrap.is-drag, .hexwrap.is-drag .hex { cursor: grabbing; }
+.hexzoom { display: inline-grid; grid-template-columns: var(--ctl-h) 3.5rem var(--ctl-h); min-height: var(--ctl-h); margin-inline-start: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
+.hexzoom button { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.hexzoom button:hover { background: var(--color-fill); }
+.hexzoom button:active { background: var(--color-rule); }
+.hexzoom button:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
+.hexzoom button:focus-visible { outline-offset: -2px; }
+.hexzoom output { display: grid; place-items: center; border-inline: 1px solid var(--color-rule); font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
+.hexkey { display: flex; flex-wrap: wrap; gap: var(--space-4xs) var(--space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-xs); color: var(--color-muted); }
+.hexkey li { display: flex; align-items: center; gap: var(--space-3xs); }
+.hexkey i { width: .75rem; height: .75rem; border-radius: var(--radius-pill); background: var(--hex-c); }
+.hexinfo { min-height: 2.5lh; font-size: var(--text-sm); color: var(--color-muted); }
+.hexinfo b { font-weight: 500; color: var(--color-ink); }
 
 /* ── 最強組合 ── */
 .best { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
@@ -236,8 +278,11 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 <script src="data/pairs/10291400000.js" charset="utf-8"></script>
 <script src="data/pairs/10126900000.js" charset="utf-8"></script>
 <script src="data/pairs/10282100000.js" charset="utf-8"></script>
+<script src="level-picker.js"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="gear-model.js" charset="utf-8"></script>
+<script src="hex-zoom.js" charset="utf-8"></script>
+<script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
 const E = window.GymEngine, PAIRS = window.PAIRS || {}, GM = window.GearModel;
@@ -258,8 +303,9 @@ function h(tag, attrs, ...kids) {
 }
 
 // ── 資料 ──
-// 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move }。
-// 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿，這一頁不改
+// 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move,
+//   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] } }。
+// 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿；在這一頁換拍組、改培養只存在 over，不寫回去
 const GEAR_KEY = 'gym5-gear-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -276,6 +322,10 @@ function loadGear() {
     src: typeof d.src === 'string' ? d.src : 'calc',
     slot: Number.isInteger(d.slot) ? d.slot : null,
     move: typeof d.move === 'string' ? d.move : '',
+    over: Object.fromEntries(Object.entries(obj(d.over)).map(([k, v]) => [k, [0, 1, 2].map(i => {
+      const x = arr(v)[i];
+      return x === false ? false : full(x);
+    })])),
   };
 }
 let D = loadGear(), saveFailed = false, focusNext = null;
@@ -290,24 +340,48 @@ function calcTeam() {
 const pairShort = id => (PAIRS[id] ? PAIRS[id].short || PAIRS[id].name : id);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+// ── 這一頁換過的拍組 ──
+// 隊伍原本的三格（base）蓋上這一頁的改動（over）＝實際拿來算的三格
+const overOf = () => (D.over[D.src] ||= [null, null, null]);
+const effTeam = base => base.map((t, i) => { const o = (D.over[D.src] || [])[i]; return o === false ? null : o || t; });
+const bench = {};   // 換下來的拍組培養，換回來還在（這一頁開著的時候）
+function setPair(base, i, id) {
+  const o = overOf(), cur = effTeam(base)[i];
+  if (cur) bench[cur.pairId] = cur;
+  // 換回隊伍原本的拍組就用隊伍裡的培養；其他拍組先用預設培養
+  if (!id) o[i] = base[i] ? false : null;
+  else if (base[i] && base[i].pairId === id) o[i] = null;
+  else o[i] = bench[id] || blankSlot(id);
+  delete bench[id];
+  D.slot = i; D.move = '';
+}
+// 改培養：還照著隊伍的那一格，先複製一份到這一頁再改
+function slotForEdit(base, i) {
+  const o = overOf();
+  if (!o[i]) o[i] = JSON.parse(JSON.stringify(base[i]));
+  return o[i];
+}
+
 // ── 畫面狀態（不存檔）──
-// det：打開的折疊區；done：上一個可以復原的刪除
+// det：打開的折疊區；done：上一個可以復原的改動（刪除裝備、改回隊伍原本的）
 const U = { det: {}, done: null };
+const hexSeen = {}, hexScroll = {};   // 每一格最後點的石盤格子、盤面捲到哪裡
 const edit = () => { save(); render(); };
-function change(where, text, fn) {
-  const before = JSON.stringify(D.gear);
+const snapshot = () => JSON.stringify({ gear: D.gear, over: D.over });
+function change(where, back, text, fn) {
+  const before = snapshot();
   fn();
   save();
-  U.done = { where, text, before, after: JSON.stringify(D.gear) };
+  U.done = { where, back, text, before, after: snapshot() };
   focusNext = 'undo';
   render();
 }
 function undo() {
-  const d = U.done;
-  D.gear = JSON.parse(d.before);
+  const d = U.done, s = JSON.parse(d.before);
+  D.gear = s.gear; D.over = s.over;
   save();
   U.done = null;
-  focusNext = `add:${d.where}`;
+  focusNext = d.back;
   render();
 }
 const doneNote = where => (U.done && U.done.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, U.done.text),
@@ -333,28 +407,101 @@ function sel(fk, label, value, options, on) {
   return h('span', { class: 'sel' }, h('select', { class: 'inp', 'aria-label': label, 'data-fk': fk, onchange: e => { on(e.target.value); edit(); } },
     options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(value) }, t))));
 }
-function more(key, title, build) {
+const chk = (fk, label, checked, on) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked, 'data-fk': fk, onchange: e => { on(e.target.checked); edit(); } }), label);
+function more(key, title, build, hint) {
   const open = !!U.det[key];
   return h('details', { class: 'more', open: open || null, ontoggle: e => { if (open !== e.target.open) { U.det[key] = e.target.open; render(); } } },
-    h('summary', { 'data-fk': 'det:' + key }, h('span', null, title)), open ? h('div', { class: 'in' }, build()) : null);
+    h('summary', { 'data-fk': 'det:' + key }, h('span', null, title), hint ? h('small', null, hint) : null), open ? h('div', { class: 'in' }, build()) : null);
 }
 
-// ── 拍組：哪一隊、哪一組、比哪一招 ──
-function who(teams, team, slot, R) {
+// ── 選中那一格的培養和石盤（和 teams.html 一樣，少了裝備欄位：裝備在下面比）──
+const shortName = name => name.replace(/（[^（]*[A-Za-z][^（]*）$/, '');   // 幸運技能的名稱去掉後面的英文
+const HEX_KINDS = [['stat', '能力值'], ['power', '招式威力'], ['move', '招式效果'], ['passive', '被動技能'], ['sync', '拍組招式威力'], ['max', '極巨招式威力'], ['learn', '學習招式']];
+const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && c.moveId === pair.max.id ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
+function buildFields(base, i, t, pair) {
+  const set = (k, v) => { slotForEdit(base, i)[k] = v; };
+  const pick = (k, v) => { set(k, v); edit(); };
+  const potMax = E.potentialMax(pair, t);
+  const lucky = [['', '沒有幸運技能'], ...Object.entries(E.LUCKY).filter(e => e[1]).map(([k, v]) => [k, shortName(v.name)]), ...(pair.luckyExclusive || []).map(l => [l.key, '專屬：' + l.name])];
+  return [
+    moveLevelPicker(h, `b-move-level-${i}`, t.moveLevel, SLOT_ZH[i], v => pick('moveLevel', v)),
+    pair.saPassive && awakeningLevelPicker(h, `b-awakening-level-${i}`, t.sa, SLOT_ZH[i], v => pick('sa', v)),
+    h('div', { class: 'g2 build-fields' }, fld('等級', numIn(`b:${i}:level`, `${SLOT_ZH[i]}・等級`, t.level, 1, 200, v => set('level', v))),
+      potentialPicker(h, 'fld', `b:${i}:potential`, SLOT_ZH[i], t.potential, potMax, v => pick('potential', v))),
+    h('div', { class: 'line' }, chk(`b:${i}:ex6`, '6★EX', !!t.ex6, v => set('ex6', v)), pair.exRole ? chk(`b:${i}:exRole`, 'EX 體系', !!t.exRole, v => set('exRole', v)) : null),
+    fld('幸運技能', sel(`b:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, typeof t.lucky === 'string' ? t.lucky : '', lucky, v => set('lucky', v))),
+    h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)];
+}
+// 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
+const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key },
+  h('button', { type: 'button', 'aria-label': '縮小', 'data-dir': '-1', 'data-fk': `zoom:${key}:-`, onclick: () => HexZoom.step(key, -1) }, '−'),
+  h('output', null),
+  h('button', { type: 'button', 'aria-label': '放大', 'data-dir': '1', 'data-fk': `zoom:${key}:+`, onclick: () => HexZoom.step(key, 1) }, '+'));
+function gridBoard(base, i, t, pair) {
+  const cells = pair.grid || [], on = new Set(t.grid), key = `${i}:${pair.id}`;
+  const info = h('p', { class: 'hexinfo' });
+  const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
+  show(cells.find(c => c.cell === hexSeen[key]));
+  // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
+  const row = c => c.z + c.x / 2;
+  const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
+  const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
+  const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k));
+  return [
+    h('div', { class: 'line' }, hexZoomCtl(key)),
+    h('div', { class: 'hexwrap', 'data-hex': key },
+      h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
+        h('div', { class: 'hex is-core', style: at(all[0]) }, h('span', null, pair.mon)),
+        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `b:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}`,
+          onmouseenter: () => show(c), onfocus: () => show(c),
+          onclick: () => { const s = slotForEdit(base, i), g = new Set(s.grid); if (g.has(c.cell)) g.delete(c.cell); else g.add(c.cell); s.grid = [...g]; hexSeen[key] = c.cell; edit(); } }, h('span', null, c.name))))),
+    info,
+    h('div', { class: 'line' },
+      h('button', { type: 'button', class: 'btn', 'data-fk': `b:${i}:grid:none`, disabled: !on.size, onclick: () => { slotForEdit(base, i).grid = []; edit(); } }, '清除石盤'),
+      h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, s]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), s))))];
+}
+
+// ── 拍組：哪一隊、哪一格、比哪一招；選中那一格可以換拍組、改培養和石盤 ──
+function slotEditor(base, team, i) {
+  const t = team[i], pair = t && PAIRS[t.pairId], changed = (D.over[D.src] || [])[i] != null;
+  const cells = pair ? pair.grid || [] : [], on = new Set(t ? t.grid : []);
+  const used = cells.filter(c => on.has(c.cell)).reduce((a, c) => a + (c.energy || 0), 0);
+  const moveLevel = t ? t.moveLevel || 1 : 1;
+  return h('div', { class: 'slot-ed' },
+    h('div', { class: 'fld' }, h('span', null, `${SLOT_ZH[i]}的拍組`), PairPicker.create(h, {
+      fk: `pair:${i}`, position: SLOT_ZH[i], team, slot: i, pairs: PAIRS, types: E.TYPE_ZH, roles: E.ROLE_ZH,
+      onSelect: id => { setPair(base, i, id); focusNext = `pair:${i}`; edit(); },
+    })),
+    changed ? h('p', { class: 'notice', role: 'status' },
+      h('span', null, base[i] ? `這一格在這一頁換過拍組或改過培養，隊伍裡是 ${pairShort(base[i].pairId)}。` : '這一格是在這一頁加上去的，隊伍裡是空位。'),
+      h('button', { type: 'button', class: 'btn', 'data-fk': `revert:${i}`,
+        onclick: () => change('slot', `pair:${i}`, base[i] ? `已改回隊伍裡的 ${pairShort(base[i].pairId)}。` : '已改回空位。', () => { overOf()[i] = null; D.move = ''; }) }, '改回隊伍原本的')) : null,
+    doneNote('slot'),
+    pair ? more(`build:${i}`, '培養', () => buildFields(base, i, t, pair),
+      [`Lv ${t.level}・`, h('img', { class: 'move-level-badge', src: `data/status/move-level-${moveLevel}.png`, alt: `招式等級 ${moveLevel}` }),
+        pair.saPassive && h('img', { class: 'move-level-badge', src: awakeningLevelImage(Number(t.sa)), alt: awakeningLevelLabel(Number(t.sa)) }),
+        t.ex6 ? '・6★EX' : '', t.exRole ? '・EX 體系' : '']) : null,
+    pair ? more(`grid:${i}`, '石盤', () => gridBoard(base, i, t, pair), `${on.size} 格・能量 ${used}`) : null);
+}
+function who(teams, base, team, cur, R) {
   const opts = [['calc', '計算器現在的隊伍'], ...teams.map(t => [t.id, '我的隊伍：' + t.name])];
+  const over = D.over[D.src] || [];
   return h('section', { class: 'sec', 'aria-labelledby': 'h-who' },
     h('div', { class: 'sec-h' }, h('h2', { id: 'h-who' }, '拍組')),
     h('div', { class: 'who card' },
       h('div', { class: 'who-a' },
-        fld('隊伍', sel('src', '用哪一隊的培養', D.src, opts, v => { D.src = v; D.slot = null; D.move = ''; })),
+        fld('隊伍', sel('src', '從哪一隊開始', D.src, opts, v => { D.src = v; D.slot = null; D.move = ''; })),
         R && R.moves.length ? fld('招式', sel('move', '要比的招式', R.move.key, R.moves.map(m => [m.key, `${m.name}（${m.group}）`]), v => { D.move = v; })) : null),
       h('div', { class: 'slots', role: 'group', 'aria-label': '要比裝備的拍組' }, [0, 1, 2].map(i => {
         const t = team[i];
-        return h('button', { type: 'button', class: 'sc', 'aria-pressed': String(i === slot), disabled: !t, 'data-fk': `slot:${i}`,
-          onclick: () => { D.slot = i; D.move = ''; edit(); } }, h('span', { class: 'pos' }, SLOT_ZH[i]), h('b', null, t ? pairShort(t.pairId) : '空位'));
+        return h('button', { type: 'button', class: 'sc' + (t ? '' : ' is-empty'), 'aria-pressed': String(i === cur), 'data-fk': `slot:${i}`,
+          onclick: () => { if (i !== cur) { D.slot = i; D.move = ''; edit(); } } },
+          h('span', { class: 'pos' }, SLOT_ZH[i]), h('b', null, t ? pairShort(t.pairId) : '空位'), over[i] != null ? h('small', null, '這頁改過') : null);
       })),
-      slot < 0 ? h('p', { class: 'empty' }, D.src === 'calc' ? '計算器裡還沒有設定好的隊伍。可以先到傷害計算選拍組，或在上面換成我的隊伍。' : '這一隊沒有拍組。') : null,
-      h('p', { class: 'note' }, '用這組拍組在這一隊裡的培養：等級、招式等級、超覺醒、石盤、幸運技能、主題技能都算。培養裡填的裝備加成和額外攻擊／特攻不算，改用下面的裝備。')));
+      slotEditor(base, team, cur),
+      team[cur] ? null : h('p', { class: 'empty' }, '這一格是空位。選一組拍組就能開始比裝備。'),
+      h('p', { class: 'note' }, '三格都可以換成任何拍組，培養和石盤也可以在這裡改；改動只存在這一頁，不會改到傷害計算或我的隊伍。'
+        + '等級、招式等級、超覺醒、石盤、幸運技能，和這三格湊出來的主題技能都會算。培養裡填的裝備加成和額外攻擊／特攻不算，改用下面的裝備。')));
 }
 
 // ── 最強組合：招式、拍組招式各一張 ──
@@ -399,7 +546,7 @@ function gearRow(R, s, g) {
       h('input', { class: 'inp', type: 'text', maxlength: 20, value: g.name, 'aria-label': `${s.zh}的名稱`, 'data-fk': `g:${g.id}:name`,
         onchange: e => { g.name = e.target.value.trim() || g.name; edit(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
       h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除${s.zh} ${g.name}`, 'data-fk': `g:${g.id}:del`,
-        onclick: () => change(s.key, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕')),
+        onclick: () => change(s.key, `add:${s.key}`, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕')),
     s.stats.length === 1 ? h('div', { class: 'g3' }, stats, pcts) : [h('div', { class: 'g2' }, stats), h('div', { class: 'g2' }, pcts)],
     g.move + g.sync > 15 ? h('p', { class: 'warn' }, '一件裝備最多 3 個技能、每個最多 5%，招式和拍組招式加起來不會超過 15%。') : null,
     R ? h('div', { class: 'res' }, resCell(R, 'move', s, g), resCell(R, 'sync', s, g)) : null);
@@ -417,29 +564,37 @@ function gearCol(R, s) {
 function render() {
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   focusNext = null;
-  if (U.done && U.done.after !== JSON.stringify(D.gear)) U.done = null;
+  for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];
+  if (U.done && U.done.after !== snapshot()) U.done = null;
   const teams = loadTeams();
   const src = teams.find(t => t.id === D.src);
-  const team = src ? src.team : calcTeam();
+  const base = src ? src.team : calcTeam();
   if (!src) D.src = 'calc';
-  const slot = team[D.slot] ? D.slot : team.findIndex(Boolean);
+  const team = effTeam(base);
+  // 選中的那一格：沒選過就是第一組有拍組的；選了空位也照樣選著，才能在那一格放拍組
+  const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
-  if (slot >= 0) {
-    try { R = GM.compare({ pairs: PAIRS, team, slot, moveKey: D.move, gear: D.gear }); } catch (e) { error = e.message; }
+  if (team[cur]) {
+    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear }); } catch (e) { error = e.message; }
   }
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '裝備比較'),
       h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'index.html', 'data-fk': 'calc' }, '傷害計算'), h('a', { class: 'lnk', href: 'teams.html', 'data-fk': 'teams' }, '我的隊伍'))),
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。') : null,
-    who(teams, team, slot, R),
+    who(teams, base, team, cur, R),
     error ? h('p', { class: 'notice is-warn', role: 'alert' }, '算不出來：' + error) : null,
-    R ? best(R, PAIRS[team[slot].pairId]) : null,
+    R ? best(R, PAIRS[team[cur].pairId]) : null,
     h('section', { class: 'sec', 'aria-labelledby': 'h-gear' },
       h('div', { class: 'sec-h' }, h('h2', { id: 'h-gear' }, '裝備')),
       h('div', { class: 'trio' }, GM.SLOTS.map(s => gearCol(R, s))),
       h('p', { class: 'notice' }, '招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
         + '每件下面的差距是跟同部位最強的那件比，另外兩個部位用最強組合裡的那兩件。'),
-      h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。拍組的培養是從傷害計算或我的隊伍讀來的，要改請到那邊改。'))));
+      h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。'))));
+  for (const w of app.querySelectorAll('.hexwrap')) {
+    const core = w.querySelector('.is-core');
+    HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
+    [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
+  }
   if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
 }
 // 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀
