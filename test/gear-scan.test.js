@@ -1,0 +1,160 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const scan = require('../gear-scan');
+const bank = require('../data/gear-patterns.json');
+const names = require('../data/skill-gear-names.json');
+
+test('all reference patterns map to localized gear entries', () => {
+  for (const [lang, ref] of Object.entries(bank.languages)) {
+    for (const field of ['skills','tags']) {
+      for (const id of Object.keys(ref[field])) assert.ok(names[field][id][lang]);
+    }
+  }
+});
+test('a scrolling blue damage-reduction caption leaves the tier unresolved', () => {
+  const ref = bank.languages['zh-TW'];
+  const hash = ref.fragments['300327'][0];
+  assert.deepEqual(scan.fragments({hash,orange:false},ref,names),['30032702','30032703']);
+});
+test('unrelated image does not create blank gear', () => {
+  const image = {width:400,height:800,data:new Uint8ClampedArray(400*800*4)};
+  assert.throws(()=>scan.read(image,bank,names),/未能定位/);
+});
+test('unknown dense Japanese tag is distinct from an absent third tag', () => {
+  const ja = bank.languages.ja.tags;
+  const hash = ja['20030011'].at(-1);
+  const plaque = {white:2726, ink:1100, hash};
+  assert.equal(scan.readTag(plaque, {}), '');
+  assert.equal(scan.readTag(plaque, ja), '20030011');
+  assert.equal(scan.readTag({white:0, ink:1100, hash}, ja), null);
+});
+test('a single Dragon glyph cannot fall back to Electric when Dragon is missing', () => {
+  const tags = bank.languages['zh-TW'].tags;
+  const {20010015:dragon, ...others} = tags;
+  const plaque = {white:3000,hash:dragon.at(-1)};
+  assert.equal(scan.readTag(plaque,others),'');
+  assert.equal(scan.readTag(plaque,tags),'20010015');
+});
+test('inventory list locates four complete rows and ignores a clipped fifth row', () => {
+  const width=923,height=1100,data=new Uint8ClampedArray(width*height*4);
+  for(const y of [30,272,514,756,998]){
+    for(let x=235;x<879;x++)data.set([130,220,205,255],4*(y*width+x));
+    for(let x=431;x<873;x++)data.set([42,208,235,255],4*((y+69)*width+x));
+  }
+  assert.deepEqual(scan.locate({width,height,data}),[30,272,514,756]);
+});
+test('cropped teams use title bars when the mint strip is compressed', () => {
+  const width=740,height=720,data=new Uint8ClampedArray(width*height*4);
+  for(const top of [55,296,537]){
+    for(let y=top-40;y<=top;y++)if(y===top || y<top-2)for(let x=40;x<710;x++)
+      data.set(y===top?[120,240,240,255]:[70,145,160,255],4*(y*width+x));
+  }
+  assert.deepEqual(scan.locate({width,height,data}),[55,296,537]);
+});
+test('learning files apply only matching fields in the original language',()=>{
+  const image={width:923,height:230,data:new Uint8ClampedArray(923*230*4)};
+  const p=scan.features(image,0);
+  p.skills[0].cyan=700;
+  p.tags[0].white=500;
+  const keys=scan.fieldKeys(p,'ja');
+  const rows=[[keys.slot,'手繩'],[keys.skills[0],'30010303'],[keys.tags[0],'20010001'],
+    [keys.stats[0].type,'h'],[keys.stats[0].value,'70']];
+  const data={format:'gear-learning-v1',rows};
+  const memory=scan.corrections(JSON.parse(JSON.stringify(data)),names);
+  const card={slot:'',skills:[{id:''}],tags:[''],stats:[{type:'',value:''}]};
+  scan.applyCorrections(card,scan.fieldKeys(p,'en'),memory);
+  assert.equal(card.slot,'');
+  assert.equal(card.skills[0].id,'');
+  scan.applyCorrections(card,keys,memory);
+  assert.equal(card.slot,'手繩');
+  assert.equal(card.skills[0].id,'30010303');
+  assert.equal(card.tags[0],'20010001');
+  assert.deepEqual(card.stats[0],{type:'h',value:'70'});
+  assert.equal(keys.tags[1],null);
+  assert.equal(keys.skills[1],null);
+  for(const bad of [[keys.slot,'bad'],[keys.skills[0],'__proto__'],['ja:value:bad','50'],[keys.stats[0].value,'-1']])
+    assert.throws(()=>scan.corrections({...data,rows:[...rows,bad]},names));
+});
+test('duplicate checks ignore order, preserve repeated skills and skip pending fields',()=>{
+  const a={slot:'胸針',tags:['a','b',null],stats:[{type:'h',value:'70'},null],
+    skills:[{id:'x'},{id:'y'},{id:'y'}]};
+  const key=scan.fingerprint(a);
+  assert.ok(key);
+  assert.equal(scan.fingerprint({...a,tags:['b','a'],skills:a.skills.slice().reverse()}),key);
+  assert.notEqual(scan.fingerprint({...a,skills:a.skills.slice(0,2)}),key);
+  assert.equal(scan.fingerprint({...a,tags:['a','']}),'');
+  assert.equal(scan.fingerprint({...a,skills:[{id:''}]}),'');
+});
+test('nearby learned patterns suggest but do not overwrite, ties stay pending',()=>{
+  const hash=bank.languages.ja.skills['30010303'][0].slice(0,-1)+'7';
+  const key='ja:skill:'+hash;
+  const memory=new Map([['ja:skill:'+hash.slice(0,-1)+'6','30010303']]);
+  assert.equal(scan.similar(key,memory),'30010303');
+  assert.equal(scan.similar('en:skill:'+hash,memory),'');
+  assert.equal(memory.has(key),false);
+  memory.set('ja:skill:'+hash.slice(0,-1)+'8','30015505');
+  assert.equal(scan.similar(key,memory),'');
+});
+test('adjacent teams are separated without splitting a single team',()=>{
+  const width=1200,height=680,data=new Uint8ClampedArray(width*height*4).fill(255);
+  for(const x of [280,880])for(let y=200;y<250;y++)for(let j=x;j<x+270;j++)
+    data.set([42,208,235,255],4*(y*width+j));
+  const parts=scan.panels({width,height,data});
+  assert.equal(parts.length,2);
+  assert.equal(parts[1].left-parts[0].left,600);
+  assert.equal(parts[0].clipped,false);
+  assert.equal(scan.panels(parts[0]).length,1);
+});
+test('cropped grids merge adjacent divider pixels and keep the last cell',()=>{
+  const width=500,height=750,data=new Uint8ClampedArray(width*height*4).fill(255);
+  for(const y of [248,250,498,500,749])data.fill(0,y*width*4,(y+1)*width*4);
+  assert.deepEqual(scan.gridRows({width,height,data}).map(r=>r.top),[0,248,498]);
+});
+test('pale team strips still register below the three title bars',()=>{
+  const width=462,height=960,data=new Uint8ClampedArray(width*height*4);
+  const tops=[408,552,696];
+  for(const top of tops){
+    for(let y=top-26;y<top+25;y++)for(let x=20;x<440;x++)
+      data.set(y<top?[60,130,150,255]:[185,245,238,255],4*(y*width+x));
+  }
+  assert.deepEqual(scan.locate({width,height,data}),tops);
+});
+test('three short Traditional Chinese headings override ambiguous stat digits',()=>{
+  const width=462,height=960,data=new Uint8ClampedArray(width*height*4);
+  const tops=[408,552,696];
+  for(const top of tops){
+    for(let y=top-26;y<top+25;y++)for(let x=20;x<440;x++)
+      data.set(y<top?[60,130,150,255]:[185,245,238,255],4*(y*width+x));
+    for(let y=top-18;y<top-8;y++)for(let x=71;x<96;x++)
+      data.set([255,255,255,255],4*(y*width+x));
+  }
+  const image={width,height,data};
+  assert.equal(scan.read(image,bank,names).lang,'zh-TW');
+  assert.equal(scan.read(image,bank,names,'ja').lang,'ja');
+});
+test('reviewed fields use full patch keys and known values',()=>{
+  for(const ref of Object.values(bank.languages)){
+    const verified=ref.verified;
+    if(!verified)continue;
+    for(const [field,size] of Object.entries({tags:520,skills:1400,values:476})){
+      for(const [hash,id] of Object.entries(verified[field])){
+        assert.equal(hash.length,size);
+        assert.match(hash,/^[0-9a-f]+$/);
+        if(field==='values')assert.match(id,/^(?:[1-9][05]|100)$/);
+        else assert.ok(names[field][id]);
+      }
+    }
+  }
+});
+test('aligned tags tolerate a one-cell offset but reject missing or tied glyphs',()=>{
+  for(const lang of ['zh-TW','en']){
+    const tags=bank.languages[lang].tags;
+    const id='20010001',hash=tags[id][0];
+    const shifted=hash.match(/.{52}/g).map(row=>'0'+row.slice(0,-1)).join('');
+    const patch={white:1200,hash:shifted};
+    assert.equal(scan.readTag(patch,tags,lang),id);
+    assert.equal(scan.readTag(patch,{a:[hash],b:[hash]},lang),'');
+    assert.equal(scan.readTag({...patch,hash:'0'.repeat(520)},tags,lang),'');
+    assert.equal(scan.readTag({...patch,white:0},tags,lang),null);
+  }
+});

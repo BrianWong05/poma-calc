@@ -1,0 +1,3548 @@
+{
+  "source": "https://pokemon.brybry.ch/masters/skill-gears.html#feather_930000201000",
+  "feather": {
+    "id": "930000201000",
+    "zh-TW": "技能羽毛（黃）",
+    "en": "Yellow Skill Feather",
+    "ja": "スキルフェザー（黄）"
+  },
+  "tags": {
+    "20010001": {
+      "zh-TW": "一般",
+      "en": "Normal",
+      "ja": "ノーマル"
+    },
+    "20010002": {
+      "zh-TW": "火",
+      "en": "Fire",
+      "ja": "ほのお"
+    },
+    "20010003": {
+      "zh-TW": "水",
+      "en": "Water",
+      "ja": "みず"
+    },
+    "20010004": {
+      "zh-TW": "電",
+      "en": "Electric",
+      "ja": "でんき"
+    },
+    "20010005": {
+      "zh-TW": "草",
+      "en": "Grass",
+      "ja": "くさ"
+    },
+    "20010006": {
+      "zh-TW": "冰",
+      "en": "Ice",
+      "ja": "こおり"
+    },
+    "20010007": {
+      "zh-TW": "格鬥",
+      "en": "Fighting",
+      "ja": "かくとう"
+    },
+    "20010008": {
+      "zh-TW": "毒",
+      "en": "Poison",
+      "ja": "どく"
+    },
+    "20010009": {
+      "zh-TW": "地面",
+      "en": "Ground",
+      "ja": "じめん"
+    },
+    "20010010": {
+      "zh-TW": "飛行",
+      "en": "Flying",
+      "ja": "ひこう"
+    },
+    "20010011": {
+      "zh-TW": "超能力",
+      "en": "Psychic",
+      "ja": "エスパー"
+    },
+    "20010012": {
+      "zh-TW": "蟲",
+      "en": "Bug",
+      "ja": "むし"
+    },
+    "20010013": {
+      "zh-TW": "岩石",
+      "en": "Rock",
+      "ja": "いわ"
+    },
+    "20010014": {
+      "zh-TW": "幽靈",
+      "en": "Ghost",
+      "ja": "ゴースト"
+    },
+    "20010015": {
+      "zh-TW": "龍",
+      "en": "Dragon",
+      "ja": "ドラゴン"
+    },
+    "20010016": {
+      "zh-TW": "惡",
+      "en": "Dark",
+      "ja": "あく"
+    },
+    "20010017": {
+      "zh-TW": "鋼",
+      "en": "Steel",
+      "ja": "はがね"
+    },
+    "20010018": {
+      "zh-TW": "妖精",
+      "en": "Fairy",
+      "ja": "フェアリー"
+    },
+    "20020001": {
+      "zh-TW": "關都",
+      "en": "Kanto",
+      "ja": "カントー"
+    },
+    "20020002": {
+      "zh-TW": "城都",
+      "en": "Johto",
+      "ja": "ジョウト"
+    },
+    "20020003": {
+      "zh-TW": "豐緣",
+      "en": "Hoenn",
+      "ja": "ホウエン"
+    },
+    "20020004": {
+      "zh-TW": "神奧",
+      "en": "Sinnoh",
+      "ja": "シンオウ"
+    },
+    "20020005": {
+      "zh-TW": "合眾",
+      "en": "Unova",
+      "ja": "イッシュ"
+    },
+    "20020006": {
+      "zh-TW": "卡洛斯",
+      "en": "Kalos",
+      "ja": "カロス"
+    },
+    "20020007": {
+      "zh-TW": "阿羅拉",
+      "en": "Alola",
+      "ja": "アローラ"
+    },
+    "20020008": {
+      "zh-TW": "伽勒爾",
+      "en": "Galar",
+      "ja": "ガラル"
+    },
+    "20020009": {
+      "zh-TW": "帕底亞",
+      "en": "Paldea",
+      "ja": "パルデア"
+    },
+    "20030001": {
+      "zh-TW": "主角",
+      "en": "Main Character",
+      "ja": "主人公"
+    },
+    "20030003": {
+      "zh-TW": "四天王",
+      "en": "Elite Four",
+      "ja": "四天王"
+    },
+    "20030004": {
+      "zh-TW": "道館館主",
+      "en": "Gym Leader",
+      "ja": "ジムリーダー"
+    },
+    "20030006": {
+      "zh-TW": "勁敵",
+      "en": "Rival",
+      "ja": "ライバル"
+    },
+    "20030010": {
+      "zh-TW": "冠軍",
+      "en": "Champion",
+      "ja": "チャンピオン"
+    },
+    "20030011": {
+      "zh-TW": "邪惡組織",
+      "en": "Villain",
+      "ja": "悪の組織"
+    },
+    "20030015": {
+      "zh-TW": "給予考驗之人",
+      "en": "Trial Giver",
+      "ja": "試練を与えし者"
+    },
+    "20030016": {
+      "zh-TW": "對戰設施的強者",
+      "en": "Battle Facility Foe",
+      "ja": "バトル施設の強者"
+    }
+  },
+  "skills": {
+    "30010101": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "物理招式威力提升1％",
+      "en": "Physical Moves ↑ 1%",
+      "ja": "物理技威力上昇1％"
+    },
+    "30010102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "物理招式威力提升2％",
+      "en": "Physical Moves ↑ 2%",
+      "ja": "物理技威力上昇2％"
+    },
+    "30010103": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "物理招式威力提升3％",
+      "en": "Physical Moves ↑ 3%",
+      "ja": "物理技威力上昇3％"
+    },
+    "30010201": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "特殊招式威力提升1％",
+      "en": "Special Moves ↑ 1%",
+      "ja": "特殊技威力上昇1％"
+    },
+    "30010202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "特殊招式威力提升2％",
+      "en": "Special Moves ↑ 2%",
+      "ja": "特殊技威力上昇2％"
+    },
+    "30010203": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "特殊招式威力提升3％",
+      "en": "Special Moves ↑ 3%",
+      "ja": "特殊技威力上昇3％"
+    },
+    "30010301": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "擊中要害時招式威力提升1％",
+      "en": "Crit: Moves ↑ 1%",
+      "ja": "急所時技威力上昇1％"
+    },
+    "30010302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "擊中要害時招式威力提升2％",
+      "en": "Crit: Moves ↑ 2%",
+      "ja": "急所時技威力上昇2％"
+    },
+    "30010303": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "擊中要害時招式威力提升3％",
+      "en": "Crit: Moves ↑ 3%",
+      "ja": "急所時技威力上昇3％"
+    },
+    "30010403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手灼傷時招式威力提升3％",
+      "en": "Opp Burned: Moves ↑ 3%",
+      "ja": "相手やけど時技上昇3％"
+    },
+    "30010404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手灼傷時招式威力提升4％",
+      "en": "Opp Burned: Moves ↑ 4%",
+      "ja": "相手やけど時技上昇4％"
+    },
+    "30010405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手灼傷時招式威力提升5％",
+      "en": "Opp Burned: Moves ↑ 5%",
+      "ja": "相手やけど時技上昇5％"
+    },
+    "30010503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手冰凍時招式威力提升3％",
+      "en": "Opp Frozen: Moves ↑ 3%",
+      "ja": "相手凍り時技威力↑3％"
+    },
+    "30010504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手冰凍時招式威力提升4％",
+      "en": "Opp Frozen: Moves ↑ 4%",
+      "ja": "相手凍り時技威力↑4％"
+    },
+    "30010505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手冰凍時招式威力提升5％",
+      "en": "Opp Frozen: Moves ↑ 5%",
+      "ja": "相手凍り時技威力↑5％"
+    },
+    "30010603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手麻痺時招式威力提升3％",
+      "en": "Opp Paralyzed: Moves ↑ 3%",
+      "ja": "相手まひ時技威力↑3％"
+    },
+    "30010604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手麻痺時招式威力提升4％",
+      "en": "Opp Paralyzed: Moves ↑ 4%",
+      "ja": "相手まひ時技威力↑4％"
+    },
+    "30010605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手麻痺時招式威力提升5％",
+      "en": "Opp Paralyzed: Moves ↑ 5%",
+      "ja": "相手まひ時技威力↑5％"
+    },
+    "30010703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手中毒時招式威力提升3％",
+      "en": "Opp Poisoned: Moves ↑ 3%",
+      "ja": "相手どく時技威力↑3％"
+    },
+    "30010704": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手中毒時招式威力提升4％",
+      "en": "Opp Poisoned: Moves ↑ 4%",
+      "ja": "相手どく時技威力↑4％"
+    },
+    "30010705": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手中毒時招式威力提升5％",
+      "en": "Opp Poisoned: Moves ↑ 5%",
+      "ja": "相手どく時技威力↑5％"
+    },
+    "30010803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手睡眠時招式威力提升3％",
+      "en": "Opp Asleep: Moves ↑ 3%",
+      "ja": "相手眠り時技威力↑3％"
+    },
+    "30010804": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手睡眠時招式威力提升4％",
+      "en": "Opp Asleep: Moves ↑ 4%",
+      "ja": "相手眠り時技威力↑4％"
+    },
+    "30010805": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手睡眠時招式威力提升5％",
+      "en": "Opp Asleep: Moves ↑ 5%",
+      "ja": "相手眠り時技威力↑5％"
+    },
+    "30010902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "對手異常狀態時招式威力提升2％",
+      "en": "Opp Status Cond: Moves ↑ 2%",
+      "ja": "相手異常時技威力↑2％"
+    },
+    "30010903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手異常狀態時招式威力提升3％",
+      "en": "Opp Status Cond: Moves ↑ 3%",
+      "ja": "相手異常時技威力↑3％"
+    },
+    "30010904": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "對手異常狀態時招式威力提升4％",
+      "en": "Opp Status Cond: Moves ↑ 4%",
+      "ja": "相手異常時技威力↑4％"
+    },
+    "30011003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手混亂時招式威力提升3％",
+      "en": "Opp Confused: Moves ↑ 3%",
+      "ja": "相手混乱時技威力↑3％"
+    },
+    "30011004": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手混亂時招式威力提升4％",
+      "en": "Opp Confused: Moves ↑ 4%",
+      "ja": "相手混乱時技威力↑4％"
+    },
+    "30011005": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手混亂時招式威力提升5％",
+      "en": "Opp Confused: Moves ↑ 5%",
+      "ja": "相手混乱時技威力↑5％"
+    },
+    "30011103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手畏縮時招式威力提升3％",
+      "en": "Opp Flinching: Moves ↑ 3%",
+      "ja": "相手怯み時技威力↑3％"
+    },
+    "30011104": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手畏縮時招式威力提升4％",
+      "en": "Opp Flinching: Moves ↑ 4%",
+      "ja": "相手怯み時技威力↑4％"
+    },
+    "30011105": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手畏縮時招式威力提升5％",
+      "en": "Opp Flinching: Moves ↑ 5%",
+      "ja": "相手怯み時技威力↑5％"
+    },
+    "30011203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手束縛時招式威力提升3％",
+      "en": "Opp Trapped: Moves ↑ 3%",
+      "ja": "相手拘束時技威力↑3％"
+    },
+    "30011204": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手束縛時招式威力提升4％",
+      "en": "Opp Trapped: Moves ↑ 4%",
+      "ja": "相手拘束時技威力↑4％"
+    },
+    "30011205": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手束縛時招式威力提升5％",
+      "en": "Opp Trapped: Moves ↑ 5%",
+      "ja": "相手拘束時技威力↑5％"
+    },
+    "30011302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "對手妨害時招式威力提升2％",
+      "en": "Opp Interference: Moves ↑ 2%",
+      "ja": "相手妨害時技威力↑2％"
+    },
+    "30011303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手妨害時招式威力提升3％",
+      "en": "Opp Interference: Moves ↑ 3%",
+      "ja": "相手妨害時技威力↑3％"
+    },
+    "30011304": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "對手妨害時招式威力提升4％",
+      "en": "Opp Interference: Moves ↑ 4%",
+      "ja": "相手妨害時技威力↑4％"
+    },
+    "30011401": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "對手異常狀態妨害時招式威力提升1％",
+      "en": "Opp Interference or Status Cond: Moves ↑ 1%",
+      "ja": "相手異常妨害時技↑1％"
+    },
+    "30011402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "對手異常狀態妨害時招式威力提升2％",
+      "en": "Opp Interference or Status Cond: Moves ↑ 2%",
+      "ja": "相手異常妨害時技↑2％"
+    },
+    "30011403": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "對手異常狀態妨害時招式威力提升3％",
+      "en": "Opp Interference or Status Cond: Moves ↑ 3%",
+      "ja": "相手異常妨害時技↑3％"
+    },
+    "30011502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "晴天時招式威力提升2％",
+      "en": "Sunny: Moves ↑ 2%",
+      "ja": "晴れ時技威力上昇2％"
+    },
+    "30011503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "晴天時招式威力提升3％",
+      "en": "Sunny: Moves ↑ 3%",
+      "ja": "晴れ時技威力上昇3％"
+    },
+    "30011504": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "晴天時招式威力提升4％",
+      "en": "Sunny: Moves ↑ 4%",
+      "ja": "晴れ時技威力上昇4％"
+    },
+    "30011602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "下雨時招式威力提升2％",
+      "en": "Rainy: Moves ↑ 2%",
+      "ja": "雨時技威力上昇2％"
+    },
+    "30011603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "下雨時招式威力提升3％",
+      "en": "Rainy: Moves ↑ 3%",
+      "ja": "雨時技威力上昇3％"
+    },
+    "30011604": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "下雨時招式威力提升4％",
+      "en": "Rainy: Moves ↑ 4%",
+      "ja": "雨時技威力上昇4％"
+    },
+    "30011702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "冰雹時招式威力提升2％",
+      "en": "Hail: Moves ↑ 2%",
+      "ja": "あられ時技威力上昇2％"
+    },
+    "30011703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "冰雹時招式威力提升3％",
+      "en": "Hail: Moves ↑ 3%",
+      "ja": "あられ時技威力上昇3％"
+    },
+    "30011704": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "冰雹時招式威力提升4％",
+      "en": "Hail: Moves ↑ 4%",
+      "ja": "あられ時技威力上昇4％"
+    },
+    "30011802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "沙暴時招式威力提升2％",
+      "en": "Sandstorm: Moves ↑ 2%",
+      "ja": "砂嵐時技威力上昇2％"
+    },
+    "30011803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "沙暴時招式威力提升3％",
+      "en": "Sandstorm: Moves ↑ 3%",
+      "ja": "砂嵐時技威力上昇3％"
+    },
+    "30011804": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "沙暴時招式威力提升4％",
+      "en": "Sandstorm: Moves ↑ 4%",
+      "ja": "砂嵐時技威力上昇4％"
+    },
+    "30011902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "電氣場地時招式威力提升2％",
+      "en": "Electric Terrain: Moves ↑ 2%",
+      "ja": "ＥＦ時技威力上昇2％"
+    },
+    "30011903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "電氣場地時招式威力提升3％",
+      "en": "Electric Terrain: Moves ↑ 3%",
+      "ja": "ＥＦ時技威力上昇3％"
+    },
+    "30011904": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "電氣場地時招式威力提升4％",
+      "en": "Electric Terrain: Moves ↑ 4%",
+      "ja": "ＥＦ時技威力上昇4％"
+    },
+    "30012002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "青草場地時招式威力提升2％",
+      "en": "Grassy Terrain: Moves ↑ 2%",
+      "ja": "ＧＦ時技威力上昇2％"
+    },
+    "30012003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "青草場地時招式威力提升3％",
+      "en": "Grassy Terrain: Moves ↑ 3%",
+      "ja": "ＧＦ時技威力上昇3％"
+    },
+    "30012004": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "青草場地時招式威力提升4％",
+      "en": "Grassy Terrain: Moves ↑ 4%",
+      "ja": "ＧＦ時技威力上昇4％"
+    },
+    "30012102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "精神場地時招式威力提升2％",
+      "en": "Psychic Terrain: Moves ↑ 2%",
+      "ja": "ＰＦ時技威力上昇2％"
+    },
+    "30012103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "精神場地時招式威力提升3％",
+      "en": "Psychic Terrain: Moves ↑ 3%",
+      "ja": "ＰＦ時技威力上昇3％"
+    },
+    "30012104": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "精神場地時招式威力提升4％",
+      "en": "Psychic Terrain: Moves ↑ 4%",
+      "ja": "ＰＦ時技威力上昇4％"
+    },
+    "30012202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "淨空領域時招式威力提升2％",
+      "en": "Normal Zone: Moves ↑ 2%",
+      "ja": "まっさらゾーン時技↑2％"
+    },
+    "30012203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "淨空領域時招式威力提升3％",
+      "en": "Normal Zone: Moves ↑ 3%",
+      "ja": "まっさらゾーン時技↑3％"
+    },
+    "30012204": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "淨空領域時招式威力提升4％",
+      "en": "Normal Zone: Moves ↑ 4%",
+      "ja": "まっさらゾーン時技↑4％"
+    },
+    "30012302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "冰柱領域時招式威力提升2％",
+      "en": "Ice Zone: Moves ↑ 2%",
+      "ja": "つららゾーン時技↑2％"
+    },
+    "30012303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "冰柱領域時招式威力提升3％",
+      "en": "Ice Zone: Moves ↑ 3%",
+      "ja": "つららゾーン時技↑3％"
+    },
+    "30012304": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "冰柱領域時招式威力提升4％",
+      "en": "Ice Zone: Moves ↑ 4%",
+      "ja": "つららゾーン時技↑4％"
+    },
+    "30012402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "拳頭領域時招式威力提升2％",
+      "en": "Fighting Zone: Moves ↑ 2%",
+      "ja": "こぶしゾーン時技↑2％"
+    },
+    "30012403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "拳頭領域時招式威力提升3％",
+      "en": "Fighting Zone: Moves ↑ 3%",
+      "ja": "こぶしゾーン時技↑3％"
+    },
+    "30012404": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "拳頭領域時招式威力提升4％",
+      "en": "Fighting Zone: Moves ↑ 4%",
+      "ja": "こぶしゾーン時技↑4％"
+    },
+    "30012502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "劇毒領域時招式威力提升2％",
+      "en": "Poison Zone: Moves ↑ 2%",
+      "ja": "もうどくゾーン時技↑2％"
+    },
+    "30012503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "劇毒領域時招式威力提升3％",
+      "en": "Poison Zone: Moves ↑ 3%",
+      "ja": "もうどくゾーン時技↑3％"
+    },
+    "30012504": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "劇毒領域時招式威力提升4％",
+      "en": "Poison Zone: Moves ↑ 4%",
+      "ja": "もうどくゾーン時技↑4％"
+    },
+    "30012602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "大地領域時招式威力提升2％",
+      "en": "Ground Zone: Moves ↑ 2%",
+      "ja": "だいちゾーン時技↑2％"
+    },
+    "30012603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "大地領域時招式威力提升3％",
+      "en": "Ground Zone: Moves ↑ 3%",
+      "ja": "だいちゾーン時技↑3％"
+    },
+    "30012604": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "大地領域時招式威力提升4％",
+      "en": "Ground Zone: Moves ↑ 4%",
+      "ja": "だいちゾーン時技↑4％"
+    },
+    "30012702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "藍天領域時招式威力提升2％",
+      "en": "Flying Zone: Moves ↑ 2%",
+      "ja": "あおぞらゾーン時技↑2％"
+    },
+    "30012703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "藍天領域時招式威力提升3％",
+      "en": "Flying Zone: Moves ↑ 3%",
+      "ja": "あおぞらゾーン時技↑3％"
+    },
+    "30012704": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "藍天領域時招式威力提升4％",
+      "en": "Flying Zone: Moves ↑ 4%",
+      "ja": "あおぞらゾーン時技↑4％"
+    },
+    "30012802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "玉蟲領域時招式威力提升2％",
+      "en": "Bug Zone: Moves ↑ 2%",
+      "ja": "たまむしゾーン時技↑2％"
+    },
+    "30012803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "玉蟲領域時招式威力提升3％",
+      "en": "Bug Zone: Moves ↑ 3%",
+      "ja": "たまむしゾーン時技↑3％"
+    },
+    "30012804": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "玉蟲領域時招式威力提升4％",
+      "en": "Bug Zone: Moves ↑ 4%",
+      "ja": "たまむしゾーン時技↑4％"
+    },
+    "30012902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "岩石領域時招式威力提升2％",
+      "en": "Rock Zone: Moves ↑ 2%",
+      "ja": "がんせきゾーン時技↑2％"
+    },
+    "30012903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "岩石領域時招式威力提升3％",
+      "en": "Rock Zone: Moves ↑ 3%",
+      "ja": "がんせきゾーン時技↑3％"
+    },
+    "30012904": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "岩石領域時招式威力提升4％",
+      "en": "Rock Zone: Moves ↑ 4%",
+      "ja": "がんせきゾーン時技↑4％"
+    },
+    "30013002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "妖怪領域時招式威力提升2％",
+      "en": "Ghost Zone: Moves ↑ 2%",
+      "ja": "もののけゾーン時技↑2％"
+    },
+    "30013003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "妖怪領域時招式威力提升3％",
+      "en": "Ghost Zone: Moves ↑ 3%",
+      "ja": "もののけゾーン時技↑3％"
+    },
+    "30013004": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "妖怪領域時招式威力提升4％",
+      "en": "Ghost Zone: Moves ↑ 4%",
+      "ja": "もののけゾーン時技↑4％"
+    },
+    "30013102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "龍之領域時招式威力提升2％",
+      "en": "Dragon Zone: Moves ↑ 2%",
+      "ja": "りゅうゾーン時技↑2％"
+    },
+    "30013103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "龍之領域時招式威力提升3％",
+      "en": "Dragon Zone: Moves ↑ 3%",
+      "ja": "りゅうゾーン時技↑3％"
+    },
+    "30013104": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "龍之領域時招式威力提升4％",
+      "en": "Dragon Zone: Moves ↑ 4%",
+      "ja": "りゅうゾーン時技↑4％"
+    },
+    "30013202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "惡顏領域時招式威力提升2％",
+      "en": "Dark Zone: Moves ↑ 2%",
+      "ja": "こわもてゾーン時技↑2％"
+    },
+    "30013203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "惡顏領域時招式威力提升3％",
+      "en": "Dark Zone: Moves ↑ 3%",
+      "ja": "こわもてゾーン時技↑3％"
+    },
+    "30013204": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "惡顏領域時招式威力提升4％",
+      "en": "Dark Zone: Moves ↑ 4%",
+      "ja": "こわもてゾーン時技↑4％"
+    },
+    "30013302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "鋼鐵領域時招式威力提升2％",
+      "en": "Steel Zone: Moves ↑ 2%",
+      "ja": "こうてつゾーン時技↑2％"
+    },
+    "30013303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "鋼鐵領域時招式威力提升3％",
+      "en": "Steel Zone: Moves ↑ 3%",
+      "ja": "こうてつゾーン時技↑3％"
+    },
+    "30013304": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "鋼鐵領域時招式威力提升4％",
+      "en": "Steel Zone: Moves ↑ 4%",
+      "ja": "こうてつゾーン時技↑4％"
+    },
+    "30013402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "妖精領域時招式威力提升2％",
+      "en": "Fairy Zone: Moves ↑ 2%",
+      "ja": "せいれいゾーン時技↑2％"
+    },
+    "30013403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "妖精領域時招式威力提升3％",
+      "en": "Fairy Zone: Moves ↑ 3%",
+      "ja": "せいれいゾーン時技↑3％"
+    },
+    "30013404": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "妖精領域時招式威力提升4％",
+      "en": "Fairy Zone: Moves ↑ 4%",
+      "ja": "せいれいゾーン時技↑4％"
+    },
+    "30013501": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "天氣場地領域變化時招式威力提升1％",
+      "en": "WTZ Change: Moves ↑ 1%",
+      "ja": "天気フィールドゾーン変化時技↑1％"
+    },
+    "30013502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "天氣場地領域變化時招式威力提升2％",
+      "en": "WTZ Change: Moves ↑ 2%",
+      "ja": "天気フィールドゾーン変化時技↑2％"
+    },
+    "30013503": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "天氣場地領域變化時招式威力提升3％",
+      "en": "WTZ Change: Moves ↑ 3%",
+      "ja": "天気フィールドゾーン変化時技↑3％"
+    },
+    "30013601": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "一般屬性招式威力提升1％",
+      "en": "Normal Moves ↑ 1%",
+      "ja": "ノーマル技威力上昇1％"
+    },
+    "30013602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "一般屬性招式威力提升2％",
+      "en": "Normal Moves ↑ 2%",
+      "ja": "ノーマル技威力上昇2％"
+    },
+    "30013603": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "一般屬性招式威力提升3％",
+      "en": "Normal Moves ↑ 3%",
+      "ja": "ノーマル技威力上昇3％"
+    },
+    "30013701": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "火屬性招式威力提升1％",
+      "en": "Fire Moves ↑ 1%",
+      "ja": "ほのお技威力上昇1％"
+    },
+    "30013702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "火屬性招式威力提升2％",
+      "en": "Fire Moves ↑ 2%",
+      "ja": "ほのお技威力上昇2％"
+    },
+    "30013703": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "火屬性招式威力提升3％",
+      "en": "Fire Moves ↑ 3%",
+      "ja": "ほのお技威力上昇3％"
+    },
+    "30013801": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "水屬性招式威力提升1％",
+      "en": "Water Moves ↑ 1%",
+      "ja": "みず技威力上昇1％"
+    },
+    "30013802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "水屬性招式威力提升2％",
+      "en": "Water Moves ↑ 2%",
+      "ja": "みず技威力上昇2％"
+    },
+    "30013803": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "水屬性招式威力提升3％",
+      "en": "Water Moves ↑ 3%",
+      "ja": "みず技威力上昇3％"
+    },
+    "30013901": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "電屬性招式威力提升1％",
+      "en": "Electric Moves ↑ 1%",
+      "ja": "でんき技威力上昇1％"
+    },
+    "30013902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "電屬性招式威力提升2％",
+      "en": "Electric Moves ↑ 2%",
+      "ja": "でんき技威力上昇2％"
+    },
+    "30013903": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "電屬性招式威力提升3％",
+      "en": "Electric Moves ↑ 3%",
+      "ja": "でんき技威力上昇3％"
+    },
+    "30014001": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "草屬性招式威力提升1％",
+      "en": "Grass Moves ↑ 1%",
+      "ja": "くさ技威力上昇1％"
+    },
+    "30014002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "草屬性招式威力提升2％",
+      "en": "Grass Moves ↑ 2%",
+      "ja": "くさ技威力上昇2％"
+    },
+    "30014003": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "草屬性招式威力提升3％",
+      "en": "Grass Moves ↑ 3%",
+      "ja": "くさ技威力上昇3％"
+    },
+    "30014101": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "冰屬性招式威力提升1％",
+      "en": "Ice Moves ↑ 1%",
+      "ja": "こおり技威力上昇1％"
+    },
+    "30014102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "冰屬性招式威力提升2％",
+      "en": "Ice Moves ↑ 2%",
+      "ja": "こおり技威力上昇2％"
+    },
+    "30014103": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "冰屬性招式威力提升3％",
+      "en": "Ice Moves ↑ 3%",
+      "ja": "こおり技威力上昇3％"
+    },
+    "30014201": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "格鬥屬性招式威力提升1％",
+      "en": "Fighting Moves ↑ 1%",
+      "ja": "かくとう技威力上昇1％"
+    },
+    "30014202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "格鬥屬性招式威力提升2％",
+      "en": "Fighting Moves ↑ 2%",
+      "ja": "かくとう技威力上昇2％"
+    },
+    "30014203": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "格鬥屬性招式威力提升3％",
+      "en": "Fighting Moves ↑ 3%",
+      "ja": "かくとう技威力上昇3％"
+    },
+    "30014301": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "毒屬性招式威力提升1％",
+      "en": "Poison Moves ↑ 1%",
+      "ja": "どく技威力上昇1％"
+    },
+    "30014302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "毒屬性招式威力提升2％",
+      "en": "Poison Moves ↑ 2%",
+      "ja": "どく技威力上昇2％"
+    },
+    "30014303": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "毒屬性招式威力提升3％",
+      "en": "Poison Moves ↑ 3%",
+      "ja": "どく技威力上昇3％"
+    },
+    "30014401": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "地面屬性招式威力提升1％",
+      "en": "Ground Moves ↑ 1%",
+      "ja": "じめん技威力上昇1％"
+    },
+    "30014402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "地面屬性招式威力提升2％",
+      "en": "Ground Moves ↑ 2%",
+      "ja": "じめん技威力上昇2％"
+    },
+    "30014403": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "地面屬性招式威力提升3％",
+      "en": "Ground Moves ↑ 3%",
+      "ja": "じめん技威力上昇3％"
+    },
+    "30014501": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "飛行屬性招式威力提升1％",
+      "en": "Flying Moves ↑ 1%",
+      "ja": "ひこう技威力上昇1％"
+    },
+    "30014502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "飛行屬性招式威力提升2％",
+      "en": "Flying Moves ↑ 2%",
+      "ja": "ひこう技威力上昇2％"
+    },
+    "30014503": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "飛行屬性招式威力提升3％",
+      "en": "Flying Moves ↑ 3%",
+      "ja": "ひこう技威力上昇3％"
+    },
+    "30014601": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "超能力屬性招式威力提升1％",
+      "en": "Psychic Moves ↑ 1%",
+      "ja": "エスパー技威力上昇1％"
+    },
+    "30014602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "超能力屬性招式威力提升2％",
+      "en": "Psychic Moves ↑ 2%",
+      "ja": "エスパー技威力上昇2％"
+    },
+    "30014603": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "超能力屬性招式威力提升3％",
+      "en": "Psychic Moves ↑ 3%",
+      "ja": "エスパー技威力上昇3％"
+    },
+    "30014701": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "蟲屬性招式威力提升1％",
+      "en": "Bug Moves ↑ 1%",
+      "ja": "むし技威力上昇1％"
+    },
+    "30014702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "蟲屬性招式威力提升2％",
+      "en": "Bug Moves ↑ 2%",
+      "ja": "むし技威力上昇2％"
+    },
+    "30014703": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "蟲屬性招式威力提升3％",
+      "en": "Bug Moves ↑ 3%",
+      "ja": "むし技威力上昇3％"
+    },
+    "30014801": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "岩石屬性招式威力提升1％",
+      "en": "Rock Moves ↑ 1%",
+      "ja": "いわ技威力上昇1％"
+    },
+    "30014802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "岩石屬性招式威力提升2％",
+      "en": "Rock Moves ↑ 2%",
+      "ja": "いわ技威力上昇2％"
+    },
+    "30014803": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "岩石屬性招式威力提升3％",
+      "en": "Rock Moves ↑ 3%",
+      "ja": "いわ技威力上昇3％"
+    },
+    "30014901": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "幽靈屬性招式威力提升1％",
+      "en": "Ghost Moves ↑ 1%",
+      "ja": "ゴースト技威力上昇1％"
+    },
+    "30014902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "幽靈屬性招式威力提升2％",
+      "en": "Ghost Moves ↑ 2%",
+      "ja": "ゴースト技威力上昇2％"
+    },
+    "30014903": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "幽靈屬性招式威力提升3％",
+      "en": "Ghost Moves ↑ 3%",
+      "ja": "ゴースト技威力上昇3％"
+    },
+    "30015001": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "龍屬性招式威力提升1％",
+      "en": "Dragon Moves ↑ 1%",
+      "ja": "ドラゴン技威力上昇1％"
+    },
+    "30015002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "龍屬性招式威力提升2％",
+      "en": "Dragon Moves ↑ 2%",
+      "ja": "ドラゴン技威力上昇2％"
+    },
+    "30015003": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "龍屬性招式威力提升3％",
+      "en": "Dragon Moves ↑ 3%",
+      "ja": "ドラゴン技威力上昇3％"
+    },
+    "30015101": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "惡屬性招式威力提升1％",
+      "en": "Dark Moves ↑ 1%",
+      "ja": "あく技威力上昇1％"
+    },
+    "30015102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "惡屬性招式威力提升2％",
+      "en": "Dark Moves ↑ 2%",
+      "ja": "あく技威力上昇2％"
+    },
+    "30015103": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "惡屬性招式威力提升3％",
+      "en": "Dark Moves ↑ 3%",
+      "ja": "あく技威力上昇3％"
+    },
+    "30015201": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "鋼屬性招式威力提升1％",
+      "en": "Steel Moves ↑ 1%",
+      "ja": "はがね技威力上昇1％"
+    },
+    "30015202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "鋼屬性招式威力提升2％",
+      "en": "Steel Moves ↑ 2%",
+      "ja": "はがね技威力上昇2％"
+    },
+    "30015203": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "鋼屬性招式威力提升3％",
+      "en": "Steel Moves ↑ 3%",
+      "ja": "はがね技威力上昇3％"
+    },
+    "30015301": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "妖精屬性招式威力提升1％",
+      "en": "Fairy Moves ↑ 1%",
+      "ja": "フェアリー技威力↑1％"
+    },
+    "30015302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "妖精屬性招式威力提升2％",
+      "en": "Fairy Moves ↑ 2%",
+      "ja": "フェアリー技威力↑2％"
+    },
+    "30015303": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "妖精屬性招式威力提升3％",
+      "en": "Fairy Moves ↑ 3%",
+      "ja": "フェアリー技威力↑3％"
+    },
+    "30015403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "危機時招式威力提升3％",
+      "en": "Pinch: Moves ↑ 3%",
+      "ja": "ピンチ時技威力上昇3％"
+    },
+    "30015404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "危機時招式威力提升4％",
+      "en": "Pinch: Moves ↑ 4%",
+      "ja": "ピンチ時技威力上昇4％"
+    },
+    "30015405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "危機時招式威力提升5％",
+      "en": "Pinch: Moves ↑ 5%",
+      "ja": "ピンチ時技威力上昇5％"
+    },
+    "30015503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "無傷時招式威力提升3％",
+      "en": "Unscathed: Moves ↑ 3%",
+      "ja": "無傷時技威力上昇3％"
+    },
+    "30015504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "無傷時招式威力提升4％",
+      "en": "Unscathed: Moves ↑ 4%",
+      "ja": "無傷時技威力上昇4％"
+    },
+    "30015505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "無傷時招式威力提升5％",
+      "en": "Unscathed: Moves ↑ 5%",
+      "ja": "無傷時技威力上昇5％"
+    },
+    "30015603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "異常狀態時招式威力提升3％",
+      "en": "Status Cond: Moves ↑ 3%",
+      "ja": "異常時技威力上昇3％"
+    },
+    "30015604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "異常狀態時招式威力提升4％",
+      "en": "Status Cond: Moves ↑ 4%",
+      "ja": "異常時技威力上昇4％"
+    },
+    "30015605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "異常狀態時招式威力提升5％",
+      "en": "Status Cond: Moves ↑ 5%",
+      "ja": "異常時技威力上昇5％"
+    },
+    "30020101": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "物理拍組招式威力提升1％",
+      "en": "Physical S-Moves ↑ 1%",
+      "ja": "物理Ｂ技威力上昇1％"
+    },
+    "30020102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "物理拍組招式威力提升2％",
+      "en": "Physical S-Moves ↑ 2%",
+      "ja": "物理Ｂ技威力上昇2％"
+    },
+    "30020103": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "物理拍組招式威力提升3％",
+      "en": "Physical S-Moves ↑ 3%",
+      "ja": "物理Ｂ技威力上昇3％"
+    },
+    "30020201": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "特殊拍組招式威力提升1％",
+      "en": "Special S-Moves ↑ 1%",
+      "ja": "特殊Ｂ技威力上昇1％"
+    },
+    "30020202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "特殊拍組招式威力提升2％",
+      "en": "Special S-Moves ↑ 2%",
+      "ja": "特殊Ｂ技威力上昇2％"
+    },
+    "30020203": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "特殊拍組招式威力提升3％",
+      "en": "Special S-Moves ↑ 3%",
+      "ja": "特殊Ｂ技威力上昇3％"
+    },
+    "30020301": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "拍組招式擊中要害時威力↑1％",
+      "en": "Critastrophe 1%",
+      "ja": "Ｂ技急所時威力上昇1％"
+    },
+    "30020302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "拍組招式擊中要害時威力↑2％",
+      "en": "Critastrophe 2%",
+      "ja": "Ｂ技急所時威力上昇2％"
+    },
+    "30020303": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "拍組招式擊中要害時威力↑3％",
+      "en": "Critastrophe 3%",
+      "ja": "Ｂ技急所時威力上昇3％"
+    },
+    "30020403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手灼傷時拍組招式威力提升3％",
+      "en": "Opp Burned: S-Moves ↑ 3%",
+      "ja": "相手やけど時Ｂ技↑3％"
+    },
+    "30020404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手灼傷時拍組招式威力提升4％",
+      "en": "Opp Burned: S-Moves ↑ 4%",
+      "ja": "相手やけど時Ｂ技↑4％"
+    },
+    "30020405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手灼傷時拍組招式威力提升5％",
+      "en": "Opp Burned: S-Moves ↑ 5%",
+      "ja": "相手やけど時Ｂ技↑5％"
+    },
+    "30020503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手冰凍時拍組招式威力提升3％",
+      "en": "Opp Frozen: S-Moves ↑ 3%",
+      "ja": "相手凍り時Ｂ技上昇3％"
+    },
+    "30020504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手冰凍時拍組招式威力提升4％",
+      "en": "Opp Frozen: S-Moves ↑ 4%",
+      "ja": "相手凍り時Ｂ技上昇4％"
+    },
+    "30020505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手冰凍時拍組招式威力提升5％",
+      "en": "Opp Frozen: S-Moves ↑ 5%",
+      "ja": "相手凍り時Ｂ技上昇5％"
+    },
+    "30020603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手麻痺時拍組招式威力提升3％",
+      "en": "Opp Paralyzed: S-Moves ↑ 3%",
+      "ja": "相手まひ時Ｂ技上昇3％"
+    },
+    "30020604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手麻痺時拍組招式威力提升4％",
+      "en": "Opp Paralyzed: S-Moves ↑ 4%",
+      "ja": "相手まひ時Ｂ技上昇4％"
+    },
+    "30020605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手麻痺時拍組招式威力提升5％",
+      "en": "Opp Paralyzed: S-Moves ↑ 5%",
+      "ja": "相手まひ時Ｂ技上昇5％"
+    },
+    "30020703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手中毒時拍組招式威力提升3％",
+      "en": "Opp Poisoned: S-Moves ↑ 3%",
+      "ja": "相手どく時Ｂ技上昇3％"
+    },
+    "30020704": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手中毒時拍組招式威力提升4％",
+      "en": "Opp Poisoned: S-Moves ↑ 4%",
+      "ja": "相手どく時Ｂ技上昇4％"
+    },
+    "30020705": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手中毒時拍組招式威力提升5％",
+      "en": "Opp Poisoned: S-Moves ↑ 5%",
+      "ja": "相手どく時Ｂ技上昇5％"
+    },
+    "30020803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手睡眠時拍組招式威力提升3％",
+      "en": "Opp Asleep: S-Moves ↑ 3%",
+      "ja": "相手眠り時Ｂ技上昇3％"
+    },
+    "30020804": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手睡眠時拍組招式威力提升4％",
+      "en": "Opp Asleep: S-Moves ↑ 4%",
+      "ja": "相手眠り時Ｂ技上昇4％"
+    },
+    "30020805": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手睡眠時拍組招式威力提升5％",
+      "en": "Opp Asleep: S-Moves ↑ 5%",
+      "ja": "相手眠り時Ｂ技上昇5％"
+    },
+    "30020902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "對手異常狀態時拍組招式威力提升2％",
+      "en": "Opp Status Cond: S-Moves ↑ 2%",
+      "ja": "相手異常時Ｂ技上昇2％"
+    },
+    "30020903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手異常狀態時拍組招式威力提升3％",
+      "en": "Opp Status Cond: S-Moves ↑ 3%",
+      "ja": "相手異常時Ｂ技上昇3％"
+    },
+    "30020904": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "對手異常狀態時拍組招式威力提升4％",
+      "en": "Opp Status Cond: S-Moves ↑ 4%",
+      "ja": "相手異常時Ｂ技上昇4％"
+    },
+    "30021003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手混亂時拍組招式威力提升3％",
+      "en": "Opp Confused: S-Moves ↑ 3%",
+      "ja": "相手混乱時Ｂ技上昇3％"
+    },
+    "30021004": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手混亂時拍組招式威力提升4％",
+      "en": "Opp Confused: S-Moves ↑ 4%",
+      "ja": "相手混乱時Ｂ技上昇4％"
+    },
+    "30021005": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手混亂時拍組招式威力提升5％",
+      "en": "Opp Confused: S-Moves ↑ 5%",
+      "ja": "相手混乱時Ｂ技上昇5％"
+    },
+    "30021103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手畏縮時拍組招式威力提升3％",
+      "en": "Opp Flinching: S-Moves ↑ 3%",
+      "ja": "相手怯み時Ｂ技上昇3％"
+    },
+    "30021104": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手畏縮時拍組招式威力提升4％",
+      "en": "Opp Flinching: S-Moves ↑ 4%",
+      "ja": "相手怯み時Ｂ技上昇4％"
+    },
+    "30021105": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手畏縮時拍組招式威力提升5％",
+      "en": "Opp Flinching: S-Moves ↑ 5%",
+      "ja": "相手怯み時Ｂ技上昇5％"
+    },
+    "30021203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手束縛時拍組招式威力提升3％",
+      "en": "Opp Trapped: S-Moves ↑ 3%",
+      "ja": "相手拘束時Ｂ技上昇3％"
+    },
+    "30021204": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "對手束縛時拍組招式威力提升4％",
+      "en": "Opp Trapped: S-Moves ↑ 4%",
+      "ja": "相手拘束時Ｂ技上昇4％"
+    },
+    "30021205": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "對手束縛時拍組招式威力提升5％",
+      "en": "Opp Trapped: S-Moves ↑ 5%",
+      "ja": "相手拘束時Ｂ技上昇5％"
+    },
+    "30021302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "對手妨害時拍組招式威力提升2％",
+      "en": "Opp Interference: S-Moves ↑ 2%",
+      "ja": "相手妨害時Ｂ技上昇2％"
+    },
+    "30021303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "對手妨害時拍組招式威力提升3％",
+      "en": "Opp Interference: S-Moves ↑ 3%",
+      "ja": "相手妨害時Ｂ技上昇3％"
+    },
+    "30021304": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "對手妨害時拍組招式威力提升4％",
+      "en": "Opp Interference: S-Moves ↑ 4%",
+      "ja": "相手妨害時Ｂ技上昇4％"
+    },
+    "30021401": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "對手異常狀態妨害時拍組招式↑1％",
+      "en": "Opp Int or Status Cond: S-Moves ↑ 1%",
+      "ja": "相手異常妨害時Ｂ技↑1％"
+    },
+    "30021402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "對手異常狀態妨害時拍組招式↑2％",
+      "en": "Opp Int or Status Cond: S-Moves ↑ 2%",
+      "ja": "相手異常妨害時Ｂ技↑2％"
+    },
+    "30021403": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "對手異常狀態妨害時拍組招式↑3％",
+      "en": "Opp Int or Status Cond: S-Moves ↑ 3%",
+      "ja": "相手異常妨害時Ｂ技↑3％"
+    },
+    "30021502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "晴天時拍組招式威力提升2％",
+      "en": "Solar Flare 2%",
+      "ja": "晴れ時Ｂ技威力上昇2％"
+    },
+    "30021503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "晴天時拍組招式威力提升3％",
+      "en": "Solar Flare 3%",
+      "ja": "晴れ時Ｂ技威力上昇3％"
+    },
+    "30021504": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "晴天時拍組招式威力提升4％",
+      "en": "Solar Flare 4%",
+      "ja": "晴れ時Ｂ技威力上昇4％"
+    },
+    "30021602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "下雨時拍組招式威力提升2％",
+      "en": "Shower Power 2%",
+      "ja": "雨時Ｂ技威力上昇2％"
+    },
+    "30021603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "下雨時拍組招式威力提升3％",
+      "en": "Shower Power 3%",
+      "ja": "雨時Ｂ技威力上昇3％"
+    },
+    "30021604": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "下雨時拍組招式威力提升4％",
+      "en": "Shower Power 4%",
+      "ja": "雨時Ｂ技威力上昇4％"
+    },
+    "30021702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "冰雹時拍組招式威力提升2％",
+      "en": "Hail: S-Moves ↑ 2%",
+      "ja": "あられ時Ｂ技威力↑2％"
+    },
+    "30021703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "冰雹時拍組招式威力提升3％",
+      "en": "Hail: S-Moves ↑ 3%",
+      "ja": "あられ時Ｂ技威力↑3％"
+    },
+    "30021704": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "冰雹時拍組招式威力提升4％",
+      "en": "Hail: S-Moves ↑ 4%",
+      "ja": "あられ時Ｂ技威力↑4％"
+    },
+    "30021802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "沙暴時拍組招式威力提升2％",
+      "en": "Sand Blaster 2%",
+      "ja": "砂嵐時Ｂ技威力上昇2％"
+    },
+    "30021803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "沙暴時拍組招式威力提升3％",
+      "en": "Sand Blaster 3%",
+      "ja": "砂嵐時Ｂ技威力上昇3％"
+    },
+    "30021804": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "沙暴時拍組招式威力提升4％",
+      "en": "Sand Blaster 4%",
+      "ja": "砂嵐時Ｂ技威力上昇4％"
+    },
+    "30021902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "電氣場地時拍組招式威力提升2％",
+      "en": "Sync Induction 2%",
+      "ja": "ＥＦ時Ｂ技威力上昇2％"
+    },
+    "30021903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "電氣場地時拍組招式威力提升3％",
+      "en": "Sync Induction 3%",
+      "ja": "ＥＦ時Ｂ技威力上昇3％"
+    },
+    "30021904": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "電氣場地時拍組招式威力提升4％",
+      "en": "Sync Induction 4%",
+      "ja": "ＥＦ時Ｂ技威力上昇4％"
+    },
+    "30022002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "青草場地時拍組招式威力提升2％",
+      "en": "Grassy Terrain: S-Moves ↑ 2%",
+      "ja": "ＧＦ時Ｂ技威力上昇2％"
+    },
+    "30022003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "青草場地時拍組招式威力提升3％",
+      "en": "Grassy Terrain: S-Moves ↑ 3%",
+      "ja": "ＧＦ時Ｂ技威力上昇3％"
+    },
+    "30022004": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "青草場地時拍組招式威力提升4％",
+      "en": "Grassy Terrain: S-Moves ↑ 4%",
+      "ja": "ＧＦ時Ｂ技威力上昇4％"
+    },
+    "30022102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "精神場地時拍組招式威力提升2％",
+      "en": "Psychic Terrain: S-Moves ↑ 2%",
+      "ja": "ＰＦ時Ｂ技威力上昇2％"
+    },
+    "30022103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "精神場地時拍組招式威力提升3％",
+      "en": "Psychic Terrain: S-Moves ↑ 3%",
+      "ja": "ＰＦ時Ｂ技威力上昇3％"
+    },
+    "30022104": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "精神場地時拍組招式威力提升4％",
+      "en": "Psychic Terrain: S-Moves ↑ 4%",
+      "ja": "ＰＦ時Ｂ技威力上昇4％"
+    },
+    "30022202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "淨空領域時拍組招式威力提升2％",
+      "en": "Normal Zone: S-Moves ↑ 2%",
+      "ja": "まっさらゾーン時Ｂ技↑2％"
+    },
+    "30022203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "淨空領域時拍組招式威力提升3％",
+      "en": "Normal Zone: S-Moves ↑ 3%",
+      "ja": "まっさらゾーン時Ｂ技↑3％"
+    },
+    "30022204": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "淨空領域時拍組招式威力提升4％",
+      "en": "Normal Zone: S-Moves ↑ 4%",
+      "ja": "まっさらゾーン時Ｂ技↑4％"
+    },
+    "30022302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "冰柱領域時拍組招式威力提升2％",
+      "en": "Ice Zone: S-Moves ↑ 2%",
+      "ja": "つららゾーン時Ｂ技↑2％"
+    },
+    "30022303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "冰柱領域時拍組招式威力提升3％",
+      "en": "Ice Zone: S-Moves ↑ 3%",
+      "ja": "つららゾーン時Ｂ技↑3％"
+    },
+    "30022304": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "冰柱領域時拍組招式威力提升4％",
+      "en": "Ice Zone: S-Moves ↑ 4%",
+      "ja": "つららゾーン時Ｂ技↑4％"
+    },
+    "30022402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "拳頭領域時拍組招式威力提升2％",
+      "en": "Fighting Zone: S-Moves ↑ 2%",
+      "ja": "こぶしゾーン時Ｂ技↑2％"
+    },
+    "30022403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "拳頭領域時拍組招式威力提升3％",
+      "en": "Fighting Zone: S-Moves ↑ 3%",
+      "ja": "こぶしゾーン時Ｂ技↑3％"
+    },
+    "30022404": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "拳頭領域時拍組招式威力提升4％",
+      "en": "Fighting Zone: S-Moves ↑ 4%",
+      "ja": "こぶしゾーン時Ｂ技↑4％"
+    },
+    "30022502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "劇毒領域時拍組招式威力提升2％",
+      "en": "Poison Zone: S-Moves ↑ 2%",
+      "ja": "もうどくゾーン時Ｂ技↑2％"
+    },
+    "30022503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "劇毒領域時拍組招式威力提升3％",
+      "en": "Poison Zone: S-Moves ↑ 3%",
+      "ja": "もうどくゾーン時Ｂ技↑3％"
+    },
+    "30022504": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "劇毒領域時拍組招式威力提升4％",
+      "en": "Poison Zone: S-Moves ↑ 4%",
+      "ja": "もうどくゾーン時Ｂ技↑4％"
+    },
+    "30022602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "大地領域時拍組招式威力提升2％",
+      "en": "Ground Zone: S-Moves ↑ 2%",
+      "ja": "だいちゾーン時Ｂ技↑2％"
+    },
+    "30022603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "大地領域時拍組招式威力提升3％",
+      "en": "Ground Zone: S-Moves ↑ 3%",
+      "ja": "だいちゾーン時Ｂ技↑3％"
+    },
+    "30022604": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "大地領域時拍組招式威力提升4％",
+      "en": "Ground Zone: S-Moves ↑ 4%",
+      "ja": "だいちゾーン時Ｂ技↑4％"
+    },
+    "30022702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "藍天領域時拍組招式威力提升2％",
+      "en": "Flying Zone: S-Moves ↑ 2%",
+      "ja": "あおぞらゾーン時Ｂ技↑2％"
+    },
+    "30022703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "藍天領域時拍組招式威力提升3％",
+      "en": "Flying Zone: S-Moves ↑ 3%",
+      "ja": "あおぞらゾーン時Ｂ技↑3％"
+    },
+    "30022704": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "藍天領域時拍組招式威力提升4％",
+      "en": "Flying Zone: S-Moves ↑ 4%",
+      "ja": "あおぞらゾーン時Ｂ技↑4％"
+    },
+    "30022802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "玉蟲領域時拍組招式威力提升2％",
+      "en": "Bug Zone: S-Moves ↑ 2%",
+      "ja": "たまむしゾーン時Ｂ技↑2％"
+    },
+    "30022803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "玉蟲領域時拍組招式威力提升3％",
+      "en": "Bug Zone: S-Moves ↑ 3%",
+      "ja": "たまむしゾーン時Ｂ技↑3％"
+    },
+    "30022804": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "玉蟲領域時拍組招式威力提升4％",
+      "en": "Bug Zone: S-Moves ↑ 4%",
+      "ja": "たまむしゾーン時Ｂ技↑4％"
+    },
+    "30022902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "岩石領域時拍組招式威力提升2％",
+      "en": "Rock Zone: S-Moves ↑ 2%",
+      "ja": "がんせきゾーン時Ｂ技↑2％"
+    },
+    "30022903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "岩石領域時拍組招式威力提升3％",
+      "en": "Rock Zone: S-Moves ↑ 3%",
+      "ja": "がんせきゾーン時Ｂ技↑3％"
+    },
+    "30022904": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "岩石領域時拍組招式威力提升4％",
+      "en": "Rock Zone: S-Moves ↑ 4%",
+      "ja": "がんせきゾーン時Ｂ技↑4％"
+    },
+    "30023002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "妖怪領域時拍組招式威力提升2％",
+      "en": "Ghost Zone: S-Moves ↑ 2%",
+      "ja": "もののけゾーン時Ｂ技↑2％"
+    },
+    "30023003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "妖怪領域時拍組招式威力提升3％",
+      "en": "Ghost Zone: S-Moves ↑ 3%",
+      "ja": "もののけゾーン時Ｂ技↑3％"
+    },
+    "30023004": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "妖怪領域時拍組招式威力提升4％",
+      "en": "Ghost Zone: S-Moves ↑ 4%",
+      "ja": "もののけゾーン時Ｂ技↑4％"
+    },
+    "30023102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "龍之領域時拍組招式威力提升2％",
+      "en": "Dragon Zone: S-Moves ↑ 2%",
+      "ja": "りゅうゾーン時Ｂ技↑2％"
+    },
+    "30023103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "龍之領域時拍組招式威力提升3％",
+      "en": "Dragon Zone: S-Moves ↑ 3%",
+      "ja": "りゅうゾーン時Ｂ技↑3％"
+    },
+    "30023104": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "龍之領域時拍組招式威力提升4％",
+      "en": "Dragon Zone: S-Moves ↑ 4%",
+      "ja": "りゅうゾーン時Ｂ技↑4％"
+    },
+    "30023202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "惡顏領域時拍組招式威力提升2％",
+      "en": "Dark Zone: S-Moves ↑ 2%",
+      "ja": "こわもてゾーン時Ｂ技↑2％"
+    },
+    "30023203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "惡顏領域時拍組招式威力提升3％",
+      "en": "Dark Zone: S-Moves ↑ 3%",
+      "ja": "こわもてゾーン時Ｂ技↑3％"
+    },
+    "30023204": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "惡顏領域時拍組招式威力提升4％",
+      "en": "Dark Zone: S-Moves ↑ 4%",
+      "ja": "こわもてゾーン時Ｂ技↑4％"
+    },
+    "30023302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "鋼鐵領域時拍組招式威力提升2％",
+      "en": "Steel Zone: S-Moves ↑ 2%",
+      "ja": "こうてつゾーン時Ｂ技↑2％"
+    },
+    "30023303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "鋼鐵領域時拍組招式威力提升3％",
+      "en": "Steel Zone: S-Moves ↑ 3%",
+      "ja": "こうてつゾーン時Ｂ技↑3％"
+    },
+    "30023304": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "鋼鐵領域時拍組招式威力提升4％",
+      "en": "Steel Zone: S-Moves ↑ 4%",
+      "ja": "こうてつゾーン時Ｂ技↑4％"
+    },
+    "30023402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "妖精領域時拍組招式威力提升2％",
+      "en": "Fairy Zone: S-Moves ↑ 2%",
+      "ja": "せいれいゾーン時Ｂ技↑2％"
+    },
+    "30023403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "妖精領域時拍組招式威力提升3％",
+      "en": "Fairy Zone: S-Moves ↑ 3%",
+      "ja": "せいれいゾーン時Ｂ技↑3％"
+    },
+    "30023404": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "妖精領域時拍組招式威力提升4％",
+      "en": "Fairy Zone: S-Moves ↑ 4%",
+      "ja": "せいれいゾーン時Ｂ技↑4％"
+    },
+    "30023501": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "天氣場地領域變化時拍組招式↑1％",
+      "en": "WTZ Change: S-Moves ↑ 1%",
+      "ja": "天気フィールドゾーン変化時Ｂ技↑1％"
+    },
+    "30023502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "天氣場地領域變化時拍組招式↑2％",
+      "en": "WTZ Change: S-Moves ↑ 2%",
+      "ja": "天気フィールドゾーン変化時Ｂ技↑2％"
+    },
+    "30023503": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "天氣場地領域變化時拍組招式↑3％",
+      "en": "WTZ Change: S-Moves ↑ 3%",
+      "ja": "天気フィールドゾーン変化時Ｂ技↑3％"
+    },
+    "30023601": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "一般屬性拍組招式威力提升1％",
+      "en": "Normal S-Moves ↑ 1%",
+      "ja": "ノーマルＢ技威力↑1％"
+    },
+    "30023602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "一般屬性拍組招式威力提升2％",
+      "en": "Normal S-Moves ↑ 2%",
+      "ja": "ノーマルＢ技威力↑2％"
+    },
+    "30023603": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "一般屬性拍組招式威力提升3％",
+      "en": "Normal S-Moves ↑ 3%",
+      "ja": "ノーマルＢ技威力↑3％"
+    },
+    "30023701": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "火屬性拍組招式威力提升1％",
+      "en": "Fire S-Moves ↑ 1%",
+      "ja": "ほのおＢ技威力上昇1％"
+    },
+    "30023702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "火屬性拍組招式威力提升2％",
+      "en": "Fire S-Moves ↑ 2%",
+      "ja": "ほのおＢ技威力上昇2％"
+    },
+    "30023703": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "火屬性拍組招式威力提升3％",
+      "en": "Fire S-Moves ↑ 3%",
+      "ja": "ほのおＢ技威力上昇3％"
+    },
+    "30023801": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "水屬性拍組招式威力提升1％",
+      "en": "Water S-Moves ↑ 1%",
+      "ja": "みずＢ技威力上昇1％"
+    },
+    "30023802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "水屬性拍組招式威力提升2％",
+      "en": "Water S-Moves ↑ 2%",
+      "ja": "みずＢ技威力上昇2％"
+    },
+    "30023803": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "水屬性拍組招式威力提升3％",
+      "en": "Water S-Moves ↑ 3%",
+      "ja": "みずＢ技威力上昇3％"
+    },
+    "30023901": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "電屬性拍組招式威力提升1％",
+      "en": "Electric S-Moves ↑ 1%",
+      "ja": "でんきＢ技威力上昇1％"
+    },
+    "30023902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "電屬性拍組招式威力提升2％",
+      "en": "Electric S-Moves ↑ 2%",
+      "ja": "でんきＢ技威力上昇2％"
+    },
+    "30023903": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "電屬性拍組招式威力提升3％",
+      "en": "Electric S-Moves ↑ 3%",
+      "ja": "でんきＢ技威力上昇3％"
+    },
+    "30024001": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "草屬性拍組招式威力提升1％",
+      "en": "Grass S-Moves ↑ 1%",
+      "ja": "くさＢ技威力上昇1％"
+    },
+    "30024002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "草屬性拍組招式威力提升2％",
+      "en": "Grass S-Moves ↑ 2%",
+      "ja": "くさＢ技威力上昇2％"
+    },
+    "30024003": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "草屬性拍組招式威力提升3％",
+      "en": "Grass S-Moves ↑ 3%",
+      "ja": "くさＢ技威力上昇3％"
+    },
+    "30024101": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "冰屬性拍組招式威力提升1％",
+      "en": "Ice S-Moves ↑ 1%",
+      "ja": "こおりＢ技威力上昇1％"
+    },
+    "30024102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "冰屬性拍組招式威力提升2％",
+      "en": "Ice S-Moves ↑ 2%",
+      "ja": "こおりＢ技威力上昇2％"
+    },
+    "30024103": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "冰屬性拍組招式威力提升3％",
+      "en": "Ice S-Moves ↑ 3%",
+      "ja": "こおりＢ技威力上昇3％"
+    },
+    "30024201": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "格鬥屬性拍組招式威力提升1％",
+      "en": "Fighting S-Moves ↑ 1%",
+      "ja": "かくとうＢ技威力↑1％"
+    },
+    "30024202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "格鬥屬性拍組招式威力提升2％",
+      "en": "Fighting S-Moves ↑ 2%",
+      "ja": "かくとうＢ技威力↑2％"
+    },
+    "30024203": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "格鬥屬性拍組招式威力提升3％",
+      "en": "Fighting S-Moves ↑ 3%",
+      "ja": "かくとうＢ技威力↑3％"
+    },
+    "30024301": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "毒屬性拍組招式威力提升1％",
+      "en": "Poison S-Moves ↑ 1%",
+      "ja": "どくＢ技威力上昇1％"
+    },
+    "30024302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "毒屬性拍組招式威力提升2％",
+      "en": "Poison S-Moves ↑ 2%",
+      "ja": "どくＢ技威力上昇2％"
+    },
+    "30024303": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "毒屬性拍組招式威力提升3％",
+      "en": "Poison S-Moves ↑ 3%",
+      "ja": "どくＢ技威力上昇3％"
+    },
+    "30024401": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "地面屬性拍組招式威力提升1％",
+      "en": "Ground S-Moves ↑ 1%",
+      "ja": "じめんＢ技威力上昇1％"
+    },
+    "30024402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "地面屬性拍組招式威力提升2％",
+      "en": "Ground S-Moves ↑ 2%",
+      "ja": "じめんＢ技威力上昇2％"
+    },
+    "30024403": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "地面屬性拍組招式威力提升3％",
+      "en": "Ground S-Moves ↑ 3%",
+      "ja": "じめんＢ技威力上昇3％"
+    },
+    "30024501": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "飛行屬性拍組招式威力提升1％",
+      "en": "Flying S-Moves ↑ 1%",
+      "ja": "ひこうＢ技威力上昇1％"
+    },
+    "30024502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "飛行屬性拍組招式威力提升2％",
+      "en": "Flying S-Moves ↑ 2%",
+      "ja": "ひこうＢ技威力上昇2％"
+    },
+    "30024503": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "飛行屬性拍組招式威力提升3％",
+      "en": "Flying S-Moves ↑ 3%",
+      "ja": "ひこうＢ技威力上昇3％"
+    },
+    "30024601": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "超能力屬性拍組招式威力提升1％",
+      "en": "Psychic S-Moves ↑ 1%",
+      "ja": "エスパーＢ技威力↑1％"
+    },
+    "30024602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "超能力屬性拍組招式威力提升2％",
+      "en": "Psychic S-Moves ↑ 2%",
+      "ja": "エスパーＢ技威力↑2％"
+    },
+    "30024603": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "超能力屬性拍組招式威力提升3％",
+      "en": "Psychic S-Moves ↑ 3%",
+      "ja": "エスパーＢ技威力↑3％"
+    },
+    "30024701": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "蟲屬性拍組招式威力提升1％",
+      "en": "Bug S-Moves ↑ 1%",
+      "ja": "むしＢ技威力上昇1％"
+    },
+    "30024702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "蟲屬性拍組招式威力提升2％",
+      "en": "Bug S-Moves ↑ 2%",
+      "ja": "むしＢ技威力上昇2％"
+    },
+    "30024703": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "蟲屬性拍組招式威力提升3％",
+      "en": "Bug S-Moves ↑ 3%",
+      "ja": "むしＢ技威力上昇3％"
+    },
+    "30024801": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "岩石屬性拍組招式威力提升1％",
+      "en": "Rock S-Moves ↑ 1%",
+      "ja": "いわＢ技威力上昇1％"
+    },
+    "30024802": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "岩石屬性拍組招式威力提升2％",
+      "en": "Rock S-Moves ↑ 2%",
+      "ja": "いわＢ技威力上昇2％"
+    },
+    "30024803": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "岩石屬性拍組招式威力提升3％",
+      "en": "Rock S-Moves ↑ 3%",
+      "ja": "いわＢ技威力上昇3％"
+    },
+    "30024901": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "幽靈屬性拍組招式威力提升1％",
+      "en": "Ghost S-Moves ↑ 1%",
+      "ja": "ゴーストＢ技威力↑1％"
+    },
+    "30024902": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "幽靈屬性拍組招式威力提升2％",
+      "en": "Ghost S-Moves ↑ 2%",
+      "ja": "ゴーストＢ技威力↑2％"
+    },
+    "30024903": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "幽靈屬性拍組招式威力提升3％",
+      "en": "Ghost S-Moves ↑ 3%",
+      "ja": "ゴーストＢ技威力↑3％"
+    },
+    "30025001": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "龍屬性拍組招式威力提升1％",
+      "en": "Dragon S-Moves ↑ 1%",
+      "ja": "ドラゴンＢ技威力↑1％"
+    },
+    "30025002": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "龍屬性拍組招式威力提升2％",
+      "en": "Dragon S-Moves ↑ 2%",
+      "ja": "ドラゴンＢ技威力↑2％"
+    },
+    "30025003": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "龍屬性拍組招式威力提升3％",
+      "en": "Dragon S-Moves ↑ 3%",
+      "ja": "ドラゴンＢ技威力↑3％"
+    },
+    "30025101": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "惡屬性拍組招式威力提升1％",
+      "en": "Dark S-Moves ↑ 1%",
+      "ja": "あくＢ技威力上昇1％"
+    },
+    "30025102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "惡屬性拍組招式威力提升2％",
+      "en": "Dark S-Moves ↑ 2%",
+      "ja": "あくＢ技威力上昇2％"
+    },
+    "30025103": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "惡屬性拍組招式威力提升3％",
+      "en": "Dark S-Moves ↑ 3%",
+      "ja": "あくＢ技威力上昇3％"
+    },
+    "30025201": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "鋼屬性拍組招式威力提升1％",
+      "en": "Steel S-Moves ↑ 1%",
+      "ja": "はがねＢ技威力上昇1％"
+    },
+    "30025202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "鋼屬性拍組招式威力提升2％",
+      "en": "Steel S-Moves ↑ 2%",
+      "ja": "はがねＢ技威力上昇2％"
+    },
+    "30025203": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "鋼屬性拍組招式威力提升3％",
+      "en": "Steel S-Moves ↑ 3%",
+      "ja": "はがねＢ技威力上昇3％"
+    },
+    "30025301": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "妖精屬性拍組招式威力提升1％",
+      "en": "Fairy S-Moves ↑ 1%",
+      "ja": "フェアリーＢ技上昇1％"
+    },
+    "30025302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "妖精屬性拍組招式威力提升2％",
+      "en": "Fairy S-Moves ↑ 2%",
+      "ja": "フェアリーＢ技上昇2％"
+    },
+    "30025303": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "妖精屬性拍組招式威力提升3％",
+      "en": "Fairy S-Moves ↑ 3%",
+      "ja": "フェアリーＢ技上昇3％"
+    },
+    "30025403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "危機時拍組招式威力提升3％",
+      "en": "Pinch: S-Moves ↑ 3%",
+      "ja": "ピンチ時Ｂ技威力↑3％"
+    },
+    "30025404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "危機時拍組招式威力提升4％",
+      "en": "Pinch: S-Moves ↑ 4%",
+      "ja": "ピンチ時Ｂ技威力↑4％"
+    },
+    "30025405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "危機時拍組招式威力提升5％",
+      "en": "Pinch: S-Moves ↑ 5%",
+      "ja": "ピンチ時Ｂ技威力↑5％"
+    },
+    "30025503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "無傷時拍組招式威力提升3％",
+      "en": "Unscathed: S-Moves ↑ 3%",
+      "ja": "無傷時Ｂ技威力上昇3％"
+    },
+    "30025504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "無傷時拍組招式威力提升4％",
+      "en": "Unscathed: S-Moves ↑ 4%",
+      "ja": "無傷時Ｂ技威力上昇4％"
+    },
+    "30025505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "無傷時拍組招式威力提升5％",
+      "en": "Unscathed: S-Moves ↑ 5%",
+      "ja": "無傷時Ｂ技威力上昇5％"
+    },
+    "30025603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "異常狀態時拍組招式威力提升3％",
+      "en": "Status Cond: S-Moves ↑ 3%",
+      "ja": "異常時Ｂ技威力上昇3％"
+    },
+    "30025604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "異常狀態時拍組招式威力提升4％",
+      "en": "Status Cond: S-Moves ↑ 4%",
+      "ja": "異常時Ｂ技威力上昇4％"
+    },
+    "30025605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "異常狀態時拍組招式威力提升5％",
+      "en": "Status Cond: S-Moves ↑ 5%",
+      "ja": "異常時Ｂ技威力上昇5％"
+    },
+    "30030101": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "減輕攻擊招式傷害1％",
+      "en": "Attack Move DR 1%",
+      "ja": "攻撃技ダメージ軽減1％"
+    },
+    "30030102": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "減輕攻擊招式傷害2％",
+      "en": "Attack Move DR 2%",
+      "ja": "攻撃技ダメージ軽減2％"
+    },
+    "30030103": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "減輕攻擊招式傷害3％",
+      "en": "Attack Move DR 3%",
+      "ja": "攻撃技ダメージ軽減3％"
+    },
+    "30030201": {
+      "percent": 1,
+      "isBest": false,
+      "zh-TW": "減輕拍組招式傷害1％",
+      "en": "S-Move DR 1%",
+      "ja": "Ｂ技ダメージ軽減1％"
+    },
+    "30030202": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "減輕拍組招式傷害2％",
+      "en": "S-Move DR 2%",
+      "ja": "Ｂ技ダメージ軽減2％"
+    },
+    "30030203": {
+      "percent": 3,
+      "isBest": true,
+      "zh-TW": "減輕拍組招式傷害3％",
+      "en": "S-Move DR 3%",
+      "ja": "Ｂ技ダメージ軽減3％"
+    },
+    "30030302": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "減輕物理招式傷害2％",
+      "en": "Physical Move DR 2%",
+      "ja": "物理技ダメージ軽減2％"
+    },
+    "30030303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "減輕物理招式傷害3％",
+      "en": "Physical Move DR 3%",
+      "ja": "物理技ダメージ軽減3％"
+    },
+    "30030304": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "減輕物理招式傷害4％",
+      "en": "Physical Move DR 4%",
+      "ja": "物理技ダメージ軽減4％"
+    },
+    "30030402": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "減輕特殊招式傷害2％",
+      "en": "Special Move DR 2%",
+      "ja": "特殊技ダメージ軽減2％"
+    },
+    "30030403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "減輕特殊招式傷害3％",
+      "en": "Special Move DR 3%",
+      "ja": "特殊技ダメージ軽減3％"
+    },
+    "30030404": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "減輕特殊招式傷害4％",
+      "en": "Special Move DR 4%",
+      "ja": "特殊技ダメージ軽減4％"
+    },
+    "30030502": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "減輕物理拍組招式傷害2％",
+      "en": "Physical S-Move DR 2%",
+      "ja": "物理Ｂ技軽減2％"
+    },
+    "30030503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "減輕物理拍組招式傷害3％",
+      "en": "Physical S-Move DR 3%",
+      "ja": "物理Ｂ技軽減3％"
+    },
+    "30030504": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "減輕物理拍組招式傷害4％",
+      "en": "Physical S-Move DR 4%",
+      "ja": "物理Ｂ技軽減4％"
+    },
+    "30030602": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "減輕特殊拍組招式傷害2％",
+      "en": "Special S-Move DR 2%",
+      "ja": "特殊Ｂ技軽減2％"
+    },
+    "30030603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "減輕特殊拍組招式傷害3％",
+      "en": "Special S-Move DR 3%",
+      "ja": "特殊Ｂ技軽減3％"
+    },
+    "30030604": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "減輕特殊拍組招式傷害4％",
+      "en": "Special S-Move DR 4%",
+      "ja": "特殊Ｂ技軽減4％"
+    },
+    "30030703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "晴天時寶可夢／拍組招式傷害↓3％",
+      "en": "Sunny: P-Move DR & S-Move DR 3%",
+      "ja": "晴れ時Ｐ技Ｂ技軽減3％"
+    },
+    "30030704": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "晴天時寶可夢／拍組招式傷害↓4％",
+      "en": "Sunny: P-Move DR & S-Move DR 4%",
+      "ja": "晴れ時Ｐ技Ｂ技軽減4％"
+    },
+    "30030705": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "晴天時寶可夢／拍組招式傷害↓5％",
+      "en": "Sunny: P-Move DR & S-Move DR 5%",
+      "ja": "晴れ時Ｐ技Ｂ技軽減5％"
+    },
+    "30030803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "下雨時寶可夢／拍組招式傷害↓3％",
+      "en": "Rainy: P-Move DR & S-Move DR 3%",
+      "ja": "雨時Ｐ技Ｂ技軽減3％"
+    },
+    "30030804": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "下雨時寶可夢／拍組招式傷害↓4％",
+      "en": "Rainy: P-Move DR & S-Move DR 4%",
+      "ja": "雨時Ｐ技Ｂ技軽減4％"
+    },
+    "30030805": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "下雨時寶可夢／拍組招式傷害↓5％",
+      "en": "Rainy: P-Move DR & S-Move DR 5%",
+      "ja": "雨時Ｐ技Ｂ技軽減5％"
+    },
+    "30030903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "冰雹時寶可夢／拍組招式傷害↓3％",
+      "en": "Hail: P-Move DR & S-Move DR 3%",
+      "ja": "あられ時Ｐ技Ｂ技軽減3％"
+    },
+    "30030904": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "冰雹時寶可夢／拍組招式傷害↓4％",
+      "en": "Hail: P-Move DR & S-Move DR 4%",
+      "ja": "あられ時Ｐ技Ｂ技軽減4％"
+    },
+    "30030905": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "冰雹時寶可夢／拍組招式傷害↓5％",
+      "en": "Hail: P-Move DR & S-Move DR 5%",
+      "ja": "あられ時Ｐ技Ｂ技軽減5％"
+    },
+    "30031003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "沙暴時寶可夢／拍組招式傷害↓3％",
+      "en": "Sandstorm: P-Move DR & S-Move DR 3%",
+      "ja": "砂嵐時Ｐ技Ｂ技軽減3％"
+    },
+    "30031004": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "沙暴時寶可夢／拍組招式傷害↓4％",
+      "en": "Sandstorm: P-Move DR & S-Move DR 4%",
+      "ja": "砂嵐時Ｐ技Ｂ技軽減4％"
+    },
+    "30031005": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "沙暴時寶可夢／拍組招式傷害↓5％",
+      "en": "Sandstorm: P-Move DR & S-Move DR 5%",
+      "ja": "砂嵐時Ｐ技Ｂ技軽減5％"
+    },
+    "30031103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "電氣場地時寶可夢／拍組招式傷害↓3％",
+      "en": "Electric Terrain: P-Move DR & S-Move DR 3%",
+      "ja": "ＥＦ時Ｐ技Ｂ技軽減3％"
+    },
+    "30031104": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "電氣場地時寶可夢／拍組招式傷害↓4％",
+      "en": "Electric Terrain: P-Move DR & S-Move DR 4%",
+      "ja": "ＥＦ時Ｐ技Ｂ技軽減4％"
+    },
+    "30031105": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "電氣場地時寶可夢／拍組招式傷害↓5％",
+      "en": "Electric Terrain: P-Move DR & S-Move DR 5%",
+      "ja": "ＥＦ時Ｐ技Ｂ技軽減5％"
+    },
+    "30031203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "青草場地時寶可夢／拍組招式傷害↓3％",
+      "en": "Grassy Terrain: P-Move DR & S-Move DR 3%",
+      "ja": "ＧＦ時Ｐ技Ｂ技軽減3％"
+    },
+    "30031204": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "青草場地時寶可夢／拍組招式傷害↓4％",
+      "en": "Grassy Terrain: P-Move DR & S-Move DR 4%",
+      "ja": "ＧＦ時Ｐ技Ｂ技軽減4％"
+    },
+    "30031205": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "青草場地時寶可夢／拍組招式傷害↓5％",
+      "en": "Grassy Terrain: P-Move DR & S-Move DR 5%",
+      "ja": "ＧＦ時Ｐ技Ｂ技軽減5％"
+    },
+    "30031303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "精神場地時寶可夢／拍組招式傷害↓3％",
+      "en": "Psychic Terrain: P-Move DR & S-Move DR 3%",
+      "ja": "ＰＦ時Ｐ技Ｂ技軽減3％"
+    },
+    "30031304": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "精神場地時寶可夢／拍組招式傷害↓4％",
+      "en": "Psychic Terrain: P-Move DR & S-Move DR 4%",
+      "ja": "ＰＦ時Ｐ技Ｂ技軽減4％"
+    },
+    "30031305": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "精神場地時寶可夢／拍組招式傷害↓5％",
+      "en": "Psychic Terrain: P-Move DR & S-Move DR 5%",
+      "ja": "ＰＦ時Ｐ技Ｂ技軽減5％"
+    },
+    "30031403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "淨空領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Normal Zone: P-Move DR & S-Move DR 3%",
+      "ja": "まっさらゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30031404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "淨空領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Normal Zone: P-Move DR & S-Move DR 4%",
+      "ja": "まっさらゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30031405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "淨空領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Normal Zone: P-Move DR & S-Move DR 5%",
+      "ja": "まっさらゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30031503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "冰柱領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Ice Zone: P-Move DR & S-Move DR 3%",
+      "ja": "つららゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30031504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "冰柱領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Ice Zone: P-Move DR & S-Move DR 4%",
+      "ja": "つららゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30031505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "冰柱領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Ice Zone: P-Move DR & S-Move DR 5%",
+      "ja": "つららゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30031603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "拳頭領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Fighting Zone: P-Move DR & S-Move DR 3%",
+      "ja": "こぶしゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30031604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "拳頭領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Fighting Zone: P-Move DR & S-Move DR 4%",
+      "ja": "こぶしゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30031605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "拳頭領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Fighting Zone: P-Move DR & S-Move DR 5%",
+      "ja": "こぶしゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30031703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "劇毒領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Poison Zone: P-Move DR & S-Move DR 3%",
+      "ja": "もうどくゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30031704": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "劇毒領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Poison Zone: P-Move DR & S-Move DR 4%",
+      "ja": "もうどくゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30031705": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "劇毒領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Poison Zone: P-Move DR & S-Move DR 5%",
+      "ja": "もうどくゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30031803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "大地領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Ground Zone: P-Move DR & S-Move DR 3%",
+      "ja": "だいちゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30031804": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "大地領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Ground Zone: P-Move DR & S-Move DR 4%",
+      "ja": "だいちゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30031805": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "大地領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Ground Zone: P-Move DR & S-Move DR 5%",
+      "ja": "だいちゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30031903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "藍天領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Flying Zone: P-Move DR & S-Move DR 3%",
+      "ja": "あおぞらゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30031904": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "藍天領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Flying Zone: P-Move DR & S-Move DR 4%",
+      "ja": "あおぞらゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30031905": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "藍天領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Flying Zone: P-Move DR & S-Move DR 5%",
+      "ja": "あおぞらゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "玉蟲領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Bug Zone: P-Move DR & S-Move DR 3%",
+      "ja": "たまむしゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30032004": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "玉蟲領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Bug Zone: P-Move DR & S-Move DR 4%",
+      "ja": "たまむしゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30032005": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "玉蟲領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Bug Zone: P-Move DR & S-Move DR 5%",
+      "ja": "たまむしゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "岩石領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Rock Zone: P-Move DR & S-Move DR 3%",
+      "ja": "がんせきゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30032104": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "岩石領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Rock Zone: P-Move DR & S-Move DR 4%",
+      "ja": "がんせきゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30032105": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "岩石領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Rock Zone: P-Move DR & S-Move DR 5%",
+      "ja": "がんせきゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "妖怪領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Ghost Zone: P-Move DR & S-Move DR 3%",
+      "ja": "もののけゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30032204": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "妖怪領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Ghost Zone: P-Move DR & S-Move DR 4%",
+      "ja": "もののけゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30032205": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "妖怪領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Ghost Zone: P-Move DR & S-Move DR 5%",
+      "ja": "もののけゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "龍之領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Dragon Zone: P-Move DR & S-Move DR 3%",
+      "ja": "りゅうゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30032304": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "龍之領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Dragon Zone: P-Move DR & S-Move DR 4%",
+      "ja": "りゅうゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30032305": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "龍之領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Dragon Zone: P-Move DR & S-Move DR 5%",
+      "ja": "りゅうゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "惡顏領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Dark Zone: P-Move DR & S-Move DR 3%",
+      "ja": "こわもてゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30032404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "惡顏領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Dark Zone: P-Move DR & S-Move DR 4%",
+      "ja": "こわもてゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30032405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "惡顏領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Dark Zone: P-Move DR & S-Move DR 5%",
+      "ja": "こわもてゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "鋼鐵領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Steel Zone: P-Move DR & S-Move DR 3%",
+      "ja": "こうてつゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30032504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "鋼鐵領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Steel Zone: P-Move DR & S-Move DR 4%",
+      "ja": "こうてつゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30032505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "鋼鐵領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Steel Zone: P-Move DR & S-Move DR 5%",
+      "ja": "こうてつゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "妖精領域時寶可夢／拍組招式傷害↓3％",
+      "en": "Fairy Zone: P-Move DR & S-Move DR 3%",
+      "ja": "せいれいゾーン時Ｐ技Ｂ技軽減3％"
+    },
+    "30032604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "妖精領域時寶可夢／拍組招式傷害↓4％",
+      "en": "Fairy Zone: P-Move DR & S-Move DR 4%",
+      "ja": "せいれいゾーン時Ｐ技Ｂ技軽減4％"
+    },
+    "30032605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "妖精領域時寶可夢／拍組招式傷害↓5％",
+      "en": "Fairy Zone: P-Move DR & S-Move DR 5%",
+      "ja": "せいれいゾーン時Ｐ技Ｂ技軽減5％"
+    },
+    "30032702": {
+      "percent": 2,
+      "isBest": false,
+      "zh-TW": "天氣場地領域變化時寶可夢／拍組招式傷害↓2％",
+      "en": "WTZ Change: P-Move DR & S-Move DR 2%",
+      "ja": "天気フィールドゾーン変化時Ｐ技Ｂ技軽減2％"
+    },
+    "30032703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "天氣場地領域變化時寶可夢／拍組招式傷害↓3％",
+      "en": "WTZ Change: P-Move DR & S-Move DR 3%",
+      "ja": "天気フィールドゾーン変化時Ｐ技Ｂ技軽減3％"
+    },
+    "30032704": {
+      "percent": 4,
+      "isBest": true,
+      "zh-TW": "天氣場地領域變化時寶可夢／拍組招式傷害↓4％",
+      "en": "WTZ Change: P-Move DR & S-Move DR 4%",
+      "ja": "天気フィールドゾーン変化時Ｐ技Ｂ技軽減4％"
+    },
+    "30032803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "一般屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Normal P-Move DR & S-Move DR 3%",
+      "ja": "ノーマルＰ技Ｂ技軽減3％"
+    },
+    "30032804": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "一般屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Normal P-Move DR & S-Move DR 4%",
+      "ja": "ノーマルＰ技Ｂ技軽減4％"
+    },
+    "30032805": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "一般屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Normal P-Move DR & S-Move DR 5%",
+      "ja": "ノーマルＰ技Ｂ技軽減5％"
+    },
+    "30032903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "火屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Fire P-Move DR & S-Move DR 3%",
+      "ja": "ほのおＰ技Ｂ技軽減3％"
+    },
+    "30032904": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "火屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Fire P-Move DR & S-Move DR 4%",
+      "ja": "ほのおＰ技Ｂ技軽減4％"
+    },
+    "30032905": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "火屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Fire P-Move DR & S-Move DR 5%",
+      "ja": "ほのおＰ技Ｂ技軽減5％"
+    },
+    "30033003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "水屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Water P-Move DR & S-Move DR 3%",
+      "ja": "みずＰ技Ｂ技軽減3％"
+    },
+    "30033004": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "水屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Water P-Move DR & S-Move DR 4%",
+      "ja": "みずＰ技Ｂ技軽減4％"
+    },
+    "30033005": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "水屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Water P-Move DR & S-Move DR 5%",
+      "ja": "みずＰ技Ｂ技軽減5％"
+    },
+    "30033103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "電屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Electric P-Move DR & S-Move DR 3%",
+      "ja": "でんきＰ技Ｂ技軽減3％"
+    },
+    "30033104": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "電屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Electric P-Move DR & S-Move DR 4%",
+      "ja": "でんきＰ技Ｂ技軽減4％"
+    },
+    "30033105": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "電屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Electric P-Move DR & S-Move DR 5%",
+      "ja": "でんきＰ技Ｂ技軽減5％"
+    },
+    "30033203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "草屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Grass P-Move DR & S-Move DR 3%",
+      "ja": "くさＰ技Ｂ技軽減3％"
+    },
+    "30033204": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "草屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Grass P-Move DR & S-Move DR 4%",
+      "ja": "くさＰ技Ｂ技軽減4％"
+    },
+    "30033205": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "草屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Grass P-Move DR & S-Move DR 5%",
+      "ja": "くさＰ技Ｂ技軽減5％"
+    },
+    "30033303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "冰屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Ice P-Move DR & S-Move DR 3%",
+      "ja": "こおりＰ技Ｂ技軽減3％"
+    },
+    "30033304": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "冰屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Ice P-Move DR & S-Move DR 4%",
+      "ja": "こおりＰ技Ｂ技軽減4％"
+    },
+    "30033305": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "冰屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Ice P-Move DR & S-Move DR 5%",
+      "ja": "こおりＰ技Ｂ技軽減5％"
+    },
+    "30033403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "格鬥屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Fighting P-Move DR & S-Move DR 3%",
+      "ja": "かくとうＰ技Ｂ技軽減3％"
+    },
+    "30033404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "格鬥屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Fighting P-Move DR & S-Move DR 4%",
+      "ja": "かくとうＰ技Ｂ技軽減4％"
+    },
+    "30033405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "格鬥屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Fighting P-Move DR & S-Move DR 5%",
+      "ja": "かくとうＰ技Ｂ技軽減5％"
+    },
+    "30033503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "毒屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Poison P-Move DR & S-Move DR 3%",
+      "ja": "どくＰ技Ｂ技軽減3％"
+    },
+    "30033504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "毒屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Poison P-Move DR & S-Move DR 4%",
+      "ja": "どくＰ技Ｂ技軽減4％"
+    },
+    "30033505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "毒屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Poison P-Move DR & S-Move DR 5%",
+      "ja": "どくＰ技Ｂ技軽減5％"
+    },
+    "30033603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "地面屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Ground P-Move DR & S-Move DR 3%",
+      "ja": "じめんＰ技Ｂ技軽減3％"
+    },
+    "30033604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "地面屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Ground P-Move DR & S-Move DR 4%",
+      "ja": "じめんＰ技Ｂ技軽減4％"
+    },
+    "30033605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "地面屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Ground P-Move DR & S-Move DR 5%",
+      "ja": "じめんＰ技Ｂ技軽減5％"
+    },
+    "30033703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "飛行屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Flying P-Move DR & S-Move DR 3%",
+      "ja": "ひこうＰ技Ｂ技軽減3％"
+    },
+    "30033704": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "飛行屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Flying P-Move DR & S-Move DR 4%",
+      "ja": "ひこうＰ技Ｂ技軽減4％"
+    },
+    "30033705": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "飛行屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Flying P-Move DR & S-Move DR 5%",
+      "ja": "ひこうＰ技Ｂ技軽減5％"
+    },
+    "30033803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "超能力屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Psychic P-Move DR & S-Move DR 3%",
+      "ja": "エスパーＰ技Ｂ技軽減3％"
+    },
+    "30033804": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "超能力屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Psychic P-Move DR & S-Move DR 4%",
+      "ja": "エスパーＰ技Ｂ技軽減4％"
+    },
+    "30033805": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "超能力屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Psychic P-Move DR & S-Move DR 5%",
+      "ja": "エスパーＰ技Ｂ技軽減5％"
+    },
+    "30033903": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "蟲屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Bug P-Move DR & S-Move DR 3%",
+      "ja": "むしＰ技Ｂ技軽減3％"
+    },
+    "30033904": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "蟲屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Bug P-Move DR & S-Move DR 4%",
+      "ja": "むしＰ技Ｂ技軽減4％"
+    },
+    "30033905": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "蟲屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Bug P-Move DR & S-Move DR 5%",
+      "ja": "むしＰ技Ｂ技軽減5％"
+    },
+    "30034003": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "岩石屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Rock P-Move DR & S-Move DR 3%",
+      "ja": "いわＰ技Ｂ技軽減3％"
+    },
+    "30034004": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "岩石屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Rock P-Move DR & S-Move DR 4%",
+      "ja": "いわＰ技Ｂ技軽減4％"
+    },
+    "30034005": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "岩石屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Rock P-Move DR & S-Move DR 5%",
+      "ja": "いわＰ技Ｂ技軽減5％"
+    },
+    "30034103": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "幽靈屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Ghost P-Move DR & S-Move DR 3%",
+      "ja": "ゴーストＰ技Ｂ技軽減3％"
+    },
+    "30034104": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "幽靈屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Ghost P-Move DR & S-Move DR 4%",
+      "ja": "ゴーストＰ技Ｂ技軽減4％"
+    },
+    "30034105": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "幽靈屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Ghost P-Move DR & S-Move DR 5%",
+      "ja": "ゴーストＰ技Ｂ技軽減5％"
+    },
+    "30034203": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "龍屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Dragon P-Move DR & S-Move DR 3%",
+      "ja": "ドラゴンＰ技Ｂ技軽減3％"
+    },
+    "30034204": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "龍屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Dragon P-Move DR & S-Move DR 4%",
+      "ja": "ドラゴンＰ技Ｂ技軽減4％"
+    },
+    "30034205": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "龍屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Dragon P-Move DR & S-Move DR 5%",
+      "ja": "ドラゴンＰ技Ｂ技軽減5％"
+    },
+    "30034303": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "惡屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Dark P-Move DR & S-Move DR 3%",
+      "ja": "あくＰ技Ｂ技軽減3％"
+    },
+    "30034304": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "惡屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Dark P-Move DR & S-Move DR 4%",
+      "ja": "あくＰ技Ｂ技軽減4％"
+    },
+    "30034305": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "惡屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Dark P-Move DR & S-Move DR 5%",
+      "ja": "あくＰ技Ｂ技軽減5％"
+    },
+    "30034403": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "鋼屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Steel P-Move DR & S-Move DR 3%",
+      "ja": "はがねＰ技Ｂ技軽減3％"
+    },
+    "30034404": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "鋼屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Steel P-Move DR & S-Move DR 4%",
+      "ja": "はがねＰ技Ｂ技軽減4％"
+    },
+    "30034405": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "鋼屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Steel P-Move DR & S-Move DR 5%",
+      "ja": "はがねＰ技Ｂ技軽減5％"
+    },
+    "30034503": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "妖精屬性寶可夢／拍組招式傷害↓3％",
+      "en": "Fairy P-Move DR & S-Move DR 3%",
+      "ja": "フェアリーＰ技Ｂ技軽減3％"
+    },
+    "30034504": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "妖精屬性寶可夢／拍組招式傷害↓4％",
+      "en": "Fairy P-Move DR & S-Move DR 4%",
+      "ja": "フェアリーＰ技Ｂ技軽減4％"
+    },
+    "30034505": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "妖精屬性寶可夢／拍組招式傷害↓5％",
+      "en": "Fairy P-Move DR & S-Move DR 5%",
+      "ja": "フェアリーＰ技Ｂ技軽減5％"
+    },
+    "30034603": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "危機時寶可夢／拍組招式傷害↓3％",
+      "en": "Pinch: P-Move DR & S-Move DR 3%",
+      "ja": "ピンチ時Ｐ技Ｂ技軽減3％"
+    },
+    "30034604": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "危機時寶可夢／拍組招式傷害↓4％",
+      "en": "Pinch: P-Move DR & S-Move DR 4%",
+      "ja": "ピンチ時Ｐ技Ｂ技軽減4％"
+    },
+    "30034605": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "危機時寶可夢／拍組招式傷害↓5％",
+      "en": "Pinch: P-Move DR & S-Move DR 5%",
+      "ja": "ピンチ時Ｐ技Ｂ技軽減5％"
+    },
+    "30034703": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "無傷時寶可夢／拍組招式傷害↓3％",
+      "en": "Healthy Benefits 3%",
+      "ja": "無傷時Ｐ技Ｂ技軽減3％"
+    },
+    "30034704": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "無傷時寶可夢／拍組招式傷害↓4％",
+      "en": "Healthy Benefits 4%",
+      "ja": "無傷時Ｐ技Ｂ技軽減4％"
+    },
+    "30034705": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "無傷時寶可夢／拍組招式傷害↓5％",
+      "en": "Healthy Benefits 5%",
+      "ja": "無傷時Ｐ技Ｂ技軽減5％"
+    },
+    "30034803": {
+      "percent": 3,
+      "isBest": false,
+      "zh-TW": "異常狀態時寶可夢／拍組招式傷害↓3％",
+      "en": "Status Cond: P-Move DR & S-Move DR 3%",
+      "ja": "異常時Ｐ技Ｂ技軽減3％"
+    },
+    "30034804": {
+      "percent": 4,
+      "isBest": false,
+      "zh-TW": "異常狀態時寶可夢／拍組招式傷害↓4％",
+      "en": "Status Cond: P-Move DR & S-Move DR 4%",
+      "ja": "異常時Ｐ技Ｂ技軽減4％"
+    },
+    "30034805": {
+      "percent": 5,
+      "isBest": true,
+      "zh-TW": "異常狀態時寶可夢／拍組招式傷害↓5％",
+      "en": "Status Cond: P-Move DR & S-Move DR 5%",
+      "ja": "異常時Ｐ技Ｂ技軽減5％"
+    }
+  }
+}

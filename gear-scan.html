@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>裝備截圖辨識 · 測試版</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font:var(--text-md)/1.6 var(--font-body)}
+main{max-width:1120px;margin:auto;padding:24px 16px 80px}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0} h1{font-size:1.65rem} h2{font-size:1.1rem;overflow-wrap:anywhere} h3{font-size:1rem}
+small,p,a{color:var(--color-muted)} a{font-weight:bold}
+#drop,article{background:var(--color-card);border:1px solid var(--color-rule);border-radius:18px;padding:18px;margin:16px 0}
+#drop{text-align:center;border:2px dashed var(--color-accent);padding:26px 14px}
+#drop.over,button:hover{background:var(--color-fill)}
+input,button,select{font:inherit;color:inherit;background:var(--color-card);border:1px solid var(--color-rule);border-radius:9px;min-width:0;padding:7px 9px}
+select,input{width:100%}button{cursor:pointer;font-weight:bold}
+.primary{background:var(--color-accent);color:var(--color-accent-ink);padding:10px 20px;margin-bottom:8px}
+.primary:hover{color:var(--color-accent)}
+button:disabled{opacity:.5;cursor:default}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--color-rule);margin-top:16px}
+canvas{width:100%;display:block;border-radius:10px;margin:12px 0}
+.fields{display:grid;gap:8px;min-width:0}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.skills{display:grid;gap:6px;min-width:0}
+.skills small{display:block}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.warn,.unknown{color:var(--color-warn);border-color:var(--color-warn)}
+:focus-visible{outline:3px solid var(--color-focus)}
+@media(max-width:760px){.card{grid-template-columns:100%;gap:8px}article{padding:12px}input,select{font-size:16px;padding:7px 3px}}
+#results.pending :is(article,.card):not(:focus-within):not(:has(.unknown)):not(:has(p.warn)){display:none}
+#review{position:sticky;top:0;background:var(--color-paper);padding:8px 0;z-index:1}
+</style>
+<main>
+<header><h1>裝備截圖辨識 <small>測試版</small></h1><a href="gear.html">裝備比較</a></header>
+<div id="drop">
+<input type="file" accept="image/*" multiple hidden id="files">
+<button class="primary" id="choose" disabled>選擇截圖</button>
+<p>支援拖放、貼上或一次選取多張「隊伍裝備」或「開放技能」列表截圖</p>
+<small>繁中 ／ English ／ 日本語 · 圖片只在此裝置處理</small>
+</div>
+<label>文字辨識語言
+<select id="ocr"><option value="auto">自動（繁中、英文、日文）</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="en">English</option><option value="off">只用圖像範本</option></select></label>
+<p>範本未認出的技能和標籤會交給本機 OCR。語言判斷有誤時，請選擇語言再匯入。請對照原圖，橙框表示需要確認。可輸入部分技能名稱搜尋三語詞庫。</p>
+<details style="margin:16px 0">
+<summary>本機學習 · <span id="learnCount" role="status">載入中</span></summary>
+<p>手動修改隊伍或列表的欄位後自動記住，數值在離開輸入框時儲存。下次掃描同語言、相同圖樣時套用。相似圖樣只會提供建議，不會自動填入。選回「待確認」或「無」可取消該圖樣的記錄。詳情及羽毛結果不學習。</p>
+<p>學習檔只包含欄位圖樣和修正值。匯入時會合併，同一圖樣以匯入值為準。更換瀏覽器或移動離線檔前請先匯出。</p>
+<input hidden type="file" accept=".json,application/json" id="learnFile">
+<button id="learnIn">匯入學習檔</button> <button id="learnOut">匯出學習檔</button> <button id="learnClear">清除學習紀錄</button>
+</details>
+<p id="learnNotice" role="status" class="warn"></p>
+<div class="bar" id="review"><strong role="status" id="status">正在載入詞庫…</strong><div>
+<label><input type="checkbox" style="width:auto" id="pendingOnly" disabled> 只看待確認裝備</label>
+<button id="next" disabled>前往待確認欄位</button>
+<button id="clear" disabled>清空</button> <button id="save" disabled>匯出 JSON</button></div></div>
+<p>資料完整且部位、標籤、能力值及技能相同時會標記重複。預設保留全部，勾選後才會略過匯出。</p>
+<section id="results"></section>
+</main>
+<script src="gear-scan.js"></script>
+<script src="data/gear-ocr-runtime.js"></script>
+<script src="gear-ocr.js"></script>
+<script src="gear-scan-ui.js"></script>
+</html>
