@@ -1,6 +1,6 @@
 # 新增拍組
 
-在 `damage-calculator` 內作業。每組拍組有一個資料檔，傷害計算器、隊伍編輯器和道館模擬器各自用 HTML 的 script 清單載入。
+在 `damage-calculator` 內作業。每組拍組有一個資料檔，傷害計算器、隊伍編輯器、裝備比較和道館模擬器各自用 HTML 的 script 清單載入。
 
 ## 1. 確認拍組和資料版本
 
@@ -68,9 +68,9 @@ themeSkills: [
 ],
 ```
 
-## 3. 登錄三個頁面
+## 3. 登錄四個頁面
 
-在 [index.html](../../index.html)、[teams.html](../../teams.html) 和 [simulator.html](../../simulator.html) 的拍組 script 清單各加一行，將 ID 換成實際值。
+在 [index.html](../../index.html)、[teams.html](../../teams.html)、[gear.html](../../gear.html) 和 [simulator.html](../../simulator.html) 的拍組 script 清單各加一行，將 ID 換成實際值。
 
 ```html
 <script src="data/pairs/TRAINER_ID.js" charset="utf-8"></script>

@@ -155,7 +155,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <body>
 <main id="app"></main>
 
-<!-- 新增拍組時，這裡、index.html 和 simulator.html 都要加一行 -->
+<!-- 新增拍組時，這裡、index.html、gear.html 和 simulator.html 都要加一行 -->
 <script src="engine.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="data/pairs/10250800000.js" charset="utf-8"></script>
@@ -521,7 +521,7 @@ function render() {
   const x = teams.find(t => t.id === U.sel), cur = calcNow().team, has = cur.some(Boolean);
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '我的隊伍'),
-      h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'index.html', 'data-fk': 'calc' }, '傷害計算'))),
+      h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'index.html', 'data-fk': 'calc' }, '傷害計算'), h('a', { class: 'lnk', href: 'gear.html', 'data-fk': 'gear' }, '裝備比較'))),
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，存的隊伍重新整理後會不見。') : null,
     h('section', { class: 'sec', 'aria-label': '隊伍列' },
       teams.length ? null : h('p', { class: 'empty card' }, '還沒有存隊伍。可以開一個新隊伍自己配，或在下面存下計算器現在的隊伍、貼上隊伍代碼或 PoMaTools 連結。'),

@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>裝備比較</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* 和傷害計算（index.html）、我的隊伍（teams.html）同一套樣式。
+ * 版面：拍組（哪一隊、哪一組、比哪一招）→ 最強組合（招式、拍組招式各一張）→ 三個部位的候選裝備，每件下面直接寫它差多少。
+ * 寬螢幕三個部位並排；窄螢幕上下排 */
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5; -webkit-text-size-adjust: 100%; }
+button, select, input { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
+
+.page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) var(--space-xl) max(var(--space-sm), env(safe-area-inset-left)); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
+.top-a { display: flex; align-items: center; gap: var(--space-sm); }
+.lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
+.lnk:hover { color: var(--color-ink); }
+.lnk:active { color: var(--color-focus); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.notice > span { flex: 1 1 12rem; min-width: 0; }
+.notice.is-warn { color: var(--color-warn); }
+.sec { margin-top: var(--space-md); }
+.sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
+.sec-h h2 { min-width: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
+.card { border-radius: var(--radius-card); background: var(--color-card); box-shadow: 0 1px 2px var(--color-shadow); }
+.note { font-size: var(--text-sm); color: var(--color-muted); }
+.warn { font-size: var(--text-sm); color: var(--color-warn); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
+.pos { flex: none; display: inline-grid; place-items: center; min-width: 2.5rem; height: 1.5rem; padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-fill); font-size: var(--text-xs); white-space: nowrap; }
+
+/* ── 控制項（和 index.html 一樣）── */
+.inp { width: 100%; min-width: 0; min-height: var(--ctl-h); margin: 0; padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); transition: border-color var(--dur-short) var(--ease-out); }
+.inp:hover { border-color: var(--color-muted); }
+input.inp[type="number"] { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+.sel { position: relative; display: block; min-width: 0; }
+.sel::after { content: "▾"; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; color: var(--color-muted); font-size: .8em; pointer-events: none; }
+.sel select { appearance: none; padding-inline: var(--space-sm) var(--space-lg); text-overflow: ellipsis; cursor: pointer; }
+.fld { display: grid; gap: var(--space-4xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
+.fld > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ctl-h); padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-card); color: var(--color-ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-fill); }
+.btn:active { background: var(--color-rule); }
+.btn:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
+.btn.is-icon { flex: none; width: var(--ctl-h); padding: 0; color: var(--color-muted); }
+details.more { border-top: 1px solid var(--color-rule); }
+details.more > summary { display: flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); white-space: nowrap; list-style: none; cursor: pointer; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "▸"; color: var(--color-muted); font-size: .8em; }
+details.more[open] > summary::before { content: "▾"; }
+details.more > summary:hover { color: var(--color-accent); }
+details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-2xs); }
+.bd { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: var(--space-3xs) var(--space-xs); font-size: var(--text-sm); }
+.bd dt { color: var(--color-muted); }
+.bd dd { overflow-wrap: anywhere; }
+
+/* ── 拍組：哪一隊、哪一組、比哪一招 ── */
+.who { display: grid; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm) var(--space-sm); }
+.who-a { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+@media (min-width: 48rem) { .who-a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
+.sc { display: grid; justify-items: center; gap: var(--space-4xs); min-width: 0; padding: var(--space-2xs) var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-card); text-align: center; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.sc:hover { background: var(--color-fill); }
+.sc:disabled { background: transparent; cursor: not-allowed; }
+.sc:disabled b { color: var(--color-muted); }
+.sc b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); font-weight: 400; font-size: var(--text-md); white-space: nowrap; }
+.sc[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+
+/* ── 最強組合 ── */
+.best { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+@media (min-width: 48rem) { .best { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.bc { display: grid; gap: var(--space-2xs); padding: var(--space-xs) var(--space-sm) var(--space-2xs); }
+.bc h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2xs); font-weight: 500; font-size: var(--text-md); }
+.bc h3 small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); }
+.big b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; }
+.big small { font-size: var(--text-sm); color: var(--color-muted); }
+.combo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
+.combo div { display: grid; min-width: 0; padding: var(--space-3xs) var(--space-2xs); border-radius: var(--radius-row); background: var(--color-fill); }
+.combo dt { font-size: var(--text-xs); color: var(--color-muted); }
+.combo dd { overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); white-space: nowrap; }
+.combo dd.is-none { color: var(--color-muted); }
+
+/* ── 三個部位的候選裝備 ── */
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+@media (min-width: 60rem) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.col { display: grid; gap: var(--space-2xs); min-width: 0; padding: var(--space-xs) var(--space-sm) var(--space-sm); }
+.col-h { display: flex; align-items: baseline; gap: var(--space-2xs); min-height: var(--ctl-h); }
+.col-h h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); }
+.col-h small { font-size: var(--text-xs); color: var(--color-muted); }
+.gear { display: grid; gap: var(--space-2xs); margin: 0; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); }
+.gear.is-best { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.gear-h { display: flex; align-items: center; gap: var(--space-2xs); }
+.gear-h .inp { flex: 1 1 auto; width: auto; font-family: var(--font-display); }
+.res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); }
+.res > div { display: grid; min-width: 0; }
+.res small { font-size: var(--text-xs); color: var(--color-muted); }
+.res span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2xs); }
+.res b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums lining-nums; }
+.res i { font-style: normal; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.res i.is-top { color: var(--color-accent); font-weight: 500; }
+.empty { padding: var(--space-2xs) 0; font-size: var(--text-md); color: var(--color-muted); }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<!-- 新增拍組時，這裡、index.html、teams.html 和 simulator.html 都要加一行 -->
+<script src="engine.js" charset="utf-8"></script>
+<script src="data/pairs/10250800000.js" charset="utf-8"></script>
+<script src="data/pairs/10012900000.js" charset="utf-8"></script>
+<script src="data/pairs/10242410001.js" charset="utf-8"></script>
+<script src="data/pairs/10290000000.js" charset="utf-8"></script>
+<script src="data/pairs/10243410000.js" charset="utf-8"></script>
+<script src="data/pairs/10346000000.js" charset="utf-8"></script>
+<script src="data/pairs/10365000000.js" charset="utf-8"></script>
+<script src="data/pairs/10021400000.js" charset="utf-8"></script>
+<script src="data/pairs/10002900000.js" charset="utf-8"></script>
+<script src="data/pairs/10020900000.js" charset="utf-8"></script>
+<script src="data/pairs/10004900000.js" charset="utf-8"></script>
+<script src="data/pairs/10003100000.js" charset="utf-8"></script>
+<script src="data/pairs/10112910000.js" charset="utf-8"></script>
+<script src="data/pairs/10000400000.js" charset="utf-8"></script>
+<script src="data/pairs/10116900000.js" charset="utf-8"></script>
+<script src="data/pairs/10130410000.js" charset="utf-8"></script>
+<script src="data/pairs/10245800000.js" charset="utf-8"></script>
+<script src="data/pairs/10120110000.js" charset="utf-8"></script>
+<script src="data/pairs/10162900000.js" charset="utf-8"></script>
+<script src="data/pairs/10285410000.js" charset="utf-8"></script>
+<script src="data/pairs/10359000000.js" charset="utf-8"></script>
+<script src="data/pairs/10287400000.js" charset="utf-8"></script>
+<script src="data/pairs/10286400000.js" charset="utf-8"></script>
+<script src="data/pairs/10356100000.js" charset="utf-8"></script>
+<script src="data/pairs/10357100000.js" charset="utf-8"></script>
+<script src="data/pairs/10015900000.js" charset="utf-8"></script>
+<script src="data/pairs/10110900000.js" charset="utf-8"></script>
+<script src="data/pairs/10098900000.js" charset="utf-8"></script>
+<script src="data/pairs/10021910000.js" charset="utf-8"></script>
+<script src="data/pairs/10112900000.js" charset="utf-8"></script>
+<script src="data/pairs/10111900000.js" charset="utf-8"></script>
+<script src="data/pairs/10091900000.js" charset="utf-8"></script>
+<script src="data/pairs/10090900000.js" charset="utf-8"></script>
+<script src="data/pairs/10114900000.js" charset="utf-8"></script>
+<script src="data/pairs/10133910000.js" charset="utf-8"></script>
+<script src="data/pairs/10119900000.js" charset="utf-8"></script>
+<script src="data/pairs/10132900000.js" charset="utf-8"></script>
+<script src="data/pairs/10089900000.js" charset="utf-8"></script>
+<script src="data/pairs/10247900000.js" charset="utf-8"></script>
+<script src="data/pairs/10158900000.js" charset="utf-8"></script>
+<script src="data/pairs/10295900000.js" charset="utf-8"></script>
+<script src="data/pairs/10360000000.js" charset="utf-8"></script>
+<script src="data/pairs/10020000001.js" charset="utf-8"></script>
+<script src="data/pairs/10123900000.js" charset="utf-8"></script>
+<script src="data/pairs/10017000003.js" charset="utf-8"></script>
+<script src="data/pairs/10315000000.js" charset="utf-8"></script>
+<script src="data/pairs/10302000002.js" charset="utf-8"></script>
+<script src="data/pairs/10089000003.js" charset="utf-8"></script>
+<script src="data/pairs/10303000001.js" charset="utf-8"></script>
+<script src="data/pairs/10019000002.js" charset="utf-8"></script>
+<script src="data/pairs/10195100000.js" charset="utf-8"></script>
+<script src="data/pairs/10196110000.js" charset="utf-8"></script>
+<script src="data/pairs/10293400000.js" charset="utf-8"></script>
+<script src="data/pairs/10368000000.js" charset="utf-8"></script>
+<script src="data/pairs/10019900000.js" charset="utf-8"></script>
+<script src="data/pairs/10133900000.js" charset="utf-8"></script>
+<script src="data/pairs/10338000000.js" charset="utf-8"></script>
+<script src="data/pairs/10108100000.js" charset="utf-8"></script>
+<script src="data/pairs/10020100000.js" charset="utf-8"></script>
+<script src="data/pairs/10000000000.js" charset="utf-8"></script>
+<script src="data/pairs/10243000000.js" charset="utf-8"></script>
+<script src="data/pairs/10066010000.js" charset="utf-8"></script>
+<script src="data/pairs/10090100000.js" charset="utf-8"></script>
+<script src="data/pairs/10128100000.js" charset="utf-8"></script>
+<script src="data/pairs/10089100000.js" charset="utf-8"></script>
+<script src="data/pairs/10243810000.js" charset="utf-8"></script>
+<script src="data/pairs/10302000000.js" charset="utf-8"></script>
+<script src="data/pairs/10328000000.js" charset="utf-8"></script>
+<script src="data/pairs/10352000000.js" charset="utf-8"></script>
+<script src="data/pairs/10106110000.js" charset="utf-8"></script>
+<script src="data/pairs/10212000000.js" charset="utf-8"></script>
+<script src="data/pairs/10246100000.js" charset="utf-8"></script>
+<script src="data/pairs/10356000000.js" charset="utf-8"></script>
+<script src="data/pairs/10000800001.js" charset="utf-8"></script>
+<script src="data/pairs/10021800001.js" charset="utf-8"></script>
+<script src="data/pairs/10017000002.js" charset="utf-8"></script>
+<script src="data/pairs/10162000002.js" charset="utf-8"></script>
+<script src="data/pairs/10116000002.js" charset="utf-8"></script>
+<script src="data/pairs/10099000003.js" charset="utf-8"></script>
+<script src="data/pairs/10122000002.js" charset="utf-8"></script>
+<script src="data/pairs/10098000002.js" charset="utf-8"></script>
+<script src="data/pairs/10123000002.js" charset="utf-8"></script>
+<script src="data/pairs/10111000004.js" charset="utf-8"></script>
+<script src="data/pairs/10194000001.js" charset="utf-8"></script>
+<script src="data/pairs/10142000000.js" charset="utf-8"></script>
+<script src="data/pairs/10118420000.js" charset="utf-8"></script>
+<script src="data/pairs/10091400000.js" charset="utf-8"></script>
+<script src="data/pairs/10352400000.js" charset="utf-8"></script>
+<script src="data/pairs/10160400000.js" charset="utf-8"></script>
+<script src="data/pairs/10302400000.js" charset="utf-8"></script>
+<script src="data/pairs/10284410000.js" charset="utf-8"></script>
+<script src="data/pairs/10193400000.js" charset="utf-8"></script>
+<script src="data/pairs/10192400000.js" charset="utf-8"></script>
+<script src="data/pairs/10312000000.js" charset="utf-8"></script>
+<script src="data/pairs/10312400000.js" charset="utf-8"></script>
+<script src="data/pairs/10311000000.js" charset="utf-8"></script>
+<script src="data/pairs/10336000000.js" charset="utf-8"></script>
+<script src="data/pairs/10337000000.js" charset="utf-8"></script>
+<script src="data/pairs/10335000000.js" charset="utf-8"></script>
+<script src="data/pairs/10246800000.js" charset="utf-8"></script>
+<script src="data/pairs/10348000000.js" charset="utf-8"></script>
+<script src="data/pairs/10367000000.js" charset="utf-8"></script>
+<script src="data/pairs/10112000002.js" charset="utf-8"></script>
+<script src="data/pairs/10286800000.js" charset="utf-8"></script>
+<script src="data/pairs/10356800000.js" charset="utf-8"></script>
+<script src="data/pairs/10304410000.js" charset="utf-8"></script>
+<script src="data/pairs/10029400000.js" charset="utf-8"></script>
+<script src="data/pairs/10021900001.js" charset="utf-8"></script>
+<script src="data/pairs/10296100000.js" charset="utf-8"></script>
+<script src="data/pairs/10366000000.js" charset="utf-8"></script>
+<script src="data/pairs/10291400000.js" charset="utf-8"></script>
+<script src="data/pairs/10126900000.js" charset="utf-8"></script>
+<script src="data/pairs/10282100000.js" charset="utf-8"></script>
+<script src="calc-model.js" charset="utf-8"></script>
+<script src="gear-model.js" charset="utf-8"></script>
+<script>
+'use strict';
+const E = window.GymEngine, PAIRS = window.PAIRS || {}, GM = window.GearModel;
+const SLOT_ZH = ['左', '中央', '右'];
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const app = document.getElementById('app');
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+
+// ── 資料 ──
+// 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move }。
+// 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿，這一頁不改
+const GEAR_KEY = 'gym5-gear-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
+const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const arr = v => (Array.isArray(v) ? v : []);
+const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+// 和 index.html、teams.html 的 blankSlot 一樣：新拍組的預設培養
+const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: !!PAIRS[id]?.exRole, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
+const full = t => (t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null);
+function loadGear() {
+  const d = obj(readJSON(GEAR_KEY)), g = obj(d.gear);
+  return {
+    gear: Object.fromEntries(GM.SLOTS.map(s => [s.key, arr(g[s.key]).filter(x => x && x.id != null)
+      .map(x => ({ id: String(x.id), name: String(x.name || '?'), atk: num(x.atk), spa: num(x.spa), move: num(x.move), sync: num(x.sync) }))])),
+    src: typeof d.src === 'string' ? d.src : 'calc',
+    slot: Number.isInteger(d.slot) ? d.slot : null,
+    move: typeof d.move === 'string' ? d.move : '',
+  };
+}
+let D = loadGear(), saveFailed = false, focusNext = null;
+function save() { try { localStorage.setItem(GEAR_KEY, JSON.stringify(D)); saveFailed = false; } catch (e) { saveFailed = true; } }
+const loadTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))
+  .map(x => ({ ...x, team: [0, 1, 2].map(i => full(x.team[i])) }));
+// 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照對戰模擬器存的那一隊
+function calcTeam() {
+  const c = readJSON(CALC_KEY), d = obj(c && Array.isArray(c.team) ? c : readJSON(SIM_KEY));
+  return [0, 1, 2].map(i => full(arr(d.team)[i]));
+}
+const pairShort = id => (PAIRS[id] ? PAIRS[id].short || PAIRS[id].name : id);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ── 畫面狀態（不存檔）──
+// det：打開的折疊區；done：上一個可以復原的刪除
+const U = { det: {}, done: null };
+const edit = () => { save(); render(); };
+function change(where, text, fn) {
+  const before = JSON.stringify(D.gear);
+  fn();
+  save();
+  U.done = { where, text, before, after: JSON.stringify(D.gear) };
+  focusNext = 'undo';
+  render();
+}
+function undo() {
+  const d = U.done;
+  D.gear = JSON.parse(d.before);
+  save();
+  U.done = null;
+  focusNext = `add:${d.where}`;
+  render();
+}
+const doneNote = where => (U.done && U.done.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, U.done.text),
+  h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: undo }, '復原')) : null);
+
+// 新的一件：名稱用還沒用過的字母。手繩、領巾先填 ★3 裝備升滿（Lv 15）的 +60；胸針的主能力是 HP，攻擊、特攻從 0 開始
+function addGear(s) {
+  const list = D.gear[s.key], used = new Set(list.map(g => g.name));
+  const name = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !used.has(c)) || String(list.length + 1);
+  const id = newId();
+  list.push({ id, name, atk: s.key === 'bracelet' ? 60 : 0, spa: s.key === 'bandana' ? 60 : 0, move: 0, sync: 0 });
+  focusNext = `g:${id}:name`;
+  edit();
+}
+
+// ── 控制項（和 index.html 一樣，改了就存）──
+const fld = (label, control) => h('label', { class: 'fld' }, h('span', null, label), control);
+function numIn(fk, label, value, min, max, on) {
+  return h('input', { class: 'inp', type: 'number', inputmode: 'numeric', 'aria-label': label, min, max, value, 'data-fk': fk,
+    onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Math.round(Number(e.target.value))))); edit(); } });
+}
+function sel(fk, label, value, options, on) {
+  return h('span', { class: 'sel' }, h('select', { class: 'inp', 'aria-label': label, 'data-fk': fk, onchange: e => { on(e.target.value); edit(); } },
+    options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(value) }, t))));
+}
+function more(key, title, build) {
+  const open = !!U.det[key];
+  return h('details', { class: 'more', open: open || null, ontoggle: e => { if (open !== e.target.open) { U.det[key] = e.target.open; render(); } } },
+    h('summary', { 'data-fk': 'det:' + key }, h('span', null, title)), open ? h('div', { class: 'in' }, build()) : null);
+}
+
+// ── 拍組：哪一隊、哪一組、比哪一招 ──
+function who(teams, team, slot, R) {
+  const opts = [['calc', '計算器現在的隊伍'], ...teams.map(t => [t.id, '我的隊伍：' + t.name])];
+  return h('section', { class: 'sec', 'aria-labelledby': 'h-who' },
+    h('div', { class: 'sec-h' }, h('h2', { id: 'h-who' }, '拍組')),
+    h('div', { class: 'who card' },
+      h('div', { class: 'who-a' },
+        fld('隊伍', sel('src', '用哪一隊的培養', D.src, opts, v => { D.src = v; D.slot = null; D.move = ''; })),
+        R && R.moves.length ? fld('招式', sel('move', '要比的招式', R.move.key, R.moves.map(m => [m.key, `${m.name}（${m.group}）`]), v => { D.move = v; })) : null),
+      h('div', { class: 'slots', role: 'group', 'aria-label': '要比裝備的拍組' }, [0, 1, 2].map(i => {
+        const t = team[i];
+        return h('button', { type: 'button', class: 'sc', 'aria-pressed': String(i === slot), disabled: !t, 'data-fk': `slot:${i}`,
+          onclick: () => { D.slot = i; D.move = ''; edit(); } }, h('span', { class: 'pos' }, SLOT_ZH[i]), h('b', null, t ? pairShort(t.pairId) : '空位'));
+      })),
+      slot < 0 ? h('p', { class: 'empty' }, D.src === 'calc' ? '計算器裡還沒有設定好的隊伍。可以先到傷害計算選拍組，或在上面換成我的隊伍。' : '這一隊沒有拍組。') : null,
+      h('p', { class: 'note' }, '用這組拍組在這一隊裡的培養：等級、招式等級、超覺醒、石盤、幸運技能、主題技能都算。培養裡填的裝備加成和額外攻擊／特攻不算，改用下面的裝備。')));
+}
+
+// ── 最強組合：招式、拍組招式各一張 ──
+function bestCard(R, kind) {
+  const a = R[kind], title = kind === 'move' ? '招式' : '拍組招式';
+  if (!a) return h('article', { class: 'bc card' }, h('h3', null, title), h('p', { class: 'note' }, kind === 'move' ? '這組拍組沒有攻擊招式。' : '這組拍組的拍組招式沒有傷害。'));
+  const t = a.best.totals;
+  const adds = [t.atk && `攻擊 +${t.atk}`, t.spa && `特攻 +${t.spa}`, t.move && `招式 +${t.move}%`, t.sync && `拍組招式 +${t.sync}%`].filter(Boolean);
+  return h('article', { class: 'bc card', 'aria-label': `${title}最強的組合` },
+    h('h3', null, title, h('small', null, a.name)),
+    h('p', { class: 'big' }, h('b', null, fmt(a.best.dmg)), h('small', { class: 'num' }, `亂數最高 ${fmt(a.best.max)}`)),
+    h('dl', { class: 'combo' }, GM.SLOTS.map(s => {
+      const g = D.gear[s.key].find(x => x.id === a.best.ids[s.key]);
+      return h('div', null, h('dt', null, s.zh), h('dd', { class: g ? null : 'is-none' }, g ? g.name : '沒裝'));
+    })),
+    h('p', { class: 'note' }, adds.length ? '裝備合計：' + adds.join('、') : '還沒有裝備。'),
+    more(`bd:${kind}`, '算式', () => h('dl', { class: 'bd', 'aria-label': `${title}的傷害算式` }, a.best.lines.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))));
+}
+function best(R, pair) {
+  return h('section', { class: 'sec', 'aria-labelledby': 'h-best' },
+    h('div', { class: 'sec-h' }, h('h2', { id: 'h-best' }, '最強組合')),
+    h('div', { class: 'best' }, bestCard(R, 'move'), bestCard(R, 'sync')),
+    h('p', { class: 'notice' }, `傷害是開場第一個行動打標準對手（防禦／特防 ${GM.DEF}、弱點是這一招的屬性、沒有場地和能力變化）、沒擊中要害、亂數最低，跟傷害計算格子裡的數字一樣。`
+      + '裝備的威力加成是獨立的倍率，所以哪一件比較強、差幾 %，換成別的對手、場地或能力階段都一樣（碰到單發傷害上限 9,999,999 時例外）。'
+      + (pair.megaScale ? '這組拍組會超級進化：招式照開場（超級進化以前）算，拍組招式照超級進化後算。' : '')));
+}
+
+// ── 三個部位的候選裝備 ──
+const relText = r => { const p = -r * 100; return p < 0.005 ? '一樣強' : `−${p.toFixed(p < 1 ? 2 : 1)}%`; };
+function resCell(R, kind, s, g) {
+  const a = R[kind], label = kind === 'move' ? '招式' : '拍組招式';
+  if (!a) return h('div', null, h('small', null, label), h('span', null, h('i', null, '—')));
+  const row = a.rows[s.key].find(x => x.id === g.id), top = a.best.ids[s.key] === g.id;
+  return h('div', null, h('small', null, label), h('span', null, h('b', null, fmt(row.dmg)), h('i', { class: top ? 'is-top' : null }, top ? '最強' : relText(row.rel))));
+}
+function gearRow(R, s, g) {
+  const isBest = R && ['move', 'sync'].some(k => R[k] && R[k].best.ids[s.key] === g.id);
+  const n = (k, label, max) => fld(label, numIn(`g:${g.id}:${k}`, `${s.zh} ${g.name}・${label}`, g[k], 0, max, v => { g[k] = v; }));
+  const stats = s.stats.map(k => n(k, GM.STAT_ZH[k], 200)), pcts = [n('move', '招式 %', 15), n('sync', '拍組招式 %', 15)];
+  return h('div', { class: 'gear' + (isBest ? ' is-best' : ''), role: 'group', 'aria-label': `${s.zh} ${g.name}` },
+    h('div', { class: 'gear-h' },
+      h('input', { class: 'inp', type: 'text', maxlength: 20, value: g.name, 'aria-label': `${s.zh}的名稱`, 'data-fk': `g:${g.id}:name`,
+        onchange: e => { g.name = e.target.value.trim() || g.name; edit(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
+      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除${s.zh} ${g.name}`, 'data-fk': `g:${g.id}:del`,
+        onclick: () => change(s.key, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕')),
+    s.stats.length === 1 ? h('div', { class: 'g3' }, stats, pcts) : [h('div', { class: 'g2' }, stats), h('div', { class: 'g2' }, pcts)],
+    g.move + g.sync > 15 ? h('p', { class: 'warn' }, '一件裝備最多 3 個技能、每個最多 5%，招式和拍組招式加起來不會超過 15%。') : null,
+    R ? h('div', { class: 'res' }, resCell(R, 'move', s, g), resCell(R, 'sync', s, g)) : null);
+}
+function gearCol(R, s) {
+  const list = D.gear[s.key];
+  return h('article', { class: 'col card', 'aria-labelledby': `h-${s.key}` },
+    h('div', { class: 'col-h' }, h('h3', { id: `h-${s.key}` }, s.zh), h('small', null, `${s.stats.map(k => GM.STAT_ZH[k]).join('、')}・${list.length} 件`)),
+    list.length ? null : h('p', { class: 'empty' }, `還沒有${s.zh}。`),
+    list.map(g => gearRow(R, s, g)),
+    doneNote(s.key),
+    h('div', { class: 'line' }, h('button', { type: 'button', class: 'btn', 'data-fk': `add:${s.key}`, onclick: () => addGear(s) }, `＋ 新增${s.zh}`)));
+}
+
+function render() {
+  const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
+  focusNext = null;
+  if (U.done && U.done.after !== JSON.stringify(D.gear)) U.done = null;
+  const teams = loadTeams();
+  const src = teams.find(t => t.id === D.src);
+  const team = src ? src.team : calcTeam();
+  if (!src) D.src = 'calc';
+  const slot = team[D.slot] ? D.slot : team.findIndex(Boolean);
+  let R = null, error = '';
+  if (slot >= 0) {
+    try { R = GM.compare({ pairs: PAIRS, team, slot, moveKey: D.move, gear: D.gear }); } catch (e) { error = e.message; }
+  }
+  app.replaceChildren(h('div', { class: 'page' },
+    h('header', { class: 'top' }, h('h1', null, '裝備比較'),
+      h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'index.html', 'data-fk': 'calc' }, '傷害計算'), h('a', { class: 'lnk', href: 'teams.html', 'data-fk': 'teams' }, '我的隊伍'))),
+    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。') : null,
+    who(teams, team, slot, R),
+    error ? h('p', { class: 'notice is-warn', role: 'alert' }, '算不出來：' + error) : null,
+    R ? best(R, PAIRS[team[slot].pairId]) : null,
+    h('section', { class: 'sec', 'aria-labelledby': 'h-gear' },
+      h('div', { class: 'sec-h' }, h('h2', { id: 'h-gear' }, '裝備')),
+      h('div', { class: 'trio' }, GM.SLOTS.map(s => gearCol(R, s))),
+      h('p', { class: 'notice' }, '招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
+        + '每件下面的差距是跟同部位最強的那件比，另外兩個部位用最強組合裡的那兩件。'),
+      h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。拍組的培養是從傷害計算或我的隊伍讀來的，要改請到那邊改。'))));
+  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+// 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀
+window.addEventListener('storage', e => { if (e.key === GEAR_KEY || e.key === null) D = loadGear(); render(); });
+window.addEventListener('pageshow', e => { if (e.persisted) { D = loadGear(); render(); } });
+render();
+</script>
+</body>
+</html>

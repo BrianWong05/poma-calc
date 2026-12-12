@@ -13,7 +13,7 @@
 /* Hallmark · macrostructure: Workbench · 沒有 hero：對手三欄 → 我方三欄 → 行動清單 → 底部每隻對手的累計和血條
  * theme: custom · vibe: "淺藍紙、圓體字、藍綠重點色" · paper: oklch(96% 0.014 215) · accent: oklch(50% 0.11 205)
  * display: Huninn · body: Noto Sans TC · axes: light / rounded-sans / cool
- * genre: playful · nav: 無（單頁工具，標題旁連到我的隊伍和模擬器）· footer: 無（底部是累計列）
+ * genre: playful · nav: 無（單頁工具，標題旁連到我的隊伍和裝備比較）· footer: 無（底部是累計列）
  * studied: no · context: user-provided · pre-emit critique: P4 H4 E4 S5 R4 V4
  * contrast: pass (40–41) · tokens: pass (48) · honest: pass (46) · mobile: pass (34, 49, 50–57)
  */
@@ -302,7 +302,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <body>
 <main id="app"></main>
 
-<!-- 新增拍組時，這裡、teams.html 和 simulator.html 都要加一行 -->
+<!-- 新增拍組時，這裡、teams.html、gear.html 和 simulator.html 都要加一行 -->
 <script src="engine.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="data/pasio-towers.js" charset="utf-8"></script>
@@ -1291,7 +1291,7 @@ function render() {
   const snap = pack();
   if (S.undo && S.undo.after !== snap) S.undo = null;
   const top = h('header', { class: 'top' }, h('h1', null, '傷害計算'),
-    h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'teams.html', 'data-fk': 'teams' }, '我的隊伍'),
+    h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'teams.html', 'data-fk': 'teams' }, '我的隊伍'), h('a', { class: 'lnk', href: 'gear.html', 'data-fk': 'gear' }, '裝備比較'),
       h('button', { type: 'button', class: 'btn', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設')));
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   let R;
