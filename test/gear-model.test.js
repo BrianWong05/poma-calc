@@ -73,6 +73,16 @@ t('每個部位只算它會有的能力值：手繩只有攻擊、領巾只有�
   assert.deepStrictEqual(GM.sum({ bracelet: { atk: 60, spa: 9 }, bandana: { atk: 9, spa: 50 }, pin: { atk: 10, spa: 20, move: 4, sync: 5 } }), { atk: 70, spa: 70, move: 4, sync: 5 });
 });
 
+t('能力值的選項照遊戲技能羽毛的範圍：手繩攻擊、領巾特攻 40–80，胸針攻擊／特攻 10–20 或沒有，都是 5 的倍數', () => {
+  assert.deepStrictEqual(GM.statOptions('bracelet', 'atk'), [40, 45, 50, 55, 60, 65, 70, 75, 80]);
+  assert.deepStrictEqual(GM.statOptions('bandana', 'spa'), [40, 45, 50, 55, 60, 65, 70, 75, 80]);
+  assert.deepStrictEqual(GM.statOptions('pin', 'atk'), [0, 10, 15, 20]);
+  assert.deepStrictEqual(GM.statOptions('pin', 'spa'), [0, 10, 15, 20]);
+  // 舊存檔裡範圍外的數字不會被偷偷換掉：放進選項裡
+  assert.deepStrictEqual(GM.statOptions('bracelet', 'atk', 56), [40, 45, 50, 55, 56, 60, 65, 70, 75, 80]);
+  assert.deepStrictEqual(GM.statOptions('pin', 'atk', 15), [0, 10, 15, 20]);
+});
+
 // 有取捨的一組裝備：攻擊高的、百分比高的混在一起
 const GEAR = {
   bracelet: [{ id: 'b1', atk: 80 }, { id: 'b2', atk: 55, move: 4, sync: 4 }, { id: 'b3', atk: 40, move: 15 }],

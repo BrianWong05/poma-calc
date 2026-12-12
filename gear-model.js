@@ -9,16 +9,27 @@
   'use strict';
 
   // 遊戲的三個部位（遊戲表 DeckItem、SkillDeckItemParamLot）：手繩是攻擊、領巾是特攻、胸針是 HP，
-  // 技能胸針另外可能有攻擊、特攻。這裡只收會影響傷害的攻擊和特攻
+  // 技能胸針另外可能有攻擊、特攻。這裡只收會影響傷害的攻擊和特攻。
+  // range：技能羽毛的能力範圍（遊戲「開放技能」確認畫面，2026-12-12 截圖；資料表的抽選值 ×5，所以都是 5 的倍數）。
+  // 手繩的攻擊、領巾的特攻一定有；胸針的攻擊、特攻不一定抽到，可以是 0
   const SLOTS = [
-    { key: 'bracelet', zh: '手繩', stats: ['atk'] },
-    { key: 'bandana', zh: '領巾', stats: ['spa'] },
-    { key: 'pin', zh: '胸針', stats: ['atk', 'spa'] },
+    { key: 'bracelet', zh: '手繩', stats: ['atk'], range: { atk: [40, 80] } },
+    { key: 'bandana', zh: '領巾', stats: ['spa'], range: { spa: [40, 80] } },
+    { key: 'pin', zh: '胸針', stats: ['atk', 'spa'], range: { atk: [10, 20], spa: [10, 20] }, optional: true },
   ];
   const STAT_ZH = { atk: '攻擊', spa: '特攻' };
   const DEF = 83;   // 道館對戰第 5 次、傷害挑戰的對手防禦和特防
 
   const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+  // 能力值選單的選項：範圍內每 5 一格，胸針多一個 0（沒抽到）。current 不在裡面時也放進去，舊存檔的數字不會被偷偷換掉
+  function statOptions(slotKey, stat, current) {
+    const s = SLOTS.find(x => x.key === slotKey), [lo, hi] = s.range[stat];
+    const out = s.optional ? [0] : [];
+    for (let v = lo; v <= hi; v += 5) out.push(v);
+    if (current != null && !out.includes(current)) { out.push(current); out.sort((a, b) => a - b); }
+    return out;
+  }
 
   // pick = { bracelet: 裝備|null, bandana, pin } → 加總
   function sum(pick) {
@@ -101,5 +112,5 @@
     return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync) };
   }
 
-  return { SLOTS, STAT_ZH, DEF, sum, neutralGym, attacksOf, compare };
+  return { SLOTS, STAT_ZH, DEF, statOptions, sum, neutralGym, attacksOf, compare };
 });
