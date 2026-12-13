@@ -718,6 +718,14 @@
   const CAT_ZH = { phys: '物理招式', spec: '特殊招式', sync: '拍組招式' };
   // 不經過招式直接讓一組拍組太晶化（傷害計算頁的開場設定用）
   function terastallize(state, unit) { applyEffects(state, unit, [{ op: 'tera' }], {}); }
+  // 不經過拍組招式直接超級進化（傷害計算頁的手動開關用）：和拍組招式時的超級進化一樣，
+  // 自己「上場時」的效果再發揮一次（寫「首次上場時」的不會）。之後的拍組招式不會再超級進化。
+  function megaEvolve(state, unit) {
+    if (unit.mega || !unit.pair.megaScale) return;
+    unit.mega = true;
+    note(state, `${unit.name}超級進化`);
+    fire(state, unit, 'battleStart', { reentry: true });
+  }
   function whoZh(who, actor) { return who === 'self' ? actor.name : who === 'allies' ? '我方全體' : who === 'otherAllies' ? '其他隊友' : '隊友'; }
 
   // ───────────────────────── 條件 ─────────────────────────
@@ -1801,6 +1809,6 @@
   return {
     FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, targetsAllByPassive, terastallize, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, targetsAllByPassive, terastallize, megaEvolve, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });
