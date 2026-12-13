@@ -1642,4 +1642,24 @@ t('小春「貪吃鬼引擎」電氣場地時特攻 ×1.3、小青「肚子咕�
   }
 });
 
+t('小智：「首次危機時」的被動和石盤在 HP 第一次降到 25% 以下時各發動一次', () => {
+  const st = gridBattle('10264000000', [1026400041, 1026400045]);
+  const u = st.units[0];
+  const now = () => [u.upNext.spec, u.stages.eva, st.syncCd];
+  st.syncCd = 9;
+  E.setAllyHp(st, u, 50);
+  assert.deepStrictEqual(now(), [0, 0, 9]);
+  E.setAllyHp(st, u, 25.1);
+  assert.deepStrictEqual(now(), [0, 0, 9]);
+  E.setAllyHp(st, u, 25);
+  assert.deepStrictEqual(now(), [2, 3, 6]);
+  E.setAllyHp(st, u, 100);
+  E.setAllyHp(st, u, 10);
+  assert.deepStrictEqual(now(), [2, 3, 6]);
+  const plain = gridBattle('10264000000', []);
+  plain.syncCd = 9;
+  E.setAllyHp(plain, plain.units[0], 20);
+  assert.deepStrictEqual([plain.units[0].upNext.spec, plain.units[0].stages.eva, plain.syncCd], [2, 0, 9]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

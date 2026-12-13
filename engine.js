@@ -516,6 +516,10 @@
       unit.halfHpUsed = true;
       fire(state, unit, 'firstHalfHp', { actor: unit });
     }
+    if (unit.hpPct <= 25 && !unit.pinchUsed) {
+      unit.pinchUsed = true;
+      fire(state, unit, 'firstPinch', { actor: unit });
+    }
   }
 
   function applyEffects(state, actor, effects, ctx) {

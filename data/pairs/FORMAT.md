@@ -156,6 +156,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, if, requireHit }`
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - `firstMoveUse: true` (首次招式成功時): only the first successful use of that move.
 - `firstDepleteMove` with `moveId` (當「X」的使用次數首次變成０時): fires once, when that move's uses first run out.
+- `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / 25% or below (including the opening HP set in the calculator).
 - `teamSetCircle` (當我方將我方場地變成任一鬥陣時): any pair on the team, including this one, sets a circle.
 - 「我方隊伍使出拍組招式後」 is `teamSync` (any pair's sync move), not `afterSync` (this pair's own).
 - On a grid passive bound to one move (type 8), 「首次使出招式攻擊成功時」 means that move's first hit: use `moveId` + `firstMoveUse`, not `first` (which means the pair's first hit with any move).
