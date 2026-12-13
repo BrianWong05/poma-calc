@@ -1760,6 +1760,28 @@ t('烏栗：幸運技能「天氣場地領域變化時拍組招式↑Ｇ２」�
   assert.match(lines(), /天氣場地領域變化時拍組招式↑Ｇ２ \+20%/);
 });
 
+t('紫竽的計量槽加速石盤只在加速期間提升隊友拍組招式威力', () => {
+  const pair = require('../data/pairs/10352000000.js');
+  const ally = require('../data/pairs/10250800000.js');
+  const st = battle(pair, {
+    team: [{ pairId: pair.id, level: 150, moveLevel: 5, grid: [1800100774] },
+      { pairId: ally.id, level: 150, moveLevel: 5 }, null],
+    pairs: { [pair.id]: pair, [ally.id]: ally },
+  });
+  const boosted = mv => JSON.stringify(E.calcDamage(st, st.units[1], mv, 'center', {}).lines)
+    .includes('場地招式計量槽加速時拍組招式↑Ｇ３ +30%');
+  st.field.gaugeAccel = null;
+  const rate = E.gaugeRate(st);
+  assert(!boosted(ally.sync));
+  st.field.gaugeAccel = { until: st.t + 1 };
+  assert(boosted(ally.sync));
+  assert(!boosted(ally.moves.find(m => m.id === 223)));
+  assert.strictEqual(E.gaugeRate(st), rate * 1.5);
+  st.t += 1;
+  assert(!boosted(ally.sync));
+  assert.strictEqual(E.gaugeRate(st), rate);
+});
+
 t('石盤的條件威力加成（29 格）：條件成立時加上石盤等級 × 10%，不成立時不加', () => {
   const se = (st, mv) => { st.enemies.center.weak = mv.type; };
   const pinch = st => { st.units[0].hpPct = 20; };
