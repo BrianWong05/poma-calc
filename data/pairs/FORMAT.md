@@ -166,7 +166,8 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, if, requireHit }`
 Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {k:'weather', key}, {k:'usesLeft', moveId, n}, {k:'circle', key}, targetStatus, targetConfused, targetFlinched, {k:'targetBreak', cat}, unscathed (HP full), mega, {k:'selfStatUp', stat}, firstUse, {k:'zone', type}, sunny,
 {k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP 25% or below), hpAtLeastHalf (own HP 50% or above), targetHpHalf (the target's remaining HP is half or below), anyField (any weather, terrain or zone), physBoost (own 下次物理增強 > 0),
 {k:'and', of: [Cond, ...]}, {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
-{k:'targetStatDown', stat} (target's stat stage below 0), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type}
+{k:'targetStatDown', stat} (target's stat stage below 0), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type},
+{k:'enemyStatus', kind} (any live enemy has that status; no kind = any 異常狀態), {k:'targetStatusKind', kind} (the target has that status); kind 'poison' also matches 劇毒 (toxic)
 
 If a passive needs a condition or trigger that is not in this list, do NOT invent one: encode what you can, and describe the rest in the passive's `notes` and the pair's `notes`.
 

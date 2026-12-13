@@ -1719,4 +1719,14 @@ t('對手 HP 一半以下：美極套裝克麗絲「鹽水」威力 ×2', () => 
   assert(Math.abs(ratio() - 2) < 0.02, `ratio ${ratio()}`);
 });
 
+t('也慈「百花怒放晶光轉轉」：對手陷入中毒或劇毒都會開放', () => {
+  for (const kind of ['poison', 'toxic']) {
+    const st = rosterBattle('10295000000');
+    const buddy = () => E.availableActions(st, 0).find(a => a.move.id === 6049);
+    assert(!buddy().ok, kind);
+    st.enemies.center.status[kind] = { until: Infinity, acts: 99 };
+    assert(buddy().ok, kind);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
