@@ -164,7 +164,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, if, requireHit }`
 - 「若使出有連續效果的招式，則在每次攻擊命中時…」: `afterAttackHit` fires once per action. For a move with `hits: N`, add a second trigger with that `moveId` repeating the effect N − 1 times.
 
 Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {k:'weather', key}, {k:'usesLeft', moveId, n}, {k:'circle', key}, targetStatus, targetConfused, targetFlinched, {k:'targetBreak', cat}, unscathed (HP full), mega, {k:'selfStatUp', stat}, firstUse, {k:'zone', type}, sunny,
-{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), anyField (any weather, terrain or zone), physBoost (own 下次物理增強 > 0),
+{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP 25% or below), hpAtLeastHalf (own HP 50% or above), targetHpHalf (the target's remaining HP is half or below), anyField (any weather, terrain or zone), physBoost (own 下次物理增強 > 0),
 {k:'and', of: [Cond, ...]}, {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
 {k:'targetStatDown', stat} (target's stat stage below 0), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type}
 
