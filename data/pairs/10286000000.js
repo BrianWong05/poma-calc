@@ -111,7 +111,14 @@
         "gauge": 4,
         "uses": 0,
         "target": "opp1",
-        "notes": "「當效果絕佳時，威力會變成１．３倍」：引擎的 powerIf 條件看不到屬性相剋（效果絕佳），未模擬。"
+        "powerIf": [
+          {
+            "cond": "superEffective",
+            "mult": 1.3,
+            "label": "效果絕佳"
+          }
+        ],
+        "notes": "「當效果絕佳時，威力會變成１．３倍」以 powerIf superEffective ×1.3 表示（倍數取自遊戲說明）。"
       },
       {
         "id": 604,
@@ -160,7 +167,14 @@
             "n": 10
           }
         ],
-        "notes": "開放條件「場地變成電氣場地時」、封印條件「電氣場地被解除時」：引擎在使用當下檢查場地是否為電氣場地。「當效果絕佳時，威力會變成１．３倍」引擎的 powerIf 看不到屬性相剋，未模擬。"
+        "powerIf": [
+          {
+            "cond": "superEffective",
+            "mult": 1.3,
+            "label": "效果絕佳"
+          }
+        ],
+        "notes": "開放條件「場地變成電氣場地時」、封印條件「電氣場地被解除時」：引擎在使用當下檢查場地是否為電氣場地。「當效果絕佳時，威力會變成１．３倍」以 powerIf superEffective ×1.3 表示。"
       },
       {
         "id": 12860,
@@ -1143,7 +1157,7 @@
       "Trainer 表 role 1、PoMaTools exRole 3：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeS、exRole tech。這個版本的 Trainer 表沒有 EX 體系欄位，exRole 取自 PoMaTools。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，這組拍組在 ScoutPickup 裡只出現在 includePairTypes 只有 MasterFair 的搜尋（大師精選），所以歸類為大師；首次推出日期 2025-02-19 取自 PoMaTools 的 _startDate（UTC），與遊戲內 14:00 開放（UTC+8）相符。",
       "「帕底亞的信念」減輕我方全體受到特殊招式攻擊時的傷害（含帕底亞標籤加成）只影響我方受傷，未模擬。",
-      "閃電猛衝、Ｖ・閃電猛衝「當效果絕佳時，威力會變成１．３倍」：引擎的招式 powerIf 只能看攻擊方狀態，看不到屬性相剋，未模擬（遊戲資料給的倍數就是 １．３）。",
+      "閃電猛衝、Ｖ・閃電猛衝「當效果絕佳時，威力會變成１．３倍」以招式的 powerIf（superEffective ×1.3）表示，倍數取自遊戲說明。",
       "Ｖ・閃電猛衝的開放條件／封印條件（電氣場地）用 requires 在使用當下檢查場地；「攻擊必定會命中，只要命中就必定擊中要害」以 acc 0、alwaysCrit 編碼。",
       "貪吃鬼引擎「當場地為電氣場地時，特攻會變成１．３倍」引擎沒有隨場地變動的能力值倍率，未模擬（會低估電氣場地中的特殊招式和拍組招式傷害）。電氣場地時間延長５依「階級 × 10 秒」以 50 秒表示。",
       "止不住的好奇心：首次使出電氣場地時計數加速３、同步招式次數回復１，用 afterMove＋moveId 604＋firstMoveUse 編碼；寶可夢招式計量槽消耗量減少２用 gaugeCostDown 編碼（只減攻擊招式，變化招式不減）。",

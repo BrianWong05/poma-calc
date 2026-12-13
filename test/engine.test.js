@@ -1569,4 +1569,42 @@ t('火夏須有隊友瀕死且只剩自己才強化；空位不計，退場不�
   assert.strictEqual(simultaneous.units[0].upNext.phys, 0);
 });
 
+t('大吾（2021週年慶）：「天氣正常時」的石盤和幸運技能只在場上沒有天氣時加成', () => {
+  const pair = require('../data/pairs/10090500000.js');
+  const lucky = pair.luckyExclusive.find(l => l.id === 16013404);
+  const st = battle(pair, {
+    team: [{ pairId: pair.id, level: 150, moveLevel: 5, grid: [1009050026, 1009050031, 1009050045], lucky: lucky.key }, null, null],
+    pairs: { [pair.id]: pair },
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 },
+  });
+  const lines = move => JSON.stringify(E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).lines);
+  const move = pair.moves.find(m => m.id === 619);
+  assert.strictEqual(st.field.weather, null);
+  assert.match(lines(move), /天氣正常時威力提升１ \+10%/);
+  assert.doesNotMatch(lines(move), /拍組招式威力提升/);
+  for (const text of ['天氣正常時拍組招式威力提升５ \\+50%', '天氣正常時拍組招式威力提升９ \\+90%', '天氣正常時拍組招式威力提升４ \\+40%']) assert.match(lines(pair.sync), new RegExp(text));
+  assert.doesNotMatch(lines(pair.sync), /天氣正常時威力提升１/);
+  st.field.weather = { key: 'rain', ex: false, until: Infinity };
+  assert.doesNotMatch(lines(move), /天氣正常時/);
+  assert.doesNotMatch(lines(pair.sync), /天氣正常時/);
+});
+
+t('小春 閃電猛衝／Ｖ・閃電猛衝、小青 全開猛撞／Ｓ・全開猛撞：效果絕佳時招式本身威力 ×1.3', () => {
+  for (const [id, moveIds] of [['10286000000', [879, 6105]], ['10287000000', [878, 6104]]]) {
+    const pair = require(`../data/pairs/${id}.js`);
+    const st = rosterBattle(id);
+    for (const moveId of moveIds) {
+      const move = pair.moves.find(m => m.id === moveId);
+      const calc = m => E.calcDamage(st, st.units[0], m, 'center', { forceCrit: false });
+      const ratio = () => calc(move).avg / calc({ ...move, powerIf: [] }).avg;
+      st.enemies.center.weak = move.type === 'fire' ? 'water' : 'fire';
+      assert(!JSON.stringify(calc(move).lines).includes('效果絕佳 ×1.3'), `${id} ${moveId}`);
+      assert.strictEqual(ratio(), 1, `${id} ${moveId}`);
+      st.enemies.center.weak = move.type;
+      assert(JSON.stringify(calc(move).lines).includes('效果絕佳 ×1.3'), `${id} ${moveId}`);
+      assert(Math.abs(ratio() - 1.3) < 0.01, `${id} ${moveId} ratio ${ratio()}`);
+    }
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
