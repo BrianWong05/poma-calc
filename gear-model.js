@@ -118,7 +118,7 @@
     const base = Object.fromEntries(['weather', 'terrain', 'zone', 'circles'].map(k => [k, r.base[k]]));
     const field = Object.fromEntries(Object.keys(base).map(k => [k, (ctx.field || {})[k] ?? base[k]]));
     const list = M.actionsOf(u).filter(o => o.attack && (o.kind === 'move' || o.kind === 'sync'))
-      .map(o => ({ key: o.key, kind: o.kind, name: o.name, group: o.group, type: o.move.type || u.pair.type, cat: o.move.cat }));
+      .map(o => ({ key: o.key, kind: o.kind, name: o.name, group: o.group, buddy: o.move.group === 'buddy', type: o.move.type || u.pair.type, cat: o.move.cat }));
     return { unit: u, moves: list.filter(o => o.kind === 'move'), sync: list.find(o => o.kind === 'sync') || null, base, field, regionCount: r.regionCount, profile: r.profile };
   }
 
