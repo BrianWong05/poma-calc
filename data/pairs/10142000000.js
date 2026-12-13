@@ -206,7 +206,25 @@
         "id": 99013401,
         "name": "雅典娜的威懾",
         "desc": "首次上場時，會降低對手全體拍組的攻擊和特攻２階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "stat",
+                "who": "opps",
+                "stat": "atk",
+                "n": -2
+              },
+              {
+                "op": "stat",
+                "who": "opps",
+                "stat": "spa",
+                "n": -2
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 22010309,
