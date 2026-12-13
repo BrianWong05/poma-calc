@@ -740,6 +740,8 @@
     switch (c.k) {
       case 'hpReduced': return unit.hpPct < 100;
       case 'pinch': return unit.hpPct <= 25;
+      case 'hpAtLeastHalf': return unit.hpPct >= 50;
+      case 'targetHpHalf': return !!tgt && tgt.hp <= tgt.maxHp / 2;
       case 'superEffective': return !!ctx.superEffective;
       case 'crit': return !!ctx.crit;
       case 'tera': return !!unit.tera;

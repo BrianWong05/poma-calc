@@ -1686,4 +1686,37 @@ t('赤紅（妙蛙花）、明耀、生彩：「首次危機時」的效果在 H
   assert.strictEqual(h.hpPct, 50);
 });
 
+t('自己 HP 50% 以上：小智「使出全力上吧！」的追加特攻和速度、烏栗「果實熟紅的大晴天」的開放條件', () => {
+  const gain = hp => {
+    const st = rosterBattle('10264000000'), u = st.units[0];
+    E.setAllyHp(st, u, hp);
+    const before = [u.stages.spa, u.stages.spe, u.stages.crit];
+    E.act(st, { slot: 0, kind: 'move', moveId: 12649 });
+    return [u.stages.spa, u.stages.spe, u.stages.crit].map((v, i) => v - before[i]);
+  };
+  assert.deepStrictEqual(gain(100), [6, 2, 3]);
+  assert.deepStrictEqual(gain(50), [6, 2, 3]);
+  assert.deepStrictEqual(gain(49.9), [4, 0, 3]);
+  const st = rosterBattle('10357000000'), u = st.units[0];
+  const sun = () => E.availableActions(st, 0).find(a => a.move.id === 6139);
+  assert(sun().ok);
+  E.setAllyHp(st, u, 49.9);
+  assert(!sun().ok);
+  E.setAllyHp(st, u, 50);
+  assert(sun().ok);
+});
+
+t('對手 HP 一半以下：美極套裝克麗絲「鹽水」威力 ×2', () => {
+  const pair = require('../data/pairs/10018100000.js');
+  const st = rosterBattle('10018100000'), e = st.enemies.center;
+  const move = pair.moves.find(m => m.id === 362);
+  const calc = m => E.calcDamage(st, st.units[0], m, 'center', { forceCrit: false });
+  const ratio = () => calc(move).avg / calc({ ...move, powerIf: [] }).avg;
+  e.hp = Math.floor(e.maxHp / 2) + 1;
+  assert.strictEqual(ratio(), 1);
+  e.hp = Math.floor(e.maxHp / 2);
+  assert(JSON.stringify(calc(move).lines).includes('對手 HP 一半以下 ×2'));
+  assert(Math.abs(ratio() - 2) < 0.02, `ratio ${ratio()}`);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
