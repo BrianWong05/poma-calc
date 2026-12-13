@@ -72,7 +72,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2; cond can be superEffective, e.g. 「當效果絕佳時，威力會變成１．３倍」 is mult 1.3)
   powerBySpeedStage: true,          // sync moves "自己的速度提高得越多，威力就越大"
   onUse: [Effect],                  // applied every time the move is used (status/trainer moves: put their effects here)
-  onHit: [Effect],                  // applied after an attack move hits
+  onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
   anim: 5.94,                       // optional: measured base animation in battle-timer seconds (effect pop-ups are added on top)
@@ -140,7 +140,9 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
 
 PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target }`
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages
-- per-stage scaling over all stats: `perTotalStage: 1 / 15, cap: 1.2` adds the stages of atk, def, spa, spd, spe, acc and eva together. Without `target` it sums the passive owner's raised stages (lowered ones count as 0); with `target: 'enemy'` it sums the current target's lowered stages. Used by 「依能力升幅／依對手能力降幅」: sync moves 1 / 15 per stage, cap 1.2 (Bulbapedia Rising Tide / Power Play and the PoMaTools table agree); 水蓮's 「依能力升幅威力↑Ｇ」 is `scope: 'move'`, 0.01 per stage, cap 0.3, `who: 'allies'`.
+- Pasionavi sync scaling: `syncByTotalStages: "self"` sums positive ranks including critical-hit rate. `"enemy"` sums the current target’s drops. Both use `1 + min(total, 18) / 15`. For one stat, `powerByStatStage` with `statStageDivisor: 6` adds exactly one sixth per raised rank up to ×2.
+- Move power uses `powerByTargetDrops` to sum the listed stat drops on each target. By default, dropping all listed stats by six stages doubles power. A move can override this with `targetDropBonus: { perStage: 0.1, cap: 3 }` for a multiplier of `1 + min(3, drops × 0.1)` (精神強念・神識).
+- per-stage scaling over all stats: `perTotalStage: 1 / 15, cap: 1.2` adds the stages of atk, def, spa, spd, spe, acc and eva together. Set `includeCrit: true` to include critical-hit rate (Anniversary Steven uses 1.1 / 45 per rank). Without `target` it sums the passive owner's raised stages (lowered ones count as 0); with `target: 'enemy'` it sums the current target's lowered stages. Used by 「依能力升幅／依對手能力降幅」: sync moves 1 / 15 per stage, cap 1.2 (Bulbapedia Rising Tide / Power Play and the PoMaTools table agree); 水蓮's 「依能力升幅威力↑Ｇ」 is `scope: 'move'`, 0.01 per stage, cap 0.3, `who: 'allies'`.
 - `scope`: move (Pokémon moves incl. buddy moves), sync, max, all (moves+sync+max, i.e. text says 攻擊), moveAndSync, syncAndMax
 - `value`: fraction, e.g. 0.3 for +30%. Generic ranked passives are rank × 10% (Super Powered 3 = 0.3).
 - A passive that says 「威力變成Ｎ倍」 is `value: N − 1` in this additive bucket (３倍 = `value: 2`, with `moveId` when it names a move), not a move `powerMultiplier`.
@@ -150,9 +152,11 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - sync-buff scaling: `perSyncBuff: 0.05, cap: 0.5`
 - `cond`: see Cond
 
-Trigger: `{ on, do: [Effect], first, moveId, group, cat, if, requireHit }`
+Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, requireHit }`
 - `on`: battleStart (首次上場時 / 上場時), afterSync (this pair used its sync move; add `first: true` for 首次使出拍組招式時), beforeSync (before this pair's sync move deals damage, with `first: true`: 小春（2026）'s 首次使出拍組招式時拍組太晶化, so the first sync move already has her tera stat boost; do not put sync-countdown or field effects here, the countdown is reset after the hit), allyAfterSync (another pair used a sync move), teamSync (any pair incl. self used a sync move), afterMax (使出拍組極巨化招式後), afterTrainer (this pair's trainer move), allyTrainer (another pair's trainer move), afterAttackHit (this pair's Pokémon move / buddy move hit; 使出招式攻擊成功時), afterMove (any Pokémon move by this pair), selfSetCircle (當自己將我方場地變成任一鬥陣時)
 - `moveId` / `group` / `cat`: restrict to a specific move (grid passives attached to one move), to buddy moves (`group: 'buddy'` for 同步招式), or to a category
+- `moveType` (「X屬性攻擊時…」): only when the move used is of that type (`ctx.move.type`, e.g. `'bug'`). Pair with `on: 'afterAttackHit'` and `who: 'hitTargets'`.
+- 「效果絕佳時…」 on a trigger is `if: 'superEffective'`: at least one target hit is weak to the move's type.
 - Trainer moves and items (`group: 'trainer'` / `'item'`) only fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`.
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - `firstMoveUse: true` (首次招式成功時): only the first successful use of that move.

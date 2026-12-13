@@ -230,13 +230,61 @@
         "id": 17092509,
         "name": "我方引發天氣／場地／領域時賦予物理增強(１)Ｇ９",
         "desc": "當我方使天氣、場地或領域生效時，會提高我方全體拍組的下次物理招式威力增強１階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "teamSetWeather",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
+          },
+          {
+            "on": "teamSetTerrain",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
+          },
+          {
+            "on": "teamSetZone",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 19070801,
         "name": "自身引發冰柱領域時場地變成神奧鬥陣（物理）",
         "desc": "當自己使冰柱領域生效時，會讓我方場地變成神奧鬥陣（物理）。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "selfSetZone",
+            "zoneType": "ice",
+            "do": [
+              {
+                "op": "circle",
+                "key": "sinnoh_phys",
+                "name": "神奧鬥陣（物理）",
+                "cat": "phys",
+                "tag": "神奧"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,
