@@ -1090,9 +1090,22 @@
         "kind": "passive",
         "name": "煙火秀啊球～：我方中招後特攻提升２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 12821,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allyTarget",
+                  "stat": "spa",
+                  "n": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
       },
       {
@@ -1219,9 +1232,9 @@
         "kind": "passive",
         "name": "能量球：ＨＰ減少時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": "hpReduced", "moveId": 412 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己的ＨＰ非全滿狀態時，會提高招式的威力。"
       },
       {

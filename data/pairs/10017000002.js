@@ -509,9 +509,9 @@
         "kind": "passive",
         "name": "拍組極巨化招式效果絕佳時威力提升３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "max", "value": 0.3, "cond": "superEffective" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該拍組極巨化招式的威力。"
       },
       {
@@ -1021,9 +1021,32 @@
         "kind": "passive",
         "name": "拍組招式及拍組極巨化招式後賦予特殊增強(２)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            },
+            {
+              "on": "afterMax",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式或拍組極巨化招式後，會提高自己的下次特殊招式威力增強２階段。"
       },
       {
@@ -1082,14 +1105,32 @@
         "id": 12012502,
         "name": "天氣場地領域變化時計量槽加速２",
         "desc": "只有在天氣、場地或領域變化時，招式計量槽會累積得較快。",
-        "notes": "此效果尚未模擬。",
+        "gaugeAccel": [
+          {
+            "n": 2,
+            "cond": {
+              "k": "anyField"
+            }
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky12012502"
       },
       {
         "id": 16030702,
         "name": "天氣場地領域變化時拍組招式↑Ｇ２",
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.2,
+            "cond": {
+              "k": "anyField"
+            },
+            "who": "allies"
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky16030702"
       }
     ],

@@ -25,7 +25,6 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) var(--space-xl) max(var(--space-sm), env(safe-area-inset-left)); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
 h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
-.top-a { display: flex; align-items: center; gap: var(--space-sm); }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
 .lnk:hover { color: var(--color-ink); }
 .lnk:active { color: var(--color-focus); }
@@ -447,11 +446,41 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/pairs/10008410000.js" charset="utf-8"></script>
 <script src="data/pairs/10016420000.js" charset="utf-8"></script>
 <script src="data/pairs/10317400000.js" charset="utf-8"></script>
+<script src="data/pairs/10101420000.js" charset="utf-8"></script>
+<script src="data/pairs/10101420001.js" charset="utf-8"></script>
+<script src="data/pairs/10286000001.js" charset="utf-8"></script>
+<script src="data/pairs/10019400000.js" charset="utf-8"></script>
+<script src="data/pairs/10147400000.js" charset="utf-8"></script>
+<script src="data/pairs/10018400000.js" charset="utf-8"></script>
+<script src="data/pairs/10317000002.js" charset="utf-8"></script>
+<script src="data/pairs/10287000002.js" charset="utf-8"></script>
+<script src="data/pairs/18000020531.js" charset="utf-8"></script>
+<script src="data/pairs/10205000000.js" charset="utf-8"></script>
+<script src="data/pairs/10204000000.js" charset="utf-8"></script>
+<script src="data/pairs/18000020641.js" charset="utf-8"></script>
+<script src="data/pairs/10206000000.js" charset="utf-8"></script>
+<script src="data/pairs/18000020521.js" charset="utf-8"></script>
+<script src="data/pairs/18000020711.js" charset="utf-8"></script>
+<script src="data/pairs/10207000000.js" charset="utf-8"></script>
+<script src="data/pairs/18000020961.js" charset="utf-8"></script>
+<script src="data/pairs/10041000002.js" charset="utf-8"></script>
+<script src="data/pairs/18000021011.js" charset="utf-8"></script>
+<script src="data/pairs/18000021021.js" charset="utf-8"></script>
+<script src="data/pairs/10015000001.js" charset="utf-8"></script>
+<script src="data/pairs/10026000001.js" charset="utf-8"></script>
+<script src="data/pairs/10042000001.js" charset="utf-8"></script>
+<script src="data/pairs/10012000001.js" charset="utf-8"></script>
+<script src="data/pairs/10252000002.js" charset="utf-8"></script>
+<script src="data/pairs/10294000001.js" charset="utf-8"></script>
+<script src="data/pairs/10011000001.js" charset="utf-8"></script>
+<script src="data/pairs/10151000001.js" charset="utf-8"></script>
+<script src="data/pairs/10160000002.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="data/gear-labels.js" charset="utf-8"></script>
 <script src="gear-model.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
+<script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
@@ -921,7 +950,7 @@ function render() {
   }
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '裝備比較'),
-      h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'index.html', 'data-fk': 'calc' }, '傷害計算'), h('a', { class: 'lnk', href: 'teams.html', 'data-fk': 'teams' }, '我的隊伍'))),
+      siteNav(h, 'gear')),
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。') : null,
     who(teams, base, team, cur, R),
     error ? h('p', { class: 'notice is-warn', role: 'alert' }, '算不出來：' + error) : null,
