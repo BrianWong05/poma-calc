@@ -217,13 +217,38 @@
         "id": 17046409,
         "name": "效果絕佳時下次效果絕佳威力提升９",
         "desc": "當招式的效果絕佳時，會讓自己變成下次效果絕佳威力提升狀態。",
-        "notes": "「當招式的效果絕佳時」的觸發條件：引擎的招式後觸發沒有「效果絕佳」的判斷（效果絕佳只用在威力計算），此效果未模擬。（效果絕佳時讓自己變成下次效果絕佳威力提升狀態，階級 ９。）"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "if": "superEffective",
+            "do": [
+              {
+                "op": "seNext",
+                "who": "self"
+              }
+            ]
+          }
+        ],
+        "notes": "「當招式的效果絕佳時」以 afterAttackHit 加 if: superEffective 表示（至少一個被打中的對手弱點是這招的屬性）。"
       },
       {
         "id": 17046002,
         "name": "效果絕佳時下次不消耗計量槽２",
         "desc": "當招式的效果絕佳時，有３０％的機率會讓自己變成下次計量槽消耗０狀態。",
-        "notes": "「當招式的效果絕佳時」的觸發條件：引擎的招式後觸發沒有「效果絕佳」的判斷（效果絕佳只用在威力計算），此效果未模擬。（效果絕佳時 30% 機率讓自己變成下次計量槽消耗０狀態。）"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "if": "superEffective",
+            "do": [
+              {
+                "op": "freeNext",
+                "who": "self",
+                "chance": 0.3
+              }
+            ]
+          }
+        ],
+        "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
       },
       {
         "id": 19021801,
@@ -701,9 +726,23 @@
         "moveId": 87,
         "effect": {
           "id": 15011301,
-          "notes": "「當招式的效果絕佳時」的觸發條件：引擎的招式後觸發沒有「效果絕佳」的判斷（效果絕佳只用在威力計算），此效果未模擬。（效果絕佳時 20% 機率讓發動拍組招式所需的行動數減少１次。）"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveId": 87,
+              "if": "superEffective",
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -1,
+                  "chance": 0.2
+                }
+              ]
+            }
+          ],
+          "notes": "20% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的效果絕佳時，有２０％的機率會讓發動拍組招式所需的行動數減少１次。"
       },
       {
@@ -948,9 +987,23 @@
         "kind": "passive",
         "effect": {
           "id": 18051209,
-          "notes": "「當招式的效果絕佳時」的觸發條件：引擎的招式後觸發沒有「效果絕佳」的判斷（效果絕佳只用在威力計算），此效果未模擬。（效果絕佳時提高自己的擊中要害率１階段。）"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "superEffective",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "「當招式的效果絕佳時」以 afterAttackHit 加 if: superEffective 表示（至少一個被打中的對手弱點是這招的屬性）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的效果絕佳時，會提高自己的擊中要害率１階段。"
       },
       {
@@ -1014,9 +1067,23 @@
         "kind": "passive",
         "effect": {
           "id": 18051309,
-          "notes": "「當招式的效果絕佳時」的觸發條件：引擎的招式後觸發沒有「效果絕佳」的判斷（效果絕佳只用在威力計算），此效果未模擬。（效果絕佳時提高自己的特攻１階段。）"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "superEffective",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "「當招式的效果絕佳時」以 afterAttackHit 加 if: superEffective 表示（至少一個被打中的對手弱點是這招的屬性）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的效果絕佳時，會提高自己的特攻１階段。"
       },
       {

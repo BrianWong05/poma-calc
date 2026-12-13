@@ -1238,14 +1238,40 @@
         "id": 99031501,
         "name": "美極套裝赤紅的全力以赴",
         "desc": "首次上場時，會將天氣變成日照強烈的狀態。天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。",
-        "notes": "此效果尚未模擬。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "weather",
+                "key": "sunny",
+                "ex": false
+              }
+            ]
+          }
+        ],
+        "extends": [
+          {
+            "field": "weather",
+            "key": "sunny",
+            "sec": 50
+          }
+        ],
+        "notes": "PassiveSkillChild：19020601 首次上場時變成晴天、19020805 晴天時間延長５（以 50 秒表示，等級 ５ × 10 秒）。",
         "key": "arcLucky99031501"
       },
       {
         "id": 13010405,
         "name": "效果絕佳時威力提升５",
         "desc": "當效果絕佳時，會提高該招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "move",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky13010405"
       },
       {

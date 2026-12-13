@@ -254,7 +254,18 @@
         "id": 13081102,
         "name": "我方速度↑時威力↑２",
         "desc": "當我方的速度提高時，會提高該我方拍組的招式的威力。",
-        "notes": "此效果尚未模擬。"
+        "power": [
+          {
+            "scope": "move",
+            "value": 0.2,
+            "who": "allies",
+            "cond": {
+              "k": "selfStatUp",
+              "stat": "spe"
+            }
+          }
+        ],
+        "notes": "等級 2 → +20%（通用規則：等級 × 10%，遊戲資料沒有倍率數字）；條件看出招的那對拍組自己的速度是否處於提高狀態。"
       }
     ],
     "saPassive": null,
@@ -1027,9 +1038,21 @@
         "kind": "passive",
         "name": "上場時特攻下降Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "spa",
+                  "n": -2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的特攻２階段。"
       },
       {
@@ -1064,14 +1087,48 @@
         "id": 16015804,
         "name": "速度提升時拍組招式威力提升４",
         "desc": "當自己的速度提高時，會提高拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.4,
+            "cond": {
+              "k": "selfStatUp",
+              "stat": "spe"
+            }
+          }
+        ],
+        "notes": "等級 4 → +40%（通用規則：等級 × 10%）。",
         "key": "arcLucky16015804"
       },
       {
         "id": 99032701,
         "name": "莉莉艾（２０２４冬季）的全力以赴",
         "desc": "當我方的速度提高時，會提高該我方拍組的拍組招式的威力。在寶可夢使出招式時，會提高我方全體拍組的下次拍組招式威力增強１階段。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.3,
+            "who": "allies",
+            "cond": {
+              "k": "selfStatUp",
+              "stat": "spe"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "afterMove",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "notes": "PassiveSkillChild：16030603 我方速度↑時拍組招式↑３（遊戲資料沒有倍率數字，依通用規則 等級 × 10% = +30%；條件看使出拍組招式的那對拍組自己的速度）、17087009 寶可夢出招後賦予拍組招式增強(１)Ｇ９（說明沒有寫機率，編成 100%）。",
         "key": "arcLucky99032701"
       },
       {

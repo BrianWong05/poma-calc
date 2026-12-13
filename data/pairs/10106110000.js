@@ -449,9 +449,22 @@
         "kind": "passive",
         "name": "首次拍組招式後寶可夢變化招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 604,
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組有使用次數限制的寶可夢變化招式只有電氣場地（604）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的寶可夢的變化招式的使用次數回復１次。"
       },
       {
@@ -509,9 +522,21 @@
         "kind": "passive",
         "name": "下雨時命中時招式計量槽↑９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "rain",
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組沒有連續攻擊的招式，每次攻擊命中加 1 條。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為下雨且使出招式攻擊命中時，會幫自己增加１條招式計量槽。若天氣為下雨且使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
       },
       {

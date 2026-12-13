@@ -557,13 +557,21 @@
         case 'stat': {
           const n = effN(state, ef, actor, ctx);
           if (['self', 'allies', 'otherAllies', 'allyTarget', 'actingAlly'].includes(ef.who)) {
-            for (const u of unitsFor(state, actor, ef.who, ctx)) {
+            const targets = unitsFor(state, actor, ef.who, ctx);
+            const affected = targets.filter(u => {
+              if (n >= 0 || !u.statImmune.has(ef.stat)) return true;
+              note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會降低`);
+              return false;
+            });
+            if (!affected.length) break;
+            for (const u of affected) {
               u.stages[ef.stat] = clamp(u.stages[ef.stat] + n, ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
               if (u.stages[ef.stat] > 0) {
                 for (const m of u.moves) if (m.opensOnceStatRaised === ef.stat) u.open[m.id] = true;
               }
             }
-            note(state, `${src}${whoZh(ef.who, actor)}${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
+            const subject = affected.length === targets.length ? whoZh(ef.who, actor) : affected.map(u => u.name).join('、');
+            note(state, `${src}${subject}${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
             const cat = n > 0 ? 'statUp' : 'statDown';
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
           } else {

@@ -661,9 +661,23 @@
         "kind": "passive",
         "name": "寶可夢出招後速度↑２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 1,
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，有３０％的機率會提高自己的速度１階段。"
       },
       {
@@ -1268,7 +1282,14 @@
         "id": 16010305,
         "name": "拍組招式效果絕佳時威力↑５",
         "desc": "當效果絕佳時，會提高該拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky16010305"
       },
       {

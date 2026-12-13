@@ -1097,14 +1097,32 @@
       },
       {
         "cell": 1025080047,
-        "x": -1, "y": 4, "z": -3,
+        "x": -1,
+        "y": 4,
+        "z": -3,
         "name": "攻擊混亂中的對手時攻擊↓9",
         "energy": 8,
         "orbs": 96,
         "moveLevel": 2,
         "kind": "passive",
-        "effect": null,
-        "encoded": false,
+        "effect": {
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "targetConfused",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "target",
+                  "stat": "atk",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "條件看主要目標是否混亂，降低的也是主要目標的攻擊。"
+        },
+        "encoded": true,
         "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊１階段。"
       },
       {

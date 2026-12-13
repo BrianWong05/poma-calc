@@ -1022,9 +1022,19 @@
         "kind": "passive",
         "name": "我稍微加快喔！：招式後場地招式計量槽加速９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11231,
+              "do": [
+                {
+                  "op": "gaugeAccelField"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
       },
       {
@@ -1069,9 +1079,22 @@
         "kind": "passive",
         "name": "首次拍組招式後訓練家招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 11231,
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組的訓練家招式是「我稍微加快喔！」（11231）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
       },
       {

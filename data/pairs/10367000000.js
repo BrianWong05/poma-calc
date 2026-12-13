@@ -552,9 +552,21 @@
         "kind": "passive",
         "name": "首次卡洛斯的分析次數為０時招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "firstDepleteMove",
+              "moveId": 8216,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 8216,
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當「卡洛斯的分析」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
       },
       {

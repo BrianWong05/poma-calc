@@ -496,9 +496,20 @@
         "kind": "passive",
         "name": "首次妖怪祈願次數為０時計數加速２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "firstDepleteMove",
+              "moveId": 19640,
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當「妖怪祈願」的使用次數首次變成０時，會讓發動拍組招式所需的行動數減少２次。"
       },
       {
@@ -948,9 +959,16 @@
         "kind": "passive",
         "name": "妖怪領域時間延長３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "extends": [
+            {
+              "field": "zone",
+              "key": "ghost",
+              "sec": 30
+            }
+          ],
+          "notes": "妖怪領域時間延長３以 30 秒表示（等級 ３ × 10 秒）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。"
       },
       {
@@ -1085,9 +1103,22 @@
         "kind": "passive",
         "name": "首次拍組招式後訓練家招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 11226,
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組的訓練家招式是「射中給你看！」（11226）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
       },
       {

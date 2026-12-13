@@ -472,9 +472,22 @@
         "kind": "passive",
         "name": "首次拍組招式後招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 6077,
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組有使用次數限制的寶可夢招式只有子彈拳・瞬天（6077）；傷藥是道具，不算。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
       },
       {

@@ -262,7 +262,20 @@
         "id": 99049601,
         "name": "堆積了罪人恨意的木簡",
         "desc": "減少對手使用物理招式、物理拍組招式或物理拍組極巨化招式攻擊時造成的傷害。拍組太晶化時，會降低對手全體拍組的攻擊４階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "onTera",
+            "do": [
+              {
+                "op": "stat",
+                "who": "opps",
+                "stat": "atk",
+                "n": -4
+              }
+            ]
+          }
+        ],
+        "notes": "PassiveSkillChild：13086801 被攻擊時物理寶可夢／拍組／拍組極巨化招式減少Ｇ（只影響我方受到的傷害，未模擬）、18130304 拍組太晶化時攻擊↓Ｇ４（以 onTera 觸發）。"
       }
     ],
     "saPassive": null,
@@ -476,9 +489,21 @@
         "kind": "passive",
         "name": "上場時攻擊下降Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "atk",
+                  "n": -2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的攻擊２階段。"
       },
       {
@@ -845,9 +870,16 @@
         "kind": "passive",
         "name": "青草場地時間延長３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "extends": [
+            {
+              "field": "terrain",
+              "key": "grass",
+              "sec": 30
+            }
+          ],
+          "notes": "青草場地時間延長３以 30 秒表示（等級 ３ × 10 秒）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
       },
       {

@@ -665,9 +665,22 @@
         "kind": "passive",
         "name": "效果絕佳時下次不消耗計量槽２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "superEffective",
+              "do": [
+                {
+                  "op": "freeNext",
+                  "who": "self",
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的效果絕佳時，有３０％的機率會讓自己變成下次計量槽消耗０狀態。"
       },
       {
@@ -1005,9 +1018,22 @@
         "kind": "passive",
         "name": "電屬性攻擊時賦予麻痺９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveType": "electric",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "kind": "paralysis"
+                }
+              ]
+            }
+          ],
+          "notes": "說明沒有寫機率，編成 100%。這組在引擎裡沒有電屬性的攻擊招式（高科技光炮依卡帶改變屬性未模擬），所以目前不會發動。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出電屬性的招式攻擊成功時，會讓對手陷入麻痺狀態。"
       },
       {
@@ -1172,9 +1198,23 @@
         "kind": "passive",
         "name": "冰屬性攻擊時賦予冰凍２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveType": "ice",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "kind": "freeze",
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "30% 機率，依「有機率的追加效果」設定。這組在引擎裡沒有冰屬性的攻擊招式（高科技光炮依卡帶改變屬性未模擬），所以目前不會發動。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出冰屬性的招式攻擊成功時，有３０％的機率會讓對手陷入冰凍狀態。"
       },
       {
@@ -1232,7 +1272,14 @@
         "id": 16010305,
         "name": "拍組招式效果絕佳時威力↑５",
         "desc": "當效果絕佳時，會提高該拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky16010305"
       },
       {
@@ -1258,7 +1305,20 @@
         "id": 17046404,
         "name": "效果絕佳時下次效果絕佳威力提升４",
         "desc": "當招式的效果絕佳時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。",
-        "notes": "此效果尚未模擬。",
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "if": "superEffective",
+            "do": [
+              {
+                "op": "seNext",
+                "who": "self",
+                "chance": 0.5
+              }
+            ]
+          }
+        ],
+        "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。",
         "key": "arcLucky17046404"
       }
     ],

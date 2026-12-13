@@ -463,9 +463,16 @@
         "kind": "passive",
         "name": "關都鬥陣（特殊）時間延長３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "extends": [
+            {
+              "field": "circle",
+              "key": "kanto_spec",
+              "sec": 30
+            }
+          ],
+          "notes": "關都鬥陣（特殊）時間延長３以 30 秒表示（等級 ３ × 10 秒）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "我方場地變成關都鬥陣（特殊）的瞬間在場上時，會延長關都鬥陣（特殊）的持續時間。"
       },
       {

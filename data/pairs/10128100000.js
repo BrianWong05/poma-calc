@@ -910,9 +910,21 @@
         "kind": "passive",
         "name": "上場時特攻下降Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "spa",
+                  "n": -2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的特攻２階段。"
       },
       {
@@ -1343,7 +1355,14 @@
         "id": 16010305,
         "name": "拍組招式效果絕佳時威力↑５",
         "desc": "當效果絕佳時，會提高該拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky16010305"
       },
       {

@@ -798,9 +798,22 @@
         "kind": "passive",
         "name": "流沙地獄：攻擊時賦予變化Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveId": 328,
+              "do": [
+                {
+                  "op": "status",
+                  "who": "opps",
+                  "kind": "trap"
+                }
+              ]
+            }
+          ],
+          "notes": "流沙地獄的束縛是 100%，攻擊成功時讓對手全體陷入束縛（已陷入的不會重複賦予）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的追加效果讓對手陷入狀態變化時，會讓對手全體拍組陷入相同的狀態變化。"
       },
       {

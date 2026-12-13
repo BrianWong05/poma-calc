@@ -1096,9 +1096,22 @@
         "kind": "passive",
         "name": "首次拍組招式後訓練家招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 10988,
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組的訓練家招式是「我要徹底追求樂趣！」（10988）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
       },
       {

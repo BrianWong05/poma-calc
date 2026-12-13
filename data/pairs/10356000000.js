@@ -708,9 +708,22 @@
         "kind": "passive",
         "name": "首次拍組招式後寶可夢變化招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 580,
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組有使用次數限制的寶可夢變化招式只有青草場地（580）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的寶可夢的變化招式的使用次數回復１次。"
       },
       {
@@ -820,9 +833,10 @@
         "kind": "passive",
         "name": "刷刷茶炮：異常機率提升４",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "statusChanceMultiplier": 5,
+          "notes": "異常機率提升４：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（４階 ×5，刷刷茶炮的灼傷 20% 變 100%）；這是推測。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
       },
       {
@@ -1034,9 +1048,16 @@
         "kind": "passive",
         "name": "青草場地時間延長３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "extends": [
+            {
+              "field": "terrain",
+              "key": "grass",
+              "sec": 30
+            }
+          ],
+          "notes": "青草場地時間延長３以 30 秒表示（等級 ３ × 10 秒）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
       },
       {

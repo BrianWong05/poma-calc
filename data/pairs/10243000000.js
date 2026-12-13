@@ -945,9 +945,24 @@
         "kind": "passive",
         "name": "招式擊中要害時攻擊提升２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "crit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 1,
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式擊中對手要害時，有３０％的機率會提高自己的攻擊１階段。"
       },
       {
@@ -1095,9 +1110,23 @@
         "kind": "passive",
         "name": "首次攻擊時鋼屬性抵抗↓",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "rebuff",
+                  "who": "hitTargets",
+                  "type": "steel",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "「首次使出招式攻擊成功時」：這對拍組第一次用寶可夢招式攻擊成功時，降低被打中的對手鋼屬性抵抗１階段。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出招式攻擊成功時，會降低對手的鋼屬性抵抗１階段。"
       },
       {
@@ -1193,7 +1222,14 @@
         "id": 13010405,
         "name": "效果絕佳時威力提升５",
         "desc": "當效果絕佳時，會提高該招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "move",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky13010405"
       },
       {
@@ -1225,7 +1261,27 @@
         "id": 99043701,
         "name": "小優的全力對戰",
         "desc": "自己的氣魄提高得越多，招式的威力就提高得越多。（威力最多可提升５０％。）擊中對手要害時，會提高當下該攻擊的威力。當自己的攻擊提高時，會提高拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "move",
+            "perSyncBuff": 0.1,
+            "cap": 0.5
+          },
+          {
+            "scope": "all",
+            "value": 0.2,
+            "cond": "crit"
+          },
+          {
+            "scope": "sync",
+            "value": 0.5,
+            "cond": {
+              "k": "selfStatUp",
+              "stat": "atk"
+            }
+          }
+        ],
+        "notes": "PassiveSkillChild：13086001 依氣魄升幅威力↑（說明寫最多 +50%；每層氣魄 +10% 沿用本專案「依氣魄升幅」的既有編碼）、13010602 擊中要害時威力提升２（+20%）、16014805 攻擊提升時拍組招式威力提升５（等級 × 10% = +50%）。",
         "key": "arcLucky99043701"
       }
     ],

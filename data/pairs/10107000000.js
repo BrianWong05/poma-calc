@@ -951,9 +951,22 @@
         "kind": "passive",
         "effect": {
           "id": 18041401,
-          "notes": "在自己的ＨＰ首次剩下一半以下時提高閃避率：引擎沒有 HP 減半的觸發，未模擬。"
+          "triggers": [
+            {
+              "on": "firstHalfHp",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "「在自己的ＨＰ首次剩下一半以下時」以 firstHalfHp 觸發（HP 第一次降到 50% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在自己的ＨＰ首次剩下一半以下時，會提高自己的閃避率１階段。"
       },
       {

@@ -485,9 +485,16 @@
         "kind": "passive",
         "name": "神奧鬥陣（防禦）時間延長３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "extends": [
+            {
+              "field": "circle",
+              "key": "sinnoh_def",
+              "sec": 30
+            }
+          ],
+          "notes": "神奧鬥陣（防禦）時間延長３以 30 秒表示（等級 ３ × 10 秒）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "我方場地變成神奧鬥陣（防禦）的瞬間在場上時，會延長神奧鬥陣（防禦）的持續時間。"
       },
       {
