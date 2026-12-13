@@ -901,10 +901,10 @@ function allyCard(R, i) {
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),
   ];
   const keys = [phys && ['atk', '攻擊階段'], spec && ['spa', '特攻階段']].filter(Boolean);
-  // 拍組招式後才太晶化的拍組（開場還沒太晶化）：可以手動當作已經太晶化
-  const canTera = b.canTera && !b.tera;
-  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0);
-  if (keys.length || canTera) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
+  // 拍組招式後才太晶化、超級進化的拍組（開場還沒變）：可以手動當作已經太晶化、超級進化
+  const canTera = b.canTera && !b.tera, canMega = b.canMega && !b.mega;
+  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0) + (o.mega ? 1 : 0);
+  if (keys.length || canTera || canMega) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
     ...keys.map(([k, label]) => {
       const value = o[k] ?? b[k];
       const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${k}-${value < 0 ? 'lower' : 'raise'}`), label);
@@ -913,6 +913,8 @@ function allyCard(R, i) {
     }),
     canTera ? h('div', { class: 'line' }, statusButton(`ally:${i}:tera`, '開場就太晶化', !!o.tera, () => { if (o.tera) delete o.tera; else o.tera = true; })) : null,
     canTera ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會太晶化。按下去就當作一開始已經太晶化，不用先排拍組招式。') : null,
+    canMega ? h('div', { class: 'line' }, statusButton(`ally:${i}:mega`, '開場就超級進化', !!o.mega, () => { if (o.mega) delete o.mega; else o.mega = true; })) : null,
+    canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（寫「首次上場時」的不會）。') : null,
   ], true));
   const moveLevel = slot.moveLevel || 1;
   body.push(more(`ally:${i}:build`, '培養', [
@@ -1109,6 +1111,10 @@ function actionActorStatus(s, idx) {
   const teraKey = `${prefix}:tera`;
   const tera = before.canTera && (!before.tera || overrides.tera) ? grp('太晶化', h('div', { class: 'line' },
     statusButton(teraKey, '這一筆之前太晶化', !!overrides.tera, () => setOverride('tera', overrides.tera ? null : true)))) : null;
+  // 超級進化也一樣：還沒超級進化時可以在這一筆之前手動超級進化，之後的拍組招式不會再超級進化一次
+  const megaKey = `${prefix}:mega`;
+  const mega = before.canMega && (!before.mega || overrides.mega) ? grp('超級進化', h('div', { class: 'line' },
+    statusButton(megaKey, '這一筆之前超級進化', !!overrides.mega, () => setOverride('mega', overrides.mega ? null : true)))) : null;
   const hpKey = `${prefix}:hpPct`;
   const hp = overrides.hpPct ?? before.hpPct;
   const inheritedHp = +before.hpPct.toFixed(2);
@@ -1125,6 +1131,7 @@ function actionActorStatus(s, idx) {
   return more(prefix, '我方出招前狀態', hpHint, () => [
     ...hpControls(),
     tera,
+    mega,
     h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
       const base = before.stages[key], override = overrides[key];

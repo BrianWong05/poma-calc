@@ -403,6 +403,31 @@ t('行動中太晶化：某一筆行動前手動太晶化，從那一筆起都�
   assert.ok(steps[2].dmg > 0);
 });
 
+t('開場超級進化：有超級進化的拍組可以手動先超級進化，上場時的效果再發揮一次', () => {
+  const calc = allies => M.run(ctx({ rules: [], allies, actions: [{ slot: 2, key: 'm409' }] }));
+  const plain = calc([]);
+  assert.deepStrictEqual([plain.base.allies[2].canMega, plain.base.allies[2].mega], [true, false]);
+  assert.strictEqual(plain.base.allies[1].canMega, false); // 彩豆沒有超級進化
+  const mega = calc([{}, {}, { mega: true }]);
+  assert.strictEqual(mega.units[2].mega, true);
+  assert.strictEqual(mega.base.allies[2].mega, false); // 開場值不變，畫面才知道這是手動改的
+  // 登場時物理／特殊增強Ｇ1 再發揮一次：下次物理招式威力增強 1 → 2
+  assert.deepStrictEqual([plain.steps[0].beforeBoosts.stages, mega.steps[0].beforeBoosts.stages], [1, 2]);
+  assert.ok(mega.steps[0].dmg > plain.steps[0].dmg);
+  // 開場就瀕死的不會超級進化
+  assert.strictEqual(calc([{}, {}, { mega: true, ko: true }]).units[2].mega, false);
+});
+
+t('行動中超級進化：某一筆行動前手動超級進化，之後的拍組招式不會再超級進化一次', () => {
+  const drain = { slot: 2, key: 'm409' };
+  const steps = M.run(ctx({ rules: [], actions: [drain, { ...drain, actor: { mega: true } }, { slot: 2, key: 'sync' }, drain] })).steps;
+  assert.deepStrictEqual(steps.map(s => [s.beforeActor.canMega, s.beforeActor.mega]), [[true, false], [true, false], [true, true], [true, true]]);
+  assert.ok(steps[1].dmg > steps[0].dmg);
+  assert.ok(steps[1].events.includes('阿爾套裝可爾妮超級進化'));
+  assert.ok(steps[1].events.some(x => /登場時物理/.test(x))); // 再發揮一次的上場時效果也列在這一筆
+  assert.ok(!steps[2].events.some(x => /超級進化|登場時物理/.test(x)));
+});
+
 t('傷害挑戰依弱點與在場數計算，門票及道館規則不套用', () => {
   const challenge = (count, weak, def = 83) => one({ mode: 'challenge', challenge: { count, weak, def, spd: 83 },
     rules: ['P'], cheer: true, foes: { center: { present: false } } });
