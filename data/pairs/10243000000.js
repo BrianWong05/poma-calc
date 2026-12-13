@@ -794,9 +794,9 @@
         "kind": "passive",
         "name": "嬉鬧：效果絕佳時威力提升１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.1, "cond": "superEffective", "moveId": 583 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {
@@ -837,9 +837,19 @@
         "kind": "passive",
         "name": "上場時下次必中要害",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "critNext",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會讓自己變成下次必中要害狀態。"
       },
       {
@@ -1034,9 +1044,9 @@
         "kind": "passive",
         "name": "擊中要害時威力提升２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "all", "value": 0.2, "cond": "crit" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "擊中對手要害時，會提高當下該攻擊的威力。"
       },
       {

@@ -681,9 +681,9 @@
         "kind": "passive",
         "name": "鋼鐵領域時拍組招式威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.9, "cond": { "k": "zone", "type": "steel" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為鋼鐵領域時，會提高拍組招式的威力。"
       },
       {
@@ -865,9 +865,9 @@
         "kind": "passive",
         "name": "加農光炮：鋼鐵領域時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": { "k": "zone", "type": "steel" }, "moveId": 430 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為鋼鐵領域時，會提高招式的威力。"
       },
       {

@@ -451,9 +451,9 @@
         "kind": "passive",
         "name": "對手異常時威力提升Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.2, "cond": "targetAilment", "who": "allies" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當攻擊對象陷入異常狀態時，會提高我方全體拍組的招式的威力。"
       },
       {
@@ -580,9 +580,9 @@
         "kind": "passive",
         "name": "對手妨害狀態時威力↑５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": "targetInterference" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的招式的威力。"
       },
       {

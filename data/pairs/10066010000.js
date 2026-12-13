@@ -838,9 +838,9 @@
         "kind": "passive",
         "name": "異次元洞：效果絕佳時威力提升１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.1, "cond": "superEffective", "moveId": 593 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {

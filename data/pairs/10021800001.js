@@ -525,9 +525,9 @@
         "kind": "passive",
         "name": "拍組極巨化招式效果絕佳時威力提升３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "max", "value": 0.3, "cond": "superEffective" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該拍組極巨化招式的威力。"
       },
       {
