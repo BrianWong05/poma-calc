@@ -235,7 +235,32 @@
         "id": 99034001,
         "name": "我要惡作劇囉～！",
         "desc": "使出招式攻擊成功時，分別有３０％的機率會發揮下列效果。讓對手陷入畏縮狀態。讓對手陷入混亂狀態。讓對手陷入束縛狀態。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "do": [
+              {
+                "op": "status",
+                "who": "hitTargets",
+                "kind": "flinch",
+                "chance": 0.3
+              },
+              {
+                "op": "status",
+                "who": "hitTargets",
+                "kind": "confusion",
+                "chance": 0.3
+              },
+              {
+                "op": "status",
+                "who": "hitTargets",
+                "kind": "trap",
+                "chance": 0.3
+              }
+            ]
+          }
+        ],
+        "notes": "三種狀態各 30%，依「有機率的追加效果」設定。只在寶可夢招式（含同步招式）攻擊成功時觸發；這組的寶可夢招式都是變化招式，所以目前不會發動。"
       },
       {
         "id": 17087809,
@@ -535,9 +560,23 @@
         "kind": "passive",
         "name": "劇毒：變化招式賦予異常狀態Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 92,
+              "requireHit": true,
+              "do": [
+                {
+                  "op": "status",
+                  "who": "opps",
+                  "kind": "toxic"
+                }
+              ]
+            }
+          ],
+          "notes": "劇毒（92）讓對手陷入劇毒是 100%，成功時讓對手全體陷入劇毒。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出變化招式讓對手陷入異常狀態時，會讓對手全體拍組陷入相同的異常狀態。"
       },
       {
@@ -1035,9 +1074,30 @@
         "kind": "passive",
         "name": "回復招式後賦予至多一次物理／特殊增強(１)Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 19000,
+              "firstForTrigger": true,
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 1
+                },
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組有回復效果的招式只有傷藥（19000，道具，只觸發 afterTrainer）；「對戰中僅會發揮１次」以 firstForTrigger 表示。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當使出有回復效果的招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。此效果在對戰中僅會發揮１次。"
       },
       {

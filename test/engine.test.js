@@ -2375,4 +2375,89 @@ t('阿渡（化石翼龍）：岩石屬性替換讓破壞光線變成岩石屬�
   assert.strictEqual(realPair('10111000004').moves.find(m => m.id === 63).type, 'rock');
 });
 
+// 同一對拍組裝、不裝某格石盤，各開一場
+const gridPair = (id, cell) => [gridBattle(id, [cell]), gridBattle(id, [])];
+const stageDiff = ([st, plain], stat, who = 'units') => who === 'units'
+  ? (st.units[0].stages[stat] || 0) - (plain.units[0].stages[stat] || 0)
+  : Object.keys(st.enemies).map(pos => (st.enemies[pos].stages[stat] || 0) - (plain.enemies[pos].stages[stat] || 0));
+const finalPower = (st, move) => Number(Object.fromEntries(E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).lines)['最終威力']);
+
+t('石盤：首次危機時攻擊+2、首次ＨＰ減半時閃避率+2，HP 沒降到門檻不發動', () => {
+  const pinch = gridPair('10007400000', 1000740043);
+  for (const b of pinch) E.setAllyHp(b, b.units[0], 30);
+  assert.strictEqual(stageDiff(pinch, 'atk'), 0);
+  for (const b of pinch) E.setAllyHp(b, b.units[0], 20);
+  assert.strictEqual(stageDiff(pinch, 'atk'), 2);
+  const half = gridPair('10242400000', 1024240013);
+  for (const b of half) E.setAllyHp(b, b.units[0], 40);
+  assert.strictEqual(stageDiff(half, 'eva'), 2);
+});
+
+t('主被動：首次ＨＰ減半時回復最大 HP 的 50%', () => {
+  const sts = passivePair('10124400000', 11012605);
+  for (const b of sts) E.setAllyHp(b, b.units[0], 40);
+  assert.deepStrictEqual(sts.map(b => b.units[0].hpPct), [90, 40]);
+});
+
+t('主被動：打倒對手時攻擊+2，沒打倒不發動', () => {
+  const ko = hp => {
+    const sts = passivePair('10247400000', 18097002);
+    const moveId = sts[0].units[0].moves.find(m => m.group === 'move' && m.power > 0).id;
+    for (const b of sts) { for (const e of Object.values(b.enemies)) { e.maxHp = Math.max(e.maxHp, hp); e.hp = hp; } useMove(b, moveId); }
+    return stageDiff(sts, 'atk');
+  };
+  assert.strictEqual(ko(1), 2);
+  assert.strictEqual(ko(1e9), 0);
+});
+
+t('石盤：依能力升幅、依對手能力降幅拍組招式威力提升', () => {
+  const [st, plain] = gridPair('10016400000', 1001640016), sync = st.units[0].pair.sync;
+  assert.strictEqual(finalPower(st, sync), finalPower(plain, sync));
+  for (const b of [st, plain]) b.units[0].stages.atk = 6;
+  assert(finalPower(st, sync) > finalPower(plain, sync));
+  const [down, down0] = gridPair('10019400000', 1001940081), dsync = down.units[0].pair.sync;
+  for (const b of [down, down0]) b.enemies.center.stages.def = -6;
+  assert(finalPower(down, dsync) > finalPower(down0, dsync));
+});
+
+t('幸運技能：拍組招式效果絕佳時威力↑５ 效果絕佳時 +50%', () => {
+  const pair = realPair('10089100000');
+  const lucky = pair.luckyExclusive.find(l => l.name === '拍組招式效果絕佳時威力↑５');
+  const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, lucky: lucky.key }, null, null], pairs: { [pair.id]: pair } });
+  const has = () => E.calcDamage(st, st.units[0], pair.sync, 'center', { forceCrit: false }).lines.some(([, v]) => v.includes('拍組招式效果絕佳時威力↑５ +50%'));
+  assert(!has());
+  st.enemies.center.weak = pair.sync.type;
+  assert(has());
+});
+
+t('石盤：刷刷茶炮「異常機率提升４」讓灼傷 20% 變 100%，預設不賭機率時也會灼傷', () => {
+  const [st, plain] = gridPair('10356000000', 1035600029);
+  for (const b of [st, plain]) useMove(b, 902);
+  assert(st.enemies.center.status.burn);
+  assert(!plain.enemies.center.status.burn);
+});
+
+t('石盤：首次拍組招式後回復青草場地的次數', () => {
+  const sts = gridPair('10356000000', 1035600022);
+  const usesLeft = st => E.availableActions(st, 0).find(a => a.move.id === 580).usesLeft;
+  for (const b of sts) { useMove(b, 580); b.syncCd = 0; E.act(b, { slot: 0, kind: 'sync', target: 'center' }); }
+  assert.strictEqual(usesLeft(sts[0]) - usesLeft(sts[1]), 1);
+});
+
+t('石盤：關都鬥陣（特殊）時間延長３ 讓上場時的鬥陣多 30 秒；上場時對手全體特攻−2', () => {
+  const [st, plain] = gridPair('10111000004', 1011100413);
+  assert.strictEqual(st.field.circles.kanto_spec.until - plain.field.circles.kanto_spec.until, 30);
+  for (const d of stageDiff(gridPair('10118420000', 1011842045), 'spa', 'enemies')) assert.strictEqual(d, -2);
+});
+
+t('主被動：力大無窮的地震威力+90%、攻擊成功後對手攻擊−1；古代恐懼的容器太晶化時對手特攻−4', () => {
+  const sts = passivePair('10162000002', 99022301), quake = sts[0].units[0].moves.find(m => m.id === 89);
+  assert(finalPower(sts[0], quake) > finalPower(sts[1], quake));
+  for (const b of sts) useMove(b, 89);
+  assert(stageDiff(sts, 'atk', 'enemies').some(d => d === -1));
+  const tera = passivePair('10192400000', 99049701);
+  for (const b of tera) E.terastallize(b, b.units[0]);
+  for (const d of stageDiff(tera, 'spa', 'enemies')) assert.strictEqual(d, -4);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

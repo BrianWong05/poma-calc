@@ -1125,9 +1125,19 @@
         "kind": "passive",
         "name": "在下的毒之真髓：招式後場地招式計量槽加速９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 13280,
+              "do": [
+                {
+                  "op": "gaugeAccelField"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
       },
       {

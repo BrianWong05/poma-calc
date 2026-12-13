@@ -205,7 +205,18 @@
         "id": 11012605,
         "name": "首次ＨＰ減半時ＨＰ回復５",
         "desc": "在自己的ＨＰ首次剩下一半以下時，會回復自己的ＨＰ，約為自己最大ＨＰ的５０％。",
-        "notes": "首次 HP 剩一半以下時回復自己 HP（約最大 HP 的 50%，MoveAndPassiveSkillDigit）：引擎不模擬 HP 危機，也不計 HP 回復量，未模擬。"
+        "triggers": [
+          {
+            "on": "firstHalfHp",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "percent": 50
+              }
+            ]
+          }
+        ],
+        "notes": "「在自己的ＨＰ首次剩下一半以下時」以 firstHalfHp 觸發，回復最大 HP 的 50%（MoveAndPassiveSkillDigit）。"
       },
       {
         "id": 11012702,

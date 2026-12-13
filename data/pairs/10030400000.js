@@ -402,7 +402,9 @@
       },
       {
         "cell": 1003040014,
-        "x": 3, "y": 3, "z": -6,
+        "x": 3,
+        "y": 3,
+        "z": -6,
         "energy": 7,
         "orbs": 84,
         "moveLevel": 2,
@@ -410,9 +412,20 @@
         "kind": "passive",
         "effect": {
           "id": 17045801,
-          "notes": "「使出招式打倒對手時」引擎沒有擊倒觸發，未編碼。"
+          "triggers": [
+            {
+              "on": "afterKO",
+              "do": [
+                {
+                  "op": "seNext",
+                  "who": "self"
+                }
+              ]
+            }
+          ],
+          "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式打倒對手時，會讓自己變成下次效果絕佳威力提升狀態。"
       },
       {

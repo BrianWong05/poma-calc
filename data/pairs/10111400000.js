@@ -801,9 +801,20 @@
         "kind": "passive",
         "effect": {
           "id": 15010809,
-          "notes": "「對戰中僅限１次，陷入危機時計數加速」引擎沒有危機的觸發，未模擬。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "「陷入危機時（對戰中僅限１次）」以 firstPinch 觸發（HP 第一次降到 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "對戰中僅限１次，在陷入危機時會讓自己發動拍組招式所需的行動數減少１次。"
       },
       {

@@ -222,7 +222,20 @@
         "id": 18097002,
         "name": "打倒對手時攻擊提升２",
         "desc": "使出招式打倒對手時，會提高自己的攻擊２階段。",
-        "notes": "「使出招式打倒對手時，提高自己的攻擊２階段」引擎沒有擊倒觸發，未編碼。"
+        "triggers": [
+          {
+            "on": "afterKO",
+            "do": [
+              {
+                "op": "stat",
+                "who": "self",
+                "stat": "atk",
+                "n": 2
+              }
+            ]
+          }
+        ],
+        "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）。"
       }
     ],
     "saPassive": null,
@@ -613,7 +626,9 @@
       },
       {
         "cell": 1024740027,
-        "x": -2, "y": -4, "z": 6,
+        "x": -2,
+        "y": -4,
+        "z": 6,
         "energy": 10,
         "orbs": 120,
         "moveLevel": 3,
@@ -621,9 +636,20 @@
         "kind": "passive",
         "effect": {
           "id": 12020306,
-          "notes": "首次陷入危機時增加 6 條招式計量槽：引擎不模擬 HP 危機，未模擬。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 6
+                }
+              ]
+            }
+          ],
+          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會幫自己增加６條招式計量槽。"
       },
       {
@@ -934,7 +960,9 @@
       },
       {
         "cell": 1024740045,
-        "x": -2, "y": 4, "z": -2,
+        "x": -2,
+        "y": 4,
+        "z": -2,
         "energy": 10,
         "orbs": 120,
         "moveLevel": 3,
@@ -942,9 +970,20 @@
         "kind": "passive",
         "effect": {
           "id": 17045801,
-          "notes": "「使出招式打倒對手時」引擎沒有擊倒觸發，未編碼。"
+          "triggers": [
+            {
+              "on": "afterKO",
+              "do": [
+                {
+                  "op": "seNext",
+                  "who": "self"
+                }
+              ]
+            }
+          ],
+          "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式打倒對手時，會讓自己變成下次效果絕佳威力提升狀態。"
       },
       {

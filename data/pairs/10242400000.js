@@ -393,7 +393,9 @@
       },
       {
         "cell": 1024240013,
-        "x": 2, "y": 3, "z": -5,
+        "x": 2,
+        "y": 3,
+        "z": -5,
         "energy": 7,
         "orbs": 84,
         "moveLevel": 2,
@@ -401,9 +403,22 @@
         "kind": "passive",
         "effect": {
           "id": 18041402,
-          "notes": "在自己的 HP 首次剩下一半以下時提高閃避率 2 階段：引擎不模擬 HP（危機），未編碼。"
+          "triggers": [
+            {
+              "on": "firstHalfHp",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "「在自己的ＨＰ首次剩下一半以下時」以 firstHalfHp 觸發（HP 第一次降到 50% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在自己的ＨＰ首次剩下一半以下時，會提高自己的閃避率２階段。"
       },
       {

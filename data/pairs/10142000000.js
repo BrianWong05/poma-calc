@@ -841,9 +841,21 @@
         "kind": "passive",
         "name": "刺耳聲：寶可夢出招後下次不消耗計量槽９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 103,
+              "do": [
+                {
+                  "op": "freeNext",
+                  "who": "self"
+                }
+              ]
+            }
+          ],
+          "notes": "只在使出刺耳聲（103）時發動。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，會讓自己變成下次計量槽消耗０狀態。"
       },
       {
@@ -1074,7 +1086,14 @@
         "id": 16010305,
         "name": "拍組招式效果絕佳時威力↑５",
         "desc": "當效果絕佳時，會提高該拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky16010305"
       },
       {

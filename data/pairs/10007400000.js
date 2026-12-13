@@ -984,9 +984,22 @@
         "name": "首次危機時攻擊提升２",
         "effect": {
           "id": 18046002,
-          "notes": "首次陷入危機時攻擊提升：引擎沒有危機（HP 低）狀態，未模擬。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會提高自己的攻擊２階段。"
       },
       {

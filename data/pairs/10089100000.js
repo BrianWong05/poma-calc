@@ -456,9 +456,22 @@
         "kind": "passive",
         "name": "寶可夢出招後速度↑Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spe",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "說明沒有寫機率，編成 100%。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，會提高我方全體拍組的速度１階段。"
       },
       {
@@ -780,9 +793,17 @@
         "kind": "passive",
         "name": "冰雹時招式計量槽加速３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "gaugeAccel": [
+            {
+              "n": 3,
+              "cond": {
+                "k": "weather",
+                "key": "hail"
+              }
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為冰雹時，招式計量槽會累積得較快。"
       },
       {
@@ -1189,7 +1210,14 @@
         "id": 16010305,
         "name": "拍組招式效果絕佳時威力↑５",
         "desc": "當效果絕佳時，會提高該拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky16010305"
       },
       {

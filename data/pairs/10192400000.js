@@ -262,7 +262,20 @@
         "id": 99049701,
         "name": "注入了古代恐懼的容器",
         "desc": "減少對手使用特殊招式、特殊拍組招式或特殊拍組極巨化招式攻擊時造成的傷害。拍組太晶化時，會降低對手全體拍組的特攻４階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "onTera",
+            "do": [
+              {
+                "op": "stat",
+                "who": "opps",
+                "stat": "spa",
+                "n": -4
+              }
+            ]
+          }
+        ],
+        "notes": "PassiveSkillChild：13086901 被攻擊時特殊寶可夢／拍組／拍組極巨化招式減少Ｇ（只影響我方受到的傷害，未模擬）、18130404 拍組太晶化時特攻↓Ｇ４（以 onTera 觸發）。"
       }
     ],
     "saPassive": null,
@@ -477,9 +490,21 @@
         "kind": "passive",
         "name": "上場時特攻下降Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "spa",
+                  "n": -2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的特攻２階段。"
       },
       {

@@ -479,9 +479,21 @@
         "kind": "passive",
         "name": "首次迷你傷藥Ｇ次數為０時招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "firstDepleteMove",
+              "moveId": 19001,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 19001,
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當「迷你傷藥Ｇ」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
       },
       {

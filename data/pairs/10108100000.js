@@ -314,7 +314,33 @@
       "id": 32015601,
       "name": "朝勝利出發前進",
       "desc": "當對手陷入異常狀態時，會提高自己的拍組招式的威力。使出拍組極巨化招式後，會將領域變成妖怪領域。（妖怪領域會提高幽靈屬性的攻擊的威力。）領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。",
-      "notes": "此效果尚未模擬。"
+      "power": [
+        {
+          "scope": "sync",
+          "value": 0.5,
+          "cond": "targetAilment"
+        }
+      ],
+      "triggers": [
+        {
+          "on": "afterMax",
+          "do": [
+            {
+              "op": "zone",
+              "type": "ghost",
+              "ex": false
+            }
+          ]
+        }
+      ],
+      "extends": [
+        {
+          "field": "zone",
+          "key": "ghost",
+          "sec": 30
+        }
+      ],
+      "notes": "PassiveSkillChild：16015605 對手異常時拍組招式威力提升５（遊戲資料沒有倍率數字，依通用規則 等級 × 10% = +50%；條件是攻擊對象陷入異常狀態）、19051201 拍組極巨化招式後變成妖怪領域、19029103 妖怪領域時間延長３（以 30 秒表示，等級 ３ × 10 秒）。"
     },
     "grid": [
       {
@@ -422,9 +448,31 @@
         "kind": "passive",
         "name": "對手中拍組極巨化招式後賦予妨害狀態Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMax",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "opps",
+                  "kind": "flinch"
+                },
+                {
+                  "op": "status",
+                  "who": "opps",
+                  "kind": "confusion"
+                },
+                {
+                  "op": "status",
+                  "who": "opps",
+                  "kind": "trap"
+                }
+              ]
+            }
+          ],
+          "notes": "說明沒有寫機率，編成 100%：使出拍組極巨化招式後讓對手全體陷入畏縮、混亂和束縛。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當以對手為對象的拍組極巨化招式成功時，會讓對手全體拍組陷入畏縮、混亂和束縛狀態。"
       },
       {
@@ -438,9 +486,9 @@
         "kind": "passive",
         "name": "拍組招式擊中要害化",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "alwaysCritScope": "sync"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "除了特定情況之外，拍組招式必定會擊中要害。"
       },
       {
@@ -807,9 +855,23 @@
         "kind": "passive",
         "name": "變化招式賦予妨害狀態Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 109,
+              "requireHit": true,
+              "do": [
+                {
+                  "op": "status",
+                  "who": "opps",
+                  "kind": "confusion"
+                }
+              ]
+            }
+          ],
+          "notes": "這組會讓對手陷入妨害狀態的變化招式只有奇異之光（109，100% 混亂），所以綁在奇異之光上。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出變化招式讓對手陷入畏縮、混亂或束縛狀態時，會讓對手全體拍組陷入相同的狀態變化。"
       },
       {
@@ -1196,9 +1258,23 @@
         "kind": "passive",
         "name": "變化招式賦予異常狀態Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 261,
+              "requireHit": true,
+              "do": [
+                {
+                  "op": "status",
+                  "who": "opps",
+                  "kind": "burn"
+                }
+              ]
+            }
+          ],
+          "notes": "這組會讓對手陷入異常狀態的變化招式只有鬼火（261，100% 灼傷），所以綁在鬼火上。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出變化招式讓對手陷入異常狀態時，會讓對手全體拍組陷入相同的異常狀態。"
       },
       {
@@ -1233,7 +1309,19 @@
         "id": 12021501,
         "name": "寶可夢使出變化招式時招式計量槽增加１",
         "desc": "在寶可夢使出變化招式時，會幫自己增加１條招式計量槽。",
-        "notes": "此效果尚未模擬。",
+        "triggers": [
+          {
+            "on": "afterMove",
+            "cat": "status",
+            "do": [
+              {
+                "op": "gauge",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "notes": "道具和訓練家招式不算寶可夢的變化招式（它們只觸發 afterTrainer）。",
         "key": "arcLucky12021501"
       },
       {

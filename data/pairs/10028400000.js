@@ -808,7 +808,9 @@
       },
       {
         "cell": 1002840043,
-        "x": -2, "y": 4, "z": -2,
+        "x": -2,
+        "y": 4,
+        "z": -2,
         "energy": 7,
         "orbs": 84,
         "moveLevel": 2,
@@ -816,9 +818,19 @@
         "kind": "passive",
         "effect": {
           "id": 19022301,
-          "notes": "「首次陷入危機時」引擎沒有危機（HP 比例）條件，未編碼（會讓我方場地變成招式計量槽加速狀態）。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "gaugeAccelField"
+                }
+              ]
+            }
+          ],
+          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會讓我方場地變成招式計量槽加速狀態。"
       },
       {

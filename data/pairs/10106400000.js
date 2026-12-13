@@ -240,7 +240,19 @@
         "id": 15011309,
         "name": "效果絕佳時計數加速９",
         "desc": "當招式的效果絕佳時，會讓發動拍組招式所需的行動數減少１次。",
-        "notes": "「當招式的效果絕佳時，會讓發動拍組招式所需的行動數減少１次」：引擎的招式後觸發（afterAttackHit）沒有「效果絕佳」條件可用，未編碼。"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "if": "superEffective",
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              }
+            ]
+          }
+        ],
+        "notes": "「當招式的效果絕佳時」以 afterAttackHit 加 if: superEffective 表示（至少一個被打中的對手弱點是這招的屬性）。"
       }
     ],
     "saPassive": null,

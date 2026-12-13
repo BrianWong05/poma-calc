@@ -553,7 +553,9 @@
       },
       {
         "cell": 1017040024,
-        "x": -3, "y": -2, "z": 5,
+        "x": -3,
+        "y": -2,
+        "z": 5,
         "energy": 9,
         "orbs": 108,
         "moveLevel": 3,
@@ -561,14 +563,28 @@
         "kind": "passive",
         "effect": {
           "id": 15011309,
-          "notes": "「當招式的效果絕佳時，會讓發動拍組招式所需的行動數減少１次」：引擎的招式後觸發（afterAttackHit）沒有「效果絕佳」條件可用，未編碼（波克比沒有攻擊招式，影響很小）。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "superEffective",
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "「當招式的效果絕佳時」以 afterAttackHit 加 if: superEffective 表示（至少一個被打中的對手弱點是這招的屬性）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的效果絕佳時，會讓發動拍組招式所需的行動數減少１次。"
       },
       {
         "cell": 1017040025,
-        "x": -1, "y": -3, "z": 4,
+        "x": -1,
+        "y": -3,
+        "z": 4,
         "energy": 8,
         "orbs": 96,
         "moveLevel": 3,
@@ -576,9 +592,20 @@
         "kind": "passive",
         "effect": {
           "id": 12020306,
-          "notes": "首次陷入危機時增加 6 條招式計量槽：引擎不模擬 HP 危機，未模擬。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 6
+                }
+              ]
+            }
+          ],
+          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會幫自己增加６條招式計量槽。"
       },
       {

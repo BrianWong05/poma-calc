@@ -376,9 +376,16 @@
         "kind": "passive",
         "effect": {
           "id": 13010105,
-          "notes": "在陷入危機時提高招式的威力：引擎沒有危機條件（假設一直健康），遊戲資料也沒有倍率數字，未模擬。"
+          "power": [
+            {
+              "scope": "move",
+              "value": 0.5,
+              "cond": "pinch"
+            }
+          ],
+          "notes": "等級 5 → +50%（通用規則：等級 × 10%），條件 pinch（HP 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在陷入危機時，會提高招式的威力。"
       },
       {

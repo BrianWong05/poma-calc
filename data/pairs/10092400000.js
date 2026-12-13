@@ -662,9 +662,20 @@
         "kind": "passive",
         "effect": {
           "id": 17045801,
-          "notes": "「使出招式打倒對手時」引擎沒有擊倒觸發，未編碼。"
+          "triggers": [
+            {
+              "on": "afterKO",
+              "do": [
+                {
+                  "op": "seNext",
+                  "who": "self"
+                }
+              ]
+            }
+          ],
+          "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式打倒對手時，會讓自己變成下次效果絕佳威力提升狀態。"
       },
       {
@@ -1016,9 +1027,20 @@
         "kind": "passive",
         "effect": {
           "id": 12021606,
-          "notes": "「使出招式打倒對手時」引擎沒有擊倒觸發，未編碼。"
+          "triggers": [
+            {
+              "on": "afterKO",
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 6
+                }
+              ]
+            }
+          ],
+          "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式打倒對手時，會幫自己增加６條招式計量槽。"
       },
       {

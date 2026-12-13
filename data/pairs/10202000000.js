@@ -928,7 +928,9 @@
       },
       {
         "cell": 1020200038,
-        "x": 1, "y": -3, "z": 2,
+        "x": 1,
+        "y": -3,
+        "z": 2,
         "name": "效果絕佳時下次效果絕佳威力提升４",
         "energy": 10,
         "orbs": 120,
@@ -936,9 +938,22 @@
         "kind": "passive",
         "effect": {
           "id": 17046404,
-          "notes": "「招式的效果絕佳時，有 50% 機率讓自己變成下次效果絕佳威力提升狀態」：引擎的 afterAttackHit 觸發看不到「效果絕佳」條件，不自創替代條件，未編碼。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "superEffective",
+              "do": [
+                {
+                  "op": "seNext",
+                  "who": "self",
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的效果絕佳時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
       },
       {

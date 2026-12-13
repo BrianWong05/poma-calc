@@ -246,7 +246,43 @@
         "id": 99033401,
         "name": "莽撞又衝動",
         "desc": "提高自己的「近身戰」的威力。所有的能力都不會降低。使出「近身戰」成功時，會降低對手的攻擊和特攻１階段。",
-        "notes": "此效果尚未模擬。"
+        "power": [
+          {
+            "scope": "move",
+            "moveId": 370,
+            "value": 0.5
+          }
+        ],
+        "statImmune": [
+          "atk",
+          "def",
+          "spa",
+          "spd",
+          "spe",
+          "acc",
+          "eva"
+        ],
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "moveId": 370,
+            "do": [
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "stat": "atk",
+                "n": -1
+              },
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "stat": "spa",
+                "n": -1
+              }
+            ]
+          }
+        ],
+        "notes": "PassiveSkillChild：13084105 近身戰威力↑５（遊戲資料沒有倍率數字，依通用規則 等級 × 10% = +50%）、18020901 全種類下降無效（引擎的 statImmune 只擋對手造成的能力下降，近身戰自己降防禦和特防仍照算）、18123701 近身戰後攻擊特攻↓１（近身戰攻擊成功時降低被打中的對手攻擊和特攻１階段）。"
       },
       {
         "id": 17087509,

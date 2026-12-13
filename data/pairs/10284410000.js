@@ -725,9 +725,22 @@
         "kind": "passive",
         "name": "首次拍組招式後訓練家招式次數回復１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 12841,
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "這組的訓練家招式是「趕緊過來喔！」（12841）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
       },
       {
@@ -1129,7 +1142,14 @@
         "id": 13010405,
         "name": "效果絕佳時威力提升５",
         "desc": "當效果絕佳時，會提高該招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "move",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "等級 5 → +50%（通用規則：等級 × 10%）。",
         "key": "arcLucky13010405"
       },
       {
