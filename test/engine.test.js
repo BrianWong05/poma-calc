@@ -1945,4 +1945,27 @@ t('石盤：阿球「能量球：ＨＰ減少時威力提升９」、秋明「�
   assert.match(lines(b, atticus.sync), /對手毒傷害場地時拍組招式↑Ｇ２ \+20%/);
 });
 
+t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９」招式打倒對手才發動，範圍招式打倒兩隻也只發動一次', () => {
+  const spec = (cells, moveId, hp) => {
+    const st = gridBattle('10119100000', cells);
+    for (const e of Object.values(st.enemies)) { e.maxHp = Math.max(e.maxHp, hp); e.hp = hp; }
+    st.gauge = 6;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return { spec: st.units[0].upNext.spec || 0, ko: Object.values(st.enemies).filter(e => e.ko).length };
+  };
+  const cell = [1011910043];
+  // 花朵加農炮（單體）打倒中央
+  const plainKo = spec([], 658, 1), cellKo = spec(cell, 658, 1);
+  assert.strictEqual(cellKo.ko, 1);
+  assert.strictEqual(cellKo.spec - plainKo.spec, 2);
+  // 沒打倒就不發動
+  const plainHit = spec([], 658, 1e9), cellHit = spec(cell, 658, 1e9);
+  assert.strictEqual(cellHit.ko, 0);
+  assert.strictEqual(cellHit.spec - plainHit.spec, 0);
+  // 突圍花朵加農炮（全體）一次打倒多隻：只 +2
+  const plainAll = spec([], 6045, 1), cellAll = spec(cell, 6045, 1);
+  assert(cellAll.ko >= 2);
+  assert.strictEqual(cellAll.spec - plainAll.spec, 2);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
