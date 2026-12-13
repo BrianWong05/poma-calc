@@ -1945,6 +1945,21 @@ t('石盤：阿球「能量球：ＨＰ減少時威力提升９」、秋明「�
   assert.match(lines(b, atticus.sync), /對手毒傷害場地時拍組招式↑Ｇ２ \+20%/);
 });
 
+t('突圍花朵加農炮依選定目標特攻降幅給自己一次下次特殊增強', () => {
+  for (const [stage, expected] of [[2,1], [0,1], [-1,1], [-2,1], [-3,2], [-4,2], [-5,3], [-6,3]]) {
+    const st = gridBattle('10119100000', []);
+    st.enemies.right.stages.spa = stage;
+    st.enemies.left.stages.spa = -6;
+    st.units[0].upNext.spec = 4;
+    st.gauge = 6;
+    E.act(st, { slot: 0, kind: 'move', moveId: 6045, target: 'right' });
+    assert.strictEqual(st.units[0].upNext.spec, expected, '特攻 ' + stage);
+    st.gauge = 6;
+    E.act(st, { slot: 0, kind: 'move', moveId: 658, target: 'center' });
+    assert.strictEqual(st.units[0].upNext.spec, 0);
+  }
+});
+
 t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９」招式打倒對手才發動，範圍招式打倒兩隻也只發動一次', () => {
   const spec = (cells, moveId, hp) => {
     const st = gridBattle('10119100000', cells);

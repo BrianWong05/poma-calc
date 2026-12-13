@@ -463,6 +463,11 @@
   }
   // 「每增加１對擁有某標籤的拍組，效果再增加」：n + perTagN × (數量 − 1)，絕對值不超過 cap
   function effN(state, ef, actor, ctx) {
+    if (ef.byTargetDrop) {
+      const { stat, amounts } = ef.byTargetDrop;
+      const stage = state.enemies[ctx.selectedTarget]?.stages[stat] || 0;
+      return amounts[clamp(-stage, 0, amounts.length - 1)];
+    }
     if (ef.scale) {
       const values = {
         ...actor.stages, syncBoost: actor.upNext.sync, syncBuff: state.syncBuff,
@@ -1446,7 +1451,10 @@
     // 招式效果
     const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
-    if (move.onHit && landed && !missed) applyEffects(state, u, move.onHit, ctx);
+    if (move.onHit && landed && !missed) {
+      const selectedTarget = hitTargets.includes(action.target) ? action.target : hitTargets[0];
+      applyEffects(state, u, move.onHit, { ...ctx, selectedTarget });
+    }
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
