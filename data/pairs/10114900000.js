@@ -171,6 +171,8 @@
           "k": "teamSyncUsed"
         },
         "requiresLabel": "隊伍要先使出拍組招式",
+        "targetDropBonus": { "perStage": 0.1, "cap": 3 },
+        "notes": "依 PoMaTools 招式 6188 的倍率表，對手七項能力降幅合計每階 +10%，30 階達到 ×4。Pasionavi 需手動輸入倍率。",
         "powerByTargetDrops": [
           "atk",
           "def",
