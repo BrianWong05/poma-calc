@@ -166,6 +166,46 @@ button.hex:focus-visible::before { inset: 4px; }
 .conds { display: grid; gap: var(--space-3xs); margin-bottom: var(--space-sm); padding: var(--space-xs) var(--space-sm); }
 .conds h3 { font-weight: 500; font-size: var(--text-md); }
 
+/* ── 場上：和傷害計算（index.html）的「場上」同一套：天氣、場地、領域是圖示按鈕，鬥陣一個一列 ── */
+.fld > span small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
+.seg button { padding: 0; border: 0; border-inline-start: 1px solid var(--color-rule); background: transparent; color: var(--color-ink); font-size: var(--text-md); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.seg button:first-child { border-inline-start: 0; }
+.seg button:hover { background: var(--color-fill); }
+.seg button:active { background: var(--color-rule); }
+.seg button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.seg button:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
+.seg button:focus-visible { outline-offset: -2px; }
+.status-options { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
+.btn.status-btn { gap: var(--space-3xs); padding-inline: var(--space-2xs); border-radius: var(--radius-row); font-size: var(--text-sm); white-space: normal; }
+.status-btn .ex-mark { color: var(--color-accent); font-size: var(--text-2xs); font-weight: 700; }
+.status-btn[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-fill); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.status-icon { flex: none; width: 1.25rem; height: 1.25rem; }
+.strip { display: grid; gap: var(--space-2xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); }
+.circles { display: grid; gap: var(--space-2xs); padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
+.circles-h { font-size: var(--text-xs); color: var(--color-muted); }
+.circles-h small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
+.circles > .btn { justify-self: start; }
+.cl { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+/* 手機：第一行地區＋移除，第二行種類、對數各半 */
+.crow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.crow > .sel { flex: 1 1 calc(100% - var(--ctl-h) - var(--space-2xs) - 1px); min-width: 0; }
+.crow > .btn { order: 1; }
+.crow > .seg { order: 2; flex: 1 1 calc(50% - var(--space-2xs)); }
+@media (min-width: 40rem) {
+  .crow { display: grid; grid-template-columns: minmax(6rem, 1fr) 11rem 10rem auto; grid-template-areas: "reg cat lv del"; }
+  .crow > .sel { grid-area: reg; }
+  .crow > .seg:nth-child(2) { grid-area: cat; }
+  .crow > .seg:nth-child(3) { grid-area: lv; }
+  .crow > .btn { grid-area: del; }
+}
+@media (min-width: 60rem) {
+  .circles, .strip > .note { flex: 1 0 100%; }
+  .cl { grid-template-columns: repeat(auto-fill, minmax(min(100%, 33rem), 1fr)); column-gap: var(--space-sm); }
+  .strip { display: flex; flex-wrap: wrap; align-items: end; column-gap: var(--space-xs); }
+  .strip > .field-picker { flex: 1 1 15rem; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
 </style>
 </head>
@@ -296,7 +336,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
-const E = window.GymEngine, PAIRS = window.PAIRS || {}, GM = window.GearModel;
+const E = window.GymEngine, PAIRS = window.PAIRS || {}, GM = window.GearModel, M = window.CalcModel;
 const SLOT_ZH = ['左', '中央', '右'];
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const app = document.getElementById('app');
@@ -315,7 +355,8 @@ function h(tag, attrs, ...kids) {
 
 // ── 資料 ──
 // 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move,
-//   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] }, conds: [對戰時成立的條件] }。
+//   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] }, conds: [對戰時成立的條件],
+//   field: { weather, terrain, zone, circles: [{ region, cat, level }] }（場上改過的才有，沒有的照開場） }。
 // 截圖加入的裝備多了 tags（標籤 id）、skills（技能 id）：招式 %、拍組招式 % 不用填，照拍組、招式和 conds 從技能算（gear-model.js 的 fires）
 // 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿；在這一頁換拍組、改培養只存在 over，不寫回去
 const GEAR_KEY = 'gym5-gear-v1', SCAN_KEY = 'gym5-gear-scan-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
@@ -340,6 +381,11 @@ function loadGear() {
       return x === false ? false : full(x);
     })])),
     conds: arr(d.conds).filter(Number.isInteger),
+    field: (f => ({
+      ...Object.fromEntries(['weather', 'terrain', 'zone'].filter(k => typeof f[k] === 'string').map(k => [k, f[k]])),
+      ...(Array.isArray(f.circles) ? { circles: f.circles.filter(c => c && M.REGIONS.some(r => r[1] === c.region) && M.CIRCLE_CAT[c.cat])
+        .map(c => ({ region: c.region, cat: c.cat, level: Math.min(3, Math.max(1, Number(c.level) || 1)) })) } : {}),
+    }))(obj(d.field)),
   };
 }
 let D = loadGear(), saveFailed = false, focusNext = null;
@@ -429,9 +475,22 @@ function numIn(fk, label, value, min, max, on) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'numeric', 'aria-label': label, min, max, value, 'data-fk': fk,
     onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Math.round(Number(e.target.value))))); edit(); } });
 }
+// 選項＝[值, 文字, 停用]，或一組 { label, items: [選項] }
 function sel(fk, label, value, options, on) {
+  const opt = ([v, t, off]) => h('option', { value: v, selected: String(v) === String(value), disabled: off }, t);
   return h('span', { class: 'sel' }, h('select', { class: 'inp', 'aria-label': label, 'data-fk': fk, onchange: e => { on(e.target.value); edit(); } },
-    options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(value) }, t))));
+    options.map(o => (Array.isArray(o) ? opt(o) : h('optgroup', { label: o.label }, o.items.map(opt))))));
+}
+const grp = (label, control, note) => h('div', { class: 'fld' }, h('span', null, label, note || null), control);
+function seg(fk, label, cur, options, on) {
+  return h('div', { class: 'seg', role: 'group', 'aria-label': label }, options.map(([v, t, off]) =>
+    h('button', { type: 'button', 'aria-pressed': String(String(cur) === String(v)), disabled: off, 'data-fk': `${fk}:${v}`, onclick: () => { on(v); edit(); } }, t)));
+}
+// Status icons from https://pomatools.site/assets/images/filter/
+const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key}.png`, alt: '' });
+function statusButton(fk, text, pressed, on, icon, ex) {
+  return h('button', { type: 'button', class: 'btn status-btn', 'data-fk': fk, 'aria-pressed': String(pressed), 'aria-label': icon ? text : null, title: icon ? text : null,
+    onclick: () => { on(); edit(); } }, icon ? statusIcon(icon) : text, ex ? h('span', { class: 'ex-mark', 'aria-hidden': 'true' }, 'EX') : null);
 }
 const chk = (fk, label, checked, on, disabled) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked, disabled, 'data-fk': fk, onchange: e => { on(e.target.checked); edit(); } }), label);
 function more(key, title, build, hint) {
@@ -530,6 +589,55 @@ function who(teams, base, team, cur, R) {
         + '等級、招式等級、超覺醒、石盤、幸運技能，和這三格湊出來的主題技能都會算。培養裡填的裝備加成和額外攻擊／特攻不算，改用下面的裝備。')));
 }
 
+// ── 場上：天氣、場地、領域、鬥陣，畫法和傷害計算的「場上」一樣。沒改過的照開場（上場時的被動放出來的也算）；改過的存在 D.field，換隊伍、換拍組也留著 ──
+function fieldCard(R) {
+  const o = D.field, b = R.base, f = R.field;
+  const put = (k, v) => { if (JSON.stringify(v) === JSON.stringify(b[k])) delete o[k]; else o[k] = v; };
+  const note = (k, t) => (o[k] != null ? h('small', null, `開場是 ${t}`) : null);
+  // 一排圖示按鈕；choices＝[值, 文字]，圖示是 data/status/field-<值>.png，「無」沒有圖示
+  const picker = (k, label, choices) => {
+    const g = grp(label, h('div', { class: 'status-options', role: 'group', 'aria-label': label }, choices.map(([v, t]) =>
+      statusButton(`field:${k}:${v}`, t, f[k] === v, () => put(k, v), v === 'none' ? null : 'field-' + v.replace('+ex', ''), v.endsWith('+ex')))), note(k, (choices.find(c => c[0] === b[k]) || [0, b[k]])[1]));
+    g.classList.add('field-picker');
+    return g;
+  };
+  const zoneZh = v => (v === 'none' ? '無' : `${v.endsWith('+ex') ? 'ＥＸ' : ''}${E.TYPE_ZH[v.replace('+ex', '')]}領域`);
+  // 領域只列隊伍會打的屬性（和傷害計算一樣），加上現在設的、開場的那一個
+  const zones = ['none', ...R.profile.types.filter(t => GM.ZONE_TYPES.includes(t)).flatMap(t => [t, t + '+ex'])];
+  for (const z of [b.zone, f.zone]) if (!zones.includes(z)) zones.push(z);
+  const cur = f.circles, nameOf = c => `${c.region}鬥陣（${M.CIRCLE_CAT[c.cat]}）`;
+  // 隊伍裡拍組多的地區排前面；鬥陣的強度預設是隊伍裡這個地區有幾對
+  const regions = M.REGIONS.map(r => r[1]).sort((x, y) => R.regionCount[y] - R.regionCount[x]);
+  const lvOf = region => Math.min(3, Math.max(1, R.regionCount[region]));
+  // 同地區同種類只能有一個：別列用掉的不能選。地區選單隊伍裡有的地區排前面一組
+  const taken = (i, region, cat) => cur.some((x, j) => j !== i && x.region === region && x.cat === cat);
+  const regionOpts = (i, c) => {
+    const one = r => [r, r, taken(i, r, c.cat)];
+    const mine = regions.filter(r => R.regionCount[r] > 0), other = regions.filter(r => !R.regionCount[r]);
+    return mine.length && other.length ? [{ label: '隊伍裡有的', items: mine.map(one) }, { label: '其他地區', items: other.map(one) }] : regions.map(one);
+  };
+  const setRow = (i, c) => put('circles', cur.map((x, j) => (j === i ? c : x)));
+  const cat = (R.move || R.sync || {}).cat, cats = [cat, ...Object.keys(M.CIRCLE_CAT).filter(k => k !== cat)].filter(k => M.CIRCLE_CAT[k]);
+  const free = regions.flatMap(region => cats.map(c => ({ region, cat: c }))).filter(k => !taken(-1, k.region, k.cat));
+  const baseText = b.circles.length ? b.circles.map(c => `${nameOf(c)} ${c.level} 對`).join('、') : '無';
+  return h('section', { class: 'sec', 'aria-labelledby': 'h-field' },
+    h('div', { class: 'sec-h' }, h('h2', { id: 'h-field' }, '場上')),
+    h('div', { class: 'strip card' },
+      picker('weather', '天氣', Object.entries(M.WEATHER)), picker('terrain', '場地', Object.entries(M.TERRAIN)), picker('zone', '領域', zones.map(z => [z, zoneZh(z)])),
+      h('div', { class: 'circles' },
+        h('p', { class: 'circles-h' }, '鬥陣', o.circles ? h('small', null, `開場是 ${baseText}`) : null),
+        cur.length ? h('ul', { class: 'cl' }, cur.map((c, i) => h('li', { class: 'crow' },
+          sel(`field:circle:${i}:region`, `第 ${i + 1} 個鬥陣・地區`, c.region, regionOpts(i, c), v => setRow(i, { region: v, cat: c.cat, level: lvOf(v) })),
+          seg(`field:circle:${i}:cat`, `第 ${i + 1} 個鬥陣・種類`, c.cat, Object.entries(M.CIRCLE_CAT).map(([k, t]) => [k, t, taken(i, c.region, k)]), v => setRow(i, { ...c, cat: v })),
+          seg(`field:circle:${i}:lv`, `第 ${i + 1} 個鬥陣・拍組數`, c.level, [[1, '1 對'], [2, '2 對'], [3, '3 對']], v => setRow(i, { ...c, level: Number(v) })),
+          h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `移除${nameOf(c)}`, 'data-fk': `field:circle:${i}:del`,
+            onclick: () => { put('circles', cur.filter((x, j) => j !== i)); focusNext = 'field:circle:add'; edit(); } }, '✕')))) : h('p', { class: 'note' }, '場上沒有鬥陣。'),
+        h('button', { type: 'button', class: 'btn', 'data-fk': 'field:circle:add', disabled: !free.length,
+          onclick: () => { put('circles', [...cur, { ...free[0], level: lvOf(free[0].region) }]); focusNext = `field:circle:${cur.length}:region`; edit(); } }, '加一個鬥陣')),
+      h('p', { class: 'note' }, '沒改的話照開場（拍組上場時自己放的天氣、領域、鬥陣也算）。石盤和被動裡「鬥陣時…」「晴天時…」這類有條件的威力，要場上有才會算；靠招式放出來的要在這裡設。'
+        + '鬥陣的對數是隊伍裡有那個地區標籤的拍組數。這裡的設定換隊伍、換拍組也會留著。')));
+}
+
 // ── 最強組合：招式、拍組招式各一張 ──
 function bestCard(R, kind) {
   const a = R[kind], title = kind === 'move' ? '招式' : '拍組招式';
@@ -550,7 +658,7 @@ function best(R, pair) {
   return h('section', { class: 'sec', 'aria-labelledby': 'h-best' },
     h('div', { class: 'sec-h' }, h('h2', { id: 'h-best' }, '最強組合')),
     h('div', { class: 'best' }, bestCard(R, 'move'), bestCard(R, 'sync')),
-    h('p', { class: 'notice' }, `傷害是開場第一個行動打標準對手（防禦／特防 ${GM.DEF}、弱點是這一招的屬性、沒有場地和能力變化）、沒擊中要害、亂數最低，跟傷害計算格子裡的數字一樣。`
+    h('p', { class: 'notice' }, `傷害是開場第一個行動打標準對手（防禦／特防 ${GM.DEF}、弱點是這一招的屬性、場上照上面的設定、沒有能力變化）、沒擊中要害、亂數最低，跟傷害計算格子裡的數字一樣。`
       + '裝備的威力加成是獨立的倍率，所以哪一件比較強、差幾 %，換成別的對手、場地或能力階段都一樣（碰到單發傷害上限 9,999,999 時例外）。'
       + (pair.megaScale ? '這組拍組會超級進化：招式照開場（超級進化以前）算，拍組招式照超級進化後算。' : '')));
 }
@@ -592,7 +700,8 @@ function gearRow(R, s, g) {
     R ? h('div', { class: 'res' }, resCell(R, 'move', s, g), resCell(R, 'sync', s, g)) : null);
 }
 // 截圖加入的裝備裡，要看對戰才知道成不成立的條件（天氣、對手的狀態、擊中要害…）：有勾的才算。只列裝備上有的
-function condBar() {
+function condBar(R) {
+  const on = R ? R.env.conds : D.conds;   // 勾了的，加上場上的天氣、場地、領域帶來的
   const seen = new Map();
   for (const s of GM.SLOTS) for (const g of D.gear[s.key]) for (const id of g.skills || []) {
     const k = GM.skillOf(id);
@@ -601,9 +710,10 @@ function condBar() {
   if (!seen.size) return null;
   return h('div', { class: 'conds card', role: 'group', 'aria-labelledby': 'h-conds' }, h('h3', { id: 'h-conds' }, '對戰時會成立的條件'),
     h('div', { class: 'line' }, [...seen].sort((a, b) => a[0] - b[0]).map(([c, name]) =>
-      chk(`cond:${c}`, name, GM.holds(D.conds, c), v => { D.conds = v ? [...D.conds, c] : D.conds.filter(x => x !== c); }, !D.conds.includes(c) && GM.holds(D.conds, c)))),
+      chk(`cond:${c}`, name, GM.holds(on, c), v => { D.conds = v ? [...D.conds, c] : D.conds.filter(x => x !== c); }, !D.conds.includes(c) && GM.holds(on, c)))),
     h('p', { class: 'note' }, '截圖加入的裝備，帶這些條件的技能要有勾才算。物理／特殊、屬性的技能會照要比的那一招自動判斷；裝備和拍組沒有相同的標籤時，技能都不算。'
-      + '勾了天氣、場地或領域，「天氣場地領域變化時」會跟著成立；對手的個別狀態也會帶著「對手異常狀態時」或「對手妨害時」成立。'));
+      + '勾了天氣、場地或領域，「天氣場地領域變化時」會跟著成立；對手的個別狀態也會帶著「對手異常狀態時」或「對手妨害時」成立。'
+      + '上面「場上」有的天氣、場地、領域會自動成立，不用再勾。'));
 }
 function gearCol(R, s) {
   const list = D.gear[s.key];
@@ -629,7 +739,7 @@ function render() {
   const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
   if (team[cur]) {
-    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: D.conds }); } catch (e) { error = e.message; }
+    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: D.conds, field: D.field }); } catch (e) { error = e.message; }
   }
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '裝備比較'),
@@ -637,11 +747,12 @@ function render() {
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。') : null,
     who(teams, base, team, cur, R),
     error ? h('p', { class: 'notice is-warn', role: 'alert' }, '算不出來：' + error) : null,
+    R ? fieldCard(R) : null,
     R ? best(R, PAIRS[team[cur].pairId]) : null,
     h('section', { class: 'sec', 'aria-labelledby': 'h-gear' },
       h('div', { class: 'sec-h' }, h('h2', { id: 'h-gear' }, '裝備'), h('a', { class: 'btn', href: 'gear-scan.html', 'data-fk': 'scan' }, '從截圖加入裝備')),
       doneNote('scan'),
-      condBar(),
+      condBar(R),
       h('div', { class: 'trio' }, GM.SLOTS.map(s => gearCol(R, s))),
       h('p', { class: 'notice' }, '手動新增的裝備，招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
         + '每件下面的差距是跟同部位最強的那件比，另外兩個部位用最強組合裡的那兩件。'),

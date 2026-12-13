@@ -240,4 +240,38 @@ t('截圖來的和手動填的可以混著比', () => {
   assert.strictEqual(r.sync.best.dmg, cmp({ bracelet: [{ id: 'm', atk: 60 }] }).sync.best.dmg);
 });
 
+// ── 場上（天氣、場地、領域、鬥陣）──
+const ELIO = '10122900000';   // 小陽（冠軍）＆奈克洛茲瑪（黃昏之鬃）：石盤有「鬥陣時拍組招式威力↑９」
+PAIRS[ELIO] = require(path.join(root, 'data', 'pairs', ELIO + '.js'));
+const CIRCLE_CELL = PAIRS[ELIO].grid.find(c => c.name === '鬥陣時拍組招式威力↑９').cell;
+const elio = (grid, field) => GM.compare({ pairs: PAIRS, team: [null, { pairId: ELIO, level: 200, moveLevel: 5, ex6: true, exRole: true, grid }, null], slot: 1, gear: empty, field });
+const ALOLA = { circles: [{ region: '阿羅拉', cat: 'phys', level: 1 }] };
+
+t('場上沒設定：照開場，石盤「鬥陣時拍組招式威力↑９」開場沒有鬥陣所以不算', () => {
+  const r = elio([CIRCLE_CELL]);
+  assert.deepStrictEqual(r.base.circles, []);
+  assert.deepStrictEqual(r.field, { weather: 'none', terrain: 'none', zone: 'none', circles: [] });
+  assert.strictEqual(r.sync.best.dmg, elio([]).sync.best.dmg);
+  assert.strictEqual(r.regionCount['阿羅拉'], 1);
+});
+
+t('場上設了鬥陣：石盤「鬥陣時拍組招式威力↑９」算進去（威力 +90%），鬥陣本身的倍率也算', () => {
+  const off = elio([], ALOLA).sync.best.dmg, on = elio([CIRCLE_CELL], ALOLA).sync.best.dmg;
+  assert.ok(off > elio([]).sync.best.dmg);
+  assert.ok(Math.abs(on / off - 1.9) < 0.001, `${on} / ${off}`);
+  assert.deepStrictEqual(elio([], ALOLA).field.circles, ALOLA.circles);
+});
+
+t('場上設了天氣、場地、領域：截圖裝備同名的條件不用另外勾', () => {
+  const g = scan(['晴天時招式威力提升4％', '拳頭領域時招式威力提升4％', '天氣場地領域變化時招式威力提升2％']);
+  const pct = field => GM.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, labels: LABELS, gear: { ...empty, bracelet: [{ ...g, id: 's' }] }, field }).move.best.totals.move;
+  assert.strictEqual(pct(), 0);
+  assert.strictEqual(pct({ weather: 'sunny' }), 6);
+  assert.strictEqual(pct({ weather: 'sunny+ex' }), 6);
+  assert.strictEqual(pct({ zone: 'fighting+ex' }), 6);
+  assert.strictEqual(pct({ terrain: 'grass' }), 2);
+  assert.strictEqual(pct({ weather: 'sunny', zone: 'fighting' }), 10);
+  assert.deepStrictEqual(GM.fieldConds({ weather: 'rain', terrain: 'psychic+ex', zone: 'fairy', circles: [] }), [16, 21, 34]);
+});
+
 console.log(`\n${pass} passed`);

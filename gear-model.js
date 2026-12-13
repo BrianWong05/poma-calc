@@ -1,5 +1,5 @@
 /* 裝備比較頁（gear.html）的計算層：一組拍組＋每個部位的候選裝備 → 招式和拍組招式各自最強的組合，和每個部位每一件的差距。
- * 沒有 DOM，瀏覽器和 node 都能用。傷害交給 calc-model.js（再交給 engine.js），對手是一隻固定的標準對手。
+ * 沒有 DOM，瀏覽器和 node 都能用。傷害交給 calc-model.js（再交給 engine.js），對手是一隻固定的標準對手；場上（天氣、場地、領域、鬥陣）可以指定，石盤和被動「鬥陣時…」這類條件才會成立。
  * 裝備的威力加成是獨立的倍率，攻擊／特攻是加在能力值上，所以哪一件比較強、差幾 %，換成別的對手、場地、能力階段都一樣
  *（只有碰到單發傷害上限時才會不同）。 */
 (function (root, factory) {
@@ -95,24 +95,37 @@
       tickets: Array(3).fill({ buff: 0, time: '3:00' }),
     };
   }
+  // field：這一頁「場上」改過的天氣、場地、領域、鬥陣（格式同 calc-model.js 的 field）；沒填的照開場
   const setup = (ctx, weak, team, actions) => ({ gym: neutralGym(weak), leader: 'gear', round: 1, tickets: 3, pairs: ctx.pairs, team, config: {},
-    foes: { left: { present: false }, right: { present: false } }, actions });
+    foes: { left: { present: false }, right: { present: false } }, field: ctx.field, actions });
+
+  // 場上的天氣、場地、領域 → 裝備技能的條件編號（15–34），截圖裝備「晴天時…」「拳頭領域時…」不用另外勾
+  const FIELD_COND = {
+    weather: { sunny: 15, rain: 16, hail: 17, sandstorm: 18 },
+    terrain: { electric: 19, grass: 20, psychic: 21 },
+    zone: { normal: 22, ice: 23, fighting: 24, poison: 25, ground: 26, flying: 27, bug: 28, rock: 29, ghost: 30, dragon: 31, dark: 32, steel: 33, fairy: 34 },
+  };
+  const fieldConds = field => Object.keys(FIELD_COND).map(k => FIELD_COND[k][String(field[k]).replace('+ex', '')]).filter(Boolean);
 
   // 培養裡原本的裝備（額外攻擊／特攻、裝備加成 %）換成這一套
   const withGear = (slot, t) => ({ ...slot, extra: { ...(slot.extra || {}), atk: t.atk, spa: t.spa }, gearPct: t.move, gearSyncPct: t.sync });
 
   // 這一格拍組可以比的攻擊：招式（寶可夢招式、同步招式）和拍組招式。訓練家招式、變化招式不列
   function attacksOf(ctx) {
-    const u = M.run(setup(ctx, null, ctx.team, [])).units[ctx.slot];
+    const r = M.run(setup(ctx, null, ctx.team, [])), u = r.units[ctx.slot];
     if (!u) return null;
+    // base＝開場的場上（含上場時的被動）；field＝實際拿來算的（開場蓋上這一頁改過的）
+    const base = Object.fromEntries(['weather', 'terrain', 'zone', 'circles'].map(k => [k, r.base[k]]));
+    const field = Object.fromEntries(Object.keys(base).map(k => [k, (ctx.field || {})[k] ?? base[k]]));
     const list = M.actionsOf(u).filter(o => o.attack && (o.kind === 'move' || o.kind === 'sync'))
       .map(o => ({ key: o.key, kind: o.kind, name: o.name, group: o.group, type: o.move.type || u.pair.type, cat: o.move.cat }));
-    return { unit: u, moves: list.filter(o => o.kind === 'move'), sync: list.find(o => o.kind === 'sync') || null };
+    return { unit: u, moves: list.filter(o => o.kind === 'move'), sync: list.find(o => o.kind === 'sync') || null, base, field, regionCount: r.regionCount, profile: r.profile };
   }
 
-  /* ctx = { pairs, team: [培養|null ×3], slot, moveKey, gear: { bracelet: [裝備], bandana: [...], pin: [...] }, labels, conds }
+  /* ctx = { pairs, team: [培養|null ×3], slot, moveKey, gear: { bracelet: [裝備], bandana: [...], pin: [...] }, labels, conds, field }
    * 裝備 = { id, atk, spa, move（招式 %）, sync（拍組招式 %） }；截圖來的多了 tags、skills，% 改從技能算（要 labels＝標籤 id 對中文、conds＝成立的條件）
-   * 回傳 { unit, moves, move, sync, env }：move／sync = { key, name, …, best: { ids, dmg, max, totals, lines }, rows: { 部位: [{ id, dmg, rel }] } }
+   * 回傳 { unit, moves, move, sync, env, base, field, regionCount, profile }：move／sync = { key, name, …, best: { ids, dmg, max, totals, lines }, rows: { 部位: [{ id, dmg, rel }] } }
+   * base／field＝開場的、實際拿來算的場上 { weather, terrain, zone, circles }；regionCount＝隊伍裡每個地區有幾對（鬥陣的強度）；profile＝隊伍會打的屬性和分類。
    * 傷害（dmg）是開場第一個行動、沒擊中要害、亂數最低，跟計算器格子裡的數字一樣；max 是亂數最高。rel＝跟最強那件比差多少（0＝最強，−0.05＝少 5%）。 */
   function compare(ctx) {
     const info = attacksOf(ctx);
@@ -127,7 +140,7 @@
       }
       return memo.get(key);
     }
-    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: ctx.conds || [] };
+    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: [...(ctx.conds || []), ...fieldConds(info.field)] };
     const lists = SLOTS.map(s => (gear[s.key] && gear[s.key].length ? gear[s.key] : [null]));
     function rank(act) {
       if (!act) return null;
@@ -153,8 +166,8 @@
       return { ...act, best: { ids: Object.fromEntries(SLOTS.map(s => [s.key, best.pick[s.key] ? best.pick[s.key].id : null])), dmg: best.dmg, max: top.max, totals, lines: top.lines }, rows };
     }
     const move = info.moves.find(m => m.key === ctx.moveKey) || info.moves[0] || null;
-    return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync), env };
+    return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync), env, base: info.base, field: info.field, regionCount: info.regionCount, profile: info.profile };
   }
 
-  return { SLOTS, STAT_ZH, DEF, statOptions, skillOf, fromScan, holds, fires, sum, neutralGym, attacksOf, compare };
+  return { SLOTS, STAT_ZH, DEF, statOptions, skillOf, fromScan, holds, fires, ZONE_TYPES: Object.keys(FIELD_COND.zone), fieldConds, sum, neutralGym, attacksOf, compare };
 });
