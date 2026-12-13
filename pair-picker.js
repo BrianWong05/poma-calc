@@ -3,6 +3,18 @@
 window.PairPicker = (() => {
   // Base-rarity portraits from https://pomasters.github.io/SyncPairsTracker/icons/
   const pairIcons = {
+    10143000000: 'Petrel_0110_5',
+    10144000000: 'Proton_0042_5',
+    10041000001: 'Thorton_0462_5',
+    10046000001: 'Noland_0291_5',
+    10122000001: 'Elio_0196_5',
+    10123000001: 'Selene_0197_5',
+    10150000002: 'Falkner_0164_5',
+    10125000001: 'Guzma_0168_5',
+    10121000001: 'Plumeria_0094_5',
+    10067010001: 'Rachel_0999_5',
+    10068010001: 'Sawyer_0999_5',
+    10003000008: 'Calem_0700_5',
     10002000001: 'Lyra_0134_5',
     10018000001: 'Kris_0135_5',
     10162000001: 'Lucas_0136_5',
