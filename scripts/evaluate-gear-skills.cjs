@@ -1,5 +1,5 @@
 // From damage-calculator: node scripts/evaluate-gear-skills.cjs chinese|english [0|1]
-// Uses pngjs, tesseract.js and @tesseract.js-data/{eng,jpn,chi_tra} locally.
+// Uses pngjs and onnxruntime-web locally (NODE_PATH).
 // Evaluate the UI's supplement function with Node PNG input in place of a canvas.
 const root = process.cwd() + "/",
   s = require(root + "gear-scan.js"),
@@ -8,32 +8,13 @@ const root = process.cwd() + "/",
   fs = require("fs"),
   { PNG } = require("pngjs"),
   assert = require("node:assert/strict");
-const T = require("tesseract.js"),
-  GearOCR = require(root + "gear-ocr"),
+const GearOCR = require(root + "gear-ocr"),
+  GearRec = require(root + "gear-rec"),
+  read = require("./gear-reader.cjs"),
   GearScan = s,
   bank = b,
   names = d,
   $ = () => ({ value: process.argv[2] === "english" ? "en" : "zh-TW" });
-let worker, code;
-async function recognize(p, l) {
-  if (l !== code) {
-    await worker?.terminate();
-    code = l;
-    worker = await T.createWorker(GearOCR.codes[l], 1, {
-      langPath:
-        require("path").dirname(
-          require.resolve(
-            "@tesseract.js-data/" + GearOCR.codes[l] + "/package.json",
-          ),
-        ) + "/4.0.0_best_int",
-      cacheMethod: "none",
-    });
-    await worker.setParameters({ tessedit_pageseg_mode: "7" });
-  }
-  return (
-    await worker.recognize(PNG.sync.write({ ...p, data: Buffer.from(p.data) }))
-  ).data.text.trim();
-}
 const src = fs.readFileSync("gear-scan-ui.js", "utf8");
 eval(
   src.slice(
@@ -81,7 +62,6 @@ async function run() {
             j,
             expected: t.id,
             actual: got?.id || "",
-            ocr: got?.ocr,
             lang: r.lang,
             orange: t.orange,
           }),
@@ -89,4 +69,4 @@ async function run() {
       }
   }
 }
-run().finally(() => worker?.terminate());
+run();

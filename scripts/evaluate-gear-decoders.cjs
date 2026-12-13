@@ -1,6 +1,6 @@
 // From damage-calculator:
 //   node scripts/evaluate-gear-decoders.cjs english|chinese <PNG directory> [<PNG directory> ...]
-// Uses pngjs, tesseract.js and @tesseract.js-data/{eng,jpn,chi_tra} locally.
+// Uses pngjs and onnxruntime-web locally (NODE_PATH).
 // Each directory holds the folder's screenshots converted to PNG by a different
 // image decoder, e.g. `magick a.jpg png32:a.png` and `sips -s format png a.jpg`.
 // Browsers decode JPEG differently too, so every field must read the same in
@@ -13,32 +13,13 @@ const root = process.cwd() + "/",
   fs = require("fs"),
   { PNG } = require("pngjs"),
   assert = require("node:assert/strict");
-const T = require("tesseract.js"),
-  GearOCR = require(root + "gear-ocr"),
+const GearOCR = require(root + "gear-ocr"),
+  GearRec = require(root + "gear-rec"),
+  read = require("./gear-reader.cjs"),
   GearScan = s,
   bank = b,
   names = d,
   $ = () => ({ value: "auto" });
-let worker, code;
-async function recognize(p, l) {
-  if (l !== code) {
-    await worker?.terminate();
-    code = l;
-    worker = await T.createWorker(GearOCR.codes[l], 1, {
-      langPath:
-        require("path").dirname(
-          require.resolve(
-            "@tesseract.js-data/" + GearOCR.codes[l] + "/package.json",
-          ),
-        ) + "/4.0.0_best_int",
-      cacheMethod: "none",
-    });
-    await worker.setParameters({ tessedit_pageseg_mode: "7" });
-  }
-  return (
-    await worker.recognize(PNG.sync.write({ ...p, data: Buffer.from(p.data) }))
-  ).data.text.trim();
-}
 const src = fs.readFileSync("gear-scan-ui.js", "utf8");
 eval(
   src.slice(
@@ -85,7 +66,6 @@ const rows = require(root + "../gear-samples/" + folder + "/scan.json").rows;
     }
     console.log(dir, JSON.stringify(count));
   }
-  await worker?.terminate();
   const differ = [...seen].filter(([, got]) => new Set(got).size > 1);
   console.log(differ.length, "of", seen.size, "fields differ between directories");
   for (const [key, got] of differ) console.log(" ", key, JSON.stringify(got));

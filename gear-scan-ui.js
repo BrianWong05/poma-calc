@@ -187,7 +187,6 @@ function draw(card,parent,lang,canvas,keys){
     search.oninput=update;node.onfocus=update;update();
     if(skill?.source==='caption')el('small',box,'技能圖樣相符');
     if(skill?.source==='orange')el('small',box,'橙色詞條 · 百分比按該技能最高級填入');
-    if(skill?.ocr)el('small',box,'OCR · '+skill.ocr);
     const picks=!skill?.id && skill?.suggestions || [];
     if(picks.length){
       // One family left: only the percentage is open, so offer it directly.
@@ -203,24 +202,21 @@ function draw(card,parent,lang,canvas,keys){
     }
   });
 }
-let worker,workerLang;
-async function recognize(p,lang){
-  if(workerLang!==lang){
-    if(worker)await worker.terminate();
-    worker=null;workerLang=null;
-    const url=URL.createObjectURL(new Blob([window.gearWorkerSource],{type:'text/javascript'}));
-    try{
-      worker=await Tesseract.createWorker(GearOCR.codes[lang],1,{
-        workerPath:url,workerBlobURL:false,cacheMethod:'none',langPath:'https://offline.invalid',
-        errorHandler:err=>console.warn(err)
-      });
-      await worker.setParameters({tessedit_pageseg_mode:'7'});
-      workerLang=lang;
-    }finally{URL.revokeObjectURL(url);}
+// One multilingual model gives the character probabilities of a crop. The
+// returned function ranks the captions of a language against them.
+let session,reader;
+async function read(image,box){
+  if(!session){
+    const bytes=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+    ort.env.wasm.numThreads=1;
+    ort.env.wasm.wasmBinary=bytes(gearRecRuntime.wasm).buffer;
+    ort.env.wasm.wasmPaths={mjs:URL.createObjectURL(new Blob([gearRecRuntime.glue],{type:'text/javascript'}))};
+    reader=GearRec.reader(gearRecModel.vocab,names);
+    session=await ort.InferenceSession.create(bytes(gearRecModel.model),{executionProviders:['wasm']});
   }
-  const c=document.createElement('canvas');c.width=p.width;c.height=p.height;
-  c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);
-  return (await worker.recognize(c)).data.text.trim();
+  const input=GearRec.input(image,box);
+  const output=(await session.run({[session.inputNames[0]]:new ort.Tensor('float32',input.data,[1,3,48,input.width])}))[session.outputNames[0]];
+  return (lang,kind,ids)=>reader.rank(output.data,output.dims[1],lang,kind,ids);
 }
 async function supplement(image,result){
   const mode=$('ocr').value;
@@ -230,30 +226,25 @@ async function supplement(image,result){
   // A cropped single card can lose its mint header and still have readable effects.
   const strip=!result && image.height<image.width*.45 && lines.length<=3;
   const detail=comparison.length?comparison:(strip || lines.some(b=>b.violet))?lines:lines.filter(b=>b.x<image.width*.23);
+  // The right language's best caption scores far above any caption of another.
+  async function language(boxes){
+    const scores={'zh-TW':0,ja:0,en:0};
+    for(const box of boxes){
+      const rank=await read(image,box);
+      for(const lang in scores)scores[lang]+=rank(lang,'skill')[0].score;
+    }
+    return Object.keys(scores).reduce((a,b)=>scores[b]>scores[a]?b:a);
+  }
   // Detail and feather screens have no team card. Keep all unobserved
   // fields pending, including the slot, rather than exporting empty gear.
   if(detail.length>0 && detail.length<=3 && (comparison.length || !result || result.cards.length===1)){
-    let lang=mode==='auto'?'zh-TW':mode;
+    let lang=mode==='auto'?await language(detail.slice(0,2)):mode;
     if(templatesOnly){
       const hashes=detail.map(box=>GearOCR.caption(image,box)).filter(Boolean);
       const matches=Object.entries(bank.captions||{}).filter(([,ref])=>
         Object.values(ref).some(list=>list.some(hash=>hashes.includes(hash))));
       if(matches.length!==1)return result;
       lang=matches[0][0];
-    }
-    if(mode==='auto'){
-      // Compare dictionary confidence on the same rows, one worker at a time.
-      let best=0;
-      for(const candidate of ['en','ja','zh-TW']){
-        let score=0;
-        for(const box of detail.slice(0,2)){
-          const basic=GearOCR.pixels(image,box);
-          const pixels=box.violet?basic:GearOCR.channelPixels(image,box,32,box.orange?2:0);
-          const hit=GearOCR.match(await recognize(pixels,candidate),candidate,names);
-          if(hit.score>=.56)score+=hit.score+(hit.id?.length?0.2:0);
-        }
-        if(score>best){best=score;lang=candidate;}
-      }
     }
     result={lang,cards:[{top:0,full:true,slot:'',tags:['','',''],
       stats:Array.from({length:3},()=>({type:'',value:''})),
@@ -262,17 +253,13 @@ async function supplement(image,result){
   if(!result)return null;
   let lang=mode==='auto'||templatesOnly?result.lang:mode;
   if(!result.cards[0].full){
-    if(mode==='auto' && result.cards.length===3 && result.cards[0].top>image.width*.05 &&
-       !result.cards.some(c=>c.skills.some(x=>x?.id))){
-      for(const c of result.cards.slice(0,2)){
-        const heading=await recognize(GearOCR.headerPixels(image,c.top),'en');
-        if(/^(bracelet|bandanna?)$/i.test(heading.trim())){lang='en';break;}
-      }
+    if(mode==='auto'){
+      const rows=result.cards.flatMap(c=>c.skills.map((x,i)=>x && GearOCR.rowBox(image,c.top,i))).filter(Boolean);
+      if(rows.length)lang=await language(rows.slice(0,3));
     }
     if(lang!==result.lang)result=GearScan.read(image,bank,names,lang);
   }
   result.lang=lang;
-  // Read missing numeric fields separately from the skill text.
   for(const card of result.cards){
     if(card.full||templatesOnly)continue;
     for(const [i,stat] of card.stats.entries()){
@@ -286,7 +273,11 @@ async function supplement(image,result){
       // like the Sp. Atk spiral in a compressed image.
       if(stat.type==='s' && card.slot==='胸針' && card.stats.some(t=>t?.type==='d') &&
          GearOCR.statIcon(image,card.top,i)==='r')stat.type='r';
-      stat.value=await GearOCR.readStat(image,card.top,i,recognize,stat.value);
+      // The template and the reader can each return a valid but wrong
+      // number. A value the reader contradicts stays pending.
+      const ranked=(await read(image,GearOCR.valueBox(image,card.top,i)))(lang,'value');
+      if(!stat.value)stat.value=GearRec.settle(ranked);
+      else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
     }
   }
   for(const card of result.cards){
@@ -297,203 +288,33 @@ async function supplement(image,result){
       const box=card.full?detail[i]:lines.find(b=>Math.abs(b.y+b.h/2-card.top-(84+i*48)*scale)<20*scale);
       const region=box || (!card.full && GearOCR.rowBox(image,card.top,i));
       if(!region)continue;
+      // Similar layouts often differ by only a condition or a single digit.
+      // Only an exact caption is authoritative. Rank other matches for review.
       const pattern=GearOCR.lookupCaption(GearOCR.caption(image,region),bank.captions?.[lang]);
       if(pattern?.same){
         item.id=pattern.id;
         item.source='caption';
         continue;
       }
-      if(templatesOnly){
-        if(pattern)item.suggestions=[...new Set([pattern.id,...(item.suggestions||[])])];
-        continue;
+      let ranked=[];
+      const orange=card.full?GearOCR.orange(image,region):item.orange;
+      const allowed=id=>region.violet || names.skills[id].isBest===orange;
+      if(!templatesOnly){
+        // A detected cyan region can include a padlock, so cards use the fixed row.
+        const area=(!card.full && GearOCR.rowBox(image,card.top,i)) || region;
+        ranked=(await read(image,area))(lang,'skill',Object.keys(names.skills).filter(allowed));
+        item.id=GearRec.settle(ranked);
+        // An orange effect is always the highest tier of its skill, so the
+        // condition settles a percentage that is not visible. A blue effect
+        // can be any lower tier: its tiers tie and it stays pending.
+        if(item.id && ranked.clipped && orange && !region.violet)item.source='orange';
       }
-      let text=await recognize(GearOCR.pixels(image,region),lang);
-      let m=GearOCR.match(text,lang,names);
-      if(!m.id || m.score<1){
-        const alt=await recognize(GearOCR.pixels(image,region,true),lang);
-        const candidate=GearOCR.match(alt,lang,names);
-        const tier=alt.normalize('NFKC').match(/(\d+)\s*%+$/)?.[1];
-        if(m.id){
-          if((candidate.id && candidate.id!==m.id) ||
-             (!candidate.id && tier && tier!==String(names.skills[m.id].percent)))m.id='';
-        }else if(candidate.id || candidate.score>m.score){m=candidate;text=alt;}
-      }
-      if(!card.full)region.orange=item.orange;
-      let pool=[];
-      // A binarised read can return a valid skill with the wrong tier.
-      // Keep it only when a read of the colour channel agrees.
-      if(m.id && lang==='en' && !region.violet){
-        const line=await recognize(GearOCR.channelPixels(image,region,32,region.orange?2:0,true),lang);
-        if(GearOCR.match(line,lang,names,true).id!==m.id){
-          m.suggestions.unshift(m.id);
-          m.id='';
-        }
-      }
-      if(!m.id && !region.violet && (lang!=='en' || scale<.75 || card.full)){
-        const passes=lang==='ja' && !card.full
-          ? (item.orange?[[29,2],[27,1]]:[[29,0],[35,0]])
-          : (item.orange?[[32,2],[39,1]]:[[32,0],[64,0]]);
-        const area=lang==='en' && !card.full?GearOCR.rowBox(image,card.top,i):region;
-        const hits=new Map(),readings=[];
-        pool=readings;
-        if(card.full || lang==='zh-TW')passes.splice(0,passes.length,
-          ...(region.orange?[[32,2],[45,2],[60,2]]:[[32,0],[45,0],[60,0]]));
-        // Small JPEG strokes become stair-stepped under nearest-neighbour scaling.
-        if(area && area.h<32 && lang!=='en')passes.push([48,region.orange?2:0,true],[36,region.orange?1:0,true]);
-        if(lang==='ja' || lang==='zh-TW')passes.push([38,region.orange?2:0],[41,region.orange?1:0]);
-        if(area)for(const [height,channel,smooth] of passes){
-          const line=await recognize(GearOCR.channelPixels(image,area,height,channel,smooth),lang);
-          const hit=GearOCR.match(line,lang,names,true);
-          readings.push({line,hit});
-          if(hit.id && names.skills[hit.id].isBest===region.orange)hits.set(hit.id,{hit,line,count:(hits.get(hit.id)?.count||0)+1});
-        }
-        if(!hits.size){
-          const id=GearOCR.consensus(readings,names,region.orange);
-          if(id)m.id=id;
-        }
-        if(hits.size===1){
-          const {hit,line,count}=hits.values().next().value;
-          // A single compressed read can confuse adjacent percentage tiers.
-          if(lang==='zh-TW' && count<2 && !/[%％]/.test(line))m.suggestions.unshift(hit.id);
-          else {m=hit;text=line;}
-        }
-      }
-      // A detected cyan region can include a padlock or clip the percentage.
-      // Resample the fixed row and require independent support for the tier.
-      if(!m.id && lang==='zh-TW' && !card.full){
-        const area=GearOCR.rowBox(image,card.top,i);
-        if(area){
-          const readings=[];
-          for(const height of [30,32,36,44,50]){
-            const line=await recognize(GearOCR.channelPixels(image,area,height,item.orange?2:0,true),lang);
-            readings.push({line,hit:GearOCR.match(line,lang,names,true)});
-          }
-          // Small text is read differently at every size. Each set of reads
-          // alone can fall one vote short, so count the two sets together too.
-          const id=GearOCR.consensus(readings,names,item.orange) ||
-            GearOCR.consensus([...pool,...readings],names,item.orange);
-          if(id){
-            m.id=id;
-            text=readings.find(r=>r.hit.id===id)?.line || text;
-          }
-        }
-      }
-      if(!m.id && lang==='zh-TW' && region.h<=26){
-        const area=card.full?region:GearOCR.rowBox(image,card.top,i);
-        if(area){
-          const readings=[];
-          for(const [size,power] of [[32,1],[40,1],[48,1],[32,2],[40,2],[48,2]]){
-            const line=await recognize(GearOCR.sharpPixels(image,area,region.orange,size,power),lang);
-            readings.push(GearOCR.sharpReading(line,names));
-          }
-          const vote=GearOCR.sharpVote(readings,names,region.orange);
-          if(vote){m=vote.hit;text=vote.line;}
-        }
-      }
-      // Retry unresolved lettering with interpolated strokes. Both sizes must
-      // identify the same skill and percentage before filling the field.
-      if(!m.id && !region.violet && (lang==='en' || lang==='ja')){
-        const readings=[];
-        for(const height of [30,36]){
-          const line=await recognize(GearOCR.channelPixels(image,region,height,region.orange?2:0,true),lang);
-          const hit=GearOCR.match(line,lang,names,true);
-          if(!hit.id || names.skills[hit.id].isBest!==region.orange)break;
-          readings.push({line,hit});
-        }
-        if(readings.length===2 && readings[0].hit.id===readings[1].hit.id){
-          m=readings[0].hit;
-          text=readings[0].line;
-        }
-      }
-      // The padlock overlaps the left edge of the first English skill.
-      // Retry inside the bar only when the original crop was inconclusive.
-      if(!m.id && lang==='en' && !card.full && i===0 && item.orange){
-        const inner=GearOCR.rowBox(image,card.top,i);
-        if(inner){
-          const trim=Math.round(image.width*.022);
-          inner.x+=trim;
-          inner.w-=trim;
-          const line=await recognize(GearOCR.channelPixels(image,inner,27,2,true),lang);
-          const hit=GearOCR.match(line,lang,names,true);
-          if(hit.id && hit.score===1 && names.skills[hit.id].isBest){
-            const other=await recognize(GearOCR.channelPixels(image,inner,38,2,true),lang);
-            if(GearOCR.match(other,lang,names,true).id===hit.id){m=hit;text=line;}
-          }
-        }
-      }
-      // In compressed collages a single OCR pass can confuse adjacent tiers.
-      // Require independent percentage evidence before applying a skill.
-      if(image.left!==undefined && m.id && region.h<32){
-        const tiers=new Set();
-        for(const height of [27,38]){
-          const second=await recognize(GearOCR.channelPixels(image,region,height,region.orange?2:0),lang);
-          const pct=second.normalize('NFKC').replace(/\s/g,'').match(/(?<!\d)([1-5])(?:9?%+|96)$/)?.[1];
-          if(pct)tiers.add(pct);
-        }
-        if(tiers.size!==1 || !tiers.has(String(names.skills[m.id].percent))){
-          m.suggestions.unshift(m.id);
-          m.id='';
-        }
-      }
-      let fragments;
-      if(!m.id && lang==='en' && !card.full){
-        const area=GearOCR.rowBox(image,card.top,i);
-        if(area){
-          const variants=[];
-          for(const h of [27,38]){
-            variants.push(await recognize(GearOCR.channelPixels(image,area,h,item.orange?2:0,true),lang));
-          }
-          const matches=variants.map(line=>GearOCR.match(line,lang,names,true));
-          if((image.left===undefined || image.centeredTeam || region.h>=32) && matches[0].id && matches[0].id===matches[1].id &&
-             matches.some(hit=>hit.score===1) && names.skills[matches[0].id].isBest===item.orange){
-            m=matches[0];
-            text=variants[0];
-          }
-          const candidates=GearOCR.fragmentCandidates(variants,lang,names,item.orange);
-          if(candidates.length){
-            m.suggestions=candidates;
-            text=variants[0];
-          }
-          fragments=candidates;
-        }
-      }
-      // An orange effect is always the highest tier of its skill. Two reads
-      // that agree on the condition settle a percentage that is not visible.
-      // A blue effect can be any lower tier and stays pending.
-      if(!m.id && region.orange && !region.violet){
-        if(!fragments){
-          const variants=[];
-          for(const h of [27,38])variants.push(await recognize(GearOCR.channelPixels(image,region,h,2,true),lang));
-          fragments=GearOCR.fragmentCandidates(variants,lang,names,true);
-          if(fragments.length===1)text=variants[0];
-        }
-        if(fragments.length===1){
-          m.id=fragments[0];
-          item.source='orange';
-        }
-      }
-      // Similar layouts often differ by only a condition or a single digit.
-      // Only an exact caption is authoritative. Rank other matches for review.
-      if(pattern && !m.id)m.suggestions.unshift(pattern.id);
-      item.ocr=lang==='en'?GearOCR.arrow(text):text;
-      item.suggestions=[...new Set([...m.suggestions,...(item.suggestions||[])])].filter(id=>region.violet || names.skills[id].isBest===region.orange);
-      if(m.id && (region.violet || names.skills[m.id].isBest===region.orange))item.id=m.id;
+      if(!item.id)item.suggestions=[...new Set([...(ranked.length?GearRec.near(ranked):[]),
+        ...(pattern?[pattern.id]:[]),...(item.suggestions||[])])].filter(allowed);
     }
     if(card.full||templatesOnly)continue;
     for(let i=0;i<3;i++){
-      if(card.tags[i]!=='')continue;
-      const patch=GearOCR.tagPixels(image,card.top,i);
-      const text=await recognize(patch,lang);
-      card.tags[i]=GearOCR.tag(text,lang,names);
-      if(!card.tags[i] && lang==='en' && scale<.75){
-        const area={x:Math.round((283+213*i)*scale),y:Math.round(card.top+11*scale),
-          w:Math.round(164*scale),h:Math.round(36*scale)};
-        for(const size of [26,36]){
-          const line=await recognize(GearOCR.channelPixels(image,area,size,1),lang);
-          const id=GearOCR.tag(line,lang,names);
-          if(id){card.tags[i]=id;break;}
-        }
-      }
+      if(card.tags[i]==='')card.tags[i]=GearRec.settle((await read(image,GearOCR.tagBox(image,card.top,i)))(lang,'tag'));
     }
   }
   return result;

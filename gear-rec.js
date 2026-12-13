@@ -1,0 +1,119 @@
+// Gear captions come from a fixed list, so they are not transcribed. Each
+// list entry is scored against the recogniser's per-frame character
+// probabilities and the best one is kept only when it clearly leads.
+const GearRec=(()=>{
+  // The model prints one glyph in its Simplified, Traditional or Japanese
+  // form depending on the font. Count the forms as the same character.
+  const FOLD={};
+  for(const [from,to] of [
+    ['领属颜蓝时组轻减奥实宝对击状态异乱缚气场净头剧虫龙恶钢铁变飞灵机无伤梦电冻缩碍斗军门开',
+     '領屬顏藍時組輕減奧實寶對擊狀態異亂縛氣場淨頭劇蟲龍惡鋼鐵變飛靈機無傷夢電凍縮礙鬥軍鬥開'],
+    ['軽変気撃悪乱状竜鉄霊関闘','輕變氣擊惡亂狀龍鐵靈關鬥']
+  ])[...from].forEach((c,i)=>{FOLD[c]=[...to][i];});
+  const fold=text=>[...text.normalize('NFKC').toLowerCase()].filter(c=>c.trim()).map(c=>FOLD[c]||c).join('');
+  const add=(a,b)=>a===-Infinity?b:b===-Infinity?a:Math.max(a,b)+Math.log1p(Math.exp(-Math.abs(a-b)));
+  // Log-probability that the frames show seq (CTC forward, class 0 is blank).
+  // A long caption scrolls or is clipped, so with a finite hidden cost the
+  // frames may show any contiguous part and each glyph left out costs that much.
+  function ctc(logp,T,C,seq,hidden=Infinity){
+    const n=seq.length,L=2*n+1,ext=new Int32Array(L);
+    for(let i=0;i<n;i++)ext[2*i+1]=seq[i];
+    let a=new Float64Array(L).fill(-Infinity),b=new Float64Array(L);
+    for(let i=0;i<L-1;i++){
+      const before=i>>1;
+      if(!before || hidden!==Infinity)a[i]=logp[ext[i]]-(before?hidden*before:0);
+    }
+    for(let t=1;t<T;t++){
+      for(let i=0;i<L;i++){
+        let v=a[i];
+        if(i)v=add(v,a[i-1]);
+        if(i>1 && ext[i] && ext[i]!==ext[i-2])v=add(v,a[i-2]);
+        b[i]=v+logp[t*C+ext[i]];
+      }
+      [a,b]=[b,a];
+    }
+    let total=-Infinity;
+    for(let i=1;i<L;i++){
+      const after=n-((i+1)>>1);
+      if(!after || hidden!==Infinity)total=add(total,a[i]-(after?hidden*after:0));
+    }
+    return total;
+  }
+  // Gear values are multiples of five. English omits the plus sign.
+  function captions(names,lang,kind){
+    if(kind==='value')return Object.fromEntries(Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]));
+    return Object.fromEntries(Object.entries(names[kind+'s']).map(([id,x])=>[id,x[lang]]));
+  }
+  // Crop with a small margin, scale to the model's 48 pixel height and
+  // normalise to BGR planes. Plain arithmetic keeps every browser identical.
+  function taps(out,size){
+    const f=size/out;
+    return Array.from({length:out},(_,i)=>{
+      if(f<=1){
+        const c=Math.min(size-1,Math.max(0,(i+.5)*f-.5)),a=Math.floor(c);
+        return [[a,1-(c-a)],[Math.min(size-1,a+1),c-a]];
+      }
+      const from=Math.floor(i*f),to=Math.max(from+1,Math.min(size,Math.floor((i+1)*f)));
+      return Array.from({length:to-from},(_,k)=>[from+k,1/(to-from)]);
+    });
+  }
+  function input(image,box){
+    const pad=Math.round(box.h*.15);
+    const x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad);
+    const w=Math.min(image.width,box.x+box.w+pad)-x0,h=Math.min(image.height,box.y+box.h+pad)-y0;
+    const width=Math.max(16,Math.round(w*48/h)),data=new Float32Array(3*48*width);
+    const columns=taps(width,w),rows=taps(48,h);
+    for(let j=0;j<48;j++)for(let i=0;i<width;i++){
+      let r=0,g=0,b=0;
+      for(const [y,wy] of rows[j])for(const [x,wx] of columns[i]){
+        const p=4*((y0+y)*image.width+x0+x),k=wx*wy;
+        r+=k*image.data[p];g+=k*image.data[p+1];b+=k*image.data[p+2];
+      }
+      const at=j*width+i;
+      data[at]=b/127.5-1;data[48*width+at]=g/127.5-1;data[96*width+at]=r/127.5-1;
+    }
+    return {data,width};
+  }
+  // vocab lists the model's output characters, blank first.
+  function reader(vocab,names){
+    const sets={};
+    function set(lang,kind){
+      return sets[lang+kind]??=(()=>{
+        const text=Object.entries(captions(names,lang,kind)).map(([id,t])=>[id,fold(t)]);
+        const glyphs=[...new Set(text.flatMap(([,t])=>[...t]))];
+        const index=Object.fromEntries(glyphs.map((c,i)=>[c,i+1])),other=glyphs.length+1;
+        // Every character outside the list shares one class no caption uses.
+        const map=Int32Array.from(vocab,(v,i)=>i?index[fold(v)]||other:0);
+        return {C:other+1,map,seqs:Object.fromEntries(text.map(([id,t])=>[id,[...t].map(c=>index[c])]))};
+      })();
+    }
+    // probs holds T rows of vocab.length probabilities. Returns candidates
+    // best first; clipped tells that the best one is only partly visible.
+    function rank(probs,T,lang,kind,ids){
+      const {C,map,seqs}=set(lang,kind),V=vocab.length,logp=new Float64Array(T*C);
+      for(let t=0;t<T;t++){
+        for(let v=0;v<V;v++)logp[t*C+map[v]]+=probs[t*V+v];
+        for(let c=0;c<C;c++)logp[t*C+c]=Math.log(logp[t*C+c]+1e-12);
+      }
+      // Values never scroll, and a shorter number is part of a longer one.
+      const hidden=kind==='value'?Infinity:4;
+      const ranked=(ids||Object.keys(seqs)).map(id=>({id,score:ctc(logp,T,C,seqs[id],hidden)}))
+        .sort((a,b)=>b.score-a.score);
+      ranked.clipped=hidden!==Infinity && ranked[0].score-ctc(logp,T,C,seqs[ranked[0].id])>hidden;
+      ranked.tiers=kind==='skill' && ranked[0].id.slice(0,6)===ranked[1].id.slice(0,6);
+      return ranked;
+    }
+    return {rank};
+  }
+  // The edge of a clipped caption can show half a digit. Tiers of one skill
+  // differ only there, so they need a wider lead.
+  function settle(ranked){
+    return ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:4)?ranked[0].id:'';
+  }
+  // Candidates still in contention when the caption is not settled.
+  function near(ranked){
+    return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
+  }
+  return {fold,ctc,input,reader,settle,near};
+})();
+if(typeof module!=='undefined')module.exports=GearRec;

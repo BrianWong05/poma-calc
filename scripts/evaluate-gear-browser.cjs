@@ -104,7 +104,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   process.stderr.write(" in " + Math.round((Date.now() - started) / 1000) + " s\n");
   const results = JSON.parse(
     await run(`JSON.stringify(entries.map(({file,lang,cards})=>({file,lang,cards:cards.map(c=>({
-      slot:c.slot,tags:c.tags,stats:c.stats,skills:c.skills.map(s=>s&&{id:s.id,source:s.source,ocr:s.ocr})}))})))`),
+      slot:c.slot,tags:c.tags,stats:c.stats,skills:c.skills.map(s=>s&&{id:s.id,source:s.source})}))})))`),
   );
   if (output) fs.writeFileSync(output, JSON.stringify(results));
   const count = {};
