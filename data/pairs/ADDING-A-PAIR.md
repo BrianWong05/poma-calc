@@ -39,7 +39,7 @@
 | 6 | | `mix` | 繽紛 |
 | 7 | 出現在哪種拍組搜尋（見下） | `pokefairEx`／`masterEx` | EX群星／EX大師 |
 
-「出現在哪種拍組搜尋」：用 `ScoutPickup` 找出把這組拍組列為精選的 `scoutId`，再看 `Scout` 的 `includePairTypes`。去掉 `PokeFair` 後只剩一種的那些搜尋，就決定分類：`MasterFair` 是 `master`、`ArcSuit` 是 `arcsuit`、`EXMasterFair` 是 `masterEx`、`EXPokeFair` 是 `pokefairEx`；只有 `PokeFair` 的是 `pokefair`。同時列了好幾種的大型搜尋不算。結果可以和 PoMaTools 的 `sync_meta_list.json` 裡 `meta.exclusivity` 核對（1 普池、2 群星、3 季節、4 特別服裝、5 繁星、6 繽紛、7 EX群星、994 BP大師、996 EX大師、997 學院、998 阿爾、999 大師）。
+「出現在哪種拍組搜尋」：用 `ScoutPickup` 找出把這組拍組列為精選的 `scoutId`，再看 `Scout` 的 `includePairTypes`。去掉 `PokeFair` 後只剩一種的那些搜尋，就決定分類：`MasterFair` 是 `master`、`ArcSuit` 是 `arcsuit`、`EXMasterFair` 是 `masterEx`、`EXPokeFair` 是 `pokefairEx`；只有 `PokeFair` 的是 `pokefair`。同時列了好幾種的大型搜尋不算。結果可以和 PoMaTools 的 `sync_meta_list.json` 裡 `meta.exclusivity` 核對（1 普池、2 群星、3 季節、4 特別服裝、5 繁星、6 繽紛、7 EX群星、994 BP大師、995 道館、996 EX大師、997 學院、998 阿爾、999 大師）。
 
 ### 主題技能
 

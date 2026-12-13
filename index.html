@@ -502,6 +502,15 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/pairs/10041000002.js" charset="utf-8"></script>
 <script src="data/pairs/18000021011.js" charset="utf-8"></script>
 <script src="data/pairs/18000021021.js" charset="utf-8"></script>
+<script src="data/pairs/10015000001.js" charset="utf-8"></script>
+<script src="data/pairs/10026000001.js" charset="utf-8"></script>
+<script src="data/pairs/10042000001.js" charset="utf-8"></script>
+<script src="data/pairs/10012000001.js" charset="utf-8"></script>
+<script src="data/pairs/10252000002.js" charset="utf-8"></script>
+<script src="data/pairs/10294000001.js" charset="utf-8"></script>
+<script src="data/pairs/10011000001.js" charset="utf-8"></script>
+<script src="data/pairs/10151000001.js" charset="utf-8"></script>
+<script src="data/pairs/10160000002.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
@@ -695,7 +704,7 @@ function seg(fk, label, cur, options, on) {
     h('button', { type: 'button', 'aria-pressed': String(String(cur) === String(v)), disabled: off, 'data-fk': `${fk}:${v}`, onclick: () => { on(v); render(); } }, t)));
 }
 // Status icons from https://pomatools.site/assets/images/filter/
-const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key}.png`, alt: '' });
+const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key === 'gaugeAccel' ? 'gauge-acceleration' : key}.png`, alt: '' });
 const statControl = (icon, control) => h('div', { class: 'stat-control' }, statusIcon(icon), control);
 const statField = (label, icon, control) => h('label', { class: 'fld stat-field' }, h('span', null, label), icon, control);
 // Type icons from https://pomatools.site/assets/images/
@@ -921,10 +930,10 @@ function allyCard(R, i) {
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),
   ];
   const keys = [phys && ['atk', '攻擊階段'], spec && ['spa', '特攻階段']].filter(Boolean);
-  // 拍組招式後才太晶化的拍組（開場還沒太晶化）：可以手動當作已經太晶化
-  const canTera = b.canTera && !b.tera;
-  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0);
-  if (keys.length || canTera) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
+  // 拍組招式後才太晶化、超級進化的拍組（開場還沒變）：可以手動當作已經太晶化、超級進化
+  const canTera = b.canTera && !b.tera, canMega = b.canMega && !b.mega;
+  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0) + (o.mega ? 1 : 0);
+  if (keys.length || canTera || canMega) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
     ...keys.map(([k, label]) => {
       const value = o[k] ?? b[k];
       const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${k}-${value < 0 ? 'lower' : 'raise'}`), label);
@@ -933,6 +942,8 @@ function allyCard(R, i) {
     }),
     canTera ? h('div', { class: 'line' }, statusButton(`ally:${i}:tera`, '開場就太晶化', !!o.tera, () => { if (o.tera) delete o.tera; else o.tera = true; })) : null,
     canTera ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會太晶化。按下去就當作一開始已經太晶化，不用先排拍組招式。') : null,
+    canMega ? h('div', { class: 'line' }, statusButton(`ally:${i}:mega`, '開場就超級進化', !!o.mega, () => { if (o.mega) delete o.mega; else o.mega = true; })) : null,
+    canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（寫「首次上場時」的不會）。') : null,
   ], true));
   const moveLevel = slot.moveLevel || 1;
   body.push(more(`ally:${i}:build`, '培養', [
@@ -1025,6 +1036,7 @@ function fieldStrip(R) {
     environment('weather', '天氣', M.WEATHER), environment('terrain', '場地', M.TERRAIN), zone,
     h('div', { class: 'line field-flags' },
       S.mode === 'gym' && chk('field:cheer', '有聲援', S.cheer, v => { S.cheer = v; }),
+      openingFlag('field:gaugeAccel', '我方招式計量槽加速', o, 'gaugeAccel', b.gaugeAccel),
       openingFlag('field:oppPhysDR', '對手物理減傷', o, 'oppPhysDR', b.oppPhysDR),
       openingFlag('field:oppSpecDR', '對手特殊減傷', o, 'oppSpecDR', b.oppSpecDR)),
     circleList(R));
@@ -1129,6 +1141,10 @@ function actionActorStatus(s, idx) {
   const teraKey = `${prefix}:tera`;
   const tera = before.canTera && (!before.tera || overrides.tera) ? grp('太晶化', h('div', { class: 'line' },
     statusButton(teraKey, '這一筆之前太晶化', !!overrides.tera, () => setOverride('tera', overrides.tera ? null : true)))) : null;
+  // 超級進化也一樣：還沒超級進化時可以在這一筆之前手動超級進化，之後的拍組招式不會再超級進化一次
+  const megaKey = `${prefix}:mega`;
+  const mega = before.canMega && (!before.mega || overrides.mega) ? grp('超級進化', h('div', { class: 'line' },
+    statusButton(megaKey, '這一筆之前超級進化', !!overrides.mega, () => setOverride('mega', overrides.mega ? null : true)))) : null;
   const hpKey = `${prefix}:hpPct`;
   const hp = overrides.hpPct ?? before.hpPct;
   const inheritedHp = +before.hpPct.toFixed(2);
@@ -1145,6 +1161,7 @@ function actionActorStatus(s, idx) {
   return more(prefix, '我方出招前狀態', hpHint, () => [
     ...hpControls(),
     tera,
+    mega,
     h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
       const base = before.stages[key], override = overrides[key];
@@ -1287,7 +1304,7 @@ function actionField(R, s, idx) {
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
       choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
-    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷')),
+    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷')),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')]);
 }
 

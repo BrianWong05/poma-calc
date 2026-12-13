@@ -826,9 +826,9 @@
         "kind": "passive",
         "name": "危機時威力提升２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.2, "cond": "pinch" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在陷入危機時，會提高招式的威力。"
       },
       {

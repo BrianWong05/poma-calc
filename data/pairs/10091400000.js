@@ -582,9 +582,21 @@
         "kind": "passive",
         "name": "寶可夢出招後要害率↑Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
       },
       {

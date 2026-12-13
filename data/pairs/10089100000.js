@@ -655,9 +655,9 @@
         "kind": "passive",
         "name": "對手特攻下降時拍組招式威力提升６",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.6, "cond": { "k": "targetStatDown", "stat": "spa" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手的特攻降低時，會提高自己的拍組招式的威力。"
       },
       {
@@ -1108,9 +1108,9 @@
         "kind": "passive",
         "name": "冰凍光束：效果絕佳時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 58 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {
@@ -1140,9 +1140,9 @@
         "kind": "passive",
         "name": "對手異常時拍組招式威力提升６",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.6, "cond": "targetAilment" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入異常狀態時，會提高自己的拍組招式的威力。"
       },
       {
