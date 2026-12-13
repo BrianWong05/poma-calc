@@ -661,9 +661,22 @@
         "kind": "passive",
         "name": "首次危機時賦予特殊增強２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "spec",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會提高自己的下次特殊招式威力增強２階段。"
       },
       {
