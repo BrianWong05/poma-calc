@@ -1386,7 +1386,7 @@
       if (acc < 100) res.warn.push(`命中率約 ${Math.round(acc)}%（模擬當作命中）`);
     }
     const hitTargets = [];
-    let critHappened = false, anyHit = false;
+    let critHappened = false, anyHit = false, kos = 0;
     if (isAttack && n) {
       const spreadAll = move.target === 'oppAll' || (kind === 'max' && u.passives.some(p => p.maxTargetsAll));
       for (const pos of tg) {
@@ -1400,7 +1400,7 @@
         res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
         if (!d.zero) {
           e.hp -= dealt; res.dmg += dealt; anyHit = true;
-          if (e.hp <= 0) { e.hp = 0; e.ko = true; note(state, `${e.mon}倒下了`); }
+          if (e.hp <= 0) { e.hp = 0; e.ko = true; kos++; note(state, `${e.mon}倒下了`); }
         }
         hitTargets.push(pos);
         const crit = d.pCrit >= 1 || (d.pCrit > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && d.pCrit >= 0.5)));
@@ -1490,6 +1490,8 @@
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
       fire(state, u, 'afterMove', ctx);
     }
+    // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）
+    if (kos) fire(state, u, 'afterKO', ctx);
 
     // 對手行動：我方每 enemyEvery 次行動（拍組招式、極巨化不計），對手依 中央→右→中央→左 行動一次
     if (kind !== 'sync' && kind !== 'max') {

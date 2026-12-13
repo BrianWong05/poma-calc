@@ -928,9 +928,21 @@
         "kind": "passive",
         "effect": {
           "id": 17068209,
-          "notes": "「使出招式打倒對手時」引擎沒有擊倒觸發，未編碼。"
+          "triggers": [
+            {
+              "on": "afterKO",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式打倒對手時，會提高自己的下次特殊招式威力增強２階段。"
       },
       {
