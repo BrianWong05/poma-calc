@@ -217,7 +217,10 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "powerByStatStage": "spe",
+      "statStageDivisor": 6,
+      "notes": "依 Pasionavi，每階增加六分之一，6 階達到 ×2。"
     },
     "max": null,
     "passives": [
@@ -823,9 +826,22 @@
         "kind": "passive",
         "name": "唱歌：寶可夢使出變化招式時賦予特殊增強(１)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 47,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出變化招式時，會提高自己的下次特殊招式威力增強１階段。"
       },
       {

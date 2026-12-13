@@ -212,7 +212,10 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "powerByStatStage": "spa",
+      "statStageDivisor": 6,
+      "notes": "依 Pasionavi，每階增加六分之一，6 階達到 ×2。"
     },
     "max": null,
     "passives": [

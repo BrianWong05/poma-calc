@@ -147,6 +147,8 @@
           "n": 3
         },
         "requiresLabel": "我方寶可夢要先使出三次招式",
+        "targetDropBonus": { "perStage": 0.2, "cap": 2.4 },
+        "notes": "Pasionavi 需手動輸入倍率。依 PoMaTools 招式 6078，防禦和特防降幅每階 +20%，合計 12 階時為 ×3.4。",
         "powerByTargetDrops": [
           "def",
           "spd"
@@ -1236,7 +1238,7 @@
     ],
     "notes": [
       "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "依降階或下次拍組招式威力增強計算的招式威力目前使用估算倍率。"
+      "破壞光線・轟天依 PoMaTools 計算雙防降幅，拍組招式的特防降幅倍率仍為估值。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

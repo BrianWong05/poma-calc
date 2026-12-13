@@ -13,7 +13,7 @@
 /* Hallmark · macrostructure: Workbench · 沒有 hero：對手三欄 → 我方三欄 → 行動清單 → 底部每隻對手的累計和血條
  * theme: custom · vibe: "淺藍紙、圓體字、藍綠重點色" · paper: oklch(96% 0.014 215) · accent: oklch(50% 0.11 205)
  * display: Huninn · body: Noto Sans TC · axes: light / rounded-sans / cool
- * genre: playful · nav: 無（單頁工具，標題旁連到我的隊伍和裝備比較）· footer: 無（底部是累計列）
+ * genre: playful · nav: 共用主導覽· footer: 無（底部是累計列）
  * studied: no · context: user-provided · pre-emit critique: P4 H4 E4 S5 R4 V4
  * contrast: pass (40–41) · tokens: pass (48) · honest: pass (46) · mobile: pass (34, 49, 50–57)
  */
@@ -29,7 +29,6 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) 0 max(var(--space-sm), env(safe-area-inset-left)); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
 h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
-.top-a { display: flex; align-items: center; gap: var(--space-xs); }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
 .lnk:hover { color: var(--color-ink); }
 .lnk:active { color: var(--color-focus); }
@@ -37,6 +36,7 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .notice.is-warn { color: var(--color-warn); }
 .sec { margin-top: var(--space-md); }
 .sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
+.sec-h .reset-all { margin-inline-start: auto; }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .sec-note { font-size: var(--text-sm); color: var(--color-muted); }
 .rules { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-bottom: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
@@ -148,6 +148,19 @@ button.unit-h:active { background: var(--color-fill); }
 .facts b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-ink); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
 .chip { display: inline-flex; align-items: center; gap: var(--space-3xs); padding: var(--space-4xs) var(--space-xs); border-radius: var(--radius-pill); background: var(--color-fill); font-size: var(--text-xs); color: var(--color-ink); white-space: nowrap; }
+.hp-input { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--space-xs); align-items: center; }
+.hp-input input[type="range"] { width: 100%; min-width: 0; margin: 0; height: var(--ctl-h); cursor: pointer; }
+.fld:has(.hp-full) .hp-input { accent-color: #16613d; }
+.fld:has(.hp-reduced) .hp-input { accent-color: #15548b; }
+.fld:has(.hp-low) .hp-input { accent-color: #894000; }
+.fld:has(.hp-pinch) .hp-input { accent-color: #a01424; }
+.hp-badge { display: inline-block; padding: 1px 7px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hp-full { color: #16613d; background: #d9f6e6; }
+.hp-reduced { color: #15548b; background: #e0efff; }
+.hp-low { color: #894000; background: #ffebcd; }
+.fld:has(.hp-faint) .hp-input { accent-color: #475569; }
+.hp-faint { color: #fff; background: #475569; }
+.hp-pinch { color: #a01424; background: #ffe0e3; }
 .chip > img { width: 1rem; height: 1rem; object-fit: contain; }
 .stats { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 .stats b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
@@ -505,8 +518,38 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/pairs/10106400000.js" charset="utf-8"></script>
 <script src="data/pairs/10031400000.js" charset="utf-8"></script>
 <script src="data/pairs/10030400000.js" charset="utf-8"></script>
+<script src="data/pairs/10101420000.js" charset="utf-8"></script>
+<script src="data/pairs/10101420001.js" charset="utf-8"></script>
+<script src="data/pairs/10286000001.js" charset="utf-8"></script>
+<script src="data/pairs/10019400000.js" charset="utf-8"></script>
+<script src="data/pairs/10147400000.js" charset="utf-8"></script>
+<script src="data/pairs/10018400000.js" charset="utf-8"></script>
+<script src="data/pairs/10317000002.js" charset="utf-8"></script>
+<script src="data/pairs/10287000002.js" charset="utf-8"></script>
+<script src="data/pairs/18000020531.js" charset="utf-8"></script>
+<script src="data/pairs/10205000000.js" charset="utf-8"></script>
+<script src="data/pairs/10204000000.js" charset="utf-8"></script>
+<script src="data/pairs/18000020641.js" charset="utf-8"></script>
+<script src="data/pairs/10206000000.js" charset="utf-8"></script>
+<script src="data/pairs/18000020521.js" charset="utf-8"></script>
+<script src="data/pairs/18000020711.js" charset="utf-8"></script>
+<script src="data/pairs/10207000000.js" charset="utf-8"></script>
+<script src="data/pairs/18000020961.js" charset="utf-8"></script>
+<script src="data/pairs/10041000002.js" charset="utf-8"></script>
+<script src="data/pairs/18000021011.js" charset="utf-8"></script>
+<script src="data/pairs/18000021021.js" charset="utf-8"></script>
+<script src="data/pairs/10015000001.js" charset="utf-8"></script>
+<script src="data/pairs/10026000001.js" charset="utf-8"></script>
+<script src="data/pairs/10042000001.js" charset="utf-8"></script>
+<script src="data/pairs/10012000001.js" charset="utf-8"></script>
+<script src="data/pairs/10252000002.js" charset="utf-8"></script>
+<script src="data/pairs/10294000001.js" charset="utf-8"></script>
+<script src="data/pairs/10011000001.js" charset="utf-8"></script>
+<script src="data/pairs/10151000001.js" charset="utf-8"></script>
+<script src="data/pairs/10160000002.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
+<script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
@@ -647,6 +690,35 @@ const reset = () => undoable('top', () => (S.fromSim ? '已全部重設，隊伍
 // ── 控制項 ──
 const fld = (label, control, note) => h('label', { class: 'fld' }, h('span', null, label, note || null), control);
 const grp = (label, control, note) => h('div', { class: 'fld' }, h('span', null, label, note || null), control);
+function hpBadge(pct, showValue = true) {
+  const [tone, label] = pct === 0 ? ['faint', '瀕死'] : pct <= 25 ? ['pinch', '危機'] : pct <= 50 ? ['low', '半血以下']
+    : pct < 100 ? ['reduced', '非滿血'] : ['full', '滿血'];
+  return h('span', { class: 'hp-badge hp-' + tone }, showValue ? `HP ${+pct.toFixed(2)}% · ${label}` : label);
+}
+function hpField(fk, name, label, value, on) {
+  const title = `${name}・${label}`;
+  const badge = hpBadge(value, false);
+  const number = numIn(fk, title, +value.toFixed(2), 0, 100, on, 0.1);
+  const slider = h('input', { type: 'range', min: 0, max: 100, step: 0.1, value,
+    'aria-label': title + '滑桿', 'data-fk': fk + ':slider',
+    onchange: () => { on(slider.valueAsNumber); render(); } });
+  // 拖曳時只更新這組控制項，放開後才重算行動並重建頁面。
+  function preview(pct) {
+    const next = hpBadge(pct, false);
+    badge.className = next.className;
+    badge.textContent = next.textContent;
+  }
+  slider.oninput = () => {
+    number.value = slider.value;
+    preview(slider.valueAsNumber);
+  };
+  number.oninput = () => {
+    if (!Number.isFinite(number.valueAsNumber)) return;
+    slider.value = number.value;
+    preview(slider.valueAsNumber);
+  };
+  return grp(label + '　', h('div', { class: 'hp-input' }, slider, number), badge);
+}
 function numIn(fk, label, value, min, max, on, step) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'decimal', 'aria-label': label, min, max, step: step || 1, value: value == null ? '' : value, 'data-fk': fk,
     onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Number(e.target.value)))); render(); } });
@@ -668,7 +740,7 @@ function seg(fk, label, cur, options, on) {
     h('button', { type: 'button', 'aria-pressed': String(String(cur) === String(v)), disabled: off, 'data-fk': `${fk}:${v}`, onclick: () => { on(v); render(); } }, t)));
 }
 // Status icons from https://pomatools.site/assets/images/filter/
-const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key}.png`, alt: '' });
+const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key === 'gaugeAccel' ? 'gauge-acceleration' : key}.png`, alt: '' });
 const statControl = (icon, control) => h('div', { class: 'stat-control' }, statusIcon(icon), control);
 const statField = (label, icon, control) => h('label', { class: 'fld stat-field' }, h('span', null, label), icon, control);
 // Type icons from https://pomatools.site/assets/images/
@@ -882,17 +954,22 @@ function allyCard(R, i) {
   const ex = slot.extra, potMax = E.potentialMax(pair, slot);
   const cells = pair.grid || [], on = new Set(slot.grid);
   const lucky = [['', '（無）'], ...Object.entries(E.LUCKY).filter(x => x[1]).map(([k, v]) => [k, v.name]), ...(pair.luckyExclusive || []).map(x => [x.key, '專屬：' + x.name])];
+  const halfHp = u.passives.find(p => p.triggers?.some(t => t.on === 'firstHalfHp'));
   const body = [
     pairSel,
-    chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko, v => { o.ko = v; }),
+    hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
+    halfHp ? chk(`ally:${i}:halfHpUsed`, `開場前已觸發「${halfHp.name}」`, !!o.halfHpUsed, v => { o.halfHpUsed = v; }) : null,
+    halfHp && b.halfHpResult
+      ? h('small', null, `${halfHp.name}：回復後 `, hpBadge(b.halfHpResult.hp), `，下次特殊招式威力增強 +${b.halfHpResult.spec} 階`) : null,
+    chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
     h('div', { class: 'chips' }, h('span', { class: 'chip' }, typeLabel(pair.type)), h('span', { class: 'chip' }, PairPicker.roleIcon(h, pair.role, E.ROLE_ZH[pair.role])), pair.exRole ? h('span', { class: 'chip' }, 'EX', PairPicker.exRoleIcon(h, pair.exRole, E.ROLE_ZH[pair.exRole])) : null),
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),
   ];
   const keys = [phys && ['atk', '攻擊階段'], spec && ['spa', '特攻階段']].filter(Boolean);
-  // 拍組招式後才太晶化的拍組（開場還沒太晶化）：可以手動當作已經太晶化
-  const canTera = b.canTera && !b.tera;
-  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0);
-  if (keys.length || canTera) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
+  // 拍組招式後才太晶化、超級進化的拍組（開場還沒變）：可以手動當作已經太晶化、超級進化
+  const canTera = b.canTera && !b.tera, canMega = b.canMega && !b.mega;
+  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0) + (o.mega ? 1 : 0);
+  if (keys.length || canTera || canMega) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
     ...keys.map(([k, label]) => {
       const value = o[k] ?? b[k];
       const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${k}-${value < 0 ? 'lower' : 'raise'}`), label);
@@ -901,6 +978,8 @@ function allyCard(R, i) {
     }),
     canTera ? h('div', { class: 'line' }, statusButton(`ally:${i}:tera`, '開場就太晶化', !!o.tera, () => { if (o.tera) delete o.tera; else o.tera = true; })) : null,
     canTera ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會太晶化。按下去就當作一開始已經太晶化，不用先排拍組招式。') : null,
+    canMega ? h('div', { class: 'line' }, statusButton(`ally:${i}:mega`, '開場就超級進化', !!o.mega, () => { if (o.mega) delete o.mega; else o.mega = true; })) : null,
+    canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（寫「首次上場時」的不會）。') : null,
   ], true));
   const moveLevel = slot.moveLevel || 1;
   body.push(more(`ally:${i}:build`, '培養', [
@@ -993,6 +1072,7 @@ function fieldStrip(R) {
     environment('weather', '天氣', M.WEATHER), environment('terrain', '場地', M.TERRAIN), zone,
     h('div', { class: 'line field-flags' },
       S.mode === 'gym' && chk('field:cheer', '有聲援', S.cheer, v => { S.cheer = v; }),
+      openingFlag('field:gaugeAccel', '我方招式計量槽加速', o, 'gaugeAccel', b.gaugeAccel),
       openingFlag('field:oppPhysDR', '對手物理減傷', o, 'oppPhysDR', b.oppPhysDR),
       openingFlag('field:oppSpecDR', '對手特殊減傷', o, 'oppSpecDR', b.oppSpecDR)),
     circleList(R));
@@ -1097,8 +1177,27 @@ function actionActorStatus(s, idx) {
   const teraKey = `${prefix}:tera`;
   const tera = before.canTera && (!before.tera || overrides.tera) ? grp('太晶化', h('div', { class: 'line' },
     statusButton(teraKey, '這一筆之前太晶化', !!overrides.tera, () => setOverride('tera', overrides.tera ? null : true)))) : null;
-  return more(prefix, '我方出招前狀態', changed ? `已改 ${changed} 項` : null, () => [
+  // 超級進化也一樣：還沒超級進化時可以在這一筆之前手動超級進化，之後的拍組招式不會再超級進化一次
+  const megaKey = `${prefix}:mega`;
+  const mega = before.canMega && (!before.mega || overrides.mega) ? grp('超級進化', h('div', { class: 'line' },
+    statusButton(megaKey, '這一筆之前超級進化', !!overrides.mega, () => setOverride('mega', overrides.mega ? null : true)))) : null;
+  const hpKey = `${prefix}:hpPct`;
+  const hp = overrides.hpPct ?? before.hpPct;
+  const inheritedHp = +before.hpPct.toFixed(2);
+  const hpHint = h('span', null, hpBadge(s.actingHpPct), changed ? `・已改 ${changed} 項` : null);
+  const hpControls = () => [
+    hpField(hpKey, name, '出招前剩餘 HP %', hp, v => setOverride('hpPct', v)),
+    h('div', { class: 'line' },
+      overrides.hpPct == null ? h('small', null, '沿用目前血量') :
+        h('button', { type: 'button', class: 'btn', 'data-fk': hpKey + ':reset',
+          onclick: () => { setOverride('hpPct', null); focusNext = hpKey; render(); } }, `恢復沿用（${inheritedHp}%）`),
+      s.actingHpPct > hp ? h('small', null, '被動回復後 ', hpBadge(s.actingHpPct)) : null),
+  ];
+  if (s.actingHpPct === 0) return more(prefix, '我方出招前狀態', hpHint, hpControls);
+  return more(prefix, '我方出招前狀態', hpHint, () => [
+    ...hpControls(),
     tera,
+    mega,
     h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
       const base = before.stages[key], override = overrides[key];
@@ -1241,7 +1340,7 @@ function actionField(R, s, idx) {
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
       choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
-    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷')),
+    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷')),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')]);
 }
 
@@ -1306,7 +1405,7 @@ function actRow(R, s, idx) {
   const who = actionPicker(`act:${a.id}:slot`, `第 ${idx + 1} 筆・誰行動`, a.slot, allies,
     v => { a.slot = v; a.key = ''; delete a.boosts; delete a.actor; }, '選擇拍組');
   const mv = actionPicker(`act:${a.id}:key`, `第 ${idx + 1} 筆・招式`, o?.key, moves,
-    v => { a.key = v; delete a.boosts; }, '選擇招式');
+    v => { a.key = v; delete a.boosts; if (a.actor?.hpPct === 0) delete a.actor.hpPct; }, '選擇招式');
   const tg = o && o.pickFoe ? sel(`act:${a.id}:target`, `第 ${idx + 1} 筆・目標`, (S.mode === 'challenge' || S.mode === 'sparring') && !R.foes.left.present ? 'center' : a.target || 'center', POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => [p, `打${POS_ZH[p]}・${R.foes[p].mon}`]), v => { a.target = v; })
     : o && o.pickAlly ? sel(`act:${a.id}:ally`, `第 ${idx + 1} 筆・對象`, a.ally == null ? a.slot : a.ally, [0, 1, 2].filter(i => s.alive[i]).map(i => [i, `給${R.units[i].name}`]), v => { a.ally = Number(v); }) : null;
   // 要害機率是 0% 或 100% 時勾不勾都一樣，鎖住並顯示實際結果
@@ -1325,7 +1424,7 @@ function actRow(R, s, idx) {
     h('div', { class: 'mv' }, mv),
     tg || flags ? h('div', { class: 'opt' }, tg, flags) : null,
     h('button', { type: 'button', class: 'btn is-icon del', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => { S.actions.splice(idx, 1); render(); } }, '✕'),
-    o && o.kind === 'faint' ? null : h('div', { class: 'damage' }, o ? actionField(R, s, idx) : null, s.beforeActor ? actionActorStatus(s, idx) : null,
+    o && o.kind === 'faint' ? (s.beforeActor ? h('div', { class: 'damage' }, actionActorStatus(s, idx)) : null) : h('div', { class: 'damage' }, o ? actionField(R, s, idx) : null, s.beforeActor ? actionActorStatus(s, idx) : null,
       o ? h('div', { class: 'res' }, POS.map(p => h('div', { class: 'cell' + (s.hits[p] ? '' : ' is-none') }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`),
         s.beforeBoosts ? h('b', null, s.hits[p] ? (s.hits[p].zero ? '0' : fmt(s.hits[p].min)) : '—') : null,
         actionFoeStatus(R, s, idx, p)))) : null),
@@ -1379,8 +1478,8 @@ function render() {
   const snap = pack();
   if (S.undo && S.undo.after !== snap) S.undo = null;
   const top = h('header', { class: 'top' }, h('h1', null, '傷害計算'),
-    h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'teams.html', 'data-fk': 'teams' }, '我的隊伍'), h('a', { class: 'lnk', href: 'gear.html', 'data-fk': 'gear' }, '裝備比較'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設')));
+    siteNav(h, 'calc'));
+  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   let R;
   try {
@@ -1388,7 +1487,7 @@ function render() {
       foes: currentFoes(), allies: S.allies, field: S.field, actions: S.actions });
   } catch (err) {
     // 算不出來的狀態不存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設
-    app.replaceChildren(h('div', { class: 'page' }, top, undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err))));
+    app.replaceChildren(h('div', { class: 'page' }, top, undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
   }
   if (snap !== savedSnap) {
@@ -1422,7 +1521,7 @@ function render() {
           sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
         ] : [sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), v => { S.leader = v; S.ruleSet = 0; S.rules = null; S.foes = blankFoes(); }, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
-        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null]),
+        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], resetButton),
       S.mode === 'challenge' ? h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。') : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : rulesLine(R),
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
