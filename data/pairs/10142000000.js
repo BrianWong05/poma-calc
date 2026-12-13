@@ -415,9 +415,21 @@
         "kind": "passive",
         "name": "上場時攻擊下降Ｇ１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "atk",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的攻擊１階段。"
       },
       {
@@ -768,9 +780,22 @@
         "kind": "passive",
         "name": "刺耳聲：對手中寶可夢招式後防禦下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 103,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "def",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的防禦１階段。"
       },
       {
@@ -910,9 +935,21 @@
         "kind": "passive",
         "name": "上場時特攻下降Ｇ１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的特攻１階段。"
       },
       {
