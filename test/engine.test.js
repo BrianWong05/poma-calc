@@ -2068,6 +2068,41 @@ t('大吾（2021週年慶）：含要害率的 45 階升幅，只增強寶可夢
   assert.strictEqual(bonus(pair.sync), 0);
 });
 
+t('阿爾套裝N：兩種暗黑爆破命中後必定降低目標命中率六階', () => {
+  for (const moveId of [6111, 539]) {
+    const st = rosterBattle('10089900000');
+    st.cfg.chanceAssume = 'skip';
+    st.enemies.center.stages.acc = 1;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    assert.strictEqual(st.enemies.center.stages.acc, -5, String(moveId));
+  }
+});
+
+for (const [id, moveId, name, cases] of [
+  ['10089900000', 6111, '暗黑爆破・暝天', [
+    [{ atk: -4, spe: -2, def: 3 }, 6, 1.6],
+    [{ atk: -6, def: -6, spa: -6, spd: -6, spe: -6, acc: -6, eva: -6 }, 42, 5.2],
+  ]],
+  ['10111900000', 6078, '破壞光線・轟天', [
+    [{ atk: -6, spe: -6 }, 0, 1],
+    [{ def: -3, spd: 2 }, 3, 1.6],
+    [{ def: -6, spd: -6 }, 12, 3.4],
+  ]],
+]) {
+  t(name + '：依 PoMaTools 計算目標能力降幅倍率', () => {
+    const move = require('../data/pairs/' + id + '.js').moves.find(m => m.id === moveId);
+    const st = rosterBattle(id);
+    const stages = st.enemies.center.stages;
+    for (const [ranks, drops, mult] of cases) {
+      for (const key of Object.keys(stages)) stages[key] = 0;
+      Object.assign(stages, ranks);
+      const { lines } = E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false });
+      const expected = `對手能力降低 ${drops} 階 ×${mult.toFixed(3)}`;
+      assert.ok(JSON.stringify(lines).includes(expected), expected);
+    }
+  });
+}
+
 t('阿爾套裝娜姿：精神強念・神識按目標降幅每階增加 10%，最多四倍', () => {
   const pair = require('../data/pairs/10114900000.js');
   const st = rosterBattle('10114900000');
