@@ -1,0 +1,1295 @@
+/* 瑪俐＆莫魯貝可（滿腹花紋） — 來源：brybry 遊戲資料表（trainerId 10245000000，2026-12-14 取得，首次推出 2021-02-26）；格式見 FORMAT.md */
+(function (root) {
+  const PAIR = {
+    "id": "10245000000",
+    "releaseDate": "2021-02-26",
+    "name": "瑪俐＆莫魯貝可（滿腹花紋）",
+    "short": "瑪俐",
+    "mon": "莫魯貝可（滿腹花紋）",
+    "type": "electric",
+    "weak": "bug",
+    "role": "tech",
+    "rarity": 5,
+    "category": "pokefair",
+    "exRole": "support",
+    "tags": [
+      "電",
+      "伽勒爾",
+      "勁敵",
+      "雙馬尾",
+      "大小姐"
+    ],
+    "themeSkills": [
+      {"tag": "電", "type": "electric", "hp": 24, "atk": 24},
+      {"tag": "伽勒爾", "hp": 7, "atk": 4},
+      {"tag": "勁敵", "hp": 7, "atk": 4},
+      {"tag": "雙馬尾", "hp": 8, "atk": 5},
+      {"tag": "大小姐", "hp": 8, "atk": 5}
+    ],
+    "stats": {
+      "hp": [
+        114,
+        186,
+        255,
+        530,
+        590,
+        650,
+        830
+      ],
+      "atk": [
+        16,
+        63,
+        108,
+        284,
+        320,
+        356,
+        464
+      ],
+      "def": [
+        14,
+        37,
+        58,
+        146,
+        162,
+        178,
+        226
+      ],
+      "spa": [
+        13,
+        57,
+        99,
+        264,
+        300,
+        336,
+        444
+      ],
+      "spd": [
+        14,
+        37,
+        58,
+        146,
+        162,
+        178,
+        226
+      ],
+      "spe": [
+        22,
+        72,
+        120,
+        307,
+        347,
+        387,
+        507
+      ]
+    },
+    "moves": [
+      {
+        "id": 84,
+        "name": "電擊",
+        "desc": "有１０％的機率會讓對手陷入麻痺狀態。",
+        "group": "move",
+        "type": "electric",
+        "cat": "spec",
+        "power": 17,
+        "acc": 100,
+        "gauge": 1,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "target",
+            "kind": "paralysis",
+            "chance": 0.1
+          }
+        ],
+        "notes": "10% 麻痺：機率依進階設定「有機率的追加效果」處理（預設當作沒發生）。被動「異常機率提升５」見 passives。"
+      },
+      {
+        "id": 643,
+        "name": "囂張",
+        "desc": "自己的能力提高得越多，威力就越大。",
+        "group": "move",
+        "type": "dark",
+        "cat": "phys",
+        "power": 13,
+        "acc": 100,
+        "gauge": 2,
+        "uses": 0,
+        "target": "opp1",
+        "notes": "「自己的能力提高得越多，威力就越大」遊戲資料沒有倍率數字，引擎的招式欄位只能依單一能力的階級計算（powerByStatStage），沒有「所有能力階級加總」的招式欄位，未編碼（威力以基本威力計算）。"
+      },
+      {
+        "id": 783,
+        "name": "氣場輪",
+        "desc": "提高自己的速度１階段。當自己為滿腹花紋時，會以電屬性進行攻擊。當自己為空腹花紋時，會以惡屬性進行攻擊。",
+        "group": "move",
+        "type": "electric",
+        "cat": "phys",
+        "power": 80,
+        "acc": 100,
+        "gauge": 3,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "spe",
+            "n": 1
+          }
+        ],
+        "notes": "氣場輪的屬性依花紋變化：滿腹花紋為電屬性、空腹花紋為惡屬性。這裡編碼起始形態「滿腹花紋」（電屬性）；引擎無法在使出招式後切換花紋，空腹花紋的惡屬性氣場輪未模擬。"
+      },
+      {
+        "id": 12450,
+        "name": "配合人家的節奏吧！",
+        "desc": "提高自己的攻擊１階段。當自己的速度處於提高狀態時，還會讓攻擊也同等提高。當自己為滿腹花紋時，會讓自己變成附帶回復狀態。當自己為空腹花紋時，會提高自己的擊中要害率１階段。",
+        "group": "trainer",
+        "type": null,
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 2,
+        "target": "self",
+        "onUse": [
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "atk",
+            "n": 1
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "atk",
+            "scale": "spe",
+            "cap": 6,
+            "if": {
+              "k": "selfStatUp",
+              "stat": "spe"
+            }
+          },
+          {
+            "op": "note",
+            "text": "自己變成附帶回復狀態（未模擬）"
+          }
+        ],
+        "notes": "「當自己的速度處於提高狀態時，還會讓攻擊也同等提高」：解讀為攻擊額外提高與目前速度提升階級相同的階數（用 scale:spe，上限 6），先加 1 階再加這一段。滿腹花紋時的附帶回復只影響 HP，不影響輸出，只記在紀錄裡；空腹花紋時的「擊中要害率提高１階段」未編碼（引擎無法切換花紋，這裡只編碼起始形態滿腹花紋）。"
+      }
+    ],
+    "sync": {
+      "id": 81900,
+      "name": "我要讓你舒舒服服地躺平之瘋狂伏特",
+      "desc": "當自己為空腹花紋時，會變成滿腹花紋。當對手陷入麻痺狀態時，威力會提高。",
+      "group": "sync",
+      "type": "electric",
+      "cat": "phys",
+      "power": 200,
+      "acc": 0,
+      "gauge": 0,
+      "uses": 0,
+      "target": "opp1",
+      "powerIf": [
+        {
+          "cond": {
+            "k": "targetStatusKind",
+            "kind": "paralysis"
+          },
+          "mult": 2,
+          "label": "對手麻痺"
+        }
+      ],
+      "notes": "「當對手陷入麻痺狀態時，威力會提高」：遊戲資料沒有倍率數字，依通用規則（是／否條件 ×2）編碼。「當自己為空腹花紋時，會變成滿腹花紋」：引擎無法切換花紋，起始形態已是滿腹花紋，不處理。"
+    },
+    "max": null,
+    "passives": [
+      {
+        "id": 13014701,
+        "name": "依花紋不同威力提升",
+        "desc": "當自己為滿腹花紋時，會提高自己電屬性招式的威力。當自己為空腹花紋時，會提高自己惡屬性招式的威力。",
+        "power": [
+          {
+            "scope": "move",
+            "type": "electric",
+            "value": 0.1
+          }
+        ],
+        "notes": "「依花紋不同威力提升」遊戲資料沒有倍率數字，依通用規則（等級 1 → ×10%）估算：滿腹花紋時自己的電屬性招式 +10%。空腹花紋時惡屬性招式 +10% 未編碼（引擎無法切換花紋，只編碼起始形態滿腹花紋）。"
+      },
+      {
+        "id": 22010105,
+        "name": "異常機率提升５",
+        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。",
+        "statusChanceMultiplier": 6,
+        "moveId": 84,
+        "notes": "異常機率提升５：資料表沒有給倍率，沿用本專案其他拍組既有的「階級＋1」約定（５階 ×６，電擊的麻痺 10% 變 60%）；這是推測。引擎的 statusChanceMultiplier 只認有 moveId 的被動，這組寶可夢招式裡「追加效果可讓對手陷入異常狀態」的只有電擊（84），所以掛在電擊上，等價於全招式生效。"
+      },
+      {
+        "id": 99010601,
+        "name": "飽了又餓",
+        "desc": "在寶可夢使出招式後，會切換滿腹花紋及空腹花紋。",
+        "notes": "「在寶可夢使出招式後，會切換滿腹花紋及空腹花紋」：引擎無法切換形態，未模擬；本檔以起始形態「滿腹花紋」（MonsterBase formId 70023）編碼。"
+      }
+    ],
+    "saPassive": {
+      "id": 32014501,
+      "name": "尖釘鎮的新星",
+      "desc": "首次上場時，發動拍組招式所需的行動數會減少２次。提高我方全體拍組的電屬性招式威力。提高我方全體拍組的惡屬性招式威力。",
+      "triggers": [
+        {
+          "on": "battleStart",
+          "do": [
+            {
+              "op": "syncCd",
+              "n": -2
+            }
+          ]
+        }
+      ],
+      "power": [
+        {
+          "scope": "move",
+          "type": "electric",
+          "who": "allies",
+          "value": 0.2
+        },
+        {
+          "scope": "move",
+          "type": "dark",
+          "who": "allies",
+          "value": 0.2
+        }
+      ],
+      "notes": "PassiveSkillChild：15010102 首次上場時計數加速２、17076402 電屬性威力↑Ｇ２、17074902 惡屬性威力↑Ｇ２。屬性威力↑Ｇ依通用規則（等級 2 → ×10%）估算為我方全體拍組該屬性的寶可夢招式 +20%（遊戲說明沒有數字）。"
+    },
+    "grid": [
+      {
+        "cell": 1024500000,
+        "x": 1,
+        "y": 0,
+        "z": -1,
+        "energy": 0,
+        "orbs": 5,
+        "name": "HP+10",
+        "kind": "stat",
+        "stat": "hp",
+        "value": 10
+      },
+      {
+        "cell": 1024500001,
+        "x": 1,
+        "y": -1,
+        "z": 0,
+        "energy": 0,
+        "orbs": 5,
+        "name": "攻擊+5",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 5
+      },
+      {
+        "cell": 1024500002,
+        "x": 0,
+        "y": -1,
+        "z": 1,
+        "energy": 0,
+        "orbs": 5,
+        "name": "防禦+5",
+        "kind": "stat",
+        "stat": "def",
+        "value": 5
+      },
+      {
+        "cell": 1024500003,
+        "x": -1,
+        "y": 0,
+        "z": 1,
+        "energy": 0,
+        "orbs": 5,
+        "name": "特攻+5",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 5
+      },
+      {
+        "cell": 1024500004,
+        "x": -1,
+        "y": 1,
+        "z": 0,
+        "energy": 0,
+        "orbs": 5,
+        "name": "特防+5",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 5
+      },
+      {
+        "cell": 1024500005,
+        "x": 0,
+        "y": 1,
+        "z": -1,
+        "energy": 0,
+        "orbs": 5,
+        "name": "速度+5",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 5
+      },
+      {
+        "cell": 1024500006,
+        "x": 1,
+        "y": 1,
+        "z": -2,
+        "energy": 2,
+        "orbs": 24,
+        "name": "攻擊+5",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 5
+      },
+      {
+        "cell": 1024500007,
+        "x": 2,
+        "y": 1,
+        "z": -3,
+        "energy": 2,
+        "orbs": 24,
+        "name": "防禦+5",
+        "kind": "stat",
+        "stat": "def",
+        "value": 5
+      },
+      {
+        "cell": 1024500008,
+        "x": 1,
+        "y": 2,
+        "z": -3,
+        "energy": 2,
+        "orbs": 24,
+        "name": "特防+5",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 5
+      },
+      {
+        "cell": 1024500009,
+        "x": 3,
+        "y": 1,
+        "z": -4,
+        "energy": 4,
+        "orbs": 48,
+        "name": "氣場輪：威力+3",
+        "kind": "power",
+        "moveId": 783,
+        "value": 3
+      },
+      {
+        "cell": 1024500010,
+        "x": 2,
+        "y": 2,
+        "z": -4,
+        "energy": 4,
+        "orbs": 48,
+        "name": "氣場輪：威力+3",
+        "kind": "power",
+        "moveId": 783,
+        "value": 3
+      },
+      {
+        "cell": 1024500011,
+        "x": 1,
+        "y": 3,
+        "z": -4,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "氣場輪：威力+3",
+        "kind": "power",
+        "moveId": 783,
+        "value": 3
+      },
+      {
+        "cell": 1024500012,
+        "x": 3,
+        "y": 2,
+        "z": -5,
+        "energy": 5,
+        "orbs": 60,
+        "name": "麻痺無效",
+        "kind": "passive",
+        "effect": {
+          "id": 17010301,
+          "immune": [
+            "paralysis"
+          ],
+          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        },
+        "encoded": true,
+        "desc": "不會陷入麻痺狀態。"
+      },
+      {
+        "cell": 1024500013,
+        "x": 2,
+        "y": 3,
+        "z": -5,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "HP+20",
+        "kind": "stat",
+        "stat": "hp",
+        "value": 20
+      },
+      {
+        "cell": 1024500014,
+        "x": 1,
+        "y": 4,
+        "z": -5,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 3,
+        "name": "氣場輪：招式後招式計量槽增加３",
+        "kind": "passive",
+        "moveId": 783,
+        "effect": {
+          "id": 12020103,
+          "triggers": [
+            {
+              "on": "afterMove",
+              "requireHit": true,
+              "moveId": 783,
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 1,
+                  "chance": 0.4
+                }
+              ]
+            }
+          ],
+          "notes": "40% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      },
+      {
+        "cell": 1024500015,
+        "x": 3,
+        "y": 3,
+        "z": -6,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "氣場輪：威力+3",
+        "kind": "power",
+        "moveId": 783,
+        "value": 3
+      },
+      {
+        "cell": 1024500016,
+        "x": 2,
+        "y": 4,
+        "z": -6,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 3,
+        "name": "氣場輪：依速度升幅威力提升",
+        "kind": "passive",
+        "moveId": 783,
+        "effect": {
+          "id": 13012301,
+          "power": [
+            {
+              "scope": "move",
+              "moveId": 783,
+              "stat": "spe",
+              "perStage": 0.05,
+              "cap": 0.3
+            }
+          ],
+          "notes": "遊戲資料沒有倍率數字，沿用引擎對「自己的能力提高得越多，招式威力越高」既有的編碼：每提高 1 階速度，氣場輪威力 +5%，最多 +30%。"
+        },
+        "encoded": true,
+        "desc": "自己的速度提高得越多，招式的威力就提高得越多。"
+      },
+      {
+        "cell": 1024500017,
+        "x": -2,
+        "y": 1,
+        "z": 1,
+        "energy": 2,
+        "orbs": 24,
+        "name": "特攻+5",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 5
+      },
+      {
+        "cell": 1024500018,
+        "x": -3,
+        "y": 1,
+        "z": 2,
+        "energy": 3,
+        "orbs": 36,
+        "name": "電擊：威力+4",
+        "kind": "power",
+        "moveId": 84,
+        "value": 4
+      },
+      {
+        "cell": 1024500019,
+        "x": -2,
+        "y": 0,
+        "z": 2,
+        "energy": 7,
+        "orbs": 84,
+        "name": "電擊：招式後招式計量槽增加４",
+        "kind": "passive",
+        "moveId": 84,
+        "effect": {
+          "id": 12020104,
+          "triggers": [
+            {
+              "on": "afterMove",
+              "requireHit": true,
+              "moveId": 84,
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 1,
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "50% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      },
+      {
+        "cell": 1024500020,
+        "x": -3,
+        "y": 0,
+        "z": 3,
+        "energy": 3,
+        "orbs": 36,
+        "moveLevel": 2,
+        "name": "電擊：威力+4",
+        "kind": "power",
+        "moveId": 84,
+        "value": 4
+      },
+      {
+        "cell": 1024500021,
+        "x": -1,
+        "y": -1,
+        "z": 2,
+        "energy": 3,
+        "orbs": 36,
+        "name": "電擊：威力+4",
+        "kind": "power",
+        "moveId": 84,
+        "value": 4
+      },
+      {
+        "cell": 1024500022,
+        "x": -2,
+        "y": -1,
+        "z": 3,
+        "energy": 3,
+        "orbs": 36,
+        "moveLevel": 2,
+        "name": "電擊：威力+4",
+        "kind": "power",
+        "moveId": 84,
+        "value": 4
+      },
+      {
+        "cell": 1024500023,
+        "x": -3,
+        "y": -1,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 2,
+        "name": "電擊：攻擊時賦予畏縮２",
+        "kind": "passive",
+        "moveId": 84,
+        "effect": {
+          "id": 17041302,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveId": 84,
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "kind": "flinch",
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "30% 機率，依「有機率的追加效果」設定。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。"
+      },
+      {
+        "cell": 1024500024,
+        "x": -1,
+        "y": -2,
+        "z": 3,
+        "energy": 6,
+        "orbs": 72,
+        "moveLevel": 3,
+        "name": "配合人家的節奏吧！：招式後下次效果絕佳威力提升４",
+        "kind": "passive",
+        "moveId": 12450,
+        "effect": {
+          "id": 17043504,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 12450,
+              "do": [
+                {
+                  "op": "seNext",
+                  "who": "self",
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "50% 機率，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
+      },
+      {
+        "cell": 1024500025,
+        "x": -2,
+        "y": -2,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 3,
+        "name": "依速度升幅拍組招式↑",
+        "kind": "passive",
+        "effect": {
+          "id": 16010501,
+          "power": [
+            {
+              "scope": "sync",
+              "stat": "spe",
+              "perStage": 0.16666666666666666,
+              "cap": 1
+            }
+          ],
+          "notes": "遊戲資料沒有倍率數字，沿用引擎既有編碼：每提高自己 1 階速度，拍組招式威力 +16.7%，最多 +100%。"
+        },
+        "encoded": true,
+        "desc": "自己的速度提高得越多，拍組招式的威力就提高得越多。"
+      },
+      {
+        "cell": 1024500026,
+        "x": 2,
+        "y": -1,
+        "z": -1,
+        "energy": 2,
+        "orbs": 24,
+        "name": "HP+10",
+        "kind": "stat",
+        "stat": "hp",
+        "value": 10
+      },
+      {
+        "cell": 1024500027,
+        "x": 3,
+        "y": -2,
+        "z": -1,
+        "energy": 2,
+        "orbs": 24,
+        "name": "攻擊+5",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 5
+      },
+      {
+        "cell": 1024500028,
+        "x": 2,
+        "y": -2,
+        "z": 0,
+        "energy": 2,
+        "orbs": 24,
+        "name": "防禦+5",
+        "kind": "stat",
+        "stat": "def",
+        "value": 5
+      },
+      {
+        "cell": 1024500029,
+        "x": 1,
+        "y": -2,
+        "z": 1,
+        "energy": 3,
+        "orbs": 36,
+        "name": "電擊：威力+4",
+        "kind": "power",
+        "moveId": 84,
+        "value": 4
+      },
+      {
+        "cell": 1024500030,
+        "x": 3,
+        "y": -3,
+        "z": 0,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 2,
+        "name": "上場時速度提升１",
+        "kind": "passive",
+        "effect": {
+          "id": 18041801,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "上場時，會提高自己的速度１階段。"
+      },
+      {
+        "cell": 1024500031,
+        "x": 2,
+        "y": -3,
+        "z": 1,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 2,
+        "name": "配合人家的節奏吧！：招式後招式次數回復２",
+        "kind": "passive",
+        "moveId": 12450,
+        "effect": {
+          "id": 13060202,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 12450,
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 12450,
+                  "n": 1,
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      },
+      {
+        "cell": 1024500032,
+        "x": 1,
+        "y": -3,
+        "z": 2,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 3,
+        "name": "配合人家的節奏吧！：招式後計數加速４",
+        "kind": "passive",
+        "moveId": 12450,
+        "effect": {
+          "id": 15010604,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 12450,
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -1,
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "50% 機率依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，有５０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
+      },
+      {
+        "cell": 1024500033,
+        "x": 3,
+        "y": -4,
+        "z": 1,
+        "energy": 3,
+        "orbs": 36,
+        "moveLevel": 2,
+        "name": "電擊：威力+4",
+        "kind": "power",
+        "moveId": 84,
+        "value": 4
+      },
+      {
+        "cell": 1024500034,
+        "x": 2,
+        "y": -4,
+        "z": 2,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 3,
+        "name": "寶可夢出招後招式次數回復２",
+        "kind": "passive",
+        "effect": {
+          "id": 13060402,
+          "notes": "「在寶可夢使出招式時，有３０％的機率會幫自己的招式的使用次數回復１次」：這組拍組的寶可夢招式都沒有使用次數限制，只有訓練家招式「配合人家的節奏吧！」（２次），訓練家招式不算寶可夢招式（引擎只會觸發 afterTrainer），不影響輸出，未編碼。"
+        },
+        "encoded": false,
+        "desc": "在寶可夢使出招式時，有３０％的機率會幫自己的招式的使用次數回復１次。"
+      },
+      {
+        "cell": 1024500035,
+        "x": -1,
+        "y": 2,
+        "z": -1,
+        "energy": 2,
+        "orbs": 24,
+        "name": "特攻+5",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 5
+      },
+      {
+        "cell": 1024500036,
+        "x": -2,
+        "y": 3,
+        "z": -1,
+        "energy": 2,
+        "orbs": 24,
+        "name": "特防+5",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 5
+      },
+      {
+        "cell": 1024500037,
+        "x": -1,
+        "y": 3,
+        "z": -2,
+        "energy": 2,
+        "orbs": 24,
+        "name": "攻擊+5",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 5
+      },
+      {
+        "cell": 1024500038,
+        "x": -3,
+        "y": 4,
+        "z": -1,
+        "energy": 4,
+        "orbs": 48,
+        "name": "囂張：威力+1",
+        "kind": "power",
+        "moveId": 643,
+        "value": 1
+      },
+      {
+        "cell": 1024500039,
+        "x": -2,
+        "y": 4,
+        "z": -2,
+        "energy": 5,
+        "orbs": 60,
+        "name": "速度下降無效",
+        "kind": "passive",
+        "effect": {
+          "id": 18020501,
+          "statImmune": [
+            "spe"
+          ],
+          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        },
+        "encoded": true,
+        "desc": "速度不會降低。"
+      },
+      {
+        "cell": 1024500040,
+        "x": -3,
+        "y": 5,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "name": "囂張：威力+1",
+        "kind": "power",
+        "moveId": 643,
+        "value": 1
+      },
+      {
+        "cell": 1024500041,
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "囂張：威力+1",
+        "kind": "power",
+        "moveId": 643,
+        "value": 1
+      },
+      {
+        "cell": 1024500042,
+        "x": -2,
+        "y": 5,
+        "z": -3,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 2,
+        "name": "囂張：招式後招式計量槽增加２",
+        "kind": "passive",
+        "moveId": 643,
+        "effect": {
+          "id": 12020102,
+          "triggers": [
+            {
+              "on": "afterMove",
+              "requireHit": true,
+              "moveId": 643,
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 1,
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      },
+      {
+        "cell": 1024500043,
+        "x": -3,
+        "y": 6,
+        "z": -3,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "囂張：威力+1",
+        "kind": "power",
+        "moveId": 643,
+        "value": 1
+      },
+      {
+        "cell": 1024500044,
+        "x": -1,
+        "y": 5,
+        "z": -4,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 3,
+        "name": "囂張：威力+1",
+        "kind": "power",
+        "moveId": 643,
+        "value": 1
+      },
+      {
+        "cell": 1024500045,
+        "x": -2,
+        "y": 6,
+        "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 3,
+        "name": "對手麻痺時拍組招式↑３",
+        "kind": "passive",
+        "effect": {
+          "id": 16011003,
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.3,
+              "cond": {
+                "k": "targetStatusKind",
+                "kind": "paralysis"
+              }
+            }
+          ],
+          "notes": "等級 3 → 拍組招式威力 +30%（通用規則：等級 × 10%）。"
+        },
+        "encoded": true,
+        "desc": "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
+      },
+      {
+        "cell": 1024500046,
+        "x": 0,
+        "y": 3,
+        "z": -3,
+        "energy": 5,
+        "orbs": 60,
+        "moveLevel": 3,
+        "name": "我要讓你舒舒服服地躺平之瘋狂伏特：威力+25",
+        "kind": "power",
+        "moveId": 81900,
+        "value": 25
+      },
+      {
+        "cell": 1024500047,
+        "x": 0,
+        "y": -3,
+        "z": 3,
+        "energy": 5,
+        "orbs": 60,
+        "moveLevel": 3,
+        "name": "我要讓你舒舒服服地躺平之瘋狂伏特：威力+25",
+        "kind": "power",
+        "moveId": 81900,
+        "value": 25
+      },
+      {
+        "cell": 1024500048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 8,
+        "orbs": 96,
+        "moveLevel": 2,
+        "name": "效果絕佳時威力提升１",
+        "kind": "passive",
+        "effect": {
+          "id": 13010401,
+          "power": [
+            {
+              "scope": "move",
+              "value": 0.1,
+              "cond": "superEffective"
+            }
+          ],
+          "notes": "等級 1 → +10%（通用規則：等級 × 10%，遊戲資料沒有倍率數字）。"
+        },
+        "encoded": true,
+        "desc": "當效果絕佳時，會提高該招式的威力。"
+      },
+      {
+        "cell": 1024500049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "攻擊時賦予麻痺４",
+        "kind": "passive",
+        "effect": {
+          "id": 17049704,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "kind": "paralysis",
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "50% 機率，依「有機率的追加效果」設定。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入麻痺狀態。"
+      },
+      {
+        "cell": 1024500050,
+        "x": 0,
+        "y": 5,
+        "z": -5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "攻擊麻痺中的對手時攻擊防禦下降９",
+        "kind": "passive",
+        "effect": {
+          "id": 18105709,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": {
+                "k": "targetStatusKind",
+                "kind": "paralysis"
+              },
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "atk",
+                  "n": -1
+                },
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "def",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
+        },
+        "encoded": true,
+        "desc": "當對手陷入麻痺狀態且使出招式攻擊成功時，會降低對手的攻擊和防禦１階段。"
+      },
+      {
+        "cell": 1024500051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 8,
+        "orbs": 96,
+        "moveLevel": 2,
+        "name": "上場時能力提升２",
+        "kind": "passive",
+        "effect": {
+          "id": 18090602,
+          "notes": "「上場時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段」是哪一種由遊戲抽選，引擎沒有「隨機一種能力」的效果，未模擬。"
+        },
+        "encoded": false,
+        "desc": "上場時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。"
+      },
+      {
+        "cell": 1024500052,
+        "x": -1,
+        "y": -3,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "配合人家的節奏吧！：招式後要害率提升１",
+        "kind": "passive",
+        "moveId": 12450,
+        "effect": {
+          "id": 18094401,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 12450,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "訓練家招式只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，會提高自己的擊中要害率１階段。"
+      },
+      {
+        "cell": 1024500053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "攻擊時速度提升Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 18093809,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spe",
+                  "n": 1,
+                  "chance": 1
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
+      }
+    ],
+    "luckyExclusive": [
+      {
+        "id": 16010305,
+        "name": "拍組招式效果絕佳時威力↑５",
+        "desc": "當效果絕佳時，會提高該拍組招式的威力。",
+        "key": "ex16010305",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.5,
+            "cond": "superEffective"
+          }
+        ],
+        "notes": "專屬幸運技能（PotentialItem 540000000293，PotentialLot 707006 三選一之一）。等級 5 → +50%（通用規則：等級 × 10%）。"
+      },
+      {
+        "id": 17085605,
+        "name": "首次上場時拍組招式增強５",
+        "desc": "首次上場時，會提高自己的下次拍組招式威力增強５階段。",
+        "key": "ex17085605",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "self",
+                "cat": "sync",
+                "n": 5
+              }
+            ]
+          }
+        ],
+        "notes": "專屬幸運技能（PotentialLot 707006 三選一之一）。"
+      }
+    ],
+    "notes": [
+      "分類：Trainer exclusivity 2，category pokefair（群星）。體系以 PoMaTools 為準：role 3（tech）、exRole 2（support）、rarity 5；Trainer 表沒有 EX 欄位。",
+      "寶可夢是莫魯貝可，有「滿腹花紋」（MonsterBase formId 70023）和「空腹花紋」（70024）兩種形態，被動「飽了又餓」會在寶可夢每次使出招式後切換。引擎無法切換形態，這裡只編碼起始形態「滿腹花紋」：氣場輪為電屬性、滿腹花紋時電屬性招式威力提升；空腹花紋時的惡屬性氣場輪、惡屬性招式威力提升、配合人家的節奏吧！的擊中要害率提升、拍組招式變回滿腹花紋都未模擬。",
+      "「囂張」「自己的能力提高得越多，威力就越大」引擎沒有對應的招式欄位，未編碼，以基本威力計算。",
+      "「配合人家的節奏吧！」的「速度處於提高狀態時，攻擊也同等提高」依 scale:spe 解讀為額外提高與目前速度階級相同的階數；附帶回復狀態不影響輸出，只記在紀錄裡。",
+      "「瘋狂伏特」對手麻痺時威力提高的倍率不在遊戲資料裡，依通用規則 ×2。",
+      "被動「依花紋不同威力提升」（等級 1）、超覺醒被動的電／惡屬性威力↑Ｇ（等級 2）的倍率都不在遊戲資料裡，依通用規則（等級 × 10%）估算；每層速度提升階級的威力加成（每階招式 5% 最多 30%、拍組招式每階 16.7% 最多 100%）沿用引擎既有編碼。",
+      "石盤「招式後招式計量槽增加」「招式後招式次數回復」「招式後計數加速」「招式後下次效果絕佳威力提升」「攻擊時賦予畏縮／麻痺」等機率類被動依進階設定「有機率的追加效果」處理（預設當作沒發生）。訓練家招式上的石盤被動依規則用 afterTrainer 加 moveId。",
+      "專屬幸運技能：PotentialLot 707006 為三選一（擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５）；擊中要害時威力提升３是通用幸運技能，依其他拍組慣例不列入專屬清單，只列另外兩個。",
+      "未模擬：麻痺無效、能力下降無效、附帶回復、隨機一種能力提升（上場時能力提升２）、寶可夢出招後招式次數回復（這組沒有限次寶可夢招式）等不影響輸出或引擎沒有對應機制的效果。"
+    ]
+  };
+  (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
+  if (typeof module === 'object' && module.exports) module.exports = PAIR;
+})(typeof self !== 'undefined' ? self : this);
