@@ -526,12 +526,12 @@ t('換層後使用塔的傷害規則、弱點及 HP，忽略道館門票和聲�
   assert.strictEqual(run(31).foes.center.maxHp, 378);
 });
 
-function marnie(hpPct, keys, grid = []) {
+function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({
     pairs: { [pair.id]: pair }, rules: [],
     team: [{ pairId: pair.id, level: 200, moveLevel: 5, grid }, null, null],
-    allies: [{ hpPct }], actions: keys.map(key => ({ slot: 0, key, target: 'center' })),
+    allies: [{ hpPct, halfHpUsed }], actions: keys.map(key => ({ slot: 0, key, target: 'center' })),
   }));
 }
 
@@ -542,12 +542,30 @@ t('瑪俐：非滿血特攻 ×1.4，訓練家招式扣當前 HP 後才生效', (
   const r = marnie(100, ['m12457', 'm822']);
   assert.strictEqual(r.units[0].hpPct, 90);
   assert.match(JSON.stringify(r.steps[1].hits.center.lines), /特攻提升４/);
-  assert.strictEqual(marnie(50, ['m12457']).units[0].hpPct, 45);
+  assert.strictEqual(marnie(50, ['m12457'], [], true).units[0].hpPct, 45);
+});
+
+t('尖釘的好勝：首次半血回復，拍招保留增強，特殊招式消耗增強', () => {
+  assert.strictEqual(marnie(50.1, []).units[0].upNext.spec, 0);
+  const r = marnie(50, ['sync', 'm822']);
+  assert.strictEqual(r.units[0].hpPct, 90);
+  assert.strictEqual(r.steps[1].beforeBoosts.stages, 3);
+  assert.strictEqual(r.units[0].upNext.spec, 0);
+  assert.strictEqual(marnie(25, [], [], true).units[0].upNext.spec, 0);
+});
+
+t('尖釘的好勝：扣血跨越半血時觸發，再次降至半血不重複', () => {
+  const u = marnie(55, ['m12457']).units[0];
+  assert.strictEqual(u.hpPct, 89.5);
+  assert.strictEqual(u.upNext.spec, 3);
+  const low = marnie(10, ['m12457']).units[0];
+  assert.strictEqual(low.hpPct, 45);
+  assert.strictEqual(low.upNext.spec, 3);
 });
 
 t('瑪俐：非滿血和危機石盤依招式分類，危機包含 25%', () => {
   const grid = [1024500115, 1024500125, 1024500145];
-  const power = (hp, key) => Number(Object.fromEntries(marnie(hp, [key], grid).steps[0].hits.center.lines)['最終威力']);
+  const power = (hp, key) => Number(Object.fromEntries(marnie(hp, [key], grid, true).steps[0].hits.center.lines)['最終威力']);
   assert.strictEqual(power(100, 'm822'), 223); // 186 × 1.2（伽勒爾的信念）
   assert.strictEqual(power(25.1, 'm822'), 279);
   assert.strictEqual(power(25, 'm822'), 334);

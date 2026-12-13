@@ -507,6 +507,14 @@
     note(state, `${e.mon}的${STATUS_ZH[k]}解除，${state.cfg.nullSec} 秒內不會再陷入異常／妨害`);
   }
 
+  function setAllyHp(state, unit, percent) {
+    unit.hpPct = clamp(percent, 0, 100);
+    if (unit.hpPct > 0 && unit.hpPct <= 50 && !unit.halfHpUsed && alive(unit)) {
+      unit.halfHpUsed = true;
+      fire(state, unit, 'firstHalfHp', { actor: unit });
+    }
+  }
+
   function applyEffects(state, actor, effects, ctx) {
     if (!effects) return;
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
@@ -525,8 +533,13 @@
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
         case 'loseCurrentHp':
-          actor.hpPct *= (100 - ef.percent) / 100;
+          note(state, `${actor.name} 消耗當前 HP 的 ${ef.percent}%`);
+          setAllyHp(state, actor, actor.hpPct * (100 - ef.percent) / 100);
           note(state, `${actor.name} 剩餘 HP ${+actor.hpPct.toFixed(2)}%`);
+          break;
+        case 'healMaxHp':
+          setAllyHp(state, actor, actor.hpPct + ef.percent);
+          note(state, `${src}${actor.name} 回復最大 HP 的 ${ef.percent}%`);
           break;
         case 'stat': {
           const n = effN(state, ef, actor, ctx);
@@ -1785,6 +1798,6 @@
   return {
     FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, createBattle, faintAllies, survivorStat, calcDamage, moveInForm, targetsAllByPassive, terastallize, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, targetsAllByPassive, terastallize, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

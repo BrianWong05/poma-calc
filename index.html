@@ -823,9 +823,13 @@ function allyCard(R, i) {
   const ex = slot.extra, potMax = E.potentialMax(pair, slot);
   const cells = pair.grid || [], on = new Set(slot.grid);
   const lucky = [['', '（無）'], ...Object.entries(E.LUCKY).filter(x => x[1]).map(([k, v]) => [k, v.name]), ...(pair.luckyExclusive || []).map(x => [x.key, '專屬：' + x.name])];
+  const halfHp = u.passives.find(p => p.triggers?.some(t => t.on === 'firstHalfHp'));
   const body = [
     pairSel,
     fld('開場剩餘 HP %', numIn(`ally:${i}:hp`, `${SLOT_ZH[i]}・開場剩餘 HP %`, o.hpPct ?? 100, 1, 100, v => { o.hpPct = v; }, 0.1)),
+    halfHp ? chk(`ally:${i}:halfHpUsed`, `開場前已觸發「${halfHp.name}」`, !!o.halfHpUsed, v => { o.halfHpUsed = v; }) : null,
+    halfHp && b.halfHpResult
+      ? h('small', null, `${halfHp.name}：回復後 HP ${+b.halfHpResult.hp.toFixed(1)}%，下次特殊招式威力增強 +${b.halfHpResult.spec} 階`) : null,
     chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko, v => { o.ko = v; }),
     h('div', { class: 'chips' }, h('span', { class: 'chip' }, typeLabel(pair.type)), h('span', { class: 'chip' }, PairPicker.roleIcon(h, pair.role, E.ROLE_ZH[pair.role])), pair.exRole ? h('span', { class: 'chip' }, 'EX', PairPicker.exRoleIcon(h, pair.exRole, E.ROLE_ZH[pair.exRole])) : null),
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),

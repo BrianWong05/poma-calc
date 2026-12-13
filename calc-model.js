@@ -149,7 +149,7 @@
    *   rules:  [ 'A', 'N', 'S', … ]（引擎 RULE_ZH 的代碼；沒填就照這一輪的規則）,
    *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
-   *   allies: [ { hpPct, atk, spa, tera?:true（開場就太晶化，不用等拍組招式） } ×3 ],
+   *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式） } ×3 ],
    *   field:  { syncBuff, weather, terrain, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
    *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
@@ -210,11 +210,16 @@
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};
       if (!u) return;
-      if (Number.isFinite(a.hpPct)) u.hpPct = Math.max(1, Math.min(100, a.hpPct));
       set(a.atk, v => { u.stages.atk = v; }); set(a.spa, v => { u.stages.spa = v; });
       // 舊存檔的起始增強仍然先套用，後續隊友給的階數才能照原本順序累加。
       set(a.upPhys, v => { u.upNext.phys = v; }); set(a.upSpec, v => { u.upNext.spec = v; }); set(a.upSync, v => { u.upNext.sync = v; });
       if (typeof a.seNext === 'boolean') u.seNext = a.seNext;
+      u.halfHpUsed = a.halfHpUsed === true;
+      if (!a.ko && Number.isFinite(a.hpPct)) {
+        const spec = u.upNext.spec;
+        E.setAllyHp(st, u, Math.max(1, a.hpPct));
+        if (!a.halfHpUsed && u.halfHpUsed) base.allies[i].halfHpResult = { hp: u.hpPct, spec: u.upNext.spec - spec };
+      }
       if (a.tera === true) E.terastallize(st, u);
     });
     E.faintAllies(st, alliesIn.flatMap((a, i) => a && a.ko ? [i] : []));
