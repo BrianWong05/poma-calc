@@ -830,9 +830,9 @@
         "kind": "passive",
         "name": "對手灼傷時威力↑Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.2, "cond": { "k": "targetStatusKind", "kind": "burn" }, "who": "allies" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當攻擊對象陷入灼傷狀態時，會提高我方全體拍組的招式的威力。"
       },
       {
@@ -1137,9 +1137,21 @@
         "kind": "passive",
         "name": "寶可夢出招後要害率↑Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
       },
       {

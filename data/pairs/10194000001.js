@@ -634,9 +634,9 @@
         "kind": "passive",
         "name": "冰柱領域時威力↑３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.3, "cond": { "k": "zone", "type": "ice" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為冰柱領域時，會提高招式的威力。"
       },
       {
@@ -975,9 +975,9 @@
         "kind": "passive",
         "name": "冰柱領域時拍組招式↑９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.9, "cond": { "k": "zone", "type": "ice" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為冰柱領域時，會提高拍組招式的威力。"
       },
       {

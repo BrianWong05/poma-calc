@@ -815,9 +815,9 @@
         "kind": "passive",
         "name": "蟲之抵抗：效果絕佳時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 522 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {

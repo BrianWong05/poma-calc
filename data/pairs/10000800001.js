@@ -470,9 +470,9 @@
         "kind": "passive",
         "name": "飛葉快刀：效果絕佳時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 75 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {
@@ -911,9 +911,9 @@
         "kind": "passive",
         "name": "青草場地時拍組招式威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.5, "cond": { "k": "terrain", "type": "grass" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當場地為青草場地時，會提高拍組招式的威力。"
       },
       {
@@ -1066,9 +1066,9 @@
         "kind": "passive",
         "name": "拍組極巨化招式效果絕佳時威力提升３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "max", "value": 0.3, "cond": "superEffective" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該拍組極巨化招式的威力。"
       },
       {

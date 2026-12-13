@@ -1108,9 +1108,9 @@
         "kind": "passive",
         "name": "特攻提升時威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": { "k": "selfStatUp", "stat": "spa" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己的特攻提高時，會提高招式的威力。"
       },
       {

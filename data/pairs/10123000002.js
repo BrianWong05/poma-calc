@@ -1059,9 +1059,43 @@
         "kind": "passive",
         "name": "我方引發天氣／場地／領域時賦予物理增強(１)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "teamSetWeather",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "self"
+                }
+              ]
+            },
+            {
+              "on": "teamSetTerrain",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "self"
+                }
+              ]
+            },
+            {
+              "on": "teamSetZone",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方使天氣、場地或領域生效時，會提高自己的下次物理招式威力增強１階段。"
       },
       {

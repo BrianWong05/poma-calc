@@ -1760,4 +1760,87 @@ t('烏栗：幸運技能「天氣場地領域變化時拍組招式↑Ｇ２」�
   assert.match(lines(), /天氣場地領域變化時拍組招式↑Ｇ２ \+20%/);
 });
 
+t('石盤的條件威力加成（29 格）：條件成立時加上石盤等級 × 10%，不成立時不加', () => {
+  const se = (st, mv) => { st.enemies.center.weak = mv.type; };
+  const pinch = st => { st.units[0].hpPct = 20; };
+  const status = kind => st => { st.enemies.center.status[kind] = { until: Infinity, acts: Infinity }; };
+  const field = (k, type) => st => { st.field[k] = { type, until: Infinity }; };
+  const up = stat => st => { st.units[0].stages[stat] = 1; };
+  const crit = 'crit';
+  // [拍組, 格子, 招式（move＝第一個有威力的寶可夢招式、sync、max，或招式編號）, %, 讓條件成立]
+  const cases = [
+    ['10000000000', 1000000033, 'move', 20, pinch],
+    ['10000800001', 1000080112, 75, 90, se],
+    ['10000800001', 1000080136, 'sync', 50, field('terrain', 'grass')],
+    ['10000800001', 1000080145, 'max', 30, se],
+    ['10017000002', 1001700214, 'max', 30, se],
+    ['10021800001', 1002180114, 'max', 30, se],
+    ['10066010000', 1006601032, 593, 10, se],
+    ['10089100000', 1008910022, 'sync', 60, st => { st.enemies.center.stages.spa = -1; }],
+    ['10089100000', 1008910049, 58, 90, se],
+    ['10089100000', 1008910051, 'sync', 60, status('paralysis')],
+    ['10108100000', 1010810010, 'move', 20, status('paralysis')],
+    ['10108100000', 1010810019, 'move', 50, status('confusion')],
+    ['10116000002', 1800101615, 'sync', 90, field('zone', 'steel')],
+    ['10116000002', 1800101626, 430, 90, field('zone', 'steel')],
+    ['10128100000', 1012810006, 574, 50, se],
+    ['10128100000', 1012810021, 574, 50, status('confusion')],
+    ['10128100000', 1012810050, 'sync', 50, status('confusion')],
+    ['10142000000', 1014200014, 'sync', 50, status('confusion')],
+    ['10162000002', 1016200214, 89, 50, up('atk')],
+    ['10194000001', 1019400124, 'move', 30, field('zone', 'ice')],
+    ['10194000001', 1019400145, 'sync', 90, field('zone', 'ice')],
+    ['10212000000', 1800101405, 522, 90, se],
+    ['10243000000', 1024300034, 583, 10, se],
+    ['10243000000', 1024300048, 'move', 20, crit],
+    ['10243810000', 1024381039, 'move', 30, pinch],
+    ['10243810000', 1024381053, 'max', 50, se],
+    ['10246100000', 1800101576, 'move', 50, up('spa')],
+    ['10352000000', 1800100817, 'move', 50, up('spa')],
+    ['10356000000', 1035600031, 'move', 20, status('burn')],
+  ];
+  const bad = [];
+  for (const [id, cell, which, pct, on] of cases) {
+    const pair = require(`../data/pairs/${id}.js`);
+    const name = pair.grid.find(c => c.cell === cell).name;
+    const mv = which === 'sync' ? pair.sync : which === 'max' ? pair.max
+      : pair.moves.find(m => which === 'move' ? ['move', 'buddy'].includes(m.group) && m.power > 0 : m.id === which);
+    const st = gridBattle(id, [cell]);
+    const u = st.units[0], e = st.enemies.center;
+    st.field.weather = null; st.field.terrain = null; st.field.zone = null;
+    e.status = {}; e.stages.spa = 0; e.weak = null; u.hpPct = 100; u.stages.atk = 0; u.stages.spa = 0;
+    const lines = forceCrit => JSON.stringify(E.calcDamage(st, u, mv, 'center', { forceCrit }).lines);
+    const label = `${name} +${pct}%`;
+    if (lines(false).includes(label)) bad.push(`${pair.short} ${name}：條件不成立也加了`);
+    if (on !== crit) on(st, mv);
+    if (!lines(on === crit).includes(label)) bad.push(`${pair.short} ${name}：條件成立沒有加`);
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('石盤「寶可夢出招後要害率↑Ｇ９」：寶可夢招式後我方全體要害等級 +1', () => {
+  for (const id of ['10091400000', '10328000000', '10356000000']) {
+    const pair = require(`../data/pairs/${id}.js`);
+    const cell = pair.grid.find(c => c.name === '寶可夢出招後要害率↑Ｇ９').cell;
+    const mv = pair.moves.find(m => m.group === 'move');
+    const crits = cells => { const st = gridBattle(id, cells); st.gauge = 6; E.act(st, { slot: 0, kind: 'move', moveId: mv.id, target: 'center' }); return st.units[0].stages.crit; };
+    assert.strictEqual(crits([cell]) - crits([]), 1, id);
+  }
+});
+
+t('石盤「我方引發天氣／場地／領域時賦予物理增強(１)９」：哈烏、小陽、美月', () => {
+  for (const id of ['10098000002', '10122000002', '10123000002']) {
+    const pair = require(`../data/pairs/${id}.js`);
+    const cell = pair.grid.find(c => c.name === '我方引發天氣／場地／領域時賦予物理增強(１)９').cell;
+    const setter = pair.moves.find(m => m.group === 'move' && (m.onUse || []).some(o => ['weather', 'terrain', 'zone'].includes(o.op)));
+    const phys = cells => { const st = gridBattle(id, cells); st.gauge = 6; E.act(st, { slot: 0, kind: 'move', moveId: setter.id, target: 'center' }); return st.units[0].upNext.phys || 0; };
+    assert.strictEqual(phys([cell]) - phys([]), 1, id);
+  }
+});
+
+t('小優：石盤「上場時下次必中要害」開場就是下次必中要害', () => {
+  assert(!gridBattle('10243000000', []).units[0].critNext);
+  assert(gridBattle('10243000000', [1024300036]).units[0].critNext);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

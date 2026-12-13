@@ -482,9 +482,9 @@
         "kind": "passive",
         "name": "地震：攻擊提升時威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": { "k": "selfStatUp", "stat": "atk" }, "moveId": 89 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己的攻擊提高時，會提高招式的威力。"
       },
       {
