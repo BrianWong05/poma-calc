@@ -359,7 +359,18 @@
         }
       ],
       "alwaysCritScope": "moveAndSync",
-      "notes": "PassiveSkillChild：16017302 鬥陣時拍組招式↑Ｇ2（我方全體拍組招式威力 +20%）、11010104 首次危機時ＨＰ回復４、18051501 擊中要害化。首次陷入危機時回復ＨＰ尚未模擬。"
+      "triggers": [
+        {
+          "on": "firstPinch",
+          "do": [
+            {
+              "op": "healMaxHp",
+              "percent": 40
+            }
+          ]
+        }
+      ],
+      "notes": "PassiveSkillChild：16017302 鬥陣時拍組招式↑Ｇ2（我方全體拍組招式威力 +20%）、11010104 首次危機時ＨＰ回復４（firstPinch 觸發，回復最大 HP 的 40%，和冠軍瑪俐「尖釘的好勝」的回復量相同）、18051501 擊中要害化。"
     },
     "grid": [
       {

@@ -221,7 +221,20 @@
         "id": 19057101,
         "name": "首次上場時場地變成神奧鬥陣（防禦）",
         "desc": "首次上場時，會讓我方場地變成神奧鬥陣（防禦）。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "circle",
+                "key": "sinnoh_def",
+                "name": "神奧鬥陣（防禦）",
+                "cat": "def",
+                "tag": "神奧"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,
@@ -582,9 +595,21 @@
         "kind": "passive",
         "name": "寶可夢出招後要害率↑Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
       },
       {

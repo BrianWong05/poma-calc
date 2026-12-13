@@ -209,7 +209,24 @@
         "id": 99022201,
         "name": "形如林園的巨軀",
         "desc": "當使出「大地祈願」時，會讓發動拍組招式所需的行動數減少１次。當使出「大地祈願」時，會提高自己的下次物理招式威力增強２階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterMove",
+            "moveId": 19590,
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              },
+              {
+                "op": "upNext",
+                "n": 2,
+                "cat": "phys",
+                "who": "self"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 99022301,
@@ -482,9 +499,9 @@
         "kind": "passive",
         "name": "地震：攻擊提升時威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": { "k": "selfStatUp", "stat": "atk" }, "moveId": 89 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己的攻擊提高時，會提高招式的威力。"
       },
       {
@@ -1043,14 +1060,32 @@
         "id": 12012502,
         "name": "天氣場地領域變化時計量槽加速２",
         "desc": "只有在天氣、場地或領域變化時，招式計量槽會累積得較快。",
-        "notes": "此效果尚未模擬。",
+        "gaugeAccel": [
+          {
+            "n": 2,
+            "cond": {
+              "k": "anyField"
+            }
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky12012502"
       },
       {
         "id": 16030702,
         "name": "天氣場地領域變化時拍組招式↑Ｇ２",
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.2,
+            "cond": {
+              "k": "anyField"
+            },
+            "who": "allies"
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky16030702"
       }
     ],

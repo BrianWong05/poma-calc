@@ -402,9 +402,9 @@
         "kind": "passive",
         "name": "魅惑之聲：效果絕佳時威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": "superEffective", "moveId": 574 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {
@@ -697,9 +697,9 @@
         "kind": "passive",
         "name": "魅惑之聲：對手妨害狀態時威力↑５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": "targetInterference", "moveId": 574 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的招式的威力。"
       },
       {
@@ -1238,9 +1238,9 @@
         "kind": "passive",
         "name": "對手妨害狀態時拍組招式提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.5, "cond": "targetInterference" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
       },
       {

@@ -210,7 +210,7 @@
         "id": 13051001,
         "name": "蟲屬性替換",
         "desc": "一般屬性的招式會變成蟲屬性。",
-        "notes": "此效果尚未模擬。"
+        "notes": "「一般屬性的招式會變成蟲屬性」已直接寫在招式的屬性上（高科技光炮）。"
       },
       {
         "id": 99011701,
@@ -417,9 +417,22 @@
         "kind": "passive",
         "name": "效果絕佳時速度下降２階段９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": "superEffective",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spe",
+                  "n": -2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當招式的效果絕佳時，會降低對手的速度２階段。"
       },
       {
@@ -522,9 +535,22 @@
         "kind": "passive",
         "name": "蟲屬性攻擊時特攻下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveType": "bug",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出蟲屬性的招式攻擊成功時，會降低對手的特攻１階段。"
       },
       {
@@ -581,9 +607,22 @@
         "kind": "passive",
         "name": "蟲屬性攻擊時特防下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveType": "bug",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spd",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出蟲屬性的招式攻擊成功時，會降低對手的特防１階段。"
       },
       {
@@ -597,9 +636,22 @@
         "kind": "passive",
         "name": "水屬性攻擊時防禦下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveType": "water",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "def",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出水屬性的招式攻擊成功時，會降低對手的防禦１階段。"
       },
       {
@@ -748,9 +800,20 @@
         "kind": "passive",
         "name": "金屬音：寶可夢使出變化招式時招式計量槽增加２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 319,
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
       },
       {
@@ -1036,9 +1099,22 @@
         "kind": "passive",
         "name": "火屬性攻擊時攻擊下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveType": "fire",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "atk",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出火屬性的招式攻擊成功時，會降低對手的攻擊１階段。"
       },
       {
