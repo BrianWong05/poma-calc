@@ -169,6 +169,7 @@
           "k": "enemyRebuff"
         },
         "requiresLabel": "對手要有屬性抵抗降低",
+        "notes": "Pasionavi 需手動輸入此招式倍率，暫保留引擎估值（最多 ×2），待核對。",
         "powerByTargetDrops": [
           "atk",
           "def",

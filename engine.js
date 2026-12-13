@@ -719,6 +719,7 @@
     }
   }
   const STAT_KEYS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+  const STATS_WITH_CRIT = [...STAT_KEYS, 'crit'];
   const STAT_ZH = { atk: '攻擊', def: '防禦', spa: '特攻', spd: '特防', spe: '速度', acc: '命中率', eva: '閃避率', crit: '要害等級' };
   const CAT_ZH = { phys: '物理招式', spec: '特殊招式', sync: '拍組招式' };
   // 不經過招式直接讓一組拍組太晶化（傷害計算頁的開場設定用）
@@ -888,7 +889,8 @@
             // target:'enemy' 看這個目標對手降低的階數，否則看這個被動持有者自己提升的階數（降低的不算）。
             if (pw.perTotalStage) {
               const stages = pw.target === 'enemy' ? (ctx.targetEnemy && ctx.targetEnemy.stages) || {} : u.stages;
-              const total = STAT_KEYS.reduce((n, k) => n + Math.max(0, pw.target === 'enemy' ? -(stages[k] || 0) : stages[k] || 0), 0);
+              const keys = pw.includeCrit ? STATS_WITH_CRIT : STAT_KEYS;
+              const total = keys.reduce((n, k) => n + Math.max(0, pw.target === 'enemy' ? -(stages[k] || 0) : stages[k] || 0), 0);
               v = Math.min(pw.cap, pw.perTotalStage * total);
             }
             push(v, p.name);
@@ -950,12 +952,23 @@
       const powerStat = move.powerByStatStage || (move.powerBySpeedStage ? 'spe' : null);
       if (powerStat) {
         const s = Math.max(0, unit.stages[powerStat]);
-        const m = 1 + Math.min(1, s * 0.167);
+        const m = 1 + Math.min(1, move.statStageDivisor ? s / move.statStageDivisor : s * 0.167);
         modifier *= m; modParts.push(`${STAT_ZH[powerStat]}提高 ${s} 階 ×${m.toFixed(3)}`);
+      }
+      if (move.syncByTotalStages) {
+        const self = move.syncByTotalStages === 'self';
+        const stages = self ? unit.stages : e.stages;
+        const total = STATS_WITH_CRIT.reduce((sum, k) => sum + Math.max(0, (stages[k] || 0) * (self ? 1 : -1)), 0);
+        const mult = 1 + Math.min(total, 18) / 15;
+        modifier *= mult;
+        modParts.push(`${self ? '自己能力提高' : '對手能力降低'} ${total} 階 ×${mult.toFixed(3)}`);
       }
       if (move.powerByTargetDrops) {
         const drops = move.powerByTargetDrops.reduce((sum, k) => sum + Math.max(0, -(e.stages[k] || 0)), 0);
-        const mult = 1 + Math.min(1, drops / (6 * move.powerByTargetDrops.length));
+        const bonus = move.targetDropBonus;
+        const mult = 1 + (bonus
+          ? Math.min(bonus.cap, drops * bonus.perStage)
+          : Math.min(1, drops / (6 * move.powerByTargetDrops.length)));
         modifier *= mult;
         modParts.push(`對手能力降低 ${drops} 階 ×${mult.toFixed(3)}`);
       }

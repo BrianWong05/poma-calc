@@ -2029,4 +2029,99 @@ t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組�
   assert.deepStrictEqual(bad, []);
 });
 
+t('烏栗：被動「依對手能力降幅拍組招式威力提升」對手所有能力降低的階數加總，每階 +6.67%，最多 +120%', () => {
+  const pair = require('../data/pairs/10357000000.js');
+  const st = rosterBattle('10357000000');
+  const e = st.enemies.center;
+  const bonus = () => {
+    const line = JSON.stringify(E.calcDamage(st, st.units[0], pair.sync, 'center', { forceCrit: false }).lines);
+    const m = line.match(/依對手能力降幅拍組招式威力提升 \+(\d+)%/);
+    return m ? +m[1] : 0;
+  };
+  for (const k of Object.keys(e.stages)) e.stages[k] = 0;
+  assert.strictEqual(bonus(), 0);
+  Object.assign(e.stages, { def: -2, spd: -1 });
+  assert.strictEqual(bonus(), 20);
+  Object.assign(e.stages, { atk: 2 });          // 對手上升的不算
+  assert.strictEqual(bonus(), 20);
+  Object.assign(e.stages, { atk: -6, def: -6, spa: -6, spd: -6 });
+  assert.strictEqual(bonus(), 120);
+});
+
+t('大吾（2021週年慶）：含要害率的 45 階升幅，只增強寶可夢招式', () => {
+  const pair = require('../data/pairs/10090500000.js');
+  const st = rosterBattle('10090500000');
+  const u = st.units[0];
+  const bonus = move => {
+    const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
+    return Number(JSON.stringify(lines).match(/依能力升幅威力提升 \+(\d+)%/)?.[1] || 0);
+  };
+  Object.assign(u.stages, { crit: 0, def: -6 });
+  assert.strictEqual(bonus(pair.moves[0]), 0);
+  u.stages.spe = 6;
+  assert.strictEqual(bonus(pair.moves[0]), 15);
+  assert.strictEqual(bonus(pair.moves[2]), 15);
+  for (const k of ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva']) u.stages[k] = 6;
+  assert.strictEqual(bonus(pair.moves[0]), 103);
+  u.stages.crit = 3;
+  assert.strictEqual(bonus(pair.moves[0]), 110);
+  assert.strictEqual(bonus(pair.sync), 0);
+});
+
+t('阿爾套裝娜姿：精神強念・神識按目標降幅每階增加 10%，最多四倍', () => {
+  const pair = require('../data/pairs/10114900000.js');
+  const st = rosterBattle('10114900000');
+  const move = pair.moves.find(m => m.id === 6188);
+  const check = (drops, mult) => {
+    const { lines } = E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false });
+    assert.ok(JSON.stringify(lines).includes(`對手能力降低 ${drops} 階 ×${mult.toFixed(3)}`));
+  };
+  const stages = st.enemies.center.stages;
+  for (const k of Object.keys(stages)) stages[k] = 0;
+  check(0, 1);
+  Object.assign(stages, { atk: -4, spe: -2, def: 3 });
+  check(6, 1.6);
+  Object.assign(stages, { atk: -6, spe: -6, spa: -6, acc: -6, eva: -6 });
+  check(30, 4);
+  stages.spd = -6;
+  check(36, 4);
+});
+
+t('Pasionavi：拍組招式依自己能力升幅或目標降幅，18 階達到 2.2 倍', () => {
+  for (const id of ['10090100000', '10142000000', '10017900000', '10089400000', '10130900000']) {
+    const st = rosterBattle(id);
+    const sync = require('../data/pairs/' + id + '.js').sync;
+    const self = id === '10090100000';
+    const stages = self ? st.units[0].stages : st.enemies.center.stages;
+    const sign = self ? 1 : -1;
+    const check = mult => {
+      const { lines } = E.calcDamage(st, st.units[0], sync, 'center', { forceCrit: false });
+      assert.ok(JSON.stringify(lines).includes('×' + mult.toFixed(3)), id + ' ×' + mult);
+    };
+    for (const k of Object.keys(stages)) stages[k] = 0;
+    stages.def = -6 * sign;
+    stages.spe = 6 * sign;
+    check(1.4);
+    stages[self ? 'crit' : 'eva'] = 3 * sign;
+    check(1.6);
+    stages.acc = 6 * sign;
+    stages.atk = 3 * sign;
+    check(2.2);
+    stages.spd = 6 * sign;
+    check(2.2);
+  }
+});
+
+t('Pasionavi：阿渡特攻和冬季莉莉艾速度每階增加六分之一', () => {
+  for (const [id, key] of [['10111000004', 'spa'], ['10118420000', 'spe']]) {
+    const st = rosterBattle(id);
+    const sync = require('../data/pairs/' + id + '.js').sync;
+    for (const rank of [-2, 3, 6]) {
+      st.units[0].stages[key] = rank;
+      const { lines } = E.calcDamage(st, st.units[0], sync, 'center', { forceCrit: false });
+      assert.ok(JSON.stringify(lines).includes('提高 ' + Math.max(0, rank) + ' 階 ×' + (1 + Math.max(0, rank) / 6).toFixed(3)), id);
+    }
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

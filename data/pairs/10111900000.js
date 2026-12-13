@@ -147,6 +147,7 @@
           "n": 3
         },
         "requiresLabel": "我方寶可夢要先使出三次招式",
+        "notes": "Pasionavi 需手動輸入此招式倍率，暫保留引擎估值（最多 ×2），待核對。",
         "powerByTargetDrops": [
           "def",
           "spd"
