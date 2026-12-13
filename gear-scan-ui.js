@@ -275,7 +275,16 @@ async function supplement(image,result){
          GearOCR.statIcon(image,card.top,i)==='r')stat.type='r';
       // The template and the reader can each return a valid but wrong
       // number. A value the reader contradicts stays pending.
-      const ranked=(await read(image,GearOCR.valueBox(image,card.top,i)))(lang,'value');
+      const rank=await read(image,GearOCR.valueBox(image,card.top,i));
+      let ranked=rank(lang,'value');
+      // A slot rolls only some values for each stat, which rules out
+      // look-alikes such as 100 for 10. A best guess outside them means the
+      // slot or the stat was misread, so the limit does not apply.
+      const rolls=GearRec.values(card.slot,stat.type);
+      if(rolls?.includes(ranked[0].id)){
+        ranked=rank(lang,'value',rolls);
+        if(!rolls.includes(stat.value))stat.value='';
+      }
       if(!stat.value)stat.value=GearRec.settle(ranked);
       else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
     }

@@ -44,6 +44,17 @@ const GearRec=(()=>{
     if(kind==='value')return Object.fromEntries(Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]));
     return Object.fromEntries(Object.entries(names[kind+'s']).map(([id,x])=>[id,x[lang]]));
   }
+  // What each slot can roll, in steps of five (confirmed by the project owner,
+  // 2026-12-13).
+  const ROLLS={
+    手繩:{h:[10,30],a:[40,80],d:[10,30]},
+    領巾:{h:[10,30],s:[40,80],r:[10,30]},
+    胸針:{h:[40,100],a:[10,20],d:[10,20],s:[10,20],r:[10,20],v:[10,30]},
+  };
+  function values(slot,type){
+    const [low,high]=ROLLS[slot]?.[type]||[];
+    return low && Array.from({length:(high-low)/5+1},(_,i)=>String(low+5*i));
+  }
   // Crop with a small margin, scale to the model's 48 pixel height and
   // normalise to BGR planes. Plain arithmetic keeps every browser identical.
   function taps(out,size){
@@ -114,6 +125,6 @@ const GearRec=(()=>{
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
   }
-  return {fold,ctc,input,reader,settle,near};
+  return {fold,ctc,input,reader,settle,near,values};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

@@ -64,6 +64,14 @@ test('values are read whole, with or without the plus sign',()=>{
   assert.equal(rec.settle(setup('zh-TW')('+15','value')),'15');
   assert.equal(rec.settle(setup('en')('100','value')),'100');
 });
+test('each slot limits a stat to the values it can roll',()=>{
+  assert.deepEqual(rec.values('手繩','a'),['40','45','50','55','60','65','70','75','80']);
+  assert.deepEqual(rec.values('領巾','r'),['10','15','20','25','30']);
+  assert.deepEqual(rec.values('胸針','v'),['10','15','20','25','30']);
+  assert.equal(rec.values('胸針','h').at(-1),'100');
+  // A stat the slot never shows, or an unread slot or stat, sets no limit.
+  for(const [slot,type] of [['手繩','s'],['','a'],['胸針','']])assert.ok(!rec.values(slot,type));
+});
 test('crops are scaled to 48 rows of BGR planes in the range -1 to 1',()=>{
   const image={width:40,height:20,data:new Uint8ClampedArray(40*20*4)};
   for(let i=0;i<800;i++)image.data.set([255,0,51,255],4*i);
