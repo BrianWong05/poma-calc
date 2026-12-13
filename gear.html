@@ -86,6 +86,8 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .chk { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); color: var(--color-ink); white-space: nowrap; cursor: pointer; }
 .chk input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
 .chk:hover { color: var(--color-accent); }
+.chk:has(input:disabled), .chk input:disabled { cursor: default; }
+.chk:has(input:disabled):hover { color: var(--color-ink); }
 
 /* 石盤：和 teams.html 同一套畫法，格子照遊戲裡的位置排，放不下就在框裡捲動 */
 .hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain; }
@@ -430,7 +432,7 @@ function sel(fk, label, value, options, on) {
   return h('span', { class: 'sel' }, h('select', { class: 'inp', 'aria-label': label, 'data-fk': fk, onchange: e => { on(e.target.value); edit(); } },
     options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(value) }, t))));
 }
-const chk = (fk, label, checked, on) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked, 'data-fk': fk, onchange: e => { on(e.target.checked); edit(); } }), label);
+const chk = (fk, label, checked, on, disabled) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked, disabled, 'data-fk': fk, onchange: e => { on(e.target.checked); edit(); } }), label);
 function more(key, title, build, hint) {
   const open = !!U.det[key];
   return h('details', { class: 'more', open: open || null, ontoggle: e => { if (open !== e.target.open) { U.det[key] = e.target.open; render(); } } },
@@ -598,8 +600,9 @@ function condBar() {
   if (!seen.size) return null;
   return h('div', { class: 'conds card', role: 'group', 'aria-labelledby': 'h-conds' }, h('h3', { id: 'h-conds' }, '對戰時會成立的條件'),
     h('div', { class: 'line' }, [...seen].sort((a, b) => a[0] - b[0]).map(([c, name]) =>
-      chk(`cond:${c}`, name, D.conds.includes(c), v => { D.conds = v ? [...D.conds, c] : D.conds.filter(x => x !== c); }))),
-    h('p', { class: 'note' }, '截圖加入的裝備，帶這些條件的技能要有勾才算。物理／特殊、屬性的技能會照要比的那一招自動判斷；裝備和拍組沒有相同的標籤時，技能都不算。'));
+      chk(`cond:${c}`, name, GM.holds(D.conds, c), v => { D.conds = v ? [...D.conds, c] : D.conds.filter(x => x !== c); }, !D.conds.includes(c) && GM.holds(D.conds, c)))),
+    h('p', { class: 'note' }, '截圖加入的裝備，帶這些條件的技能要有勾才算。物理／特殊、屬性的技能會照要比的那一招自動判斷；裝備和拍組沒有相同的標籤時，技能都不算。'
+      + '勾了天氣、場地或領域，「天氣場地領域變化時」會跟著成立；對手的個別狀態也會帶著「對手異常狀態時」或「對手妨害時」成立。'));
 }
 function gearCol(R, s) {
   const list = D.gear[s.key];

@@ -199,6 +199,27 @@ t('截圖來的裝備：要看對戰的條件（天氣、對手狀態、擊中�
   same(g, { move: 9, sync: 4 }, [SUNNY, GM.skillOf(idOf('對手麻痺時招式威力提升5％')).cond]);
 });
 
+t('條件之間的包含：有天氣、場地或領域就是「天氣場地領域變化時」；對手的個別狀態就是異常狀態或妨害', () => {
+  const c = zh => GM.skillOf(idOf(zh)).cond;
+  const WTZ = c('天氣場地領域變化時招式威力提升1％'), AIL = c('對手異常狀態時招式威力提升2％'), INT = c('對手妨害時招式威力提升2％'), BOTH = c('對手異常狀態妨害時招式威力提升1％');
+  for (const zh of ['晴天時招式威力提升2％', '沙暴時招式威力提升2％', '電氣場地時招式威力提升2％', '精神場地時招式威力提升2％', '淨空領域時招式威力提升2％', '拳頭領域時招式威力提升2％', '妖精領域時招式威力提升2％']) {
+    assert.ok(GM.holds([c(zh)], WTZ), zh);
+    assert.ok(!GM.holds([WTZ], c(zh)), zh);   // 反過來不成立
+  }
+  for (const zh of ['對手灼傷時招式威力提升3％', '對手冰凍時招式威力提升3％', '對手麻痺時招式威力提升3％', '對手中毒時招式威力提升3％', '對手睡眠時招式威力提升3％']) {
+    assert.deepStrictEqual([AIL, INT, BOTH, WTZ].map(x => GM.holds([c(zh)], x)), [true, false, true, false], zh);
+  }
+  for (const zh of ['對手混亂時招式威力提升3％', '對手畏縮時招式威力提升3％', '對手束縛時招式威力提升3％']) {
+    assert.deepStrictEqual([AIL, INT, BOTH, WTZ].map(x => GM.holds([c(zh)], x)), [false, true, true, false], zh);
+  }
+  assert.ok(GM.holds([AIL], BOTH) && GM.holds([INT], BOTH) && !GM.holds([BOTH], AIL) && !GM.holds([BOTH], INT));
+  for (const zh of ['擊中要害時招式威力提升1％', '危機時招式威力提升3％', '無傷時招式威力提升3％', '異常狀態時招式威力提升3％']) {
+    assert.deepStrictEqual([AIL, INT, BOTH, WTZ].map(x => GM.holds([c(zh)], x)), [false, false, false, false], zh);
+  }
+  // 勾拳頭領域：拳頭領域 4% 和天氣場地領域變化 2% 都算
+  same(scan(['拳頭領域時招式威力提升4％', '天氣場地領域變化時招式威力提升2％', '天氣場地領域變化時拍組招式↑2％']), { move: 6, sync: 2 }, [c('拳頭領域時招式威力提升4％')]);
+});
+
 t('每個技能算不算、為什麼不算', () => {
   const r = cmpScan(scan([]), [SUNNY]), g = scan([]), f = (zh, kind, gear) => GM.fires(gear || g, idOf(zh), r[kind], r.env);
   assert.strictEqual(f('物理招式威力提升3％', 'move'), 'on');

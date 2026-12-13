@@ -48,6 +48,13 @@
     const stat = (k, zh) => (slot.stats.includes(k) ? num((card.stats.find(x => x && x.type === zh) || {}).value) : 0);
     return { slot: slot.key, gear: { atk: stat('atk', '攻擊'), spa: stat('spa', '特攻'), move: 0, sync: 0, tags: card.tags, skills: card.skills } };
   }
+  // 勾了的條件（conds）裡，cond 成不成立。有些條件包含別的：有天氣、場地或領域（15–34）就是「天氣場地領域變化時」（35）；
+  // 對手灼傷、冰凍、麻痺、中毒、睡眠（4–8）是「對手異常狀態時」（9），混亂、畏縮、束縛（10–12）是「對手妨害時」（13），兩種都算「對手異常狀態妨害時」（14）
+  const IMPLIED = { 35: [15, 34], 9: [4, 8], 13: [10, 12], 14: [4, 13] };
+  function holds(conds, cond) {
+    const [lo, hi] = IMPLIED[cond] || [];
+    return conds.includes(cond) || conds.some(c => c >= lo && c <= hi);
+  }
   /* 截圖來的裝備 g 的技能 id，對這一招（act）算不算。env = { tags: 拍組的標籤（中文）, labels: { 標籤 id: 中文 }, conds: [成立的條件] }
    * 'on' 算；'tag' 裝備和拍組沒有相同的標籤（技能都不發動）；'move' 這一招的分類或屬性不合；'cond' 條件沒勾；
    * null 跟這一招無關（減傷技能，或招式的技能碰上拍組招式） */
@@ -57,7 +64,7 @@
     if (!g.tags.some(t => env.tags.includes(env.labels[t]))) return 'tag';
     if (s.cat) return s.cat === act.cat ? 'on' : 'move';
     if (s.type) return s.type === act.type ? 'on' : 'move';
-    return env.conds.includes(s.cond) ? 'on' : 'cond';
+    return holds(env.conds, s.cond) ? 'on' : 'cond';
   }
 
   // pick = { bracelet: 裝備|null, bandana, pin } → 加總。截圖來的裝備（有 skills）要給 act、env：只加這一招用得到的那一種 %
@@ -149,5 +156,5 @@
     return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync), env };
   }
 
-  return { SLOTS, STAT_ZH, DEF, statOptions, skillOf, fromScan, fires, sum, neutralGym, attacksOf, compare };
+  return { SLOTS, STAT_ZH, DEF, statOptions, skillOf, fromScan, holds, fires, sum, neutralGym, attacksOf, compare };
 });
