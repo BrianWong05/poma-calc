@@ -288,7 +288,26 @@
         "id": 18117509,
         "name": "招式後特攻２擊中要害率１↑９",
         "desc": "招式成功時，將會發揮下列所有效果。提高自己的特攻２階段。提高自己的擊中要害率１階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterMove",
+            "requireHit": true,
+            "do": [
+              {
+                "op": "stat",
+                "who": "self",
+                "stat": "spa",
+                "n": 2
+              },
+              {
+                "op": "stat",
+                "who": "self",
+                "stat": "crit",
+                "n": 1
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": {
@@ -451,9 +470,9 @@
         "kind": "passive",
         "name": "對手異常時威力提升Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.2, "cond": "targetAilment", "who": "allies" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當攻擊對象陷入異常狀態時，會提高我方全體拍組的招式的威力。"
       },
       {
@@ -467,9 +486,32 @@
         "kind": "passive",
         "name": "拍組招式及拍組極巨化招式後賦予特殊增強(２)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            },
+            {
+              "on": "afterMax",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式或拍組極巨化招式後，會提高自己的下次特殊招式威力增強２階段。"
       },
       {
@@ -580,9 +622,9 @@
         "kind": "passive",
         "name": "對手妨害狀態時威力↑５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": "targetInterference" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的招式的威力。"
       },
       {

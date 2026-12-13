@@ -272,7 +272,17 @@
         "id": 13082102,
         "name": "對手毒傷害場地時威力↑Ｇ２",
         "desc": "當對手場地為毒傷害場地時，會提高我方全體拍組的招式的威力。",
-        "notes": "此效果尚未模擬。"
+        "power": [
+          {
+            "scope": "move",
+            "value": 0.2,
+            "cond": {
+              "k": "hazard",
+              "type": "poison"
+            },
+            "who": "allies"
+          }
+        ]
       }
     ],
     "saPassive": {
@@ -515,9 +525,9 @@
         "kind": "passive",
         "name": "對手毒傷害場地時拍組招式↑Ｇ２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.2, "cond": { "k": "hazard", "type": "poison" }, "who": "allies" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手場地為毒傷害場地時，會提高我方全體拍組的拍組招式的威力。"
       },
       {
@@ -796,9 +806,19 @@
         "kind": "passive",
         "name": "拍組招式後變成毒傷害場地",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "hazard",
+                  "type": "poison"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會讓對手場地變成毒傷害場地。（毒傷害場地：此狀態會讓拍組在每次行動時受到毒屬性的傷害。）"
       },
       {
@@ -1177,9 +1197,21 @@
         "kind": "passive",
         "name": "寶可夢出招後要害率↑Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
       },
       {

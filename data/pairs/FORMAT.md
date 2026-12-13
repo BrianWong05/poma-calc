@@ -69,10 +69,10 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   noSpread: true,                   // only if the text says power is not lowered with multiple targets
   hits: 3,                          // only for multi-hit moves (連續攻擊ｎ次)
   lockedUntilTeamSync: true,        // buddy moves whose open condition is 我方隊伍使出１次拍組招式時 and close condition is 使出此招式時
-  powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2)
+  powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2; cond can be superEffective, e.g. 「當效果絕佳時，威力會變成１．３倍」 is mult 1.3)
   powerBySpeedStage: true,          // sync moves "自己的速度提高得越多，威力就越大"
   onUse: [Effect],                  // applied every time the move is used (status/trainer moves: put their effects here)
-  onHit: [Effect],                  // applied after an attack move hits
+  onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
   anim: 5.94,                       // optional: measured base animation in battle-timer seconds (effect pop-ups are added on top)
@@ -131,6 +131,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond)
   targetsAllScope: 'moveAndSync',   // 「攻擊對象會變成全體」：這個範圍內原本打單體的攻擊改打全體，威力不分攤
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」 (attack moves only; status moves keep their cost)
+  statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
   notes: '...'
@@ -139,6 +140,9 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
 
 PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target }`
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages
+- Pasionavi sync scaling: `syncByTotalStages: "self"` sums positive ranks including critical-hit rate. `"enemy"` sums the current target’s drops. Both use `1 + min(total, 18) / 15`. For one stat, `powerByStatStage` with `statStageDivisor: 6` adds exactly one sixth per raised rank up to ×2.
+- Move power uses `powerByTargetDrops` to sum the listed stat drops on each target. By default, dropping all listed stats by six stages doubles power. A move can override this with `targetDropBonus: { perStage: 0.1, cap: 3 }` for a multiplier of `1 + min(3, drops × 0.1)` (精神強念・神識).
+- per-stage scaling over all stats: `perTotalStage: 1 / 15, cap: 1.2` adds the stages of atk, def, spa, spd, spe, acc and eva together. Set `includeCrit: true` to include critical-hit rate (Anniversary Steven uses 1.1 / 45 per rank). Without `target` it sums the passive owner's raised stages (lowered ones count as 0); with `target: 'enemy'` it sums the current target's lowered stages. Used by 「依能力升幅／依對手能力降幅」: sync moves 1 / 15 per stage, cap 1.2 (Bulbapedia Rising Tide / Power Play and the PoMaTools table agree); 水蓮's 「依能力升幅威力↑Ｇ」 is `scope: 'move'`, 0.01 per stage, cap 0.3, `who: 'allies'`.
 - `scope`: move (Pokémon moves incl. buddy moves), sync, max, all (moves+sync+max, i.e. text says 攻擊), moveAndSync, syncAndMax
 - `value`: fraction, e.g. 0.3 for +30%. Generic ranked passives are rank × 10% (Super Powered 3 = 0.3).
 - A passive that says 「威力變成Ｎ倍」 is `value: N − 1` in this additive bucket (３倍 = `value: 2`, with `moveId` when it names a move), not a move `powerMultiplier`.
@@ -148,13 +152,17 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - sync-buff scaling: `perSyncBuff: 0.05, cap: 0.5`
 - `cond`: see Cond
 
-Trigger: `{ on, do: [Effect], first, moveId, group, cat, if, requireHit }`
+Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, requireHit }`
 - `on`: battleStart (首次上場時 / 上場時), afterSync (this pair used its sync move; add `first: true` for 首次使出拍組招式時), beforeSync (before this pair's sync move deals damage, with `first: true`: 小春（2026）'s 首次使出拍組招式時拍組太晶化, so the first sync move already has her tera stat boost; do not put sync-countdown or field effects here, the countdown is reset after the hit), allyAfterSync (another pair used a sync move), teamSync (any pair incl. self used a sync move), afterMax (使出拍組極巨化招式後), afterTrainer (this pair's trainer move), allyTrainer (another pair's trainer move), afterAttackHit (this pair's Pokémon move / buddy move hit; 使出招式攻擊成功時), afterMove (any Pokémon move by this pair), selfSetCircle (當自己將我方場地變成任一鬥陣時)
 - `moveId` / `group` / `cat`: restrict to a specific move (grid passives attached to one move), to buddy moves (`group: 'buddy'` for 同步招式), or to a category
+- `moveType` (「X屬性攻擊時…」): only when the move used is of that type (`ctx.move.type`, e.g. `'bug'`). Pair with `on: 'afterAttackHit'` and `who: 'hitTargets'`.
+- 「效果絕佳時…」 on a trigger is `if: 'superEffective'`: at least one target hit is weak to the move's type.
 - Trainer moves and items (`group: 'trainer'` / `'item'`) only fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`.
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - `firstMoveUse: true` (首次招式成功時): only the first successful use of that move.
 - `firstDepleteMove` with `moveId` (當「X」的使用次數首次變成０時): fires once, when that move's uses first run out.
+- `afterKO` (使出招式打倒對手時): this pair's action knocked out at least one foe. Fires once per action, even if a spread move knocks out several. Not for 「對手失敗時」, which means a foe's attack on this pair failed; the engine does not model that.
+- `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / 25% or below (including the opening HP set in the calculator).
 - `teamSetCircle` (當我方將我方場地變成任一鬥陣時): any pair on the team, including this one, sets a circle.
 - 「我方隊伍使出拍組招式後」 is `teamSync` (any pair's sync move), not `afterSync` (this pair's own).
 - On a grid passive bound to one move (type 8), 「首次使出招式攻擊成功時」 means that move's first hit: use `moveId` + `firstMoveUse`, not `first` (which means the pair's first hit with any move).
@@ -162,9 +170,10 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, if, requireHit }`
 - 「若使出有連續效果的招式，則在每次攻擊命中時…」: `afterAttackHit` fires once per action. For a move with `hits: N`, add a second trigger with that `moveId` repeating the effect N − 1 times.
 
 Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {k:'weather', key}, {k:'usesLeft', moveId, n}, {k:'circle', key}, targetStatus, targetConfused, targetFlinched, {k:'targetBreak', cat}, unscathed (HP full), mega, {k:'selfStatUp', stat}, firstUse, {k:'zone', type}, sunny,
-{k:'weather', key, ex: true} (EX weather only), anyField (any weather, terrain or zone), physBoost (own 下次物理增強 > 0),
+{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP 25% or below), hpAtLeastHalf (own HP 50% or above), targetHpHalf (the target's remaining HP is half or below), gaugeAccel (我方招式計量槽加速狀態, excludes passive gauge speed bonuses), anyField (any weather, terrain or zone; this is 「天氣、場地或領域變化時」, a lasting state like its opposite 天氣正常時 = 「天氣沒有變化時」, not only the moment it changes), physBoost (own 下次物理增強 > 0),
 {k:'and', of: [Cond, ...]}, {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
-{k:'targetStatDown', stat} (target's stat stage below 0), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type}
+{k:'targetStatDown', stat} (target's stat stage below 0), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type},
+{k:'enemyStatus', kind} (any live enemy has that status; no kind = any 異常狀態), {k:'targetStatusKind', kind} (the target has that status); kind 'poison' also matches 劇毒 (toxic)
 
 If a passive needs a condition or trigger that is not in this list, do NOT invent one: encode what you can, and describe the rest in the passive's `notes` and the pair's `notes`.
 
