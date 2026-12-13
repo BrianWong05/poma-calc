@@ -2450,9 +2450,18 @@ t('石盤：關都鬥陣（特殊）時間延長３ 讓上場時的鬥陣多 30 
   for (const d of stageDiff(gridPair('10118420000', 1011842045), 'spa', 'enemies')) assert.strictEqual(d, -2);
 });
 
+t('莽撞又衝動阻止近身戰降低自身雙防，仍會降低對手雙攻', () => {
+  const sts = passivePair('10099000003', 99033401);
+  for (const b of sts) useMove(b, 370);
+  for (const stat of ['def', 'spd']) {
+    assert.deepStrictEqual(sts.map(b => b.units[0].stages[stat]), [0, -1]);
+  }
+  for (const stat of ['atk', 'spa']) assert.strictEqual(sts[0].enemies.center.stages[stat], -1);
+});
+
 t('主被動：力大無窮的地震威力+90%、攻擊成功後對手攻擊−1；古代恐懼的容器太晶化時對手特攻−4', () => {
   const sts = passivePair('10162000002', 99022301), quake = sts[0].units[0].moves.find(m => m.id === 89);
-  assert(finalPower(sts[0], quake) > finalPower(sts[1], quake));
+  assert.strictEqual(finalPower(sts[0], quake), finalPower(sts[1], quake) * 1.9);
   for (const b of sts) useMove(b, 89);
   assert(stageDiff(sts, 'atk', 'enemies').some(d => d === -1));
   const tera = passivePair('10192400000', 99049701);
