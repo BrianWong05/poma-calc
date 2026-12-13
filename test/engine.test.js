@@ -1622,4 +1622,24 @@ t('小智：石盤「打雷：危機時威力提升５」只在 HP 25% 以下時
   assert.doesNotMatch(lines(pair.sync), /危機時威力提升５/);
 });
 
+t('小春「貪吃鬼引擎」電氣場地時特攻 ×1.3、小青「肚子咕嚕叫的脈動」晴天時攻擊 ×1.3，另一種攻擊不變', () => {
+  for (const [id, moveId, other, label, clear] of [
+    ['10286000000', 879, 'phys', '電氣場地時特攻 ×1.3', st => { st.field.terrain = null; }],
+    ['10287000000', 878, 'spec', '日照強烈時攻擊 ×1.3', st => { st.field.weather = null; }],
+  ]) {
+    const pair = require(`../data/pairs/${id}.js`);
+    const st = rosterBattle(id), u = st.units[0];
+    const move = pair.moves.find(m => m.id === moveId), otherMove = { ...move, cat: other };
+    const lines = m => E.calcDamage(st, u, m, 'center', { forceCrit: false }).lines;
+    const rawA = m => Number(lines(m).find(l => l[0] === '攻擊方')[1].match(/[\d.]+/)[0]);
+    const on = rawA(move), otherOn = rawA(otherMove);
+    assert(lines(move).some(([, v]) => v === label), `${id} ${JSON.stringify(lines(move))}`);
+    assert(!lines(otherMove).some(([, v]) => v.includes('×1.3') && /特攻|攻擊/.test(v)), id);
+    clear(st);
+    assert(!lines(move).some(([, v]) => v === label), id);
+    assert(Math.abs(on / rawA(move) - 1.3) < 0.01, `${id} ${on} / ${rawA(move)}`);
+    assert.strictEqual(rawA(otherMove), otherOn, id);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
