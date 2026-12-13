@@ -91,6 +91,7 @@
   }
 
   function applyActorStatus(st, u, overrides) {
+    if (Number.isFinite(overrides.hpPct)) E.setAllyHp(st, u, Math.max(1, overrides.hpPct));
     for (const stat of Object.keys(u.stages)) {
       const value = overrides[stat];
       const min = stat === 'crit' ? 0 : -6, max = stat === 'crit' ? 3 : 6;
@@ -151,7 +152,7 @@
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式） } ×3 ],
    *   field:  { syncBuff, weather, terrain, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
-   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）}, boosts?:{phys, spec, sync, seNext} } ],
+   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。
    * }
@@ -263,10 +264,12 @@
         if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
       }
       const beforeActor = opt ? {
-        stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u),
+        hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u),
         status: Object.keys(u.status).filter(k => u.status[k].until > st.t && u.status[k].acts > 0),
       } : null;
       if (opt && a.actor) applyActorStatus(st, u, a.actor);
+      // 記下被動回復後、招式扣血前的 HP，後續行動還會修改同一個 unit。
+      const actingHpPct = opt ? u.hpPct : null;
       let beforeBoosts = null;
       if (opt && opt.attack) {
         const kind = opt.kind === 'move' ? opt.move.cat : opt.kind;
@@ -284,7 +287,7 @@
         hits[hh.pos] = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
         dealt[hh.pos] += hits[hh.pos].dealt;
       }
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after });
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after });
     }
     st.cfg.critAssume = critDefault;
 

@@ -574,4 +574,26 @@ t('瑪俐：非滿血和危機石盤依招式分類，危機包含 25%', () => {
   assert.strictEqual(power(25, 'sync'), 450);
 });
 
+t('逐筆設定 HP：只改行動者，先判定回血與增強，再出招並沿用血量', () => {
+  const pair = require('../data/pairs/10245900000.js');
+  const actions = [
+    { slot: 0, key: 'm12457' },
+    { slot: 0, key: 'm822', actor: { hpPct: 50 } },
+    { slot: 1, key: CROSS },
+    { slot: 0, key: 'm822', actor: { hpPct: 25 } },
+    { slot: 0, key: 'm822' },
+    { slot: 0, key: 'm822', actor: { hpPct: 100 } },
+  ];
+  const run = () => M.run(ctx({ pairs: { ...PAIRS, [pair.id]: pair }, rules: [], actions,
+    team: [{ pairId: pair.id, level: 200, moveLevel: 5 }, team()[1], null] })).steps;
+  const steps = run();
+  assert.deepStrictEqual(steps.map(s => s.beforeActor.hpPct), [100, 90, 100, 90, 25, 25]);
+  assert.deepStrictEqual(steps.map(s => s.actingHpPct), [100, 90, 100, 25, 25, 100]);
+  assert.strictEqual(steps[1].beforeBoosts.stages, 3);
+  assert.strictEqual(steps[3].beforeBoosts.stages, 0);
+  assert.ok(steps[4].hits.center.min > steps[5].hits.center.min);
+  delete actions[3].actor;
+  assert.strictEqual(run()[4].beforeActor.hpPct, 90);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -1043,7 +1043,17 @@ function actionActorStatus(s, idx) {
   const teraKey = `${prefix}:tera`;
   const tera = before.canTera && (!before.tera || overrides.tera) ? grp('太晶化', h('div', { class: 'line' },
     statusButton(teraKey, '這一筆之前太晶化', !!overrides.tera, () => setOverride('tera', overrides.tera ? null : true)))) : null;
-  return more(prefix, '我方出招前狀態', changed ? `已改 ${changed} 項` : null, () => [
+  const hpKey = `${prefix}:hpPct`;
+  const hp = overrides.hpPct ?? before.hpPct;
+  const inheritedHp = +before.hpPct.toFixed(2);
+  const hpHint = `HP ${+s.actingHpPct.toFixed(2)}%` + (changed ? `・已改 ${changed} 項` : '');
+  return more(prefix, '我方出招前狀態', hpHint, () => [
+    grp('出招前剩餘 HP %', h('div', { class: 'line' },
+      numIn(hpKey, `${name}・出招前剩餘 HP %`, +hp.toFixed(2), 1, 100, v => setOverride('hpPct', v), 0.1),
+      overrides.hpPct == null ? h('small', null, '沿用目前血量') :
+        h('button', { type: 'button', class: 'btn', 'data-fk': hpKey + ':reset',
+          onclick: () => { setOverride('hpPct', null); focusNext = hpKey; render(); } }, `恢復沿用（${inheritedHp}%）`),
+      s.actingHpPct > hp ? h('small', null, `被動回復後 HP ${+s.actingHpPct.toFixed(2)}%`) : null)),
     tera,
     h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
