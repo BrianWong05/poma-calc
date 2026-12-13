@@ -39,10 +39,19 @@ const GearRec=(()=>{
     }
     return total;
   }
+  // Stat names as the gear detail dialog writes them.
+  const STATS={
+    h:{'zh-TW':'HP',ja:'HP',en:'HP'},
+    a:{'zh-TW':'攻擊',ja:'こうげき',en:'Attack'},
+    d:{'zh-TW':'防禦',ja:'ぼうぎょ',en:'Defense'},
+    s:{'zh-TW':'特攻',ja:'とくこう',en:'Sp. Atk'},
+    r:{'zh-TW':'特防',ja:'とくぼう',en:'Sp. Def'},
+    v:{'zh-TW':'速度',ja:'すばやさ',en:'Speed'},
+  };
   // Gear values are multiples of five. English omits the plus sign.
   function captions(names,lang,kind){
     if(kind==='value')return Object.fromEntries(Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]));
-    return Object.fromEntries(Object.entries(names[kind+'s']).map(([id,x])=>[id,x[lang]]));
+    return Object.fromEntries(Object.entries(kind==='stat'?STATS:names[kind+'s']).map(([id,x])=>[id,x[lang]]));
   }
   // What each slot can roll, in steps of five (confirmed by the project owner,
   // 2026-12-13).
@@ -54,6 +63,14 @@ const GearRec=(()=>{
   function values(slot,type){
     const [low,high]=ROLLS[slot]?.[type]||[];
     return low && Array.from({length:(high-low)/5+1},(_,i)=>String(low+5*i));
+  }
+  // A bracelet always has Attack and a bandanna Sp. Atk, both from 40, and
+  // only a pin has HP from 40. So complete stats fit one slot at most.
+  const MAIN={手繩:'a',領巾:'s',胸針:'h'};
+  function slot(stats){
+    const fits=Object.keys(ROLLS).filter(slot=>stats.some(x=>x.type===MAIN[slot]) &&
+      stats.every(x=>values(slot,x.type)?.includes(x.value)));
+    return fits.length===1?fits[0]:'';
   }
   // Crop with a small margin, scale to the model's 48 pixel height and
   // normalise to BGR planes. Plain arithmetic keeps every browser identical.
@@ -125,6 +142,6 @@ const GearRec=(()=>{
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
   }
-  return {fold,ctc,input,reader,settle,near,values};
+  return {fold,ctc,input,reader,settle,near,values,slot};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

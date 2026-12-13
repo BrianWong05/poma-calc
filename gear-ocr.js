@@ -208,6 +208,30 @@ const GearOCR=(()=>{
     const k=image.width/923;
     return {x:Math.round(281*k),y:Math.round(top+(66+48*i)*k),w:Math.round(120*k),h:Math.round(36*k)};
   }
-  return {orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,lines};
+  // The gear detail dialog has one layout: its fields sit at fixed offsets
+  // from the first effect bar, in units of the bar's width. A filled stat row
+  // is yellow and a filled tag is a white plaque; filled is null when a row
+  // is neither clearly filled nor clearly empty. The header above the first
+  // stat is not yellow, which tells the first bar from a later one.
+  function dialog(image,bars){
+    const w=Math.max(...bars.map(b=>b.w)),left=Math.min(...bars.map(b=>b.x)),middle=bars[0].y+bars[0].h/2;
+    const box=(from,to,offset,height)=>({x:Math.round(left+from*w),y:Math.round(middle+(offset-height/2)*w),
+      w:Math.round((to-from)*w),h:Math.round(height*w)});
+    const filled=({x,y,w,h},test)=>{
+      let count=0;
+      for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
+        const k=4*(j*image.width+i);
+        if(test(image.data[k],image.data[k+1],image.data[k+2]))count++;
+      }
+      return count>w*h*.3?true:count<w*h*.05?false:null;
+    };
+    const yellow=(r,g,b)=>r>215&&g>195&&b<175&&r-b>55,white=(r,g,b)=>r>235&&g>235&&b>235;
+    const tag=i=>box(.56,.98,-1.017+.129*i,.075),name=i=>box(.085,.5,-.4755+.1015*i,.07);
+    if(tag(0).y<0 || left+1.04*w>image.width)return null;
+    if(!filled(name(0),yellow) || filled(name(-1),yellow)!==false)return null;
+    return {tags:[0,1,2].map(i=>({...tag(i),filled:filled(tag(i),white)})),
+      stats:[0,1,2].map(i=>({name:name(i),value:box(.86,1.04,-.4755+.1015*i,.07),filled:filled(name(i),yellow)}))};
+  }
+  return {orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;

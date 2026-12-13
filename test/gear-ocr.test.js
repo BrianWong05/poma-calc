@@ -70,3 +70,22 @@ test('locked cyan result is recovered only when aligned with violet effects',()=
   assert.deepEqual(rows.map(b=>b.violet),[true,true,false]);
   assert.ok(rows.every(b=>b.x===291));
 });
+test('detail dialog rows are found from the first effect bar',()=>{
+  const width=600,height=900,data=new Uint8ClampedArray(width*height*4).fill(200);
+  const image={width,height,data},bars=[{x:60,y:700,w:430,h:32},{x:60,y:754,w:430,h:32}];
+  const paint=({x,y,w,h},colour)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)data.set(colour,4*(j*width+i));};
+  // Nothing is yellow where the first stat belongs: not the dialog.
+  assert.equal(o.dialog(image,bars),null);
+  // Rows of 44 pixels: two stats, then one tag of the three.
+  paint({x:70,y:490,w:440,h:36},[255,238,102]);
+  paint({x:70,y:534,w:440,h:36},[255,238,102]);
+  paint({x:300,y:262,w:182,h:34},[255,255,255]);
+  const found=o.dialog(image,bars);
+  assert.deepEqual(found.stats.map(row=>row.filled),[true,true,false]);
+  assert.deepEqual(found.tags.map(row=>row.filled),[true,false,false]);
+  assert.deepEqual(found.stats[1].value,{x:430,y:540,w:77,h:30});
+  // From the second bar every row would be read one line too low.
+  assert.equal(o.dialog(image,bars.slice(1)),null);
+  // The tags lie above a screenshot cut off at the stats.
+  assert.equal(o.dialog(image,bars.map(b=>({...b,y:b.y-300}))),null);
+});

@@ -2,9 +2,11 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const rec=require('../gear-rec');
 const names=require('../data/skill-gear-names.json');
+const statNames={'zh-TW':['HP','攻擊','防禦','特攻','特防','速度'],ja:['HP','こうげき','ぼうぎょ','とくこう','とくぼう','すばやさ'],
+  en:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed']};
 // A stand-in recogniser: one confident frame per visible glyph, blanks between.
 function setup(lang){
-  const vocab=['',...new Set(Object.values({...names.skills,...names.tags}).flatMap(x=>[...x[lang]])),'+',...'0123456789',' '];
+  const vocab=['',...new Set([...Object.values({...names.skills,...names.tags}).map(x=>x[lang]),...statNames[lang]].flatMap(x=>[...x])),'+',...'0123456789',' '];
   const reader=rec.reader(vocab,names);
   return (text,kind,ids)=>{
     const glyphs=[...text].filter(c=>c.trim()),T=2*glyphs.length,probs=new Float32Array(T*vocab.length).fill(.001/vocab.length);
@@ -71,6 +73,20 @@ test('each slot limits a stat to the values it can roll',()=>{
   assert.equal(rec.values('胸針','h').at(-1),'100');
   // A stat the slot never shows, or an unread slot or stat, sets no limit.
   for(const [slot,type] of [['手繩','s'],['','a'],['胸針','']])assert.ok(!rec.values(slot,type));
+});
+test('stat names of the detail dialog settle in the three languages',()=>{
+  for(const lang in statNames)statNames[lang].forEach((name,i)=>assert.equal(rec.settle(setup(lang)(name,'stat')),'hadsrv'[i],name));
+});
+test('complete stats tell the slot',()=>{
+  const stats=text=>text.split(' ').map(x=>({type:x[0],value:x.slice(1)}));
+  assert.equal(rec.slot(stats('h20 a75')),'手繩');
+  assert.equal(rec.slot(stats('a50')),'手繩');
+  assert.equal(rec.slot(stats('h15 s55 r25')),'領巾');
+  assert.equal(rec.slot(stats('h70 a20')),'胸針');
+  assert.equal(rec.slot(stats('h85 s20 v30')),'胸針');
+  // No main stat, a value the slot cannot roll, or an unread row: no slot.
+  for(const text of ['h20','a15','h20 a75 s40','h70 a45','h20 a75 d'])assert.equal(rec.slot(stats(text)),'',text);
+  assert.equal(rec.slot([{type:'',value:'75'},{type:'h',value:'20'}]),'');
 });
 test('crops are scaled to 48 rows of BGR planes in the range -1 to 1',()=>{
   const image={width:40,height:20,data:new Uint8ClampedArray(40*20*4)};

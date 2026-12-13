@@ -260,6 +260,26 @@ async function supplement(image,result){
     if(lang!==result.lang)result=GearScan.read(image,bank,names,lang);
   }
   result.lang=lang;
+  const dialog=result.cards[0].full && !templatesOnly && !comparison.length && !strip &&
+    !lines.some(b=>b.violet) && GearOCR.dialog(image,detail);
+  if(dialog){
+    const card=result.cards[0],rows=[];
+    for(const [i,row] of dialog.stats.entries()){
+      if(row.filled===false)card.stats[i]=null;
+      if(!row.filled)continue;
+      const rank=await read(image,row.value);
+      rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),value:rank(lang,'value')[0].id});
+    }
+    // The title is a name the player can change, so the stats tell the slot.
+    card.slot=GearRec.slot(rows);
+    for(const {i,rank,type} of rows){
+      card.stats[i]={type,value:GearRec.settle(rank(lang,'value',GearRec.values(card.slot,type)||undefined))};
+    }
+    for(const [i,box] of dialog.tags.entries()){
+      if(box.filled===false)card.tags[i]=null;
+      else if(box.filled)card.tags[i]=GearRec.settle((await read(image,box))(lang,'tag'));
+    }
+  }
   for(const card of result.cards){
     if(card.full||templatesOnly)continue;
     for(const [i,stat] of card.stats.entries()){
@@ -346,7 +366,7 @@ async function scanPanels(image,warn=()=>{}){
       warn('OCR 未完成，請核對範本結果。'+e.message);
     }
     if(!result){warn('第 '+(i+1)+' 欄無法辨識，請單獨匯入。');continue;}
-    if(result.cards[0].full)warn('詳情／羽毛結果只讀技能，請手動確認部位、標籤、數值和空欄。');
+    if(result.cards[0].full && !result.cards[0].slot)warn('詳情／羽毛結果只讀技能，請手動確認部位、標籤、數值和空欄。');
     langs.add(result.lang);
     for(const card of result.cards){
       Object.assign(card,{width:part.width,left:part.left||0,lang:result.lang});
