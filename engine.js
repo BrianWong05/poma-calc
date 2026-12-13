@@ -782,6 +782,7 @@
       case 'firstUse': return !ctx.notFirst;
       case 'usesLeft': { const m = unit.moves.find(x => x.id === c.moveId); return !!m && m.uses > 0 && m.uses - (unit.uses[c.moveId] || 0) === (c.n || 0); }
       case 'zone': return state.field.zone && (!c.type || state.field.zone.type === c.type);
+      case 'noWeather': return !state.field.weather;
       case 'sunny': return !!state.field.weather && state.field.weather.key === 'sunny';
       case 'rain': return !!state.field.weather && state.field.weather.key === 'rain';
       case 'weather': return !!state.field.weather && (!c.key || state.field.weather.key === c.key) && (!c.ex || !!state.field.weather.ex);
@@ -929,7 +930,7 @@
         modParts.push(`依屬性抵抗提升威力 ×${mult.toFixed(2)}`);
       }
       for (const pm of move.powerIf || []) {
-        if (checkCond(state, unit, pm.cond, { targetEnemy: e })) { modifier *= pm.mult; modParts.push(`${pm.label || pm.cond} ×${pm.mult}`); }
+        if (checkCond(state, unit, pm.cond, { targetEnemy: e, superEffective: se })) { modifier *= pm.mult; modParts.push(`${pm.label || pm.cond} ×${pm.mult}`); }
       }
       const powerStat = move.powerByStatStage || (move.powerBySpeedStage ? 'spe' : null);
       if (powerStat) {

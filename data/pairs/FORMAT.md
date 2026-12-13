@@ -69,7 +69,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   noSpread: true,                   // only if the text says power is not lowered with multiple targets
   hits: 3,                          // only for multi-hit moves (連續攻擊ｎ次)
   lockedUntilTeamSync: true,        // buddy moves whose open condition is 我方隊伍使出１次拍組招式時 and close condition is 使出此招式時
-  powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2)
+  powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2; cond can be superEffective, e.g. 「當效果絕佳時，威力會變成１．３倍」 is mult 1.3)
   powerBySpeedStage: true,          // sync moves "自己的速度提高得越多，威力就越大"
   onUse: [Effect],                  // applied every time the move is used (status/trainer moves: put their effects here)
   onHit: [Effect],                  // applied after an attack move hits
@@ -162,7 +162,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, if, requireHit }`
 - 「若使出有連續效果的招式，則在每次攻擊命中時…」: `afterAttackHit` fires once per action. For a move with `hits: N`, add a second trigger with that `moveId` repeating the effect N − 1 times.
 
 Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {k:'weather', key}, {k:'usesLeft', moveId, n}, {k:'circle', key}, targetStatus, targetConfused, targetFlinched, {k:'targetBreak', cat}, unscathed (HP full), mega, {k:'selfStatUp', stat}, firstUse, {k:'zone', type}, sunny,
-{k:'weather', key, ex: true} (EX weather only), anyField (any weather, terrain or zone), physBoost (own 下次物理增強 > 0),
+{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), anyField (any weather, terrain or zone), physBoost (own 下次物理增強 > 0),
 {k:'and', of: [Cond, ...]}, {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
 {k:'targetStatDown', stat} (target's stat stage below 0), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type}
 
