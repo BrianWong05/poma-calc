@@ -122,21 +122,30 @@
     return { unit: u, moves: list.filter(o => o.kind === 'move'), sync: list.find(o => o.kind === 'sync') || null, base, field, regionCount: r.regionCount, profile: r.profile };
   }
 
-  /* ctx = { pairs, team: [培養|null ×3], slot, moveKey, gear: { bracelet: [裝備], bandana: [...], pin: [...] }, labels, conds, field }
+  /* ctx = { pairs, team: [培養|null ×3], slot, moveKey, gear: { bracelet: [裝備], bandana: [...], pin: [...] }, labels, conds, field, boosts }
    * 裝備 = { id, atk, spa, move（招式 %）, sync（拍組招式 %） }；截圖來的多了 tags、skills，% 改從技能算（要 labels＝標籤 id 對中文、conds＝成立的條件）
    * 回傳 { unit, moves, move, sync, env, base, field, regionCount, profile }：move／sync = { key, name, …, best: { ids, dmg, max, totals, lines }, rows: { 部位: [{ id, dmg, rel }] } }
    * base／field＝開場的、實際拿來算的場上 { weather, terrain, zone, circles }；regionCount＝隊伍裡每個地區有幾對（鬥陣的強度）；profile＝隊伍會打的屬性和分類。
+   * boosts＝{ move: { up, seNext }, sync: { up, seNext } }：出招前的下次物理／特殊招式↑（照招式的分類）或下次拍組招式↑的階數、下次效果絕佳威力提升；沒填的照開場。
+   * move／sync 的 before＝{ kind: 'phys'|'spec'|'sync', stages, seNext }：這一招開場本來的階數和下次效果絕佳。
    * 傷害（dmg）是開場第一個行動、沒擊中要害、亂數最低，跟計算器格子裡的數字一樣；max 是亂數最高。rel＝跟最強那件比差多少（0＝最強，−0.05＝少 5%）。 */
   function compare(ctx) {
     const info = attacksOf(ctx);
     if (!info) return null;
     const memo = new Map();
+    // 這一招出招前的增強（ctx.boosts 裡招式、拍組招式各一份）→ calc-model 行動的 boosts；沒設的照開場
+    function boostsOf(act) {
+      const b = (ctx.boosts || {})[act.kind] || {}, out = {};
+      if (Number.isInteger(b.up)) out[act.kind === 'sync' ? 'sync' : act.cat] = b.up;
+      if (typeof b.seNext === 'boolean') out.seNext = b.seNext;
+      return out;
+    }
     function hit(act, t) {
       const key = `${act.key}|${t.atk}|${t.spa}|${t.move}|${t.sync}`;
       if (!memo.has(key)) {
         const team = ctx.team.map((s, i) => (i === ctx.slot ? withGear(s, t) : s));
-        const h = M.run(setup(ctx, act.type === 'stellar' ? null : act.type, team, [{ slot: ctx.slot, key: act.key, target: 'center' }])).steps[0].hits.center;
-        memo.set(key, h ? { dmg: h.min, max: h.max, lines: h.lines } : { dmg: 0, max: 0, lines: [] });
+        const step = M.run(setup(ctx, act.type === 'stellar' ? null : act.type, team, [{ slot: ctx.slot, key: act.key, target: 'center', boosts: boostsOf(act) }])).steps[0], h = step.hits.center;
+        memo.set(key, { ...(h ? { dmg: h.min, max: h.max, lines: h.lines } : { dmg: 0, max: 0, lines: [] }), before: step.beforeBoosts });
       }
       return memo.get(key);
     }
@@ -163,7 +172,7 @@
         });
       }
       const totals = sum(best.pick, act, env), top = hit(act, totals);
-      return { ...act, best: { ids: Object.fromEntries(SLOTS.map(s => [s.key, best.pick[s.key] ? best.pick[s.key].id : null])), dmg: best.dmg, max: top.max, totals, lines: top.lines }, rows };
+      return { ...act, best: { ids: Object.fromEntries(SLOTS.map(s => [s.key, best.pick[s.key] ? best.pick[s.key].id : null])), dmg: best.dmg, max: top.max, totals, lines: top.lines }, rows, before: top.before };
     }
     const move = info.moves.find(m => m.key === ctx.moveKey) || info.moves[0] || null;
     return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync), env, base: info.base, field: info.field, regionCount: info.regionCount, profile: info.profile };

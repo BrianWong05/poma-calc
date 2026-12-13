@@ -274,4 +274,30 @@ t('場上設了天氣、場地、領域：截圖裝備同名的條件不用另�
   assert.deepStrictEqual(GM.fieldConds({ weather: 'rain', terrain: 'psychic+ex', zone: 'fairy', circles: [] }), [16, 21, 34]);
 });
 
+// ── 出招前的增強：下次物理／特殊招式↑、下次拍組招式↑、下次效果絕佳威力提升 ──
+t('增強沒設定：照開場；回傳開場的階數和有沒有下次效果絕佳', () => {
+  const r = cmp({});
+  // 彩豆開場就有下次物理招式威力增強 1 階
+  assert.deepStrictEqual(r.move.before, { kind: 'phys', stages: 1, seNext: false });
+  assert.deepStrictEqual(r.sync.before, { kind: 'sync', stages: 0, seNext: false });
+});
+
+t('招式和拍組招式的增強各設各的：招式用招式的分類（物理／特殊），拍組招式用下次拍組招式↑', () => {
+  const run = (key, boosts) => M.run({ gym: GM.neutralGym('fighting'), leader: 'gear', round: 1, tickets: 3, pairs: PAIRS, team: team(), config: {},
+    foes: { left: { present: false }, right: { present: false } }, actions: [{ slot: 1, key, target: 'center', boosts }] }).steps[0].hits.center.min;
+  const b = boosts => GM.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, gear: empty, boosts });
+  const base = cmp({});
+  const up = b({ move: { up: 2 } });
+  assert.strictEqual(up.move.best.dmg, run(PUNCH, { phys: 2 }));
+  assert.ok(up.move.best.dmg > base.move.best.dmg);
+  assert.strictEqual(up.sync.best.dmg, base.sync.best.dmg);
+  const sy = b({ sync: { up: 3, seNext: true } });
+  assert.strictEqual(sy.sync.best.dmg, run('sync', { sync: 3, seNext: true }));
+  assert.strictEqual(sy.move.best.dmg, base.move.best.dmg);
+  assert.strictEqual(b({ move: { seNext: true } }).move.best.dmg, run(PUNCH, { seNext: true }));
+  assert.ok(run(PUNCH, { seNext: true }) > base.move.best.dmg);
+  // 改過以後，回傳的還是開場的值（畫面上「開場是…」用）
+  assert.deepStrictEqual(sy.sync.before, { kind: 'sync', stages: 0, seNext: false });
+});
+
 console.log(`\n${pass} passed`);

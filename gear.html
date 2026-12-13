@@ -130,6 +130,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .bc { display: grid; gap: var(--space-2xs); padding: var(--space-xs) var(--space-sm) var(--space-2xs); }
 .bc h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2xs); font-weight: 500; font-size: var(--text-md); }
 .bc h3 small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+/* 標題旁邊：出招前的增強（和傷害計算行動清單裡的一樣：圖示＋階數、下次效果絕佳按鈕） */
+.bc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
+.act-boosts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); }
+.act-boosts .fld { grid-template-columns: auto 6.5rem; align-items: center; gap: var(--space-2xs); }
 .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); }
 .big b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; }
 .big small { font-size: var(--text-sm); color: var(--color-muted); }
@@ -356,7 +360,8 @@ function h(tag, attrs, ...kids) {
 // ── 資料 ──
 // 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move,
 //   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] }, conds: [對戰時成立的條件],
-//   field: { weather, terrain, zone, circles: [{ region, cat, level }] }（場上改過的才有，沒有的照開場） }。
+//   field: { weather, terrain, zone, circles: [{ region, cat, level }] }（場上改過的才有，沒有的照開場）,
+//   boosts: { move|sync: { up: 下次招式／拍組招式威力增強的階數, seNext: 下次效果絕佳威力提升 } }（改過的才有，沒有的照開場） }。
 // 截圖加入的裝備多了 tags（標籤 id）、skills（技能 id）：招式 %、拍組招式 % 不用填，照拍組、招式和 conds 從技能算（gear-model.js 的 fires）
 // 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿；在這一頁換拍組、改培養只存在 over，不寫回去
 const GEAR_KEY = 'gym5-gear-v1', SCAN_KEY = 'gym5-gear-scan-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
@@ -386,6 +391,10 @@ function loadGear() {
       ...(Array.isArray(f.circles) ? { circles: f.circles.filter(c => c && M.REGIONS.some(r => r[1] === c.region) && M.CIRCLE_CAT[c.cat])
         .map(c => ({ region: c.region, cat: c.cat, level: Math.min(3, Math.max(1, Number(c.level) || 1)) })) } : {}),
     }))(obj(d.field)),
+    boosts: Object.fromEntries(['move', 'sync'].map(k => {
+      const b = obj(obj(d.boosts)[k]);
+      return [k, { ...(Number.isInteger(b.up) && b.up >= 0 && b.up <= 10 ? { up: b.up } : {}), ...(typeof b.seNext === 'boolean' ? { seNext: b.seNext } : {}) }];
+    })),
   };
 }
 let D = loadGear(), saveFailed = false, focusNext = null;
@@ -639,13 +648,28 @@ function fieldCard(R) {
 }
 
 // ── 最強組合：招式、拍組招式各一張 ──
+// 標題旁邊的增強：下次物理／特殊招式↑（照這一招的分類）或下次拍組招式↑的階數、下次效果絕佳威力提升。
+// 沒改的照開場（a.before）；選回開場的值就是取消。存在 D.boosts，換隊伍、換拍組也留著
+const BOOST_LABEL = { phys: '下次物理招式威力增強', spec: '下次特殊招式威力增強', sync: '下次拍組招式威力增強' };
+// Boost icons from https://pomatools.site/assets/images/
+const BOOST_ICONS = { phys: 'boost_physical', spec: 'boost_special', sync: 'boost_sync' };
+function boostCtl(kind, title, a) {
+  const o = D.boosts[kind], b = a.before;
+  const put = (k, v, open) => { if (v === open) delete o[k]; else o[k] = v; };
+  const up = o.up ?? b.stages, se = o.seNext ?? b.seNext;
+  return h('div', { class: 'act-boosts' },
+    b.stages != null ? h('label', { class: 'fld', title: BOOST_LABEL[b.kind] }, statusIcon(BOOST_ICONS[b.kind]),
+      sel(`boost:${kind}:up`, `${title}・${BOOST_LABEL[b.kind]}`, up,
+        Array.from({ length: 11 }, (_, n) => [n, `${n} 階` + (n === b.stages && up !== n ? '（開場）' : '')]), v => put('up', Number(v), b.stages))) : null,
+    statusButton(`boost:${kind}:se`, '下次效果絕佳威力提升' + (se !== b.seNext ? `（開場${b.seNext ? '有' : '沒有'}）` : ''), se, () => put('seNext', !se, b.seNext), 'seNext'));
+}
 function bestCard(R, kind) {
   const a = R[kind], title = kind === 'move' ? '招式' : '拍組招式';
   if (!a) return h('article', { class: 'bc card' }, h('h3', null, title), h('p', { class: 'note' }, kind === 'move' ? '這組拍組沒有攻擊招式。' : '這組拍組的拍組招式沒有傷害。'));
   const t = a.best.totals;
   const adds = [t.atk && `攻擊 +${t.atk}`, t.spa && `特攻 +${t.spa}`, kind === 'move' ? t.move && `招式 +${t.move}%` : t.sync && `拍組招式 +${t.sync}%`].filter(Boolean);
   return h('article', { class: 'bc card', 'aria-label': `${title}最強的組合` },
-    h('h3', null, title, h('small', null, a.name)),
+    h('div', { class: 'bc-h' }, h('h3', null, title, h('small', null, a.name)), boostCtl(kind, title, a)),
     h('p', { class: 'big' }, h('b', null, fmt(a.best.dmg)), h('small', { class: 'num' }, `亂數最高 ${fmt(a.best.max)}`)),
     h('dl', { class: 'combo' }, GM.SLOTS.map(s => {
       const g = D.gear[s.key].find(x => x.id === a.best.ids[s.key]);
@@ -658,7 +682,7 @@ function best(R, pair) {
   return h('section', { class: 'sec', 'aria-labelledby': 'h-best' },
     h('div', { class: 'sec-h' }, h('h2', { id: 'h-best' }, '最強組合')),
     h('div', { class: 'best' }, bestCard(R, 'move'), bestCard(R, 'sync')),
-    h('p', { class: 'notice' }, `傷害是開場第一個行動打標準對手（防禦／特防 ${GM.DEF}、弱點是這一招的屬性、場上照上面的設定、沒有能力變化）、沒擊中要害、亂數最低，跟傷害計算格子裡的數字一樣。`
+    h('p', { class: 'notice' }, `傷害是開場第一個行動打標準對手（防禦／特防 ${GM.DEF}、弱點是這一招的屬性、場上照上面的設定、增強和下次效果絕佳照標題旁邊的設定、沒有能力變化）、沒擊中要害、亂數最低，跟傷害計算格子裡的數字一樣。`
       + '裝備的威力加成是獨立的倍率，所以哪一件比較強、差幾 %，換成別的對手、場地或能力階段都一樣（碰到單發傷害上限 9,999,999 時例外）。'
       + (pair.megaScale ? '這組拍組會超級進化：招式照開場（超級進化以前）算，拍組招式照超級進化後算。' : '')));
 }
@@ -739,7 +763,7 @@ function render() {
   const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
   if (team[cur]) {
-    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: D.conds, field: D.field }); } catch (e) { error = e.message; }
+    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: D.conds, field: D.field, boosts: D.boosts }); } catch (e) { error = e.message; }
   }
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '裝備比較'),
