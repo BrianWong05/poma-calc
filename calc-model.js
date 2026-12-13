@@ -59,6 +59,8 @@
 
   // 這一組有沒有「拍組太晶化」的被動（開場還沒太晶化的才需要手動開關）
   const canTera = u => u.passives.some(p => (p.triggers || []).some(tr => (tr.do || []).some(ef => ef.op === 'tera')));
+  // 這一組會不會超級進化（遊戲裡是第一次拍組招式時才超級進化，這裡可以手動提早）
+  const canMega = u => !!u.pair.megaScale;
 
   const set = (v, apply) => { if (v != null && v !== '') apply(v); };
   const AILMENTS = Object.keys(E.STATUS_ZH).filter(k => !E.INTERFERENCE.includes(k));
@@ -91,6 +93,7 @@
   }
 
   function applyActorStatus(st, u, overrides) {
+    if (Number.isFinite(overrides.hpPct)) E.setAllyHp(st, u, overrides.hpPct);
     for (const stat of Object.keys(u.stages)) {
       const value = overrides[stat];
       const min = stat === 'crit' ? 0 : -6, max = stat === 'crit' ? 3 : 6;
@@ -115,6 +118,7 @@
       zone: fieldValue(st.field.zone, 'type'),
       weather: fieldValue(st.field.weather, 'key'),
       terrain: fieldValue(st.field.terrain, 'type'),
+      gaugeAccel: E.hasGaugeAccel(st),
       oppPhysDR: st.field.oppPhysDR, oppSpecDR: st.field.oppSpecDR,
       circles: Object.values(st.field.circles).map(c => ({ region: c.tag, cat: c.cat, level: Math.min(3, c.level || 1) })),
     };
@@ -122,6 +126,7 @@
 
   function applyField(st, fieldIn) {
     if (typeof fieldIn.cheer === "boolean") st.cheer = fieldIn.cheer;
+    if (typeof fieldIn.gaugeAccel === 'boolean') st.field.gaugeAccel = fieldIn.gaugeAccel ? { until: Infinity } : null;
     set(fieldIn.syncBuff, v => { st.syncBuff = v; });
     set(fieldIn.zone, v => { st.field.zone = v === 'none' ? null : { type: v.replace('+ex', ''), ex: /\+ex$/.test(v), until: Infinity }; });
     for (const [field, key, choices] of [['weather', 'key', WEATHER], ['terrain', 'type', TERRAIN]]) {
@@ -149,9 +154,9 @@
    *   rules:  [ 'A', 'N', 'S', … ]（引擎 RULE_ZH 的代碼；沒填就照這一輪的規則）,
    *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
-   *   allies: [ { atk, spa, tera?:true（開場就太晶化，不用等拍組招式） } ×3 ],
-   *   field:  { syncBuff, weather, terrain, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
-   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）}, boosts?:{phys, spec, sync, seNext} } ],
+   *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化） } ×3 ],
+   *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
+   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。
    * }
@@ -198,7 +203,7 @@
       rules: [...st.rules],
       ...readField(st),
       allies: st.units.map(u => u && { atk: u.stages.atk, spa: u.stages.spa, upPhys: u.upNext.phys, upSpec: u.upNext.spec, upSync: u.upNext.sync, seNext: u.seNext,
-        tera: !!u.tera, canTera: canTera(u) }),
+        tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u) }),
       foes: Object.fromEntries(POS.map(p => {
         const e = st.enemies[p];
         return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status) }];
@@ -206,6 +211,8 @@
     };
 
     // 手動調整
+    const zeroHp = a => Number.isFinite(a?.hpPct) && a.hpPct <= 0;
+    const startsFainted = a => a.ko || zeroHp(a);
     if (Array.isArray(ctx.rules)) st.rules = new Set(ctx.rules);
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};
@@ -214,9 +221,16 @@
       // 舊存檔的起始增強仍然先套用，後續隊友給的階數才能照原本順序累加。
       set(a.upPhys, v => { u.upNext.phys = v; }); set(a.upSpec, v => { u.upNext.spec = v; }); set(a.upSync, v => { u.upNext.sync = v; });
       if (typeof a.seNext === 'boolean') u.seNext = a.seNext;
-      if (a.tera === true) E.terastallize(st, u);
+      u.halfHpUsed = a.halfHpUsed === true;
+      if (!startsFainted(a) && Number.isFinite(a.hpPct)) {
+        const spec = u.upNext.spec;
+        E.setAllyHp(st, u, a.hpPct);
+        if (!a.halfHpUsed && u.halfHpUsed) base.allies[i].halfHpResult = { hp: u.hpPct, spec: u.upNext.spec - spec };
+      }
+      if (!startsFainted(a) && a.tera === true) E.terastallize(st, u);
+      if (!startsFainted(a) && a.mega === true) E.megaEvolve(st, u);
     });
-    E.faintAllies(st, alliesIn.flatMap((a, i) => a && a.ko ? [i] : []));
+    E.faintAllies(st, alliesIn.flatMap((a, i) => a && startsFainted(a) ? [i] : []));
     const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
     applyField(st, fieldIn);
     if (challenge || tower) st.cheer = false;
@@ -233,16 +247,22 @@
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
-      if (a.key === FAINT.key && alive[a.slot]) {
+      const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
+      if ((a.key === FAINT.key || hpFaint) && alive[a.slot]) {
+        const beforeActor = hpFaint ? { hpPct: u.hpPct, status: [] } : null;
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
-        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor: null, beforeBoosts: null,
+        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
           hits: {}, dmg: 0, warn: plain(res.warn), events: plain(res.events), after: res.after });
         continue;
       }
-      // 手動太晶化要在列出招式之前：太晶化會換招式的形態，也可能改變場上狀態
-      const teraBefore = !!(u && u.tera);
+      // 手動太晶化、超級進化要在列出招式之前：太晶化會換招式的形態，兩者都可能改變場上狀態
+      // 這時跳出來的紀錄（例如超級進化後「上場時」的效果再發揮一次）放在這一筆紀錄的最前面
+      const teraBefore = !!(u && u.tera), megaBefore = !!(u && u.mega);
+      st.events = [];
       if (u && !u.ko && a.actor?.tera === true) E.terastallize(st, u);
+      if (u && !u.ko && a.actor?.mega === true) E.megaEvolve(st, u);
+      const formEvents = st.events;
       const opts = alive[a.slot] ? actionsOf(u) : [];
       const opt = opts.find(o => o.key === a.key) || opts[0] || null;
       const beforeField = readField(st);
@@ -257,10 +277,12 @@
         if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
       }
       const beforeActor = opt ? {
-        stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u),
+        hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u), mega: megaBefore, canMega: canMega(u),
         status: Object.keys(u.status).filter(k => u.status[k].until > st.t && u.status[k].acts > 0),
       } : null;
       if (opt && a.actor) applyActorStatus(st, u, a.actor);
+      // 記下被動回復後、招式扣血前的 HP，後續行動還會修改同一個 unit。
+      const actingHpPct = opt ? u.hpPct : null;
       let beforeBoosts = null;
       if (opt && opt.attack) {
         const kind = opt.kind === 'move' ? opt.move.cat : opt.kind;
@@ -278,7 +300,7 @@
         hits[hh.pos] = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
         dealt[hh.pos] += hits[hh.pos].dealt;
       }
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after });
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain([...formEvents, ...res.events]), after: res.after });
     }
     st.cfg.critAssume = critDefault;
 
