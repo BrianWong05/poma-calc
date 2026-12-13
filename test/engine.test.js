@@ -1968,4 +1968,20 @@ t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９
   assert.strictEqual(cellAll.spec - plainAll.spec, 2);
 });
 
+t('彼特（冠軍）：石盤「招式後賦予物理／特殊增強(１)Ｇ９」寶可夢招式成功後我方全體各 +1，訓練家招式不算', () => {
+  const bede = require('../data/pairs/10246900000.js'), mate = require('../data/pairs/10000000000.js');
+  const run = (cells, action) => {
+    const st = battle(bede, {
+      team: [{ pairId: bede.id, level: 150, moveLevel: 5, grid: cells }, { pairId: mate.id, level: 150, moveLevel: 5 }, null],
+      pairs: { [bede.id]: bede, [mate.id]: mate },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 },
+    });
+    E.act(st, { slot: 0, target: 'center', ...action });
+    return st.units.slice(0, 2).flatMap(u => [u.upNext.phys || 0, u.upNext.spec || 0]);
+  };
+  const diff = action => { const a = run([1024690049], action), b = run([], action); return a.map((v, i) => v - b[i]); };
+  assert.deepStrictEqual(diff({ kind: 'move', moveId: 93 }), [1, 1, 1, 1]);      // 念力
+  assert.deepStrictEqual(diff({ kind: 'trainer', moveId: 12469 }), [0, 0, 0, 0]); // 追求榮耀的執著
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
