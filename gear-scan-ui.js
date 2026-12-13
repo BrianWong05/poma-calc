@@ -298,8 +298,9 @@ async function supplement(image,result){
     GearRec.types(card.slot,shown.map(stat=>stat.type)).forEach((type,i)=>shown[i].type=type);
     for(const [i,stat] of card.stats.entries()){
       if(!stat)continue;
-      // The template and the reader can each return a valid but wrong
-      // number. A value the reader contradicts stays pending.
+      // Image decoders differ enough to turn a template value into another
+      // valid number, so a value the reader settles on wins. One it only
+      // contradicts stays pending.
       const rank=await read(image,GearOCR.valueBox(image,card.top,i));
       let ranked=rank(lang,'value');
       // A slot rolls only some values for each stat, which rules out
@@ -310,7 +311,8 @@ async function supplement(image,result){
         ranked=rank(lang,'value',rolls);
         if(!rolls.includes(stat.value))stat.value='';
       }
-      if(!stat.value)stat.value=GearRec.settle(ranked);
+      const settled=GearRec.settle(ranked);
+      if(settled || !stat.value)stat.value=settled;
       else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
     }
     if(!card.slot)card.slot=GearRec.slot(shown);
