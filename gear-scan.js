@@ -325,6 +325,9 @@ const GearScan = (() => {
       if(score>best){next=best;best=score;id=key;}
       else next=Math.max(next,score);
     }
+    // A near-identical glyph is the same tag from another image decoder.
+    // Different tags in the bank never score above .98 against each other.
+    if(best>.995 && best-next>.015)return id;
     return best>(lang==='zh-TW' ? .96 : .94) && best-next>.035?id:'';
   }
   function readTag(p,templates,lang) {
@@ -469,6 +472,35 @@ const GearScan = (() => {
       if(memory.has(key))card.skills[i]={id:memory.get(key)};
     });
   }
-  return {gridRows,panels,similar,fingerprint,fieldKeys,corrections,applyCorrections,locate,register,features,fragments,readTag,read};
+  // Screenshots embed the display's colour profile, and a browser converts
+  // such an image on decode, moving every pixel away from the values the
+  // patterns were built on. Remove the profile so the stored values arrive.
+  function untagged(bytes){
+    const text=(from,length)=>String.fromCharCode(...bytes.subarray(from,from+length));
+    const parts=[];
+    if(bytes[0]===0xff && bytes[1]===0xd8){
+      let at=2;
+      parts.push(bytes.subarray(0,2));
+      while(at+4<=bytes.length && bytes[at]===0xff && bytes[at+1]!==0xda){
+        const end=at+2+(bytes[at+2]<<8|bytes[at+3]);
+        if(bytes[at+1]!==0xe2 || text(at+4,11)!=='ICC_PROFILE')parts.push(bytes.subarray(at,end));
+        at=end;
+      }
+      parts.push(bytes.subarray(at));
+    }else if(text(1,3)==='PNG'){
+      let at=8;
+      parts.push(bytes.subarray(0,8));
+      while(at+12<=bytes.length){
+        const end=at+12+((bytes[at]<<24|bytes[at+1]<<16|bytes[at+2]<<8|bytes[at+3])>>>0);
+        if(!['iCCP','gAMA','cHRM','cICP'].includes(text(at+4,4)))parts.push(bytes.subarray(at,end));
+        at=end;
+      }
+    }else return bytes;
+    const out=new Uint8Array(parts.reduce((sum,part)=>sum+part.length,0));
+    let offset=0;
+    for(const part of parts){out.set(part,offset);offset+=part.length;}
+    return out;
+  }
+  return {untagged,gridRows,panels,similar,fingerprint,fieldKeys,corrections,applyCorrections,locate,register,features,fragments,readTag,read};
 })();
 if(typeof module!=='undefined') module.exports=GearScan;

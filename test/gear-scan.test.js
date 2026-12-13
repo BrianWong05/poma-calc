@@ -158,3 +158,29 @@ test('aligned tags tolerate a one-cell offset but reject missing or tied glyphs'
     assert.equal(scan.readTag({...patch,white:0},tags,lang),null);
   }
 });
+test('a tag from another image decoder still matches its own glyph',()=>{
+  const tags=bank.languages['zh-TW'].tags;
+  const dragon=Object.keys(tags).find(id=>names.tags[id]['zh-TW']==='龍');
+  // Scattered cells one level off, as between two JPEG decoders.
+  const noisy=[...tags[dragon][0]].map((c,i)=>i%7?c:
+    Math.max(0,Math.min(15,parseInt(c,16)+(i%2?1:-1))).toString(16)).join('');
+  assert.equal(scan.readTag({hash:noisy,white:500},tags,'zh-TW'),dragon);
+  const {[dragon]:_,...others}=tags;
+  assert.equal(scan.readTag({hash:noisy,white:500},others,'zh-TW'),'');
+});
+test('embedded colour profiles are removed and nothing else changes',()=>{
+  const segment=(marker,body)=>[0xff,marker,(body.length+2)>>8,(body.length+2)&255,...body];
+  const ascii=text=>[...text].map(c=>c.charCodeAt(0));
+  const scanData=[0xff,0xda,0,4,1,2,0xff,0xe2,9,9,0xff,0xd9];
+  const jpeg=profile=>Uint8Array.from([0xff,0xd8,...segment(0xe0,ascii('JFIF')),
+    ...(profile?segment(0xe2,[...ascii('ICC_PROFILE'),0,1,1,7,7]):[]),
+    ...segment(0xe2,ascii('MPF')),...segment(0xdb,[1,2,3]),...scanData]);
+  assert.deepEqual(scan.untagged(jpeg(true)),jpeg(false));
+  assert.deepEqual(scan.untagged(jpeg(false)),jpeg(false));
+  const chunk=(type,body)=>[0,0,0,body.length,...ascii(type),...body,0,0,0,0];
+  const png=extra=>Uint8Array.from([0x89,...ascii('PNG'),13,10,26,10,...chunk('IHDR',[1,2]),
+    ...extra,...chunk('IDAT',[5,6,7]),...chunk('IEND',[])]);
+  assert.deepEqual(scan.untagged(png([...chunk('iCCP',[9,9]),...chunk('gAMA',[1]),...chunk('pHYs',[4])])),png(chunk('pHYs',[4])));
+  const other=Uint8Array.from(ascii('RIFF....WEBP'));
+  assert.equal(scan.untagged(other),other);
+});

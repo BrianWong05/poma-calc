@@ -286,7 +286,7 @@ async function supplement(image,result){
       // like the Sp. Atk spiral in a compressed image.
       if(stat.type==='s' && card.slot==='胸針' && card.stats.some(t=>t?.type==='d') &&
          GearOCR.statIcon(image,card.top,i)==='r')stat.type='r';
-      if(!stat.value)stat.value=await GearOCR.readStat(image,card.top,i,recognize);
+      stat.value=await GearOCR.readStat(image,card.top,i,recognize,stat.value);
     }
   }
   for(const card of result.cards){
@@ -298,7 +298,7 @@ async function supplement(image,result){
       const region=box || (!card.full && GearOCR.rowBox(image,card.top,i));
       if(!region)continue;
       const pattern=GearOCR.lookupCaption(GearOCR.caption(image,region),bank.captions?.[lang]);
-      if(pattern?.exact){
+      if(pattern?.same){
         item.id=pattern.id;
         item.source='caption';
         continue;
@@ -319,12 +319,23 @@ async function supplement(image,result){
         }else if(candidate.id || candidate.score>m.score){m=candidate;text=alt;}
       }
       if(!card.full)region.orange=item.orange;
+      let pool=[];
+      // A binarised read can return a valid skill with the wrong tier.
+      // Keep it only when a read of the colour channel agrees.
+      if(m.id && lang==='en' && !region.violet){
+        const line=await recognize(GearOCR.channelPixels(image,region,32,region.orange?2:0,true),lang);
+        if(GearOCR.match(line,lang,names,true).id!==m.id){
+          m.suggestions.unshift(m.id);
+          m.id='';
+        }
+      }
       if(!m.id && !region.violet && (lang!=='en' || scale<.75 || card.full)){
         const passes=lang==='ja' && !card.full
           ? (item.orange?[[29,2],[27,1]]:[[29,0],[35,0]])
           : (item.orange?[[32,2],[39,1]]:[[32,0],[64,0]]);
         const area=lang==='en' && !card.full?GearOCR.rowBox(image,card.top,i):region;
         const hits=new Map(),readings=[];
+        pool=readings;
         if(card.full || lang==='zh-TW')passes.splice(0,passes.length,
           ...(region.orange?[[32,2],[45,2],[60,2]]:[[32,0],[45,0],[60,0]]));
         // Small JPEG strokes become stair-stepped under nearest-neighbour scaling.
@@ -357,7 +368,10 @@ async function supplement(image,result){
             const line=await recognize(GearOCR.channelPixels(image,area,height,item.orange?2:0,true),lang);
             readings.push({line,hit:GearOCR.match(line,lang,names,true)});
           }
-          const id=GearOCR.consensus(readings,names,item.orange);
+          // Small text is read differently at every size. Each set of reads
+          // alone can fall one vote short, so count the two sets together too.
+          const id=GearOCR.consensus(readings,names,item.orange) ||
+            GearOCR.consensus([...pool,...readings],names,item.orange);
           if(id){
             m.id=id;
             text=readings.find(r=>r.hit.id===id)?.line || text;
@@ -523,7 +537,7 @@ async function scan(files){
     el('h2',bar,file.name);
     let bitmap;
     try{
-      bitmap=await createImageBitmap(file);
+      bitmap=await createImageBitmap(new Blob([GearScan.untagged(new Uint8Array(await file.arrayBuffer()))],{type:file.type}));
       const canvas=document.createElement('canvas');
       canvas.width=bitmap.width;canvas.height=bitmap.height;
       const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);

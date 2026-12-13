@@ -28,6 +28,13 @@ const GearOCR=(()=>{
       .replace(/ソゾーン|ゾソーン/g,'ゾーン')
       .replace(/B技[怠悪]所時/g,'B技急所時')
       .replace(/P技B技軽[洗江]/g,'P技B技軽減');
+    // "Moves" and "S-Moves" are different skills. A "$" is a misread "S";
+    // any other symbol before the hyphen leaves the pair undecided.
+    let stray=false;
+    if(lang==='en'){
+      text=text.replace(/\$(?=\s*[-–—]?\s*Moves?)/g,'S');
+      stray=/[^\w\s]\s*[-–—]\s*Moves?/.test(text);
+    }
     if(channel && lang==='en')text=text.replace(/^W[I1]{1,2}Z(?=\s*Change)/i,'WTZ');
     if(channel && lang==='zh-TW')text=text.normalize('NFKC').replace(/\s/g,'')
       .replace(/([1-5])\.?96$/,'$1%').replace(/([1-5])%[wW]$/,'$1%')
@@ -55,7 +62,7 @@ const GearOCR=(()=>{
     }
     const id=first.ids.find(k=>String(names.skills[k].percent)===pct);
     const clear=first.score===1 || first.score>=.8 && first.score-second.score>=.055;
-    return {id:clear&&id?id:'',score:first.score,suggestions:first.score<.48?[]:[...first.ids,...(clear?[]:second.ids)]};
+    return {id:clear&&id&&!stray?id:'',score:first.score,suggestions:first.score<.48?[]:[...first.ids,...(clear?[]:second.ids)]};
   }
   // Combine independent observations only when the same skill family and
   // the same visible tier recur. Never infer a tier from colour alone.
@@ -305,7 +312,10 @@ const GearOCR=(()=>{
     }
     if(!id || best>=next*.85 || best>4)return null;
     if(scores.some(([key,score])=>key!==id && key.slice(0,6)===id.slice(0,6) && best>=score*.70))return null;
-    return {id,exact:best===0,score:best};
+    // Decoders differ by a fraction of a grey level per cell. Different
+    // skills in the bank are never closer than 3.8, so .5 is still the same
+    // caption.
+    return {id,same:best<=.5,score:best};
   }
   // Average the most saturated quarter to isolate the coloured tile from
   // the white glyph and the light green background on compressed captures.
@@ -332,13 +342,20 @@ const GearOCR=(()=>{
     }).sort((a,b)=>a[1]-b[1]);
     return ranked[0][1]<32 && ranked[0][1]<ranked[1][1]*.75?ranked[0][0]:'';
   }
-  async function readStat(image,top,index,recognize){
+  // One read can return a valid but wrong number, and so can the template.
+  // Fill a value only when two reads agree, or one read agrees with the
+  // template. Any disagreement leaves the field pending.
+  async function readStat(image,top,index,recognize,template=''){
+    let seen='';
     for(const threshold of [85,55,105,125]){
       const text=await recognize(statPixels(image,top,index,threshold),'en');
       const value=text.trim().replace(/^\+\s*/,'');
-      if(/^(?:[1-9][05]|100)$/.test(value))return value;
+      if(!/^(?:[1-9][05]|100)$/.test(value))continue;
+      if(seen && value!==seen)return '';
+      if(seen || value===template)return value;
+      seen=value;
     }
-    return '';
+    return seen?'':template;
   }
   // A second crop may expose the condition, but cannot establish a hidden tier.
   function fragmentCandidates(lines,lang,names,orange){

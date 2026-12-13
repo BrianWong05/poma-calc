@@ -77,7 +77,7 @@ test('caption bank separates languages, colours and conflicting labels',()=>{
       assert.ok(d.skills[id][lang]);
       for(const hash of hashes){
         assert.match(hash,/^[obv][a-f0-9]{1600}$/);
-        assert.deepEqual(o.lookupCaption(hash,templates),{id,exact:true,score:0});
+        assert.deepEqual(o.lookupCaption(hash,templates),{id,same:true,score:0});
       }
     }
   }
@@ -86,12 +86,17 @@ test('caption bank separates languages, colours and conflicting labels',()=>{
   assert.equal(o.lookupCaption('v'+hash.slice(1),bank.en),null);
   assert.equal(o.lookupCaption(hash,undefined),null);
 });
-test('shifted captions are suggestions and ambiguous tiers stay pending',()=>{
+test('near-identical captions match, larger differences are suggestions',()=>{
   const hash=Object.values(require('../data/gear-patterns.json').captions.en)[0][0];
+  const cells=[...hash.slice(1)];
+  // Another image decoder changes scattered cells by one level.
+  const noisy=step=>hash[0]+cells.map((c,i)=>i%step?c:Math.min(15,parseInt(c,16)+1).toString(16)).join('');
+  assert.equal(o.lookupCaption(noisy(5),{'30010102':[hash]}).same,true);
+  const far=o.lookupCaption(noisy(2),{'30010102':[hash]});
+  assert.equal(far.id,'30010102');
+  assert.equal(far.same,false);
   const shifted=hash[0]+hash.slice(1).match(/.{160}/g).map(row=>'0'+row.slice(0,-1)).join('');
-  const hit=o.lookupCaption(shifted,{'30010102':[hash]});
-  assert.equal(hit.id,'30010102');
-  assert.equal(hit.exact,false);
+  assert.equal(o.lookupCaption(shifted,{'30010102':[hash]}).same,true);
   assert.equal(o.lookupCaption(shifted,{'30010102':[hash],'30010103':[hash]}),null);
   assert.equal(o.lookupCaption(hash[0]+'f'.repeat(1600),{'30010102':[hash]}),null);
 });
@@ -116,11 +121,17 @@ test('cropped feather results require all three regularly spaced effect bars',()
   bar(363);
   assert.deepEqual(o.comparisonRows(image),[]);
 });
-test('stat OCR retries invalid nonempty readings and never accepts a partial digit',async()=>{
+test('stat values need two agreeing reads or one read that agrees with the template',async()=>{
   const image={width:923,height:220,data:new Uint8ClampedArray(923*220*4)};
-  const attempts=['LL]', '15'];
-  assert.equal(await o.readStat(image,0,0,async()=>attempts.shift()),'15');
-  assert.equal(await o.readStat(image,0,1,async()=>'5'),'');
+  const read=(texts,template)=>o.readStat(image,0,0,async()=>texts.shift()??'',template);
+  assert.equal(await read(['LL]','15','15']),'15');
+  assert.equal(await read(['LL]','15']),'');
+  assert.equal(await read(['LL]','15'],'15'),'15');
+  assert.equal(await read(['90','70','90','90']),'');
+  assert.equal(await read(['80','80'],'60'),'80');
+  assert.equal(await read(['80'],'60'),'');
+  assert.equal(await read([],'60'),'60');
+  assert.equal(await read(['5','5','5','5']),'');
 });
 test('colour fallback distinguishes pale blue icons and ignores neutral tiles',()=>{
   const image={width:923,height:220,data:new Uint8ClampedArray(923*220*4)};
@@ -188,4 +199,11 @@ test('English OCR text shows the arrow that the model cannot read',()=>{
     ['Attack Move DR 2%','Attack Move DR 2%'],
     ['Critastrophe 1%','Critastrophe 1%']
   ])assert.equal(o.arrow(raw),shown);
+});
+test('English S-Moves is never read as plain Moves',()=>{
+  assert.equal(o.match('Opp Burned: $ Moves 1 4%','en',d).id,'30020404');
+  assert.equal(o.match('Rock Zane: $-Moves t 3%','en',d,true).id,o.match('Rock Zone: S-Moves ↑ 3%','en',d).id);
+  assert.equal(o.match('Opp Burned: §-Moves 1 4%','en',d).id,'');
+  assert.equal(o.match('Opp Burned: Moves 1 4%','en',d).id,'30010404');
+  assert.equal(o.match('Crit. Moves 1 2%','en',d,true).id,o.match('Crit: Moves ↑ 2%','en',d).id);
 });
