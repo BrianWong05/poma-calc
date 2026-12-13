@@ -840,9 +840,10 @@
         "kind": "passive",
         "name": "依能力升幅威力↑Ｇ",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "perTotalStage": 0.01, "cap": 0.3, "who": "allies" }],
+          "notes": "每階 +1%、上限 +30%：遊戲說明寫「最多可提升３０％」，每階數值來自 PoMaTools 網頁程式碼（所有能力階數加總 × 1%，上限 30）。看這個被動持有者自己提升的能力階數（降低的不算），加成給我方全體的寶可夢招式。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "自己的能力提高得越多，我方全體拍組的招式的威力就提高得越多。（威力最多可提升３０％）"
       },
       {
@@ -1018,9 +1019,57 @@
         "kind": "passive",
         "name": "首次上場時７種能力↑１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "def",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spd",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "acc",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次上場時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率１階段。"
       },
       {
