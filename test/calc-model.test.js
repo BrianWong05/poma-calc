@@ -596,4 +596,31 @@ t('逐筆設定 HP：只改行動者，先判定回血與增強，再出招並�
   assert.strictEqual(run()[4].beforeActor.hpPct, 90);
 });
 
+t('開場 0% 直接瀕死，跳過半血被動，0.1% 仍可行動', () => {
+  const r = marnie(0, ['m822']);
+  assert.strictEqual(r.units[0].ko, true);
+  assert.strictEqual(r.units[0].hpPct, 0);
+  assert.strictEqual(r.units[0].upNext.spec, 0);
+  assert.strictEqual(r.steps[0].dmg, 0);
+  assert.strictEqual(marnie(0.1, [], [], true).units[0].hpPct, 0.1);
+});
+
+t('行動 HP 0% 等同瀕死退場，保留原設定以便恢復', () => {
+  const pair = require('../data/pairs/10312400000');
+  const actions = [{ slot: 1, key: CROSS, actor: { hpPct: 0 } }, { slot: 1, key: CROSS }];
+  const run = () => M.run(ctx({ pairs: { ...PAIRS, [pair.id]: pair },
+    team: [{ pairId: pair.id }, { pairId: BEA }, null], actions }));
+  const r = run();
+  assert.strictEqual(r.steps[0].beforeActor.hpPct, 100);
+  assert.strictEqual(r.steps[0].actingHpPct, 0);
+  assert.strictEqual(r.steps[0].opt.kind, 'faint');
+  assert.strictEqual(r.units[1].hpPct, 0);
+  assert.strictEqual(r.final.units[0].upNext.phys, 10);
+  assert.strictEqual(r.steps[1].alive[1], false);
+  assert.strictEqual(r.total, 0);
+  actions[0].actor.hpPct = 1;
+  assert.strictEqual(run().steps[0].opt.key, CROSS);
+  assert.strictEqual(run().steps[1].alive[1], true);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

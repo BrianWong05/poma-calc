@@ -158,6 +158,8 @@ button.unit-h:active { background: var(--color-fill); }
 .hp-full { color: #16613d; background: #d9f6e6; }
 .hp-reduced { color: #15548b; background: #e0efff; }
 .hp-low { color: #894000; background: #ffebcd; }
+.fld:has(.hp-faint) .hp-input { accent-color: #475569; }
+.hp-faint { color: #fff; background: #475569; }
 .hp-pinch { color: #a01424; background: #ffe0e3; }
 .chip > img { width: 1rem; height: 1rem; object-fit: contain; }
 .stats { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
@@ -600,15 +602,15 @@ const reset = () => undoable('top', () => (S.fromSim ? '已全部重設，隊伍
 const fld = (label, control, note) => h('label', { class: 'fld' }, h('span', null, label, note || null), control);
 const grp = (label, control, note) => h('div', { class: 'fld' }, h('span', null, label, note || null), control);
 function hpBadge(pct, showValue = true) {
-  const [tone, label] = pct <= 25 ? ['pinch', '危機'] : pct <= 50 ? ['low', '半血以下']
+  const [tone, label] = pct === 0 ? ['faint', '瀕死'] : pct <= 25 ? ['pinch', '危機'] : pct <= 50 ? ['low', '半血以下']
     : pct < 100 ? ['reduced', '非滿血'] : ['full', '滿血'];
   return h('span', { class: 'hp-badge hp-' + tone }, showValue ? `HP ${+pct.toFixed(2)}% · ${label}` : label);
 }
 function hpField(fk, name, label, value, on) {
   const title = `${name}・${label}`;
   const badge = hpBadge(value, false);
-  const number = numIn(fk, title, +value.toFixed(2), 1, 100, on, 0.1);
-  const slider = h('input', { type: 'range', min: 1, max: 100, step: 0.1, value,
+  const number = numIn(fk, title, +value.toFixed(2), 0, 100, on, 0.1);
+  const slider = h('input', { type: 'range', min: 0, max: 100, step: 0.1, value,
     'aria-label': title + '滑桿', 'data-fk': fk + ':slider',
     onchange: () => { on(slider.valueAsNumber); render(); } });
   // 拖曳時只更新這組控制項，放開後才重算行動並重建頁面。
@@ -866,11 +868,11 @@ function allyCard(R, i) {
   const halfHp = u.passives.find(p => p.triggers?.some(t => t.on === 'firstHalfHp'));
   const body = [
     pairSel,
-    hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.hpPct ?? 100, v => { o.hpPct = v; }),
+    hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
     halfHp ? chk(`ally:${i}:halfHpUsed`, `開場前已觸發「${halfHp.name}」`, !!o.halfHpUsed, v => { o.halfHpUsed = v; }) : null,
     halfHp && b.halfHpResult
       ? h('small', null, `${halfHp.name}：回復後 `, hpBadge(b.halfHpResult.hp), `，下次特殊招式威力增強 +${b.halfHpResult.spec} 階`) : null,
-    chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko, v => { o.ko = v; }),
+    chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
     h('div', { class: 'chips' }, h('span', { class: 'chip' }, typeLabel(pair.type)), h('span', { class: 'chip' }, PairPicker.roleIcon(h, pair.role, E.ROLE_ZH[pair.role])), pair.exRole ? h('span', { class: 'chip' }, 'EX', PairPicker.exRoleIcon(h, pair.exRole, E.ROLE_ZH[pair.exRole])) : null),
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),
   ];
@@ -1087,13 +1089,17 @@ function actionActorStatus(s, idx) {
   const hp = overrides.hpPct ?? before.hpPct;
   const inheritedHp = +before.hpPct.toFixed(2);
   const hpHint = h('span', null, hpBadge(s.actingHpPct), changed ? `・已改 ${changed} 項` : null);
-  return more(prefix, '我方出招前狀態', hpHint, () => [
+  const hpControls = () => [
     hpField(hpKey, name, '出招前剩餘 HP %', hp, v => setOverride('hpPct', v)),
     h('div', { class: 'line' },
       overrides.hpPct == null ? h('small', null, '沿用目前血量') :
         h('button', { type: 'button', class: 'btn', 'data-fk': hpKey + ':reset',
           onclick: () => { setOverride('hpPct', null); focusNext = hpKey; render(); } }, `恢復沿用（${inheritedHp}%）`),
       s.actingHpPct > hp ? h('small', null, '被動回復後 ', hpBadge(s.actingHpPct)) : null),
+  ];
+  if (s.actingHpPct === 0) return more(prefix, '我方出招前狀態', hpHint, hpControls);
+  return more(prefix, '我方出招前狀態', hpHint, () => [
+    ...hpControls(),
     tera,
     h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
@@ -1302,7 +1308,7 @@ function actRow(R, s, idx) {
   const who = actionPicker(`act:${a.id}:slot`, `第 ${idx + 1} 筆・誰行動`, a.slot, allies,
     v => { a.slot = v; a.key = ''; delete a.boosts; delete a.actor; }, '選擇拍組');
   const mv = actionPicker(`act:${a.id}:key`, `第 ${idx + 1} 筆・招式`, o?.key, moves,
-    v => { a.key = v; delete a.boosts; }, '選擇招式');
+    v => { a.key = v; delete a.boosts; if (a.actor?.hpPct === 0) delete a.actor.hpPct; }, '選擇招式');
   const tg = o && o.pickFoe ? sel(`act:${a.id}:target`, `第 ${idx + 1} 筆・目標`, (S.mode === 'challenge' || S.mode === 'sparring') && !R.foes.left.present ? 'center' : a.target || 'center', POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => [p, `打${POS_ZH[p]}・${R.foes[p].mon}`]), v => { a.target = v; })
     : o && o.pickAlly ? sel(`act:${a.id}:ally`, `第 ${idx + 1} 筆・對象`, a.ally == null ? a.slot : a.ally, [0, 1, 2].filter(i => s.alive[i]).map(i => [i, `給${R.units[i].name}`]), v => { a.ally = Number(v); }) : null;
   // 要害機率是 0% 或 100% 時勾不勾都一樣，鎖住並顯示實際結果
@@ -1321,7 +1327,7 @@ function actRow(R, s, idx) {
     h('div', { class: 'mv' }, mv),
     tg || flags ? h('div', { class: 'opt' }, tg, flags) : null,
     h('button', { type: 'button', class: 'btn is-icon del', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => { S.actions.splice(idx, 1); render(); } }, '✕'),
-    o && o.kind === 'faint' ? null : h('div', { class: 'damage' }, o ? actionField(R, s, idx) : null, s.beforeActor ? actionActorStatus(s, idx) : null,
+    o && o.kind === 'faint' ? (s.beforeActor ? h('div', { class: 'damage' }, actionActorStatus(s, idx)) : null) : h('div', { class: 'damage' }, o ? actionField(R, s, idx) : null, s.beforeActor ? actionActorStatus(s, idx) : null,
       o ? h('div', { class: 'res' }, POS.map(p => h('div', { class: 'cell' + (s.hits[p] ? '' : ' is-none') }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`),
         s.beforeBoosts ? h('b', null, s.hits[p] ? (s.hits[p].zero ? '0' : fmt(s.hits[p].min)) : '—') : null,
         actionFoeStatus(R, s, idx, p)))) : null),

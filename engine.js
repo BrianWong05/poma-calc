@@ -414,6 +414,7 @@
     if (!fallen.length) return;
     for (const unit of fallen) {
       unit.ko = true;
+      unit.hpPct = 0;
       note(state, unit.name + '陷入瀕死');
     }
     const survivors = state.units.filter(alive);
@@ -508,8 +509,10 @@
   }
 
   function setAllyHp(state, unit, percent) {
-    unit.hpPct = clamp(percent, 0, 100);
-    if (unit.hpPct > 0 && unit.hpPct <= 50 && !unit.halfHpUsed && alive(unit)) {
+    if (!alive(unit)) return;
+    if (percent <= 0) return faintAllies(state, [unit.idx]);
+    unit.hpPct = Math.min(percent, 100);
+    if (unit.hpPct <= 50 && !unit.halfHpUsed) {
       unit.halfHpUsed = true;
       fire(state, unit, 'firstHalfHp', { actor: unit });
     }

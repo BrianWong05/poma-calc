@@ -91,7 +91,7 @@
   }
 
   function applyActorStatus(st, u, overrides) {
-    if (Number.isFinite(overrides.hpPct)) E.setAllyHp(st, u, Math.max(1, overrides.hpPct));
+    if (Number.isFinite(overrides.hpPct)) E.setAllyHp(st, u, overrides.hpPct);
     for (const stat of Object.keys(u.stages)) {
       const value = overrides[stat];
       const min = stat === 'crit' ? 0 : -6, max = stat === 'crit' ? 3 : 6;
@@ -207,6 +207,8 @@
     };
 
     // 手動調整
+    const zeroHp = a => Number.isFinite(a?.hpPct) && a.hpPct <= 0;
+    const startsFainted = a => a.ko || zeroHp(a);
     if (Array.isArray(ctx.rules)) st.rules = new Set(ctx.rules);
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};
@@ -216,14 +218,14 @@
       set(a.upPhys, v => { u.upNext.phys = v; }); set(a.upSpec, v => { u.upNext.spec = v; }); set(a.upSync, v => { u.upNext.sync = v; });
       if (typeof a.seNext === 'boolean') u.seNext = a.seNext;
       u.halfHpUsed = a.halfHpUsed === true;
-      if (!a.ko && Number.isFinite(a.hpPct)) {
+      if (!startsFainted(a) && Number.isFinite(a.hpPct)) {
         const spec = u.upNext.spec;
-        E.setAllyHp(st, u, Math.max(1, a.hpPct));
+        E.setAllyHp(st, u, a.hpPct);
         if (!a.halfHpUsed && u.halfHpUsed) base.allies[i].halfHpResult = { hp: u.hpPct, spec: u.upNext.spec - spec };
       }
-      if (a.tera === true) E.terastallize(st, u);
+      if (!startsFainted(a) && a.tera === true) E.terastallize(st, u);
     });
-    E.faintAllies(st, alliesIn.flatMap((a, i) => a && a.ko ? [i] : []));
+    E.faintAllies(st, alliesIn.flatMap((a, i) => a && startsFainted(a) ? [i] : []));
     const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
     applyField(st, fieldIn);
     if (challenge || tower) st.cheer = false;
@@ -240,10 +242,12 @@
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
-      if (a.key === FAINT.key && alive[a.slot]) {
+      const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
+      if ((a.key === FAINT.key || hpFaint) && alive[a.slot]) {
+        const beforeActor = hpFaint ? { hpPct: u.hpPct, status: [] } : null;
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
-        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor: null, beforeBoosts: null,
+        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
           hits: {}, dmg: 0, warn: plain(res.warn), events: plain(res.events), after: res.after });
         continue;
       }
