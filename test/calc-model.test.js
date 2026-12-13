@@ -347,6 +347,13 @@ t('清除異常或單項妨害時保留其他效果', () => {
   assert.deepStrictEqual(r.final.enemies.center.status.sort(), ['poison', 'trap']);
 });
 
+t('計量槽加速可在開場設定、逐招解除或重新開啟', () => {
+  const attack = { slot: 1, key: 'm223' };
+  const toggle = gaugeAccel => ({ ...attack, field: { gaugeAccel } });
+  const r = one({ field: { gaugeAccel: true }, actions: [attack, toggle(false), attack, toggle(true), attack] });
+  assert.deepStrictEqual(r.steps.map(s => s.beforeField.gaugeAccel), [true, true, false, false, true]);
+});
+
 t('場上狀態從該筆出招前生效，後續能沿用或解除', () => {
   const attack = { slot: 1, key: 'm223', target: 'center' };
   const field = { weather: 'rain', terrain: 'electric', zone: 'fighting+ex', syncBuff: 2, cheer: true,
@@ -401,6 +408,31 @@ t('行動中太晶化：某一筆行動前手動太晶化，從那一筆起都�
   assert.deepStrictEqual(steps.map(s => [s.beforeActor.canTera, s.beforeActor.tera]), [[true, false], [true, false], [true, true]]);
   assert.strictEqual(steps[0].dmg, 0);
   assert.ok(steps[2].dmg > 0);
+});
+
+t('開場超級進化：有超級進化的拍組可以手動先超級進化，上場時的效果再發揮一次', () => {
+  const calc = allies => M.run(ctx({ rules: [], allies, actions: [{ slot: 2, key: 'm409' }] }));
+  const plain = calc([]);
+  assert.deepStrictEqual([plain.base.allies[2].canMega, plain.base.allies[2].mega], [true, false]);
+  assert.strictEqual(plain.base.allies[1].canMega, false); // 彩豆沒有超級進化
+  const mega = calc([{}, {}, { mega: true }]);
+  assert.strictEqual(mega.units[2].mega, true);
+  assert.strictEqual(mega.base.allies[2].mega, false); // 開場值不變，畫面才知道這是手動改的
+  // 登場時物理／特殊增強Ｇ1 再發揮一次：下次物理招式威力增強 1 → 2
+  assert.deepStrictEqual([plain.steps[0].beforeBoosts.stages, mega.steps[0].beforeBoosts.stages], [1, 2]);
+  assert.ok(mega.steps[0].dmg > plain.steps[0].dmg);
+  // 開場就瀕死的不會超級進化
+  assert.strictEqual(calc([{}, {}, { mega: true, ko: true }]).units[2].mega, false);
+});
+
+t('行動中超級進化：某一筆行動前手動超級進化，之後的拍組招式不會再超級進化一次', () => {
+  const drain = { slot: 2, key: 'm409' };
+  const steps = M.run(ctx({ rules: [], actions: [drain, { ...drain, actor: { mega: true } }, { slot: 2, key: 'sync' }, drain] })).steps;
+  assert.deepStrictEqual(steps.map(s => [s.beforeActor.canMega, s.beforeActor.mega]), [[true, false], [true, false], [true, true], [true, true]]);
+  assert.ok(steps[1].dmg > steps[0].dmg);
+  assert.ok(steps[1].events.includes('阿爾套裝可爾妮超級進化'));
+  assert.ok(steps[1].events.some(x => /登場時物理/.test(x))); // 再發揮一次的上場時效果也列在這一筆
+  assert.ok(!steps[2].events.some(x => /超級進化|登場時物理/.test(x)));
 });
 
 t('傷害挑戰依弱點與在場數計算，門票及道館規則不套用', () => {
@@ -524,6 +556,103 @@ t('換層後使用塔的傷害規則、弱點及 HP，忽略道館門票和聲�
   assert.strictEqual(run(33).total, 0);
   assert.strictEqual(run(34).foes.right.maxHp, 1246350);
   assert.strictEqual(run(31).foes.center.maxHp, 378);
+});
+
+function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
+  const pair = require('../data/pairs/10245900000.js');
+  return M.run(ctx({
+    pairs: { [pair.id]: pair }, rules: [],
+    team: [{ pairId: pair.id, level: 200, moveLevel: 5, grid }, null, null],
+    allies: [{ hpPct, halfHpUsed }], actions: keys.map(key => ({ slot: 0, key, target: 'center' })),
+  }));
+}
+
+t('瑪俐：非滿血特攻 ×1.4，訓練家招式扣當前 HP 後才生效', () => {
+  const hit = hp => marnie(hp, ['m822']).steps[0].hits.center;
+  assert.strictEqual(hit().min, hit(100).min);
+  assert.ok(Math.abs(hit(99.9).min / hit(100).min - 1.4) < 0.01);
+  const r = marnie(100, ['m12457', 'm822']);
+  assert.strictEqual(r.units[0].hpPct, 90);
+  assert.match(JSON.stringify(r.steps[1].hits.center.lines), /特攻提升４/);
+  assert.strictEqual(marnie(50, ['m12457'], [], true).units[0].hpPct, 45);
+});
+
+t('尖釘的好勝：首次半血回復，拍招保留增強，特殊招式消耗增強', () => {
+  assert.strictEqual(marnie(50.1, []).units[0].upNext.spec, 0);
+  const r = marnie(50, ['sync', 'm822']);
+  assert.strictEqual(r.units[0].hpPct, 90);
+  assert.strictEqual(r.steps[1].beforeBoosts.stages, 3);
+  assert.strictEqual(r.units[0].upNext.spec, 0);
+  assert.strictEqual(marnie(25, [], [], true).units[0].upNext.spec, 0);
+});
+
+t('尖釘的好勝：扣血跨越半血時觸發，再次降至半血不重複', () => {
+  const u = marnie(55, ['m12457']).units[0];
+  assert.strictEqual(u.hpPct, 89.5);
+  assert.strictEqual(u.upNext.spec, 3);
+  const low = marnie(10, ['m12457']).units[0];
+  assert.strictEqual(low.hpPct, 45);
+  assert.strictEqual(low.upNext.spec, 3);
+});
+
+t('瑪俐：非滿血和危機石盤依招式分類，危機包含 25%', () => {
+  const grid = [1024500115, 1024500125, 1024500145];
+  const power = (hp, key) => Number(Object.fromEntries(marnie(hp, [key], grid, true).steps[0].hits.center.lines)['最終威力']);
+  assert.strictEqual(power(100, 'm822'), 223); // 186 × 1.2（伽勒爾的信念）
+  assert.strictEqual(power(25.1, 'm822'), 279);
+  assert.strictEqual(power(25, 'm822'), 334);
+  assert.strictEqual(power(25, 'm6010'), 518); // 240 × 1.2 × 1.8
+  assert.strictEqual(power(100, 'sync'), 300);
+  assert.strictEqual(power(25, 'sync'), 450);
+});
+
+t('逐筆設定 HP：只改行動者，先判定回血與增強，再出招並沿用血量', () => {
+  const pair = require('../data/pairs/10245900000.js');
+  const actions = [
+    { slot: 0, key: 'm12457' },
+    { slot: 0, key: 'm822', actor: { hpPct: 50 } },
+    { slot: 1, key: CROSS },
+    { slot: 0, key: 'm822', actor: { hpPct: 25 } },
+    { slot: 0, key: 'm822' },
+    { slot: 0, key: 'm822', actor: { hpPct: 100 } },
+  ];
+  const run = () => M.run(ctx({ pairs: { ...PAIRS, [pair.id]: pair }, rules: [], actions,
+    team: [{ pairId: pair.id, level: 200, moveLevel: 5 }, team()[1], null] })).steps;
+  const steps = run();
+  assert.deepStrictEqual(steps.map(s => s.beforeActor.hpPct), [100, 90, 100, 90, 25, 25]);
+  assert.deepStrictEqual(steps.map(s => s.actingHpPct), [100, 90, 100, 25, 25, 100]);
+  assert.strictEqual(steps[1].beforeBoosts.stages, 3);
+  assert.strictEqual(steps[3].beforeBoosts.stages, 0);
+  assert.ok(steps[4].hits.center.min > steps[5].hits.center.min);
+  delete actions[3].actor;
+  assert.strictEqual(run()[4].beforeActor.hpPct, 90);
+});
+
+t('開場 0% 直接瀕死，跳過半血被動，0.1% 仍可行動', () => {
+  const r = marnie(0, ['m822']);
+  assert.strictEqual(r.units[0].ko, true);
+  assert.strictEqual(r.units[0].hpPct, 0);
+  assert.strictEqual(r.units[0].upNext.spec, 0);
+  assert.strictEqual(r.steps[0].dmg, 0);
+  assert.strictEqual(marnie(0.1, [], [], true).units[0].hpPct, 0.1);
+});
+
+t('行動 HP 0% 等同瀕死退場，保留原設定以便恢復', () => {
+  const pair = require('../data/pairs/10312400000');
+  const actions = [{ slot: 1, key: CROSS, actor: { hpPct: 0 } }, { slot: 1, key: CROSS }];
+  const run = () => M.run(ctx({ pairs: { ...PAIRS, [pair.id]: pair },
+    team: [{ pairId: pair.id }, { pairId: BEA }, null], actions }));
+  const r = run();
+  assert.strictEqual(r.steps[0].beforeActor.hpPct, 100);
+  assert.strictEqual(r.steps[0].actingHpPct, 0);
+  assert.strictEqual(r.steps[0].opt.kind, 'faint');
+  assert.strictEqual(r.units[1].hpPct, 0);
+  assert.strictEqual(r.final.units[0].upNext.phys, 10);
+  assert.strictEqual(r.steps[1].alive[1], false);
+  assert.strictEqual(r.total, 0);
+  actions[0].actor.hpPct = 1;
+  assert.strictEqual(run().steps[0].opt.key, CROSS);
+  assert.strictEqual(run().steps[1].alive[1], true);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

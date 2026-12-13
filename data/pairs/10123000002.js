@@ -979,9 +979,22 @@
         "kind": "passive",
         "name": "我稍微加快喔！：我方中招後賦予物理增強(１)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11231,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "allyTarget"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次物理招式威力增強１階段。"
       },
       {
@@ -1059,9 +1072,43 @@
         "kind": "passive",
         "name": "我方引發天氣／場地／領域時賦予物理增強(１)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "teamSetWeather",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "self"
+                }
+              ]
+            },
+            {
+              "on": "teamSetTerrain",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "self"
+                }
+              ]
+            },
+            {
+              "on": "teamSetZone",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方使天氣、場地或領域生效時，會提高自己的下次物理招式威力增強１階段。"
       },
       {
@@ -1096,14 +1143,32 @@
         "id": 12012502,
         "name": "天氣場地領域變化時計量槽加速２",
         "desc": "只有在天氣、場地或領域變化時，招式計量槽會累積得較快。",
-        "notes": "此效果尚未模擬。",
+        "gaugeAccel": [
+          {
+            "n": 2,
+            "cond": {
+              "k": "anyField"
+            }
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky12012502"
       },
       {
         "id": 16030702,
         "name": "天氣場地領域變化時拍組招式↑Ｇ２",
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.2,
+            "cond": {
+              "k": "anyField"
+            },
+            "who": "allies"
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky16030702"
       }
     ],
