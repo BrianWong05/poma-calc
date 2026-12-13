@@ -1729,4 +1729,35 @@ t('也慈「百花怒放晶光轉轉」：對手陷入中毒或劇毒都會開�
   }
 });
 
+t('「天氣場地領域變化時」的兩個幸運技能：每組拍組都以場上有天氣／場地／領域（anyField）編碼', () => {
+  const fs = require('fs');
+  const dir = path.join(__dirname, '..', 'data', 'pairs');
+  const want = {
+    '天氣場地領域變化時計量槽加速２': l => assert.deepStrictEqual(l.gaugeAccel, [{ n: 2, cond: { k: 'anyField' } }]),
+    '天氣場地領域變化時拍組招式↑Ｇ２': l => assert.deepStrictEqual(l.power, [{ scope: 'sync', value: 0.2, cond: { k: 'anyField' }, who: 'allies' }]),
+  };
+  const bad = [];
+  let seen = 0;
+  for (const f of fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f))) {
+    const pair = require(path.join(dir, f));
+    for (const l of pair.luckyExclusive || []) {
+      if (!want[l.name]) continue;
+      seen++;
+      try { want[l.name](l); } catch { bad.push(`${pair.short} ${l.name}`); }
+    }
+  }
+  assert.strictEqual(seen, 68); // 34 組拍組各帶這兩個
+  assert.deepStrictEqual(bad, []);
+});
+
+t('烏栗：幸運技能「天氣場地領域變化時拍組招式↑Ｇ２」場上有天氣時我方拍組招式 +20%，沒有天氣／場地／領域時不加', () => {
+  const pair = require('../data/pairs/10357000000.js');
+  const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, lucky: 'ex16030702' }, null, null], pairs: { [pair.id]: pair } });
+  const lines = () => JSON.stringify(E.calcDamage(st, st.units[0], pair.sync, 'center', { forceCrit: false }).lines);
+  st.field.weather = null; st.field.terrain = null; st.field.zone = null;
+  assert.doesNotMatch(lines(), /天氣場地領域變化時拍組招式↑Ｇ２/);
+  st.field.weather = { key: 'sunny', ex: false, until: Infinity };
+  assert.match(lines(), /天氣場地領域變化時拍組招式↑Ｇ２ \+20%/);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
