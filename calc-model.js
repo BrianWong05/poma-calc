@@ -91,6 +91,7 @@
   }
 
   function applyActorStatus(st, u, overrides) {
+    if (Number.isFinite(overrides.hpPct)) E.setAllyHp(st, u, overrides.hpPct);
     for (const stat of Object.keys(u.stages)) {
       const value = overrides[stat];
       const min = stat === 'crit' ? 0 : -6, max = stat === 'crit' ? 3 : 6;
@@ -149,9 +150,9 @@
    *   rules:  [ 'A', 'N', 'S', … ]（引擎 RULE_ZH 的代碼；沒填就照這一輪的規則）,
    *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
-   *   allies: [ { atk, spa, tera?:true（開場就太晶化，不用等拍組招式） } ×3 ],
+   *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式） } ×3 ],
    *   field:  { syncBuff, weather, terrain, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
-   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）}, boosts?:{phys, spec, sync, seNext} } ],
+   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。
    * }
@@ -206,6 +207,8 @@
     };
 
     // 手動調整
+    const zeroHp = a => Number.isFinite(a?.hpPct) && a.hpPct <= 0;
+    const startsFainted = a => a.ko || zeroHp(a);
     if (Array.isArray(ctx.rules)) st.rules = new Set(ctx.rules);
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};
@@ -214,9 +217,15 @@
       // 舊存檔的起始增強仍然先套用，後續隊友給的階數才能照原本順序累加。
       set(a.upPhys, v => { u.upNext.phys = v; }); set(a.upSpec, v => { u.upNext.spec = v; }); set(a.upSync, v => { u.upNext.sync = v; });
       if (typeof a.seNext === 'boolean') u.seNext = a.seNext;
-      if (a.tera === true) E.terastallize(st, u);
+      u.halfHpUsed = a.halfHpUsed === true;
+      if (!startsFainted(a) && Number.isFinite(a.hpPct)) {
+        const spec = u.upNext.spec;
+        E.setAllyHp(st, u, a.hpPct);
+        if (!a.halfHpUsed && u.halfHpUsed) base.allies[i].halfHpResult = { hp: u.hpPct, spec: u.upNext.spec - spec };
+      }
+      if (!startsFainted(a) && a.tera === true) E.terastallize(st, u);
     });
-    E.faintAllies(st, alliesIn.flatMap((a, i) => a && a.ko ? [i] : []));
+    E.faintAllies(st, alliesIn.flatMap((a, i) => a && startsFainted(a) ? [i] : []));
     const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
     applyField(st, fieldIn);
     if (challenge || tower) st.cheer = false;
@@ -233,10 +242,12 @@
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
-      if (a.key === FAINT.key && alive[a.slot]) {
+      const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
+      if ((a.key === FAINT.key || hpFaint) && alive[a.slot]) {
+        const beforeActor = hpFaint ? { hpPct: u.hpPct, status: [] } : null;
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
-        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor: null, beforeBoosts: null,
+        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
           hits: {}, dmg: 0, warn: plain(res.warn), events: plain(res.events), after: res.after });
         continue;
       }
@@ -257,10 +268,12 @@
         if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
       }
       const beforeActor = opt ? {
-        stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u),
+        hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u),
         status: Object.keys(u.status).filter(k => u.status[k].until > st.t && u.status[k].acts > 0),
       } : null;
       if (opt && a.actor) applyActorStatus(st, u, a.actor);
+      // 記下被動回復後、招式扣血前的 HP，後續行動還會修改同一個 unit。
+      const actingHpPct = opt ? u.hpPct : null;
       let beforeBoosts = null;
       if (opt && opt.attack) {
         const kind = opt.kind === 'move' ? opt.move.cat : opt.kind;
@@ -278,7 +291,7 @@
         hits[hh.pos] = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
         dealt[hh.pos] += hits[hh.pos].dealt;
       }
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after });
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after });
     }
     st.cfg.critAssume = critDefault;
 
