@@ -219,7 +219,24 @@
         "id": 99024501,
         "name": "率領群體的鋼鐵光輝",
         "desc": "當使出「鋼鐵祈願」時，會讓發動拍組招式所需的行動數減少１次。當使出「鋼鐵祈願」時，會提高自己的下次特殊招式威力增強２階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterMove",
+            "moveId": 19670,
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              },
+              {
+                "op": "upNext",
+                "n": 2,
+                "cat": "spec",
+                "who": "self"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 99024601,
@@ -681,9 +698,9 @@
         "kind": "passive",
         "name": "鋼鐵領域時拍組招式威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.9, "cond": { "k": "zone", "type": "steel" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為鋼鐵領域時，會提高拍組招式的威力。"
       },
       {
@@ -865,9 +882,9 @@
         "kind": "passive",
         "name": "加農光炮：鋼鐵領域時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": { "k": "zone", "type": "steel" }, "moveId": 430 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為鋼鐵領域時，會提高招式的威力。"
       },
       {
@@ -1046,14 +1063,32 @@
         "id": 12012502,
         "name": "天氣場地領域變化時計量槽加速２",
         "desc": "只有在天氣、場地或領域變化時，招式計量槽會累積得較快。",
-        "notes": "此效果尚未模擬。",
+        "gaugeAccel": [
+          {
+            "n": 2,
+            "cond": {
+              "k": "anyField"
+            }
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky12012502"
       },
       {
         "id": 16030702,
         "name": "天氣場地領域變化時拍組招式↑Ｇ２",
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.2,
+            "cond": {
+              "k": "anyField"
+            },
+            "who": "allies"
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky16030702"
       }
     ],

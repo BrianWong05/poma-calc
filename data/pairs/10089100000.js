@@ -259,7 +259,19 @@
         "id": 15012309,
         "name": "等待攻擊時計數加速２次９",
         "desc": "當使出會變成等待出招狀態或等待攻擊狀態的招式且攻擊成功時，會讓發動拍組招式所需的行動數減少２次。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "moveId": 553,
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -2
+              }
+            ]
+          }
+        ],
+        "notes": "冰凍伏特是兩段式招式，引擎不模擬等待，以使出冰凍伏特攻擊成功的當下表示。"
       },
       {
         "id": 22010101,
@@ -655,9 +667,9 @@
         "kind": "passive",
         "name": "對手特攻下降時拍組招式威力提升６",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.6, "cond": { "k": "targetStatDown", "stat": "spa" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手的特攻降低時，會提高自己的拍組招式的威力。"
       },
       {
@@ -1108,9 +1120,9 @@
         "kind": "passive",
         "name": "冰凍光束：效果絕佳時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 58 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {
@@ -1140,9 +1152,9 @@
         "kind": "passive",
         "name": "對手異常時拍組招式威力提升６",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.6, "cond": "targetAilment" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入異常狀態時，會提高自己的拍組招式的威力。"
       },
       {

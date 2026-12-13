@@ -1031,9 +1031,22 @@
         "kind": "passive",
         "name": "寶可夢使出變化招式時賦予特殊增強(２)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "cat": "status",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出變化招式時，會提高自己的下次特殊招式威力增強２階段。"
       },
       {

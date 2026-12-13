@@ -470,9 +470,9 @@
         "kind": "passive",
         "name": "飛葉快刀：效果絕佳時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 75 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {
@@ -661,9 +661,22 @@
         "kind": "passive",
         "name": "首次危機時賦予特殊增強２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "spec",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到 25% 以下）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會提高自己的下次特殊招式威力增強２階段。"
       },
       {
@@ -882,9 +895,22 @@
         "kind": "passive",
         "name": "邁向勝利的韌性：我方中招後賦予特殊增強(１)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 10007,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "spec",
+                  "who": "allyTarget"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次特殊招式威力增強１階段。"
       },
       {
@@ -898,9 +924,9 @@
         "kind": "passive",
         "name": "青草場地時拍組招式威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.5, "cond": { "k": "terrain", "type": "grass" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當場地為青草場地時，會提高拍組招式的威力。"
       },
       {
@@ -1053,9 +1079,9 @@
         "kind": "passive",
         "name": "拍組極巨化招式效果絕佳時威力提升３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "max", "value": 0.3, "cond": "superEffective" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該拍組極巨化招式的威力。"
       },
       {
@@ -1090,14 +1116,32 @@
         "id": 12012502,
         "name": "天氣場地領域變化時計量槽加速２",
         "desc": "只有在天氣、場地或領域變化時，招式計量槽會累積得較快。",
-        "notes": "此效果尚未模擬。",
+        "gaugeAccel": [
+          {
+            "n": 2,
+            "cond": {
+              "k": "anyField"
+            }
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky12012502"
       },
       {
         "id": 16030702,
         "name": "天氣場地領域變化時拍組招式↑Ｇ２",
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.2,
+            "cond": {
+              "k": "anyField"
+            },
+            "who": "allies"
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky16030702"
       }
     ],

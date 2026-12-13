@@ -245,7 +245,47 @@
         "id": 99025901,
         "name": "未來的鋼刃",
         "desc": "當自己使出「驅勁能量」或我方使場地變成電氣場地時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterMove",
+            "moveId": 19170,
+            "do": [
+              {
+                "op": "upNext",
+                "n": 3,
+                "cat": "phys",
+                "who": "self"
+              },
+              {
+                "op": "upNext",
+                "n": 3,
+                "cat": "spec",
+                "who": "self"
+              }
+            ]
+          },
+          {
+            "on": "teamSetTerrain",
+            "if": {
+              "k": "setField",
+              "key": "electric"
+            },
+            "do": [
+              {
+                "op": "upNext",
+                "n": 3,
+                "cat": "phys",
+                "who": "self"
+              },
+              {
+                "op": "upNext",
+                "n": 3,
+                "cat": "spec",
+                "who": "self"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 99026001,
@@ -1019,9 +1059,9 @@
         "kind": "passive",
         "name": "特攻提升時威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": { "k": "selfStatUp", "stat": "spa" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己的特攻提高時，會提高招式的威力。"
       },
       {

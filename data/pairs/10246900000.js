@@ -1125,9 +1125,29 @@
         "kind": "passive",
         "name": "招式後賦予物理／特殊增強(１)Ｇ９",
         "effect": {
-          "notes": "這格沒有綁定招式，遊戲說明只寫「招式成功時」，無法判斷是哪些招式觸發，尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "requireHit": true,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "allies"
+                },
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "spec",
+                  "who": "allies"
+                }
+              ]
+            }
+          ],
+          "notes": "這格沒有綁定招式，遊戲說明只寫「招式成功時」。照其他沒綁招式的「招式後…」格子（例如「招式後招式計量槽２↑９」）的慣例，當成自己的寶可夢招式成功時觸發（afterMove＋requireHit），訓練家招式不算。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
       }
     ],

@@ -196,7 +196,9 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "syncByTotalStages": "enemy",
+      "notes": "依 Pasionavi，目標能力降幅合計每階 +120% ÷ 18，18 階達到 ×2.2。"
     },
     "max": null,
     "passives": [
@@ -204,7 +206,25 @@
         "id": 99013401,
         "name": "雅典娜的威懾",
         "desc": "首次上場時，會降低對手全體拍組的攻擊和特攻２階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "stat",
+                "who": "opps",
+                "stat": "atk",
+                "n": -2
+              },
+              {
+                "op": "stat",
+                "who": "opps",
+                "stat": "spa",
+                "n": -2
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 22010309,
@@ -413,9 +433,21 @@
         "kind": "passive",
         "name": "上場時攻擊下降Ｇ１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "atk",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的攻擊１階段。"
       },
       {
@@ -429,9 +461,9 @@
         "kind": "passive",
         "name": "對手妨害狀態時拍組招式提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "value": 0.5, "cond": "targetInterference" }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
       },
       {
@@ -766,9 +798,22 @@
         "kind": "passive",
         "name": "刺耳聲：對手中寶可夢招式後防禦下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 103,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "def",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的防禦１階段。"
       },
       {
@@ -908,9 +953,21 @@
         "kind": "passive",
         "name": "上場時特攻下降Ｇ１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "上場時，會降低對手全體拍組的特攻１階段。"
       },
       {

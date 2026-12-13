@@ -347,6 +347,13 @@ t('清除異常或單項妨害時保留其他效果', () => {
   assert.deepStrictEqual(r.final.enemies.center.status.sort(), ['poison', 'trap']);
 });
 
+t('計量槽加速可在開場設定、逐招解除或重新開啟', () => {
+  const attack = { slot: 1, key: 'm223' };
+  const toggle = gaugeAccel => ({ ...attack, field: { gaugeAccel } });
+  const r = one({ field: { gaugeAccel: true }, actions: [attack, toggle(false), attack, toggle(true), attack] });
+  assert.deepStrictEqual(r.steps.map(s => s.beforeField.gaugeAccel), [true, true, false, false, true]);
+});
+
 t('場上狀態從該筆出招前生效，後續能沿用或解除', () => {
   const attack = { slot: 1, key: 'm223', target: 'center' };
   const field = { weather: 'rain', terrain: 'electric', zone: 'fighting+ex', syncBuff: 2, cheer: true,
