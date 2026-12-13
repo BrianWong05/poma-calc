@@ -148,6 +148,12 @@ button.unit-h:active { background: var(--color-fill); }
 .facts b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-ink); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
 .chip { display: inline-flex; align-items: center; gap: var(--space-3xs); padding: var(--space-4xs) var(--space-xs); border-radius: var(--radius-pill); background: var(--color-fill); font-size: var(--text-xs); color: var(--color-ink); white-space: nowrap; }
+.hp-input { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--space-xs); align-items: center; }
+.hp-input input[type="range"] { width: 100%; min-width: 0; margin: 0; height: var(--ctl-h); cursor: pointer; }
+.fld:has(.hp-full) .hp-input { accent-color: #16613d; }
+.fld:has(.hp-reduced) .hp-input { accent-color: #15548b; }
+.fld:has(.hp-low) .hp-input { accent-color: #894000; }
+.fld:has(.hp-pinch) .hp-input { accent-color: #a01424; }
 .hp-badge { display: inline-block; padding: 1px 7px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hp-full { color: #16613d; background: #d9f6e6; }
 .hp-reduced { color: #15548b; background: #e0efff; }
@@ -598,6 +604,30 @@ function hpBadge(pct, showValue = true) {
     : pct < 100 ? ['reduced', '非滿血'] : ['full', '滿血'];
   return h('span', { class: 'hp-badge hp-' + tone }, showValue ? `HP ${+pct.toFixed(2)}% · ${label}` : label);
 }
+function hpField(fk, name, label, value, on) {
+  const title = `${name}・${label}`;
+  const badge = hpBadge(value, false);
+  const number = numIn(fk, title, +value.toFixed(2), 1, 100, on, 0.1);
+  const slider = h('input', { type: 'range', min: 1, max: 100, step: 0.1, value,
+    'aria-label': title + '滑桿', 'data-fk': fk + ':slider',
+    onchange: () => { on(slider.valueAsNumber); render(); } });
+  // 拖曳時只更新這組控制項，放開後才重算行動並重建頁面。
+  function preview(pct) {
+    const next = hpBadge(pct, false);
+    badge.className = next.className;
+    badge.textContent = next.textContent;
+  }
+  slider.oninput = () => {
+    number.value = slider.value;
+    preview(slider.valueAsNumber);
+  };
+  number.oninput = () => {
+    if (!Number.isFinite(number.valueAsNumber)) return;
+    slider.value = number.value;
+    preview(slider.valueAsNumber);
+  };
+  return grp(label + '　', h('div', { class: 'hp-input' }, slider, number), badge);
+}
 function numIn(fk, label, value, min, max, on, step) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'decimal', 'aria-label': label, min, max, step: step || 1, value: value == null ? '' : value, 'data-fk': fk,
     onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Number(e.target.value)))); render(); } });
@@ -836,7 +866,7 @@ function allyCard(R, i) {
   const halfHp = u.passives.find(p => p.triggers?.some(t => t.on === 'firstHalfHp'));
   const body = [
     pairSel,
-    fld('開場剩餘 HP %　', numIn(`ally:${i}:hp`, `${SLOT_ZH[i]}・開場剩餘 HP %`, o.hpPct ?? 100, 1, 100, v => { o.hpPct = v; }, 0.1), hpBadge(o.hpPct ?? 100, false)),
+    hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.hpPct ?? 100, v => { o.hpPct = v; }),
     halfHp ? chk(`ally:${i}:halfHpUsed`, `開場前已觸發「${halfHp.name}」`, !!o.halfHpUsed, v => { o.halfHpUsed = v; }) : null,
     halfHp && b.halfHpResult
       ? h('small', null, `${halfHp.name}：回復後 `, hpBadge(b.halfHpResult.hp), `，下次特殊招式威力增強 +${b.halfHpResult.spec} 階`) : null,
@@ -1058,12 +1088,12 @@ function actionActorStatus(s, idx) {
   const inheritedHp = +before.hpPct.toFixed(2);
   const hpHint = h('span', null, hpBadge(s.actingHpPct), changed ? `・已改 ${changed} 項` : null);
   return more(prefix, '我方出招前狀態', hpHint, () => [
-    grp('出招前剩餘 HP %　', h('div', { class: 'line' },
-      numIn(hpKey, `${name}・出招前剩餘 HP %`, +hp.toFixed(2), 1, 100, v => setOverride('hpPct', v), 0.1),
+    hpField(hpKey, name, '出招前剩餘 HP %', hp, v => setOverride('hpPct', v)),
+    h('div', { class: 'line' },
       overrides.hpPct == null ? h('small', null, '沿用目前血量') :
         h('button', { type: 'button', class: 'btn', 'data-fk': hpKey + ':reset',
           onclick: () => { setOverride('hpPct', null); focusNext = hpKey; render(); } }, `恢復沿用（${inheritedHp}%）`),
-      s.actingHpPct > hp ? h('small', null, '被動回復後 ', hpBadge(s.actingHpPct)) : null), hpBadge(hp, false)),
+      s.actingHpPct > hp ? h('small', null, '被動回復後 ', hpBadge(s.actingHpPct)) : null),
     tera,
     h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
