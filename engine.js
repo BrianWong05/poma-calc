@@ -771,7 +771,7 @@
       case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
       case 'targetRebuff': return tgt && Object.values(tgt.rebuff).some(n => n < 0);
       case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && Object.values(e.rebuff).some(n => n < 0));
-      case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind : ABNORMAL.includes(k)));
+      case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'teamMoves': return (state.pokemonMoves || 0) >= c.n;
       case 'teamSyncUsed': return state.syncCount > 0;
