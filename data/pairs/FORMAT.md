@@ -131,6 +131,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond)
   targetsAllScope: 'moveAndSync',   // 「攻擊對象會變成全體」：這個範圍內原本打單體的攻擊改打全體，威力不分攤
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」 (attack moves only; status moves keep their cost)
+  statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
   notes: '...'

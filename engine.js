@@ -967,7 +967,7 @@
     const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
     const statBoosts = unit.passives.filter(p => p.statMultiplier?.stat === attackStat &&
       checkCond(state, unit, p.statMultiplier.cond, {}));
-    for (const p of statBoosts) L(p.name, `剩餘 HP ${+unit.hpPct.toFixed(2)}% ×${p.statMultiplier.value}`);
+    for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
     function statsFor(isCrit) {
       const isPhys = move.cat === 'phys';
