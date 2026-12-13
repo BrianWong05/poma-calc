@@ -249,7 +249,9 @@
         "id": 99025401,
         "name": "極巨化・伸展台",
         "desc": "當天氣為下雨時，會提高拍組極巨化招式的威力。拍組極巨化招式的攻擊對象會變成全體。受到此被動技能效果影響的拍組極巨化招式的攻擊，即使對象為複數，威力也不會降低。",
-        "notes": "此效果尚未模擬。"
+        "maxTargetsAll": true,
+        "maxHitsAllNoSpread": true,
+        "notes": "「當天氣為下雨時，會提高拍組極巨化招式的威力」遊戲文字沒有數字，未模擬。"
       },
       {
         "id": 99025501,
@@ -272,7 +274,41 @@
         "id": 17081709,
         "name": "我方引發天氣／場地／領域時賦予特殊增強(１)Ｇ９",
         "desc": "當我方使天氣、場地或領域生效時，會提高我方全體拍組的下次特殊招式威力增強１階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "teamSetWeather",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "spec",
+                "who": "allies"
+              }
+            ]
+          },
+          {
+            "on": "teamSetTerrain",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "spec",
+                "who": "allies"
+              }
+            ]
+          },
+          {
+            "on": "teamSetZone",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "spec",
+                "who": "allies"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": {
@@ -1147,9 +1183,22 @@
         "kind": "passive",
         "name": "心情讚爆！：我方中招後特攻提升２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11062,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allyTarget",
+                  "stat": "spa",
+                  "n": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
       },
       {

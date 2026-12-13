@@ -102,7 +102,7 @@
         "name": "破壞光線",
         "desc": "沒有追加效果。",
         "group": "move",
-        "type": "normal",
+        "type": "rock",
         "cat": "spec",
         "power": 223,
         "acc": 90,
@@ -212,7 +212,10 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "powerByStatStage": "spa",
+      "statStageDivisor": 6,
+      "notes": "依 Pasionavi，每階增加六分之一，6 階達到 ×2。"
     },
     "max": null,
     "passives": [
@@ -239,13 +242,25 @@
         "id": 17099109,
         "name": "我方引發鬥陣時賦予特殊增強(１)Ｇ９",
         "desc": "當我方將我方場地變成任一鬥陣時，會提高我方全體拍組的下次特殊招式威力增強１階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "teamSetCircle",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "spec",
+                "who": "allies"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 13050701,
         "name": "岩石屬性替換",
         "desc": "一般屬性的招式會變成岩石屬性。",
-        "notes": "此效果尚未模擬。"
+        "notes": "「一般屬性的招式會變成岩石屬性」已直接寫在招式的屬性上（破壞光線）。"
       }
     ],
     "saPassive": null,

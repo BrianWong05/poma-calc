@@ -230,13 +230,61 @@
         "id": 17092509,
         "name": "我方引發天氣／場地／領域時賦予物理增強(１)Ｇ９",
         "desc": "當我方使天氣、場地或領域生效時，會提高我方全體拍組的下次物理招式威力增強１階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "teamSetWeather",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
+          },
+          {
+            "on": "teamSetTerrain",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
+          },
+          {
+            "on": "teamSetZone",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 19070801,
         "name": "自身引發冰柱領域時場地變成神奧鬥陣（物理）",
         "desc": "當自己使冰柱領域生效時，會讓我方場地變成神奧鬥陣（物理）。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "selfSetZone",
+            "zoneType": "ice",
+            "do": [
+              {
+                "op": "circle",
+                "key": "sinnoh_phys",
+                "name": "神奧鬥陣（物理）",
+                "cat": "phys",
+                "tag": "神奧"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,
@@ -651,9 +699,22 @@
         "kind": "passive",
         "name": "不完美：我方中招後賦予物理增強(２)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11949,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "phys",
+                  "who": "allyTarget"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次物理招式威力增強２階段。"
       },
       {
