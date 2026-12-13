@@ -221,7 +221,20 @@
         "id": 19057101,
         "name": "首次上場時場地變成神奧鬥陣（防禦）",
         "desc": "首次上場時，會讓我方場地變成神奧鬥陣（防禦）。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "circle",
+                "key": "sinnoh_def",
+                "name": "神奧鬥陣（防禦）",
+                "cat": "def",
+                "tag": "神奧"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,

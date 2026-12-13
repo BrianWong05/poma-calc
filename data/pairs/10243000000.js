@@ -229,7 +229,19 @@
         "id": 16020101,
         "name": "首次拍組招式後招式次數回復１",
         "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterSync",
+            "first": true,
+            "do": [
+              {
+                "op": "restoreUse",
+                "moveId": 19100,
+                "n": 1
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": {
