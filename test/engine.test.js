@@ -1607,4 +1607,19 @@ t('小春 閃電猛衝／Ｖ・閃電猛衝、小青 全開猛撞／Ｓ・全開
   }
 });
 
+t('小智：石盤「打雷：危機時威力提升５」只在 HP 25% 以下時讓打雷 +50%', () => {
+  const pair = require('../data/pairs/10264000000.js');
+  const st = gridBattle('10264000000', [1026400044]);
+  const u = st.units[0];
+  const lines = m => JSON.stringify(E.calcDamage(st, u, m, 'center', { forceCrit: false }).lines);
+  const thunder = pair.moves.find(m => m.id === 87), buddy = pair.moves.find(m => m.id === 6001);
+  assert.doesNotMatch(lines(thunder), /危機時威力提升５/);
+  u.hpPct = 25.1;
+  assert.doesNotMatch(lines(thunder), /危機時威力提升５/);
+  u.hpPct = 25;
+  assert.match(lines(thunder), /打雷：危機時威力提升５ \+50%/);
+  assert.doesNotMatch(lines(buddy), /危機時威力提升５/);
+  assert.doesNotMatch(lines(pair.sync), /危機時威力提升５/);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
