@@ -2174,4 +2174,72 @@ t('Pasionavi：阿渡特攻和冬季莉莉艾速度每階增加六分之一', ()
   }
 });
 
+t('變化招式寫在 onHit 的效果會套用（鬼火、共鳴戰吼），標記沒命中時不套用', () => {
+  const use = (id, moveId, miss) => {
+    const st = rosterBattle(id);
+    const u = st.units[0];
+    for (const m of u.moves) u.open[m.id] = true;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+    return st.enemies;
+  };
+  assert(use('10108100000', 261).center.status.burn);                     // 美極套裝北尚 鬼火
+  assert(!use('10108100000', 261, true).center.status.burn);
+  for (const e of Object.values(use('10089100000', 6004)))                 // 美極套裝N 共鳴戰吼：對手全體攻擊、特攻 −2
+    assert.deepStrictEqual([e.stages.atk, e.stages.spa], [-2, -2], e.mon);
+});
+
+t('美極套裝鬥也：石盤「Ｘ屬性攻擊時能力下降」只在使出該屬性的寶可夢招式命中時降低目標能力', () => {
+  const base = require('../data/pairs/10020100000.js');
+  const cells = { bugSpa: 1002010017, bugSpd: 1002010020, waterDef: 1002010021, fireAtk: 1002010047 };
+  // 高科技光炮（546）是蟲屬性；把它改成別的屬性來檢查屬性篩選
+  const drops = (cellIds, techType) => {
+    const pair = JSON.parse(JSON.stringify(base));
+    if (techType) pair.moves.find(m => m.id === 546).type = techType;
+    const st = battle(pair, {
+      team: [{ pairId: pair.id, level: 150, moveLevel: 5, grid: cellIds }, null, null],
+      pairs: { [pair.id]: pair },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 },
+    });
+    const e = st.enemies.center;
+    e.defDropImmune = false; e.weak = null;
+    E.act(st, { slot: 0, kind: 'move', moveId: 546, target: 'center' });
+    return ['atk', 'def', 'spa', 'spd'].map(k => e.stages[k] || 0);
+  };
+  const all = Object.values(cells);
+  assert.deepStrictEqual(drops(all), [0, 0, -1, -1]);            // 蟲：特攻、特防 −1
+  assert.deepStrictEqual(drops(all, 'water'), [0, -1, 0, 0]);    // 水：防禦 −1
+  assert.deepStrictEqual(drops(all, 'fire'), [-1, 0, 0, 0]);     // 火：攻擊 −1
+  assert.deepStrictEqual(drops([], 'water'), [0, 0, 0, 0]);
+});
+
+t('美極套裝鬥也：石盤「效果絕佳時速度下降２階段９」只在效果絕佳時降低目標速度 2 階', () => {
+  const spe = (cells, weak) => {
+    const st = gridBattle('10020100000', cells);
+    st.enemies.center.weak = weak;
+    E.act(st, { slot: 0, kind: 'move', moveId: 546, target: 'center' });   // 高科技光炮（蟲）
+    return st.enemies.center.stages.spe || 0;
+  };
+  assert.strictEqual(spe([1002010010], 'bug'), -2);
+  assert.strictEqual(spe([1002010010], 'fire'), 0);
+  assert.strictEqual(spe([], 'bug'), 0);
+});
+
+t('雅典娜：石盤「刺耳聲：對手中寶可夢招式後防禦下降９」只跟著刺耳聲多降 1 階防禦', () => {
+  const def = (cells, moveId) => {
+    const st = gridBattle('10142000000', cells);
+    st.enemies.center.defDropImmune = false;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return st.enemies.center.stages.def || 0;
+  };
+  assert.strictEqual(def([], 103), -2);                // 刺耳聲本身 −2
+  assert.strictEqual(def([1014200032], 103), -3);
+  assert.strictEqual(def([1014200032], 51), 0);        // 溶解液不算
+});
+
+t('雅典娜：石盤「上場時攻擊下降Ｇ１」「上場時特攻下降Ｇ１」開場降低對手全體攻擊、特攻 1 階', () => {
+  const st = gridBattle('10142000000', [1014200013, 1014200042]);
+  for (const e of Object.values(st.enemies)) assert.deepStrictEqual([e.stages.atk, e.stages.spa], [-1, -1], e.mon);
+  for (const e of Object.values(gridBattle('10142000000', []).enemies)) assert.deepStrictEqual([e.stages.atk || 0, e.stages.spa || 0], [0, 0], e.mon);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

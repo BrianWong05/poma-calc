@@ -389,6 +389,7 @@
         if (tr.moveId && (!ctx.move || ctx.move.id !== tr.moveId)) continue;
         if (tr.group && (!ctx.move || ctx.move.group !== tr.group)) continue;
         if (tr.cat && (!ctx.move || ctx.move.cat !== tr.cat)) continue;
+        if (tr.moveType && (!ctx.move || ctx.move.type !== tr.moveType)) continue;
         if (tr.zoneType && tr.zoneType !== ctx.zoneType) continue;
         if (tr.otherOnly && ctx.self) continue;
         if (tr.if && !checkCond(state, unit, tr.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
@@ -1449,10 +1450,11 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
-    if (move.onHit && landed && !missed) {
-      const selectedTarget = hitTargets.includes(action.target) ? action.target : hitTargets[0];
+    // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
+    if (move.onHit && ctx.hit) {
+      const selectedTarget = ctx.hitTargets.includes(action.target) ? action.target : ctx.hitTargets[0];
       applyEffects(state, u, move.onHit, { ...ctx, selectedTarget });
     }
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
