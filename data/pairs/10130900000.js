@@ -206,16 +206,8 @@
       "gauge": 0,
       "uses": 0,
       "target": "opp1",
-      "powerByTargetDrops": [
-        "atk",
-        "def",
-        "spa",
-        "spd",
-        "spe",
-        "acc",
-        "eva"
-      ],
-      "notes": "「對手的能力降低得越多，威力就越大」：遊戲表沒有給倍率，這裡沿用引擎對同類招式的近似（對手七項能力降幅合計 ÷ 42，威力最多 ×2）。"
+      "syncByTotalStages": "enemy",
+      "notes": "依 Pasionavi，目標能力降幅合計每階 +120% ÷ 18，18 階達到 ×2.2。"
     },
     "max": null,
     "passives": [

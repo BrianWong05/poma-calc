@@ -219,7 +219,9 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "syncByTotalStages": "self",
+      "notes": "依 Pasionavi，自己能力升幅（含要害率）合計每階 +120% ÷ 18，18 階達到 ×2.2。"
     },
     "max": null,
     "passives": [
@@ -227,7 +229,8 @@
         "id": 18095201,
         "name": "能力下降反轉",
         "desc": "當自己的能力降低時，不但不會降低反而等量提高該能力。",
-        "notes": "此效果尚未模擬。"
+        "reverseStatDrop": true,
+        "notes": "對手造成的能力降低由引擎的 reverseStatDrop 改成等量提高。"
       },
       {
         "id": 18090101,

@@ -233,13 +233,39 @@
         "id": 17093401,
         "name": "首次惡顏祈願次數為０時拍組招式增強１０",
         "desc": "當「惡顏祈願」的使用次數首次變成０時，會提高自己的下次拍組招式威力增強１０階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "firstDepleteMove",
+            "moveId": 19660,
+            "do": [
+              {
+                "op": "upNext",
+                "n": 10,
+                "cat": "sync",
+                "who": "self"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 17093509,
         "name": "自身引發惡顏領域時賦予物理增強(１)Ｇ９",
         "desc": "當自己使惡顏領域生效時，會提高我方全體拍組的下次物理招式威力增強１階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "selfSetZone",
+            "zoneType": "dark",
+            "do": [
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,
