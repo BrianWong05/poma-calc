@@ -118,6 +118,7 @@
       zone: fieldValue(st.field.zone, 'type'),
       weather: fieldValue(st.field.weather, 'key'),
       terrain: fieldValue(st.field.terrain, 'type'),
+      gaugeAccel: E.hasGaugeAccel(st),
       oppPhysDR: st.field.oppPhysDR, oppSpecDR: st.field.oppSpecDR,
       circles: Object.values(st.field.circles).map(c => ({ region: c.tag, cat: c.cat, level: Math.min(3, c.level || 1) })),
     };
@@ -125,6 +126,7 @@
 
   function applyField(st, fieldIn) {
     if (typeof fieldIn.cheer === "boolean") st.cheer = fieldIn.cheer;
+    if (typeof fieldIn.gaugeAccel === 'boolean') st.field.gaugeAccel = fieldIn.gaugeAccel ? { until: Infinity } : null;
     set(fieldIn.syncBuff, v => { st.syncBuff = v; });
     set(fieldIn.zone, v => { st.field.zone = v === 'none' ? null : { type: v.replace('+ex', ''), ex: /\+ex$/.test(v), until: Infinity }; });
     for (const [field, key, choices] of [['weather', 'key', WEATHER], ['terrain', 'type', TERRAIN]]) {
@@ -153,7 +155,7 @@
    *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化） } ×3 ],
-   *   field:  { syncBuff, weather, terrain, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
+   *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
    *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。

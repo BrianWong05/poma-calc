@@ -389,6 +389,7 @@
         if (tr.moveId && (!ctx.move || ctx.move.id !== tr.moveId)) continue;
         if (tr.group && (!ctx.move || ctx.move.group !== tr.group)) continue;
         if (tr.cat && (!ctx.move || ctx.move.cat !== tr.cat)) continue;
+        if (tr.moveType && (!ctx.move || ctx.move.type !== tr.moveType)) continue;
         if (tr.zoneType && tr.zoneType !== ctx.zoneType) continue;
         if (tr.otherOnly && ctx.self) continue;
         if (tr.if && !checkCond(state, unit, tr.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
@@ -463,6 +464,11 @@
   }
   // 「每增加１對擁有某標籤的拍組，效果再增加」：n + perTagN × (數量 − 1)，絕對值不超過 cap
   function effN(state, ef, actor, ctx) {
+    if (ef.byTargetDrop) {
+      const { stat, amounts } = ef.byTargetDrop;
+      const stage = state.enemies[ctx.selectedTarget]?.stages[stat] || 0;
+      return amounts[clamp(-stage, 0, amounts.length - 1)];
+    }
     if (ef.scale) {
       const values = {
         ...actor.stages, syncBoost: actor.upNext.sync, syncBuff: state.syncBuff,
@@ -718,6 +724,8 @@
       }
     }
   }
+  const STAT_KEYS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+  const STATS_WITH_CRIT = [...STAT_KEYS, 'crit'];
   const STAT_ZH = { atk: '攻擊', def: '防禦', spa: '特攻', spd: '特防', spe: '速度', acc: '命中率', eva: '閃避率', crit: '要害等級' };
   const CAT_ZH = { phys: '物理招式', spec: '特殊招式', sync: '拍組招式' };
   // 不經過招式直接讓一組拍組太晶化（傷害計算頁的開場設定用）
@@ -752,6 +760,7 @@
       case 'ownSyncUsed': return !!unit.firstSyncDone;
       case 'specialBoost': return unit.upNext.spec > 0;
       case 'physBoost': return unit.upNext.phys > 0;
+      case 'gaugeAccel': return hasGaugeAccel(state);
       case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       // 這個招式之前用過幾次（不含這一次）：min 預設 1；只給 max 時下限是 0
@@ -882,6 +891,14 @@
             if (pw.perSyncBuff) v = Math.min(pw.cap, pw.perSyncBuff * state.syncBuff);
             // 「自己的攻擊提高得越多，威力就越大」：每階 perStage，上限 cap（招式每階 5% 上限 30%；拍組招式每階 16.7% 上限 100%）
             if (pw.perStage) v = Math.min(pw.cap, pw.perStage * Math.max(0, (pw.target === 'enemy' ? -((ctx.targetEnemy && ctx.targetEnemy.stages[pw.stat]) || 0) : unit.stages[pw.stat])));
+            // 「依能力升幅／降幅」把所有能力的階數加總：每階 perTotalStage，上限 cap。
+            // target:'enemy' 看這個目標對手降低的階數，否則看這個被動持有者自己提升的階數（降低的不算）。
+            if (pw.perTotalStage) {
+              const stages = pw.target === 'enemy' ? (ctx.targetEnemy && ctx.targetEnemy.stages) || {} : u.stages;
+              const keys = pw.includeCrit ? STATS_WITH_CRIT : STAT_KEYS;
+              const total = keys.reduce((n, k) => n + Math.max(0, pw.target === 'enemy' ? -(stages[k] || 0) : stages[k] || 0), 0);
+              v = Math.min(pw.cap, pw.perTotalStage * total);
+            }
             push(v, p.name);
           }
         }
@@ -941,12 +958,23 @@
       const powerStat = move.powerByStatStage || (move.powerBySpeedStage ? 'spe' : null);
       if (powerStat) {
         const s = Math.max(0, unit.stages[powerStat]);
-        const m = 1 + Math.min(1, s * 0.167);
+        const m = 1 + Math.min(1, move.statStageDivisor ? s / move.statStageDivisor : s * 0.167);
         modifier *= m; modParts.push(`${STAT_ZH[powerStat]}提高 ${s} 階 ×${m.toFixed(3)}`);
+      }
+      if (move.syncByTotalStages) {
+        const self = move.syncByTotalStages === 'self';
+        const stages = self ? unit.stages : e.stages;
+        const total = STATS_WITH_CRIT.reduce((sum, k) => sum + Math.max(0, (stages[k] || 0) * (self ? 1 : -1)), 0);
+        const mult = 1 + Math.min(total, 18) / 15;
+        modifier *= mult;
+        modParts.push(`${self ? '自己能力提高' : '對手能力降低'} ${total} 階 ×${mult.toFixed(3)}`);
       }
       if (move.powerByTargetDrops) {
         const drops = move.powerByTargetDrops.reduce((sum, k) => sum + Math.max(0, -(e.stages[k] || 0)), 0);
-        const mult = 1 + Math.min(1, drops / (6 * move.powerByTargetDrops.length));
+        const bonus = move.targetDropBonus;
+        const mult = 1 + (bonus
+          ? Math.min(bonus.cap, drops * bonus.perStage)
+          : Math.min(1, drops / (6 * move.powerByTargetDrops.length)));
         modifier *= mult;
         modParts.push(`對手能力降低 ${drops} 階 ×${mult.toFixed(3)}`);
       }
@@ -1116,12 +1144,15 @@
     return sp;
   }
   function usLive(u, t) { return Object.keys(u.status || {}).filter(k => u.status[k] && u.status[k].until > t && u.status[k].acts > 0); }
+  function hasGaugeAccel(state) {
+    const ga = state.field.gaugeAccel;
+    return !!ga && (ga.until == null || ga.until > state.t);
+  }
   function gaugeRate(state) {
     const sp = state.units.filter(alive).map(unitSpeed).sort((a, b) => b - a);
     const w = [3, 2, 1];
     let rate = 0.1 + sp.reduce((a, s, i) => a + w[i] * s, 0) / 22500;
-    const ga = state.field.gaugeAccel;
-    if (ga && (ga.until == null || ga.until > state.t)) rate *= 1.5;
+    if (hasGaugeAccel(state)) rate *= 1.5;
     // 「…時招式計量槽加速Ｎ」：×[1 + Σ(N × 25%) ÷ 拍組數]
     const us = state.units.filter(alive);
     let n = 0;
@@ -1382,7 +1413,7 @@
       if (acc < 100) res.warn.push(`命中率約 ${Math.round(acc)}%（模擬當作命中）`);
     }
     const hitTargets = [];
-    let critHappened = false, anyHit = false;
+    let critHappened = false, anyHit = false, kos = 0;
     if (isAttack && n) {
       const spreadAll = move.target === 'oppAll' || (kind === 'max' && u.passives.some(p => p.maxTargetsAll));
       for (const pos of tg) {
@@ -1396,7 +1427,7 @@
         res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
         if (!d.zero) {
           e.hp -= dealt; res.dmg += dealt; anyHit = true;
-          if (e.hp <= 0) { e.hp = 0; e.ko = true; note(state, `${e.mon}倒下了`); }
+          if (e.hp <= 0) { e.hp = 0; e.ko = true; kos++; note(state, `${e.mon}倒下了`); }
         }
         hitTargets.push(pos);
         const crit = d.pCrit >= 1 || (d.pCrit > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && d.pCrit >= 0.5)));
@@ -1419,9 +1450,13 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
-    if (move.onHit && landed && !missed) applyEffects(state, u, move.onHit, ctx);
+    // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
+    if (move.onHit && ctx.hit) {
+      const selectedTarget = ctx.hitTargets.includes(action.target) ? action.target : ctx.hitTargets[0];
+      applyEffects(state, u, move.onHit, { ...ctx, selectedTarget });
+    }
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
@@ -1486,6 +1521,8 @@
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
       fire(state, u, 'afterMove', ctx);
     }
+    // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）
+    if (kos) fire(state, u, 'afterKO', ctx);
 
     // 對手行動：我方每 enemyEvery 次行動（拍組招式、極巨化不計），對手依 中央→右→中央→左 行動一次
     if (kind !== 'sync' && kind !== 'max') {
@@ -1815,7 +1852,7 @@
 
   return {
     FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
-    statAtLevel, stageMult, powerAtLevel, critChance, gaugeRate, foeGaugeRate, foePeek,
+    statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, targetsAllByPassive, terastallize, megaEvolve, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

@@ -709,9 +709,10 @@
         "kind": "passive",
         "name": "依能力升幅拍組招式↑",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "perTotalStage": 0.06666666666666667, "cap": 1.2 }],
+          "notes": "遊戲資料沒有倍率數字。每階 +6.67%、上限 +120%（提升 18 階）是兩個來源一致的估值：Bulbapedia 的 Rising Tide 技能頁摘要（尚未直接核對原頁），和 PoMaTools 網頁程式碼裡拍組招式「所有能力加總」的倍率表。把自己所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）提升的階數加總，降低的不算。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "自己的能力提高得越多，拍組招式的威力就提高得越多。"
       },
       {
@@ -1208,9 +1209,57 @@
         "kind": "passive",
         "name": "拍組招式後７種能力提升１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "def",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spd",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "acc",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率１階段。"
       }
     ],
