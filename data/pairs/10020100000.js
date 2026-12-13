@@ -748,9 +748,20 @@
         "kind": "passive",
         "name": "金屬音：寶可夢使出變化招式時招式計量槽增加２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 319,
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
       },
       {

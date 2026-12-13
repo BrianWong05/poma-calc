@@ -1147,9 +1147,22 @@
         "kind": "passive",
         "name": "心情讚爆！：我方中招後特攻提升２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11062,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allyTarget",
+                  "stat": "spa",
+                  "n": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
       },
       {

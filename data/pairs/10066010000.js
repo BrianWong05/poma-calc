@@ -1208,9 +1208,57 @@
         "kind": "passive",
         "name": "拍組招式後７種能力提升１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "def",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spd",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "acc",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率１階段。"
       }
     ],

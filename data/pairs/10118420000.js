@@ -823,9 +823,22 @@
         "kind": "passive",
         "name": "唱歌：寶可夢使出變化招式時賦予特殊增強(１)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 47,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出變化招式時，會提高自己的下次特殊招式威力增強１階段。"
       },
       {

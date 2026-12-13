@@ -1865,4 +1865,84 @@ t('小優：石盤「上場時下次必中要害」開場就是下次必中要�
   assert(gridBattle('10243000000', [1024300036]).units[0].critNext);
 });
 
+t('石盤的觸發效果（20 格）：做出觸發的行動後，比沒點這格的拍組多出對應的效果', () => {
+  const u0 = st => st.units[0];
+  const spec = st => u0(st).upNext.spec || 0, phys = st => u0(st).upNext.phys || 0;
+  const spa = st => u0(st).stages.spa, se = st => (u0(st).seNext ? 1 : 0), gauge = st => st.gauge;
+  const seven = st => ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'].reduce((s, k) => s + u0(st).stages[k], 0);
+  const physSpec = st => phys(st) + spec(st), hazard = st => (st.field.hazard === 'poison' ? 1 : 0);
+  const tr = moveId => [{ kind: 'trainer', moveId }], mv = (moveId, n = 1) => Array(n).fill({ kind: 'move', moveId });
+  const sync = [{ kind: 'sync' }], max = [{ kind: 'max' }];
+  // [拍組, 格子, 行動, 量什麼, 差多少]
+  const cases = [
+    ['10000800001', 1000080135, tr(10007), spec, 1],
+    ['10017000002', 1001700244, sync, spec, 2],
+    ['10017000002', 1001700244, max, spec, 2],
+    ['10020100000', 1002010030, mv(319), gauge, 2],
+    ['10066010000', 1006601053, sync, seven, 7],
+    ['10098000002', 1009800213, mv(19660, 2), phys, 3],
+    ['10098000002', 1009800223, tr(10988), phys, 2],
+    ['10106110000', 1800101532, tr(11062), spa, 2],
+    ['10108100000', 1010810011, sync, spec, 2],
+    ['10108100000', 1010810011, max, spec, 2],
+    ['10118420000', 1011842034, mv(47), spec, 1],
+    ['10122000002', 1012200223, tr(11226), phys, 1],
+    ['10123000002', 1012300241, tr(11231), phys, 1],
+    ['10160400000', 1016040045, [], seven, 7],
+    ['10194000001', 1019400125, tr(11949), phys, 2],
+    ['10212000000', 1800101384, mv(19160), spec, 1],
+    ['10212000000', 1800101403, tr(12120), se, 1],
+    ['10212000000', 1800101404, tr(12120), spa, 2],
+    ['10282100000', 1028210041, tr(12821), spa, 2],
+    ['10302400000', 1030240044, mv(182), spec, 2],
+    ['10328000000', 1032800030, sync, hazard, 1],
+    ['10356000000', 1035600008, mv(580), physSpec, 2],
+  ];
+  const bad = [];
+  for (const [id, cell, actions, measure, delta] of cases) {
+    const run = cells => {
+      const st = gridBattle(id, cells);
+      st.field.hazard = null;
+      for (const a of actions) { st.gauge = a.moveId === 319 ? 2 : 6; st.syncCd = 0; E.act(st, { slot: 0, target: 'center', ...a }); }
+      return measure(st);
+    };
+    const got = run([cell]) - run([]);
+    // 石盤發動會多一段演出時間，這段時間計量槽也在回，所以計量槽只要求「至少多 delta、多不到半條」
+    const ok = measure === gauge ? got >= delta && got < delta + 0.5 : got === delta;
+    if (!ok) bad.push(`${id} ${cell} ${actions.map(a => a.moveId || a.kind).join('/') || '開場'}：差 ${got}，應為 ${delta}`);
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('「我方中招後」只給被訓練家招式選中的隊友：赤紅的邁向勝利的韌性選隊友時，增強給隊友不給自己', () => {
+  const red = require('../data/pairs/10000800001.js'), mate = require('../data/pairs/10000000000.js');
+  const run = cells => {
+    const st = battle(red, {
+      team: [{ pairId: red.id, level: 150, moveLevel: 5, grid: cells }, { pairId: mate.id, level: 150, moveLevel: 5 }, null],
+      pairs: { [red.id]: red, [mate.id]: mate },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 },
+    });
+    E.act(st, { slot: 0, kind: 'trainer', moveId: 10007, allyTarget: 1 });
+    return st.units.slice(0, 2).map(u => u.upNext.spec || 0);
+  };
+  const [plain, withCell] = [run([]), run([1000080135])];
+  assert.deepStrictEqual([withCell[0] - plain[0], withCell[1] - plain[1]], [0, 1]);
+});
+
+t('石盤：阿球「能量球：ＨＰ減少時威力提升９」、秋明「對手毒傷害場地時拍組招式↑Ｇ２」', () => {
+  const lines = (st, mv) => JSON.stringify(E.calcDamage(st, st.units[0], mv, 'center', { forceCrit: false }).lines);
+  const ball = require('../data/pairs/10282100000.js'), energy = ball.moves.find(m => m.id === 412);
+  const a = gridBattle('10282100000', [1028210049]);
+  a.units[0].hpPct = 100;
+  assert.doesNotMatch(lines(a, energy), /能量球：ＨＰ減少時威力提升９/);
+  a.units[0].hpPct = 99;
+  assert.match(lines(a, energy), /能量球：ＨＰ減少時威力提升９ \+90%/);
+  const atticus = require('../data/pairs/10328000000.js');
+  const b = gridBattle('10328000000', [1032800011]);
+  b.field.hazard = null;
+  assert.doesNotMatch(lines(b, atticus.sync), /對手毒傷害場地時拍組招式↑Ｇ２/);
+  b.field.hazard = 'poison';
+  assert.match(lines(b, atticus.sync), /對手毒傷害場地時拍組招式↑Ｇ２ \+20%/);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
