@@ -199,8 +199,8 @@
           "k": "enemyStatus",
           "kind": "poison"
         },
-        "requiresLabel": "對手要陷入中毒",
-        "notes": "開放條件「對手的場地上有陷入中毒或劇毒狀態的寶可夢」：引擎的 enemyStatus 只認 poison，劇毒（toxic）不算，封印條件未模擬。「解除我方場地的傷害場地」尚未模擬；「解除自己的束縛狀態」以 cure 記錄。"
+        "requiresLabel": "對手要陷入中毒或劇毒",
+        "notes": "開放條件「對手的場地上有陷入中毒或劇毒狀態的寶可夢」以 requires enemyStatus poison 表示（引擎把劇毒也算成中毒），使用當下檢查，所以對手解除中毒後也會封印。「解除我方場地的傷害場地」尚未模擬；「解除自己的束縛狀態」以 cure 記錄。"
       },
       {
         "id": 12950,
@@ -1163,7 +1163,7 @@
       "Trainer 表 role 5、PoMaTools meta.exRole 0：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role field、exRole strikeP。",
       "分類 master（PoMaTools meta.exclusivity 999）：Trainer 表 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（6 個 scoutId）的 includePairTypes 都只有 MasterFair 一種。 首次推出日期 2024-02-28 取自 PoMaTools sync_meta_list 的 meta._startDate（1709100000000，UTC 06:00），資料版本 brybry（2026-12-13 取得）。",
       "沒有極巨化、超級進化、太晶化或超覺醒資料（PoMaTools features 都是 false）。",
-      "百花怒放晶光轉轉的開放條件「對手的場地上有陷入中毒或劇毒狀態的寶可夢」以 requires enemyStatus poison 表示（劇毒不算），封印條件未模擬；「解除我方場地的傷害場地」「解除自己的束縛狀態」只用 cure 記錄束縛，傷害場地尚未模擬。",
+      "百花怒放晶光轉轉的開放條件「對手的場地上有陷入中毒或劇毒狀態的寶可夢」以 requires enemyStatus poison 表示（劇毒也算），使用當下檢查；「解除我方場地的傷害場地」「解除自己的束縛狀態」只用 cure 記錄束縛，傷害場地尚未模擬。",
       "被動「首席冠軍的才華」的「多使用２條計量槽並提高威力」不編碼（沒有威力倍率，引擎也不能限定單一招式），晶光轉轉與百花怒放晶光轉轉的 gauge 保留 Move 表的值；必定擊中要害以 alwaysCritScope 編碼。",
       "來引導大家吧的「下次效果絕佳威力提升」「下次物理招式威力增強３階段」以 seNext／upNext 作用在被選的隊友（allyTarget）。",
       "石盤「對手中毒時拍組招式↑３」「對手中毒時威力↑５」「效果絕佳時威力提升９」依通用規則階級 × 10%（+30%／+50%／+90%）；「依攻擊升幅拍組招式↑」資料表沒有倍率數字，依引擎既有的估值（每階 +16.7%，上限 +100%）。",

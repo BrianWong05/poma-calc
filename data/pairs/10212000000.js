@@ -256,7 +256,7 @@
         "id": 13015901,
         "name": "寶可夢招式計量槽消耗量減少１",
         "desc": "使出寶可夢招式時，會減少使用１條招式計量槽。",
-        "notes": "此效果尚未模擬。"
+        "gaugeCostDown": 1
       }
     ],
     "saPassive": {
@@ -468,9 +468,22 @@
         "kind": "passive",
         "name": "絕佳強化：我方中招後賦予特殊增強(１)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 19160,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "spec",
+                  "who": "allyTarget"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次特殊招式威力增強１階段。"
       },
       {
@@ -781,9 +794,20 @@
         "kind": "passive",
         "name": "看是誰比較強！：我方中招後下次效果絕佳威力↑９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 12120,
+              "do": [
+                {
+                  "op": "seNext",
+                  "who": "allyTarget"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會讓受到該招式效果影響的我方拍組變成下次效果絕佳威力提升狀態。"
       },
       {
@@ -798,9 +822,22 @@
         "kind": "passive",
         "name": "看是誰比較強！：我方中招後特攻提升２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 12120,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allyTarget",
+                  "stat": "spa",
+                  "n": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
       },
       {
@@ -815,9 +852,9 @@
         "kind": "passive",
         "name": "蟲之抵抗：效果絕佳時威力提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 522 }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當效果絕佳時，會提高該招式的威力。"
       },
       {
@@ -1204,14 +1241,32 @@
         "id": 12012502,
         "name": "天氣場地領域變化時計量槽加速２",
         "desc": "只有在天氣、場地或領域變化時，招式計量槽會累積得較快。",
-        "notes": "此效果尚未模擬。",
+        "gaugeAccel": [
+          {
+            "n": 2,
+            "cond": {
+              "k": "anyField"
+            }
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky12012502"
       },
       {
         "id": 16030702,
         "name": "天氣場地領域變化時拍組招式↑Ｇ２",
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.2,
+            "cond": {
+              "k": "anyField"
+            },
+            "who": "allies"
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky16030702"
       }
     ],
