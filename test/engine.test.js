@@ -1746,7 +1746,7 @@ t('「天氣場地領域變化時」的兩個幸運技能：每組拍組都以�
       try { want[l.name](l); } catch { bad.push(`${pair.short} ${l.name}`); }
     }
   }
-  assert.strictEqual(seen, 72); // 36 組拍組各帶這兩個
+  assert.strictEqual(seen, 74); // 37 組拍組各帶這兩個
   assert.deepStrictEqual(bad, []);
 });
 
