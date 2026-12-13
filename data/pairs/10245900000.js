@@ -156,7 +156,8 @@
             "chance": 0.5
           }
         ],
-        "notes": "Move 標籤 QuickMove（快攻）。「當自己陷入危機時，威力會變成１．２倍」引擎沒有危機條件（假設沒有陷入危機），未編碼；「無視對手可減輕傷害的被動技能／可避免擊中要害的被動技能／挺住狀態」對引擎沒有影響。開放條件「我方隊伍使出１次拍組招式時」由 lockedUntilTeamSync 處理。"
+        "pinchMultiplier": 1.2,
+        "notes": "Move 標籤 QuickMove（快攻）。「無視對手可減輕傷害的被動技能／可避免擊中要害的被動技能／挺住狀態」對引擎沒有影響。開放條件「我方隊伍使出１次拍組招式時」由 lockedUntilTeamSync 處理。"
       },
       {
         "id": 12457,
@@ -188,9 +189,10 @@
             "who": "self",
             "stat": "eva",
             "n": 2
-          }
+          },
+          { "op": "loseCurrentHp", "percent": 10 }
         ],
-        "notes": "「讓自己變成挺住狀態」「受到自己所剩ＨＰ的１０％的傷害」只影響我方 HP，未模擬。Move 標籤 Recoil。"
+        "notes": "挺住狀態未模擬。"
       }
     ],
     "sync": {
@@ -251,13 +253,19 @@
         "id": 11012801,
         "name": "尖釘的好勝",
         "desc": "在自己的ＨＰ首次剩下一半以下時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。在自己的ＨＰ首次剩下一半以下時，會提高自己的下次特殊招式威力增強３階段。",
-        "notes": "「ＨＰ首次剩下一半以下時」回復 HP、提高下次特殊招式威力增強３階段：引擎沒有 HP 門檻條件（只追蹤「HP 全滿」），尚未模擬。"
+        "triggers": [{
+          "on": "firstHalfHp",
+          "do": [
+            { "op": "healMaxHp", "percent": 40 },
+            { "op": "upNext", "who": "self", "cat": "spec", "n": 3 }
+          ]
+        }]
       },
       {
         "id": 23011604,
         "name": "ＨＰ減少時特攻提升４",
         "desc": "當自己的ＨＰ非全滿狀態時，特攻會變成１．４倍。",
-        "notes": "「ＨＰ非全滿時特攻變成１．４倍」：引擎假設拍組 HP 全滿，沒有對應條件，尚未模擬。"
+        "statMultiplier": { "stat": "spa", "cond": "hpReduced", "value": 1.4 }
       }
     ],
     "saPassive": null,
@@ -448,8 +456,10 @@
         "moveLevel": 3,
         "name": "ＨＰ減少時威力提升３",
         "kind": "passive",
-        "effect": null,
-        "encoded": false,
+        "effect": {
+          "power": [{ "scope": "move", "cond": "hpReduced", "value": 0.3 }]
+        },
+        "encoded": true,
         "desc": "當自己的ＨＰ非全滿狀態時，會提高招式的威力。"
       },
       {
@@ -581,8 +591,10 @@
         "moveLevel": 2,
         "name": "危機時威力提升３",
         "kind": "passive",
-        "effect": null,
-        "encoded": false,
+        "effect": {
+          "power": [{ "scope": "move", "cond": "pinch", "value": 0.3 }]
+        },
+        "encoded": true,
         "desc": "在陷入危機時，會提高招式的威力。"
       },
       {
@@ -923,8 +935,10 @@
         "moveLevel": 3,
         "name": "ＨＰ減少時拍組招式威力提升５",
         "kind": "passive",
-        "effect": null,
-        "encoded": false,
+        "effect": {
+          "power": [{ "scope": "sync", "cond": "hpReduced", "value": 0.5 }]
+        },
+        "encoded": true,
         "desc": "當自己的ＨＰ非全滿狀態時，會提高拍組招式的威力。"
       },
       {
@@ -1099,9 +1113,7 @@
     "notes": [
       "Trainer 表 role 1、PoMaTools exRole 2：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeS、exRole support。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，冠軍拍組在大師搜尋裡登場；這裡照 PoMaTools 的分類。",
-      "被動「尖釘的好勝」「ＨＰ減少時特攻提升４」和石盤「ＨＰ減少時威力提升３」「ＨＰ減少時拍組招式威力提升５」「危機時威力提升３」「僅限一次再次挺住」都依賴 HP 門檻、危機或挺住狀態，引擎沒有對應條件（只追蹤「HP 全滿」），未編碼；實戰中 HP 一旦減少這些威力加成會生效，輸出會比這裡的計算高。",
-      "怒火中燒・烈「當自己陷入危機時，威力會變成１．２倍」同樣未編碼。",
-      "守住（下次傷害防禦）、爭奪榮耀的骨氣的「挺住」和「受到自己所剩ＨＰ的１０％的傷害」只影響我方 HP，未模擬。",
+      "「尖釘的好勝」以最大 HP 的 40% 計算回復量。守住和挺住未模擬。",
       "石盤「妨害機率提升２」依既有編碼把成功率倍率當作 階級＋１（×３），怒火中燒的畏縮 20% 變成 60%；遊戲資料沒有直接寫倍率，這是推測。畏縮機率仍依「有機率的追加效果」設定決定當作沒發生或發生。",
       "石盤「首次攻擊時變成惡顏領域＆惡顏領域時間延長３」：惡顏領域時間延長以 30 秒表示（階級 ３ × 10 秒）。",
       "專屬幸運技能：「效果絕佳時威力提升５」「擊中要害時威力提升３」「首次上場時賦予物理／特殊增強２」為塔專用潛能餅乾（itemId 540000000405，三選一）；「瑪俐熊熊燃燒的氣場」為道館對戰專用潛能餅乾（itemId 543000000009）。"

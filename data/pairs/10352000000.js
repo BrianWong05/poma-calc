@@ -357,9 +357,18 @@
         "kind": "passive",
         "name": "場地招式計量槽加速時拍組招式↑Ｇ３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.3,
+              "cond": {
+                "k": "gaugeAccel"
+              },
+              "who": "allies"
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方場地為招式計量槽加速狀態時，會提高我方全體拍組的拍組招式的威力。"
       },
       {
@@ -541,9 +550,10 @@
         "kind": "passive",
         "name": "依對手能力降幅拍組招式威力提升",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "sync", "perTotalStage": 0.06666666666666667, "cap": 1.2, "target": "enemy" }],
+          "notes": "遊戲資料沒有倍率數字。每階 +6.67%、上限 +120%（降低 18 階）是兩個來源一致的估值：Bulbapedia 的 Power Play 技能頁摘要（尚未直接核對原頁），和 PoMaTools 網頁程式碼裡拍組招式「所有能力加總」的倍率表。把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，上升的不算。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
       },
       {
@@ -1108,9 +1118,9 @@
         "kind": "passive",
         "name": "特攻提升時威力提升５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [{ "scope": "move", "value": 0.5, "cond": { "k": "selfStatUp", "stat": "spa" } }]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己的特攻提高時，會提高招式的威力。"
       },
       {
@@ -1145,14 +1155,32 @@
         "id": 12012502,
         "name": "天氣場地領域變化時計量槽加速２",
         "desc": "只有在天氣、場地或領域變化時，招式計量槽會累積得較快。",
-        "notes": "此效果尚未模擬。",
+        "gaugeAccel": [
+          {
+            "n": 2,
+            "cond": {
+              "k": "anyField"
+            }
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky12012502"
       },
       {
         "id": 16030702,
         "name": "天氣場地領域變化時拍組招式↑Ｇ２",
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。",
-        "notes": "此效果尚未模擬。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.2,
+            "cond": {
+              "k": "anyField"
+            },
+            "who": "allies"
+          }
+        ],
+        "notes": "場上有天氣、場地或領域時成立（anyField），和其他帶這個幸運技能的拍組相同。",
         "key": "arcLucky16030702"
       }
     ],

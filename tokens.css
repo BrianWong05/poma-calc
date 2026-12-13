@@ -148,3 +148,39 @@
   max-width: 100%;
   height: auto;
 }
+
+/* 共用主導覽 */
+.site-nav {
+  display: flex;
+  gap: var(--space-3xs);
+  padding: var(--space-3xs);
+  margin-inline-start: auto;
+  background: var(--color-card);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+}
+.site-nav a {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: var(--ctl-h);
+  padding-inline: var(--space-sm);
+  border-radius: inherit;
+  color: var(--color-muted);
+  font: 600 var(--text-md) var(--font-body);
+  text-decoration: none;
+}
+.site-nav svg { width: 1.2em; height: 1.2em; }
+.site-nav a:hover { background: var(--color-fill); color: var(--color-ink); }
+.site-nav a[aria-current] { background: var(--color-accent); color: var(--color-accent-ink); }
+.site-nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 46rem) {
+  header.top { row-gap: var(--space-xs); }
+  .site-nav { order: 1; flex-basis: 100%; }
+  .site-nav a { padding-inline: 0; gap: var(--space-3xs); font-size: var(--text-sm); }
+}
+@media (max-width: 22rem) {
+  .site-nav svg { display: none; }
+}
