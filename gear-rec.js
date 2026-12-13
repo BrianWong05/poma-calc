@@ -72,6 +72,14 @@ const GearRec=(()=>{
       stats.every(x=>values(slot,x.type)?.includes(x.value)));
     return fits.length===1?fits[0]:'';
   }
+  // A bracelet or bandanna shows its stats in the order above, so the ones
+  // already known can leave one choice for the rest.
+  function types(slot,known){
+    const order=slot==='胸針'?'':Object.keys(ROLLS[slot]||{}).join('');
+    const fits=[order,order.slice(0,2),order.slice(1),order.slice(1,2)].filter(seq=>
+      seq.length===known.length && known.every((type,i)=>!type||type===seq[i]));
+    return fits.length===1?[...fits[0]]:known;
+  }
   // Crop with a small margin, scale to the model's 48 pixel height and
   // normalise to BGR planes. Plain arithmetic keeps every browser identical.
   function taps(out,size){
@@ -124,24 +132,36 @@ const GearRec=(()=>{
         for(let c=0;c<C;c++)logp[t*C+c]=Math.log(logp[t*C+c]+1e-12);
       }
       // Values never scroll, and a shorter number is part of a longer one.
-      const hidden=kind==='value'?Infinity:4;
+      // A long effect scrolls and is cut off where it reaches an end of its
+      // bar. One the model sees with blank frames at both ends is whole,
+      // which keeps a first glyph such as 惡 from counting as hidden.
+      let edge=0;
+      while(edge<T && probs[edge*V]>.5 && probs[(T-1-edge)*V]>.5)edge++;
+      const hidden=kind==='value' || (kind==='skill' && edge>=4)?Infinity:4;
       const ranked=(ids||Object.keys(seqs)).map(id=>({id,score:ctc(logp,T,C,seqs[id],hidden)}))
         .sort((a,b)=>b.score-a.score);
       ranked.clipped=hidden!==Infinity && ranked[0].score-ctc(logp,T,C,seqs[ranked[0].id])>hidden;
       ranked.tiers=kind==='skill' && ranked[0].id.slice(0,6)===ranked[1].id.slice(0,6);
+      const [long,short]=ranked.slice(0,2).map(r=>seqs[r.id]),at=short.findIndex((c,i)=>c!==long[i]);
+      ranked.extra=kind!=='value' && long.length===short.length+1 &&
+        (at<0 || short.slice(at).join()===long.slice(at+1).join());
       return ranked;
     }
     return {rank};
   }
   // The edge of a clipped caption can show half a digit. Tiers of one skill
   // differ only there, so they need a wider lead.
+  // A narrow glyph fills one frame and the model leaves part of it to the
+  // blank. So when the runner-up is the best caption without one glyph (Ｂ技
+  // against 技) a small lead settles it: where the glyph is absent, the
+  // longer caption trails by 10 or more.
   function settle(ranked){
-    return ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:4)?ranked[0].id:'';
+    return ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
   }
   // Candidates still in contention when the caption is not settled.
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
   }
-  return {fold,ctc,input,reader,settle,near,values,slot};
+  return {fold,ctc,input,reader,settle,near,values,slot,types};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

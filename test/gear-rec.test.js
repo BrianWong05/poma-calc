@@ -8,11 +8,14 @@ const statNames={'zh-TW':['HP','攻擊','防禦','特攻','特防','速度'],ja:
 function setup(lang){
   const vocab=['',...new Set([...Object.values({...names.skills,...names.tags}).map(x=>x[lang]),...statNames[lang]].flatMap(x=>[...x])),'+',...'0123456789',' '];
   const reader=rec.reader(vocab,names);
-  return (text,kind,ids)=>{
-    const glyphs=[...text].filter(c=>c.trim()),T=2*glyphs.length,probs=new Float32Array(T*vocab.length).fill(.001/vocab.length);
+  // margin adds blank frames at both ends, as around a caption that fits.
+  return (text,kind,ids,margin=0)=>{
+    const glyphs=[...text].filter(c=>c.trim()),T=2*(glyphs.length+margin),probs=new Float32Array(T*vocab.length).fill(.001/vocab.length);
+    for(let t=0;t<T;t++)probs[t*vocab.length]=.999;
     glyphs.forEach((c,i)=>{
-      probs[2*i*vocab.length+vocab.indexOf(c)]=.999;
-      probs[(2*i+1)*vocab.length]=.999;
+      const at=(margin+2*i)*vocab.length;
+      probs[at]=.001/vocab.length;
+      probs[at+vocab.indexOf(c)]=.999;
     });
     return reader.rank(probs,T,lang,kind,ids);
   };
@@ -87,6 +90,44 @@ test('complete stats tell the slot',()=>{
   // No main stat, a value the slot cannot roll, or an unread row: no slot.
   for(const text of ['h20','a15','h20 a75 s40','h70 a45','h20 a75 d'])assert.equal(rec.slot(stats(text)),'',text);
   assert.equal(rec.slot([{type:'',value:'75'},{type:'h',value:'20'}]),'');
+});
+test('only an effect that reaches an end of its bar can be cut off',()=>{
+  const read=setup('zh-TW'),part='屬性招式威力提升3％';
+  assert.equal(read(part,'skill',tier(false)).clipped,true);
+  assert.equal(read(part,'skill',tier(false),3).clipped,true);
+  assert.equal(read(part,'skill',tier(false),4).clipped,false);
+  // Tags are shortened in place, so a centred one can still be partial.
+  const foe=Object.keys(names.tags).find(id=>names.tags[id].en==='Battle Facility Foe');
+  assert.equal(rec.settle(setup('en')('Battle Facility','tag',undefined,4)),foe);
+});
+test('the stat order of a bracelet or bandanna fills the types left open',()=>{
+  assert.deepEqual(rec.types('手繩',['h','','']),['h','a','d']);
+  assert.deepEqual(rec.types('領巾',['s','']),['s','r']);
+  assert.deepEqual(rec.types('領巾',['','s']),['h','s']);
+  assert.deepEqual(rec.types('手繩',['']),['a']);
+  // Two stats can start with HP or not, a pin has no fixed order, and a
+  // known stat that does not fit is left alone.
+  assert.deepEqual(rec.types('手繩',['','']),['','']);
+  assert.deepEqual(rec.types('胸針',['h','']),['h','']);
+  assert.deepEqual(rec.types('手繩',['s','','']),['s','','']);
+  assert.deepEqual(rec.types('',['h','']),['h','']);
+});
+test('one glyph more than the runner-up settles on a small lead',()=>{
+  const read=setup('ja'),id=text=>Object.keys(names.skills).find(id=>names.skills[id].ja===text);
+  const pair=[id('物理Ｂ技威力上昇1％'),id('物理技威力上昇1％')];
+  const ranked=read('物理Ｂ技威力上昇1％','skill',pair);
+  assert.deepEqual(ranked.map(r=>r.id),pair);
+  assert.equal(ranked.extra,true);
+  ranked[1].score=ranked[0].score-2;
+  assert.equal(rec.settle(ranked),pair[0]);
+  ranked[1].score=ranked[0].score-1;
+  assert.equal(rec.settle(ranked),'');
+  // The shorter caption in front needs the usual lead.
+  const short=read('物理技威力上昇1％','skill',pair);
+  assert.deepEqual(short.map(r=>r.id),[pair[1],pair[0]]);
+  assert.equal(short.extra,false);
+  short[1].score=short[0].score-2;
+  assert.equal(rec.settle(short),'');
 });
 test('crops are scaled to 48 rows of BGR planes in the range -1 to 1',()=>{
   const image={width:40,height:20,data:new Uint8ClampedArray(40*20*4)};

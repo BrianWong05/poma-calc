@@ -293,6 +293,11 @@ async function supplement(image,result){
       // like the Sp. Atk spiral in a compressed image.
       if(stat.type==='s' && card.slot==='胸針' && card.stats.some(t=>t?.type==='d') &&
          GearOCR.statIcon(image,card.top,i)==='r')stat.type='r';
+    }
+    const shown=card.stats.filter(Boolean);
+    GearRec.types(card.slot,shown.map(stat=>stat.type)).forEach((type,i)=>shown[i].type=type);
+    for(const [i,stat] of card.stats.entries()){
+      if(!stat)continue;
       // The template and the reader can each return a valid but wrong
       // number. A value the reader contradicts stays pending.
       const rank=await read(image,GearOCR.valueBox(image,card.top,i));
@@ -308,6 +313,7 @@ async function supplement(image,result){
       if(!stat.value)stat.value=GearRec.settle(ranked);
       else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
     }
+    if(!card.slot)card.slot=GearRec.slot(shown);
   }
   for(const card of result.cards){
     const scale=image.width/923;
