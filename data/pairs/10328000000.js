@@ -272,7 +272,17 @@
         "id": 13082102,
         "name": "對手毒傷害場地時威力↑Ｇ２",
         "desc": "當對手場地為毒傷害場地時，會提高我方全體拍組的招式的威力。",
-        "notes": "此效果尚未模擬。"
+        "power": [
+          {
+            "scope": "move",
+            "value": 0.2,
+            "cond": {
+              "k": "hazard",
+              "type": "poison"
+            },
+            "who": "allies"
+          }
+        ]
       }
     ],
     "saPassive": {
