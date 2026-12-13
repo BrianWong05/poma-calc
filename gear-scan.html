@@ -54,10 +54,11 @@ canvas{width:100%;display:block;border-radius:10px;margin:12px 0}
 <div class="bar" id="review"><strong role="status" id="status">正在載入詞庫…</strong><div>
 <label><input type="checkbox" style="width:auto" id="pendingOnly" disabled> 只看待確認裝備</label>
 <button id="next" disabled>前往待確認欄位</button>
-<button id="clear" disabled>清空</button> <button id="save" disabled>匯出 JSON</button></div></div>
-<p>資料完整且部位、標籤、能力值及技能相同時會標記重複。預設保留全部，勾選後才會略過匯出。</p>
+<button id="clear" disabled>清空</button> <button id="save" disabled>匯出 JSON</button> <button id="send" disabled>加到裝備比較</button></div></div>
+<p>資料完整且部位、標籤、能力值及技能相同時會標記重複。預設保留全部，勾選後才會略過匯出。全部欄位確認後，「加到裝備比較」會把這些裝備加進裝備比較頁的候選清單，並清空此頁的辨識結果。</p>
 <section id="results"></section>
 </main>
+<script src="data/gear-scan-data.js"></script>
 <script src="gear-scan.js"></script>
 <script src="data/gear-rec-runtime.js"></script>
 <script src="data/gear-rec-model.js"></script>

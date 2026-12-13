@@ -31,15 +31,48 @@
     return out;
   }
 
-  // pick = { bracelet: 裝備|null, bandana, pin } → 加總
-  function sum(pick) {
+  // ── 截圖辨識來的裝備（gear-scan.html 匯出的格式）──
+  // 一件 = { slot: '手繩'|'領巾'|'胸針', tags: [標籤 id], stats: [{ type: '攻擊', value }], skills: [技能 id] }
+  // 技能 id 是 8 碼：3001＝招式威力、3002＝拍組招式威力、其他（3003 減傷）不影響傷害；第 5–6 碼是條件，最後兩碼是 %。
+  // 條件 1／2＝物理／特殊、36–53＝招式的屬性：照要比的那一招判斷。其他條件（天氣、對手的狀態、擊中要害…）要看那場對戰，由使用者勾
+  const TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
+  function skillOf(id) {
+    const kind = { 3001: 'move', 3002: 'sync' }[id.slice(0, 4)] || null, cond = Number(id.slice(4, 6));
+    return { kind, cond, pct: Number(id.slice(6)), cat: [null, 'phys', 'spec'][cond] || null, type: TYPES[cond - 36] || null };
+  }
+  // 辨識器匯出的一件 → { slot: 部位, gear: 這一頁的裝備（還沒有 id 和名稱）}；格式不對回 null。
+  // 留著 tags、skills 的裝備不看 move／sync 兩個 %，每次照拍組和招式從技能算（fires）
+  function fromScan(card) {
+    const slot = SLOTS.find(s => s.zh === (card && card.slot)), id = x => typeof x === 'string' && /^\d{8}$/.test(x);
+    if (!slot || ![card.tags, card.stats, card.skills].every(Array.isArray) || !card.tags.every(id) || !card.skills.every(id)) return null;
+    const stat = (k, zh) => (slot.stats.includes(k) ? num((card.stats.find(x => x && x.type === zh) || {}).value) : 0);
+    return { slot: slot.key, gear: { atk: stat('atk', '攻擊'), spa: stat('spa', '特攻'), move: 0, sync: 0, tags: card.tags, skills: card.skills } };
+  }
+  /* 截圖來的裝備 g 的技能 id，對這一招（act）算不算。env = { tags: 拍組的標籤（中文）, labels: { 標籤 id: 中文 }, conds: [成立的條件] }
+   * 'on' 算；'tag' 裝備和拍組沒有相同的標籤（技能都不發動）；'move' 這一招的分類或屬性不合；'cond' 條件沒勾；
+   * null 跟這一招無關（減傷技能，或招式的技能碰上拍組招式） */
+  function fires(g, id, act, env) {
+    const s = skillOf(id);
+    if (!s.kind || s.kind !== act.kind) return null;
+    if (!g.tags.some(t => env.tags.includes(env.labels[t]))) return 'tag';
+    if (s.cat) return s.cat === act.cat ? 'on' : 'move';
+    if (s.type) return s.type === act.type ? 'on' : 'move';
+    return env.conds.includes(s.cond) ? 'on' : 'cond';
+  }
+
+  // pick = { bracelet: 裝備|null, bandana, pin } → 加總。截圖來的裝備（有 skills）要給 act、env：只加這一招用得到的那一種 %
+  function sum(pick, act, env) {
     const t = { atk: 0, spa: 0, move: 0, sync: 0 };
     for (const s of SLOTS) {
       const g = pick[s.key];
       if (!g) continue;
       for (const k of s.stats) t[k] += num(g[k]);
-      t.move += num(g.move);
-      t.sync += num(g.sync);
+      if (g.skills) {
+        for (const id of g.skills) if (fires(g, id, act, env) === 'on') t[act.kind] += skillOf(id).pct;
+      } else {
+        t.move += num(g.move);
+        t.sync += num(g.sync);
+      }
     }
     return t;
   }
@@ -70,9 +103,9 @@
     return { unit: u, moves: list.filter(o => o.kind === 'move'), sync: list.find(o => o.kind === 'sync') || null };
   }
 
-  /* ctx = { pairs, team: [培養|null ×3], slot, moveKey, gear: { bracelet: [裝備], bandana: [...], pin: [...] } }
-   * 裝備 = { id, atk, spa, move（招式 %）, sync（拍組招式 %） }
-   * 回傳 { unit, moves, move, sync }：move／sync = { key, name, …, best: { ids, dmg, max, totals, lines }, rows: { 部位: [{ id, dmg, rel }] } }
+  /* ctx = { pairs, team: [培養|null ×3], slot, moveKey, gear: { bracelet: [裝備], bandana: [...], pin: [...] }, labels, conds }
+   * 裝備 = { id, atk, spa, move（招式 %）, sync（拍組招式 %） }；截圖來的多了 tags、skills，% 改從技能算（要 labels＝標籤 id 對中文、conds＝成立的條件）
+   * 回傳 { unit, moves, move, sync, env }：move／sync = { key, name, …, best: { ids, dmg, max, totals, lines }, rows: { 部位: [{ id, dmg, rel }] } }
    * 傷害（dmg）是開場第一個行動、沒擊中要害、亂數最低，跟計算器格子裡的數字一樣；max 是亂數最高。rel＝跟最強那件比差多少（0＝最強，−0.05＝少 5%）。 */
   function compare(ctx) {
     const info = attacksOf(ctx);
@@ -87,30 +120,34 @@
       }
       return memo.get(key);
     }
-    const gear = ctx.gear || {};
+    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: ctx.conds || [] };
     const lists = SLOTS.map(s => (gear[s.key] && gear[s.key].length ? gear[s.key] : [null]));
-    const combos = [];
-    for (const b of lists[0]) for (const d of lists[1]) for (const p of lists[2]) combos.push({ bracelet: b, bandana: d, pin: p });
     function rank(act) {
       if (!act) return null;
+      // 同一個部位裡，對這一招加得一模一樣的裝備只留第一件：整批截圖加進來時，組合才不會多到算很久。
+      // 一樣強的本來就是排前面的那件當最強，所以結果不變
+      const uniq = SLOTS.map((s, i) => {
+        const seen = new Set();
+        return lists[i].filter(g => { const k = JSON.stringify(sum({ [s.key]: g }, act, env)); return !seen.has(k) && seen.add(k); });
+      });
       let best = null;
-      for (const pick of combos) {
-        const dmg = hit(act, sum(pick)).dmg;
+      for (const b of uniq[0]) for (const d of uniq[1]) for (const p of uniq[2]) {
+        const pick = { bracelet: b, bandana: d, pin: p }, dmg = hit(act, sum(pick, act, env)).dmg;
         if (!best || dmg > best.dmg) best = { pick, dmg };
       }
       const rows = {};
       for (const s of SLOTS) {
         rows[s.key] = (gear[s.key] || []).map(g => {
-          const dmg = hit(act, sum({ ...best.pick, [s.key]: g })).dmg;
+          const dmg = hit(act, sum({ ...best.pick, [s.key]: g }, act, env)).dmg;
           return { id: g.id, dmg, rel: best.dmg ? dmg / best.dmg - 1 : 0 };
         });
       }
-      const totals = sum(best.pick), top = hit(act, totals);
+      const totals = sum(best.pick, act, env), top = hit(act, totals);
       return { ...act, best: { ids: Object.fromEntries(SLOTS.map(s => [s.key, best.pick[s.key] ? best.pick[s.key].id : null])), dmg: best.dmg, max: top.max, totals, lines: top.lines }, rows };
     }
     const move = info.moves.find(m => m.key === ctx.moveKey) || info.moves[0] || null;
-    return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync) };
+    return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync), env };
   }
 
-  return { SLOTS, STAT_ZH, DEF, statOptions, sum, neutralGym, attacksOf, compare };
+  return { SLOTS, STAT_ZH, DEF, statOptions, skillOf, fromScan, fires, sum, neutralGym, attacksOf, compare };
 });

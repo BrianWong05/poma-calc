@@ -134,4 +134,89 @@ t('算式：最強組合附上引擎的算式明細', () => {
   assert.ok(lines.some(([label, v]) => label === '倍率' && /裝備技能/.test(v)));
 });
 
+// ── 截圖辨識來的裝備 ──
+const NAMES = require(path.join(root, 'data', 'skill-gear-names.json'));
+const LABELS = Object.fromEntries(Object.entries({ ...NAMES.tags, ...NAMES.skills }).map(([id, x]) => [id, x['zh-TW']]));
+const idOf = zh => Object.keys(LABELS).find(id => LABELS[id] === zh);
+const FIGHT = idOf('格鬥'), HERO = idOf('主角'), SUNNY = 15;   // 彩豆有「格鬥」沒有「主角」；15＝晴天時
+const scan = (skills, tags) => ({ id: 's', atk: 60, spa: 0, move: 0, sync: 0, tags: tags || [FIGHT, HERO], skills: skills.map(idOf) });
+const cmpScan = (g, conds) => GM.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, gear: { ...empty, bracelet: [g] }, labels: LABELS, conds });
+const same = (g, manual, conds) => {
+  const a = cmpScan(g, conds), b = cmp({ bracelet: [{ id: 's', atk: 60, ...manual }] });
+  assert.strictEqual(a.move.best.dmg, b.move.best.dmg, '招式');
+  assert.strictEqual(a.sync.best.dmg, b.sync.best.dmg, '拍組招式');
+};
+
+t('辨識器匯出的一件 → 這一頁的裝備：部位、會影響傷害的能力值、標籤和技能', () => {
+  const card = { slot: '胸針', tags: [FIGHT], stats: [{ type: 'HP', value: 100 }, { type: '攻擊', value: 15 }, { type: '速度', value: 30 }], skills: [idOf('物理招式威力提升3％')] };
+  assert.deepStrictEqual(GM.fromScan(card), { slot: 'pin', gear: { atk: 15, spa: 0, move: 0, sync: 0, tags: [FIGHT], skills: card.skills } });
+  assert.strictEqual(GM.fromScan({ ...card, slot: '手繩', stats: [{ type: '攻擊', value: 80 }] }).gear.atk, 80);
+  // 領巾只有特攻
+  assert.deepStrictEqual(GM.fromScan({ ...card, slot: '領巾', stats: [{ type: '攻擊', value: 80 }, { type: '特攻', value: 45 }] }).gear, { atk: 0, spa: 45, move: 0, sync: 0, tags: [FIGHT], skills: card.skills });
+  for (const bad of [null, {}, { ...card, slot: '' }, { ...card, skills: null }, { ...card, tags: [7] }, { ...card, skills: ['物理'] }]) assert.strictEqual(GM.fromScan(bad), null);
+});
+
+t('技能 id：招式／拍組招式／減傷、%、物理／特殊、屬性（和技能名稱對得上）', () => {
+  assert.deepStrictEqual(GM.skillOf(idOf('物理招式威力提升3％')), { kind: 'move', cond: 1, pct: 3, cat: 'phys', type: null });
+  assert.deepStrictEqual(GM.skillOf(idOf('特殊拍組招式威力提升2％')), { kind: 'sync', cond: 2, pct: 2, cat: 'spec', type: null });
+  assert.deepStrictEqual(GM.skillOf(idOf('晴天時招式威力提升4％')), { kind: 'move', cond: SUNNY, pct: 4, cat: null, type: null });
+  assert.strictEqual(GM.skillOf(idOf('減輕攻擊招式傷害1％')).kind, null);
+  let types = 0;
+  for (const [id, zh] of Object.entries(LABELS)) {
+    const k = GM.skillOf(id);
+    if (!/^300/.test(id)) continue;
+    assert.strictEqual(k.pct, NAMES.skills[id].percent, zh);
+    assert.strictEqual(k.kind, /^3001/.test(id) ? 'move' : /^3002/.test(id) ? 'sync' : null, zh);
+    if (!k.kind) continue;
+    assert.strictEqual(k.cat, /^物理/.test(zh) ? 'phys' : /^特殊/.test(zh) ? 'spec' : null, zh);
+    assert.strictEqual(k.type ? E.TYPE_ZH[k.type] + '屬性' : null, (zh.match(/^.+屬性/) || [null])[0], zh);
+    if (k.type) types++;
+  }
+  assert.strictEqual(types, 18 * 2 * 3);
+});
+
+t('截圖來的裝備：% 從技能算，物理／特殊和屬性照要比的那一招，招式的技能不加到拍組招式', () => {
+  // 彩豆的爆裂拳、拍組招式都是格鬥屬性的物理招式
+  same(scan(['物理招式威力提升3％', '格鬥屬性招式威力提升3％', '物理拍組招式威力提升3％']), { move: 6, sync: 3 });
+  same(scan(['特殊招式威力提升3％', '火屬性招式威力提升3％', '特殊拍組招式威力提升3％']), {});
+  same(scan(['格鬥屬性拍組招式威力提升2％', '減輕攻擊招式傷害1％']), { sync: 2 });
+  // 存檔裡留著的 move／sync 不看
+  same({ ...scan(['物理招式威力提升3％']), move: 15, sync: 15 }, { move: 3 });
+  assert.deepStrictEqual(cmpScan(scan(['物理招式威力提升3％', '物理拍組招式威力提升2％'])).move.best.totals, { atk: 60, spa: 0, move: 3, sync: 0 });
+  assert.deepStrictEqual(cmpScan(scan(['物理招式威力提升3％', '物理拍組招式威力提升2％'])).sync.best.totals, { atk: 60, spa: 0, move: 0, sync: 2 });
+});
+
+t('截圖來的裝備：和拍組沒有相同的標籤，技能都不算，能力值照算', () => {
+  same(scan(['物理招式威力提升3％', '物理拍組招式威力提升3％'], [HERO]), {});
+  same(scan(['物理招式威力提升3％', '物理拍組招式威力提升3％'], [HERO, FIGHT]), { move: 3, sync: 3 });
+});
+
+t('截圖來的裝備：要看對戰的條件（天氣、對手狀態、擊中要害…）有勾才算', () => {
+  const g = scan(['晴天時招式威力提升4％', '晴天時拍組招式威力提升4％', '對手麻痺時招式威力提升5％']);
+  same(g, {});
+  same(g, {}, [99]);
+  same(g, { move: 4, sync: 4 }, [SUNNY]);
+  same(g, { move: 9, sync: 4 }, [SUNNY, GM.skillOf(idOf('對手麻痺時招式威力提升5％')).cond]);
+});
+
+t('每個技能算不算、為什麼不算', () => {
+  const r = cmpScan(scan([]), [SUNNY]), g = scan([]), f = (zh, kind, gear) => GM.fires(gear || g, idOf(zh), r[kind], r.env);
+  assert.strictEqual(f('物理招式威力提升3％', 'move'), 'on');
+  assert.strictEqual(f('特殊招式威力提升3％', 'move'), 'move');
+  assert.strictEqual(f('火屬性招式威力提升3％', 'move'), 'move');
+  assert.strictEqual(f('晴天時招式威力提升4％', 'move'), 'on');
+  assert.strictEqual(f('下雨時招式威力提升4％', 'move'), 'cond');
+  assert.strictEqual(f('物理招式威力提升3％', 'move', scan([], [HERO])), 'tag');
+  assert.strictEqual(f('物理招式威力提升3％', 'sync'), null);
+  assert.strictEqual(f('物理拍組招式威力提升3％', 'sync'), 'on');
+  assert.strictEqual(f('減輕攻擊招式傷害1％', 'move'), null);
+});
+
+t('截圖來的和手動填的可以混著比', () => {
+  const r = GM.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, labels: LABELS,
+    gear: { ...empty, bracelet: [{ id: 'm', atk: 60, move: 5 }, { ...scan(['物理招式威力提升3％', '格鬥屬性招式威力提升3％']), id: 's' }] } });
+  assert.strictEqual(r.move.best.ids.bracelet, 's');   // 6% 比 5% 高
+  assert.strictEqual(r.sync.best.dmg, cmp({ bracelet: [{ id: 'm', atk: 60 }] }).sync.best.dmg);
+});
+
 console.log(`\n${pass} passed`);

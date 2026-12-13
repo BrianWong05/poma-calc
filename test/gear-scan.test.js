@@ -4,6 +4,12 @@ const scan = require('../gear-scan');
 const bank = require('../data/gear-patterns.json');
 const names = require('../data/skill-gear-names.json');
 
+test('the script copy of the data the page loads matches the JSON files', () => {
+  // Rebuild with: node scripts/build-gear-scan-data.cjs > data/gear-scan-data.js
+  const window = {};
+  new Function('window', require('node:fs').readFileSync(require('node:path').join(__dirname, '../data/gear-scan-data.js'), 'utf8'))(window);
+  assert.deepEqual(window.gearScanData, [names, bank]);
+});
 test('all reference patterns map to localized gear entries', () => {
   for (const [lang, ref] of Object.entries(bank.languages)) {
     for (const field of ['skills','tags']) {

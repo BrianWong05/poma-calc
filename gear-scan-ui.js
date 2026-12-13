@@ -35,7 +35,7 @@ function refresh(){
   $('next').disabled=$('pendingOnly').disabled=busy||!pending;
   if(!pending)$('pendingOnly').checked=false;
   $('results').classList.toggle('pending',$('pendingOnly').checked);
-  $('save').disabled=busy||!count||!!pending;
+  $('save').disabled=$('send').disabled=busy||!count||!!pending;
   $('clear').disabled=busy||!$('results').children.length;
   $('choose').disabled=busy; $('ocr').disabled=busy;
 }
@@ -428,12 +428,19 @@ document.ondragleave=()=>$('drop').classList.remove('over');
 document.ondrop=e=>{e.preventDefault();document.ondragleave();scan([...e.dataTransfer.files]);};
 document.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();scan([...e.clipboardData.files]);}};
 $('clear').onclick=()=>{entries.length=0;$('results').replaceChildren();refresh();};
-$('save').onclick=()=>{
-  const output=entries.map(({file,lang,cards})=>({file,lang,cards:cards.filter(c=>!duplicates.get(c).check.checked).map(c=>({
-    slot:c.slot,tags:c.tags.filter(Boolean),skills:c.skills.filter(Boolean).map(x=>x.id),
-    stats:c.stats.filter(Boolean).map(x=>({type:stats[x.type],value:Number(x.value)}))
-  }))})).filter(row=>row.cards.length);
-  download(JSON.stringify(output,null,2),'gear-scan.json');
+const exported=()=>entries.map(({file,lang,cards})=>({file,lang,cards:cards.filter(c=>!duplicates.get(c).check.checked).map(c=>({
+  slot:c.slot,tags:c.tags.filter(Boolean),skills:c.skills.filter(Boolean).map(x=>x.id),
+  stats:c.stats.filter(Boolean).map(x=>({type:stats[x.type],value:Number(x.value)}))
+}))})).filter(row=>row.cards.length);
+$('save').onclick=()=>download(JSON.stringify(exported(),null,2),'gear-scan.json');
+// The comparison page takes this key when it opens and adds the gear to its lists.
+$('send').onclick=()=>{
+  try{localStorage.setItem('gym5-gear-scan-v1',JSON.stringify(exported()));}catch{
+    $('status').textContent='無法寫入瀏覽器，未能送到裝備比較。請改用匯出 JSON。';
+    return;
+  }
+  $('clear').onclick();
+  location.href='gear.html';
 };
 function download(content,filename){
   const a=document.createElement('a');
@@ -441,7 +448,7 @@ function download(content,filename){
   a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 };
 async function init(){
-  [names,bank]=window.gearScanData||await Promise.all(['skill-gear-names','gear-patterns'].map(async key=>(await fetch('data/'+key+'.json')).json()));
+  [names,bank]=window.gearScanData;
   try{
     const stored=localStorage.getItem(storageKey);
     if(stored)for(const [key,id] of GearScan.corrections(JSON.parse(stored),names))memory.set(key,id);
@@ -449,4 +456,4 @@ async function init(){
   }catch{learningStatus('無法讀取本機學習紀錄，可使用學習檔匯入及匯出。');}
   refresh();
 }
-init().catch(()=>{$('status').textContent='詞庫載入失敗，請使用離線單檔版或透過網站開啟。';});
+init().catch(()=>{$('status').textContent='詞庫載入失敗，請重新整理頁面。';});

@@ -156,6 +156,13 @@ button.hex:focus-visible::before { inset: 4px; }
 .res i { font-style: normal; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .res i.is-top { color: var(--color-accent); font-weight: 500; }
 .empty { padding: var(--space-2xs) 0; font-size: var(--text-md); color: var(--color-muted); }
+/* 截圖加入的裝備：標籤和技能照辨識結果列出來，這次不算的技能變淡、後面寫原因 */
+.sk { display: grid; gap: var(--space-4xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-muted); }
+.sk li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2xs); }
+.sk li.is-on { color: var(--color-ink); }
+.sk small { font-size: var(--text-xs); }
+.conds { display: grid; gap: var(--space-3xs); margin-bottom: var(--space-sm); padding: var(--space-xs) var(--space-sm); }
+.conds h3 { font-weight: 500; font-size: var(--text-md); }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
 </style>
@@ -280,6 +287,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/pairs/10282100000.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="calc-model.js" charset="utf-8"></script>
+<script src="data/gear-labels.js" charset="utf-8"></script>
 <script src="gear-model.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
@@ -304,9 +312,10 @@ function h(tag, attrs, ...kids) {
 
 // ── 資料 ──
 // 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move,
-//   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] } }。
+//   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] }, conds: [對戰時成立的條件] }。
+// 截圖加入的裝備多了 tags（標籤 id）、skills（技能 id）：招式 %、拍組招式 % 不用填，照拍組、招式和 conds 從技能算（gear-model.js 的 fires）
 // 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿；在這一頁換拍組、改培養只存在 over，不寫回去
-const GEAR_KEY = 'gym5-gear-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
+const GEAR_KEY = 'gym5-gear-v1', SCAN_KEY = 'gym5-gear-scan-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
@@ -318,7 +327,8 @@ function loadGear() {
   const d = obj(readJSON(GEAR_KEY)), g = obj(d.gear);
   return {
     gear: Object.fromEntries(GM.SLOTS.map(s => [s.key, arr(g[s.key]).filter(x => x && x.id != null)
-      .map(x => ({ id: String(x.id), name: String(x.name || '?'), atk: num(x.atk), spa: num(x.spa), move: num(x.move), sync: num(x.sync) }))])),
+      .map(x => ({ id: String(x.id), name: String(x.name || '?'), atk: num(x.atk), spa: num(x.spa), move: num(x.move), sync: num(x.sync),
+        ...(Array.isArray(x.skills) ? { tags: arr(x.tags).map(String), skills: x.skills.map(String) } : {}) }))])),
     src: typeof d.src === 'string' ? d.src : 'calc',
     slot: Number.isInteger(d.slot) ? d.slot : null,
     move: typeof d.move === 'string' ? d.move : '',
@@ -326,6 +336,7 @@ function loadGear() {
       const x = arr(v)[i];
       return x === false ? false : full(x);
     })])),
+    conds: arr(d.conds).filter(Number.isInteger),
   };
 }
 let D = loadGear(), saveFailed = false, focusNext = null;
@@ -388,13 +399,25 @@ const doneNote = where => (U.done && U.done.where === where ? h('p', { class: 'n
   h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: undo }, '復原')) : null);
 
 // 新的一件：名稱用還沒用過的字母。手繩、領巾先填 ★3 裝備升滿（Lv 15）的 +60；胸針的主能力是 HP，攻擊、特攻從 0 開始
+const freeName = list => { const used = new Set(list.map(g => g.name)); return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !used.has(c)) || String(list.length + 1); };
 function addGear(s) {
-  const list = D.gear[s.key], used = new Set(list.map(g => g.name));
-  const name = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !used.has(c)) || String(list.length + 1);
+  const list = D.gear[s.key];
   const id = newId();
-  list.push({ id, name, atk: s.key === 'bracelet' ? 60 : 0, spa: s.key === 'bandana' ? 60 : 0, move: 0, sync: 0 });
+  list.push({ id, name: freeName(list), atk: s.key === 'bracelet' ? 60 : 0, spa: s.key === 'bandana' ? 60 : 0, move: 0, sync: 0 });
   focusNext = `g:${id}:name`;
   edit();
+}
+// 截圖辨識頁（gear-scan.html）按「加到裝備比較」送過來的裝備：收進候選清單，送來的那一份就刪掉，重新整理不會再加一次
+function takeScan() {
+  const rows = readJSON(SCAN_KEY);
+  if (rows == null) return false;
+  try { localStorage.removeItem(SCAN_KEY); } catch (e) { return false; }
+  const got = arr(rows).flatMap(r => arr(obj(r).cards)).map(GM.fromScan).filter(Boolean);
+  if (!got.length) return false;
+  change('scan', 'scan', `已從截圖加入 ${got.length} 件裝備：` + GM.SLOTS.map(s => `${s.zh} ${got.filter(x => x.slot === s.key).length} 件`).join('、') + '。', () => {
+    for (const { slot, gear } of got) D.gear[slot].push({ id: newId(), name: freeName(D.gear[slot]), ...gear });
+  });
+  return true;
 }
 
 // ── 控制項（和 index.html 一樣，改了就存）──
@@ -509,7 +532,7 @@ function bestCard(R, kind) {
   const a = R[kind], title = kind === 'move' ? '招式' : '拍組招式';
   if (!a) return h('article', { class: 'bc card' }, h('h3', null, title), h('p', { class: 'note' }, kind === 'move' ? '這組拍組沒有攻擊招式。' : '這組拍組的拍組招式沒有傷害。'));
   const t = a.best.totals;
-  const adds = [t.atk && `攻擊 +${t.atk}`, t.spa && `特攻 +${t.spa}`, t.move && `招式 +${t.move}%`, t.sync && `拍組招式 +${t.sync}%`].filter(Boolean);
+  const adds = [t.atk && `攻擊 +${t.atk}`, t.spa && `特攻 +${t.spa}`, kind === 'move' ? t.move && `招式 +${t.move}%` : t.sync && `拍組招式 +${t.sync}%`].filter(Boolean);
   return h('article', { class: 'bc card', 'aria-label': `${title}最強的組合` },
     h('h3', null, title, h('small', null, a.name)),
     h('p', { class: 'big' }, h('b', null, fmt(a.best.dmg)), h('small', { class: 'num' }, `亂數最高 ${fmt(a.best.max)}`)),
@@ -537,6 +560,13 @@ function resCell(R, kind, s, g) {
   const row = a.rows[s.key].find(x => x.id === g.id), top = a.best.ids[s.key] === g.id;
   return h('div', null, h('small', null, label), h('span', null, h('b', null, fmt(row.dmg)), h('i', { class: top ? 'is-top' : null }, top ? '最強' : relText(row.rel))));
 }
+const gearHead = (s, g) => h('div', { class: 'gear-h' },
+  h('input', { class: 'inp', type: 'text', maxlength: 20, value: g.name, 'aria-label': `${s.zh}的名稱`, 'data-fk': `g:${g.id}:name`,
+    onchange: e => { g.name = e.target.value.trim() || g.name; edit(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
+  h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除${s.zh} ${g.name}`, 'data-fk': `g:${g.id}:del`,
+    onclick: () => change(s.key, `add:${s.key}`, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕'));
+// 截圖加入的裝備，技能這次不算的原因（GM.fires）
+const SKILL_OFF = { tag: '標籤不合', move: '這一招不適用', cond: '條件沒勾', none: '不影響傷害' };
 function gearRow(R, s, g) {
   const isBest = R && ['move', 'sync'].some(k => R[k] && R[k].best.ids[s.key] === g.id);
   const n = (k, label, max) => fld(label, numIn(`g:${g.id}:${k}`, `${s.zh} ${g.name}・${label}`, g[k], 0, max, v => { g[k] = v; }));
@@ -544,15 +574,32 @@ function gearRow(R, s, g) {
   const stats = s.stats.map(k => fld(GM.STAT_ZH[k], sel(`g:${g.id}:${k}`, `${s.zh} ${g.name}・${GM.STAT_ZH[k]}`, g[k],
     GM.statOptions(s.key, k, g[k]).map(v => [v, v ? `+${v}` : '沒有']), v => { g[k] = Number(v); })));
   const pcts = [n('move', '招式 %', 15), n('sync', '拍組招式 %', 15)];
+  if (g.skills) return h('div', { class: 'gear' + (isBest ? ' is-best' : ''), role: 'group', 'aria-label': `${s.zh} ${g.name}` },
+    gearHead(s, g), h('div', { class: s.stats.length === 1 ? 'g3' : 'g2' }, stats),
+    h('p', { class: 'note' }, '標籤：' + g.tags.map(id => gearLabels[id] || id).join('／')),
+    h('ul', { class: 'sk', 'aria-label': '技能' }, g.skills.map(id => {
+      const kind = GM.skillOf(id).kind, st = !kind ? 'none' : R && R[kind] ? GM.fires(g, id, R[kind], R.env) : 'on';
+      return h('li', { class: st === 'on' ? 'is-on' : null }, gearLabels[id] || id, st === 'on' ? null : h('small', null, SKILL_OFF[st]));
+    })),
+    R ? h('div', { class: 'res' }, resCell(R, 'move', s, g), resCell(R, 'sync', s, g)) : null);
   return h('div', { class: 'gear' + (isBest ? ' is-best' : ''), role: 'group', 'aria-label': `${s.zh} ${g.name}` },
-    h('div', { class: 'gear-h' },
-      h('input', { class: 'inp', type: 'text', maxlength: 20, value: g.name, 'aria-label': `${s.zh}的名稱`, 'data-fk': `g:${g.id}:name`,
-        onchange: e => { g.name = e.target.value.trim() || g.name; edit(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
-      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除${s.zh} ${g.name}`, 'data-fk': `g:${g.id}:del`,
-        onclick: () => change(s.key, `add:${s.key}`, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕')),
+    gearHead(s, g),
     s.stats.length === 1 ? h('div', { class: 'g3' }, stats, pcts) : [h('div', { class: 'g2' }, stats), h('div', { class: 'g2' }, pcts)],
     g.move + g.sync > 15 ? h('p', { class: 'warn' }, '一件裝備最多 3 個技能、每個最多 5%，招式和拍組招式加起來不會超過 15%。') : null,
     R ? h('div', { class: 'res' }, resCell(R, 'move', s, g), resCell(R, 'sync', s, g)) : null);
+}
+// 截圖加入的裝備裡，要看對戰才知道成不成立的條件（天氣、對手的狀態、擊中要害…）：有勾的才算。只列裝備上有的
+function condBar() {
+  const seen = new Map();
+  for (const s of GM.SLOTS) for (const g of D.gear[s.key]) for (const id of g.skills || []) {
+    const k = GM.skillOf(id);
+    if (k.kind && !k.cat && !k.type && !seen.has(k.cond)) seen.set(k.cond, (gearLabels['3001' + id.slice(4)] || id).replace(/招式威力提升.*$/, ''));
+  }
+  if (!seen.size) return null;
+  return h('div', { class: 'conds card', role: 'group', 'aria-labelledby': 'h-conds' }, h('h3', { id: 'h-conds' }, '對戰時會成立的條件'),
+    h('div', { class: 'line' }, [...seen].sort((a, b) => a[0] - b[0]).map(([c, name]) =>
+      chk(`cond:${c}`, name, D.conds.includes(c), v => { D.conds = v ? [...D.conds, c] : D.conds.filter(x => x !== c); }))),
+    h('p', { class: 'note' }, '截圖加入的裝備，帶這些條件的技能要有勾才算。物理／特殊、屬性的技能會照要比的那一招自動判斷；裝備和拍組沒有相同的標籤時，技能都不算。'));
 }
 function gearCol(R, s) {
   const list = D.gear[s.key];
@@ -578,7 +625,7 @@ function render() {
   const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
   if (team[cur]) {
-    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear }); } catch (e) { error = e.message; }
+    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: D.conds }); } catch (e) { error = e.message; }
   }
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '裝備比較'),
@@ -588,9 +635,11 @@ function render() {
     error ? h('p', { class: 'notice is-warn', role: 'alert' }, '算不出來：' + error) : null,
     R ? best(R, PAIRS[team[cur].pairId]) : null,
     h('section', { class: 'sec', 'aria-labelledby': 'h-gear' },
-      h('div', { class: 'sec-h' }, h('h2', { id: 'h-gear' }, '裝備')),
+      h('div', { class: 'sec-h' }, h('h2', { id: 'h-gear' }, '裝備'), h('a', { class: 'btn', href: 'gear-scan.html', 'data-fk': 'scan' }, '從截圖加入裝備')),
+      doneNote('scan'),
+      condBar(),
       h('div', { class: 'trio' }, GM.SLOTS.map(s => gearCol(R, s))),
-      h('p', { class: 'notice' }, '招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
+      h('p', { class: 'notice' }, '手動新增的裝備，招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
         + '每件下面的差距是跟同部位最強的那件比，另外兩個部位用最強組合裡的那兩件。'),
       h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。'))));
   for (const w of app.querySelectorAll('.hexwrap')) {
@@ -602,8 +651,8 @@ function render() {
 }
 // 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀
 window.addEventListener('storage', e => { if (e.key === GEAR_KEY || e.key === null) D = loadGear(); render(); });
-window.addEventListener('pageshow', e => { if (e.persisted) { D = loadGear(); render(); } });
-render();
+window.addEventListener('pageshow', e => { if (e.persisted) { D = loadGear(); takeScan() || render(); } });
+takeScan() || render();
 </script>
 </body>
 </html>
