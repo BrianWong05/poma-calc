@@ -1662,4 +1662,28 @@ t('小智：「首次危機時」的被動和石盤在 HP 第一次降到 25% �
   assert.deepStrictEqual([plain.units[0].upNext.spec, plain.units[0].stages.eva, plain.syncCd], [2, 0, 9]);
 });
 
+t('赤紅（妙蛙花）、明耀、生彩：「首次危機時」的效果在 HP 第一次降到 25% 以下時發動', () => {
+  const setup = (id, slot) => {
+    const pair = require(`../data/pairs/${id}.js`);
+    const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, ...slot }, null, null], pairs: { [pair.id]: pair } });
+    return [st, st.units[0]];
+  };
+  const [red, r] = setup('10000800001', { grid: [1000080123] });
+  E.setAllyHp(red, r, 30);
+  assert.strictEqual(r.upNext.spec, 0);
+  E.setAllyHp(red, r, 20);
+  assert.strictEqual(r.upNext.spec, 2);
+  const [rei, u] = setup('10290000000', { sa: 5, grid: [1029000037] });
+  E.setAllyHp(rei, u, 20);
+  assert.deepStrictEqual([u.seNext, u.hpPct], [true, 60]);
+  E.setAllyHp(rei, u, 10);
+  assert.strictEqual(u.hpPct, 10);
+  const [noSa, n] = setup('10290000000', { grid: [1029000037] });
+  E.setAllyHp(noSa, n, 20);
+  assert.deepStrictEqual([n.seNext, n.hpPct], [true, 20]);
+  const [harmony, h] = setup('10366000000', { sa: 5 });
+  E.setAllyHp(harmony, h, 10);
+  assert.strictEqual(h.hpPct, 50);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
