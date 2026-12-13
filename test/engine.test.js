@@ -844,6 +844,31 @@ t('山葵：碎土之直衝鑽首次命中，下次物理增強提高為消耗�
   assert.strictEqual(u.upNext.phys, 4);
 });
 
+t('小陽（冠軍）：拍後開放日輪流星閃衝，晨光尚有次數才會引發鬥陣', () => {
+  for (const used of [0, 1, 2]) {
+    const st = rosterBattle('10122900000');
+    st.syncBuff = 0;
+    const u = st.units[0];
+    const action = id => E.availableActions(st, 0).find(a => a.move.id === id);
+    assert.strictEqual(u.stages.atk, 6);
+    assert.strictEqual(action(665).cost, 4);
+    assert.strictEqual(action(234).cost, 2);
+    assert(!action(6126).ok);
+    u.uses[234] = used;
+    st.syncCd = 0;
+    E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+    assert.strictEqual(st.syncBuff, 2);
+    assert(action(6126).ok);
+    assert.strictEqual(action(6126).cost, 2);
+    const result = E.act(st, { slot: 0, kind: 'move', moveId: 6126, target: 'center' });
+    assert.strictEqual(result.hits.length, 3);
+    assert(!action(6126).ok);
+    assert.strictEqual(!!st.field.circles.alola_phys, used < 2);
+    assert.strictEqual(u.upNext.phys, used < 2 ? 2 : 0);
+    assert.strictEqual(u.upNext.sync, used < 2 ? 3 : 0);
+  }
+});
+
 t('美月（冠軍）：單體招式改打全體且威力不分攤，拍組招式命中三隻後下次不耗計量槽', () => {
   const st = rosterBattle('10123900000');
   const u = st.units[0];
