@@ -718,6 +718,7 @@
       }
     }
   }
+  const STAT_KEYS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
   const STAT_ZH = { atk: '攻擊', def: '防禦', spa: '特攻', spd: '特防', spe: '速度', acc: '命中率', eva: '閃避率', crit: '要害等級' };
   const CAT_ZH = { phys: '物理招式', spec: '特殊招式', sync: '拍組招式' };
   // 不經過招式直接讓一組拍組太晶化（傷害計算頁的開場設定用）
@@ -883,6 +884,13 @@
             if (pw.perSyncBuff) v = Math.min(pw.cap, pw.perSyncBuff * state.syncBuff);
             // 「自己的攻擊提高得越多，威力就越大」：每階 perStage，上限 cap（招式每階 5% 上限 30%；拍組招式每階 16.7% 上限 100%）
             if (pw.perStage) v = Math.min(pw.cap, pw.perStage * Math.max(0, (pw.target === 'enemy' ? -((ctx.targetEnemy && ctx.targetEnemy.stages[pw.stat]) || 0) : unit.stages[pw.stat])));
+            // 「依能力升幅／降幅」把所有能力的階數加總：每階 perTotalStage，上限 cap。
+            // target:'enemy' 看這個目標對手降低的階數，否則看這個被動持有者自己提升的階數（降低的不算）。
+            if (pw.perTotalStage) {
+              const stages = pw.target === 'enemy' ? (ctx.targetEnemy && ctx.targetEnemy.stages) || {} : u.stages;
+              const total = STAT_KEYS.reduce((n, k) => n + Math.max(0, pw.target === 'enemy' ? -(stages[k] || 0) : stages[k] || 0), 0);
+              v = Math.min(pw.cap, pw.perTotalStage * total);
+            }
             push(v, p.name);
           }
         }

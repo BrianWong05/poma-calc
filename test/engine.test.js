@@ -1984,4 +1984,49 @@ t('彼特（冠軍）：石盤「招式後賦予物理／特殊增強(１)Ｇ９
   assert.deepStrictEqual(diff({ kind: 'trainer', moveId: 12469 }), [0, 0, 0, 0]); // 追求榮耀的執著
 });
 
+t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組招式每階 +6.67% 上限 +120%，水蓮每階 +1% 上限 +30%', () => {
+  const STATS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+  const foeCells = [
+    ['10002100000', 1000210045], ['10017900000', 1001790044], ['10089900000', 1800100189], ['10114900000', 1011490049],
+    ['10130900000', 1013090044], ['10335000000', 1033500031], ['10352000000', 1800100785],
+  ];
+  const bad = [];
+  const pct = (id, cell, mv, set) => {
+    const pair = require(`../data/pairs/${id}.js`);
+    const st = gridBattle(id, [cell]);
+    const u = st.units[0], e = st.enemies.center;
+    for (const k of STATS) { u.stages[k] = 0; e.stages[k] = 0; }
+    set(u, e);
+    const name = pair.grid.find(c => c.cell === cell).name;
+    const lines = JSON.stringify(E.calcDamage(st, u, mv(pair), 'center', { forceCrit: false }).lines);
+    const m = lines.match(new RegExp(`${name} \\+(\\d+)%`));
+    return m ? +m[1] : 0;
+  };
+  const check = (label, got, want) => { if (got !== want) bad.push(`${label}：${got}%，應為 ${want}%`); };
+  // 對手能力降得越多：降 0 階沒有、3 階 20%、18 階 120%、24 階仍是 120%（上限）
+  for (const [id, cell] of foeCells) {
+    const sync = p => p.sync;
+    check(`${id} 降 0 階`, pct(id, cell, sync, () => {}), 0);
+    check(`${id} 降 3 階`, pct(id, cell, sync, (u, e) => { e.stages.def = -2; e.stages.eva = -1; }), 20);
+    check(`${id} 降 18 階`, pct(id, cell, sync, (u, e) => { e.stages.atk = e.stages.def = e.stages.spd = -6; }), 120);
+    check(`${id} 降 24 階`, pct(id, cell, sync, (u, e) => { e.stages.atk = e.stages.def = e.stages.spd = e.stages.spe = -6; }), 120);
+    check(`${id} 對手能力上升不算`, pct(id, cell, sync, (u, e) => { e.stages.def = 6; }), 0);
+    check(`${id} 自己能力上升不算`, pct(id, cell, sync, (u) => { u.stages.atk = 6; }), 0);
+  }
+  // 鎯琊：自己能力升得越多
+  const lear = p => p.sync;
+  check('鎯琊 升 0 階', pct('10066010000', 1006601025, lear, () => {}), 0);
+  check('鎯琊 升 6 階', pct('10066010000', 1006601025, lear, u => { u.stages.atk = 3; u.stages.spe = 3; }), 40);
+  check('鎯琊 升 18 階', pct('10066010000', 1006601025, lear, u => { u.stages.atk = u.stages.spa = u.stages.spe = 6; }), 120);
+  check('鎯琊 升 24 階', pct('10066010000', 1006601025, lear, u => { u.stages.atk = u.stages.spa = u.stages.spe = u.stages.def = 6; }), 120);
+  check('鎯琊 降低的能力不算', pct('10066010000', 1006601025, lear, u => { u.stages.atk = -6; u.stages.spe = 2; }), 13);
+  check('鎯琊 對手能力下降不算', pct('10066010000', 1006601025, lear, (u, e) => { e.stages.def = -6; }), 0);
+  // 水蓮：我方全體的寶可夢招式，每階 +1%，上限 +30%
+  const lana = p => p.moves.find(m => m.group === 'move' && m.power > 0);
+  check('水蓮 升 0 階', pct('10160400000', 1016040034, lana, () => {}), 0);
+  check('水蓮 升 5 階', pct('10160400000', 1016040034, lana, u => { u.stages.spa = 5; }), 5);
+  check('水蓮 升 42 階', pct('10160400000', 1016040034, lana, u => { for (const k of STATS) u.stages[k] = 6; }), 30);
+  assert.deepStrictEqual(bad, []);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

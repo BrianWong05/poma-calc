@@ -140,6 +140,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
 
 PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target }`
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages
+- per-stage scaling over all stats: `perTotalStage: 1 / 15, cap: 1.2` adds the stages of atk, def, spa, spd, spe, acc and eva together. Without `target` it sums the passive owner's raised stages (lowered ones count as 0); with `target: 'enemy'` it sums the current target's lowered stages. Used by 「依能力升幅／依對手能力降幅」: sync moves 1 / 15 per stage, cap 1.2 (Bulbapedia Rising Tide / Power Play and the PoMaTools table agree); 水蓮's 「依能力升幅威力↑Ｇ」 is `scope: 'move'`, 0.01 per stage, cap 0.3, `who: 'allies'`.
 - `scope`: move (Pokémon moves incl. buddy moves), sync, max, all (moves+sync+max, i.e. text says 攻擊), moveAndSync, syncAndMax
 - `value`: fraction, e.g. 0.3 for +30%. Generic ranked passives are rank × 10% (Super Powered 3 = 0.3).
 - A passive that says 「威力變成Ｎ倍」 is `value: N − 1` in this additive bucket (３倍 = `value: 2`, with `moveId` when it names a move), not a move `powerMultiplier`.
