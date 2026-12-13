@@ -252,7 +252,7 @@
       if (L) passives.push({ ...L, fromLucky: true });
     }
     return {
-      idx, pair, slot, role, exRole, ko: false, lastSurvivor: false, name: pair.short || pair.name,
+      idx, pair, slot, role, exRole, hpPct: 100, ko: false, lastSurvivor: false, name: pair.short || pair.name,
       base, flat, formFlat, gridPower, gridLearn,
       moveLevel: slot.moveLevel || 1, sa, gearPct: slot.gearPct || 0, gearSyncPct: slot.gearSyncPct || 0,
       moves, sync: pair.sync, max: pair.max || null, passives,
@@ -524,6 +524,10 @@
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
+        case 'loseCurrentHp':
+          actor.hpPct *= (100 - ef.percent) / 100;
+          note(state, `${actor.name} 剩餘 HP ${+actor.hpPct.toFixed(2)}%`);
+          break;
         case 'stat': {
           const n = effN(state, ef, actor, ctx);
           if (['self', 'allies', 'otherAllies', 'allyTarget', 'actingAlly'].includes(ef.who)) {
@@ -706,6 +710,8 @@
     const c = typeof cond === 'string' ? { k: cond } : cond;
     const tgt = ctx.targetEnemy;
     switch (c.k) {
+      case 'hpReduced': return unit.hpPct < 100;
+      case 'pinch': return unit.hpPct <= 25;
       case 'superEffective': return !!ctx.superEffective;
       case 'crit': return !!ctx.crit;
       case 'tera': return !!unit.tera;
@@ -873,6 +879,10 @@
       if (unit.tera && (move.group === 'move' || move.group === 'buddy') && move.type === unit.pair.type && move.id !== unit.pair.teraMove?.id) {
         modifier *= 1.5; modParts.push('太晶屬性招式 ×1.5');
       }
+      if (move.pinchMultiplier && checkCond(state, unit, 'pinch', {})) {
+        modifier *= move.pinchMultiplier;
+        modParts.push(`危機時威力 ×${move.pinchMultiplier}`);
+      }
       if (move.powerBySyncBuff) {
         const mult = 1 + Math.min(10, state.syncBuff) * move.powerBySyncBuff;
         modifier *= mult;
@@ -929,9 +939,14 @@
       return { p, b, modifier, modParts };
     }
 
+    const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
+    const statBoosts = unit.passives.filter(p => p.statMultiplier?.stat === attackStat &&
+      checkCond(state, unit, p.statMultiplier.cond, {}));
+    for (const p of statBoosts) L(p.name, `剩餘 HP ${+unit.hpPct.toFixed(2)}% ×${p.statMultiplier.value}`);
+
     function statsFor(isCrit) {
       const isPhys = move.cat === 'phys';
-      const sk = isPhys ? 'atk' : 'spa';
+      const sk = attackStat;
       const dk = isPhys ? 'def' : 'spd';
       let rawA = unit.base[sk];
       if (unit.mega && unit.pair.megaScale) rawA = megaStat(unit, sk);
@@ -941,6 +956,7 @@
       // teraScale 是被動技能「拍組太晶化中５種能力↑」的倍率：太晶化不改基礎能力值，乘在加總後的數值上（pasionavi：376 → 413.6）
       if (unit.tera && unit.pair.teraScale) rawA = rawA * unit.pair.teraScale / 100;
       rawA = survivorStat(unit, sk, rawA);
+      for (const p of statBoosts) rawA = rawA * Math.round(p.statMultiplier.value * 100) / 100;
       let aStage = unit.stages[sk];
       if (isCrit && aStage < 0) aStage = 0;
       let A = Math.floor(rawA * Math.round(stageMult(aStage, 0, false) * 1000) / 1000);

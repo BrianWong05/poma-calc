@@ -526,4 +526,34 @@ t('換層後使用塔的傷害規則、弱點及 HP，忽略道館門票和聲�
   assert.strictEqual(run(31).foes.center.maxHp, 378);
 });
 
+function marnie(hpPct, keys, grid = []) {
+  const pair = require('../data/pairs/10245900000.js');
+  return M.run(ctx({
+    pairs: { [pair.id]: pair }, rules: [],
+    team: [{ pairId: pair.id, level: 200, moveLevel: 5, grid }, null, null],
+    allies: [{ hpPct }], actions: keys.map(key => ({ slot: 0, key, target: 'center' })),
+  }));
+}
+
+t('瑪俐：非滿血特攻 ×1.4，訓練家招式扣當前 HP 後才生效', () => {
+  const hit = hp => marnie(hp, ['m822']).steps[0].hits.center;
+  assert.strictEqual(hit().min, hit(100).min);
+  assert.ok(Math.abs(hit(99.9).min / hit(100).min - 1.4) < 0.01);
+  const r = marnie(100, ['m12457', 'm822']);
+  assert.strictEqual(r.units[0].hpPct, 90);
+  assert.match(JSON.stringify(r.steps[1].hits.center.lines), /特攻提升４/);
+  assert.strictEqual(marnie(50, ['m12457']).units[0].hpPct, 45);
+});
+
+t('瑪俐：非滿血和危機石盤依招式分類，危機包含 25%', () => {
+  const grid = [1024500115, 1024500125, 1024500145];
+  const power = (hp, key) => Number(Object.fromEntries(marnie(hp, [key], grid).steps[0].hits.center.lines)['最終威力']);
+  assert.strictEqual(power(100, 'm822'), 223); // 186 × 1.2（伽勒爾的信念）
+  assert.strictEqual(power(25.1, 'm822'), 279);
+  assert.strictEqual(power(25, 'm822'), 334);
+  assert.strictEqual(power(25, 'm6010'), 518); // 240 × 1.2 × 1.8
+  assert.strictEqual(power(100, 'sync'), 300);
+  assert.strictEqual(power(25, 'sync'), 450);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
