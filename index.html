@@ -13,7 +13,7 @@
 /* Hallmark · macrostructure: Workbench · 沒有 hero：對手三欄 → 我方三欄 → 行動清單 → 底部每隻對手的累計和血條
  * theme: custom · vibe: "淺藍紙、圓體字、藍綠重點色" · paper: oklch(96% 0.014 215) · accent: oklch(50% 0.11 205)
  * display: Huninn · body: Noto Sans TC · axes: light / rounded-sans / cool
- * genre: playful · nav: 無（單頁工具，標題旁連到我的隊伍和裝備比較）· footer: 無（底部是累計列）
+ * genre: playful · nav: 共用主導覽· footer: 無（底部是累計列）
  * studied: no · context: user-provided · pre-emit critique: P4 H4 E4 S5 R4 V4
  * contrast: pass (40–41) · tokens: pass (48) · honest: pass (46) · mobile: pass (34, 49, 50–57)
  */
@@ -29,7 +29,6 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) 0 max(var(--space-sm), env(safe-area-inset-left)); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
 h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
-.top-a { display: flex; align-items: center; gap: var(--space-xs); }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
 .lnk:hover { color: var(--color-ink); }
 .lnk:active { color: var(--color-focus); }
@@ -37,6 +36,7 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .notice.is-warn { color: var(--color-warn); }
 .sec { margin-top: var(--space-md); }
 .sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
+.sec-h .reset-all { margin-inline-start: auto; }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .sec-note { font-size: var(--text-sm); color: var(--color-muted); }
 .rules { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-bottom: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
@@ -425,6 +425,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/pairs/10282100000.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
+<script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
@@ -1297,8 +1298,8 @@ function render() {
   const snap = pack();
   if (S.undo && S.undo.after !== snap) S.undo = null;
   const top = h('header', { class: 'top' }, h('h1', null, '傷害計算'),
-    h('div', { class: 'top-a' }, h('a', { class: 'lnk', href: 'teams.html', 'data-fk': 'teams' }, '我的隊伍'), h('a', { class: 'lnk', href: 'gear.html', 'data-fk': 'gear' }, '裝備比較'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設')));
+    siteNav(h, 'calc'));
+  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   let R;
   try {
@@ -1306,7 +1307,7 @@ function render() {
       foes: currentFoes(), allies: S.allies, field: S.field, actions: S.actions });
   } catch (err) {
     // 算不出來的狀態不存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設
-    app.replaceChildren(h('div', { class: 'page' }, top, undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err))));
+    app.replaceChildren(h('div', { class: 'page' }, top, undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
   }
   if (snap !== savedSnap) {
@@ -1340,7 +1341,7 @@ function render() {
           sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
         ] : [sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), v => { S.leader = v; S.ruleSet = 0; S.rules = null; S.foes = blankFoes(); }, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
-        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null]),
+        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], resetButton),
       S.mode === 'challenge' ? h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。') : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : rulesLine(R),
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
