@@ -675,7 +675,7 @@ function seg(fk, label, cur, options, on) {
     h('button', { type: 'button', 'aria-pressed': String(String(cur) === String(v)), disabled: off, 'data-fk': `${fk}:${v}`, onclick: () => { on(v); render(); } }, t)));
 }
 // Status icons from https://pomatools.site/assets/images/filter/
-const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key}.png`, alt: '' });
+const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key === 'gaugeAccel' ? 'gauge-acceleration' : key}.png`, alt: '' });
 const statControl = (icon, control) => h('div', { class: 'stat-control' }, statusIcon(icon), control);
 const statField = (label, icon, control) => h('label', { class: 'fld stat-field' }, h('span', null, label), icon, control);
 // Type icons from https://pomatools.site/assets/images/
@@ -1007,6 +1007,7 @@ function fieldStrip(R) {
     environment('weather', '天氣', M.WEATHER), environment('terrain', '場地', M.TERRAIN), zone,
     h('div', { class: 'line field-flags' },
       S.mode === 'gym' && chk('field:cheer', '有聲援', S.cheer, v => { S.cheer = v; }),
+      openingFlag('field:gaugeAccel', '我方招式計量槽加速', o, 'gaugeAccel', b.gaugeAccel),
       openingFlag('field:oppPhysDR', '對手物理減傷', o, 'oppPhysDR', b.oppPhysDR),
       openingFlag('field:oppSpecDR', '對手特殊減傷', o, 'oppSpecDR', b.oppSpecDR)),
     circleList(R));
@@ -1274,7 +1275,7 @@ function actionField(R, s, idx) {
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
       choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
-    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷')),
+    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷')),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')]);
 }
 

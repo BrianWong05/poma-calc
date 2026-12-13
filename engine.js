@@ -752,6 +752,7 @@
       case 'ownSyncUsed': return !!unit.firstSyncDone;
       case 'specialBoost': return unit.upNext.spec > 0;
       case 'physBoost': return unit.upNext.phys > 0;
+      case 'gaugeAccel': return hasGaugeAccel(state);
       case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       // 這個招式之前用過幾次（不含這一次）：min 預設 1；只給 max 時下限是 0
@@ -1116,12 +1117,15 @@
     return sp;
   }
   function usLive(u, t) { return Object.keys(u.status || {}).filter(k => u.status[k] && u.status[k].until > t && u.status[k].acts > 0); }
+  function hasGaugeAccel(state) {
+    const ga = state.field.gaugeAccel;
+    return !!ga && (ga.until == null || ga.until > state.t);
+  }
   function gaugeRate(state) {
     const sp = state.units.filter(alive).map(unitSpeed).sort((a, b) => b - a);
     const w = [3, 2, 1];
     let rate = 0.1 + sp.reduce((a, s, i) => a + w[i] * s, 0) / 22500;
-    const ga = state.field.gaugeAccel;
-    if (ga && (ga.until == null || ga.until > state.t)) rate *= 1.5;
+    if (hasGaugeAccel(state)) rate *= 1.5;
     // 「…時招式計量槽加速Ｎ」：×[1 + Σ(N × 25%) ÷ 拍組數]
     const us = state.units.filter(alive);
     let n = 0;
@@ -1815,7 +1819,7 @@
 
   return {
     FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
-    statAtLevel, stageMult, powerAtLevel, critChance, gaugeRate, foeGaugeRate, foePeek,
+    statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, targetsAllByPassive, terastallize, megaEvolve, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

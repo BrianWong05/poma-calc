@@ -357,9 +357,18 @@
         "kind": "passive",
         "name": "場地招式計量槽加速時拍組招式↑Ｇ３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.3,
+              "cond": {
+                "k": "gaugeAccel"
+              },
+              "who": "allies"
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方場地為招式計量槽加速狀態時，會提高我方全體拍組的拍組招式的威力。"
       },
       {
