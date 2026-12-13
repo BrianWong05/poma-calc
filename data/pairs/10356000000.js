@@ -405,9 +405,31 @@
         "kind": "passive",
         "name": "我方引發青草場地時賦予物理／特殊增強(１)Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "teamSetTerrain",
+              "if": {
+                "k": "setField",
+                "key": "grass"
+              },
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "phys",
+                  "who": "allies"
+                },
+                {
+                  "op": "upNext",
+                  "n": 1,
+                  "cat": "spec",
+                  "who": "allies"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方使場地變成青草場地時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
       },
       {

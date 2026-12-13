@@ -651,9 +651,22 @@
         "kind": "passive",
         "name": "不完美：我方中招後賦予物理增強(２)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11949,
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "phys",
+                  "who": "allyTarget"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次物理招式威力增強２階段。"
       },
       {

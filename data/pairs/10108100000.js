@@ -467,9 +467,32 @@
         "kind": "passive",
         "name": "拍組招式及拍組極巨化招式後賦予特殊增強(２)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            },
+            {
+              "on": "afterMax",
+              "do": [
+                {
+                  "op": "upNext",
+                  "n": 2,
+                  "cat": "spec",
+                  "who": "self"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式或拍組極巨化招式後，會提高自己的下次特殊招式威力增強２階段。"
       },
       {
