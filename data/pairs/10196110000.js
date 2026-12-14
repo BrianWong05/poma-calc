@@ -158,6 +158,20 @@
         "noSpread": true,
         "onHit": [
           {
+            "op": "stat",
+            "who": "hitTargets",
+            "randomStat": [
+              "atk",
+              "def",
+              "spa",
+              "spd",
+              "spe",
+              "acc",
+              "eva"
+            ],
+            "n": -4
+          },
+          {
             "op": "status",
             "who": "hitTargets",
             "kind": "burn",
@@ -186,7 +200,7 @@
           }
         ],
         "lockedUntilTeamSync": true,
-        "notes": "隨機一項能力下降４階段尚未模擬。"
+        "notes": "「降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力４階段」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
       },
       {
         "id": 11962,

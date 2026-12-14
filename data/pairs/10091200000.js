@@ -252,7 +252,132 @@
         "id": 18047809,
         "name": "對手中招後防禦特防↓９",
         "desc": "當以對手為對象的招式成功時，會降低對手的防禦或特防１階段，或是兩種皆會降低１階段。",
-        "notes": "會隨機降低對手的防禦、特防或兩者，引擎不能隨機選，未編碼。"
+        "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象」的變化招式不算（引擎只在攻擊命中、拍組招式和拍組極巨化招式後觸發）。",
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "do": [
+              {
+                "op": "randomOne",
+                "of": [
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "def",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spd",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "def",
+                      "n": -1
+                    },
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spd",
+                      "n": -1
+                    }
+                  ]
+                ],
+                "best": 2
+              }
+            ]
+          },
+          {
+            "on": "afterSync",
+            "do": [
+              {
+                "op": "randomOne",
+                "of": [
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "def",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spd",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "def",
+                      "n": -1
+                    },
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spd",
+                      "n": -1
+                    }
+                  ]
+                ],
+                "best": 2
+              }
+            ]
+          },
+          {
+            "on": "afterMax",
+            "do": [
+              {
+                "op": "randomOne",
+                "of": [
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "def",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spd",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "def",
+                      "n": -1
+                    },
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spd",
+                      "n": -1
+                    }
+                  ]
+                ],
+                "best": 2
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 12021802,
@@ -1160,7 +1285,7 @@
       "Trainer 表 role 3、PoMaTools exRole 0：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role tech、exRole strikeP（exRole 0 是真實值，不是「沒有」）。",
       "拍組分類 master（Trainer 表 exclusivity 2；ScoutPickup 的 Scout 只有 includePairTypes = MasterFair；PoMaTools meta.exclusivity 999）。首次推出日期 2021-12-27 取自 PoMaTools 的 _startDate（1640584800000，UTC 06:00）；資料版本 brybry 2.75。",
       "暗影潛襲（Move 467，Move.tags 573444）是兩段式招式，引擎不模擬「暗影潛襲狀態」的等待、無法行動和閃避，當作一次攻擊；「暗影潛襲後計量槽增加」「暗影潛襲後下次效果絕佳威力提升」在使出的當下發動。這個寫法和望羅（馴化師）＆騎拉帝納（起源形態）一致。",
-      "被動「對手中招後防禦特防↓９」會隨機降低一項或兩項能力，引擎不能隨機選，未編碼。石盤「暗影球：下降機率提升２」依「等級＋1」約定編成 ×３（暗影球降低特防 20% → 60%），是推測。",
+      "被動「對手中招後防禦特防↓９」會隨機降低一項或兩項能力，依「隨機抽選的效果」設定（預設當作沒發生），當作最有利時兩種都降低。石盤「暗影球：下降機率提升２」依「等級＋1」約定編成 ×３（暗影球降低特防 20% → 60%），是推測。",
       "沒有模擬的石盤：使出拍組招式後解除能力下降、妖怪領域時 HP 回復。「拍組招式後快攻次數回復１」這組拍組沒有快攻招式，沒有作用。減傷（神奧的先驅）不影響輸出，未編碼。",
       "「依對手特防降幅拍組招式威力提升」每階 16.7%、最多 100% 的數字沿用其他拍組檔對同一格的寫法（赫普（冠軍）），遊戲表沒有直接給；「威力提升／效果絕佳／特攻提升時拍組招式威力提升」的百分比用階級 × 10%（FORMAT.md 的規則）。",
       "「招式後招式計量槽增加２」是 30% 機率、「招式後招式次數回復２」是 30% 機率、「訓練家出招後攻擊／特攻提升Ｇ４」是 50% 機率，都依「有機率的追加效果」設定表示。",

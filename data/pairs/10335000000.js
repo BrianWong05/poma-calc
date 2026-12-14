@@ -260,7 +260,66 @@
         "id": 18126509,
         "name": "對手中招後同一能力２↓９",
         "desc": "當以對手為對象的招式成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。（當對象為複數的招式成功時，會降低該對象全體的相同能力。）",
-        "notes": "隨機能力下降尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "do": [
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": -2
+              }
+            ]
+          },
+          {
+            "on": "afterSync",
+            "do": [
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": -2
+              }
+            ]
+          },
+          {
+            "on": "afterMax",
+            "do": [
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": -2
+              }
+            ]
+          }
+        ],
+        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。「以對手為對象」的變化招式不算（引擎只在攻擊命中、拍組招式和拍組極巨化招式後觸發）。"
       },
       {
         "id": 18114601,
@@ -415,9 +474,26 @@
         "kind": "passive",
         "name": "廣域破壞：攻擊時賦予１種妨害狀態９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveId": 784,
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "randomKind": [
+                    "flinch",
+                    "confusion",
+                    "trap"
+                  ]
+                }
+              ]
+            }
+          ],
+          "notes": "「畏縮、混亂或束縛中的任一狀態」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式攻擊成功時，會讓對手陷入畏縮、混亂或束縛中的任一狀態。"
       },
       {

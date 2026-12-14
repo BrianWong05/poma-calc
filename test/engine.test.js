@@ -2695,4 +2695,190 @@ t('石盤格「暗影之光：威力隨招式計量槽提升３」只加暗影�
   assert.doesNotMatch(lines(other.id), /計量槽/);
 });
 
+// ───── 隨機抽選的效果（隨機一種能力、隨機妨害狀態、隨機追加效果） ─────
+const SEVEN = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+const rndMove = { id: 51, name: '測試招式', group: 'move', type: 'fighting', cat: 'phys', power: 10, acc: 100, gauge: 1, target: 'opp1' };
+const onHit = (...effects) => ({ name: '攻擊時隨機', triggers: [{ on: 'afterAttackHit', do: effects }] });
+function rndAct(passives, opts) {
+  const a = testPair(rndMove, { id: 'a', passives });
+  const pairs = { a }, team = [{ pairId: 'a', level: 1, moveLevel: 1 }, null, null];
+  if (opts?.ally) { pairs.b = testPair(rndMove, { id: 'b', passives: opts.ally.passives || [] }); team[1] = { pairId: 'b', level: 1, moveLevel: 1 }; }
+  // 小剛的對手防禦不會降低，換成夏伯
+  const st = battle(a, { leader: 'blaine', pairs, team, config: Object.assign({ foeActs: false, randomAssume: 'best' }, opts?.config) });
+  if (opts?.setup) opts.setup(st);
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 51, target: 'center' });
+  return { st, e: st.enemies.center, u: st.units[0], events: r.events.join(' / ') };
+}
+
+t('吸收能力只提高實際降低的階段，免疫或已達下限時不提高', () => {
+  const steal = onHit({ op: 'stat', who: 'hitTargets', randomStat: ['def'], n: -2, gain: 'allies' });
+  for (const randomAssume of ['best', 'roll']) {
+    for (const [immune, before, gain] of [[true, 0, 0], [false, -6, 0], [false, -5, 1]]) {
+      const r = rndAct([steal], { ally: {}, config: { randomAssume }, setup(st) {
+        st.enemies.center.defDropImmune = immune;
+        st.enemies.center.stages.def = before;
+      } });
+      assert.strictEqual(r.e.stages.def, before - gain);
+      assert.deepStrictEqual(r.st.units.filter(Boolean).map(u => u.stages.def), [gain, gain]);
+    }
+  }
+});
+
+t('隨機狀態先判定發動機率，未發動不抽狀態', () => {
+  const effect = onHit({ op: 'status', who: 'target', randomKind: ['burn', 'freeze'], chance: 0.2 });
+  for (const chanceAssume of ['skip', 'roll']) {
+    const r = rndAct([effect], { config: { chanceAssume, randomAssume: 'roll', randomSeed: 2 } });
+    assert.strictEqual(r.st.rolls, chanceAssume === 'skip' ? 0 : 1);
+    assert.doesNotMatch(r.events, /擲骰抽到/);
+    assert.deepStrictEqual(Object.keys(r.e.status), []);
+  }
+});
+
+t('隨機狀態逐一判定對手，只對發動成功的目標套用同一次抽選', () => {
+  const effect = onHit({ op: 'status', who: 'opps', randomKind: ['confusion', 'trap'], chance: 0.5 });
+  const draws = [0.1, 0.9, 0.2, 0.8];
+  const r = rndAct([effect], { config: { chanceAssume: 'roll', randomAssume: 'roll' }, setup(st) {
+    st.rng = () => draws.shift();
+    for (const e of Object.values(st.enemies)) e.statusImmune.clear();
+  } });
+  assert.strictEqual(r.st.rolls, 4);
+  assert.deepStrictEqual(Object.values(r.st.enemies).map(e => Object.keys(e.status)), [['trap'], [], ['trap']]);
+});
+
+t('隨機一種能力：預設當作沒發生，提示可以改設定', () => {
+  const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })], { config: { randomAssume: 'skip' } });
+  assert.deepStrictEqual(SEVEN.map(k => r.e.stages[k] || 0), [0, 0, 0, 0, 0, 0, 0]);
+  assert.match(r.events, /隨機抽選的效果，假設沒有發生/);
+});
+
+t('隨機一種能力：當作最有利時，降對手看隊伍主力打物理還是特殊（防禦／特防）', () => {
+  const drop = [onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })];
+  assert.strictEqual(rndAct(drop).e.stages.def, -1);
+  const spec = rndAct(drop, { setup: st => { st.units[0].base.spa = 500; } });
+  assert.deepStrictEqual([spec.e.stages.def || 0, spec.e.stages.spd], [0, -1]);
+  assert.match(spec.events, /隨機抽選，當作抽到特防/);
+});
+
+t('隨機一種能力：提高我方時各自提高攻擊或特攻；寫明相同能力時照隊伍主力', () => {
+  const setup = st => { st.units[0].base.atk = 500; st.units[1].base.spa = 300; };
+  const each = rndAct([onHit({ op: 'stat', who: 'allies', randomStat: SEVEN, n: 1 })], { ally: {}, setup });
+  assert.deepStrictEqual(each.st.units.slice(0, 2).map(u => [u.stages.atk, u.stages.spa]), [[1, 0], [0, 1]]);
+  const same = rndAct([onHit({ op: 'stat', who: 'allies', randomStat: SEVEN, n: 1, sameStat: true })], { ally: {}, setup });
+  assert.deepStrictEqual(same.st.units.slice(0, 2).map(u => [u.stages.atk, u.stages.spa]), [[1, 0], [1, 0]]);
+});
+
+t('隨機一種能力：發揮Ｎ次時全部算在同一種（最多 −6）；等量提高時自己也加同一種', () => {
+  assert.strictEqual(rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 3 })]).e.stages.def, -3);
+  assert.strictEqual(rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 10 })]).e.stages.def, -6);
+  const steal = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN.slice(0, 5), n: -1, gain: 'self' })]);
+  assert.deepStrictEqual([steal.e.stages.def, steal.u.stages.def], [-1, 1]);
+});
+
+t('隨機一種能力：有機率的效果先看機率設定，沒發生就不抽', () => {
+  const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, chance: 0.5 })]);
+  assert.strictEqual(r.e.stages.def || 0, 0);
+  assert.match(r.events, /50% 機率的效果，假設沒有發生/);
+});
+
+t('隨機妨害狀態：當作最有利時，選隊伍條件用得到的那一種，沒有就選混亂', () => {
+  const ef = onHit({ op: 'status', who: 'target', randomKind: ['flinch', 'confusion', 'trap'] });
+  const kinds = (extra, cfg) => Object.keys(rndAct([ef].concat(extra || []), { config: cfg }).e.status);
+  assert.deepStrictEqual(kinds([], { randomAssume: 'skip' }), []);
+  assert.deepStrictEqual(kinds(), ['confusion']);
+  assert.deepStrictEqual(kinds([{ name: '對手束縛時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatusKind', kind: 'trap' } }] }]), ['trap']);
+  assert.deepStrictEqual(kinds([{ name: '對手畏縮時', power: [{ scope: 'move', value: 0.1, cond: 'targetFlinched' }] }]), ['flinch']);
+});
+
+t('隨機異常狀態：當作最有利時跳過對手免疫的，照隊伍條件，沒有就取清單第一個', () => {
+  // 夏伯的對手是火屬性，不會灼傷
+  const ef = onHit({ op: 'status', who: 'target', randomKind: ['burn', 'paralysis', 'poison', 'freeze'] });
+  const kinds = extra => Object.keys(rndAct([ef].concat(extra || [])).e.status);
+  assert.deepStrictEqual(kinds(), ['paralysis']);
+  assert.deepStrictEqual(kinds([{ name: '對手冰凍時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatusKind', kind: 'freeze' } }] }]), ['freeze']);
+});
+
+t('隨機物理或特殊增強：當作最有利時照隊伍主力', () => {
+  const ef = onHit({ op: 'upNext', who: 'self', randomCat: ['phys', 'spec'], n: 1 });
+  const up = r => [r.u.upNext.phys || 0, r.u.upNext.spec || 0];
+  assert.deepStrictEqual(up(rndAct([ef], { config: { randomAssume: 'skip' } })), [0, 0]);
+  assert.deepStrictEqual(up(rndAct([ef])), [1, 0]);
+  assert.deepStrictEqual(up(rndAct([ef], { setup: st => { st.units[0].base.spa = 500; } })), [0, 1]);
+});
+
+t('隨機追加效果清單：預設當作沒發生；當作最有利時用資料標的那一組', () => {
+  const ef = onHit({ op: 'randomOne', of: [[{ op: 'stat', who: 'self', stat: 'eva', n: 2 }], [{ op: 'upNext', who: 'self', cat: 'phys', n: 2 }]], best: 1 });
+  const skip = rndAct([ef], { config: { randomAssume: 'skip' } });
+  assert.deepStrictEqual([skip.u.stages.eva, skip.u.upNext.phys], [0, 0]);
+  const best = rndAct([ef]);
+  assert.deepStrictEqual([best.u.stages.eva, best.u.upNext.phys], [0, 2]);
+  assert.match(best.events, /隨機抽選，當作抽到對傷害最有利的「自己下次物理招式威力增強\+2」/);
+});
+
+t('真的隨機抽：同一個種子結果相同，換種子會抽到不同能力；發揮Ｎ次每次各自抽', () => {
+  const cfg = seed => ({ config: { randomAssume: 'roll', randomSeed: seed } });
+  const drops = (r) => SEVEN.map(k => r.e.stages[k] || 0);
+  const one = [onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })];
+  assert.deepStrictEqual(drops(rndAct(one, cfg(7))), drops(rndAct(one, cfg(7))));
+  const seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const r = rndAct(one, cfg(seed)), d = drops(r);
+    assert.strictEqual(d.reduce((a, b) => a + b, 0), -1);
+    seen.add(d.indexOf(-1));
+    assert.match(r.events, /隨機抽選，.*擲骰抽到/);
+  }
+  assert.ok(seen.size >= 5, `40 個種子只抽到 ${seen.size} 種能力`);
+  const three = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 3 })], cfg(3));
+  assert.strictEqual(drops(three).reduce((a, b) => a + b, 0), -3);
+});
+
+t('真的隨機抽：隨機狀態、物理或特殊、追加效果清單都會抽', () => {
+  const cfg = seed => ({ config: { randomAssume: 'roll', randomSeed: seed } });
+  const kinds = new Set(), cats = new Set(), groups = new Set();
+  for (let seed = 1; seed <= 30; seed++) {
+    Object.keys(rndAct([onHit({ op: 'status', who: 'target', randomKind: ['flinch', 'confusion', 'trap'] })], cfg(seed)).e.status).forEach(k => kinds.add(k));
+    const u = rndAct([onHit({ op: 'upNext', who: 'self', randomCat: ['phys', 'spec'], n: 1 })], cfg(seed)).u;
+    cats.add(u.upNext.phys ? 'phys' : 'spec');
+    const g = rndAct([onHit({ op: 'randomOne', of: [[{ op: 'stat', who: 'self', stat: 'eva', n: 1 }], [{ op: 'upNext', who: 'self', cat: 'phys', n: 1 }]], best: 1 })], cfg(seed)).u;
+    groups.add(g.stages.eva ? 0 : 1);
+  }
+  assert.deepStrictEqual([kinds.size, cats.size, groups.size], [3, 2, 2]);
+});
+
+t('有機率的效果擲骰：有時發生有時沒有，提示寫出擲骰結果', () => {
+  const cfg = seed => ({ config: { chanceAssume: 'roll', randomSeed: seed } });
+  let yes = 0, no = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const r = rndAct([onHit({ op: 'stat', who: 'target', stat: 'def', n: -1, chance: 0.5 }, { op: 'status', who: 'target', kind: 'confusion', chance: 0.5 })], cfg(seed));
+    if (r.e.stages.def) yes++; else no++;
+    assert.match(r.events, /50% 機率的效果，擲骰(發生了|沒有發生)/);
+    assert.match(r.events, /混亂機率 50%，擲骰(發生了|沒有發生)/);
+  }
+  assert.ok(yes > 5 && no > 5, `發生 ${yes} 次、沒發生 ${no} 次`);
+});
+
+t('擲骰只給傷害計算頁：設定清單不列出 roll，沒給種子時結果也固定', () => {
+  const opts = key => E.CONFIG_META.find(m => m.key === key).options.map(o => o[0]);
+  assert.deepStrictEqual([opts('chanceAssume'), opts('randomAssume')], [['skip', 'apply'], ['skip', 'best']]);
+  const drawn = () => rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })], { config: { randomAssume: 'roll' } }).events;
+  assert.strictEqual(drawn(), drawn());
+});
+
+t('隨機抽選：赤紅石盤「攻擊時能力下降９」、越橘「出奇一擊・正」照設定', () => {
+  const run = (id, cells, act, randomAssume) => {
+    const pair = require(`../data/pairs/${id}.js`);
+    const st = battle(pair, {
+      leader: 'blaine',
+      team: [{ pairId: pair.id, level: 150, moveLevel: 5, grid: cells }, null, null],
+      pairs: { [pair.id]: pair },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, randomAssume },
+    });
+    E.act(st, Object.assign({ slot: 0, target: 'center' }, act));
+    return st;
+  };
+  const drop = mode => { const e = run('10000800001', [1000080114], { kind: 'move', moveId: 75 }, mode).enemies.center; return (e.stages.def || 0) + (e.stages.spd || 0); };
+  assert.deepStrictEqual([drop('skip'), drop('best')], [0, -1]);
+  const surprise = mode => run('10048800001', [], { kind: 'move', moveId: 6131 }, mode).units[0].upNext.phys || 0;
+  assert.deepStrictEqual([surprise('skip'), surprise('best')], [0, 2]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -607,9 +607,33 @@
         "kind": "passive",
         "name": "攻擊妨害狀態對手時能力下降２階段９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": {
+                "k": "targetInterference"
+              },
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe",
+                    "acc",
+                    "eva"
+                  ],
+                  "n": -2
+                }
+              ]
+            }
+          ],
+          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。"
       },
       {

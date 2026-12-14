@@ -595,9 +595,34 @@
         "kind": "passive",
         "name": "攻擊灼傷中的對手時同一能力２↓９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": {
+                "k": "targetStatusKind",
+                "kind": "burn"
+              },
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe",
+                    "acc",
+                    "eva"
+                  ],
+                  "n": -2
+                }
+              ]
+            }
+          ],
+          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。（降低全體的相同能力。）"
       },
       {

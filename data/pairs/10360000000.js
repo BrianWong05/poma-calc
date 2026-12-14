@@ -253,6 +253,15 @@
       "requiresLabel": "需要拍組太晶化",
       "onHit": [
         {
+          "op": "status",
+          "who": "hitTargets",
+          "randomKind": [
+            "flinch",
+            "confusion",
+            "trap"
+          ]
+        },
+        {
           "op": "spendUse",
           "moveId": 8225,
           "effects": [
@@ -277,7 +286,7 @@
           ]
         }
       ],
-      "notes": "畏縮、混亂、束縛隨機擇一尚未模擬。"
+      "notes": "「讓對手陷入畏縮、混亂或束縛中的任一狀態」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
     },
     "passives": [
       {
