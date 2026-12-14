@@ -528,6 +528,14 @@
     return '';
   }
   function liveStatus(e, t) { return Object.keys(e.status).filter(k => e.status[k] && e.status[k].until > t && e.status[k].acts > 0); }
+  // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、null 可以
+  function statusBlock(state, e, kind) {
+    if (e.statusImmune.has(kind) || (state.rules.has('I') && [...ABNORMAL, ...INTERFERENCE].includes(kind))) return 'immune';
+    if (e.nullUntil > state.t) return 'null';
+    const live = liveStatus(e, state.t);
+    if (live.includes(kind) || (ABNORMAL.includes(kind) && live.some(k => ABNORMAL.includes(k)))) return 'has';
+    return null;
+  }
   function endStatus(state, e, k, at) {
     delete e.status[k];
     e.nullUntil = (at != null ? at : state.t) + state.cfg.nullSec;
@@ -571,34 +579,45 @@
   }
 
   // 「當作抽到對傷害最有利的」：
-  // 隨機降對手一種能力 → 隊伍主力（基礎攻擊或特攻最高的拍組）打物理就降防禦、打特殊就降特防；
-  // 隨機提高我方一種能力 → 各自攻擊或特攻較高的那一項，寫明「相同能力」時大家都照隊伍主力；
-  // 「發揮Ｎ次」全部算在同一種；隨機狀態 → 對手不免疫、隊伍條件最常用到的那一種，沒有就依混亂、畏縮、束縛、清單順序；
+  // 隨機降對手一種能力 → 每個對手、每一次各自選：隊伍主力（基礎攻擊或特攻最高的拍組）打物理就降防禦、打特殊就降特防，
+  //   那一項已經 −6 或不會降低時，改降隊伍條件用得到、對手還沒被降的能力，再來是隊上有人用得到的另一項防禦方能力，都沒有就不套用；
+  // 隨機提高我方一種能力 → 各自攻擊或特攻較高的那一項，寫明「相同能力」時大家都照隊伍主力，已經 +6 就不套用；
+  // 隨機狀態 → 有對手陷入得了（不免疫、還沒有）、隊伍條件最常用到的那一種，沒有就依混亂、畏縮、束縛、清單順序；
   // 隨機物理或特殊增強 → 隊伍主力的那一種；
   // 隨機追加效果清單 → 資料的 best 標的那一組。
   const ownAttackStat = u => (u.base.spa > u.base.atk ? 'spa' : 'atk');
-  function mainAttackStat(state) {
-    const top = state.units.filter(alive).reduce((a, u) => (!a || Math.max(u.base.atk, u.base.spa) > Math.max(a.base.atk, a.base.spa) ? u : a), null);
+  function mainAttacker(state) {
+    return state.units.filter(alive).reduce((a, u) => (!a || Math.max(u.base.atk, u.base.spa) > Math.max(a.base.atk, a.base.spa) ? u : a), null);
+  }
+  function mainAttackStat(top) {
     return top ? ownAttackStat(top) : 'atk';
   }
   const COND_KEYS = new Set(['cond', 'if', 'requires', 'sureHitIf']);
-  function bestStatusKind(state, kinds, targets) {
-    const can = kinds.filter(k => targets.some(e => !e.statusImmune.has(k)));   // 對手免疫的不選
-    if (can.length) kinds = can;
-    const count = Object.fromEntries(kinds.map(k => [k, 0]));
+  // 走過還在場的拍組的被動、招式和拍組招式：每個字串和物件都交給 visit，inCond＝是不是在條件裡
+  function walkTeam(state, visit) {
     const walk = (x, inCond) => {
+      if (Array.isArray(x)) { x.forEach(v => walk(v, inCond)); return; }
+      if (typeof x === 'string') { visit(x, inCond); return; }
+      if (!x || typeof x !== 'object') return;
+      visit(x, inCond);
+      for (const [k, v] of Object.entries(x)) walk(v, inCond || COND_KEYS.has(k));
+    };
+    for (const u of state.units) if (alive(u)) walk([u.passives, u.moves, u.sync], false);
+  }
+  // 沒有一個對手陷入得了（免疫、無效化或已經有了）的不選；都不行就回傳 null
+  function bestStatusKind(state, kinds, targets) {
+    kinds = kinds.filter(k => targets.some(e => !statusBlock(state, e, k)));
+    if (!kinds.length) return null;
+    const count = Object.fromEntries(kinds.map(k => [k, 0]));
+    walkTeam(state, (x, inCond) => {
       if (typeof x === 'string') {
         if (inCond && x === 'targetConfused' && 'confusion' in count) count.confusion++;
         if (inCond && x === 'targetFlinched' && 'flinch' in count) count.flinch++;
         return;
       }
-      if (!x || typeof x !== 'object') return;
-      if (Array.isArray(x)) { x.forEach(v => walk(v, inCond)); return; }
       if (inCond && x.kind in count) count[x.kind]++;
       for (const k in x.powerByTargetStatus || {}) if (k in count) count[k]++;
-      for (const [k, v] of Object.entries(x)) walk(v, inCond || COND_KEYS.has(k));
-    };
-    for (const u of state.units) if (alive(u)) walk([u.passives, u.moves, u.sync], false);
+    });
     const order = ['confusion', 'flinch', 'trap'].filter(k => kinds.includes(k)).concat(kinds.filter(k => !INTERFERENCE.includes(k)));
     return order.sort((a, b) => count[b] - count[a])[0];
   }
@@ -606,33 +625,66 @@
     const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
     if (ef.op === 'randomOne') { note(state, `${src}隨機抽選，當作抽到對傷害最有利的「${groupText(of[best] || []) || `第 ${best + 1} 組`}」`); applyEffects(state, actor, of[best] || [], ctx); return; }
     if (randomCat) {
-      const cat = mainAttackStat(state) === 'atk' ? 'phys' : 'spec';
+      const cat = mainAttackStat(mainAttacker(state)) === 'atk' ? 'phys' : 'spec';
       note(state, `${src}隨機抽選，當作抽到${cat === 'phys' ? '物理' : '特殊'}`);
       applyEffects(state, actor, [{ ...rest, cat }], ctx);
       return;
     }
-    const n = effN(state, ef, actor, ctx) * (times || 1);
-    const pick = stat => {
-      if (!randomStat.includes(stat)) { note(state, `${src}隨機抽選的效果沒有對傷害有利的選項，假設沒有發生`); return false; }
-      note(state, `${src}隨機抽選，當作抽到${STAT_ZH[stat]}`);
-      return true;
-    };
+    const NONE = '隨機抽選的效果沒有對傷害有利的選項，假設沒有發生';
     if (ENEMY_WHO.has(ef.who)) {
-      const stat = mainAttackStat(state) === 'atk' ? 'def' : 'spd';
-      if (n >= 0 || !pick(stat)) return;
-      applyEffects(state, actor, [{ ...rest, stat, n }], ctx);
+      const n0 = effN(state, ef, actor, ctx);
+      // 「依照降低的階段發揮相同次數」：每一階各算一次
+      const [k, per] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
+      if (per >= 0) return;
+      const top = mainAttacker(state);
+      const main = mainAttackStat(top) === 'atk' ? 'def' : 'spd', other = main === 'def' ? 'spd' : 'def';
+      const otherCat = other === 'def' ? 'phys' : 'spec';
+      const otherUsed = state.units.some(u => u !== top && alive(u) &&
+        (u.sync?.cat === otherCat || u.moves.some(m => m.cat === otherCat)));
+      const wanted = {};   // 隊伍條件「對手某能力下降時」用到的能力
+      walkTeam(state, (x, inCond) => { if (inCond && x.k === 'targetStatDown') wanted[x.stat] = (wanted[x.stat] || 0) + 1; });
+      const targets = enemiesFor(state, ef.who, ctx);
+      for (const e of targets) {
+        const stages = { ...e.stages };
+        const blocked = s => (stages[s] || 0) <= -6 || (s === 'def' && e.defDropImmune);
+        const choose = () => {
+          if (randomStat.includes(main) && !blocked(main)) return [main, ''];
+          const cond = randomStat.filter(s => wanted[s] && !((stages[s] || 0) < 0) && !blocked(s)).sort((a, b) => wanted[b] - wanted[a])[0];
+          if (cond) return [cond, '隊伍條件用得到'];
+          if (otherUsed && randomStat.includes(other) && !blocked(other)) return [other, '隊上有人用得到'];
+          return [null];
+        };
+        const why = randomStat.includes(main) && blocked(main) ? `${STAT_ZH[main]}${main === 'def' && e.defDropImmune ? '不會降低' : '已經 −6'}，` : '';
+        const picks = [];   // [能力, 理由, 次數]
+        let left = 0;
+        for (let i = 0; i < k; i++) {
+          const [stat, reason] = choose();
+          if (!stat) { left = k - i; break; }
+          stages[stat] = clamp((stages[stat] || 0) + per, -6, 6);
+          const p = picks.find(x => x[0] === stat);
+          if (p) p[2]++; else picks.push([stat, reason, 1]);
+        }
+        const name = targets.length > 1 ? e.mon : '';
+        if (!picks.length) { note(state, `${src}${name}${why}${NONE}`); continue; }
+        const text = picks.map(([stat, reason, m]) => `${STAT_ZH[stat]}${m > 1 ? `×${m}` : ''}${reason ? `（${reason}）` : ''}`).join('、');
+        note(state, `${src}隨機抽選，${name}${why}當作抽到${text}${left ? `，其餘 ${left} 次沒有對傷害有利的選項` : ''}`);
+        for (const [stat, , m] of picks) applyEffects(state, actor, [{ ...rest, who: 'target', stat, n: per * m }], { ...ctx, target: e.pos });
+      }
       return;
     }
-    if (n <= 0) { note(state, `${src}隨機抽選的效果沒有對傷害有利的選項，假設沒有發生`); return; }
+    const n = effN(state, ef, actor, ctx) * (times || 1);
+    if (n <= 0) { note(state, `${src}${NONE}`); return; }
+    const raise = (stat, units, c, extra, name) => {
+      if (!randomStat.includes(stat)) { note(state, `${src}${NONE}`); return; }
+      if (units.every(u => u.stages[stat] >= 6)) { note(state, `${src}${name}${STAT_ZH[stat]}已經 +6，${NONE}`); return; }
+      note(state, `${src}隨機抽選，當作抽到${STAT_ZH[stat]}`);
+      applyEffects(state, actor, [{ ...rest, ...extra, stat, n, skipCapped: true }], c);
+    };
     if (ef.who === 'self' || sameStat) {
-      const stat = ef.who === 'self' ? ownAttackStat(actor) : mainAttackStat(state);
-      if (pick(stat)) applyEffects(state, actor, [{ ...rest, stat, n }], ctx);
+      raise(ef.who === 'self' ? ownAttackStat(actor) : mainAttackStat(mainAttacker(state)), unitsFor(state, actor, ef.who, ctx), ctx, {}, '');
       return;
     }
-    for (const u of unitsFor(state, actor, ef.who, ctx)) {
-      const stat = ownAttackStat(u);
-      if (pick(stat)) applyEffects(state, actor, [{ ...rest, who: 'allyTarget', stat, n }], { ...ctx, allyTarget: u.idx });
-    }
+    for (const u of unitsFor(state, actor, ef.who, ctx)) raise(ownAttackStat(u), [u], { ...ctx, allyTarget: u.idx }, { who: 'allyTarget' }, u.name);
   }
 
   // 隨機追加效果清單抽到的那一組，寫成看得懂的字；有認不得的效果就回傳 null
@@ -706,6 +758,7 @@
     if (!targets.length) return;
     const rolling = state.cfg.randomAssume === 'roll';
     const kind = rolling ? ef.randomKind[Math.floor(roll(state) * ef.randomKind.length)] : bestStatusKind(state, ef.randomKind, targets);
+    if (!kind) { note(state, `${src}對手都不會再陷入${ef.randomKind.map(k => STATUS_ZH[k]).join('、')}，隨機抽選的效果沒有對傷害有利的選項，假設沒有發生`); return; }
     note(state, `${src}隨機抽選，${rolling ? '擲骰抽到' : '當作陷入'}${STATUS_ZH[kind]}`);
     applyEffects(state, actor, [{ op: 'status', who: 'hitTargets', kind }], { ...ctx, hitTargets: targets.map(e => e.pos) });
   }
@@ -755,6 +808,7 @@
           if (['self', 'allies', 'otherAllies', 'allyTarget', 'actingAlly'].includes(ef.who)) {
             const targets = unitsFor(state, actor, ef.who, ctx);
             const affected = targets.filter(u => {
+              if (ef.skipCapped && u.stages[ef.stat] >= 6) return false;
               if (n >= 0 || !u.statImmune.has(ef.stat)) return true;
               note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會降低`);
               return false;
@@ -876,10 +930,10 @@
           if (chance < 1 && !rollEach && state.cfg.chanceAssume !== 'apply') { note(state, `${src}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，假設沒有發生`); break; }
           let any = false;
           for (const e of enemiesFor(state, ef.who, ctx)) {
-            if (e.statusImmune.has(ef.kind) || (state.rules.has('I') && [...ABNORMAL, 'flinch', 'confusion', 'trap'].includes(ef.kind))) { note(state, `${src}${e.mon}不會陷入${STATUS_ZH[ef.kind]}`); continue; }
-            if (e.nullUntil > state.t) { note(state, `${src}${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[ef.kind]}`); continue; }
-            const live = liveStatus(e, state.t);
-            if (live.includes(ef.kind) || (ABNORMAL.includes(ef.kind) && live.some(k => ABNORMAL.includes(k)))) continue;
+            const block = statusBlock(state, e, ef.kind);
+            if (block === 'immune') { note(state, `${src}${e.mon}不會陷入${STATUS_ZH[ef.kind]}`); continue; }
+            if (block === 'null') { note(state, `${src}${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[ef.kind]}`); continue; }
+            if (block === 'has') continue;
             if (rollEach) {
               const hit = roll(state) < chance;
               note(state, `${src}${e.mon}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，擲骰${hit ? '發生了' : '沒有發生'}`);

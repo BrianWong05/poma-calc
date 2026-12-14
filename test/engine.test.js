@@ -2704,7 +2704,7 @@ function rndAct(passives, opts) {
   const pairs = { a }, team = [{ pairId: 'a', level: 1, moveLevel: 1 }, null, null];
   if (opts?.ally) { pairs.b = testPair(rndMove, { id: 'b', passives: opts.ally.passives || [] }); team[1] = { pairId: 'b', level: 1, moveLevel: 1 }; }
   // 小剛的對手防禦不會降低，換成夏伯
-  const st = battle(a, { leader: 'blaine', pairs, team, config: Object.assign({ foeActs: false, randomAssume: 'best' }, opts?.config) });
+  const st = battle(a, { leader: opts?.leader || 'blaine', pairs, team, config: Object.assign({ foeActs: false, randomAssume: 'best' }, opts?.config) });
   if (opts?.setup) opts.setup(st);
   const r = E.act(st, { slot: 0, kind: 'move', moveId: 51, target: 'center' });
   return { st, e: st.enemies.center, u: st.units[0], events: r.events.join(' / ') };
@@ -2774,6 +2774,72 @@ t('隨機一種能力：發揮Ｎ次時全部算在同一種（最多 −6）；
   assert.deepStrictEqual([steal.e.stages.def, steal.u.stages.def], [-1, 1]);
 });
 
+t('隨機一種能力：當作最有利時，防禦方能力已經 −6 就改選隊伍條件用得到的、再來是隊友用得到的另一項，都沒有就不套用', () => {
+  const drop = [onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })];
+  const speCond = { name: '對手速度下降時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatDown', stat: 'spe' } }] };
+  const special = (extra) => st => { st.units[0].base.spa = 500; st.enemies.center.stages.spd = -6; if (extra) extra(st); };
+  const stages = r => SEVEN.map(k => r.e.stages[k] || 0);
+  const none = rndAct(drop, { setup: special() });
+  assert.deepStrictEqual(stages(none), [0, 0, 0, -6, 0, 0, 0]);
+  assert.match(none.events, /特防已經 −6，隨機抽選的效果沒有對傷害有利的選項/);
+  const cond = rndAct(drop.concat(speCond), { setup: special() });
+  assert.deepStrictEqual(stages(cond), [0, 0, 0, -6, -1, 0, 0]);
+  assert.match(cond.events, /特防已經 −6，當作抽到速度（隊伍條件用得到）/);
+  // 條件只要降 1 階就成立：已經降過就不再選
+  assert.strictEqual(rndAct(drop.concat(speCond), { setup: special(st => { st.enemies.center.stages.spe = -1; }) }).e.stages.spe, -1);
+  const mate = rndAct(drop, { ally: {}, setup: special(st => { st.units[1].base.atk = 400; st.units[1].base.spa = 100; }) });
+  assert.deepStrictEqual(stages(mate), [0, -1, 0, -6, 0, 0, 0]);
+  assert.match(mate.events, /當作抽到防禦（隊上有人用得到）/);
+  const brock = rndAct(drop, { leader: 'brock' });
+  assert.deepStrictEqual(stages(brock), [0, 0, 0, 0, 0, 0, 0]);
+  assert.match(brock.events, /防禦不會降低，隨機抽選的效果沒有對傷害有利的選項/);
+});
+
+t('隨機降能力：另一項防禦看隊友的招式和拍組招式，雙攻相同也能判斷', () => {
+  const drop = onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 });
+  for (const [move, sync, expected] of [['spec', 'phys', -1], ['phys', 'spec', -1], ['phys', 'phys', 0]]) {
+    const r = rndAct([drop], { ally: {}, setup(st) {
+      st.units[0].base.atk = 500;
+      st.enemies.center.stages.def = -6;
+      const mate = st.units[1];
+      mate.base.atk = 175;
+      mate.base.spa = move === 'phys' && sync === 'phys' ? 200 : 175;
+      mate.moves = [{ ...rndMove, cat: move }];
+      mate.sync = { ...mate.sync, cat: sync };
+    } });
+    assert.strictEqual(r.e.stages.spd || 0, expected);
+  }
+});
+
+t('隨機提高全體相同能力：只套用並記錄未滿階的隊員', () => {
+  const raise = onHit({ op: 'stat', who: 'allies', randomStat: SEVEN, sameStat: true, n: 1 });
+  const r = rndAct([raise], { ally: {}, setup(st) {
+    st.units[0].stages.atk = 6;
+    st.units[0].moves.push({ ...rndMove, id: 52, opensOnceStatRaised: 'atk' });
+    st.units[1].name = '未滿階隊友';
+  } });
+  assert.deepStrictEqual([r.u.stages.atk, r.st.units[1].stages.atk], [6, 1]);
+  assert.ok(!r.u.open[52]);
+  assert.match(r.events, /未滿階隊友攻擊[+]1/);
+  assert.doesNotMatch(r.events, /我方全體攻擊/);
+});
+
+t('隨機一種能力：當作最有利時一次一次決定，超過 −6 的部分流到下一個選項，每個對手各自看', () => {
+  const speCond = { name: '對手速度下降時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatDown', stat: 'spe' } }] };
+  const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 4 }), speCond], { setup: st => { st.units[0].base.spa = 500; st.enemies.center.stages.spd = -4; } });
+  assert.deepStrictEqual([r.e.stages.spd, r.e.stages.spe], [-6, -1]);
+  assert.match(r.events, /當作抽到特防×2、速度（隊伍條件用得到），其餘 1 次沒有對傷害有利的選項/);
+  const all = rndAct([onHit({ op: 'stat', who: 'opps', randomStat: SEVEN, n: -1 })], { setup: st => { st.units[0].base.spa = 500; st.enemies.left.stages.spd = -6; } });
+  assert.deepStrictEqual(['left', 'center', 'right'].map(p => all.st.enemies[p].stages.spd), [-6, -1, -1]);
+  assert.match(all.events, new RegExp(all.st.enemies.left.mon + '特防已經 −6'));
+});
+
+t('隨機一種能力：當作最有利時，攻擊或特攻已經 +6 就不套用', () => {
+  const r = rndAct([onHit({ op: 'stat', who: 'self', randomStat: SEVEN, n: 1 })], { setup: st => { st.units[0].stages.atk = 6; } });
+  assert.deepStrictEqual(SEVEN.map(k => r.u.stages[k] || 0), [6, 0, 0, 0, 0, 0, 0]);
+  assert.match(r.events, /攻擊已經 \+6，隨機抽選的效果沒有對傷害有利的選項/);
+});
+
 t('隨機一種能力：有機率的效果先看機率設定，沒發生就不抽', () => {
   const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, chance: 0.5 })]);
   assert.strictEqual(r.e.stages.def || 0, 0);
@@ -2803,6 +2869,18 @@ t('隨機物理或特殊增強：當作最有利時照隊伍主力', () => {
   assert.deepStrictEqual(up(rndAct([ef], { config: { randomAssume: 'skip' } })), [0, 0]);
   assert.deepStrictEqual(up(rndAct([ef])), [1, 0]);
   assert.deepStrictEqual(up(rndAct([ef], { setup: st => { st.units[0].base.spa = 500; } })), [0, 1]);
+});
+
+t('隨機狀態：當作最有利時跳過對手已經有的狀態，都有了就不套用', () => {
+  const has = (...ks) => st => { for (const k of ks) st.enemies.center.status[k] = { until: Infinity, acts: Infinity }; };
+  const ef = onHit({ op: 'status', who: 'target', randomKind: ['flinch', 'confusion', 'trap'] });
+  assert.deepStrictEqual(Object.keys(rndAct([ef], { setup: has('confusion') }).e.status).sort(), ['confusion', 'flinch']);
+  const full = rndAct([ef], { setup: has('confusion', 'flinch', 'trap') });
+  assert.match(full.events, /對手都不會再陷入畏縮、混亂、束縛，隨機抽選的效果沒有對傷害有利的選項/);
+  // 已經有異常狀態就不會再中別的異常
+  const ail = rndAct([onHit({ op: 'status', who: 'target', randomKind: ['paralysis', 'freeze'] })], { setup: has('poison') });
+  assert.deepStrictEqual(Object.keys(ail.e.status), ['poison']);
+  assert.match(ail.events, /對手都不會再陷入麻痺、冰凍/);
 });
 
 t('隨機追加效果清單：預設當作沒發生；當作最有利時用資料標的那一組', () => {
