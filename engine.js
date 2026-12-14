@@ -904,7 +904,7 @@
 
     const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);
     function bucketFor(isCrit) {
-      let add = 0;
+      let add = 0, gaugeSixths = 0;
       const parts = [];
       const ctx = { superEffective: se, crit: isCrit, targetEnemy: e, kind, notFirst: kind === 'sync' ? unit.firstSyncDone : !!unit.firstHitDone[move.id] };
       const push = (v, label) => { if (v) { add += v; parts.push(`${label} +${Math.round(v * 100)}%`); } };
@@ -920,6 +920,12 @@
             if (pw.type && pw.type !== type && pw.type !== fieldType) continue;
             if (pw.moveId && pw.moveId !== move.id) continue;
             if (!checkCond(state, unit, pw.cond, ctx)) continue;
+            if (pw.syncPowerFlux) {
+              const bars = Math.min(6, gaugeBars);
+              gaugeSixths += bars;
+              if (bars) parts.push(`${p.name}（計量槽 ${bars} 格） +${+(bars * 100 / 6).toFixed(2)}%`);
+              continue;
+            }
             let v = pw.value;
             if (pw.perTag) v = Math.min(pw.cap || 9, pw.value + pw.perTag * (teamTagCount(state, pw.tag) - 1));
             if (pw.perSyncBuff) v = Math.min(pw.cap, pw.perSyncBuff * state.syncBuff);
@@ -949,7 +955,10 @@
       if (state.cheer && cfg.cheerMode === 'additive' && kind !== 'trainer') push(0.5, '聲援');
       if (state.rules.has('S') && se && cfg.seRuleMode === 'additive') push(0.5, '規則：效果絕佳＋50%');
       if (gearPct && cfg.gearMode === 'additive') push(gearPct / 100, '裝備技能');
-      return { add, parts };
+      // 其他加成先按原規則取整，每格計量槽精確加 1/6。
+      const denominator = gaugeSixths ? 6 : 1;
+      const numerator = Math.round(add * 100) * denominator + gaugeSixths * 100;
+      return { numerator, denominator, parts };
     }
 
     function powerFor(isCrit) {
@@ -1039,8 +1048,10 @@
         const r = move.cat === 'phys' ? unit.upNext.phys : unit.upNext.spec;
         if (r) { modifier *= 1 + 0.4 * r; modParts.push(`下次${move.cat === 'phys' ? '物理' : '特殊'}招式威力增強 ${r} 階 ×${(1 + 0.4 * r).toFixed(1)}`); }
       }
-      const pct = Math.round(b.add * 100);
-      const p = Math.floor(Math.floor((basePow * formMult + gridPow) * (100 + pct) / 100) * Math.round(modifier * 1000) / 1000);
+      // 分子先相乘再除，避免 4/6 等循環小數讓整數威力少 1。
+      const scale = 100 * b.denominator;
+      const boosted = Math.floor((basePow * formMult + gridPow) * (scale + b.numerator) / scale);
+      const p = Math.floor(boosted * Math.round(modifier * 1000) / 1000);
       return { p, b, modifier, modParts };
     }
 
@@ -1146,7 +1157,7 @@
       avg = pCrit * cr.avg + (1 - pCrit) * nc.avg;
     }
     const show = cr && (pCrit >= 0.5 || cfg.critAssume === 'hit') && cfg.critAssume !== 'miss' ? cr : (nc || cr);
-    L('威力加算區', show.pw.b.parts.length ? show.pw.b.parts.join('、') + `＝+${Math.round(show.pw.b.add * 100)}%` : '無');
+    L('威力加算區', show.pw.b.parts.length ? show.pw.b.parts.join('、') + `＝+${+(show.pw.b.numerator / show.pw.b.denominator).toFixed(2)}%` : '無');
     if (show.pw.modParts.length) L('招式條件', show.pw.modParts.join('、'));
     L('最終威力', fmt(show.pw.p));
     // 卡片上的能力值＝遊戲隊伍裝備畫面（不含石盤和主題技能），這裡列出石盤能力格和加到這一招的每一個主題（全隊的，加上跟這一招同屬性的）

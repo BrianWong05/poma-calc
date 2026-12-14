@@ -150,7 +150,7 @@ Chance-up passives (`statusChanceMultiplier`, `statDropChanceMultiplier`, `statU
 - 異常 = paralysis poison toxic burn sleep freeze; 妨害 = confusion flinch trap. 下降 covers `stat` with negative `n` on target/opps/hitTargets; 提升 covers positive `n` on the user's side.
 - Several sources add their increases (×2 and ×3 = ×4), including two tiles with the same name. The final chance is capped at 100%; below 100% the 「有機率的追加效果」 setting decides.
 
-PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target, byOwnHp, perGauge }`
+PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target, byOwnHp, perGauge, syncPowerFlux }`
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages
 - Pasionavi sync scaling: `syncByTotalStages: "self"` sums positive ranks including critical-hit rate. `"enemy"` sums the current target’s drops. Both use `1 + min(total, 18) / 15`. For one stat, `powerByStatStage` with `statStageDivisor: 6` adds exactly one sixth per raised rank up to ×2.
 - Move power uses `powerByTargetDrops` to sum the listed stat drops on each target. By default, dropping all listed stats by six stages doubles power. A move can override this with `targetDropBonus: { perStage: 0.1, cap: 3 }` for a multiplier of `1 + min(3, drops × 0.1)` (精神強念・神識).
@@ -164,7 +164,7 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - sync-buff scaling: `perSyncBuff: 0.05, cap: 0.5`
 - `cond`: see Cond
 - 「威力隨ＨＰ提升Ｎ」 (passive 130110RR): `value: N × 0.05, byOwnHp: true`. `value` is the bonus at full HP; above 50% HP counts half, 34–50% a quarter, below 34% nothing (the passive owner's HP; Bulbapedia HP Advantage, PoMaTools).
-- 「威力隨招式計量槽提升Ｎ」 (130105RR): `perGauge: N × 0.01`, bonus = perGauge × whole gauge bars when the move is chosen, before its cost is paid (Bulbapedia Power Flux). 「拍組招式威力隨招式計量槽提升」 (16013701): `scope: 'sync', perGauge: 0.1667, cap: 1` (PoMaTools).
+- 「威力隨招式計量槽提升Ｎ」 (130105RR): `perGauge: N × 0.01`, bonus = perGauge × whole gauge bars when the move is chosen, before its cost is paid (Bulbapedia Power Flux). 「拍組招式威力隨招式計量槽提升」 (16013701): `scope: 'sync', syncPowerFlux: true` (Pasionavi). Add one sixth per whole bar (up to six) to the rounded percentage from other bonuses. Round the gauge percentage only for display.
 
 Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, requireHit }`
 - `on`: battleStart (首次上場時 / 上場時), afterSync (this pair used its sync move; add `first: true` for 首次使出拍組招式時), beforeSync (before this pair's sync move deals damage, with `first: true`: 小春（2026）'s 首次使出拍組招式時拍組太晶化, so the first sync move already has her tera stat boost; do not put sync-countdown or field effects here, the countdown is reset after the hit), allyAfterSync (another pair used a sync move), teamSync (any pair incl. self used a sync move), afterMax (使出拍組極巨化招式後), afterTrainer (this pair's trainer move), allyTrainer (another pair's trainer move), afterAttackHit (this pair's Pokémon move / buddy move hit; 使出招式攻擊成功時), afterMove (any Pokémon move by this pair), selfSetCircle (當自己將我方場地變成任一鬥陣時)

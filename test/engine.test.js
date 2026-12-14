@@ -2622,12 +2622,34 @@ t('威力隨招式計量槽提升：選擇招式時每格 +N%，只算整格；�
 });
 
 t('拍組招式威力隨招式計量槽提升：每格約 +16.7%，6 格 +100%；寶可夢招式不加', () => {
-  const st = scaleBattle([{ name: '拍組招式威力隨招式計量槽提升', power: [{ scope: 'sync', perGauge: 0.1667, cap: 1 }] }]);
+  const st = scaleBattle([{ name: '拍組招式威力隨招式計量槽提升', power: [{ scope: 'sync', syncPowerFlux: true }] }]);
   st.gauge = 6;
   assert.match(scaleLines(st, scaleSync)['威力加算區'], /拍組招式威力隨招式計量槽提升（計量槽 6 格） \+100%/);
   st.gauge = 3;
   assert.match(scaleLines(st, scaleSync)['威力加算區'], /拍組招式威力隨招式計量槽提升（計量槽 3 格） \+50%/);
   assert.strictEqual(scaleLines(st)['威力加算區'], '無');
+});
+
+t('拍組招式計量槽加成保留六分之一精度，明細才顯示百分比', () => {
+  const st = scaleBattle([{ name: '計量槽', power: [{ scope: 'sync', syncPowerFlux: true }] }]);
+  const at = (power, bars) => {
+    st.gauge = bars;
+    return scalePower(st, { ...scaleSync, power });
+  };
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6].map(n => at(250, n)), [250, 291, 333, 375, 416, 458, 500]);
+  assert.strictEqual(at(300, 4), 500);
+  assert.match(scaleLines(st, scaleSync)['威力加算區'], /66\.67%＝\+66\.67%/);
+});
+
+t('計量槽加成與其他拍組招式加成相加，其他加成沿用整數百分比', () => {
+  const st = scaleBattle([{ name: '其他', power: [{ scope: 'sync', value: 0.1667 }] },
+    { name: '計量槽', power: [{ scope: 'sync', syncPowerFlux: true }] }]);
+  const sync = { ...scaleSync, power: 300 };
+  st.gauge = 0;
+  assert.strictEqual(scalePower(st, sync), 351);
+  st.gauge = 1;
+  assert.strictEqual(scalePower(st, sync), 401);
+  assert.match(scaleLines(st, sync)['威力加算區'], /16\.67%＝\+33\.67%/);
 });
 
 t('依 HP 變化的招式威力：自己 HP 越低越強，對手 HP 越低越弱', () => {
@@ -2648,7 +2670,7 @@ t('拍組資料：威力隨ＨＰ／計量槽的石盤格、被動和招式都�
     ['10030400000', 1003040033, { value: 0.2, byOwnHp: true }], ['10126400000', 1012640035, { value: 0.15, byOwnHp: true }],
     ['10196000000', 1019600015, { value: 0.1, byOwnHp: true }], ['10101100000', 1010110021, { perGauge: 0.03 }],
     ['10118500000', 1011850016, { perGauge: 0.03, moveId: 666 }], ['10247100000', 1024710036, { perGauge: 0.03 }],
-    ['10044400000', 1004440024, { scope: 'sync', perGauge: 0.1667, cap: 1 }], ['10116410000', 1011641045, { scope: 'sync', perGauge: 0.1667, cap: 1 }],
+    ['10044400000', 1004440024, { scope: 'sync', syncPowerFlux: true }], ['10116410000', 1011641045, { scope: 'sync', syncPowerFlux: true }],
   ];
   for (const [id, cellId, want] of cells) {
     const cell = require(`../data/pairs/${id}.js`).grid.find(c => c.cell === cellId);
@@ -2658,7 +2680,7 @@ t('拍組資料：威力隨ＨＰ／計量槽的石盤格、被動和招式都�
   const passive = (id, pid) => require(`../data/pairs/${id}.js`).passives.find(p => p.id === pid).power;
   assert.deepStrictEqual(passive('10111400000', 13010505), [{ scope: 'move', perGauge: 0.05 }]);
   assert.deepStrictEqual(passive('10259400000', 13010509), [{ scope: 'move', perGauge: 0.09 }]);
-  assert.deepStrictEqual(passive('10259400000', 16013701), [{ scope: 'sync', perGauge: 0.1667, cap: 1 }]);
+  assert.deepStrictEqual(passive('10259400000', 16013701), [{ scope: 'sync', syncPowerFlux: true }]);
   const move = (id, mid) => require(`../data/pairs/${id}.js`).moves.find(m => m.id === mid).powerByHp;
   assert.strictEqual(move('10284400000', 6051).who, 'self');
   assert.strictEqual(move('10134000000', 462).who, 'target');
