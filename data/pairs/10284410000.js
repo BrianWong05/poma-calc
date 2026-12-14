@@ -103,13 +103,14 @@
         "name": "終極衝擊",
         "desc": "沒有追加效果。",
         "group": "move",
-        "type": "dragon",
+        "type": "fairy",
         "cat": "phys",
         "power": 223,
         "acc": 0,
         "gauge": 2,
         "uses": 0,
-        "target": "opp1"
+        "target": "opp1",
+        "notes": "資料表的招式屬性是一般；被動「換個造型吧！」會把一般屬性的招式變成妖精屬性，引擎沒有屬性替換機制，所以直接以妖精屬性編碼。"
       },
       {
         "id": 18501,

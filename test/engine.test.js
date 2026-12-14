@@ -1018,6 +1018,71 @@ t('專屬幸運技能：每一個不是有編碼，就是有備註說明尚未�
   assert.deepStrictEqual(bare, []);
 });
 
+t('屬性替換：有「一般屬性的招式會變成Ｘ屬性」的拍組，攻擊招式都已改成Ｘ屬性（引擎沒有替換機制，直接寫在招式上）', () => {
+  const fs = require('fs');
+  const dir = path.join(__dirname, '..', 'data', 'pairs');
+  const left = [];
+  for (const f of fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f))) {
+    const pair = require(path.join(dir, f));
+    const sources = [...(pair.passives || []), pair.saPassive, ...(pair.luckyExclusive || []), ...(pair.grid || []).filter(c => c.effect).map(c => c.effect)];
+    if (!sources.some(x => x && /一般屬性的招式.{0,8}?會變成\S{1,3}?屬性/.test(x.desc || ''))) continue;
+    for (const m of [...(pair.moves || []), ...(pair.learnable || []), pair.sync, pair.max]) {
+      if (m && m.cat !== 'status' && m.type === 'normal') left.push(`${pair.short} ${m.name}`);
+    }
+  }
+  assert.deepStrictEqual(left, []);
+
+  // 補上／修正的 6 組要確實驗證改成正確的新屬性（避免誤寫成第三種屬性）
+  const expected = {
+    '10020400000': { '捨身衝撞': 'dark' },
+    '10030400000': { '終極衝擊': 'flying' },
+    '10092400000': { '破壞光線': 'poison' },
+    '10111400000': { '破壞光線': 'flying' },
+    '10215400000': { '電光一閃': 'fairy', '終極衝擊': 'fairy' },
+    '10284410000': { '終極衝擊': 'fairy' },
+  };
+  for (const [id, moves] of Object.entries(expected)) {
+    const pair = require(`../data/pairs/${id}.js`);
+    for (const [name, type] of Object.entries(moves)) {
+      assert.strictEqual(pair.moves.find(m => m.name === name).type, type, `${id} ${name}`);
+    }
+  }
+});
+
+t('屬性替換傷害驗證：艾莉絲（2022秋季）破壞光線吃弱毒 2 倍、劇毒領域與規則 N', () => {
+  const pair = require('../data/pairs/10092400000.js');
+  const beam = pair.moves.find(m => m.name === '破壞光線');
+  const st = rosterBattle('10092400000');
+  st.enemies.center.weak = 'fire';
+  const neutral = E.calcDamage(st, st.units[0], beam, 'center', { forceCrit: false });
+  st.enemies.center.weak = 'poison';
+  const weak = E.calcDamage(st, st.units[0], beam, 'center', { forceCrit: false });
+  assert(weak.avg > neutral.avg * 1.9 && weak.avg < neutral.avg * 2.1, `weak=${weak.avg} neutral=${neutral.avg}`);
+
+  st.field.zone = { type: 'poison', ex: false, until: Infinity };
+  const inZone = E.calcDamage(st, st.units[0], beam, 'center', { forceCrit: false });
+  assert(inZone.lines.some(([, v]) => v.includes('毒領域 ×1.5')));
+  assert(inZone.avg > weak.avg);
+
+  st.rules.add('N');
+  assert(E.calcDamage(st, st.units[0], beam, 'center', { forceCrit: false }).avg > 0);
+  st.enemies.center.weak = 'fire';
+  const blocked = E.calcDamage(st, st.units[0], beam, 'center', { forceCrit: false });
+  assert.strictEqual(blocked.avg, 0);
+  assert.strictEqual(blocked.zero, '規則：只受一般屬性或效果絕佳的傷害');
+});
+
+t('剛石（2026春季）：終極衝擊改成妖精屬性後，吃得到自身開場的妖精領域加成', () => {
+  const pair = require('../data/pairs/10284410000.js');
+  const giga = pair.moves.find(m => m.id === 416);
+  const st = rosterBattle('10284410000');
+  const inZone = E.calcDamage(st, st.units[0], giga, 'center', { forceCrit: false });
+  assert(inZone.lines.some(([, v]) => v.includes('妖精領域 ×1.5')));
+  st.field.zone = null;
+  const noZone = E.calcDamage(st, st.units[0], giga, 'center', { forceCrit: false });
+  assert(inZone.avg > noZone.avg);
+});
+
 t('赤紅（2025週年慶）：幸運技能「效果絕佳時威力提升５」效果絕佳時 +50%', () => {
   const pair = require('../data/pairs/10000400000.js');
   const lucky = pair.luckyExclusive.find(l => l.id === 13010405);
