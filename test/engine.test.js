@@ -2710,6 +2710,41 @@ function rndAct(passives, opts) {
   return { st, e: st.enemies.center, u: st.units[0], events: r.events.join(' / ') };
 }
 
+t('吸收能力只提高實際降低的階段，免疫或已達下限時不提高', () => {
+  const steal = onHit({ op: 'stat', who: 'hitTargets', randomStat: ['def'], n: -2, gain: 'allies' });
+  for (const randomAssume of ['best', 'roll']) {
+    for (const [immune, before, gain] of [[true, 0, 0], [false, -6, 0], [false, -5, 1]]) {
+      const r = rndAct([steal], { ally: {}, config: { randomAssume }, setup(st) {
+        st.enemies.center.defDropImmune = immune;
+        st.enemies.center.stages.def = before;
+      } });
+      assert.strictEqual(r.e.stages.def, before - gain);
+      assert.deepStrictEqual(r.st.units.filter(Boolean).map(u => u.stages.def), [gain, gain]);
+    }
+  }
+});
+
+t('隨機狀態先判定發動機率，未發動不抽狀態', () => {
+  const effect = onHit({ op: 'status', who: 'target', randomKind: ['burn', 'freeze'], chance: 0.2 });
+  for (const chanceAssume of ['skip', 'roll']) {
+    const r = rndAct([effect], { config: { chanceAssume, randomAssume: 'roll', randomSeed: 2 } });
+    assert.strictEqual(r.st.rolls, chanceAssume === 'skip' ? 0 : 1);
+    assert.doesNotMatch(r.events, /擲骰抽到/);
+    assert.deepStrictEqual(Object.keys(r.e.status), []);
+  }
+});
+
+t('隨機狀態逐一判定對手，只對發動成功的目標套用同一次抽選', () => {
+  const effect = onHit({ op: 'status', who: 'opps', randomKind: ['confusion', 'trap'], chance: 0.5 });
+  const draws = [0.1, 0.9, 0.2, 0.8];
+  const r = rndAct([effect], { config: { chanceAssume: 'roll', randomAssume: 'roll' }, setup(st) {
+    st.rng = () => draws.shift();
+    for (const e of Object.values(st.enemies)) e.statusImmune.clear();
+  } });
+  assert.strictEqual(r.st.rolls, 4);
+  assert.deepStrictEqual(Object.values(r.st.enemies).map(e => Object.keys(e.status)), [['trap'], [], ['trap']]);
+});
+
 t('隨機一種能力：預設當作沒發生，提示可以改設定', () => {
   const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })], { config: { randomAssume: 'skip' } });
   assert.deepStrictEqual(SEVEN.map(k => r.e.stages[k] || 0), [0, 0, 0, 0, 0, 0, 0]);

@@ -602,14 +602,8 @@
     return order.sort((a, b) => count[b] - count[a])[0];
   }
   function applyBestRandom(state, actor, ef, ctx, src) {
-    const { randomStat, randomKind, randomCat, sameStat, times, gain, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
+    const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
     if (ef.op === 'randomOne') { note(state, `${src}隨機抽選，當作抽到對傷害最有利的「${groupText(of[best] || []) || `第 ${best + 1} 組`}」`); applyEffects(state, actor, of[best] || [], ctx); return; }
-    if (randomKind) {
-      const kind = bestStatusKind(state, randomKind, enemiesFor(state, ef.who, ctx));
-      note(state, `${src}隨機抽選，當作陷入${STATUS_ZH[kind]}`);
-      applyEffects(state, actor, [{ ...rest, kind, ...(chance != null ? { chance } : {}) }], ctx);
-      return;
-    }
     if (randomCat) {
       const cat = mainAttackStat(state) === 'atk' ? 'phys' : 'spec';
       note(state, `${src}隨機抽選，當作抽到${cat === 'phys' ? '物理' : '特殊'}`);
@@ -625,7 +619,7 @@
     if (ENEMY_WHO.has(ef.who)) {
       const stat = mainAttackStat(state) === 'atk' ? 'def' : 'spd';
       if (n >= 0 || !pick(stat)) return;
-      applyEffects(state, actor, [{ ...rest, stat, n }].concat(gain ? [{ op: 'stat', who: gain, stat, n: -n }] : []), ctx);
+      applyEffects(state, actor, [{ ...rest, stat, n }], ctx);
       return;
     }
     if (n <= 0) { note(state, `${src}隨機抽選的效果沒有對傷害有利的選項，假設沒有發生`); return; }
@@ -658,18 +652,12 @@
 
   // 「真的隨機抽」：每一次、每一個對象各自抽；寫明「相同能力」或只給自己時，同一次大家抽同一種
   function applyRolledRandom(state, actor, ef, ctx, src) {
-    const { randomStat, randomKind, randomCat, sameStat, times, gain, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
+    const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
     const pick = list => list[Math.floor(roll(state) * list.length)];
     if (ef.op === 'randomOne') {
       const i = Math.floor(roll(state) * of.length);
       note(state, `${src}隨機抽選，擲骰抽到「${groupText(of[i]) || `第 ${i + 1} 組`}」（共 ${of.length} 組）`);
       applyEffects(state, actor, of[i], ctx);
-      return;
-    }
-    if (randomKind) {
-      const kind = pick(randomKind);
-      note(state, `${src}隨機抽選，擲骰抽到${STATUS_ZH[kind]}`);
-      applyEffects(state, actor, [{ ...rest, kind, ...(chance != null ? { chance } : {}) }], ctx);
       return;
     }
     if (randomCat) {
@@ -691,9 +679,34 @@
       const count = {};
       for (const x of drawn) count[x] = (count[x] || 0) + 1;
       for (const [stat, m] of Object.entries(count)) {
-        applyEffects(state, actor, [{ ...rest, who, stat, n: n * m }].concat(gain ? [{ op: 'stat', who: gain, stat, n: -n * m }] : []), c);
+        applyEffects(state, actor, [{ ...rest, who, stat, n: n * m }], c);
       }
     }
+  }
+
+  // 每個對手先判定發動機率，成功的對手共用一次狀態抽選。
+  function applyRandomStatus(state, actor, ef, ctx, src, chance) {
+    let targets = enemiesFor(state, ef.who, ctx);
+    if (chance < 1 && state.cfg.chanceAssume === 'skip') {
+      note(state, `${src}隨機狀態機率 ${Math.round(chance * 100)}%，假設沒有發生`);
+      return;
+    }
+    if (state.cfg.randomAssume === 'skip') {
+      note(state, `${src}隨機抽選的效果，假設沒有發生`);
+      return;
+    }
+    if (chance < 1 && state.cfg.chanceAssume === 'roll') {
+      targets = targets.filter(e => {
+        const hit = chanceHappens(state, chance);
+        note(state, `${src}${e.mon}隨機狀態機率 ${Math.round(chance * 100)}%，擲骰${hit ? '發生了' : '沒有發生'}`);
+        return hit;
+      });
+    }
+    if (!targets.length) return;
+    const rolling = state.cfg.randomAssume === 'roll';
+    const kind = rolling ? ef.randomKind[Math.floor(roll(state) * ef.randomKind.length)] : bestStatusKind(state, ef.randomKind, targets);
+    note(state, `${src}隨機抽選，${rolling ? '擲骰抽到' : '當作陷入'}${STATUS_ZH[kind]}`);
+    applyEffects(state, actor, [{ op: 'status', who: 'hitTargets', kind }], { ...ctx, hitTargets: targets.map(e => e.pos) });
   }
 
   function applyEffects(state, actor, effects, ctx) {
@@ -713,7 +726,11 @@
         if (!hit) continue;
       }
       // 隨機抽選的效果（隨機一種能力、隨機妨害狀態、隨機追加效果清單）：依設定當作沒發生，或換成對傷害最有利的那一個
-      if (ef.randomStat || ef.randomKind || ef.randomCat || ef.op === 'randomOne') {
+      if (ef.randomKind) {
+        applyRandomStatus(state, actor, ef, ctx, src, chance);
+        continue;
+      }
+      if (ef.randomStat || ef.randomCat || ef.op === 'randomOne') {
         if (state.cfg.randomAssume === 'best') applyBestRandom(state, actor, ef, ctx, src);
         else if (state.cfg.randomAssume === 'roll') applyRolledRandom(state, actor, ef, ctx, src);
         else note(state, `${src}隨機抽選的效果，假設沒有發生`);
@@ -753,13 +770,24 @@
             const cat = n > 0 ? 'statUp' : 'statDown';
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
           } else {
+            let absorbed = 0;
             for (const e of enemiesFor(state, ef.who, ctx)) {
               if (ef.stat === 'def' && n < 0 && e.defDropImmune) { note(state, `${src}${e.mon}防禦不會降低`); continue; }
-              e.stages[ef.stat] = clamp((e.stages[ef.stat] || 0) + n, -6, 6);
+              const before = e.stages[ef.stat] || 0;
+              e.stages[ef.stat] = clamp(before + n, -6, 6);
+              if (ef.gain) {
+                const drop = before - e.stages[ef.stat];
+                if (drop > 0) {
+                  absorbed += drop;
+                  note(state, `${src}${e.mon}${STAT_ZH[ef.stat]}-${drop}`);
+                }
+              }
             }
-            note(state, `${src}對手${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
+            if (ef.gain && !absorbed) break;
+            if (!ef.gain) note(state, `${src}對手${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
             const cat = n < 0 ? 'statDown' : 'statUp';
             if (!statShown.has('foe' + cat)) { statShown.add('foe' + cat); fx(cat); }
+            if (absorbed) applyEffects(state, actor, [{ op: 'stat', who: ef.gain, stat: ef.stat, n: absorbed }], ctx);
           }
           break;
         }
