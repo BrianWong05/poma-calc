@@ -54,10 +54,11 @@
       options: [[0.125, '12.5%（Bulbapedia）'], [0.05, '5%（日文 wiki）'], [1 / 24, '4.2%（GamePress、巴哈姆特）']] },
     { key: 'critAssume', group: '傷害', label: '要害機率不是 0% 或 100% 時', def: 'expected', conf: '—',
       options: [['expected', '傷害用期望值，「擊中要害時」效果在 ≥50% 時觸發'], ['hit', '一律當作擊中'], ['miss', '一律當作沒擊中']] },
+    // chanceAssume、randomAssume 另外接受 'roll'（用 randomSeed 擲骰）：只有傷害計算頁會設，模擬器的設定頁不列出來
     { key: 'chanceAssume', group: '傷害', label: '有機率的追加效果（例如 30% 畏縮）', def: 'skip', conf: '—',
-      options: [['skip', '當作沒發生'], ['apply', '當作發生'], ['roll', '擲骰決定（同一個 randomSeed 結果相同）']] },
+      options: [['skip', '當作沒發生'], ['apply', '當作發生']] },
     { key: 'randomAssume', group: '傷害', label: '隨機抽選的效果（例如隨機降低一種能力）', def: 'skip', conf: '—',
-      options: [['skip', '當作沒發生'], ['best', '當作抽到對傷害最有利的'], ['roll', '真的隨機抽（同一個 randomSeed 結果相同）']] },
+      options: [['skip', '當作沒發生'], ['best', '當作抽到對傷害最有利的']] },
     { key: 'zeroDamageHit', group: '傷害', label: '被規則變成 0 傷害的攻擊，算不算「攻擊成功」（觸發攻擊時效果、用掉下次增強）', def: true, conf: '低', bool: true },
     { key: 'syncCdStart', group: '時間', label: '拍組招式倒數起始值', def: 9, conf: '高', number: true, min: 1, max: 12 },
     { key: 'trainerMoveCountsCd', group: '時間', label: '訓練家招式也會推進拍組倒數', def: true, conf: '高', bool: true },
@@ -339,7 +340,7 @@
       log: [],
       events: [],
       // 擲骰／隨機抽用的亂數；計算頁每一筆行動前會換成那一筆自己的亂數
-      rng: makeRng(cfg.randomSeed ?? Math.floor(Math.random() * 2 ** 32)),
+      rng: makeRng(cfg.randomSeed || 0),
       rolls: 0,
     };
     state.gauge = Math.min(cfg.gaugeStart, state.gaugeMax);
@@ -652,7 +653,7 @@
 
   // 「真的隨機抽」：每一次、每一個對象各自抽；寫明「相同能力」或只給自己時，同一次大家抽同一種
   function applyRolledRandom(state, actor, ef, ctx, src) {
-    const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
+    const { randomStat, randomCat, sameStat, times, of, chance, if: _if, byTargetDrop, ...rest } = ef;
     const pick = list => list[Math.floor(roll(state) * list.length)];
     if (ef.op === 'randomOne') {
       const i = Math.floor(roll(state) * of.length);
@@ -725,7 +726,7 @@
         else if (!hit) note(state, `${src}${Math.round(chance * 100)}% 機率的效果，假設沒有發生`);
         if (!hit) continue;
       }
-      // 隨機抽選的效果（隨機一種能力、隨機妨害狀態、隨機追加效果清單）：依設定當作沒發生，或換成對傷害最有利的那一個
+      // 隨機抽選的效果（隨機一種能力、隨機妨害狀態、隨機追加效果清單）：依設定當作沒發生、換成對傷害最有利的那一個，或擲骰抽
       if (ef.randomKind) {
         applyRandomStatus(state, actor, ef, ctx, src, chance);
         continue;

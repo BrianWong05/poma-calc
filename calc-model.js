@@ -244,6 +244,9 @@
       applyFoeStatus(e, f, st.rules);
     }
 
+    // 開場（首次上場時的被動、手動超級進化等）擲骰抽到的結果：用整頁的種子，只有換整頁的種子才會重抽
+    const startRolls = plain(st.events).filter(t => t.includes('擲骰'));
+
     // 逐筆執行
     const critDefault = st.cfg.critAssume;
     const dealt = { left: 0, center: 0, right: 0 };
@@ -317,7 +320,7 @@
       return [p, { pos: p, mon: e.mon, trainer: e.trainer, def: e.def, spd: e.spd, weak: e.weak, maxHp: e.maxHp, startHp: e.startHp, present: e.startHp > 0, dealt: dealt[p], hp: Math.max(0, e.startHp - dealt[p]), defDropImmune: e.defDropImmune }];
     }));
     return {
-      steps, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),
+      steps, startRolls, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),
       base, startSurvivor, profile, units: st.units, theme: st.theme, final: E.snapshot(st), syncCd: st.syncCd, syncBuff: st.syncBuff,
       regionCount: Object.fromEntries(REGIONS.map(([, zh]) => [zh, st.units.filter(u => u && !u.ko && (u.pair.tags || []).includes(zh)).length])),
     };

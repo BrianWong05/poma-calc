@@ -2856,6 +2856,13 @@ t('有機率的效果擲骰：有時發生有時沒有，提示寫出擲骰結�
   assert.ok(yes > 5 && no > 5, `發生 ${yes} 次、沒發生 ${no} 次`);
 });
 
+t('擲骰只給傷害計算頁：設定清單不列出 roll，沒給種子時結果也固定', () => {
+  const opts = key => E.CONFIG_META.find(m => m.key === key).options.map(o => o[0]);
+  assert.deepStrictEqual([opts('chanceAssume'), opts('randomAssume')], [['skip', 'apply'], ['skip', 'best']]);
+  const drawn = () => rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })], { config: { randomAssume: 'roll' } }).events;
+  assert.strictEqual(drawn(), drawn());
+});
+
 t('隨機抽選：赤紅石盤「攻擊時能力下降９」、越橘「出奇一擊・正」照設定', () => {
   const run = (id, cells, act, randomAssume) => {
     const pair = require(`../data/pairs/${id}.js`);

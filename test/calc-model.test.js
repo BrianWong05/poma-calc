@@ -669,4 +669,17 @@ t('真的擲骰：同一個種子算出來一樣，換這一筆的種子會重�
   assert.strictEqual(run(5, 'skip').rolled, false);
 });
 
+t('真的擲骰：開場（上場時）抽到的結果另外列出，跟著整頁的種子換', () => {
+  const FLY = '10016400000', fly = require(path.join(root, 'data', 'pairs', FLY + '.js'));
+  const run = (seed, luck) => M.run(ctx({
+    pairs: { ...PAIRS, [FLY]: fly }, team: [{ pairId: FLY, level: 200, moveLevel: 5, grid: [1001640025] }, null, null], leader: 'blaine',
+    config: { chanceAssume: luck || 'roll', randomAssume: luck || 'roll', randomSeed: seed }, actions: [],
+  }));
+  const a = run(7), b = run(12);
+  assert.deepStrictEqual([a.startRolls.length, b.startRolls.length], [1, 1]);
+  assert.match(a.startRolls[0], /上場時能力提升Ｇ１.*擲骰抽到/);
+  assert.notStrictEqual(a.startRolls[0], b.startRolls[0]);
+  assert.deepStrictEqual(run(7, 'skip').startRolls, []);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
