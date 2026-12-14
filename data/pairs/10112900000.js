@@ -319,6 +319,28 @@
         "desc": "當對手陷入異常狀態且我方使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力１階段。當對手陷入異常狀態且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。",
         "triggers": [
           {
+            "on": "teamAttackHit",
+            "if": {
+              "k": "targetAilment"
+            },
+            "do": [
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": -1
+              }
+            ]
+          },
+          {
             "on": "afterAttackHit",
             "if": {
               "k": "targetAilment"
@@ -331,7 +353,7 @@
             ]
           }
         ],
-        "notes": "隨機降能力尚未模擬。"
+        "notes": "「當對手陷入異常狀態且我方使出招式攻擊成功時」用 teamAttackHit（我方任一拍組的寶可夢招式攻擊命中）。「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。下次計量槽消耗０只在自己攻擊時（afterAttackHit）。"
       }
     ],
     "saPassive": null,

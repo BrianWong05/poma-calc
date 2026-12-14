@@ -278,7 +278,60 @@
         "id": 18121009,
         "name": "我方引發天氣／場地／領域時５種能力中其中１種２↑Ｇ９",
         "desc": "當我方使天氣、場地或領域生效時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力２階段。",
-        "notes": "隨機提高一種能力尚未模擬。"
+        "triggers": [
+          {
+            "on": "teamSetWeather",
+            "do": [
+              {
+                "op": "stat",
+                "who": "allies",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe"
+                ],
+                "n": 2
+              }
+            ]
+          },
+          {
+            "on": "teamSetTerrain",
+            "do": [
+              {
+                "op": "stat",
+                "who": "allies",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe"
+                ],
+                "n": 2
+              }
+            ]
+          },
+          {
+            "on": "teamSetZone",
+            "do": [
+              {
+                "op": "stat",
+                "who": "allies",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe"
+                ],
+                "n": 2
+              }
+            ]
+          }
+        ],
+        "notes": "「攻擊、防禦、特攻、特防、速度中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
       },
       {
         "id": 13030101,
@@ -672,9 +725,25 @@
         "kind": "passive",
         "name": "攻擊時賦予１種妨害狀態９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "randomKind": [
+                    "flinch",
+                    "confusion",
+                    "trap"
+                  ]
+                }
+              ]
+            }
+          ],
+          "notes": "「畏縮、混亂或束縛中的任一狀態」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式攻擊成功時，會讓對手陷入畏縮、混亂或束縛中的任一狀態。"
       },
       {
@@ -1259,9 +1328,31 @@
         "kind": "passive",
         "name": "迅雷★電電百分百：快攻招式後能力下降２階段９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 6123,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe",
+                    "acc",
+                    "eva"
+                  ],
+                  "n": -2
+                }
+              ]
+            }
+          ],
+          "notes": "「有快攻效果的招式」是迅雷★電電百分百（6123，被動「古代的雷鳴」回復使用次數的也是它）。「攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當使出有快攻效果的招式時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力２階段。"
       },
       {

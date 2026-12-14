@@ -255,6 +255,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .act > .opt { grid-area: opt; display: grid; grid-template-columns: minmax(0, 1fr) 11rem; align-items: center; gap: var(--space-2xs); }
 @media (max-width: 27.49rem) { .act > .opt { grid-template-columns: minmax(0, 1fr); } }
 .flags { display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); }
+.luck { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-bottom: var(--space-2xs); }
 .act > .opt > :only-child { grid-column: 1 / -1; }
 .act > .del { grid-area: del; }
 .act > .damage { grid-area: res; display: grid; gap: var(--space-2xs); }
@@ -1588,7 +1589,11 @@ function actRow(R, s, idx) {
   const crit = o && o.attack ? chk(`act:${a.id}:crit`, '擊中要害', fixed ? pc[0] >= 1 : a.crit === '1', v => { a.crit = v ? '1' : '0'; }, fixed, 'sure-crit-next') : null;
   // 必中的招式、拍組招式、極巨化招式不會沒命中，不給勾
   const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, '沒命中', a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
-  const flags = crit || miss ? h('div', { class: 'flags' }, crit, miss) : null;
+  // 真的擲骰時：這一筆有擲骰才給「重抽」，只換這一筆的種子
+  const rolling = luckOf(S.config) === 'roll';
+  const reroll = rolling && s.rolled ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆重新抽`, 'data-fk': `act:${a.id}:reroll`, onclick: () => { a.seed = newSeed(); render(); } }, '重抽') : null;
+  const rollNotes = rolling ? s.events.filter(t => t.includes('擲骰')) : [];
+  const flags = crit || miss || reroll ? h('div', { class: 'flags' }, crit, miss, reroll) : null;
   const hitPos = POS.filter(p => s.hits[p]);
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
   const lead = hitPos.includes(a.target) ? a.target : hitPos[0];
@@ -1602,8 +1607,9 @@ function actRow(R, s, idx) {
       o ? h('div', { class: 'res' }, POS.map(p => h('div', { class: 'cell' + (s.hits[p] ? '' : ' is-none') }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`),
         s.beforeBoosts ? h('b', null, s.hits[p] ? (s.hits[p].zero ? '0' : fmt(s.hits[p].min)) : '—') : null,
         actionFoeStatus(R, s, idx, p)))) : null),
-    s.warn.length || (!o || !o.attack) && s.events.length ? h('div', { class: 'notes' },
-      (!o || !o.attack) && s.events.length ? h('p', null, s.events.slice(0, 2).join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
+    s.warn.length || rollNotes.length || (!o || !o.attack) && s.events.length ? h('div', { class: 'notes' },
+      rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
+      (!o || !o.attack) && s.events.length > rollNotes.length ? h('p', null, s.events.filter(t => !rollNotes.includes(t)).slice(0, 2).join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
     h('div', { class: 'foot' },
       h('span', { class: 'foot-t' }, o && o.attack ? h('span', null, '合計 ', h('b', null, fmt(sum))) : null),
       h('span', { class: 'mvb' },
@@ -1636,12 +1642,24 @@ function tally(R) {
     h('div', { class: 'tally-sum' }, h('span', null, '合計 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
 }
 
+// 機率和隨機效果：計算頁只給三種組合，引擎的「有機率的追加效果」和「隨機抽選的效果」一起切
+const LUCK = { skip: { chanceAssume: 'skip', randomAssume: 'skip' }, best: { chanceAssume: 'apply', randomAssume: 'best' }, roll: { chanceAssume: 'roll', randomAssume: 'roll' } };
+const luckOf = c => (c.chanceAssume === 'roll' || c.randomAssume === 'roll' ? 'roll' : c.chanceAssume === 'apply' || c.randomAssume === 'best' ? 'best' : 'skip');
+const newSeed = () => Math.floor(Math.random() * 2 ** 32);
+function luckRow() {
+  const luck = luckOf(S.config);
+  return h('div', { class: 'luck' },
+    sel('luck:mode', '有機率和隨機抽選的效果', luck, [['skip', '機率和隨機效果都當作沒發生'], ['best', '機率效果當作發生，隨機效果取對傷害最有利的'], ['roll', '真的擲骰、隨機抽']],
+      v => { S.config = { ...S.config, ...LUCK[v], ...(v === 'roll' && S.config.randomSeed == null ? { randomSeed: newSeed() } : {}) }; }, true),
+    luck === 'roll' ? h('button', { type: 'button', class: 'btn', 'data-fk': 'luck:reroll', onclick: () => { S.config = { ...S.config, randomSeed: newSeed() }; render(); } }, '全部重新抽') : null);
+}
+
 function addAction(R) {
   const last = S.actions[S.actions.length - 1];
   const alive = i => !!R.units[i] && !R.units[i].ko;
   const slot = last && alive(last.slot) ? last.slot : R.units.findIndex((u, i) => alive(i));
   if (slot < 0) return;
-  S.actions.push({ id: ++S.seq, slot, key: last && last.slot === slot ? last.key : '', target: last ? last.target : 'center', crit: '0' });
+  S.actions.push({ id: ++S.seq, slot, key: last && last.slot === slot ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
 }
 
 function render() {
@@ -1710,6 +1728,7 @@ function render() {
       fieldStrip(R)),
     h('section', { class: 'sec', 'aria-label': '行動' },
       h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽，對手也不會行動。')),
+      luckRow(),
       legacyBoostNotice(),
       R.steps.length ? h('ol', { class: 'acts' }, R.steps.map((s, i) => actRow(R, s, i))) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,

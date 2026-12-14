@@ -1157,7 +1157,25 @@
       "acc": 0,
       "gauge": 1,
       "uses": 0,
-      "target": "oppAll"
+      "target": "oppAll",
+      "onHit": [
+        {
+          "op": "stat",
+          "who": "allies",
+          "randomStat": [
+            "atk",
+            "def",
+            "spa",
+            "spd",
+            "spe",
+            "acc",
+            "eva"
+          ],
+          "n": 1,
+          "times": 5
+        }
+      ],
+      "notes": "「發揮５次提高我方全體拍組的…中的一種能力１階段」：每次都是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時 5 次全部算在各自的攻擊或特攻。"
     }
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

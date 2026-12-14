@@ -262,7 +262,132 @@
         "id": 18111809,
         "name": "對手中招後攻擊特攻下降９",
         "desc": "當以對手為對象的招式成功時，會降低對手的攻擊或特攻１階段，或是兩種皆會降低１階段。",
-        "notes": "此效果尚未模擬。"
+        "notes": "「攻擊或特攻，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象」的變化招式不算（引擎只在攻擊命中、拍組招式和拍組極巨化招式後觸發）。",
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "do": [
+              {
+                "op": "randomOne",
+                "of": [
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "atk",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spa",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "atk",
+                      "n": -1
+                    },
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spa",
+                      "n": -1
+                    }
+                  ]
+                ],
+                "best": 2
+              }
+            ]
+          },
+          {
+            "on": "afterSync",
+            "do": [
+              {
+                "op": "randomOne",
+                "of": [
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "atk",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spa",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "atk",
+                      "n": -1
+                    },
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spa",
+                      "n": -1
+                    }
+                  ]
+                ],
+                "best": 2
+              }
+            ]
+          },
+          {
+            "on": "afterMax",
+            "do": [
+              {
+                "op": "randomOne",
+                "of": [
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "atk",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spa",
+                      "n": -1
+                    }
+                  ],
+                  [
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "atk",
+                      "n": -1
+                    },
+                    {
+                      "op": "stat",
+                      "who": "hitTargets",
+                      "stat": "spa",
+                      "n": -1
+                    }
+                  ]
+                ],
+                "best": 2
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,
@@ -508,9 +633,30 @@
         "kind": "passive",
         "name": "攻擊時能力下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe",
+                    "acc",
+                    "eva"
+                  ],
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
       },
       {

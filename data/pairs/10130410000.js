@@ -950,9 +950,26 @@
         "kind": "passive",
         "name": "水屬性攻擊時賦予１種妨害狀態９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveType": "water",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "randomKind": [
+                    "flinch",
+                    "confusion",
+                    "trap"
+                  ]
+                }
+              ]
+            }
+          ],
+          "notes": "「畏縮、混亂或束縛中的任一狀態」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出水屬性的招式攻擊成功時，會讓對手陷入畏縮、混亂或束縛中的任一狀態。"
       },
       {

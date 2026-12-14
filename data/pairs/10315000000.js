@@ -755,9 +755,31 @@
         "kind": "passive",
         "name": "地震：攻擊時能力下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "moveId": 89,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe",
+                    "acc",
+                    "eva"
+                  ],
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
       },
       {

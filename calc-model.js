@@ -156,11 +156,15 @@
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化） } ×3 ],
    *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
-   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）}, boosts?:{phys, spec, sync, seNext} } ],
+   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
+   *   config.randomSeed＋每一筆的 seed 決定擲骰結果：同樣的種子每次算出來都一樣。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。
    * }
    * foes／allies／field 裡沒填（null）的欄位照開場狀態，含首次上場時的被動。 */
+  // 每一筆行動自己的亂數種子：整頁的種子混合這一筆的種子
+  const mixSeed = (a, b) => Math.imul((a ^ Math.imul(b >>> 0, 0x9E3779B1)) >>> 0, 0x85EBCA6B) >>> 0;
+
   function run(ctx) {
     const sparring = ctx.mode === 'sparring' ? SPARRING[ctx.sparringStage] || SPARRING.hop : null;
     const challenge = sparring ? { ...sparring, def: 83, spd: 83 } : ctx.mode === 'challenge' ? ctx.challenge : null;
@@ -188,10 +192,11 @@
       const f = foesIn[p] || {};
       enemyStart[p] = { hpPct: challenge ? (p === 'center' || challenge.count === 3 ? 100 : 0) : (f.present === false ? 0 : (f.hpPct ?? 100)), stages: { def: 0, spd: 0 }, status: [] };
     }
+    const seed = (Number(ctx.config?.randomSeed) || 0) >>> 0;
     // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到
     const st = E.createBattle({
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), previewBuddyMoves: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity }, enemyStart,
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, previewBuddyMoves: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity }, enemyStart,
     });
     // 時間不走、計量槽用不完：每次引擎動過之後都撥回去
     const still = () => { st.t = 0; st.gauge = st.gaugeMax = Infinity; };
@@ -243,8 +248,10 @@
     const critDefault = st.cfg.critAssume;
     const dealt = { left: 0, center: 0, right: 0 };
     const steps = [];
-    for (const a of ctx.actions || []) {
+    for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
+      st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
+      const rolls = st.rolls;
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
@@ -253,7 +260,7 @@
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
         steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
-          hits: {}, dmg: 0, warn: plain(res.warn), events: plain(res.events), after: res.after });
+          hits: {}, dmg: 0, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
         continue;
       }
       // 手動太晶化、超級進化要在列出招式之前：太晶化會換招式的形態，兩者都可能改變場上狀態
@@ -300,7 +307,7 @@
         hits[hh.pos] = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
         dealt[hh.pos] += hits[hh.pos].dealt;
       }
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain([...formEvents, ...res.events]), after: res.after });
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls });
     }
     st.cfg.critAssume = critDefault;
 

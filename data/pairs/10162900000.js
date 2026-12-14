@@ -127,11 +127,21 @@
           {
             "op": "status",
             "who": "hitTargets",
+            "randomKind": [
+              "flinch",
+              "confusion",
+              "trap"
+            ]
+          },
+          {
+            "op": "status",
+            "who": "hitTargets",
             "kind": "paralysis",
             "chance": 1
           }
         ],
-        "opensOnceStatRaised": "def"
+        "opensOnceStatRaised": "def",
+        "notes": "「讓對手陷入畏縮、混亂或束縛中的任一狀態」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
       },
       {
         "id": 8211,
@@ -1317,7 +1327,7 @@
     ],
     "notes": [
       "精確 HP、受傷減輕、部分隨機或防禦效果尚未模擬；石盤保留了未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "龍息・破鑽的隨機妨害尚未模擬。"
+      "龍息・破鑽的隨機妨害依「隨機抽選的效果」設定（預設當作沒發生）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

@@ -968,9 +968,33 @@
         "kind": "passive",
         "name": "攻擊混亂中的對手時能力下降９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": {
+                "k": "targetConfused"
+              },
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe",
+                    "acc",
+                    "eva"
+                  ],
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
       },
       {
@@ -1240,8 +1264,33 @@
         "id": 18110409,
         "name": "攻擊中毒中的對手時能力下降９",
         "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力１階段。",
-        "notes": "此效果尚未模擬。",
-        "key": "arcLucky18110409"
+        "key": "arcLucky18110409",
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "poison"
+            },
+            "do": [
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": -1
+              }
+            ]
+          }
+        ],
+        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
       },
       {
         "id": 13010405,

@@ -94,8 +94,8 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 
 | op | fields | meaning |
 |---|---|---|
-| `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
-| `upNext` | `who`, `cat` (phys spec sync), `n` | 下次物理／特殊／拍組招式威力增強 ranks |
+| `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%); `randomStat`, `sameStat`, `times`, `gain` for 「…中的一種能力」 (see Random effects) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
+| `upNext` | `who`, `cat` (phys spec sync), `n`; `randomCat` for 「物理…或特殊…」 (see Random effects) | 下次物理／特殊／拍組招式威力增強 ranks |
 | `critNext` | `who` | 下次必中要害狀態 |
 | `seNext` | `who` | 下次效果絕佳威力提升狀態 |
 | `freeNext` | `who` | 下次計量槽消耗０狀態 |
@@ -108,12 +108,21 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `zone` | `type`, `ex` | set a zone (EX zone = ×3) |
 | `weather` | `key` (sunny rain sandstorm hail), `ex` | |
 | `break` | `who`, `cat` | 物理／特殊招式爆擊狀態 on enemies |
-| `status` | `who`, `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%) | |
+| `status` | `who`, `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
 | `rebuff` | `who` (target/opps), `type`, `n` (negative lowers the enemy's resistance); a Stellar attack also takes the target's lowered Normal resistance, and the two bonuses add (−3 and −3 = ×2.2) | 屬性抵抗 |
 | `mega` | — | mega evolve the user |
 | `heal` | — | team healed (engine only tracks "HP full") |
 | `note` | `text` | anything else worth showing in the log |
+| `randomOne` | `of` ([[Effect], …]), `best` (index) | 「從下列任一追加效果中，隨機發揮１次」: one of the listed effect groups; `best` is the group the encoder judged best for damage (see Random effects) |
 | `hazard` | `type` | 讓對手場地變成某屬性的傷害場地（隱形岩）。只記種類，持續傷害和時間不模擬，設定後一直存在 |
+
+Random effects (the 「隨機抽選的效果」 setting `randomAssume`: `skip` = 當作沒發生, the default; `best` = 當作抽到對傷害最有利的):
+- 「…中的一種能力Ｎ階段」: a `stat` effect with `randomStat: ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva']` (the listed stats, in that order) instead of `stat`. Add `sameStat: true` for 「（提高我方全體拍組的相同能力。）」, `times: N` for 「發揮下列效果Ｎ次」, `gain: 'self' | 'allies'` for 「並且等量提高自己／我方全體拍組的能力」. In `best` mode a drop on enemies lowers def if the team's main attacker (highest base Attack or Sp. Atk) is physical, spd if special; a raise gives each recipient its own higher attacking stat, or the main attacker's with `sameStat`; all `times` go to that one stat.
+- 「讓對手陷入畏縮、混亂或束縛中的任一狀態」, 「讓對手陷入灼傷、麻痺或冰凍狀態」: a `status` effect with `randomKind` (the listed kinds, in order) instead of `kind`. In `best` mode the engine skips kinds every target is immune to, then picks the kind the team's conditions use most (targetConfused, targetFlinched, {k:'targetStatusKind', kind}…); when none, confusion, flinch, trap, then the list order.
+- 「下次物理招式威力增強或下次特殊招式威力增強」: an `upNext` effect with `randomCat: ['phys', 'spec']` instead of `cat`. In `best` mode it takes the team's main attacker's category.
+- 「A或B，或是兩種皆會…」: `randomOne` with `of: [[A], [B], [A, B]]`, `best: 2`.
+- 「從各種追加效果當中，隨機發動其中一種」 with the candidates listed in the text: `randomOne`. When the text does not list the candidates (揮指, 驚爆幻影！, 敬請期待……！), do not encode it; say so in `notes`.
+- A `chance` on a random effect is checked first (「有機率的追加效果」 setting).
 
 Per-tag scaling: any effect with `n` may add `perTag: '伽勒爾', perTagN: -1, cap: 3` meaning n + perTagN × (number of team pairs with that tag − 1), absolute value capped. Circles are different: their level counts the setter (1 pair ×1.2, max ×1.4). Example Galar Rush: `{ op: 'syncCd', n: -1, perTag: '伽勒爾', perTagN: -1, cap: 3 }`.
 

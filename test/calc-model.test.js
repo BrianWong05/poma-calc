@@ -655,4 +655,18 @@ t('行動 HP 0% 等同瀕死退場，保留原設定以便恢復', () => {
   assert.strictEqual(run().steps[1].alive[1], true);
 });
 
+t('真的擲骰：同一個種子算出來一樣，換這一筆的種子會重抽，rolled 標出有擲骰的那一筆', () => {
+  const RED = '10000800001', red = require(path.join(root, 'data', 'pairs', RED + '.js'));
+  const run = (actSeed, luck) => M.run(ctx({
+    pairs: { ...PAIRS, [RED]: red }, team: [{ pairId: RED, level: 200, moveLevel: 5, grid: [1000080114] }, null, null], leader: 'blaine',
+    config: { chanceAssume: luck || 'roll', randomAssume: luck || 'roll', randomSeed: 1 }, actions: [{ slot: 0, key: 'm75', seed: actSeed }],
+  })).steps[0];
+  const drawn = st => st.events.filter(x => x.includes('擲骰抽到')).join();
+  assert.ok(drawn(run(5)));
+  assert.strictEqual(drawn(run(5)), drawn(run(5)));
+  assert.strictEqual(run(5).rolled, true);
+  assert.ok(new Set(Array.from({ length: 20 }, (_, k) => drawn(run(k)))).size > 1);
+  assert.strictEqual(run(5, 'skip').rolled, false);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

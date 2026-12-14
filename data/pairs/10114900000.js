@@ -122,9 +122,25 @@
             "who": "hitTargets",
             "kind": "confusion",
             "chance": 1
+          },
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "randomStat": [
+              "atk",
+              "def",
+              "spa",
+              "spd",
+              "spe",
+              "acc",
+              "eva"
+            ],
+            "n": -1,
+            "times": 2
           }
         ],
-        "opensOnceStatRaised": "spa"
+        "opensOnceStatRaised": "spa",
+        "notes": "「降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；固定的 2 次已編碼，「我方場地為減輕物理／特殊傷害狀態時還會再發揮４次」引擎沒有我方減輕傷害狀態的條件，未編碼。"
       },
       {
         "id": 19000,
@@ -1155,9 +1171,32 @@
         "kind": "passive",
         "name": "首次拍組招式後能力↓１０次Ｇ",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe",
+                    "acc",
+                    "eva"
+                  ],
+                  "n": -1,
+                  "times": 10
+                }
+              ]
+            }
+          ],
+          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會發揮下列效果１０次。降低對手全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
       },
       {

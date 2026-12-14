@@ -229,6 +229,21 @@
             "on": "selfSetZone",
             "do": [
               {
+                "op": "stat",
+                "who": "allies",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": 2,
+                "sameStat": true
+              },
+              {
                 "op": "upNext",
                 "who": "allies",
                 "cat": "spec",
@@ -239,6 +254,21 @@
           {
             "on": "selfSetWeather",
             "do": [
+              {
+                "op": "stat",
+                "who": "allies",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": 2,
+                "sameStat": true
+              },
               {
                 "op": "upNext",
                 "who": "allies",
@@ -251,6 +281,21 @@
             "on": "selfSetTerrain",
             "do": [
               {
+                "op": "stat",
+                "who": "allies",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": 2,
+                "sameStat": true
+              },
+              {
                 "op": "upNext",
                 "who": "allies",
                 "cat": "spec",
@@ -259,7 +304,7 @@
             ]
           }
         ],
-        "notes": "「當自己使天氣、場地或領域生效時」：自己使領域（selfSetZone）、天氣（selfSetWeather）或場地（selfSetTerrain）生效時，我方全體拍組的下次特殊招式威力增強 +1 已編碼；「提高我方全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段」是隨機一種能力，引擎沒有「隨機一種能力」的效果，未模擬。"
+        "notes": "「當自己使天氣、場地或領域生效時」：自己使領域（selfSetZone）、天氣（selfSetWeather）或場地（selfSetTerrain）生效時，我方全體拍組的下次特殊招式威力增強 +1。「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生），我方全體提高相同能力。"
       },
       {
         "id": 23011809,
@@ -1123,7 +1168,7 @@
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 場地型（Trainer.role 5，引擎 field）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 輔助型（引擎 support，exRole 值 2）取自 PoMaTools（meta.exRole 2，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2024-06-28 取自 PoMaTools 的 _startDate（1719554400000，UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools 也沒有），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（幽靈）、弱點（冰）一致。",
-      "沒有模擬的效果：被動「大～幅成長吧！」的「我方全體拍組一種能力 +2 階段」（隨機一種能力）；被動「對手中寶可夢變化招式下降Ｇ」（金屬音降特防擴及對手全體）。石盤「加農光炮：下降機率提升５」依「等級＋1」約定編成 ×６（加農光炮降特防 10% → 60%），是推測。",
+      "被動「大～幅成長吧！」的「我方全體拍組一種能力 +2 階段」是隨機一種能力，依「隨機抽選的效果」設定（預設當作沒發生）。沒有模擬的效果：被動「對手中寶可夢變化招式下降Ｇ」（金屬音降特防擴及對手全體）。石盤「加農光炮：下降機率提升５」依「等級＋1」約定編成 ×６（加農光炮降特防 10% → 60%），是推測。",
       "「我、我才不怕呢！？」是訓練家招式，不耗計量槽（gauge 0），使用次數 1 次，對象是我方一隻拍組；石盤上掛在它身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。「夏日風韻暗影球」是同步招式（buddy），開放條件「自己使出１次招式時」用 requires ownMoveUsed 表示。",
       "「加農光炮」降特防 10%、「夏日風韻暗影球」降特防 20%、「招式後招式計量槽增加３」40%、「招式後招式次數回復２」30%、「對手中招後賦予混亂４」50% 都依「有機率的追加效果」設定表示（預設當作沒發生）；「寶可夢使出變化招式時特攻提升９」「寶可夢使出變化招式時賦予特殊增強(１)９」階級 9 視為必定發動；「依對手特防降幅威力↑」每階 5%（招式，上限 30%）、「依對手特防降幅拍組招式↑」每階 16.7%（拍組招式，上限 100%）沿用其他拍組檔對同一類被動的寫法，遊戲表沒有直接給倍率；「鋼鐵領域時威力提升３」+30%、「妖怪領域時招式計量槽加速３」（加速值 3）、領域延長（階級 × 10 秒）沿用階級規則。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能：PotentialItem 540000000052（PotentialLot 60068，招式後招式計量槽增加３）；PotentialItem 540000000500（PotentialLot 707008 三選一）：天氣場地領域變化時計量槽加速２、擊中要害時威力提升３、天氣場地領域變化時拍組招式↑Ｇ２。"
