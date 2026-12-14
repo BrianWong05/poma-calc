@@ -2596,4 +2596,81 @@ t('石盤格的招式寫在 effect.moveId（格子本身沒有 moveId）時，�
   assert.strictEqual(chanceAct(moves, [], { pair: { grid }, grid: [9], moveId: 32 }).e.stages.spd, 0);
 });
 
+// ───── 依ＨＰ／計量槽變化的威力 ─────
+const scaleMove = { id: 41, name: '測試招式', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 2, target: 'opp1' };
+const scaleSync = { id: 1, name: 's', group: 'sync', type: 'fighting', cat: 'phys', power: 100, target: 'opp1' };
+const scaleBattle = (passives, extra) => battle(testPair(scaleMove, Object.assign({ passives, sync: scaleSync }, extra || {})), { config: { foeActs: false } });
+const scaleLines = (st, move) => Object.fromEntries(E.calcDamage(st, st.units[0], move || scaleMove, 'center', { forceCrit: false }).lines);
+const scalePower = (st, move) => Number(scaleLines(st, move)['最終威力']);
+
+t('威力隨ＨＰ提升：HP 全滿加滿，超過 50% 加一半，34%～50% 加四分之一，不到 34% 不加', () => {
+  const st = scaleBattle([{ name: '威力隨ＨＰ提升４', power: [{ scope: 'move', value: 0.2, byOwnHp: true }] }]);
+  const at = hp => { st.units[0].hpPct = hp; return scalePower(st); };
+  assert.deepStrictEqual([100, 80, 50.5, 50, 34, 33.9].map(at), [120, 110, 110, 105, 105, 100]);
+  st.units[0].hpPct = 100;
+  assert.strictEqual(scaleLines(st, scaleSync)['威力加算區'], '無');
+});
+
+t('威力隨招式計量槽提升：選擇招式時每格 +N%，只算整格；出招時看付出消耗前的格數', () => {
+  const st = scaleBattle([{ name: '威力隨招式計量槽提升５', power: [{ scope: 'move', perGauge: 0.05 }] }]);
+  st.gauge = 4.5;
+  assert.strictEqual(scalePower(st), 120);
+  assert.strictEqual(scaleLines(st, scaleSync)['威力加算區'], '無');
+  st.gauge = 6;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 41, target: 'center' });
+  assert.strictEqual(Number(Object.fromEntries(r.hits[0].d.lines)['最終威力']), 130);   // 付出 2 格後只剩 4 格，那樣會是 120
+});
+
+t('拍組招式威力隨招式計量槽提升：每格約 +16.7%，6 格 +100%；寶可夢招式不加', () => {
+  const st = scaleBattle([{ name: '拍組招式威力隨招式計量槽提升', power: [{ scope: 'sync', perGauge: 0.1667, cap: 1 }] }]);
+  st.gauge = 6;
+  assert.match(scaleLines(st, scaleSync)['威力加算區'], /拍組招式威力隨招式計量槽提升（計量槽 6 格） \+100%/);
+  st.gauge = 3;
+  assert.match(scaleLines(st, scaleSync)['威力加算區'], /拍組招式威力隨招式計量槽提升（計量槽 3 格） \+50%/);
+  assert.strictEqual(scaleLines(st)['威力加算區'], '無');
+});
+
+t('依 HP 變化的招式威力：自己 HP 越低越強，對手 HP 越低越弱', () => {
+  const low = Object.assign({}, scaleMove, { id: 42, powerByHp: { who: 'self', steps: [[100, 1], [75, 1.1], [50, 1.2], [25, 1.3], [0, 1.5]] } });
+  const crush = Object.assign({}, scaleMove, { id: 43, powerByHp: { who: 'target', steps: [[100, 1], [50, 0.7], [33, 0.4], [0, 0.2]] } });
+  const st = scaleBattle([], { moves: [low, crush] });
+  const self = hp => { st.units[0].hpPct = hp; return scalePower(st, low); };
+  assert.deepStrictEqual([100, 80, 60, 30, 10].map(self), [100, 110, 120, 130, 150]);
+  const e = st.enemies.center;
+  const foe = pct => { e.hp = e.maxHp * pct / 100; return scalePower(st, crush); };
+  assert.deepStrictEqual([100, 60, 40, 20].map(foe), [100, 70, 40, 20]);
+});
+
+t('拍組資料：威力隨ＨＰ／計量槽的石盤格、被動和招式都有編碼', () => {
+  const cells = [
+    ['10007400000', 1000740023, { perGauge: 0.05 }], ['10007400000', 1000740032, { value: 0.15, byOwnHp: true }],
+    ['10008400000', 1000840036, { value: 0.25, byOwnHp: true }], ['10017100000', 1001710034, { value: 0.2, byOwnHp: true }],
+    ['10030400000', 1003040033, { value: 0.2, byOwnHp: true }], ['10126400000', 1012640035, { value: 0.15, byOwnHp: true }],
+    ['10196000000', 1019600015, { value: 0.1, byOwnHp: true }], ['10101100000', 1010110021, { perGauge: 0.03 }],
+    ['10118500000', 1011850016, { perGauge: 0.03, moveId: 666 }], ['10247100000', 1024710036, { perGauge: 0.03 }],
+    ['10044400000', 1004440024, { scope: 'sync', perGauge: 0.1667, cap: 1 }], ['10116410000', 1011641045, { scope: 'sync', perGauge: 0.1667, cap: 1 }],
+  ];
+  for (const [id, cellId, want] of cells) {
+    const cell = require(`../data/pairs/${id}.js`).grid.find(c => c.cell === cellId);
+    assert.strictEqual(cell.encoded, true, `${id} ${cellId}`);
+    assert.deepStrictEqual(cell.effect.power, [Object.assign({ scope: 'move' }, want)], `${id} ${cellId}`);
+  }
+  const passive = (id, pid) => require(`../data/pairs/${id}.js`).passives.find(p => p.id === pid).power;
+  assert.deepStrictEqual(passive('10111400000', 13010505), [{ scope: 'move', perGauge: 0.05 }]);
+  assert.deepStrictEqual(passive('10259400000', 13010509), [{ scope: 'move', perGauge: 0.09 }]);
+  assert.deepStrictEqual(passive('10259400000', 16013701), [{ scope: 'sync', perGauge: 0.1667, cap: 1 }]);
+  const move = (id, mid) => require(`../data/pairs/${id}.js`).moves.find(m => m.id === mid).powerByHp;
+  assert.strictEqual(move('10284400000', 6051).who, 'self');
+  assert.strictEqual(move('10134000000', 462).who, 'target');
+});
+
+t('石盤格「暗影之光：威力隨招式計量槽提升３」只加暗影之光', () => {
+  const st = gridBattle('10118500000', [1011850016]);
+  const u = st.units[0];
+  const lines = mid => Object.fromEntries(E.calcDamage(st, u, u.moves.find(m => m.id === mid), 'center', { forceCrit: false }).lines)['威力加算區'];
+  assert.match(lines(666), /威力隨招式計量槽提升３（計量槽 6 格） \+18%/);
+  const other = u.moves.find(m => m.id !== 666 && m.power);
+  assert.doesNotMatch(lines(other.id), /計量槽/);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

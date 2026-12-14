@@ -841,6 +841,9 @@
   // ───────────────────────── 傷害 ─────────────────────────
   function kindOf(move) { return move.group === 'sync' ? 'sync' : move.group === 'max' ? 'max' : move.group === 'trainer' || move.group === 'item' ? 'trainer' : 'move'; }
 
+  // 「威力隨ＨＰ提升」的分段：HP 全滿 1、超過 50% 一半、34%～50% 四分之一、不到 34% 沒有
+  function hpTier(hpPct) { return hpPct >= 100 ? 1 : hpPct > 50 ? 0.5 : hpPct >= 34 ? 0.25 : 0; }
+
   function scopeMatches(scope, kind) {
     switch (scope) {
       case 'all': return true;
@@ -899,6 +902,7 @@
     const gridPow = unit.gridPower[move.id] || 0;
     L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa ? `、超覺醒 ${unit.sa}` : ''}：${basePow}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
 
+    const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);
     function bucketFor(isCrit) {
       let add = 0;
       const parts = [];
@@ -929,7 +933,11 @@
               const total = keys.reduce((n, k) => n + Math.max(0, pw.target === 'enemy' ? -(stages[k] || 0) : stages[k] || 0), 0);
               v = Math.min(pw.cap, pw.perTotalStage * total);
             }
-            push(v, p.name);
+            // 「威力隨ＨＰ提升Ｎ」：value 是 HP 全滿時的加成（等級 × 5%），依被動持有者剩餘 HP 分段（Bulbapedia HP Advantage、PoMaTools）
+            if (pw.byOwnHp) v = pw.value * hpTier(u.hpPct);
+            // 「威力隨招式計量槽提升Ｎ」：選擇招式時每格計量槽 perGauge（Bulbapedia Power Flux：格數 × 等級 / 100），只算整格
+            if (pw.perGauge) v = Math.min(pw.cap ?? Infinity, pw.perGauge * gaugeBars);
+            push(v, pw.byOwnHp ? `${p.name}（剩餘 HP ${+u.hpPct.toFixed(2)}%）` : pw.perGauge ? `${p.name}（計量槽 ${gaugeBars} 格）` : p.name);
           }
         }
       }
@@ -1007,6 +1015,14 @@
           : Math.min(1, drops / (6 * move.powerByTargetDrops.length)));
         modifier *= mult;
         modParts.push(`對手能力降低 ${drops} 階 ×${mult.toFixed(3)}`);
+      }
+      if (move.powerByHp) {
+        const self = move.powerByHp.who !== 'target';
+        const hp = self ? unit.hpPct : e.maxHp > 0 ? e.hp * 100 / e.maxHp : 100;
+        const step = move.powerByHp.steps.find(([min]) => hp >= min);
+        const mult = step ? step[1] : 1;
+        modifier *= mult;
+        modParts.push(`${self ? '自己' : '對手'}剩餘 HP ${+hp.toFixed(2)}% ×${mult}`);
       }
       if (move.powerBySyncBoost) {
         const mult = 1 + unit.upNext.sync / 10;
@@ -1415,6 +1431,7 @@
     if (kind === 'move' && u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
     expireField(state);
     expireStatus(state);
+    const gaugeBars = Math.floor(state.gauge);   // 選擇招式時的計量槽格數（「威力隨招式計量槽提升」看這個）
     const spentGauge = move.variableGauge ? Math.min(move.variableGauge, Math.max(0, Math.floor(state.gauge - cost))) : 0;
     state.gauge = Math.max(0, state.gauge - cost - spentGauge);
 
@@ -1450,7 +1467,7 @@
         if (missed) { res.hits.push({ pos, mon: state.enemies[pos].mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
         const nT = spreadAll ? n : 1;
         const maxNoSpread = kind === 'max' && u.passives.some(p => p.maxHitsAllNoSpread);
-        const d = calcDamage(state, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge });
+        const d = calcDamage(state, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars });
         const e = state.enemies[pos];
         const damage = cfg.damageRoll === 'min' ? d.min : d.avg;
         const dealt = Math.min(e.hp, damage);

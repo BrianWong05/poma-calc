@@ -71,6 +71,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   lockedUntilTeamSync: true,        // buddy moves whose open condition is 我方隊伍使出１次拍組招式時 and close condition is 使出此招式時
   powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2; cond can be superEffective, e.g. 「當效果絕佳時，威力會變成１．３倍」 is mult 1.3)
   powerBySpeedStage: true,          // sync moves "自己的速度提高得越多，威力就越大"
+  powerByHp: { who: 'self' | 'target', steps: [[100, 1], [75, 1.1], [0, 1.5]] },   // 「所剩ＨＰ的比例越低，威力就越大／降低得越多」: [min HP %, multiplier], the first step with HP ≥ min applies
   onUse: [Effect],                  // applied every time the move is used (status/trainer moves: put their effects here)
   onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
@@ -149,7 +150,7 @@ Chance-up passives (`statusChanceMultiplier`, `statDropChanceMultiplier`, `statU
 - 異常 = paralysis poison toxic burn sleep freeze; 妨害 = confusion flinch trap. 下降 covers `stat` with negative `n` on target/opps/hitTargets; 提升 covers positive `n` on the user's side.
 - Several sources add their increases (×2 and ×3 = ×4), including two tiles with the same name. The final chance is capped at 100%; below 100% the 「有機率的追加效果」 setting decides.
 
-PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target }`
+PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target, byOwnHp, perGauge }`
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages
 - Pasionavi sync scaling: `syncByTotalStages: "self"` sums positive ranks including critical-hit rate. `"enemy"` sums the current target’s drops. Both use `1 + min(total, 18) / 15`. For one stat, `powerByStatStage` with `statStageDivisor: 6` adds exactly one sixth per raised rank up to ×2.
 - Move power uses `powerByTargetDrops` to sum the listed stat drops on each target. By default, dropping all listed stats by six stages doubles power. A move can override this with `targetDropBonus: { perStage: 0.1, cap: 3 }` for a multiplier of `1 + min(3, drops × 0.1)` (精神強念・神識).
@@ -162,6 +163,8 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - per-tag team passives: `perTag: 0.1, tag: '格鬥', cap: 0.3` → value + 0.1 × (tag count − 1), capped
 - sync-buff scaling: `perSyncBuff: 0.05, cap: 0.5`
 - `cond`: see Cond
+- 「威力隨ＨＰ提升Ｎ」 (passive 130110RR): `value: N × 0.05, byOwnHp: true`. `value` is the bonus at full HP; above 50% HP counts half, 34–50% a quarter, below 34% nothing (the passive owner's HP; Bulbapedia HP Advantage, PoMaTools).
+- 「威力隨招式計量槽提升Ｎ」 (130105RR): `perGauge: N × 0.01`, bonus = perGauge × whole gauge bars when the move is chosen, before its cost is paid (Bulbapedia Power Flux). 「拍組招式威力隨招式計量槽提升」 (16013701): `scope: 'sync', perGauge: 0.1667, cap: 1` (PoMaTools).
 
 Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, requireHit }`
 - `on`: battleStart (首次上場時 / 上場時), afterSync (this pair used its sync move; add `first: true` for 首次使出拍組招式時), beforeSync (before this pair's sync move deals damage, with `first: true`: 小春（2026）'s 首次使出拍組招式時拍組太晶化, so the first sync move already has her tera stat boost; do not put sync-countdown or field effects here, the countdown is reset after the hit), allyAfterSync (another pair used a sync move), teamSync (any pair incl. self used a sync move), afterMax (使出拍組極巨化招式後), afterTrainer (this pair's trainer move), allyTrainer (another pair's trainer move), afterAttackHit (this pair's Pokémon move / buddy move hit; 使出招式攻擊成功時), afterMove (any Pokémon move by this pair), selfSetCircle (當自己將我方場地變成任一鬥陣時)
