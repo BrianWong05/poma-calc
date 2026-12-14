@@ -484,6 +484,7 @@
         "effect": {
           "moveId": 59,
           "statusChanceMultiplier": 3,
+          "statusFamily": "abnormal",
           "notes": "倍率沿用本專案其他拍組既有的「等級＋1」約定，資料表未給數值。"
         },
         "encoded": true,

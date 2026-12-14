@@ -982,7 +982,8 @@
         "name": "毒針：異常機率提升１",
         "effect": {
           "moveId": 40,
-          "statusChanceMultiplier": 2
+          "statusChanceMultiplier": 2,
+          "statusFamily": "abnormal"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"

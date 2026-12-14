@@ -677,7 +677,8 @@
         "kind": "passive",
         "name": "打雷：異常機率提升３",
         "effect": {
-          "statusChanceMultiplier": 4
+          "statusChanceMultiplier": 4,
+          "statusFamily": "abnormal"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"

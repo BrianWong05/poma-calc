@@ -970,7 +970,8 @@
         "name": "鐵頭：妨害機率提升１",
         "effect": {
           "moveId": 442,
-          "statusChanceMultiplier": 2
+          "statusChanceMultiplier": 2,
+          "statusFamily": "interference"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"

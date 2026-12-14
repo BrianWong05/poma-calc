@@ -467,6 +467,7 @@
         "effect": {
           "id": 22010102,
           "statusChanceMultiplier": 3,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升２：沿用引擎和其他拍組石盤的讀法，成功率倍率 ＝ 階級＋１（２階 ×３，污泥炸彈的中毒 30% 變 90%）；遊戲資料沒有直接寫倍率，這是比照既有編碼的推測。"
         },
         "encoded": true,

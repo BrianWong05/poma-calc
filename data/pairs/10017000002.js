@@ -422,6 +422,7 @@
         "name": "水之波動：妨害機率提升２",
         "effect": {
           "statusChanceMultiplier": 3,
+          "statusFamily": "interference",
           "notes": "妨害機率提升２：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（２階 ×3，水之波動的混亂 20% 變 60%）；這是推測。"
         },
         "encoded": true,

@@ -419,6 +419,7 @@
           "id": 22010201,
           "moveId": 239,
           "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
           "notes": "妨害機率提升１：資料表沒有倍率，沿用本專案其他拍組既有的「等級＋1」約定（１階 ×２，龍捲風的畏縮 20% 變 40%）；這是推測。"
         },
         "encoded": true,
@@ -654,6 +655,7 @@
           "id": 22010101,
           "moveId": 225,
           "statusChanceMultiplier": 2,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升１：資料表沒有倍率，沿用本專案其他拍組既有的「等級＋1」約定（１階 ×２，龍息的麻痺 30% 變 60%）；這是推測。"
         },
         "encoded": true,

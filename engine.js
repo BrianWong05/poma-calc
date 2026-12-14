@@ -231,7 +231,7 @@
       if (cell.kind === 'stat') flat[cell.stat] += cell.value;
       else if (cell.kind === 'power') gridPower[cell.moveId] = (gridPower[cell.moveId] || 0) + cell.value;
       else if (cell.kind === 'accuracy') gridAccuracy[cell.moveId] = (gridAccuracy[cell.moveId] || 0) + cell.value;
-      else if (cell.kind === 'passive' && cell.effect) gridPassives.push({ ...cell.effect, name: cell.name, desc: cell.desc, moveId: cell.moveId || null, fromGrid: true });
+      else if (cell.kind === 'passive' && cell.effect) gridPassives.push({ ...cell.effect, name: cell.name, desc: cell.desc, moveId: cell.moveId || cell.effect.moveId || null, fromGrid: true });
       else if (cell.kind === 'learn') gridLearn.push(cell.moveId);
     }
     // 招式：學院拍組這類可以從石盤學招式的，slot.moves 指定要帶哪 4 招
@@ -528,6 +528,28 @@
     }
   }
 
+  // 「異常／妨害／下降／提升機率提升」：只提高寶可夢招式本身的追加效果（被動觸發的效果、拍組招式不算）。
+  // 被動沒有 moveId 時套用到這組的所有寶可夢招式；有 moveId 時只套用那一招。
+  // 多個來源時倍率的增加量相加（×2 和 ×3 → ×4）：遊戲資料沒有寫，這是推測。
+  const ENEMY_WHO = new Set(['target', 'opps', 'hitTargets']);
+  function chanceOf(actor, ef, ctx) {
+    const base = ef.chance ?? 1;
+    if (base >= 1 || ctx.source || !ctx.move || kindOf(ctx.move) !== 'move') return base;
+    const sign = Math.sign(ef.n ?? ef.sign ?? 1);
+    const field = ef.op === 'status' ? 'statusChanceMultiplier'
+      : ef.op === 'stat' && sign < 0 && ENEMY_WHO.has(ef.who) ? 'statDropChanceMultiplier'
+      : ef.op === 'stat' && sign > 0 && !ENEMY_WHO.has(ef.who) ? 'statUpChanceMultiplier' : null;
+    if (!field) return base;
+    const family = ef.op === 'status' ? (ABNORMAL.includes(ef.kind) ? 'abnormal' : 'interference') : null;
+    let extra = 0;
+    for (const p of actor.passives) {
+      if (!p[field] || (p.moveId && p.moveId !== ctx.move.id)) continue;
+      if (family && p.statusFamily && p.statusFamily !== family) continue;
+      extra += p[field] - 1;
+    }
+    return Math.min(1, base * (1 + extra));
+  }
+
   function applyEffects(state, actor, effects, ctx) {
     if (!effects) return;
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
@@ -537,8 +559,9 @@
       const src = ctx.source ? `［${ctx.source}］` : '';
       const fx = cat => addAnim(state, ctx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, ctx.source);
       // 有機率的效果：依設定當作沒發生或發生（status 自己處理，提示文字比較清楚）
-      if (ef.op !== 'status' && ef.chance != null && ef.chance < 1 && state.cfg.chanceAssume !== 'apply') {
-        note(state, `${src}${Math.round(ef.chance * 100)}% 機率的效果，假設沒有發生`);
+      const chance = ef.chance != null ? chanceOf(actor, ef, ctx) : 1;
+      if (ef.op !== 'status' && chance < 1 && state.cfg.chanceAssume !== 'apply') {
+        note(state, `${src}${Math.round(chance * 100)}% 機率的效果，假設沒有發生`);
         continue;
       }
       const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', syncBuff: 'other', restoreUse: 'other', heal: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
@@ -665,7 +688,6 @@
           break;
         }
         case 'status': {
-          const chance = Math.min(1, (ef.chance ?? 1) * (actor.passives.find(p => p.moveId === ctx.move?.id && p.statusChanceMultiplier)?.statusChanceMultiplier || 1));
           if (chance < 1 && state.cfg.chanceAssume !== 'apply') { note(state, `${src}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，假設沒有發生`); break; }
           let any = false;
           for (const e of enemiesFor(state, ef.who, ctx)) {

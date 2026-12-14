@@ -629,6 +629,7 @@
           "id": 22010201,
           "moveId": 157,
           "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
           "notes": "妨害機率提升１：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（階級 1 → ×２，岩崩的畏縮 30% 變 60%）；這是推測。"
         },
         "encoded": true,

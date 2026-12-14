@@ -706,6 +706,7 @@
           "id": 22010109,
           "moveId": 84,
           "statusChanceMultiplier": 10,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升９：資料表沒有給倍率，沿用本專案其他拍組石盤既有的「階級＋1」約定（９階 ×１０，電擊的麻痺 10% 變 100%，引擎會把機率上限壓在 100%）；這是推測。引擎的 statusChanceMultiplier 會套用在使用電擊時所有賦予狀態的效果（遊戲裡只提升招式自己的追加效果），這是引擎的限制。"
         },
         "encoded": true,

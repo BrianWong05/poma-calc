@@ -746,7 +746,8 @@
         "kind": "passive",
         "name": "火焰球：異常機率提升９",
         "effect": {
-          "statusChanceMultiplier": 10
+          "statusChanceMultiplier": 10,
+          "statusFamily": "abnormal"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。",

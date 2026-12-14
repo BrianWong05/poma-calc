@@ -903,6 +903,7 @@
           "id": 22010209,
           "moveId": 60,
           "statusChanceMultiplier": 10,
+          "statusFamily": "interference",
           "notes": "妨害機率提升９：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（９階 ×１０，幻象光線的混亂 10% 變 100%）；這是推測。"
         },
         "encoded": true,

@@ -503,6 +503,7 @@
           "id": 22010102,
           "moveId": 84,
           "statusChanceMultiplier": 3,
+          "statusFamily": "abnormal",
           "notes": "資料表沒有倍率，沿用本專案其他拍組既有的「等級＋1」約定（階級 2 → ×３，電擊麻痺 10% 變 30%）；這是推測。"
         },
         "encoded": true,

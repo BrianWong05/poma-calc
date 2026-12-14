@@ -1059,6 +1059,7 @@
         "effect": {
           "id": 22010102,
           "statusChanceMultiplier": 3,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升２：資料表沒有給倍率，沿用本專案的「階級＋1」約定（２階 ×３），暴風雪的冰凍 10% 變 30%；這是推測。"
         },
         "encoded": true,

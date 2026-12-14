@@ -466,6 +466,7 @@
           "id": 22010201,
           "moveId": 23,
           "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
           "notes": "倍率沿用本專案其他拍組既有的「等級＋1」約定，資料表未給數值。"
         },
         "encoded": true,

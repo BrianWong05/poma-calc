@@ -516,6 +516,7 @@
           "id": 22010109,
           "moveId": 126,
           "statusChanceMultiplier": 10,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升９：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（９階 ×１０，大字爆炎的灼傷 10% 變 100%）；這是推測。"
         },
         "encoded": true,

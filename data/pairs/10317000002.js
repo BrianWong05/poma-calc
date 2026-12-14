@@ -1921,6 +1921,7 @@
           "name": "異常機率提升３",
           "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。",
           "statusChanceMultiplier": 4,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升３：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（３階 ×４，泰山壓頂的麻痺 30% 變 120%，以 100% 計）；這是推測。引擎只在被動帶有 moveId 時才套用 statusChanceMultiplier，所以掛在唯一有異常狀態機率的泰山壓頂（34）上。"
         },
         "encoded": true,

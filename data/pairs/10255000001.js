@@ -508,6 +508,7 @@
           "id": 22010102,
           "moveId": 181,
           "statusChanceMultiplier": 3,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升２：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（２階 ×３，細雪的凍結 10% 變 30%）；這是推測。"
         },
         "encoded": true,

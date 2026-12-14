@@ -579,6 +579,7 @@
           "id": 22010201,
           "moveId": 29,
           "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
           "notes": "資料表沒有倍率，沿用本專案其他拍組既有的「等級＋1」約定（階級 1 → ×２，頭錘畏縮 30% 變 60%）；這是推測。"
         },
         "encoded": true,
