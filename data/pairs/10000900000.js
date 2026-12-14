@@ -484,7 +484,8 @@
         "effect": {
           "moveId": 59,
           "statusChanceMultiplier": 3,
-          "notes": "倍率沿用本專案其他拍組既有的「等級＋1」約定，資料表未給數值。"
+          "statusFamily": "abnormal",
+          "notes": "資料表未提供倍率，沿用本專案「階級＋1」的推測。"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"

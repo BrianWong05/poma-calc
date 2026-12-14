@@ -650,6 +650,7 @@
           "id": 22010202,
           "moveId": 239,
           "statusChanceMultiplier": 3,
+          "statusFamily": "interference",
           "notes": "妨害機率提升２：資料表沒有給倍率，沿用本專案其他拍組石盤既有的「階級＋1」約定（２階 ×３，龍捲風的畏縮 20% 變 60%）；這是推測。"
         },
         "encoded": true,

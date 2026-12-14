@@ -444,6 +444,7 @@
           "id": 22010101,
           "moveId": 181,
           "statusChanceMultiplier": 2,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升１：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（１階 ×２，細雪的冰凍 10% 變 20%）；這是推測。"
         },
         "encoded": true,
@@ -908,6 +909,7 @@
           "id": 22010201,
           "moveId": 556,
           "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
           "notes": "妨害機率提升１：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（１階 ×２，冰柱墜擊的畏縮 30% 變 60%）；這是推測。"
         },
         "encoded": true,

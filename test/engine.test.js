@@ -2534,4 +2534,66 @@ t('主被動：力大無窮的地震威力+90%、攻擊成功後對手攻擊−1
   for (const d of stageDiff(tera, 'spa', 'enemies')) assert.strictEqual(d, -4);
 });
 
+// ───── 追加效果機率提升（異常／妨害／下降／提升機率提升） ─────
+const chanceMove = (id, onHit, extra) => Object.assign({ id, name: `招式${id}`, group: 'move', type: 'fighting', cat: 'phys', power: 10, acc: 100, gauge: 1, target: 'opp1', onHit }, extra || {});
+function chanceAct(moves, passives, opts) {
+  const pair = testPair(moves[0], Object.assign({ passives }, opts?.pair || {}));
+  pair.moves = moves;
+  const st = battle(pair, { config: { foeActs: false }, team: [{ pairId: 'test', level: 1, moveLevel: 1, grid: opts?.grid || [] }, null, null] });
+  const r = E.act(st, { slot: 0, kind: opts?.kind || 'move', moveId: opts?.moveId || moves[0].id, target: 'center' });
+  return { st, e: st.enemies.center, events: r.events.join(' / ') };
+}
+const dropSpd = chance => [{ op: 'stat', who: 'target', stat: 'spd', n: -1, chance }];
+
+t('下降機率提升：綁在招式上的倍率讓 50% 特防−1 變成 100%，照常發生；沒有被動時當作沒發生', () => {
+  assert.strictEqual(chanceAct([chanceMove(31, dropSpd(0.5))], []).e.stages.spd, 0);
+  assert.strictEqual(chanceAct([chanceMove(31, dropSpd(0.5))], [{ name: '下降機率提升１', moveId: 31, statDropChanceMultiplier: 2 }]).e.stages.spd, -1);
+});
+
+t('下降機率提升：提高後還不到 100% 時照「有機率的追加效果」設定，提示顯示提高後的機率', () => {
+  const r = chanceAct([chanceMove(31, dropSpd(0.3))], [{ name: '下降機率提升１', statDropChanceMultiplier: 2 }]);
+  assert.strictEqual(r.e.stages.spd, 0);
+  assert.match(r.events, /60% 機率的效果，假設沒有發生/);
+});
+
+t('下降機率提升：沒綁招式的倍率套用到所有寶可夢招式；綁別的招式時不套用', () => {
+  const moves = [chanceMove(31, dropSpd(0.5)), chanceMove(32, dropSpd(0.5))];
+  assert.strictEqual(chanceAct(moves, [{ name: '下降機率提升１', statDropChanceMultiplier: 2 }], { moveId: 32 }).e.stages.spd, -1);
+  assert.strictEqual(chanceAct(moves, [{ name: '下降機率提升１', moveId: 31, statDropChanceMultiplier: 2 }], { moveId: 32 }).e.stages.spd, 0);
+});
+
+t('下降機率提升：只提高寶可夢招式本身的追加效果，被動觸發的機率效果和拍組招式不提高', () => {
+  const up = { name: '下降機率提升１', statDropChanceMultiplier: 2 };
+  const fromPassive = { name: '攻擊時降特防', triggers: [{ on: 'afterAttackHit', do: dropSpd(0.5) }] };
+  assert.strictEqual(chanceAct([chanceMove(31)], [up, fromPassive]).e.stages.spd, 0);
+  const sync = chanceMove(1, dropSpd(0.5), { group: 'sync', power: 100 });
+  assert.strictEqual(chanceAct([chanceMove(31)], [up], { pair: { sync }, kind: 'sync', moveId: 1 }).e.stages.spd, 0);
+});
+
+t('異常／妨害機率提升：statusFamily 只提高對應的種類，沒寫時兩種都提高', () => {
+  const both = [{ op: 'status', who: 'target', kind: 'paralysis', chance: 0.5 }, { op: 'status', who: 'target', kind: 'flinch', chance: 0.5 }];
+  const kinds = passive => Object.keys(chanceAct([chanceMove(33, both)], [passive]).e.status).sort();
+  assert.deepStrictEqual(kinds({ name: '異常機率提升１', statusChanceMultiplier: 2, statusFamily: 'abnormal' }), ['paralysis']);
+  assert.deepStrictEqual(kinds({ name: '妨害機率提升１', statusChanceMultiplier: 2, statusFamily: 'interference' }), ['flinch']);
+  assert.deepStrictEqual(kinds({ name: '異常狀態妨害機率提升１', statusChanceMultiplier: 2 }), ['flinch', 'paralysis']);
+});
+
+t('提升機率↑：提高自己能力的追加效果機率', () => {
+  const r = chanceAct([chanceMove(34, [{ op: 'stat', who: 'self', stat: 'atk', n: 1, chance: 0.5 }])], [{ name: '提升機率↑１', statUpChanceMultiplier: 2 }]);
+  assert.strictEqual(r.st.units[0].stages.atk, 1);
+});
+
+t('機率提升有多個來源時，倍率的增加量相加（×2 和 ×3 → ×4）', () => {
+  const r = chanceAct([chanceMove(31, dropSpd(0.2))], [{ name: '下降機率提升１', statDropChanceMultiplier: 2 }, { name: '下降機率提升２', moveId: 31, statDropChanceMultiplier: 3 }]);
+  assert.strictEqual(r.e.stages.spd, 0);
+  assert.match(r.events, /80% 機率的效果/);
+});
+
+t('石盤格的招式寫在 effect.moveId（格子本身沒有 moveId）時，倍率仍然只綁那個招式', () => {
+  const grid = [{ cell: 9, kind: 'passive', name: '下降機率提升１', effect: { moveId: 31, statDropChanceMultiplier: 2 } }];
+  const moves = [chanceMove(31, dropSpd(0.5)), chanceMove(32, dropSpd(0.5))];
+  assert.strictEqual(chanceAct(moves, [], { pair: { grid }, grid: [9] }).e.stages.spd, -1);
+  assert.strictEqual(chanceAct(moves, [], { pair: { grid }, grid: [9], moveId: 32 }).e.stages.spd, 0);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

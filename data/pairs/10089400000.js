@@ -466,6 +466,7 @@
           "id": 22010101,
           "moveId": 551,
           "statusChanceMultiplier": 2,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升１：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（１階 ×２，青焰的灼傷 20% 變 40%）；這是推測。"
         },
         "encoded": true,

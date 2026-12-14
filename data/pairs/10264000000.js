@@ -450,6 +450,7 @@
         "effect": {
           "id": 22010101,
           "statusChanceMultiplier": 2,
+          "statusFamily": "abnormal",
           "notes": "妨害機率提升１：沿用引擎和其他拍組石盤的讀法，成功率倍率 ＝ 階級＋１（１階 ×２）；遊戲資料沒有直接寫倍率，這是比照既有編碼的推測。"
         },
         "encoded": true,

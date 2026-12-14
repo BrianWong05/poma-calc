@@ -400,6 +400,7 @@
           "id": 22010204,
           "moveId": 93,
           "statusChanceMultiplier": 5,
+          "statusFamily": "interference",
           "notes": "妨害機率提升４：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（４階 ×５，念力的混亂 10% 變 50%）；這是推測。引擎只在被動帶有 moveId 時才套用 statusChanceMultiplier，所以掛在唯一有妨害狀態機率的念力（93）上。"
         },
         "encoded": true,

@@ -801,6 +801,7 @@
         "effect": {
           "id": 22010201,
           "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
           "moveId": 157,
           "notes": "妨害機率提升１：成功率倍率 ＝ 階級＋１（１階 ×２），沿用引擎和其他拍組石盤的讀法；遊戲資料沒有直接寫倍率，這是比照既有編碼的推測。只作用在「狀態」類追加效果（岩崩的畏縮）。"
         },

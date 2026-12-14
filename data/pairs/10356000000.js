@@ -679,7 +679,9 @@
         "name": "驚嚇：妨害機率提升１",
         "effect": {
           "moveId": 310,
-          "statusChanceMultiplier": 2
+          "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
+          "notes": "資料表未提供倍率，依「階級＋1」推測為 ×2。"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
@@ -834,6 +836,7 @@
         "name": "刷刷茶炮：異常機率提升４",
         "effect": {
           "statusChanceMultiplier": 5,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升４：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（４階 ×5，刷刷茶炮的灼傷 20% 變 100%）；這是推測。"
         },
         "encoded": true,

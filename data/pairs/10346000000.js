@@ -931,7 +931,9 @@
         "kind": "passive",
         "name": "意念頭錘：妨害機率提升４",
         "effect": {
-          "statusChanceMultiplier": 5
+          "statusChanceMultiplier": 5,
+          "statusFamily": "interference",
+          "notes": "資料表未提供倍率，依「階級＋1」推測為 ×5。"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。",

@@ -93,7 +93,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 
 | op | fields | meaning |
 |---|---|---|
-| `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n` | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
+| `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
 | `upNext` | `who`, `cat` (phys spec sync), `n` | 下次物理／特殊／拍組招式威力增強 ranks |
 | `critNext` | `who` | 下次必中要害狀態 |
 | `seNext` | `who` | 下次效果絕佳威力提升狀態 |
@@ -134,9 +134,20 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
+  statusChanceMultiplier: 2,        // 「異常／妨害／異常狀態妨害機率提升Ｎ」: chance of a move's own status effects × this (see below)
+  statusFamily: 'abnormal',         // with statusChanceMultiplier: 'abnormal' (異常) or 'interference' (妨害); omit for 異常狀態妨害 (both)
+  statDropChanceMultiplier: 2,      // 「下降機率提升Ｎ」: chance of a move's own enemy stat drops × this
+  statUpChanceMultiplier: 2,        // 「提升機率提升Ｎ」: chance of a move's own stat raises on its side × this
   notes: '...'
 }
 ```
+
+Chance-up passives (`statusChanceMultiplier`, `statDropChanceMultiplier`, `statUpChanceMultiplier`):
+- The game data gives no multiplier. Use rank + 1 (rank = last digit of the passive id 2201FFRR, or the PassiveSkillChild rank: 1 → ×2, 3 → ×4); say in `notes` that it is a guess.
+- With `moveId` (a grid tile bound to one move, or a passive that names a move) it applies to that move only. Without `moveId` it applies to every Pokémon move of the pair.
+- Only the move's own effects with a `chance` (its `onHit`/`onUse`): not effects fired by a passive trigger, not sync, Max or trainer moves.
+- 異常 = paralysis poison toxic burn sleep freeze; 妨害 = confusion flinch trap. 下降 covers `stat` with negative `n` on target/opps/hitTargets; 提升 covers positive `n` on the user's side.
+- Several sources add their increases (×2 and ×3 = ×4), including two tiles with the same name. The final chance is capped at 100%; below 100% the 「有機率的追加效果」 setting decides.
 
 PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target }`
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages

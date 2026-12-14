@@ -605,6 +605,7 @@
           "id": 22010104,
           "moveId": 58,
           "statusChanceMultiplier": 5,
+          "statusFamily": "abnormal",
           "notes": "異常機率提升４：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（４階 ×５，冰凍光束的冰凍 10% 變 50%）；這是推測。"
         },
         "encoded": true,

@@ -1078,6 +1078,7 @@
           "id": 22010201,
           "moveId": 442,
           "statusChanceMultiplier": 2,
+          "statusFamily": "interference",
           "notes": "妨害機率提升１：資料表沒有給倍率，沿用本專案既有的「段位＋1」約定（１階 ×２），30% 畏縮變成 60%；這是推測。"
         },
         "encoded": true,
