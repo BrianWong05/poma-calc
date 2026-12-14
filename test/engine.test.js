@@ -1018,6 +1018,21 @@ t('專屬幸運技能：每一個不是有編碼，就是有備註說明尚未�
   assert.deepStrictEqual(bare, []);
 });
 
+t('屬性替換：有「一般屬性的招式會變成Ｘ屬性」的拍組，攻擊招式都已改成Ｘ屬性（引擎沒有替換機制，直接寫在招式上）', () => {
+  const fs = require('fs');
+  const dir = path.join(__dirname, '..', 'data', 'pairs');
+  const left = [];
+  for (const f of fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f))) {
+    const pair = require(path.join(dir, f));
+    const sources = [...(pair.passives || []), pair.saPassive, ...(pair.luckyExclusive || []), ...(pair.grid || []).filter(c => c.effect).map(c => c.effect)];
+    if (!sources.some(x => x && /一般屬性的招式(和拍組招式)?會變成\S{1,3}?屬性/.test(x.desc || ''))) continue;
+    for (const m of [...(pair.moves || []), ...(pair.learnable || []), pair.sync, pair.max]) {
+      if (m && m.cat !== 'status' && m.type === 'normal') left.push(`${pair.short} ${m.name}`);
+    }
+  }
+  assert.deepStrictEqual(left, []);
+});
+
 t('赤紅（2025週年慶）：幸運技能「效果絕佳時威力提升５」效果絕佳時 +50%', () => {
   const pair = require('../data/pairs/10000400000.js');
   const lucky = pair.luckyExclusive.find(l => l.id === 13010405);
