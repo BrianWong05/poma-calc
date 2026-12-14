@@ -971,7 +971,8 @@
         "effect": {
           "moveId": 442,
           "statusChanceMultiplier": 2,
-          "statusFamily": "interference"
+          "statusFamily": "interference",
+          "notes": "資料表未提供倍率，依「階級＋1」推測為 ×2。"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
