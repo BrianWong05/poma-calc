@@ -2795,6 +2795,35 @@ t('隨機一種能力：當作最有利時，防禦方能力已經 −6 就改�
   assert.match(brock.events, /防禦不會降低，隨機抽選的效果沒有對傷害有利的選項/);
 });
 
+t('隨機降能力：另一項防禦看隊友的招式和拍組招式，雙攻相同也能判斷', () => {
+  const drop = onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 });
+  for (const [move, sync, expected] of [['spec', 'phys', -1], ['phys', 'spec', -1], ['phys', 'phys', 0]]) {
+    const r = rndAct([drop], { ally: {}, setup(st) {
+      st.units[0].base.atk = 500;
+      st.enemies.center.stages.def = -6;
+      const mate = st.units[1];
+      mate.base.atk = 175;
+      mate.base.spa = move === 'phys' && sync === 'phys' ? 200 : 175;
+      mate.moves = [{ ...rndMove, cat: move }];
+      mate.sync = { ...mate.sync, cat: sync };
+    } });
+    assert.strictEqual(r.e.stages.spd || 0, expected);
+  }
+});
+
+t('隨機提高全體相同能力：只套用並記錄未滿階的隊員', () => {
+  const raise = onHit({ op: 'stat', who: 'allies', randomStat: SEVEN, sameStat: true, n: 1 });
+  const r = rndAct([raise], { ally: {}, setup(st) {
+    st.units[0].stages.atk = 6;
+    st.units[0].moves.push({ ...rndMove, id: 52, opensOnceStatRaised: 'atk' });
+    st.units[1].name = '未滿階隊友';
+  } });
+  assert.deepStrictEqual([r.u.stages.atk, r.st.units[1].stages.atk], [6, 1]);
+  assert.ok(!r.u.open[52]);
+  assert.match(r.events, /未滿階隊友攻擊[+]1/);
+  assert.doesNotMatch(r.events, /我方全體攻擊/);
+});
+
 t('隨機一種能力：當作最有利時一次一次決定，超過 −6 的部分流到下一個選項，每個對手各自看', () => {
   const speCond = { name: '對手速度下降時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatDown', stat: 'spe' } }] };
   const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 4 }), speCond], { setup: st => { st.units[0].base.spa = 500; st.enemies.center.stages.spd = -4; } });

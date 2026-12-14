@@ -586,8 +586,10 @@
   // 隨機物理或特殊增強 → 隊伍主力的那一種；
   // 隨機追加效果清單 → 資料的 best 標的那一組。
   const ownAttackStat = u => (u.base.spa > u.base.atk ? 'spa' : 'atk');
-  function mainAttackStat(state) {
-    const top = state.units.filter(alive).reduce((a, u) => (!a || Math.max(u.base.atk, u.base.spa) > Math.max(a.base.atk, a.base.spa) ? u : a), null);
+  function mainAttacker(state) {
+    return state.units.filter(alive).reduce((a, u) => (!a || Math.max(u.base.atk, u.base.spa) > Math.max(a.base.atk, a.base.spa) ? u : a), null);
+  }
+  function mainAttackStat(top) {
     return top ? ownAttackStat(top) : 'atk';
   }
   const COND_KEYS = new Set(['cond', 'if', 'requires', 'sureHitIf']);
@@ -623,7 +625,7 @@
     const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
     if (ef.op === 'randomOne') { note(state, `${src}隨機抽選，當作抽到對傷害最有利的「${groupText(of[best] || []) || `第 ${best + 1} 組`}」`); applyEffects(state, actor, of[best] || [], ctx); return; }
     if (randomCat) {
-      const cat = mainAttackStat(state) === 'atk' ? 'phys' : 'spec';
+      const cat = mainAttackStat(mainAttacker(state)) === 'atk' ? 'phys' : 'spec';
       note(state, `${src}隨機抽選，當作抽到${cat === 'phys' ? '物理' : '特殊'}`);
       applyEffects(state, actor, [{ ...rest, cat }], ctx);
       return;
@@ -634,8 +636,11 @@
       // 「依照降低的階段發揮相同次數」：每一階各算一次
       const [k, per] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
       if (per >= 0) return;
-      const main = mainAttackStat(state) === 'atk' ? 'def' : 'spd', other = main === 'def' ? 'spd' : 'def';
-      const otherUsed = state.units.some(u => alive(u) && ownAttackStat(u) === (other === 'def' ? 'atk' : 'spa'));
+      const top = mainAttacker(state);
+      const main = mainAttackStat(top) === 'atk' ? 'def' : 'spd', other = main === 'def' ? 'spd' : 'def';
+      const otherCat = other === 'def' ? 'phys' : 'spec';
+      const otherUsed = state.units.some(u => u !== top && alive(u) &&
+        (u.sync?.cat === otherCat || u.moves.some(m => m.cat === otherCat)));
       const wanted = {};   // 隊伍條件「對手某能力下降時」用到的能力
       walkTeam(state, (x, inCond) => { if (inCond && x.k === 'targetStatDown') wanted[x.stat] = (wanted[x.stat] || 0) + 1; });
       const targets = enemiesFor(state, ef.who, ctx);
@@ -673,10 +678,10 @@
       if (!randomStat.includes(stat)) { note(state, `${src}${NONE}`); return; }
       if (units.every(u => u.stages[stat] >= 6)) { note(state, `${src}${name}${STAT_ZH[stat]}已經 +6，${NONE}`); return; }
       note(state, `${src}隨機抽選，當作抽到${STAT_ZH[stat]}`);
-      applyEffects(state, actor, [{ ...rest, ...extra, stat, n }], c);
+      applyEffects(state, actor, [{ ...rest, ...extra, stat, n, skipCapped: true }], c);
     };
     if (ef.who === 'self' || sameStat) {
-      raise(ef.who === 'self' ? ownAttackStat(actor) : mainAttackStat(state), unitsFor(state, actor, ef.who, ctx), ctx, {}, '');
+      raise(ef.who === 'self' ? ownAttackStat(actor) : mainAttackStat(mainAttacker(state)), unitsFor(state, actor, ef.who, ctx), ctx, {}, '');
       return;
     }
     for (const u of unitsFor(state, actor, ef.who, ctx)) raise(ownAttackStat(u), [u], { ...ctx, allyTarget: u.idx }, { who: 'allyTarget' }, u.name);
@@ -803,6 +808,7 @@
           if (['self', 'allies', 'otherAllies', 'allyTarget', 'actingAlly'].includes(ef.who)) {
             const targets = unitsFor(state, actor, ef.who, ctx);
             const affected = targets.filter(u => {
+              if (ef.skipCapped && u.stages[ef.stat] >= 6) return false;
               if (n >= 0 || !u.statImmune.has(ef.stat)) return true;
               note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會降低`);
               return false;
