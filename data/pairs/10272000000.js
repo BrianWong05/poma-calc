@@ -162,7 +162,40 @@
             "who": "self"
           }
         ],
-        "notes": "招式分類依「自己的下次物理招式威力增強」和「下次特殊招式威力增強」的階段數在物理和特殊之間切換（MonsterVariation form 2 把第 3 招換成物理版 6071，兩者名稱、威力 240 相同），引擎的招式分類是固定的，沒有切換機制：只編碼 Move 表預設的特殊版（6066）和特殊分類的效果（降低對手的特攻和特防２階段、讓自己變成下次計量槽消耗０狀態）；物理分類的效果（降低對手的攻擊和防禦２階段、回復自己的ＨＰ）未編碼。開放條件「自己的下次物理招式威力增強或下次特殊招式威力增強處於提高狀態時」是「或」條件，引擎的 requires 只有單一條件（physBoost／specialBoost 沒有「或」），不自創替代條件，未編碼，視為隨時可用。攻擊必定會命中（引擎本來就當作命中）。"
+        "notes": "預設寫的是特殊分類；下次物理招式威力增強的階段比特殊高時，出招前變成物理分類（overrideIf，遊戲表 MonsterVariation form 2 的 6071，威力 240 相同）。物理分類的「回復自己的ＨＰ」遊戲資料沒有給回復量，不影響輸出，未編碼。攻擊必定會命中（引擎本來就當作命中）。",
+        "requires": {
+          "k": "or",
+          "of": [
+            "physBoost",
+            "specialBoost"
+          ]
+        },
+        "requiresLabel": "自己的下次物理或特殊招式威力增強要先提高",
+        "overrideIf": {
+          "cond": "physBoostHigher",
+          "set": {
+            "cat": "phys",
+            "onHit": [
+              {
+                "op": "status",
+                "who": "target",
+                "kind": "poison"
+              },
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "stat": "atk",
+                "n": -2
+              },
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "stat": "def",
+                "n": -2
+              }
+            ]
+          }
+        }
       },
       {
         "id": 12720,
@@ -1262,7 +1295,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-07-12 核對 PoMaTools 的 _startDate（2024-07-12T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS（2024-07-12 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢形態：MonsterBase formId 80008「伽勒爾的樣子」（lsd monster_form），名稱依 monsterNameId 2000800031 取 lsd monster_name「呆殼獸」（Monster 表的 monsterBaseId 是 2000800032，monsterNameId 相同）。MonsterBase 2000800032 另有 formPassiveId 99017601，lsd 沒有這個被動的名稱和說明，內容不明，未編碼。",
-      "毒辣辣臂貝武器（6066）：招式分類會在物理和特殊之間切換（MonsterVariation form 2 把第 3 招換成物理版 6071），引擎沒有分類切換，只編碼預設的特殊版（6066）；開放條件是「物理增強或特殊增強處於提高狀態」的「或」條件，引擎沒有對應條件，未編碼。詳見該招式的 notes。",
+      "毒辣辣臂貝武器（6066）：出招前看自己的下次物理和特殊招式威力增強，物理比較高就變成物理分類，一樣高或特殊比較高就是特殊分類；兩種都沒有提高時不能用。",
       "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「極巨酸毒」取第 1 招的特殊版（7010，提高我方全體拍組的特攻２階段）；物理版（7009）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。被動「物理拍組極巨化招式後物理增強３」因此不會觸發，「特殊拍組極巨化招式後特殊增強３」會觸發。",
       "被動「毒毒全餐」：使出毒擊攻擊成功後提高自己的下次物理招式威力增強１階段、使出污泥炸彈攻擊成功後提高自己的下次特殊招式威力增強１階段。",
       "拍組招式「超級完美無敵可愛之毒之光線」的「自己的特攻提高得越多，威力就越大」依引擎既有的 powerByStatStage（每階 +16.7%、上限 +100%，沿用其他拍組檔的估算值）編碼。",

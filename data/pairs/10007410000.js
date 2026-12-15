@@ -110,8 +110,8 @@
         "target": "self",
         "onUse": [
           {
-            "op": "heal",
-            "who": "self"
+            "op": "healMaxHp",
+            "percent": 50
           }
         ]
       },
@@ -1013,7 +1013,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 輔助型（Trainer.role 2，引擎 support）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 技術型（引擎 tech，exRole 值 3）取自 PoMaTools（meta.exRole 3，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2024-06-30 取自 PoMaTools 的 _startDate（1719727200000，UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools 也沒有），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（幽靈）、弱點（電）一致。",
       "沒有模擬的效果：被動「碰了可是很危險的喔……」（受到招式攻擊時降低來攻擊的對手的攻擊和特攻，引擎不模擬對手攻擊我方）；被動「回復招式後附帶回復Ｇ」「攻擊時ＨＰ回復Ｇ９」、石盤「首次上場時附帶回復」「ＨＰ回復招式回復量增加１」（HP 回復，引擎只追蹤「HP 全滿」）；石盤「上場時下次傷害防禦」「水屬性防守」、訓練家招式「你在害怕嗎？」的自己屬性抵抗提高（只影響我方受到的傷害）；「海濱之奇異之風」的 HP 開放條件。",
-      "「你在害怕嗎？」是訓練家招式，不耗計量槽（gauge 0），使用次數 2 次，對象是我方全體；石盤上掛在它身上的「招式後招式次數回復２」「招式後要害率提升Ｇ１」依規則用 afterTrainer 加 moveId。「海濱之奇異之風」是同步招式（buddy，使用次數 2 次）。「自我再生」是寶可夢招式（耗 2 條計量槽，使用次數 2 次，回復自己 HP，只標記 HP 全滿）。",
+      "「你在害怕嗎？」是訓練家招式，不耗計量槽（gauge 0），使用次數 2 次，對象是我方全體；石盤上掛在它身上的「招式後招式次數回復２」「招式後要害率提升Ｇ１」依規則用 afterTrainer 加 moveId。「海濱之奇異之風」是同步招式（buddy，使用次數 2 次）。「自我再生」是寶可夢招式（耗 2 條計量槽，使用次數 2 次，回復自己最大 HP 的 50%）。",
       "「招式後招式計量槽增加３」40%、「招式後招式次數回復２」30%、「招式後招式次數回復３」40%、「攻擊時賦予畏縮３」40%、「攻擊時速度下降４」50% 都依「有機率的追加效果」設定表示（預設當作沒發生）；「招式後招式計量槽增加９」階級 9 = 必定發動。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能：PotentialItem 540000000053（PotentialLot 60069，水屬性防守Ｇ）；PotentialItem 540000000501（PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。"
     ]

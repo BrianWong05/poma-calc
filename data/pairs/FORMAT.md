@@ -39,10 +39,19 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   megaScale: { atk: 110, def: 110, spa: 110, spd: 110, spe: 110 },      // only if the pair can mega evolve (MonsterVariation form 1); multiplies level stat + potential + EX role + gear (slot.extra); after the mega sync, the pair's 上場時 triggers fire again (not 首次上場時 ones)
   teraScale: 110,                                                       // only for a passive like 「拍組太晶化中５種能力↑１」 (stats ×1.1 while terastallized); multiplies the summed stat
   moves: [Move, Move, Move, Move],    // in-game slot order
-  formMoves: [Move, ...],             // ONLY for a pair that changes form during battle without mega evolution or terastallization (美極套裝大吾): every move its forms bring in
-  forms: { attack: { name: '攻擊形態', scale: { hp: 100, atk: 200, def: 70, spa: 200, spd: 70, spe: 100 }, moves: [moveId x4], passives: { 18090101: Passive, 17043101: Passive } } },
-                                      // one entry per form (MonsterVariation form 2 or 3 rows with their own moves), entered with the `form` effect: `moves` (ids in formMoves) replace all four moves, `passives` maps the id of a passive it removes to the one that takes its place,
-                                      // `scale` (omit if all 100) multiplies the same stats as megaScale; `name` only if the text names the form
+  startForm: 'song',                  // ONLY with forms: the key of the form the pair starts the battle in (omit if the starting form has no effect text of its own: 美極套裝大吾)
+  formMoves: [Move, ...],             // ONLY with forms: the moves that only its other forms have
+  forms: {                            // ONLY for a pair that changes form during battle without mega evolution or terastallization (MonsterVariation form 2 or 3 rows). Entered with the `form` effect
+    song: { name: '歌聲形態' },        // one entry per form, the starting one included. Anything a form leaves out stays as it is at the start of the battle
+    dance: {
+      name: '舞步形態',                // omit only if the text does not name the form
+      moves: [moveId x4],             // all four moves in order, ids from formMoves or moves
+      sync: Move,                     // its own sync move (syncMoveId)
+      passives: { 99014501: Passive },   // id of a passive it removes → the one that takes its place (grid and lucky skills are never replaced)
+      scale: { hp: 100, atk: 200, def: 70, spa: 200, spd: 70, spe: 100 },   // omit if all 100; multiplies the same stats as megaScale
+      byFoe: true,                    // only entered when a foe's attack hits this pair (解凍頭, 現形的樣子): foes never attack on the calculator page, so it shows a button instead
+    },
+  },
   learnable: [Move, ...],             // ONLY for pairs that learn moves from the grid (Academy pairs): every learnable move
   defaultMoves: [moveId x4],          // ONLY with learnable: the 4 moves to equip by default
   sync: Move,                         // group 'sync'
@@ -81,6 +90,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
+  overrideIf: { cond: { k: 'form', form: 'dance' }, set: { type: 'fighting' } },   // fields that change while `cond` holds, decided when the move is chosen. `cond` may only look at the pair itself: form, physBoostHigher, physBoost, specialBoost
   anim: 5.94,                       // optional: measured base animation in battle-timer seconds (effect pop-ups are added on top)
   animTotal: 9.3 | [19.0, 13.8],    // optional: measured WHOLE time of the move incl. the pop-ups it always shows;
                                     // an array is [1st use, 2nd use, …], the last value repeats. Pop-ups are NOT added on top.
@@ -118,7 +128,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `status` | `who`, `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
 | `rebuff` | `who` (target/opps/hitTargets), `type` (`'weak'` = each enemy's own weakness type, 「對手的弱點屬性的屬性抵抗」), `n` (negative lowers the enemy's resistance); a Stellar attack also takes the target's lowered Normal resistance, and the two bonuses add (−3 and −3 = ×2.2) | 屬性抵抗 |
 | `mega` | — | mega evolve the user |
-| `form` | `form` (key in the pair's `forms`) | 「變成攻擊形態直到對戰結束」「讓自己的招式變化成其他招式」: the user takes that form until the battle ends |
+| `form` | `form` (key in the pair's `forms`) | 「變成攻擊形態直到對戰結束」「讓自己的招式變化成其他招式」「會切換歌聲形態及舞步形態」: the user takes that form; nothing happens if it is already in it. To toggle, write one `form` effect per direction, each with `if: { k: 'form', form: <the other one> }` |
 | `explosion` | — | 「陷入瀕死狀態前會使出大爆炸」 (with `on: 'beforeFaint'`): the user hits every foe with 大爆炸 (Move 153, defined in engine.js); the damage belongs to the action that made it faint. A pair that has fainted before the first action deals none |
 | `heal` | — | team healed (engine only tracks "HP full") |
 | `note` | `text` | anything else worth showing in the log |
@@ -204,6 +214,9 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `firstDepleteMove` with `moveId` (當「X」的使用次數首次變成０時): fires once, when that move's uses first run out.
 - `afterKO` (使出招式打倒對手時): this pair's action knocked out at least one foe. Fires once per action, even if a spread move knocks out several. Not for 「對手失敗時」, which means a foe's attack on this pair failed; the engine does not model that.
 - `boostReached` with `boost` (phys spec sync) and `reach` (在自己的下次物理招式威力增強首次變成６階段以上時): one raise took that 下次…威力增強 from below `reach` to `reach` or more, whoever raised it. Add `firstForTrigger: true` for 首次. Boosts typed in by hand on the calculator page do not fire it.
+- `firstForTrigger: true` (首次…時): this trigger fires once per battle. Give several triggers the same string (`firstForTrigger: 'song'`) when any one of them uses up the 「首次」.
+- `beforeMove` (在使出水屬性的招式前), with `moveType`: before a Pokémon move or buddy move deals damage, so a form change already counts for that move.
+- `crossHalfHp` (在自己的ＨＰ剩下一半以下時變成…，一半以上時變回…): every time this pair's HP goes from above 50% to 50% or below, or back.
 - `beforeFaint` (陷入瀕死狀態前): just before this pair faints, while its own stages and boosts still count. `allyFainted` (當我方隊伍的成員陷入瀕死狀態時) fires for the pairs still standing.
 - `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / 25% or below (including the opening HP set in the calculator).
 - `teamSetCircle` (當我方將我方場地變成任一鬥陣時): any pair on the team, including this one, sets a circle.
@@ -213,8 +226,8 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - 「若使出有連續效果的招式，則在每次攻擊命中時…」: `afterAttackHit` fires once per action. For a move with `hits: N`, add a second trigger with that `moveId` repeating the effect N − 1 times.
 
 Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {k:'weather', key}, {k:'usesLeft', moveId, n}, {k:'circle', key}, targetStatus, targetConfused, targetFlinched, {k:'targetBreak', cat}, unscathed (HP full), mega, {k:'selfStatUp', stat}, firstUse, {k:'zone', type}, sunny,
-{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP 25% or below), hpAtLeastHalf (own HP 50% or above), targetHpHalf (the target's remaining HP is half or below), gaugeAccel (我方招式計量槽加速狀態, excludes passive gauge speed bonuses), anyField (any weather, terrain or zone; this is 「天氣、場地或領域變化時」, a lasting state like its opposite 天氣正常時 = 「天氣沒有變化時」, not only the moment it changes), physBoost (own 下次物理增強 > 0),
-{k:'and', of: [Cond, ...]}, {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
+{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP 25% or below), hpAtLeastHalf (own HP 50% or above), targetHpHalf (the target's remaining HP is half or below), gaugeAccel (我方招式計量槽加速狀態, excludes passive gauge speed bonuses), anyField (any weather, terrain or zone; this is 「天氣、場地或領域變化時」, a lasting state like its opposite 天氣正常時 = 「天氣沒有變化時」, not only the moment it changes), physBoost / specialBoost (own 下次物理／特殊增強 > 0), physBoostHigher (own 下次物理增強 is higher than 下次特殊增強),
+{k:'and', of: [Cond, ...]}, {k:'or', of: [Cond, ...]}, {k:'form', form} (the pair is in that form; effects of an action look at the form it was used in, even if the action itself changes it), {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
 {k:'targetWeakTo', types: [...]} (「目標對手的弱點屬性為…中任一屬性時」), {k:'targetStatDown', stat} (target's stat stage below 0), targetNotRaised (「對手沒有處於提高狀態的能力」「對手的任一能力未提高時」: none of the target's stat stages is above 0; do not encode it as always true, because some gym leaders raise Sp. Def on entry and the calculator can set raised stages), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type},
 {k:'inflictedOnTarget', kind} (this action newly inflicted that exact status on the selected target, excluding misses, blocked attempts and pre-existing statuses). 「讓對手陷入…狀態時，會讓對手全體拍組陷入相同的…狀態」 always uses it: keep the move on its own target and put `{ op: 'status', who: 'opps', kind }` in the passive
 {k:'enemyStatus', kind} (any live enemy has that status; no kind = any 異常狀態), {k:'targetStatusKind', kind} (the target has that status); kind 'poison' also matches 劇毒 (toxic)

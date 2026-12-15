@@ -32,7 +32,7 @@
   // 這一格拍組能排進清單的行動
   function actionsOf(u) {
     const out = u.moves.map(m => ({ key: 'm' + m.id, kind: 'move', moveId: m.id, move: E.moveInForm(u, m) }));
-    if (u.sync) out.push({ key: 'sync', kind: 'sync', move: u.sync });
+    if (u.sync) out.push({ key: 'sync', kind: 'sync', move: E.moveInForm(u, u.sync) });
     if (u.max) out.push({ key: 'max', kind: 'max', move: u.max });
     const strike = (u.slot.ex6 && /^strike/.test(u.role)) || (u.slot.exRole && /^strike/.test(u.exRole || ''));
     return out.map(o => {
@@ -47,8 +47,10 @@
     const types = [], cats = [], defs = [];
     for (const u of units) {
       if (!u) continue;
-      // 設定欄位也要涵蓋換型態後的招式和瀕死前的被動攻擊。
-      const moves = actionsOf(u).map(o => o.move).concat(u.pair?.formMoves || []);
+      // 設定欄位也要涵蓋每一種型態的招式和瀕死前的被動攻擊。
+      const moves = actionsOf(u).map(o => o.move);
+      if (u.pair?.forms) moves.push(...u.opening.moves, u.opening.sync, ...u.formMoves, ...Object.values(u.pair.forms).flatMap(f => f.sync || []));
+      moves.push(...moves.filter(m => m.overrideIf).map(m => ({ ...m, ...m.overrideIf.set })));
       if (u.passives.some(p => p.triggers?.some(t => t.on === 'beforeFaint' && t.do.some(e => e.op === 'explosion')))) moves.push(E.EXPLOSION);
       for (const move of moves) {
         if (move.cat !== 'phys' && move.cat !== 'spec') continue;
@@ -69,6 +71,9 @@
   const canTera = u => u.passives.some(p => (p.triggers || []).some(tr => (tr.do || []).some(ef => ef.op === 'tera')));
   // 這一組會不會超級進化（遊戲裡是第一次拍組招式時才超級進化，這裡可以手動提早）
   const canMega = u => !!u.pair.megaScale;
+  // 受到對手攻擊才會換的型態（露璃娜（2021冬季）的解凍頭）：這一頁的對手不會出招，只能手動換
+  const foeFormKey = u => Object.keys(u.pair.forms || {}).find(k => u.pair.forms[k].byFoe) || null;
+  const foeForm = u => { const k = foeFormKey(u); return k && { name: u.pair.forms[k].name, on: u.form === k }; };
 
   const set = (v, apply) => { if (v != null && v !== '') apply(v); };
   const AILMENTS = Object.keys(E.STATUS_ZH).filter(k => !E.INTERFERENCE.includes(k));
@@ -162,9 +167,9 @@
    *   rules:  [ 'A', 'N', 'S', … ]（引擎 RULE_ZH 的代碼；沒填就照這一輪的規則）,
    *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
-   *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化） } ×3 ],
+   *   allies: [ { hpPct, halfHpUsed, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化）, form?:true（開場就是被對手打過才會變的型態） } ×3 ],
    *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
-   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）}, boosts?:{phys, spec, sync, seNext} } ],
+   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）, form?:true（這一筆之前被對手打到換了型態）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
    *   config.randomSeed＋每一筆的 seed 決定擲骰結果：同樣的種子每次算出來都一樣。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。
@@ -216,7 +221,7 @@
       rules: [...st.rules],
       ...readField(st),
       allies: st.units.map(u => u && { atk: u.stages.atk, spa: u.stages.spa, upPhys: u.upNext.phys, upSpec: u.upNext.spec, upSync: u.upNext.sync, seNext: u.seNext,
-        tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u) }),
+        tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u), foeForm: foeForm(u) }),
       foes: Object.fromEntries(POS.map(p => {
         const e = st.enemies[p];
         return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status) }];
@@ -242,6 +247,7 @@
       }
       if (!startsFainted(a) && a.tera === true) E.terastallize(st, u);
       if (!startsFainted(a) && a.mega === true) E.megaEvolve(st, u);
+      if (!startsFainted(a) && a.form === true && foeFormKey(u)) E.changeForm(st, u, foeFormKey(u));
     });
     E.faintAllies(st, alliesIn.flatMap((a, i) => a && startsFainted(a) ? [i] : []));
     const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
@@ -284,15 +290,16 @@
           hits: readHits(res), dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
         continue;
       }
-      // 手動太晶化、超級進化要在列出招式之前：太晶化會換招式的形態，兩者都可能改變場上狀態
+      // 手動太晶化、超級進化、換型態要在列出招式之前：太晶化會換招式的形態，都可能改變場上狀態
       // 這時跳出來的紀錄（例如超級進化後「上場時」的效果再發揮一次）放在這一筆紀錄的最前面
-      const teraBefore = !!(u && u.tera), megaBefore = !!(u && u.mega);
+      const teraBefore = !!(u && u.tera), megaBefore = !!(u && u.mega), foeFormBefore = u && foeForm(u);
       st.events = [];
       if (u && !u.ko && a.actor?.tera === true) E.terastallize(st, u);
       if (u && !u.ko && a.actor?.mega === true) E.megaEvolve(st, u);
+      if (u && !u.ko && a.actor?.form === true && foeFormKey(u)) E.changeForm(st, u, foeFormKey(u));
       const formEvents = st.events;
       const opts = alive[a.slot] ? actionsOf(u) : [];
-      const opt = opts.find(o => o.key === a.key) || opts[0] || null;
+      let opt = opts.find(o => o.key === a.key) || opts[0] || null;
       // 選好的招式這時不存在（例如前面換型態的那一筆被刪掉或移走了）：照第一個招式算，但要說出來
       const lost = a.key && opt && opt.key !== a.key && [...u.pair.moves, ...(u.pair.formMoves || [])].find(m => 'm' + m.id === a.key);
       const beforeField = readField(st);
@@ -307,7 +314,7 @@
         if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
       }
       const beforeActor = opt ? {
-        hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u), mega: megaBefore, canMega: canMega(u),
+        hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u), mega: megaBefore, canMega: canMega(u), foeForm: foeFormBefore,
         status: Object.keys(u.status).filter(k => u.status[k].until > st.t && u.status[k].acts > 0),
       } : null;
       if (opt && a.actor) applyActorStatus(st, u, a.actor);
@@ -317,9 +324,12 @@
       if (opt && opt.attack) {
         const kind = opt.kind === 'move' ? opt.move.cat : opt.kind;
         const hasStages = Object.hasOwn(u.upNext, kind);
-        beforeBoosts = { kind, stages: hasStages ? u.upNext[kind] : null, seNext: u.seNext };
+        // 分類看兩種下次增強哪個高的招式（克拉拉的毒辣辣臂貝武器）：兩種都能改，改完再決定分類
+        const both = u.moves.some(m => 'm' + m.id === opt.key && m.overrideIf?.cond === 'physBoostHigher');
+        beforeBoosts = { kind, stages: hasStages ? u.upNext[kind] : null, seNext: u.seNext, ...(both && { both: { phys: u.upNext.phys, spec: u.upNext.spec } }) };
         const overrides = a.boosts || {};
-        if (hasStages && Number.isInteger(overrides[kind])) u.upNext[kind] = Math.max(0, Math.min(10, overrides[kind]));
+        for (const k of both ? ['phys', 'spec'] : hasStages ? [kind] : []) if (Number.isInteger(overrides[k])) u.upNext[k] = Math.max(0, Math.min(10, overrides[k]));
+        if (both) opt = actionsOf(u).find(o => o.key === opt.key);
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: challenge && challenge.count === 1 ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });

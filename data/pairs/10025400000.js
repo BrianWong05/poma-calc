@@ -212,6 +212,15 @@
         "notes": "「讓自己變成附帶回復狀態」是持續回復 HP，不影響輸出，未編碼。"
       }
     ],
+    "startForm": "normal",
+    "forms": {
+      "normal": {
+        "name": "普通模式"
+      },
+      "zen": {
+        "name": "達摩模式"
+      }
+    },
     "sync": {
       "id": 105300,
       "name": "重現回憶中的味道之冰之衝擊",
@@ -231,7 +240,36 @@
         "id": 99015801,
         "name": "是在這邊點餐嗎？",
         "desc": "在自己的ＨＰ剩下約５０％以下時，會變成伽勒爾的樣子／達摩模式。在自己的ＨＰ剩下約５０％以上時，會變成伽勒爾的樣子／普通模式。在場上且改變形態時，會提高自己的下次物理招式威力增強２階段。",
-        "notes": "形態被動：在自己的 HP 剩下約 50% 以下時從「伽勒爾的樣子／普通模式」變成「達摩模式」，50% 以上時變回普通模式；在場上且改變形態時，會提高自己的下次物理招式威力增強２階段。引擎沒有形態變化也不模擬 HP，未編碼，拍組一律當作起始的普通模式。"
+        "notes": "剛好 50% 當作達摩模式。開場就把 HP 設成一半以下，也算在場上改變形態（推測）。",
+        "triggers": [
+          {
+            "on": "crossHalfHp",
+            "do": [
+              {
+                "op": "form",
+                "form": "zen",
+                "if": {
+                  "k": "form",
+                  "form": "normal"
+                }
+              },
+              {
+                "op": "form",
+                "form": "normal",
+                "if": {
+                  "k": "form",
+                  "form": "zen"
+                }
+              },
+              {
+                "op": "upNext",
+                "who": "self",
+                "cat": "phys",
+                "n": 2
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 13014505,
@@ -1046,11 +1084,11 @@
       "分類 seasonal（Trainer 表 exclusivity 3、scoutMethod 1；PoMaTools meta.exclusivity 3）。首次推出日期 2024-02-11 取自 PoMaTools sync_meta_list 的 meta._startDate（1707631200000，UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "體系 Trainer 表 role 0（引擎 strikeP）。exRole：Trainer 表沒有 exRole／EX 欄位，採 PoMaTools（meta.exRole 3，hasEX true，_exRoleDate 與 _startDate 相同），依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 exRole tech。",
       "沒有極巨化、超級進化、太晶化或超覺醒資料（TrainerSpecialAwaking 沒有這組、PoMaTools features 的 specialAwakening／megaEvolution／dynamax／tera 都是 false），所以 max、saPassive 為 null。",
-      "寶可夢是達摩狒狒（伽勒爾的樣子，MonsterBase formId 80014「普通模式」）。MonsterVariation 有一筆 form 2（formId 80015「達摩模式」，actorId pm0555_12_31）：能力倍率全部 100、招式／被動／屬性／弱點都沒有改變，所以不需要 megaScale。引擎沒有形態變化，被動「是在這邊點餐嗎？」未編碼，一律當作起始的普通模式（見該被動備註）。Trainer 表與 PoMaTools 的屬性（冰）、弱點（岩石）一致。",
+      "寶可夢是達摩狒狒（伽勒爾的樣子，MonsterBase formId 80014「普通模式」）。MonsterVariation 有一筆 form 2（formId 80015「達摩模式」，actorId pm0555_12_31）：能力倍率全部 100、招式／被動／屬性／弱點都沒有改變，所以不需要 megaScale。兩種模式只差在改變形態時的下次物理招式威力增強２階段，每次 HP 跨過一半都會發動。Trainer 表與 PoMaTools 的屬性（冰）、弱點（岩石）一致。",
       "傷藥（19000）是 Move.user 為寶可夢、u3 為 2 的道具招式（group item，不耗計量槽，使用次數 2 次，回復約 40% 最大 HP，以 heal 表示「HP 全滿」）；要俐落地上囉！（10254）是訓練家招式（使用次數 1 次，對象自己）。石盤掛在它們上面的「招式後招式次數回復２」用 afterTrainer 觸發，30% 機率依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "冰柱墜擊的畏縮 30% 與「攻擊時賦予…」類被動、「招式後招式計量槽增加３」（40%）、「攻擊時下次不消耗計量槽３」（40%）、「攻擊時賦予物理增強(１)３」（40%）都依「有機率的追加效果」設定表示（預設當作沒發生）；石盤「妨害機率提升１」沿用既有的「階級＋1」倍率約定（畏縮 30% → 60%），是推測。",
       "「依攻擊升幅威力提升」每階 5%（招式，上限 30%）、「依攻擊升幅拍組招式↑」每階 16.7%（拍組招式，上限 100%）沿用其他拍組檔對同一類被動的寫法，遊戲表沒有直接給倍率；「拍組招式效果絕佳時威力↑３」為階級 × 10% = +30%。「冰雹時招式計量槽加速２」以 gaugeAccel 表示（加速值沿用階級 = 加速值的既有寫法）。",
-      "沒有模擬的效果：「冰雹無效」「冰雹時ＨＰ回復１」「擊中要害無效」（只影響我方受傷或回復）、要俐落地上囉！的附帶回復狀態、被動「是在這邊點餐嗎？」的形態變化與其下次物理增強。這組沒有自己變天氣的招式，「冰雹時…」的石盤被動要由隊友造成冰雹才會成立。",
+      "沒有模擬的效果：「冰雹無效」「冰雹時ＨＰ回復１」「擊中要害無效」（只影響我方受傷或回復）、要俐落地上囉！的附帶回復狀態。這組沒有自己變天氣的招式，「冰雹時…」的石盤被動要由隊友造成冰雹才會成立。",
       "「攻擊下降無效」以 statImmune atk、「畏縮無效」以 immune flinch、「解除異常狀態」以 cureFirst abnormal 表示；只在模擬器的對手對我方施加效果時有作用。「上場時下次計量槽消耗０」「上場時攻擊提升２」以 battleStart 觸發。石盤「冰柱墜擊：命中率+10」為 Ability type 10（命中率加成，kind accuracy）。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000474，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時物理／特殊增強２。"
     ]
