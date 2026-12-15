@@ -122,7 +122,7 @@
         "id": 19041,
         "name": "特防強化Ｇ",
         "desc": "提高我方全體拍組的特防２階段。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -253,7 +253,7 @@
         "desc": "招式成功時，會提高我方全體拍組的擊中要害率１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -646,8 +646,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19041,
               "do": [
                 {
@@ -677,8 +676,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19041,
               "do": [
                 {

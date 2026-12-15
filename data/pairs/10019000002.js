@@ -113,7 +113,7 @@
         "id": 19600,
         "name": "藍天祈願",
         "desc": "將領域變成藍天領域。（藍天領域會提高飛行屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -687,7 +687,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterTrainer",
               "moveId": 19600,
               "do": [
                 {

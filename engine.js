@@ -1700,7 +1700,7 @@
   }
 
   function moveGaugeCost(unit, move) {
-    if (kindOf(move) !== 'move' || unit.freeNext || unit.chargingMove === move.id) return 0;
+    if (!['move', 'trainer'].includes(kindOf(move)) || unit.freeNext || unit.chargingMove === move.id) return 0;
     // 變化招式不減：小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格
     const passiveCut = move.cat === 'status' ? 0 : unit.passives.reduce((n, p) => n + (p.gaugeCostDown || 0), 0);
     return Math.max(0, (move.gauge || 0) - (unit.mega ? move.megaGaugeReduction || 0 : 0) - passiveCut);
@@ -1865,7 +1865,7 @@
       // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）
       res.waits = waitFor(state, () => (cost - state.gauge) * secPerBar(state));
     }
-    if (kind === 'move' && u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
+    if ((kind === 'move' || kind === 'trainer') && u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
     expireField(state);
     expireStatus(state);
     const gaugeBars = Math.floor(state.gauge);   // 選擇招式時的計量槽格數（「威力隨招式計量槽提升」看這個）

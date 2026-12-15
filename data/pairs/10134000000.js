@@ -122,7 +122,7 @@
         "id": 19510,
         "name": "淨空祈願",
         "desc": "將領域變成淨空領域。（淨空領域會提高一般屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -136,8 +136,7 @@
             "type": "normal",
             "ex": false
           }
-        ],
-        "notes": "資料表 Move.u3 為 2，但消耗 2 條計量槽、使用次數 2，所以和其他拍組檔（10311000000）一樣當作一般寶可夢招式（group move），不當作 item。"
+        ]
       },
       {
         "id": 6028,
@@ -929,8 +928,7 @@
           "id": 12020103,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19510,
               "do": [
                 {
@@ -1008,8 +1006,7 @@
           "id": 13060202,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19510,
               "do": [
                 {

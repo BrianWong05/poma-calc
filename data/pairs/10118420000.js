@@ -1199,6 +1199,16 @@
                 "n": -1
               }
             ]
+          },
+          {
+            "on": "afterSync",
+            "first": true,
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              }
+            ]
           }
         ],
         "key": "arcLucky15014501"
@@ -1210,6 +1220,16 @@
         "triggers": [
           {
             "on": "battleStart",
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              }
+            ]
+          },
+          {
+            "on": "afterSync",
+            "first": true,
             "do": [
               {
                 "op": "syncCd",

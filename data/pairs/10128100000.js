@@ -120,7 +120,7 @@
         "id": 19680,
         "name": "妖精祈願",
         "desc": "將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -469,8 +469,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19680,
               "do": [
                 {
@@ -984,8 +983,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19680,
               "do": [
                 {
@@ -1103,8 +1101,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19680,
               "do": [
                 {
@@ -1412,6 +1409,16 @@
         "triggers": [
           {
             "on": "battleStart",
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              }
+            ]
+          },
+          {
+            "on": "afterSync",
+            "first": true,
             "do": [
               {
                 "op": "syncCd",

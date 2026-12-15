@@ -119,7 +119,7 @@
         "id": 19590,
         "name": "大地祈願",
         "desc": "將領域變成大地領域。（大地領域會提高地面屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -220,7 +220,7 @@
         "desc": "當使出「大地祈願」時，會讓發動拍組招式所需的行動數減少１次。當使出「大地祈願」時，會提高自己的下次物理招式威力增強２階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterTrainer",
             "moveId": 19590,
             "do": [
               {

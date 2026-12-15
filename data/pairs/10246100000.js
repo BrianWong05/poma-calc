@@ -137,7 +137,7 @@
         "id": 19170,
         "name": "驅勁能量",
         "desc": "分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -247,7 +247,7 @@
         "desc": "當自己使出「驅勁能量」或我方使場地變成電氣場地時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterTrainer",
             "moveId": 19170,
             "do": [
               {
@@ -543,7 +543,7 @@
               ]
             }
           ],
-          "notes": "這組有使用次數限制的寶可夢招式只有驅勁能量（19170）。"
+          "notes": "這裡只算驅勁能量（19170，道具類招式）。"
         },
         "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
@@ -745,8 +745,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19170,
               "do": [
                 {
@@ -776,8 +775,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19170,
               "do": [
                 {
@@ -1390,6 +1388,16 @@
         "triggers": [
           {
             "on": "battleStart",
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              }
+            ]
+          },
+          {
+            "on": "afterSync",
+            "first": true,
             "do": [
               {
                 "op": "syncCd",

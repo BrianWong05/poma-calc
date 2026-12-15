@@ -1019,7 +1019,7 @@ function renderRotation(P) {
     const col = h('div', { class: 'col' }, h('h4', null, `${SLOT_ZH[i]}・${u ? u.name : '（空）'}`));
     if (u) for (const a of E.availableActions(st, i)) {
       const cls = 'mv' + (a.kind === 'sync' ? ' sync' : a.kind === 'max' ? ' max' : a.kind === 'trainer' ? ' trainer' : '') + (a.ok ? '' : ' no');
-      const sub = a.kind === 'sync' ? (a.ok ? '可使出' : a.why) : a.kind === 'max' ? (a.ok ? '一場一次' : a.why) : a.kind === 'trainer' ? `訓練家${a.usesLeft !== Infinity ? `・剩 ${a.usesLeft}` : ''}` : `計量槽 ${a.cost}${a.usesLeft !== Infinity ? `・剩 ${a.usesLeft}` : ''}${a.ok ? '' : '・' + a.why}`;
+      const sub = a.kind === 'sync' ? (a.ok ? '可使出' : a.why) : a.kind === 'max' ? (a.ok ? '一場一次' : a.why) : a.kind === 'trainer' ? `訓練家${a.cost ? `・計量槽 ${a.cost}` : ''}${a.usesLeft !== Infinity ? `・剩 ${a.usesLeft}` : ''}` : `計量槽 ${a.cost}${a.usesLeft !== Infinity ? `・剩 ${a.usesLeft}` : ''}${a.ok ? '' : '・' + a.why}`;
       col.append(h('button', { class: cls, type: 'button', title: a.move.desc || '', onclick: () => {
         const act = { slot: i, kind: a.kind === 'trainer' ? 'move' : a.kind, moveId: a.kind === 'sync' || a.kind === 'max' ? null : a.move.id };
         if (a.move.target === 'opp1') act.target = S.target;
@@ -1175,10 +1175,11 @@ function renderPlay(P) {
       else if (kind === 'max') sub = a.ok ? '一場一次' : '已使用';
       else {
         const parts = [];
-        if (kind === 'trainer') parts.push('訓練家招式'); else parts.push(`計量槽 ${a.cost}`);
+        if (kind === 'trainer') parts.push('訓練家招式');
+        if (kind !== 'trainer' || a.cost) parts.push(`計量槽 ${a.cost}`);
         if (a.usesLeft !== Infinity) parts.push(`剩 ${a.usesLeft} 次`);
         if (!a.ok) parts.push(a.why);
-        else if (kind !== 'trainer' && a.cost > st.gauge) parts.push(`要等 ${((a.cost - st.gauge) * E.secPerBar(st)).toFixed(1)} 秒`);
+        else if (a.cost > st.gauge) parts.push(`要等 ${((a.cost - st.gauge) * E.secPerBar(st)).toFixed(1)} 秒`);
         sub = parts.join('・');
       }
       const cls = 'mv' + (kind === 'sync' ? ' sync' + (a.ok ? ' ready' : '') : kind === 'max' ? ' max' : kind === 'trainer' ? ' trainer' : '');

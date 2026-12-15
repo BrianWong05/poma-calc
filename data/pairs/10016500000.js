@@ -99,7 +99,7 @@
         "id": 19600,
         "name": "藍天祈願",
         "desc": "將領域變成藍天領域。（藍天領域會提高飛行屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -255,7 +255,7 @@
       "desc": "當使出「藍天祈願」時，會讓發動拍組招式所需的行動數減少１次。首次上場時，會將領域變成藍天領域。（藍天領域會提高飛行屬性的攻擊的威力。）當自己使藍天領域生效時，會提高我方全體拍組的下次特殊招式威力增強１階段。",
       "triggers": [
         {
-          "on": "afterMove",
+          "on": "afterTrainer",
           "moveId": 19600,
           "do": [
             {
@@ -287,7 +287,7 @@
           ]
         }
       ],
-      "notes": "PassiveSkillChild：15013809 使出藍天祈願時計數加速９（afterMove 加 moveId 19600，不要求命中）、19023601 首次上場時變成藍天領域、17076709 自身引發藍天領域時賦予特殊增強(１)Ｇ９（selfSetZone：自己使藍天領域生效時，包含首次上場時自己設的領域；９ → 100%）。"
+      "notes": "PassiveSkillChild：15013809 使出藍天祈願時計數加速９（afterTrainer 加 moveId 19600）、19023601 首次上場時變成藍天領域、17076709 自身引發藍天領域時賦予特殊增強(１)Ｇ９（selfSetZone：自己使藍天領域生效時，包含首次上場時自己設的領域；９ → 100%）。"
     },
     "grid": [
       {
@@ -947,8 +947,7 @@
           "id": 13060202,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19600,
               "do": [
                 {

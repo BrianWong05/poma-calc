@@ -128,7 +128,7 @@
         "id": 19670,
         "name": "鋼鐵祈願",
         "desc": "將領域變成鋼鐵領域。（鋼鐵領域會提高鋼屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -227,7 +227,7 @@
         "desc": "當使出「鋼鐵祈願」時，會讓發動拍組招式所需的行動數減少１次。當使出「鋼鐵祈願」時，會提高自己的下次特殊招式威力增強２階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterTrainer",
             "moveId": 19670,
             "do": [
               {

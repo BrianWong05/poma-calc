@@ -101,7 +101,7 @@
         "id": 19620,
         "name": "玉蟲祈願",
         "desc": "將領域變成玉蟲領域。（玉蟲領域會提高蟲屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -115,8 +115,7 @@
             "type": "bug",
             "ex": false
           }
-        ],
-        "notes": "Move.user 為 Pokemon、u3 = 2（類物品招式）但消耗２條計量槽，依慣例用 group \"move\"，綁在這招的被動用 afterMove 觸發。"
+        ]
       },
       {
         "id": 611,
@@ -228,7 +227,7 @@
             ]
           }
         ],
-        "notes": "「在寶可夢或訓練家使出變化招式時」：玉蟲祈願（寶可夢的變化招式，afterMove）和本站不停車！（訓練家招式，afterTrainer）都會觸發；等級 9 沒有機率字樣，編成 100%。"
+        "notes": "「在寶可夢或訓練家使出變化招式時」：玉蟲祈願（道具類招式）和本站不停車！（訓練家招式）都用 afterTrainer 觸發；等級 9 沒有機率字樣，編成 100%。"
       },
       {
         "id": 18040709,
@@ -590,8 +589,7 @@
           "id": 12020103,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19620,
               "do": [
                 {
@@ -644,8 +642,7 @@
           "id": 13060202,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19620,
               "do": [
                 {
@@ -1071,7 +1068,7 @@
       "主題技能 tags／themeSkills 依 Trainer.teamSkill1Id～5Id 的 TeamSkill、TeamSkillEffect、TeamSkillGrowth（等級 4）逐筆查得，並與 PoMaTools 的 themes 數值核對一致。",
       "這組拍組有 EX 造型（Trainer.exScheduleId 與 PoMaTools features.ex = true），但沒有 EX 體系；引擎沒有 EX 造型欄位，不影響數值，只記在這裡。",
       "沒有超級進化、極巨化、太晶化、超覺醒（MonsterVariation、TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null、max 為 null。 專屬幸運技能為塔專用潛能餅乾（PotentialItem 540000000355，PotentialLot 707006）三選一。",
-      "「玉蟲祈願」的 Move.user 為 Pokemon、u3 = 2（類物品），但消耗２條計量槽、使用次數２次；依慣例用 group \"move\"，綁在這招的石盤被動（招式後招式計量槽增加／次數回復）用 afterMove。「本站不停車！」是訓練家招式（group trainer），綁在它的石盤被動用 afterTrainer。玉蟲領域以 zone bug 表示。",
+      "「玉蟲祈願」的 Move.user 為 Pokemon、u3 = 2（道具類招式，group item），消耗２條計量槽、使用次數２次；綁在這招的石盤被動（招式後招式計量槽增加／次數回復）用 afterTrainer。「本站不停車！」是訓練家招式（group trainer），綁在它的石盤被動用 afterTrainer。玉蟲領域以 zone bug 表示。",
       "「蟲屬性替換」：引擎沒有屬性替換機制，一般屬性的電光一閃已直接寫成蟲屬性。",
       "拍組招式「當對手陷入束縛狀態時，威力會提高」資料表沒有倍率數字，依先例取 ×２（對手束縛時）；石盤「對手束縛時威力提升３」取 +30%（等級 × 10%）；「依對手防禦降幅拍組招式↑」「依閃避率升幅拍組招式↑」每階 +16.7% 最多 +100%、「依閃避率升幅威力提升」每階 +5% 最多 +30%，都是估算。",
       "石盤「招式後招式計量槽增加３」是 40％ 機率、「招式後招式次數回復２／３」是 30％／40％ 機率，都屬於有機率的追加效果，引擎依「有機率的追加效果」設定（預設當作沒發生）。",

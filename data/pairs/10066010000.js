@@ -114,7 +114,7 @@
         "id": 19030,
         "name": "特攻強化",
         "desc": "提高自己的特攻２階段。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -732,8 +732,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19030,
               "do": [
                 {
@@ -1012,8 +1011,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19030,
               "do": [
                 {

@@ -1919,7 +1919,7 @@ t('石盤「我方引發天氣／場地／領域時賦予物理增強(１)９」
   for (const id of ['10098000002', '10122000002', '10123000002']) {
     const pair = require(`../data/pairs/${id}.js`);
     const cell = pair.grid.find(c => c.name === '我方引發天氣／場地／領域時賦予物理增強(１)９').cell;
-    const setter = pair.moves.find(m => m.group === 'move' && (m.onUse || []).some(o => ['weather', 'terrain', 'zone'].includes(o.op)));
+    const setter = pair.moves.find(m => m.group !== 'buddy' && (m.onUse || []).some(o => ['weather', 'terrain', 'zone'].includes(o.op)));
     const phys = cells => { const st = gridBattle(id, cells); st.gauge = 6; E.act(st, { slot: 0, kind: 'move', moveId: setter.id, target: 'center' }); return st.units[0].upNext.phys || 0; };
     assert.strictEqual(phys([cell]) - phys([]), 1, id);
   }
@@ -4751,6 +4751,73 @@ t('訓練家招式和道具的石盤真的會發動：辛俐、秋明給全隊�
   assert.strictEqual(run('10142000000', st => trainerMove(st, 11420), '真是囂張……：招式後下次效果絕佳威力提升９').units[0].seNext, true);
   assert.deepStrictEqual(diff('10192400000', st => trainerMove(st, 19000), '傷藥：招式後招式次數回復２', st => [st.units[0].uses[19000]]), [-1]);
   assert.deepStrictEqual(diff('10002100000', st => useMove(st, 580), '青草場地：招式後招式次數回復２', st => [st.units[0].uses[580]]), [-1]);
+});
+
+// ── 道具類招式（Move 表 user 寶可夢、u3=2）：○○的熱情／分析／團結、○○祈願、○○強化…，比照訓練家招式 ──
+t('道具類招式不能歸成寶可夢招式：看名稱、同一招在各拍組一致、綁定石盤寫「訓練家使出」或「寶可夢使出」', () => {
+  const bad = [], kinds = {}, isTrainer = m => ['trainer', 'item'].includes(m.group);
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3)), moves = movesOf(p);
+    for (const m of moves) {
+      if (/的(熱情|分析|團結)$|祈[願禱]$/.test(m.name) && !isTrainer(m)) bad.push(`${p.short} ${m.name}：${m.group}`);
+      if ((kinds[m.id] ??= isTrainer(m)) !== isTrainer(m)) bad.push(`${p.short} ${m.name}：和其他拍組不同`);
+    }
+    for (const c of p.grid || []) {
+      const m = moves.find(x => c.name.startsWith(x.name + '：')), who = /在(訓練家|寶可夢)(首次)?使出/.exec(c.desc || '');
+      if (m && who && (who[1] === '訓練家') !== isTrainer(m)) bad.push(`${p.short} ${c.name}：${m.group}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('訓練家招式和道具照資料扣計量槽，也會用掉「下次計量槽消耗０」；不用計量槽的不受影響', () => {
+  const CYNTHIA = '10091200000', WISH = 19640, st = duo(CYNTHIA), free = duo(CYNTHIA), wait = duo(CYNTHIA);
+  assert.strictEqual(E.availableActions(st, 0).find(x => x.move.id === WISH).cost, 2);
+  trainerMove(st, WISH);
+  assert.ok(st.gauge < 6, `計量槽 ${st.gauge}`);
+  free.units[0].freeNext = true; trainerMove(free, WISH);
+  assert.deepStrictEqual([free.gauge, free.units[0].freeNext], [6, false]);
+  wait.gauge = 0;
+  assert.ok(trainerMove(wait, WISH).waits > 0);
+  const zero = duo('10089000000'); zero.gauge = 0; zero.units[0].freeNext = true;   // 力量強化
+  assert.deepStrictEqual([trainerMove(zero, 19010).waits || 0, zero.units[0].freeNext], [0, true]);
+});
+
+t('○○的熱情／分析／團結：觸發「訓練家使出招式時」和「招式成功時」，不觸發「寶可夢使出變化招式時」', () => {
+  const run = (id, moveId, ...cells) => { const st = duo(id, { grid: cellsOf(id, ...cells) }); return { st, r: trainerMove(st, moveId) }; };
+  const BEA = '10250800000', ROXIE = '10011000001', IRIS = '10092410000', PAXTON = '10368000000', EMMET = '10109100000';
+  const phys = (id, moveId) => { const plain = realPair(id).moves.find(m => m.id === moveId).onUse.find(x => x.op === 'upNext' && x.cat === 'phys').n, st = duo(id, { sa: 5 }), before = upOf(st)[0]; trainerMove(st, moveId); return upOf(st)[0] - before - plain; };
+  assert.deepStrictEqual([phys(BEA, 8221), phys(PAXTON, 8215)], [2, 1]);   // 彩豆的超覺醒 +2；共熙只有訓練家那一半 +1，寶可夢變化招式那一半不算
+  assert.strictEqual(run(EMMET, 8214).st.units[0].stages.atk - duo(EMMET).units[0].stages.atk, 2);   // 南廈「招式後攻擊２擊中要害率１↑９」
+  assert.strictEqual(run(IRIS, 8213).st.syncCd - run(IRIS, 8213, '合眾的分析：首次訓練家招式後計數加速1').st.syncCd, 1);
+  // 綁定一招的石盤：那一招會觸發，其他訓練家招式不算
+  for (const [id, moveId, cell, look] of [
+    [BEA, 8221, '伽勒爾的熱情：首次訓練家招式後變成拳頭領域', st => st.field.zone?.type === 'fighting'],
+    [ROXIE, 8214, '合眾的團結：訓練家招式後下次不消耗計量槽Ｇ９', st => st.units[1].freeNext],
+  ]) {
+    const other = realPair(id).moves.find(m => m.group === 'trainer').id;
+    assert.deepStrictEqual([run(id, moveId, cell), run(id, other, cell)].map(x => look(x.st)), [true, false], id);
+  }
+});
+
+t('綁定一招的石盤，觸發都要寫那一招：Ｎ（2021週年慶）的青焰加速度，戰吼不算', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const c of p.grid || []) for (const tr of c.effect?.triggers || []) if (c.moveId && /^after(Move|Trainer|MoveOrTrainer|AttackHit)$/.test(tr.on) && tr.moveId !== c.moveId) bad.push(`${p.short} ${c.name}`);
+  }
+  assert.deepStrictEqual(bad, []);
+  const N = '10089400000', spe = moveId => { const st = duo(N, { grid: cellsOf(N, '青焰：招式後速度提升Ｇ１') }); useMove(st, moveId); return st.units[1].stages.spe; };
+  assert.deepStrictEqual([spe(551), spe(realPair(N).moves.find(m => m.name === '戰吼').id)], [1, 0]);
+});
+
+t('「首次上場時＆首次拍組招式後…」兩半都要有', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3)), all = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || []).map(c => ({ ...c.effect, name: c.name }))].filter(Boolean);
+    for (const x of all) if (/^首次上場時＆首次拍組招式後/.test(x.name) && !['battleStart', 'Sync'].every(on => x.triggers.some(tr => tr.on.endsWith(on)))) bad.push(`${p.short} ${x.name}`);
+  }
+  assert.deepStrictEqual(bad, []);
 });
 
 // ── 能力下降防禦狀態、被降低的能力回到初始狀態 ──

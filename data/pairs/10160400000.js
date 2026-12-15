@@ -122,7 +122,7 @@
         "id": 19002,
         "name": "好傷藥",
         "desc": "回復我方的ＨＰ，約為最大ＨＰ的６０％。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -474,8 +474,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19002,
               "do": [
                 {

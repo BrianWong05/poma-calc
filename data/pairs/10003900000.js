@@ -209,8 +209,7 @@
             "stat": "crit",
             "n": 2
           }
-        ],
-        "notes": "Move 表的 gaugeDrain 是 2，引擎的訓練家招式不耗計量槽。"
+        ]
       }
     ],
     "startForm": "dark",

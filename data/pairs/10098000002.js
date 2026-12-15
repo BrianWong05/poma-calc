@@ -113,7 +113,7 @@
         "id": 19660,
         "name": "惡顏祈願",
         "desc": "將領域變成惡顏領域。（惡顏領域會提高惡屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -879,8 +879,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19660,
               "do": [
                 {

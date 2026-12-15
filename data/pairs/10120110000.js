@@ -128,7 +128,7 @@
         "id": 19630,
         "name": "岩石祈願",
         "desc": "將領域變成岩石領域。（岩石領域會提高岩石屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,

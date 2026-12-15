@@ -100,7 +100,7 @@
         "id": 19680,
         "name": "妖精祈願",
         "desc": "將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -321,7 +321,7 @@
       ],
       "triggers": [
         {
-          "on": "afterMove",
+          "on": "afterTrainer",
           "moveId": 19680,
           "firstMoveUse": true,
           "do": [
@@ -340,7 +340,7 @@
           "sec": 30
         }
       ],
-      "notes": "PassiveSkillChild：13082502 妖精領域時威力提升Ｇ2（我方全體拍組的招式 +20%，等級 2 × 10%，遊戲資料沒有倍率數字；文字只寫「招式」，編成 scope move，這是推測）、19052401 首次使出妖精祈願時變成電氣場地（afterMove 加 moveId 19680、firstMoveUse）、19023103 妖精領域時間延長３（等級 3 → +30 秒）。"
+      "notes": "PassiveSkillChild：13082502 妖精領域時威力提升Ｇ2（我方全體拍組的招式 +20%，等級 2 × 10%，遊戲資料沒有倍率數字；文字只寫「招式」，編成 scope move，這是推測）、19052401 首次使出妖精祈願時變成電氣場地（afterTrainer 加 moveId 19680、firstMoveUse）、19023103 妖精領域時間延長３（等級 3 → +30 秒）。"
     },
     "grid": [
       {
@@ -545,8 +545,7 @@
           "id": 17049809,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19680,
               "do": [
                 {
@@ -1323,7 +1322,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-04-28 核對 PoMaTools 的 _startDate（2023-04-28T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "妖精祈願（19680）在 Move 表被標為 u3=2 的寶可夢招式，但消耗計量槽 2 條，依既有先例（惡顏祈願等）當一般招式（group move、target field），不是道具類。",
+      "妖精祈願（19680）是道具類招式（Move 表 u3=2，group item、target field），消耗計量槽 2 條。",
       "瘋狂電網（buddy）的開放條件用 requires（anyField：天氣、場地或領域其中之一生效）表示；領域為妖精領域時威力變成２倍（資料明寫）；降低對手速度２階段與提高我方全體速度２階段都放在 onHit（攻擊命中才發動）。",
       "拍組招式「獻給凶悍雷神之終極伏特狂雷閃」：場地為電氣場地時威力提高，資料沒有倍率數字，依通用規則（是／否條件 ×2）估算。",
       "更加全力以赴！（訓練家招式）：特攻＋４、要害等級＋２（引擎要害等級最多 3）；妖精領域時自己發動拍組招式所需的行動數再減少１次（syncCd，條件 zone fairy）。",

@@ -672,6 +672,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "moveId": 201,
               "cat": "status",
               "firstForTrigger": true,
               "do": [

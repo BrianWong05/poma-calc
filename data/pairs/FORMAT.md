@@ -69,7 +69,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
 ```js
 {
   id: 6244, name: '剛強破壞之十字劈', desc: '<official zh-TW description, all lines>',
-  group: 'move' | 'buddy' | 'sync' | 'max' | 'trainer' | 'item',   // 'item' = Move.user Pokemon with u3=2 (X Speed etc.); handled like trainer   // Move.group Regular→'move' (or 'trainer' when Move.user is Trainer), Buddy→'buddy', Sync→'sync', Maxmove→'max'
+  group: 'move' | 'buddy' | 'sync' | 'max' | 'trainer' | 'item',   // 'item' = Move.user Pokemon with u3=2 (X Speed, ○○的分析, ○○祈願 etc., with or without a gauge cost); handled like trainer   // Move.group Regular→'move' (or 'trainer' when Move.user is Trainer), Buddy→'buddy', Sync→'sync', Maxmove→'max'
   type: 'fighting' | null,          // null for status/trainer moves with type 0
   cat: 'phys' | 'spec' | 'status',
   power: 400,                       // level-1 power from Move.power (engine applies move level and superawakening)
@@ -221,7 +221,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `moveType` (「X屬性攻擊時…」): only when the move used is of that type (`ctx.move.type`, e.g. `'bug'`). Pair with `on: 'afterAttackHit'` and `who: 'hitTargets'`.
 - 「效果絕佳時…」 on a trigger is `if: 'superEffective'`: at least one target hit is weak to the move's type. When the effect is on the foe and the pair can hit all foes, use `hitTargetIf: 'superEffective'`: only the foes weak to the move's type.
 - `afterMoveOrTrainer` matches either `afterMove` or `afterTrainer` for the user, including items. Use with `requireHit: true` for 招式後計數加速１. Sync and max moves are excluded.
-- Trainer moves and items (`group: 'trainer'` / `'item'`) fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`.
+- Trainer moves and items (`group: 'trainer'` / `'item'`) fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`. The game text agrees: every cell attached to a u3=2 move says 「在訓練家使出招式時」, every cell attached to a u3=1 move says 「在寶可夢使出招式時」. 「在訓練家使出招式時」 with no move named counts items too.
 - `hitTargetIf` evaluates a condition for each hit enemy independently. Only matching enemies remain in `hitTargets` for this trigger. If none match, the trigger is skipped. 「當對手陷入…且攻擊成功時，降低對手的…」 of a pair that can hit all foes (spread move, spread tera move, `targetsAllScope`, or any `teamAttackHit` trigger) must use it with `who: 'hitTargets'`, not `if`. An effect in a move's `onUse` / `onHit` can have `hitTargetIf` too, for 「當對手陷入…時，會降低對手的…」 of a spread move.
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - `oncePerTarget: true` (此效果針對各個對手僅會發揮１次): each enemy gets this trigger once; use with `who: 'hitTargets'`.
