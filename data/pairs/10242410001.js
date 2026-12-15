@@ -841,10 +841,22 @@
         "orbs": 0,
         "kind": "passive",
         "moveId": 370,
-        "effect": null,
-        "encoded": false,
-        "desc": "招式成功時，會讓自己被降低的能力回到初始狀態。",
-        "notes": "讓自己被降低的能力回到初始狀態：引擎沒有「解除能力下降」效果。近身戰降的是自己的防禦／特防，不影響輸出。"
+        "effect": {
+          "triggers": [
+            {
+              "on": "afterMove",
+              "requireHit": true,
+              "moveId": 370,
+              "do": [
+                {
+                  "op": "clearDrops"
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "招式成功時，會讓自己被降低的能力回到初始狀態。"
       },
       {
         "cell": 1024241129,

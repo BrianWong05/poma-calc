@@ -118,7 +118,11 @@
         "gauge": 0,
         "uses": 2,
         "target": "allyField",
-        "notes": "「讓我方場地變成能力下降防禦狀態」只影響我方受到的能力下降，不影響輸出，引擎沒有對應的場地狀態，未編碼。"
+        "onUse": [
+          {
+            "op": "statGuardField"
+          }
+        ]
       },
       {
         "id": 6059,
@@ -1087,7 +1091,7 @@
     "notes": [
       "分類 special（Trainer 表 exclusivity 4、scoutMethod 1；PoMaTools meta.exclusivity 4）。訓練家名取自 lsd trainer_name（ch0301，沒有 trainer_verbose_name），所以是「哈奇酷俠」。體系以 PoMaTools 為準：role 3（tech），exRole 1（strikeS）；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪。首次推出日期 2024-04-30 取自 PoMaTools 的 _startDate（UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools features 的 megaEvolution 等都是 false），所以沒有 megaScale，max、saPassive 為 null。",
-      "詭怪演技之假哭的開放條件「自己使出１次訓練家招式時」以 cast（已使出惡之精髓！）表示；是變化招式，效果放在 onUse：降低對手特攻、特防２階段與惡屬性抵抗１階段，只編 opps。能力防守的「能力下降防禦狀態」只影響我方受到的能力下降，未模擬。能力防守在遊戲資料裡是消耗計量槽 0 的道具類招式（Move.user Pokemon、u3=2、gaugeDrain 0），group 為 item，綁在它身上的石盤用 afterTrainer 加 moveId。",
+      "詭怪演技之假哭的開放條件「自己使出１次訓練家招式時」以 cast（已使出惡之精髓！）表示；是變化招式，效果放在 onUse：降低對手特攻、特防２階段與惡屬性抵抗１階段，只編 opps。能力防守在遊戲資料裡是消耗計量槽 0 的道具類招式（Move.user Pokemon、u3=2、gaugeDrain 0），group 為 item，綁在它身上的石盤用 afterTrainer 加 moveId。",
       "被動「攻擊抵抗↓的對手時下次不消耗計量槽」用 afterAttackHit 加 targetRebuff 條件表示；「對手首次中拍組招式後能力下降２倍」用 afterSync（first）加 doubleStages 表示；「下降機率提升２」依「等級＋1」約定編成 ×３（暗黑爆破降命中率 40% → 100%），是推測。",
       "有機率的效果（暗黑爆破降低命中率 40%、石盤攻擊時賦予混亂４ 50%、招式後招式次數回復２ 30%／３ 40%、招式後招式計量槽增加３ 40%）依進階設定「有機率的追加效果」處理（預設當作沒發生）。石盤「對手命中率下降時拍組招式威力提升５」依通用規則等級 × 10% = +50%，「依對手特攻降幅威力↑」每階 5%、最多 +30%（引擎既有編碼），遊戲資料沒有直接寫數字，是推測。",
       "沒有模擬的石盤效果：「招式後場地能力無法提升」「招式後附帶回復」「對手失敗時招式計量槽↑１」；解除異常／妨害狀態以 cureFirst 表示，畏縮無效、束縛無效以 immune 表示。",

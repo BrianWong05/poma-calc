@@ -983,9 +983,20 @@
         "kind": "passive",
         "name": "對勝利的確信：招式後解除能力下降４",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 10000,
+              "do": [
+                {
+                  "op": "clearDrops",
+                  "chance": 0.5
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，有５０％的機率會讓自己被降低的能力回到初始狀態。"
       },
       {

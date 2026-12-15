@@ -4723,13 +4723,95 @@ t('越橘：點了「惡顏領域時全種類↓無效」，惡顏領域時出�
   assert.deepStrictEqual([lowest([], 'dark'), lowest(tile, 'ice'), lowest(tile, 'dark')], [-1, -1, 0]);
 });
 
+// ── 能力下降防禦狀態、被降低的能力回到初始狀態 ──
+const movesOf = p => [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+// 說明寫到 phrase 的招式、被動、石盤…，都要有編碼 op；回傳筆數
+const describedBy = (phrase, op) => {
+  const bad = []; let n = 0;
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const all = [...movesOf(p), ...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || [])].filter(Boolean);
+    for (const x of all.filter(x => phrase.test(x.desc || ''))) { n++; if (!deepHas(x, o => o.op === op)) bad.push(`${p.short} ${x.name}`); }
+  }
+  assert.deepStrictEqual(bad, []);
+  return n;
+};
+t('說明寫「能力下降防禦狀態」「自己／我方降低的能力回到初始狀態」的都有編碼', () => {
+  assert.ok(describedBy(/能力下降防禦狀態/, 'statGuardField') >= 9);
+  assert.ok(describedBy(/(自己|我方全體拍組)被?降低的能力回到初始狀態/, 'clearDrops') >= 12);
+});
+
+t('能力下降防禦狀態：擋下對手造成的降低，皮拿的石盤也不觸發；時間到就沒有；自己招式造成的降低照常', () => {
+  const GIACOMO = '10327000000', BRANDON = '10201000000', NATE = '10100900000', BOOST = '能力下降時賦予物理增強(２)９';
+  const run = (mist, fieldSec = Infinity) => {   // 小剛第 2 輪：中央攻擊後我方速度 −1
+    const st = tough(battle(realPair(GIACOMO), {
+      round: 2, team: [{ pairId: GIACOMO, level: 150, moveLevel: 5, grid: cellsOf(GIACOMO, BOOST) }, { pairId: BRANDON, level: 150, moveLevel: 5 }, null],
+      pairs: { [GIACOMO]: realPair(GIACOMO), [BRANDON]: realPair(BRANDON) }, config: { enemyMode: 'actions', fieldSec },
+    }));
+    if (mist) { st.gauge = 6; E.act(st, { slot: 1, kind: 'move', moveId: 54, target: 'center' }); }
+    let r; do { st.gauge = 6; r = useMove(st, 442); } while (!r.foeActs.some(f => f.pos === 'center'));
+    return [st.units[0].stages.spe, upOf(st)[0], r.events.some(x => x.includes('皮拿的速度不會降低'))];
+  };
+  assert.deepStrictEqual([run(false), run(true), run(true, 1)], [[-1, 2, false], [0, 0, true], [-1, 2, false]]);
+  // 拍組招式的動畫期間時間到：對手接著的那一招照常降低
+  const duringSync = left => {
+    const st = tough(battle(realPair(GIACOMO), { leader: 'erika', round: 3, team: [{ pairId: GIACOMO, level: 150, moveLevel: 5 }, null, null], pairs: { [GIACOMO]: realPair(GIACOMO) } }));
+    st.field.statGuard = { until: st.t + left }; st.syncCd = 0; st.foeGauge = st.foeGaugeMax - 0.5;
+    const r = E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+    return [r.foeActs.length, st.units[0].stages.def];
+  };
+  assert.deepStrictEqual([duringSync(0.5), duringSync(50)], [[1, -1], [1, 0]]);
+  const st = squad([NATE, BRANDON], { grid: cellsOf(NATE, '能力下降時賦予物理增強(１)９') });
+  E.act(st, { slot: 1, kind: 'move', moveId: 54, target: 'center' });
+  st.gauge = 6; useMove(st, 799);
+  assert.deepStrictEqual([st.units[0].stages.def, upOf(st)[0]], [-1, 1]);
+});
+
+t('被降低的能力回到初始狀態：招式給我方全體（茉莉要下雨），提高的不變', () => {
+  const run = (id, use, setup) => {
+    const st = squad([id, '10090000000']);
+    for (const u of st.units.filter(Boolean)) { setStages(u, -2); u.stages.atk = 3; }
+    setup?.(st); st.gauge = 6; use(st);
+    return st.units.filter(Boolean).map(u => [u.stages.atk, u.stages.spa]);
+  };
+  const cleared = [[3, 0], [3, 0]], kept = [[3, -2], [3, -2]];
+  const rain = st => { st.field.weather = { key: 'rain', until: Infinity }; }, circle = st => { st.field.circles.kanto_phys = { key: 'kanto_phys', name: '關都鬥陣（物理）', level: 1, until: Infinity }; };
+  assert.deepStrictEqual(run('10008400000', st => trainerMove(st, 10084)), cleared);
+  assert.deepStrictEqual(run('10034100000', st => useMove(st, 6016), rain), cleared);
+  assert.deepStrictEqual(run('10034100000', st => useMove(st, 6016), inZone('fairy')), kept);
+  assert.deepStrictEqual(run('10255000001', st => useMove(st, 6137)), cleared);
+  assert.deepStrictEqual(run('10273000000', st => useMove(st, 6067), circle), cleared);
+});
+
+t('解除能力下降的石盤：招式後、拍組招式後、首次陷入危機時讓自己被降低的能力回到 0', () => {
+  const run = (id, cell, use, chanceAssume = 'apply') => {
+    const st = squad([id, '10090000000'], { grid: cell ? cellsOf(id, cell) : [], moves: realPair(id).learnable ? [370] : undefined });   // 小勝的近身戰不在預設招式裡
+    st.cfg.chanceAssume = chanceAssume; st.syncCd = 0; st.gauge = 6;
+    for (const u of st.units.filter(Boolean)) { setStages(u, -2); u.stages.atk = 3; }
+    use(st);
+    const [me, mate] = st.units;
+    assert.strictEqual(mate.stages.acc, -2);   // 只有自己
+    return me.stages.acc;
+  };
+  const sync = st => E.act(st, { slot: 0, kind: 'sync', target: 'center' }), pinch = st => E.setAllyHp(st, st.units[0], 20);
+  for (const [id, cell, use, chance] of [
+    ['10000000000', '對勝利的確信：招式後解除能力下降４', st => trainerMove(st, 10000), true],
+    ['10091200000', '拍組招式後解除能力下降９', sync],
+    ['10196000000', '危機時解除能力下降至多一次４', pinch, true],
+    ['10242410000', '近身戰：招式後解除能力下降９', st => useMove(st, 370)],
+    ['10242410001', '近身戰：招式後解除能力下降9', st => useMove(st, 370)],
+    ['10247000000', '拍組招式後解除能力下降３', sync, true],
+    ['10247000000', '危機時解除能力下降至多一次９', pinch],
+  ]) assert.deepStrictEqual([run(id, null, use), run(id, cell, use), run(id, cell, use, 'skip')], [-2, 0, chance ? -2 : 0], `${id} ${cell}`);
+});
+
 // ── 開放條件看自己的 HP ──
 t('開放條件寫自己的 HP 或危機的招式：都要有 requires，門檻照說明文字，不到就封印', () => {
   const fs = require('fs'), num = z => +z.replace(/[０-９]/g, d => '０１２３４５６７８９'.indexOf(d)), bad = [];
   let n = 0;
   for (const f of fs.readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const id = f.slice(0, -3);
-    const p = realPair(id), all = [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+    const p = realPair(id), all = movesOf(p);
     for (const m of [...all, ...all.flatMap(x => x.overrideIf?.set.desc ? [x.overrideIf.set] : [])]) {
       if (!/^【開放條件】自己[^【]*(ＨＰ|危機)/.test(m.desc || '')) continue;
       n++;
