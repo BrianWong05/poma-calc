@@ -109,7 +109,7 @@
         "id": 19082,
         "name": "要害攻擊＋",
         "desc": "提高自己的擊中要害率２階段。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -808,8 +808,7 @@
           "id": 13060203,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19082,
               "do": [
                 {

@@ -1429,6 +1429,16 @@
                 "n": -1
               }
             ]
+          },
+          {
+            "on": "afterSync",
+            "first": true,
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -1
+              }
+            ]
           }
         ],
         "key": "arcLucky15014501"

@@ -106,7 +106,7 @@
         "id": 19570,
         "name": "拳頭祈願",
         "desc": "將領域變成拳頭領域。（拳頭領域會提高格鬥屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -450,7 +450,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -1053,8 +1053,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19570,
               "do": [
                 {

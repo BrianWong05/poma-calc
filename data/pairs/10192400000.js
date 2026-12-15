@@ -1107,6 +1107,7 @@
               "on": "afterMove",
               "requireHit": true,
               "moveId": 6236,
+              "firstMoveUse": true,
               "do": [
                 {
                   "op": "restoreUse",

@@ -130,7 +130,7 @@
         "id": 19720,
         "name": "精神祈禱",
         "desc": "將場地變成精神場地。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -294,7 +294,7 @@
           ]
         },
         {
-          "on": "afterMove",
+          "on": "afterTrainer",
           "moveId": 19720,
           "do": [
             {
@@ -313,7 +313,7 @@
           "sec": 30
         }
       ],
-      "notes": "PassiveSkillChild：15010102 首次上場時計數加速２、19051703 精神場地時間延長３（階級 × 10 秒＝30 秒）、17077409 使出精神祈禱時賦予特殊增強(１)Ｇ９（afterMove 加 moveId 19720，不要求命中；９ → 100%）。"
+      "notes": "PassiveSkillChild：15010102 首次上場時計數加速２、19051703 精神場地時間延長３（階級 × 10 秒＝30 秒）、17077409 使出精神祈禱時賦予特殊增強(１)Ｇ９（afterTrainer 加 moveId 19720；９ → 100%）。"
     },
     "grid": [
       {
@@ -650,7 +650,6 @@
           "triggers": [
             {
               "on": "afterTrainer",
-              "moveId": 11269,
               "do": [
                 {
                   "op": "stat",
@@ -662,7 +661,7 @@
               ]
             }
           ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「在訓練家使出招式時」依訓練家招式（我們感情超好的！）解讀；道具招式在引擎裡也觸發 afterTrainer，所以用 moveId 限定。"
+          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
         "encoded": true,
         "desc": "在訓練家使出招式時，有５０％的機率會提高自己的特攻１階段。"
@@ -806,8 +805,7 @@
           "id": 13060203,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19720,
               "do": [
                 {
@@ -837,7 +835,6 @@
           "triggers": [
             {
               "on": "afterTrainer",
-              "moveId": 11269,
               "do": [
                 {
                   "op": "stat",
@@ -849,7 +846,7 @@
               ]
             }
           ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「在訓練家使出招式時」依訓練家招式（我們感情超好的！）解讀；道具招式在引擎裡也觸發 afterTrainer，所以用 moveId 限定。"
+          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
         "encoded": true,
         "desc": "在訓練家使出招式時，有５０％的機率會提高自己的特防１階段。"
@@ -867,8 +864,7 @@
           "id": 15010609,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19720,
               "do": [
                 {
@@ -1196,8 +1192,7 @@
           "id": 17046509,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19720,
               "do": [
                 {

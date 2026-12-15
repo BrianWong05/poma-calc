@@ -116,7 +116,7 @@
         "id": 18501,
         "name": "木子果",
         "desc": "解除我方的異常狀態。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,

@@ -108,7 +108,7 @@
         "id": 8205,
         "name": "城都的團結",
         "desc": "分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。讓我方場地變成城都鬥陣（防禦）。城都鬥陣（防禦）將會發揮下列所有效果。提高我方全體拍組的招式和拍組招式威力５％。減輕我方全體拍組受到招式和拍組招式攻擊時的傷害１０％。當我方場地中擁有城都標籤的拍組越多，此效果還會提升得越多。（每增加１對拍組，威力提升＋５％，傷害減輕＋５％。）（威力最多可提升２０％，傷害最多可減輕２５％。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -816,8 +816,7 @@
           "id": 13060201,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 8205,
               "do": [
                 {
@@ -990,8 +989,8 @@
     "notes": [
       "拍組分類 gym：Trainer 表 exclusivity 1、scoutMethod 4（PoMaTools meta.exclusivity 995）。體系 輔助型／EX體系 場地型（Trainer.role 2、PoMaTools meta.exRole 5；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi）。這是舊 3★ 訓練家（trainerId 10026000000）的 5★ 版本（trainerId 10026000001）。",
       "首次推出日期 2025-05-01 取自 PoMaTools 的 _startDate（1746079200000，UTC 06:00）；格子數量與位置已和 PoMaTools 的 grid 逐格核對（48 格）。資料版本：brybry 遊戲資料表，2026-12-14 取得。",
-      "傷藥類招式在 Move 表是 user=Pokemon、u3=2（和訓練家招式同一類），編成 group \"item\"，引擎當訓練家招式（不耗計量槽，觸發 afterTrainer）。回復量用 healMaxHp 表示。",
-      "城都的團結的鬥陣「減輕傷害」部分不影響輸出，未編碼；鬥陣威力加成由引擎依城都標籤數量計算（基本 5%，每有 1 對城都標籤拍組再 +5%，最多 20%）。這招在 Move 表是 user=Pokemon、group Regular、target AllyField，編成 group \"move\"。",
+      "傷藥類招式在 Move 表是 user=Pokemon、u3=2（和訓練家招式同一類），編成 group \"item\"，引擎當訓練家招式（觸發 afterTrainer）。回復量用 healMaxHp 表示。",
+      "城都的團結的鬥陣「減輕傷害」部分不影響輸出，未編碼；鬥陣威力加成由引擎依城都標籤數量計算（基本 5%，每有 1 對城都標籤拍組再 +5%，最多 20%）。這招在 Move 表是 user=Pokemon、group Regular、target AllyField、u3=2，編成 group \"item\"。",
       "領導被動「我活力十足喔～！」：一般屬性威力↑Ｇ2 沒有明確數字，依段位×10% 估算為 +20%（範圍：寶可夢招式，不含拍組招式）；自身引發鬥陣時賦予物理／特殊增強各 1 階依說明編碼。",
       "超覺醒被動「爆炸級漂亮美少女」：首次上場時計數 −1、首次拍組招式後場地變成城都鬥陣（防禦）、時間延長 +30 秒（等級 3）。",
       "沒有模擬的石盤被動都只影響我方受到的傷害或回復 HP（解除狀態／狀態無效以 cureFirst／immune／statImmune 表示，減傷、回復、挺住、傷害防禦、擊中要害無效等未編碼）。",

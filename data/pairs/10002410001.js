@@ -998,8 +998,8 @@
     "luckyExclusive": [],
     "notes": [
       "拍組分類 bpMaster（PoMaTools meta.exclusivity 994；Trainer 表 exclusivity 1、scoutMethod 2）。體系 輔助型／EX體系 速戰型（Trainer.role 2、PoMaTools meta.role 2、meta.exRole 4；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi）。首次推出日期 2026-09-27 取自 PoMaTools 的 _startDate（1790488800000），資料版本 brybry 2.75。",
-      "傷藥在 Move 表是 user=Pokemon、u3=2（和訓練家招式同一類），編成 group \"item\"，引擎當訓練家招式（不耗計量槽，觸發 afterTrainer）。回復量約最大ＨＰ的４０％，用 healMaxHp 表示。",
-      "「寶可夢首次使出變化招式時」的被動（防禦特防提升、場地招式計量槽加速）以 afterMove＋cat status 表示：只在寶可夢招式（撒嬌）使出時發動；傷藥歸類為道具、充滿活力地出發！是訓練家招式，引擎不算「寶可夢使出變化招式」。傷藥是否也算寶可夢的變化招式，表裡查不到。",
+      "傷藥在 Move 表是 user=Pokemon、u3=2（和訓練家招式同一類），編成 group \"item\"，引擎當訓練家招式（觸發 afterTrainer）。回復量約最大ＨＰ的４０％，用 healMaxHp 表示。",
+      "「寶可夢首次使出變化招式時」的被動（防禦特防提升、場地招式計量槽加速）以 afterMove＋cat status 表示：只在寶可夢招式（撒嬌）使出時發動；傷藥歸類為道具、充滿活力地出發！是訓練家招式，不算「寶可夢使出變化招式」。",
       "水之領袖：威力 +10%，每增加 1 對擁有水標籤的拍組 +5%，最多 +20%（數值來自 MoveAndPassiveSkillDigit）；「減輕我方全體拍組受到招式攻擊時的傷害」尚未模擬。",
       "沒有模擬的石盤被動：首次危機時閃避率提升２、草屬性防守、ＨＰ回復招式回復量增加１（傷藥，兩格）、上場時附帶回復Ｇ。引擎不模擬屬性受傷減輕和持續回復；回復量增加沒有公布數字；首次危機的閃避率提升還沒編碼。",
       "「招式後招式計量槽增加３」的機率是 40%，「招式後招式次數回復」依階級為 30%／40%（傷藥為３：40%、充滿活力地出發！為２：30%），都依「有機率的追加效果」設定表示。",

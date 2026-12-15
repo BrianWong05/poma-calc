@@ -108,7 +108,7 @@
         "id": 19660,
         "name": "惡顏祈願",
         "desc": "將領域變成惡顏領域。（惡顏領域會提高惡屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -263,7 +263,7 @@
       "desc": "當使出「惡顏祈願」時，會讓發動拍組招式所需的行動數減少１次。當攻擊對象陷入睡眠狀態時，會提高我方全體拍組的招式的威力。在寶可夢使出變化招式時，會降低對手全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。",
       "triggers": [
         {
-          "on": "afterMove",
+          "on": "afterTrainer",
           "moveId": 19660,
           "do": [
             {
@@ -304,7 +304,7 @@
           }
         }
       ],
-      "notes": "PassiveSkillChild：15013709 使出惡顏祈願時計數加速９（afterMove 加 moveId 19660）、13082204 對手睡眠時威力↑Ｇ４（我方全體拍組的招式威力 +40%，等級 4 × 10%，遊戲資料沒有倍率數字；文字只寫「招式」，編成 scope move，這是推測）、18097709 寶可夢使出變化招式時能力下降Ｇ９（「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生））。"
+      "notes": "PassiveSkillChild：15013709 使出惡顏祈願時計數加速９（afterTrainer 加 moveId 19660）、13082204 對手睡眠時威力↑Ｇ４（我方全體拍組的招式威力 +40%，等級 4 × 10%，遊戲資料沒有倍率數字；文字只寫「招式」，編成 scope move，這是推測）、18097709 寶可夢使出變化招式時能力下降Ｇ９（「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生））。"
     },
     "grid": [
       {
@@ -481,7 +481,7 @@
           "id": 17043501,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -584,8 +584,7 @@
           "id": 12020102,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19660,
               "do": [
                 {
@@ -686,8 +685,7 @@
           "id": 13060202,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19660,
               "do": [
                 {
@@ -1315,7 +1313,7 @@
     "notes": [
       "拍組分類 pokefair（群星）：Trainer 表 exclusivity 2、PoMaTools meta.exclusivity 2；體系 技術型、EX體系 場地型（PoMaTools meta.role 3、exRole 5）、★5。role／exRole／rarity 以 PoMaTools 為準（與 Trainer 表的 role、rarity 一致，Trainer 表沒有 EX 欄位）。首次推出日期 2022-02-10 取自 PoMaTools 的 _startDate（1644472800000，UTC）。PoMaTools 標示有 EX 立繪，立繪不影響計算。資料取自 brybry 遊戲資料表（2026-12-14 取得）。",
       "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "惡顏祈願（Move 表 u3 = 2，user = Pokemon，要消耗 2 條計量槽）編成 group \"move\"（觸發 afterMove）；陷入永無止境的惡夢（user = Trainer）編成 group \"trainer\"，只觸發 afterTrainer。",
+      "惡顏祈願（Move 表 u3 = 2，user = Pokemon，要消耗 2 條計量槽）編成 group \"item\"，陷入永無止境的惡夢（user = Trainer）編成 group \"trainer\"，都只觸發 afterTrainer。",
       "暗黑洞讓對手全體陷入睡眠（招式命中率 80%，睡眠本身沒有額外機率）；拍組招式後賦予睡眠Ｇ、石盤「首次上場時賦予睡眠Ｇ」編為對手全體陷入睡眠（100%）。「對手睡眠時威力提升」「當攻擊對象陷入睡眠狀態時…」條件編為攻擊目標有睡眠狀態（targetStatusKind sleep）。",
       "追求完美世界之惡之波動的「當領域為惡顏領域時，威力會提高」遊戲資料沒有倍率數字，依通用規則（是／否條件 ×2）編碼。",
       "「對手睡眠時威力提升５／惡之波動：擊中要害時威力提升２／惡顏領域時威力提升３」及超覺醒的「對手睡眠時威力↑Ｇ４」依通用規則：階級 × 10%（+50%、+20%、+30%、我方全體 +40%），遊戲資料沒有倍率數字；「依對手能力降幅拍組招式威力提升」依引擎既有編碼（對手所有能力降低的階數加總，每階 +6.7%，最多 +120%）；「惡顏領域時間延長３」依延長 N×10 秒編為 30 秒；「惡顏領域時招式計量槽加速２」依引擎既有 gaugeAccel 規則。文字只寫「招式」的威力提升編成 scope move（含同步招式、不含拍組招式與極巨化招式），這是推測。",

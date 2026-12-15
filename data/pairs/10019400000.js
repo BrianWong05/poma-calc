@@ -2659,7 +2659,7 @@
       "主題技能：TeamSkillEffect 40010001 是最大 HP、4002xxxx 是屬性攻擊／特攻（只在使出該屬性攻擊時加）、40030001 是攻擊／特攻，已依各組自己的數值（等級 4）填入 hp 和 atk，和 PoMaTools 的 themes 數值一致。",
       "名稱：trainer_verbose_name「小悠\\n（學院）」去掉換行，和 monster_name 的「沼躍魚」組成。",
       "拍組分類 academy（Trainer exclusivity 1、scoutMethod 5；PoMaTools meta.exclusivity 997），體系 輔助型（role 3 → tech）。Trainer 表沒有 EX 欄位；EX 體系 exRole 取 PoMaTools 的 meta.exRole 0（strikeP，exRole 0 是真實值，hasEX true）。首次推出日期 2025-08-05 取自 PoMaTools 的 _startDate（2025-08-05T06:00:00Z）。",
-      "要害攻擊＋（19082）在其他拍組檔標成 group \"move\" 並加「超級進化前可用」限制；這組沒有超級進化，且依 Move 表 user=Pokemon、u3=2 編成 group \"item\"。",
+      "要害攻擊＋（19082）依 Move 表 user=Pokemon、u3=2 編成 group \"item\"。",
       "１２０號道路的回憶（99033501）由 PassiveSkillChild 拆成 19020701（首次上場時變成下雨）和 19059401（首次上場時場地變成豐緣鬥陣（防禦）），兩個都編碼在 battleStart。",
       "下雨時攻擊時能力２↓９、寶可夢使出變化招式時能力下降Ｇ９ 都是「從七種能力中隨機降低一種」，依「隨機抽選的效果」設定（預設當作沒發生）。依對手能力降幅提升拍組招式威力（16014201）也沒有倍率數字，未模擬。",
       "水流裂破／濁流的「下降機率提升４／３」依「等級＋1」約定編成 ×５／×４（水流裂破降防禦 20%、濁流降命中率 30% 都變成 100%），是推測；攀瀑的「妨害機率提升２」以 statusChanceMultiplier ×3（階級＋1，推測）編碼。"

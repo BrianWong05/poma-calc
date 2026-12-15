@@ -1207,7 +1207,9 @@
       case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && Object.values(e.rebuff).some(n => n < 0));
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
-      case 'teamMoves': return (state.pokemonMoves || 0) >= c.n;
+      case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
+      // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方使出Ｎ次招式時」），訓練家招式和道具也算
+      case 'teamMoves': return ((c.trainer ? state.movesUsed : state.pokemonMoves) || 0) >= c.n;
       case 'teamSyncUsed': return state.syncCount > 0;
       case 'syncBoost': return unit.upNext.sync > 0;
       case 'noSyncBuff': return state.syncBuff === 0;
@@ -1700,7 +1702,7 @@
   }
 
   function moveGaugeCost(unit, move) {
-    if (kindOf(move) !== 'move' || unit.freeNext || unit.chargingMove === move.id) return 0;
+    if (unit.freeNext || unit.chargingMove === move.id) return 0;
     // 變化招式不減：小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格
     const passiveCut = move.cat === 'status' ? 0 : unit.passives.reduce((n, p) => n + (p.gaugeCostDown || 0), 0);
     return Math.max(0, (move.gauge || 0) - (unit.mega ? move.megaGaugeReduction || 0 : 0) - passiveCut);
@@ -1865,7 +1867,7 @@
       // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）
       res.waits = waitFor(state, () => (cost - state.gauge) * secPerBar(state));
     }
-    if (kind === 'move' && u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
+    if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
     expireField(state);
     expireStatus(state);
     const gaugeBars = Math.floor(state.gauge);   // 選擇招式時的計量槽格數（「威力隨招式計量槽提升」看這個）
@@ -1951,6 +1953,8 @@
     if (move.lockedUntilTeamSync || move.lockedUntilOwnSync) u.open[move.id] = false;
     if (kind === 'move' || kind === 'trainer') {
       u.hasUsedMove = true;
+      u.movesUsed = (u.movesUsed || 0) + 1;
+      state.movesUsed = (state.movesUsed || 0) + 1;
       for (const m of u.moves) if (m.lockedUntilOwnMove) u.open[m.id] = m.id !== move.id;
     }
 

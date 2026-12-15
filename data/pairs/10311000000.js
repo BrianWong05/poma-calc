@@ -117,7 +117,7 @@
         "id": 19510,
         "name": "淨空祈願",
         "desc": "將領域變成淨空領域。（淨空領域會提高一般屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -967,7 +967,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterTrainer",
               "moveId": 19510,
               "do": [
                 {
@@ -1030,7 +1030,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterTrainer",
               "moveId": 19510,
               "do": [
                 {

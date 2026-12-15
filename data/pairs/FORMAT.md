@@ -69,7 +69,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
 ```js
 {
   id: 6244, name: '剛強破壞之十字劈', desc: '<official zh-TW description, all lines>',
-  group: 'move' | 'buddy' | 'sync' | 'max' | 'trainer' | 'item',   // 'item' = Move.user Pokemon with u3=2 (X Speed etc.); handled like trainer   // Move.group Regular→'move' (or 'trainer' when Move.user is Trainer), Buddy→'buddy', Sync→'sync', Maxmove→'max'
+  group: 'move' | 'buddy' | 'sync' | 'max' | 'trainer' | 'item',   // 'item' = Move.user Pokemon with u3=2 (X Speed, ○○的分析, ○○祈願 etc., with or without a gauge cost); handled like trainer   // Move.group Regular→'move' (or 'trainer' when Move.user is Trainer), Buddy→'buddy', Sync→'sync', Maxmove→'max'
   type: 'fighting' | null,          // null for status/trainer moves with type 0
   cat: 'phys' | 'spec' | 'status',
   power: 400,                       // level-1 power from Move.power (engine applies move level and superawakening)
@@ -104,8 +104,10 @@ Open conditions (【開放條件】…【封印條件】…): the field depends 
 - The seal is the exact opposite (自己沒有陷入危機時 / 自己陷入危機時): `requires`, checked each time the move is chosen. For a status on the foes use `{ k: 'enemyStatus' }`; the `target…` conditions never hold here, because no target is passed.
 - A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
 - 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
+- 自己使出Ｎ次招式時 with the seal 無: `requires: { k: 'ownMoves', n: N }` (the user's Pokémon moves, trainer moves and items).
+- 我方的寶可夢使出Ｎ次招式時: `requires: { k: 'teamMoves', n: N }`. Without 「寶可夢」 (我方使出Ｎ次招式時) add `trainer: true`, so trainer moves and items count too.
 - The seal is 使出此招式時: `lockedUntilTeamSync` (我方隊伍使出１次拍組招式時), `lockedUntilOwnSync` (自己使出１次拍組招式時) or `lockedUntilOwnMove` (自己使出１次招式時).
-- What the engine cannot check (受到Ｎ次招式攻擊時, 自己使出２次招式時) is treated as open; say so in `notes`.
+- What the engine cannot check (受到Ｎ次招式攻擊時) is treated as open; say so in `notes`.
 
 While a pair is terastallized the engine multiplies its Pokémon moves and buddy moves of the pair's `type` (the Tera Type) by 1.5 on its own; the tera move and sync moves are not boosted. Do not put this ×1.5 on the moves. A Stellar form's ×2 is the move's own `teraOverride.powerMultiplier`. The engine applies this form multiplier to the move's own power before the grid's 「威力+N」 is added (220×2＋2, checked against in-game damage).
 
@@ -220,8 +222,8 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `moveId` / `group` / `cat`: restrict to a specific move (grid passives attached to one move), to buddy moves (`group: 'buddy'` for 同步招式), or to a category
 - `moveType` (「X屬性攻擊時…」): only when the move used is of that type (`ctx.move.type`, e.g. `'bug'`). Pair with `on: 'afterAttackHit'` and `who: 'hitTargets'`.
 - 「效果絕佳時…」 on a trigger is `if: 'superEffective'`: at least one target hit is weak to the move's type. When the effect is on the foe and the pair can hit all foes, use `hitTargetIf: 'superEffective'`: only the foes weak to the move's type.
-- `afterMoveOrTrainer` matches either `afterMove` or `afterTrainer` for the user, including items. Use with `requireHit: true` for 招式後計數加速１. Sync and max moves are excluded.
-- Trainer moves and items (`group: 'trainer'` / `'item'`) fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`.
+- `afterMoveOrTrainer` matches either `afterMove` or `afterTrainer` for the user, including items. Use with `requireHit: true` for 「招式成功時」 with no move named (招式後計數加速１). Sync and max moves are excluded.
+- Trainer moves and items (`group: 'trainer'` / `'item'`) fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`. The game text agrees: most cells attached to one move do not name the user, but those that do say 「訓練家」 on every u3=2 move and 「寶可夢」 on every u3=1 move. 「在訓練家使出招式時」 with no move named counts items too.
 - `hitTargetIf` evaluates a condition for each hit enemy independently. Only matching enemies remain in `hitTargets` for this trigger. If none match, the trigger is skipped. 「當對手陷入…且攻擊成功時，降低對手的…」 of a pair that can hit all foes (spread move, spread tera move, `targetsAllScope`, or any `teamAttackHit` trigger) must use it with `who: 'hitTargets'`, not `if`. An effect in a move's `onUse` / `onHit` can have `hitTargetIf` too, for 「當對手陷入…時，會降低對手的…」 of a spread move.
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - `oncePerTarget: true` (此效果針對各個對手僅會發揮１次): each enemy gets this trigger once; use with `who: 'hitTargets'`.

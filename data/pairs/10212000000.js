@@ -128,7 +128,7 @@
         "id": 19160,
         "name": "絕佳強化",
         "desc": "讓我方變成下次效果絕佳威力提升狀態。",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -520,7 +520,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterTrainer",
               "moveId": 19160,
               "do": [
                 {
@@ -1217,8 +1217,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19160,
               "do": [
                 {

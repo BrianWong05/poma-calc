@@ -120,7 +120,7 @@
         "id": 19640,
         "name": "妖怪祈願",
         "desc": "將領域變成妖怪領域。（妖怪領域會提高幽靈屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -892,8 +892,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19640,
               "do": [
                 {

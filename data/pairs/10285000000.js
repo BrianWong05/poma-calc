@@ -129,7 +129,7 @@
         "id": 19560,
         "name": "冰柱祈願",
         "desc": "將領域變成冰柱領域。（冰柱領域會提高冰屬性的攻擊的威力。）",
-        "group": "move",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -516,8 +516,7 @@
           "id": 17046509,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19560,
               "do": [
                 {
@@ -526,8 +525,7 @@
                 }
               ]
             }
-          ],
-          "notes": "冰柱祈願要消耗 2 格計量槽，是一般的寶可夢招式（不是道具），所以用 afterMove。"
+          ]
         },
         "encoded": true,
         "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
@@ -1155,7 +1153,7 @@
       "Trainer 表 role 3、PoMaTools meta.exRole 2：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role tech、exRole support。",
       "分類 master（PoMaTools meta.exclusivity 999）：Trainer 表 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（9 個 scoutId）的 includePairTypes 都只有 MasterFair 一種。 首次推出日期 2023-06-02 取自 PoMaTools sync_meta_list 的 meta._startDate（1685685600000，UTC 06:00），資料版本 brybry（2026-12-13 取得）。",
       "沒有極巨化、超級進化、太晶化或超覺醒資料（PoMaTools features 都是 false）。",
-      "冰柱祈願要消耗 2 格計量槽（Move 表 gaugeDrain 2、使用次數 2），歸類為一般的寶可夢招式（group move），不是 0 格的道具／訓練家招式；綁在它上面的石盤「招式後下次不消耗計量槽９」因此用 afterMove（不是 afterTrainer）。",
+      "冰柱祈願要消耗 2 格計量槽（Move 表 gaugeDrain 2、使用次數 2），是道具類招式（group item）；綁在它上面的石盤「招式後下次不消耗計量槽９」用 afterTrainer。",
       "冰凍光束・冰舞的開放條件「天氣變成冰雹時」以 requires 表示（場上有冰雹天氣才能使出），封印條件未模擬；「冰雹時威力提高」的拍組招式沒有倍率數字，依通用規則 ×2，是推測。",
       "被動「洗翠廣闊的空間」的冰雹時全隊招式威力提高、冰雹時計量槽加速沒有階級數字（PassiveSkillChild 沒有子技能），不編造數值，未編碼；冰雹無效不影響輸出。",
       "「自身引發冰柱領域時變成冰雹」以 selfSetZone（zoneType ice）編碼，冰柱祈願和石盤「首次上場時變成冰柱領域」都會觸發。",

@@ -18,7 +18,7 @@
     n: { trainer: 'N', mon: '始祖大鳥', weak: 'water', count: 1, rule: 'I' },
     nemona: { trainer: '妮莫', mon: '巴布土撥', weak: 'psychic', count: 3, rule: 'P80' },
   };
-  const GROUP_ZH = { move: '招式', buddy: '同步招式', trainer: '訓練家招式', item: '道具', sync: '拍組招式', max: '極巨化招式' };
+  const GROUP_ZH = { move: '招式', buddy: '同步招式', trainer: '訓練家招式', item: '訓練家招式', sync: '拍組招式', max: '極巨化招式' };
   // 鬥陣：每個地區各有物理、特殊、防禦三種，強度看隊伍裡有這個地區標籤的拍組數。
   // key 跟拍組資料一樣是「地區_種類」：同一個 key 後放的取代先放的，不同 key（含同類不同地區）同時存在、倍率相乘
   const REGIONS = [['kanto', '關都'], ['johto', '城都'], ['hoenn', '豐緣'], ['sinnoh', '神奧'], ['unova', '合眾'], ['kalos', '卡洛斯'], ['alola', '阿羅拉'], ['galar', '伽勒爾'], ['paldea', '帕底亞'], ['pasio', '帕希歐']];
