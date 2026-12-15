@@ -852,9 +852,20 @@
         "kind": "passive",
         "name": "拍組招式後ＨＰ中回復Ｇ１",
         "effect": {
-          "notes": "回復我方全體拍組的ＨＰ不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
       },
       {

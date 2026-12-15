@@ -438,9 +438,19 @@
         "kind": "passive",
         "effect": {
           "id": 11010104,
-          "notes": "首次陷入危機時回復自己的ＨＰ，不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
       },
       {
@@ -833,9 +843,20 @@
         "kind": "passive",
         "effect": {
           "id": 11010701,
-          "notes": "回復我方全體拍組的ＨＰ不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
       },
       {
@@ -1028,7 +1049,7 @@
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null，也沒有 megaScale／teraScale；也沒有專屬幸運技能（PotentialItem 沒有這組拍組的列）。",
       "「絕佳強化」（19160）、「特防強化Ｇ」（19041）在 Move 表是 user=Pokemon、u3=2、不耗計量槽，編成 group \"item\"（引擎當訓練家招式，觸發 afterTrainer）；「我等不及了喲！」是訓練家招式（user=Trainer，使用次數 1），石盤上綁在這三招的被動都用 afterTrainer。",
       "「冰息」必定擊中要害編成 alwaysCrit；「我等不及了喲！」的「下次傷害防禦狀態」未編碼。招式後招式計量槽增加３（40％）、招式後招式次數回復２（30％）、對手中招後賦予冰凍１（20％）都依「有機率的追加效果」設定表示（預設當作沒發生）。",
-      "沒有模擬的效果（只影響我方 HP、被攻擊時的反應或狀態，不影響輸出）：擊中要害無效、被攻擊時防禦提升、首次危機時ＨＰ回復、拍組招式後ＨＰ中回復、冰雹無效、冰雹時攻擊招式威力↓、冰雹時ＨＰ回復、我方中招後解除異常狀態、領袖的傷害減輕。",
+      "沒有模擬的效果（只影響我方 HP、被攻擊時的反應或狀態，不影響輸出）：擊中要害無效、被攻擊時防禦提升、冰雹無效、冰雹時攻擊招式威力↓、冰雹時ＨＰ回復、我方中招後解除異常狀態、領袖的傷害減輕。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組拍組的 AbilityPanel 只有一個版本（version 0，scheduleId FOREVER），沒有延伸石盤。"
     ]
   };

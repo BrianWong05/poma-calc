@@ -1065,9 +1065,22 @@
         "kind": "passive",
         "name": "守住：寶可夢首次使出變化招式時ＨＰ回復４",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "cat": "status",
+              "moveId": 182,
+              "firstMoveUse": true,
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢首次使出變化招式時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
       },
       {

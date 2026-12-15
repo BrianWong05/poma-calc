@@ -167,9 +167,56 @@
             "who": "self",
             "stat": "spa",
             "n": 1
+          },
+          {
+            "op": "gauge",
+            "n": 2,
+            "if": {
+              "k": "selfStatusKind",
+              "kind": "sleep"
+            }
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "atk",
+            "n": 1,
+            "if": {
+              "k": "selfStatusKind",
+              "kind": "sleep"
+            }
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "spa",
+            "n": 1,
+            "if": {
+              "k": "selfStatusKind",
+              "kind": "sleep"
+            }
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 40,
+            "if": {
+              "k": "selfStatusKind",
+              "kind": "sleep"
+            }
+          },
+          {
+            "op": "cure",
+            "who": "self",
+            "kinds": [
+              "sleep"
+            ],
+            "if": {
+              "k": "selfStatusKind",
+              "kind": "sleep"
+            }
           }
         ],
-        "notes": "「當自己陷入睡眠狀態時」的加強（計量槽改增加４條、攻擊和特攻改提高２階段、回復約 ４０％ HP、解除睡眠）未模擬：引擎沒有我方睡眠狀態，這裡只編沒睡眠的基本效果。Move 表的 gaugeDrain 是 0。"
+        "notes": "「當自己陷入睡眠狀態時」改增加４條計量槽、提高２階段：編成基本的２條、１階段，睡眠時再各加一份。解除睡眠放在最後，前面的效果才看得到睡眠。Move 表的 gaugeDrain 是 0。"
       }
     ],
     "sync": {
@@ -1011,8 +1058,8 @@
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。首次推出日期 2020-07-31 取自 PoMaTools 的 _startDate（1596175200000，UTC 06:00），資料版本 brybry 2.75。",
       "體系 特殊攻擊型（Trainer.role 1）／EX體系 sprint（exRole 4）：這個版本的 Trainer 表沒有 exRole／EX 欄位（舊拍組在 v2.70 才補上 EX 體系，見 PoMaTools date.exRoleDate 2026/07/07），exRole 取自 PoMaTools（meta.exRole 4）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。",
-      "閃亮登場！（訓練家招式）的睡眠加強效果未模擬（引擎沒有我方睡眠狀態）；石盤「ＨＰ回復招式回復量增加６」只影響我方 HP，未編碼。",
-      "沒有模擬的石盤被動：危機時計數加速至多一次４（引擎不模擬危機）。「對手睡眠時威力提升５」「對手睡眠時拍組招式↑５」「擊中要害時威力提升３」依通用規則階級 × 10%，遊戲資料沒有直接給百分比。",
+      "石盤「ＨＰ回復招式回復量增加６」只影響我方 HP，未編碼。",
+      "「對手睡眠時威力提升５」「對手睡眠時拍組招式↑５」「擊中要害時威力提升３」依通用規則階級 × 10%，遊戲資料沒有直接給百分比。",
       "「招式後招式計量槽增加３」是 40% 機率、「招式後招式次數回復２」是 30% 機率、「招式後招式次數回復３」是 40% 機率、「寶可夢出招後速度↑２」「攻擊時攻擊提升２」「寶可夢出招後特攻↑２」是 30% 機率（MoveAndPassiveSkillDigit），都依「有機率的追加效果」設定表示；嬉鬧降攻擊 10% 同理。「嬉鬧：下降機率提升４」依「等級＋1」約定編成 ×５（嬉鬧降攻擊 10% → 50%），是推測。",
       "要害攻擊＋（19082）、閃亮登場！（10024）屬於道具／訓練家招式，石盤上附在它們身上的被動（招式次數回復）用 afterTrainer 觸發。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000264，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時賦予物理／特殊增強２。沒有極巨化、超級進化或超覺醒資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組）。"

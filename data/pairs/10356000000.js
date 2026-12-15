@@ -410,9 +410,20 @@
         "kind": "passive",
         "name": "隊伍使出拍組招式後ＨＰ回復Ｇ１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "teamSync",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 10
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "我方隊伍使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的１０％。"
       },
       {

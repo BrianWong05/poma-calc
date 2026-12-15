@@ -536,9 +536,21 @@
         "moveId": 289,
         "effect": {
           "id": 11010409,
-          "notes": "招式成功時回復自己的 HP（約為最大 HP 的 20%），不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 289,
+              "requireHit": true,
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
       },
       {

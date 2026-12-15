@@ -224,7 +224,16 @@
             "op": "upNext",
             "n": 2,
             "cat": "phys",
-            "who": "self"
+            "who": "self",
+            "if": "hpAtLeastHalf"
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 100,
+            "if": {
+              "k": "not",
+              "of": "hpAtLeastHalf"
+            }
           }
         ]
       }

@@ -1130,13 +1130,17 @@ function allyCard(R, i) {
   const ex = slot.extra, potMax = E.potentialMax(pair, slot);
   const cells = pair.grid || [], on = new Set(slot.grid);
   const lucky = [['', '（無）'], ...Object.entries(E.LUCKY).filter(x => x[1]).map(([k, v]) => [k, v.name]), ...(pair.luckyExclusive || []).map(x => [x.key, '專屬：' + x.name])];
-  const halfHp = u.passives.find(p => p.triggers?.some(t => t.on === 'firstHalfHp'));
+  const hpPassives = on => u.passives.filter(p => p.triggers?.some(t => t.on === on)).map(p => `「${p.name}」`).join('');
   const body = [
     pairSel,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
-    halfHp ? chk(`ally:${i}:halfHpUsed`, `開場前已觸發「${halfHp.name}」`, !!o.halfHpUsed, v => { o.halfHpUsed = v; }) : null,
-    halfHp && b.halfHpResult
-      ? h('small', null, `${halfHp.name}：回復後 `, hpBadge(b.halfHpResult.hp), `，下次特殊招式威力增強 +${b.halfHpResult.spec} 階`) : null,
+    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
+    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
+      const names = hpPassives(on);
+      return names ? chk(`ally:${i}:${k}`, label + names, !!o[k], v => { o[k] = v; }) : null;
+    }),
+    b.hpResult
+      ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), b.hpResult.spec ? `，下次特殊招式威力增強 +${b.hpResult.spec} 階` : null) : null,
     chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
     h('div', { class: 'chips' }, h('span', { class: 'chip' }, typeLabel(pair.type)), h('span', { class: 'chip' }, PairPicker.roleIcon(h, pair.role, E.ROLE_ZH[pair.role])), pair.exRole ? h('span', { class: 'chip' }, 'EX', PairPicker.exRoleIcon(h, pair.exRole, E.ROLE_ZH[pair.exRole])) : null),
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),

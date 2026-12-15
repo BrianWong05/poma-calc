@@ -4171,6 +4171,7 @@ const upOf = st => [st.units[0].upNext.phys, st.units[0].upNext.spec];
 t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿爾套裝小銀回復最大 HP 的 50%', () => {
   for (const id of ['10007410000', '10119400000', '10133910000']) {
     const st = formBattle(id);
+    st.units[0].halfHpUsed = true;   // 「剩下一半以下時」的自動回復已經用過
     E.setAllyHp(st, st.units[0], 60); E.setAllyHp(st, st.units[0], 20);
     useMove(st, 105);
     assert.strictEqual(st.units[0].hpPct, 70, id);
@@ -4418,6 +4419,160 @@ t('攻擊、拍組招式附帶的回復和隊伍使出拍組招式後的回復',
   assert.deepStrictEqual([sync('10336000000'), sync('10291400000'), sync('10002900000')], [[40, 10, 10], [40, 10, 10], [30, 10, 10]]);
 });
 
+// HP 從滿血降到 to%：「首次…時」還沒發動過
+const dropTo = (id, to, opts = {}) => {
+  const st = healTeam(id, { hp: 100, ...opts }), u = st.units[0];
+  u.halfHpUsed = u.pinchUsed = false;
+  E.setAllyHp(st, u, to);
+  return st;
+};
+
+// 訓練家招式、道具和寶可夢招式都能用；slot 預設第 1 格
+const useAny = (st, moveId, slot = 0) => {
+  const m = st.units[slot].moves.find(x => x.id === moveId);
+  return E.act(st, { slot, kind: ['trainer', 'item'].includes(m.group) ? 'trainer' : 'move', moveId, target: 'center' });
+};
+
+t('首次危機、首次半血、首次 60% 時回復自己的 HP，只有第一次', () => {
+  const cell = (id, name) => ({ grid: cellsOf(id, name) });
+  for (const [id, opts, to, want] of [
+    ['10003900000', cell('10003900000', '首次危機時ＨＰ回復４'), 25, 65],
+    ['10018100000', {}, 10, 50],                                              // 被動
+    ['10024400000', cell('10024400000', '首次危機時ＨＰ回復２'), 25, 45],
+    ['10359000000', cell('10359000000', '首次危機時ＨＰ完全回復'), 1, 100],
+    ['10130410000', cell('10130410000', '首次ＨＰ減半時ＨＰ回復５'), 50, 100],
+    ['10111000000', cell('10111000000', '首次ＨＰ６０％時ＨＰ回復4'), 60, 100],
+  ]) {
+    const st = dropTo(id, to, opts), u = st.units[0];
+    assert.strictEqual(u.hpPct, want, id);
+    E.setAllyHp(st, u, to);
+    assert.strictEqual(u.hpPct, to, id + ' 第二次');
+  }
+  assert.strictEqual(dropTo('10003900000', 26, cell('10003900000', '首次危機時ＨＰ回復４')).units[0].hpPct, 26);
+  assert.strictEqual(dropTo('10111000000', 61, cell('10111000000', '首次ＨＰ６０％時ＨＰ回復4')).units[0].hpPct, 61);
+});
+
+t('剩一半以下時消耗招式次數回復：沒有次數就不回復', () => {
+  for (const [id, moveId, want] of [['10119400000', 105, 80], ['10133910000', 105, 100], ['10123900000', 236, 80], ['10107000000', 18500, 70], ['10242400000', 18500, 70], ['10317000000', 18500, 80]]) {
+    const st = dropTo(id, 30), u = st.units[0];
+    assert.deepStrictEqual([u.hpPct, u.uses[moveId]], [want, 1], id);
+    const out = healTeam(id, { hp: 100 }), v = out.units[0];
+    v.halfHpUsed = false; v.uses[moveId] = v.moves.find(m => m.id === moveId).uses;
+    E.setAllyHp(out, v, 30);
+    assert.strictEqual(v.hpPct, 30, id + ' 次數用完');
+  }
+  assert.strictEqual(dropTo('10123900000', 30).units[0].upNext.spec - healTeam('10123900000').units[0].upNext.spec, 2);   // 溫煦月光
+  const team = healTeam('10317000000');   // 派帕老哥的活力象徵：全體 30%，自己再 20%
+  team.units[0].halfHpUsed = false;
+  E.setAllyHp(team, team.units[0], 5);
+  assert.deepStrictEqual(hpOf(team), [55, 40, 40]);
+});
+
+t('一次設定好幾組的 HP：門檻看設定的 HP，前一組的回復不會讓後一組漏掉', () => {
+  for (const flip of [false, true]) {
+    const ids = ['10317000000', '10025400000'], st = squad([...(flip ? ids.reverse() : ids), '10250800000'], { grid: [] });
+    const arven = st.units[flip ? 1 : 0], candice = st.units[flip ? 0 : 1];
+    E.setAlliesHp(st, st.units.slice(0, 2).map(u => [u, 40]));   // 派帕回復全體 30%，自己再 20%
+    assert.deepStrictEqual([arven.hpPct, candice.hpPct, candice.form, candice.upNext.phys], [90, 70, 'normal', 4]);   // 變成達摩模式再變回來
+  }
+});
+
+t('閃亮登場！：自己睡眠時攻擊特攻多提升 1 階、回復 40% 並醒來', () => {
+  const use = asleep => {
+    const st = healTeam('10002400000'), u = st.units[0];
+    if (asleep) u.status.sleep = { until: Infinity, acts: Infinity };
+    st.gauge = 0;
+    useAny(st, 10024);
+    return [u.hpPct, u.stages.atk, u.stages.spa, !!u.status.sleep];
+  };
+  assert.deepStrictEqual([use(false), use(true)], [[10, 1, 1, false], [50, 2, 2, false]]);
+});
+
+t('我方陷入危機時（彼特（競技服））：消耗迷你傷藥Ｇ回復全體，好幾組一起陷入危機也只有一次', () => {
+  const st = healTeam('10246800000', { hp: 100 });
+  E.setAlliesHp(st, [[st.units[1], 20], [st.units[2], 25]]);
+  assert.deepStrictEqual([hpOf(st), st.units[0].uses[19001]], [[100, 60, 65], 1]);
+  E.setAllyHp(st, st.units[2], 26);
+  assert.strictEqual(st.units[0].uses[19001], 1);
+  E.setAllyHp(st, st.units[2], 10);
+  assert.deepStrictEqual([hpOf(st), st.units[0].uses[19001]], [[100, 100, 50], 2]);
+  E.setAllyHp(st, st.units[1], 10);
+  assert.deepStrictEqual(hpOf(st), [100, 10, 50]);
+});
+
+t('拍組招式、拍組極巨化招式後的回復', () => {
+  const run = (id, name, times = 1, kind = 'sync', slot = 0) => {
+    const st = healTeam(id, { sa: 5, grid: name ? cellsOf(id, name) : [] });
+    for (let i = 0; i < times; i++) { st.syncCd = 0; E.act(st, { slot, kind, target: 'center' }); }
+    return hpOf(st);
+  };
+  assert.deepStrictEqual(run('10002000001', '拍組招式後ＨＰ中回復Ｇ１', 2), [50, 50, 50]);
+  assert.deepStrictEqual(run('10018400000', '拍組招式後ＨＰ中回復２', 2), [90, 10, 10]);
+  assert.deepStrictEqual(run('10196000000', null), [30, 10, 10]);
+  assert.deepStrictEqual(run('10005000001', '首次拍組招式後ＨＰ中回復Ｇ１', 2), [30, 30, 30]);
+  assert.deepStrictEqual(run('10028400000', null, 2), [50, 50, 50]);
+  assert.deepStrictEqual(run('10294000000', '首次拍組招式後ＨＰ中回復２', 2), [50, 10, 10]);
+  assert.deepStrictEqual(run('10297000000', null, 2), [50, 50, 50]);
+  assert.deepStrictEqual(run('10356000000', '隊伍使出拍組招式後ＨＰ回復Ｇ１', 1, 'sync', 1), [20, 20, 20]);
+  assert.deepStrictEqual(run('10178000000', null, 1, 'max'), [60, 10, 10]);
+  assert.deepStrictEqual(run('10246800000', '拍組極巨化招式後ＨＰ回復４', 1, 'max'), [50, 10, 10]);
+  assert.deepStrictEqual(run('10247900000', '拍組極巨化招式後ＨＰ回復２', 1, 'max'), [30, 10, 10]);
+  assert.deepStrictEqual(run('10203000000', null, 1, 'max'), [50, 50, 50]);
+});
+
+t('用笑容驅除惡夢之新月舞：回復其他隊友 20%，每提高 1 招式等級多 5%', () => {
+  for (const [moveLevel, n] of [[1, 20], [3, 30], [5, 40]]) {
+    const st = healTeam('10116100000', { moveLevel });
+    st.syncCd = 0;
+    E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+    assert.deepStrictEqual(hpOf(st), [10, 10 + n, 10 + n], 'Lv' + moveLevel);
+  }
+});
+
+t('招式附帶的回復', () => {
+  const use = (id, moveId, hp, prep) => { const st = healTeam(id, { hp }); if (prep) prep(st, st.units[0]); useAny(st, moveId); return hpOf(st); };
+  assert.deepStrictEqual(use('10045400000', 6093, 10, st => { st.field.circles = { kanto_phys: { until: Infinity, level: 1 } }; }), [20, 20, 20]);
+  assert.deepStrictEqual(use('10116410000', 11169, 10), [50, 10, 10]);
+  assert.deepStrictEqual(use('10269000000', 12690, 10), [20, 20, 20]);
+  assert.deepStrictEqual(use('10293000000', 6034, 10), [50, 10, 10]);
+  assert.deepStrictEqual(use('10330000000', 6090, 10), [50, 10, 10]);
+  // 能量球・繚亂：木子果剩 3／2／1／0 次
+  const berry = used => use('10008410000', 6107, 10, (st, u) => { u.stages.spa = 1; u.uses[18501] = used; })[0];
+  assert.deepStrictEqual([0, 1, 2, 3].map(berry), [40, 30, 20, 10]);
+  // 重振旗鼓之緊咬不放：文柚果用完才回復
+  const jaw = used => use('10317000000', 6072, 10, (st, u) => { u.hasUsedMove = true; u.uses[18500] = used; })[0];
+  assert.deepStrictEqual([0, 2, 3].map(jaw), [10, 10, 20]);
+  // 這就是決心！：50% 以上提高下次物理增強，不到 50% 回復 HP
+  const will = hp => { const st = healTeam('10119900000', { hp }), u = st.units[0], before = u.upNext.phys; useAny(st, 11197); return [u.hpPct, u.upNext.phys - before]; };
+  assert.deepStrictEqual([will(50), will(49)], [[50, 2], [100, 0]]);
+});
+
+t('招式後、天氣和束縛條件的回復', () => {
+  const run = (id, moveId, names, prep, slot = 0) => {
+    const st = healTeam(id, { grid: names ? cellsOf(id, names) : [] });
+    st.cfg.chanceAssume = 'apply';
+    if (prep) prep(st);
+    const u = st.units[slot], mv = moveId ? u.moves.find(m => m.id === moveId) : u.moves.find(m => ['phys', 'spec'].includes(m.cat) && m.group === 'move');
+    useAny(st, mv.id, slot);
+    return hpOf(st);
+  };
+  assert.deepStrictEqual(run('10048800001', 289, '搶奪：招式後ＨＰ回復9'), [30, 10, 10]);
+  assert.deepStrictEqual(run('10066010000', 289, '搶奪：招式後ＨＰ回復４'), [30, 10, 10]);
+  assert.deepStrictEqual(run('10290000000', 19100, '招式計量槽填充：招式後ＨＰ回復9'), [30, 10, 10]);
+  assert.deepStrictEqual(run('10021910000', 182, '守住：寶可夢首次使出變化招式時ＨＰ回復４'), [50, 10, 10]);
+  assert.deepStrictEqual([run('10269000000', 182, null), run('10269000000', 98, null)], [[50, 10, 10], [10, 10, 10]]);   // 變化招式才算
+  const rain = st => { st.field.weather = { key: 'rain', until: Infinity }; };
+  assert.deepStrictEqual([run('10291400000', null, null, rain, 1), run('10291400000', null, null, null, 1)], [[10, 20, 10], [10, 10, 10]]);
+  const trap = st => { st.enemies.center.status.trap = { until: Infinity, acts: Infinity }; };
+  assert.deepStrictEqual([run('10358000000', null, null, trap, 1), run('10358000000', null, null, null, 1)], [[10, 20, 10], [10, 10, 10]]);
+});
+
+t('瀕死時我方ＨＰ中回復１：陷入瀕死前回復其他隊友', () => {
+  const st = healTeam('10095400000', { grid: cellsOf('10095400000', '瀕死時我方ＨＰ中回復１') });
+  E.act(st, { slot: 0, kind: 'faint' });
+  assert.deepStrictEqual(hpOf(st), [0, 30, 30]);
+});
+
 t('沒有公布回復量的效果：寫進紀錄，不加 HP', () => {
   for (const [id, name] of [['10356000000', '命中時ＨＰ回復９'], ['10243410000', '充滿活力的笑容之光輝']]) {
     const st = healTeam(id, { hp: 50 }), u = st.units[0], mv = u.moves.find(m => ['phys', 'spec'].includes(m.cat) && m.group === 'move');
@@ -4447,11 +4602,14 @@ t('「ＨＰ全滿時」看實際的 HP：受傷後不算，回滿了又算', ()
 t('回復效果的比例和說明一致', () => {
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
   const half = s => s.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
+  // 要看對手怎麼攻擊我方、自己的異常狀態或造成的傷害，引擎算不出來
+  const skip = /對手使出以自己為對象的攻擊招式失敗|受到拍組招式攻擊時|藉由防禦狀態使對手的招式無效|自己陷入異常狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
   let n = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const pair = require(path.join(dir, f));
     const walk = (o, desc) => {
       if (!o || typeof o !== 'object') return;
+      if (typeof o.desc === 'string' && /回復[^。]*最大ＨＰ的[０-９]+％/.test(o.desc) && !skip.test(o.desc) && !JSON.stringify(o).includes('healMaxHp')) bad.push(`${pair.short} ${o.name}：沒有編碼`);
       if (o.op === 'heal') bad.push(`${pair.short}：heal`);
       if (o.op === 'healMaxHp') {
         n++;
@@ -4462,7 +4620,7 @@ t('回復效果的比例和說明一致', () => {
     };
     walk(pair, '');
   }
-  assert.ok(n > 130);
+  assert.ok(n > 280);
   assert.deepStrictEqual(bad, []);
 });
 

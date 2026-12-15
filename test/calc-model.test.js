@@ -799,4 +799,48 @@ t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後�
   assert.strictEqual(soloRun('10272000000', [{ slot: 0, key: 'm188' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
 });
 
+// 開場 HP：ids 依序放在三格，allies 是開場設定
+const openHp = (ids, allies, grids = {}) => M.run(ctx({
+  pairs: Object.fromEntries(ids.map(id => [id, require('../data/pairs/' + id + '.js')])), rules: [],
+  team: ids.map(pairId => ({ pairId, level: 200, moveLevel: 5, grid: grids[pairId] || [] })), allies, actions: [],
+}));
+
+t('開場 HP：首次危機的回復算在內，勾「開場前已觸發」就照輸入的 HP', () => {
+  const id = '10003900000', cell = require('../data/pairs/' + id + '.js').grid.find(c => c.name === '首次危機時ＨＰ回復４').cell;
+  const run = a => { const r = openHp([id], [a], { [id]: [cell] }); return [r.units[0].hpPct, r.base.allies[0].hpResult]; };
+  assert.deepStrictEqual(run({ hpPct: 20 }), [60, { hp: 60, spec: 0 }]);
+  assert.deepStrictEqual(run({ hpPct: 20, pinchUsed: true }), [20, undefined]);
+  assert.deepStrictEqual(run({ hpPct: 26 }), [26, undefined]);
+});
+
+t('開場 HP：三組一次設定，回復全體的被動和拍組的順序無關；開場就瀕死的不再回復隊友', () => {
+  const ARVEN = '10317000000', STEVEN = '10090000000', CAITLIN = '10095400000';
+  const hp = (ids, allies, grids) => openHp(ids, allies, grids).units.map(u => u.hpPct);
+  assert.deepStrictEqual(hp([ARVEN, STEVEN], [{ hpPct: 40 }, { hpPct: 50 }]), [90, 80]);
+  assert.deepStrictEqual(hp([STEVEN, ARVEN], [{ hpPct: 50 }, { hpPct: 40 }]), [80, 90]);
+  const cell = require('../data/pairs/' + CAITLIN + '.js').grid.find(c => c.name === '瀕死時我方ＨＰ中回復１').cell;
+  assert.deepStrictEqual(hp([STEVEN, CAITLIN], [{ hpPct: 50 }, { ko: true }], { [CAITLIN]: [cell] }), [50, 0]);
+  // 隊友自己也有門檻被動：派帕先回復全隊，隊友的照樣發動
+  const SELENE = '10123900000', LANCE = '10111000000', lance = { [LANCE]: [require('../data/pairs/' + LANCE + '.js').grid.find(c => c.name === '首次ＨＰ６０％時ＨＰ回復4').cell] };
+  assert.deepStrictEqual(hp([ARVEN, SELENE], [{ hpPct: 40 }, { hpPct: 10 }]), [90, 90]);
+  assert.deepStrictEqual(hp([SELENE, ARVEN], [{ hpPct: 10 }, { hpPct: 40 }]), [90, 90]);
+  assert.deepStrictEqual(hp([ARVEN, LANCE], [{ hpPct: 40 }, { hpPct: 35 }], lance), [90, 100]);
+  assert.deepStrictEqual(hp([LANCE, ARVEN], [{ hpPct: 35 }, { hpPct: 40 }], lance), [100, 90]);
+});
+
+t('開場 HP：彼特（競技服）和阿渡（快龍）的回復也能勾掉，之後的行動照輸入的 HP', () => {
+  const PIERS = '10246800000', LANCE = '10111000000', cell = require('../data/pairs/' + LANCE + '.js').grid.find(c => c.name === '首次ＨＰ６０％時ＨＰ回復4').cell;
+  const run = (id, ally) => M.run(ctx({
+    pairs: { [LANCE]: require('../data/pairs/' + LANCE + '.js'), [PIERS]: require('../data/pairs/' + PIERS + '.js') }, rules: [],
+    team: [LANCE, PIERS].map(pairId => ({ pairId, level: 200, moveLevel: 5, grid: pairId === id && id === LANCE ? [cell] : [] })),
+    allies: id === LANCE ? [{ hpPct: 30, ...ally }, {}] : [{ hpPct: 20, pinchUsed: true }, ally],
+    actions: [20, 20].map(hpPct => ({ slot: 0, key: 'sync', target: 'center', actor: { hpPct: id === LANCE ? 30 : hpPct } })),
+  }));
+  const hp = r => [r.base.allies[0].hpResult?.hp, ...r.steps.map(s => s.actingHpPct)];
+  assert.deepStrictEqual(hp(run(LANCE, {})), [70, 30, 30]);
+  assert.deepStrictEqual(hp(run(LANCE, { hpDropUsed: true })), [undefined, 30, 30]);
+  assert.deepStrictEqual(hp(run(PIERS, {})), [60, 60, 20]);
+  assert.deepStrictEqual(hp(run(PIERS, { teamPinchOff: true })), [undefined, 20, 20]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

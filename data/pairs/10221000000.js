@@ -731,9 +731,20 @@
         "kind": "passive",
         "effect": {
           "id": 11010701,
-          "notes": "回復我方全體拍組的ＨＰ不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
       },
       {
@@ -909,9 +920,19 @@
         "kind": "passive",
         "effect": {
           "id": 11010104,
-          "notes": "首次危機時回復自己的ＨＰ，不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
       },
       {

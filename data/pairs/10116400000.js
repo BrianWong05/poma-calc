@@ -946,9 +946,19 @@
         "kind": "passive",
         "effect": {
           "id": 11010104,
-          "notes": "首次陷入危機時回復自己的 HP，不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
       },
       {
@@ -1051,7 +1061,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 技術型（Trainer.role 3）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 衝刺型（sprint）取自 PoMaTools（meta.exRole 4，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2021-02-01 取自 PoMaTools 的 _startDate（1612159200000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null。",
       "「甜蜜聲援！」是訓練家招式，不耗計量槽（gauge 0），使用次數 2 次，對象是我方一位；石盤上掛在它身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。「讓我方變成附帶回復狀態」未模擬。",
-      "沒有模擬的被動：寶可夢招式下降Ｇ（把能力下降擴及對手全體）、無傷上場時附帶回復、首次危機時 HP 回復、被攻擊時防禦提升、被攻擊時招式計量槽增加（引擎不模擬我方被攻擊時的觸發）、睡眠無效Ｇ的「我方全體」部分。",
+      "沒有模擬的被動：寶可夢招式下降Ｇ（把能力下降擴及對手全體）、無傷上場時附帶回復、被攻擊時防禦提升、被攻擊時招式計量槽增加（引擎不模擬我方被攻擊時的觸發）、睡眠無效Ｇ的「我方全體」部分。",
       "「招式後招式計量槽增加２」30%、「招式後招式次數回復２」30%、「寶可夢出招後要害率↑１」20%、「寶可夢出招後特攻↑２」30% 都依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "「依對手攻擊降幅威力↑」每階 5%、最多 30% 沿用其他拍組檔對同類被動的寫法，遊戲表沒有直接給倍率。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000290，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"

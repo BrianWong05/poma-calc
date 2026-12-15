@@ -731,9 +731,21 @@
         "kind": "passive",
         "effect": {
           "id": 11012701,
-          "notes": "首次使出拍組招式時回復我方全體拍組的ＨＰ，不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
       },
       {
