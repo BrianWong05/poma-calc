@@ -200,10 +200,7 @@
   }
 
   // ───────────────────────── 我方拍組 ─────────────────────────
-  const immunities = passives => ({
-    statImmune: new Set(passives.flatMap(p => p.statImmune || [])),
-    cureFirst: new Set(passives.map(p => p.cureFirst).filter(Boolean)),
-  });
+  const cureFirstOf = passives => new Set(passives.map(p => p.cureFirst).filter(Boolean));
   // 潛力欄位最多可以填多少：沒勾 6★EX 是 6★EX 以前的每個階段各 20 級（天生 5★：20，4★：40，3★：60）；勾了是 0，6★EX 之後沒有成長潛力可用
   const potentialMax = (pair, slot) => (slot.ex6 ? 0 : (6 - (pair.rarity || 5)) * 20);
   // slot = { pairId, level, moveLevel, sa, ex6, exRole, potential（潛力等級，上限見 potentialMax）, grid:[cellId], lucky, gearPct（招式用）, gearSyncPct（拍組招式用）, extra:{atk,...}, moves:[moveId...] }
@@ -271,7 +268,7 @@
       critNext: false, seNext: false, freeNext: false,
       mega: false, maxUsed: false, uses: {}, depleted: new Set(), open: {}, firstSyncDone: false, firstAttackHitDone: false, firstHitDone: {},
       status: {}, cureUsed: {}, resistance: {},
-      ...immunities(passives),
+      cureFirst: cureFirstOf(passives),
     };
   }
 
@@ -872,7 +869,7 @@
             const targets = unitsFor(state, actor, ef.who, ctx);
             const affected = targets.filter(u => {
               if (ef.skipCapped && u.stages[ef.stat] >= 6) return false;
-              if (n >= 0 || !u.statImmune.has(ef.stat)) return true;
+              if (n >= 0 || reversesDrop(u) || !statGuarded(state, u, ef.stat)) return true;
               note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會降低`);
               return false;
             });
@@ -880,9 +877,12 @@
             // 「當自己的能力提高時，提高的階段變成２倍」：誰提高的都算；擊中要害率不在這 7 種能力裡
             const doubled = u => n > 0 && STAT_KEYS.includes(ef.stat) && u.passives.some(p => p.doublesOwnRaises);
             // 「當自己的能力降低時，不但不會降低反而等量提高該能力」：自己的招式造成的降低也算
-            const reversed = affected.filter(u => n < 0 && u.passives.some(p => p.reverseStatDrop));
+            const reversed = affected.filter(u => n < 0 && reversesDrop(u));
+            const dropped = [];
             for (const u of affected) {
+              const before = u.stages[ef.stat];
               u.stages[ef.stat] = clamp(u.stages[ef.stat] + (reversed.includes(u) ? -n : doubled(u) ? n * 2 : n), ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
+              if (reversed.includes(u) || u.stages[ef.stat] < before) dropped.push(u);
               if (u.stages[ef.stat] > 0) {
                 for (const m of u.moves) if (m.opensOnceStatRaised === ef.stat) u.open[m.id] = true;
               }
@@ -894,6 +894,7 @@
             for (const u of affected.filter(doubled)) note(state, `${u.name}的${STAT_ZH[ef.stat]}提升變成２倍（+${n * 2}）`);
             const cat = n > 0 || !normal.length ? 'statUp' : 'statDown';
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
+            for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
           } else {
             let absorbed = 0;
             for (const e of enemiesFor(state, ef.who, ctx)) {
@@ -1130,7 +1131,7 @@
     unit.sync = form.sync || opening.sync;
     unit.passives = opening.passives.map(p => (!p.fromGrid && !p.fromLucky && form.passives?.[p.id]) || p);
     unit.formScale = form.scale || null;
-    Object.assign(unit, immunities(unit.passives));
+    unit.cureFirst = cureFirstOf(unit.passives);
     const added = unit.moves.filter(m => !oldMoves.includes(m)).map(m => m.name).join('、');
     const parts = [form.name && `變成${form.name}`, added && `${form.name ? '' : '的'}招式換成${added}`, unit.sync !== oldSync && `拍組招式換成${unit.sync.name}`];
     note(state, `${src}${unit.name}${parts.filter(Boolean).join('，')}`);
@@ -2026,20 +2027,26 @@
 
   const ABNORMAL = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'];
   const INTERFERENCE = ['flinch', 'confusion', 'trap'];
-  /** u 會不會陷入 k：自己被動的 immune，或在場拍組（含自己）的 teamImmune；有 immuneIf 的要條件成立。中毒無效也擋劇毒 */
-  function usImmune(state, u, k) {
-    const blocks = (x, field) => x.passives.some(p => (p[field]?.includes(k) || (k === 'toxic' && p[field]?.includes('poison'))) && checkCond(state, x, p.immuneIf, {}));
-    return blocks(u, 'immune') || state.units.some(x => alive(x) && blocks(x, 'teamImmune'));
+  /** kinds 有沒有被擋下：自己被動的 own 欄位，或在場拍組（含自己）的 team 欄位有列到；有 immuneIf 的要條件成立 */
+  function guarded(state, u, own, team, ...kinds) {
+    const blocks = (x, field) => x.passives.some(p => kinds.some(k => p[field]?.includes(k)) && checkCond(state, x, p.immuneIf, {}));
+    return blocks(u, own) || state.units.some(x => alive(x) && blocks(x, team));
   }
+  /** u 不會陷入異常／妨害狀態 k。中毒無效也擋劇毒 */
+  const usImmune = (state, u, k) => guarded(state, u, 'immune', 'teamImmune', ...(k === 'toxic' ? ['toxic', 'poison'] : [k]));
+  /** u 的能力 stat 不會降低。自己有「能力下降反轉」的先反轉，不看這個（順序沒有資料，是推測） */
+  const statGuarded = (state, u, stat) => guarded(state, u, 'statImmune', 'teamStatImmune', stat);
+  const reversesDrop = u => u.passives.some(p => p.reverseStatDrop);
   /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null） */
   function hitUs(state, u, fx, src) {
     const cfg = state.cfg;
     if (fx.chance != null && fx.chance < 1 && !chanceHappens(state, fx.chance)) return null;
     if (fx.stat) {
-      if (fx.n < 0 && u.statImmune.has(fx.stat)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
+      if (fx.n < 0 && !reversesDrop(u) && statGuarded(state, u, fx.stat)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
-      const n = fx.n < 0 && u.passives.some(p => p.reverseStatDrop) ? -fx.n : fx.n;
+      const n = fx.n < 0 && reversesDrop(u) ? -fx.n : fx.n;
       u.stages[fx.stat] = clamp(before + n, -6, 6);
+      if (fx.n < 0 && (reversesDrop(u) || u.stages[fx.stat] < before)) fire(state, u, 'ownStatDrop', { actor: u });
       return u.stages[fx.stat] === before ? null : `${u.name}${STAT_ZH[fx.stat]}${n > 0 ? '+' : ''}${n}`;
     }
     if (fx.status) {

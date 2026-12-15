@@ -791,9 +791,10 @@
         "kind": "passive",
         "name": "冰雹時全種類下降無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          "immuneIf": { "k": "weather", "key": "hail" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為冰雹時，所有的能力都不會降低。"
       },
       {

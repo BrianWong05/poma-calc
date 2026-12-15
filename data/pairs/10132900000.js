@@ -913,9 +913,10 @@
         "kind": "passive",
         "name": "玉蟲領域時全種類↓無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          "immuneIf": { "k": "zone", "type": "bug" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為玉蟲領域時，所有的能力都不會降低。"
       },
       {

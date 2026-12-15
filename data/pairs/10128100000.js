@@ -1085,9 +1085,10 @@
         "kind": "passive",
         "name": "妖精領域時全種類下降無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          "immuneIf": { "k": "zone", "type": "fairy" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為妖精領域時，所有的能力都不會降低。"
       },
       {

@@ -170,11 +170,13 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」 (attack moves only; status moves keep their cost). Negative = costs more: 「計量槽消耗增加威力提升Ｎ」 is -1 plus `power: [{ scope: 'move', value: N × 0.1 }]`
   typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list ('any' = every type; optional moveId = only that move); a spread move uses the selected target's weakness for everyone it hits; `moveType` triggers see the new type
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
-  reverseStatDrop: true,            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」: drops from foes and from this pair's own moves
+  reverseStatDrop: true,            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」: drops from foes and from this pair's own moves. It comes before any `statImmune` / `teamStatImmune` (a guess: no pair has both itself)
   ignoreBurn: true,                 // 「無視灼傷狀態所造成的攻擊下降」: this pair's own burn does not lower its physical attack
   immune: ['poison', 'toxic'],      // 「不會陷入中毒狀態和劇毒狀態」: this pair never gets these statuses, from foes or from its own moves. 異常狀態 = paralysis poison toxic burn sleep freeze; 畏縮、混亂、束縛 = flinch confusion trap
   teamImmune: ['burn'],             // 「我方全體拍組不會陷入灼傷狀態」: the same for every pair on the team (this one too) while this pair is on the field
-  immuneIf: 'sunny',                // 「當天氣為日照強烈時，…不會陷入…」: Cond for this passive's `immune` / `teamImmune`, checked when the status would land; a status the pair already has stays
+  statImmune: ['def', 'spd'],       // 「防禦和特防都不會降低」: drops from foes and from this pair's own moves. 所有的能力 = atk def spa spd spe acc eva crit
+  teamStatImmune: ['def'],          // 「我方全體拍組的防禦不會降低」: the same for every pair on the team (this one too) while this pair is on the field
+  immuneIf: 'sunny',                // 「當天氣為日照強烈時，…不會陷入…／…不會降低」: Cond for this passive's `immune` / `teamImmune` / `statImmune` / `teamStatImmune`, checked when the status or drop would land; a status the pair already has and stages already lost stay
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
@@ -232,6 +234,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / one third or below (including the opening HP set in the calculator).
 - `hpDrop` (在自己的ＨＰ首次剩下６０％以下時): every time this pair's HP goes down. Give the threshold with `if: { k: 'hpAtMost', n: 60 }`, and add `firstForTrigger: true` for 首次. For half and one third use `firstHalfHp` / `firstPinch`. When the HP of several pairs is set at once, these triggers look at the HP as it was set, before any passive heals.
 - 「在自己的ＨＰ剩下一半以下時，會減少自己的「X」的使用次數１次並…」 is `firstHalfHp` with `spendUse`. The text has no 首次, but only the first time is counted, so the calculator can still show a pair at 50% or below (「開場前已觸發」). The same goes for 「受到招式或拍組招式攻擊後，在自己的ＨＰ剩下一半以下時」: the HP drops are typed in by hand and stand for foes' attacks.
+- `ownStatDrop` (當自己的某項能力降低時): one of this pair's stats went down, whoever lowered it. Fires once for each stat (a guess for moves that lower several). A drop turned into a raise by `reverseStatDrop` counts; one that was blocked, or a stat already at −6, does not.
 - `teamPinch` (我方陷入危機時): any pair on the team drops to one third or below. Pairs that drop at the same time (the opening HP) count once. There is no 首次, so it fires again on the next drop; the calculator has a checkbox that turns it off.
 - `teamSetCircle` (當我方將我方場地變成任一鬥陣時): any pair on the team, including this one, sets a circle.
 - 「我方隊伍使出拍組招式後」 is `teamSync` (any pair's sync move), not `afterSync` (this pair's own).
