@@ -401,7 +401,7 @@
     for (const p of unit.passives) {
       if (ctx.reentry && /首次上場時/.test(p.desc || '')) continue;
       for (const tr of p.triggers || []) {
-        if (tr.on !== on) continue;
+        if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))) continue;
         if (tr.first && ctx.notFirst) continue;
         if (tr.firstMoveUse && ctx.notFirstMoveUse) continue;
         if (tr.kind && ctx.kind !== tr.kind) continue;

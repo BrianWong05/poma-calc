@@ -181,7 +181,8 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, requireHi
 - `moveId` / `group` / `cat`: restrict to a specific move (grid passives attached to one move), to buddy moves (`group: 'buddy'` for 同步招式), or to a category
 - `moveType` (「X屬性攻擊時…」): only when the move used is of that type (`ctx.move.type`, e.g. `'bug'`). Pair with `on: 'afterAttackHit'` and `who: 'hitTargets'`.
 - 「效果絕佳時…」 on a trigger is `if: 'superEffective'`: at least one target hit is weak to the move's type.
-- Trainer moves and items (`group: 'trainer'` / `'item'`) only fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`.
+- `afterMoveOrTrainer` matches either `afterMove` or `afterTrainer` for the user, including items. Use with `requireHit: true` for 招式後計數加速１. Sync and max moves are excluded.
+- Trainer moves and items (`group: 'trainer'` / `'item'`) fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`.
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - `firstMoveUse: true` (首次招式成功時): only the first successful use of that move.
 - `firstDepleteMove` with `moveId` (當「X」的使用次數首次變成０時): fires once, when that move's uses first run out.

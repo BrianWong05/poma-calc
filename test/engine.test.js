@@ -3111,4 +3111,28 @@ t('說明寫了機率的計數加速、下次不消耗計量槽、特殊增強�
   }
 });
 
+t('招式後計數加速１也適用於訓練家招式和道具，小遙須先超級進化', () => {
+  for (const [id, moveId, mega = false, expected = 1] of [
+    ['10000000000', 10000], ['10066010000', 10660],
+    ['10118500000', 11185], ['10118500000', 19000],
+    ['10126100000', 11261, false, 0], ['10126100000', 11261, true],
+    ['10158000000', 11580],
+  ]) {
+    const run = chanceAssume => {
+      const pair = realPair(id);
+      const grid = id === '10118500000' ? [1011850015] : [];
+      const st = battle(pair, {
+        team: [{ pairId: id, level: 150, moveLevel: 5, grid }, null, null],
+        pairs: { [id]: pair },
+        config: { foeActs: false, chanceAssume },
+      });
+      st.units[0].mega = mega;
+      const r = E.act(st, { slot: 0, kind: 'trainer', moveId, allyTarget: 0 });
+      assert.ok(!r.error, id + ' ' + r.error);
+      return st.syncCd;
+    };
+    assert.strictEqual(run('skip') - run('apply'), expected, id + ' ' + moveId);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
