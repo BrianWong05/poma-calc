@@ -1314,10 +1314,13 @@
       checkCond(state, unit, p.statMultiplier.cond, {}));
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
+    // 「連續招式次數最大化」：這一招的連續攻擊次數固定變成 n 次
+    const maxHits = unit.passives.find(p => p.maxHits?.moveId === move.id && checkCond(state, unit, p.maxHits.cond, {}))?.maxHits.n;
+
     function statsFor(isCrit) {
       const isPhys = move.cat === 'phys';
       const sk = attackStat;
-      const dk = isPhys ? 'def' : 'spd';
+      const dk = move.defStat || (isPhys ? 'def' : 'spd');   // defStat：「不根據對手的特防，而根據對手的防禦給予傷害」
       let rawA = unit.base[sk];
       if (unit.mega && unit.pair.megaScale) rawA = megaStat(unit, sk);
       rawA += unit.flat[sk];
@@ -1368,7 +1371,7 @@
         if (rb > 0) mul(REBUFF_UP[rb], `${TYPE_ZH[type]}屬性抵抗 +${rb}`);
         if (rbNormal < 0) mul(REBUFF_DOWN[-rbNormal], `一般屬性抵抗 ${rbNormal}`);
       }
-      if (move.hitCount) mul(move.hitCount, `連續攻擊估算 ${move.hitCount} 次`);
+      if (move.hitCount) mul(maxHits || move.hitCount, maxHits ? `連續攻擊 ${maxHits} 次` : `連續攻擊估算 ${move.hitCount} 次`);
       // 爆擊狀態（只對寶可夢招式）
       if (kind === 'move' && (move.cat === 'phys' ? e.brk.phys : e.brk.spec) > 0) mul(1.5, `${move.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
       // 多目標
@@ -1393,7 +1396,7 @@
       const pw = powerFor(isCrit);
       const st = statsFor(isCrit);
       const mu = multFor(isCrit);
-      const hits = move.hits || 1;
+      const hits = (move.hits && maxHits) || move.hits || 1;
       const core = pw.p * st.A * 0.5 / st.D * mu.m;
       const per = ROLLS.map(r => Math.min(DAMAGE_CAP, Math.floor(core * r)));
       return { pw, st, mu, hits, capped: Math.floor(core) > DAMAGE_CAP, min: per[0] * hits, max: per[10] * hits, avg: per.reduce((a, b) => a + b, 0) / per.length * hits };

@@ -467,9 +467,10 @@
         "kind": "passive",
         "effect": {
           "id": 13030201,
-          "notes": "連續攻擊的次數達到最大：引擎的冰錐用估算次數（hitCount 3），不會隨這個格子變成 5 次，未模擬。"
+          "maxHits": { "moveId": 333, "n": 5 },
+          "notes": "冰錐固定連續攻擊 5 次（２～５次的最大值），以 maxHits 表示。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己使出有連續效果的招式且招式成功時，連續攻擊的次數會達到最大。"
       },
       {
@@ -1036,7 +1037,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。首次推出日期 2020-07-31 取自 PoMaTools 的 _startDate（1596175200000，UTC 06:00），資料版本 brybry 2.75。",
       "體系 物理攻擊型（Trainer.role 0）／EX體系 sprint（exRole 4）：這個版本的 Trainer 表沒有 exRole／EX 欄位（舊拍組在 v2.70 才補上 EX 體系，見 PoMaTools date.exRoleDate 2026/07/07），exRole 取自 PoMaTools（meta.exRole 4）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。",
       "寶可夢是穿山王（阿羅拉的樣子）（MonsterBase formId 70001）。沒有極巨化、超級進化或超覺醒資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組）。",
-      "冰錐「連續攻擊對手２～５次」的次數是隨機的，引擎用 hitCount 3 估算；石盤「連續招式次數最大化」不會把次數改成 5 次，未模擬。",
+      "冰錐「連續攻擊對手２～５次」的次數是隨機的，引擎用 hitCount 3 估算；開了石盤「連續招式次數最大化」時固定 5 次（maxHits）。",
       "沒有模擬的石盤被動：冰雹時 HP 回復（只影響我方 HP）。冰雹無效只影響我方受傷。「冰雹時威力提升５」「對手冰凍時威力提升３」「對手畏縮時威力提升２」「拍組招式效果絕佳時威力↑３」「對手畏縮時拍組招式↑５」「對手冰凍時拍組招式↑５」依通用規則階級 × 10%，遊戲資料沒有直接給百分比；「冰雹時招式計量槽加速２」用引擎的 gaugeAccel。",
       "「招式後招式計量槽增加３」是 40% 機率、「招式後招式次數回復２」是 30% 機率、「寶可夢出招後防禦↑２」「對手中招後賦予冰凍２」是 30% 機率（MoveAndPassiveSkillDigit），都依「有機率的追加效果」設定表示；冰柱墜擊的 30% 畏縮同理。",
       "力量強化（19010）、沉著冷靜！（10904）屬於道具／訓練家招式，石盤上附在它們身上的被動（招式次數回復）用 afterTrainer 觸發。",

@@ -682,4 +682,14 @@ t('真的擲骰：開場（上場時）抽到的結果另外列出，跟著整�
   assert.deepStrictEqual(run(7, 'skip').startRolls, []);
 });
 
+t('對手卡片的能力欄位：看對手防禦的特殊招式（卡露妮（鎧甲））要列防禦，只有一般特殊招式時只列特防', () => {
+  const defsOf = id => {
+    const pair = require(path.join(root, 'data', 'pairs', id + '.js'));
+    return M.run(ctx({ pairs: { [id]: pair }, team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions: [] })).profile;
+  };
+  const diantha = defsOf('10158400000'), plain = defsOf('10158000000');
+  assert.deepStrictEqual([diantha.cats, [...diantha.defs].sort()], [['spec'], ['def', 'spd']]);
+  assert.deepStrictEqual([plain.cats, plain.defs], [['spec'], ['spd']]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
