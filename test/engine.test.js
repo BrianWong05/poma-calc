@@ -1672,14 +1672,14 @@ t('小春 閃電猛衝／Ｖ・閃電猛衝、小青 全開猛撞／Ｓ・全開
   }
 });
 
-t('小智：石盤「打雷：危機時威力提升５」只在 HP 25% 以下時讓打雷 +50%', () => {
+t('小智：石盤「打雷：危機時威力提升５」只在 HP 不超過最大值的三分之一時讓打雷 +50%', () => {
   const pair = require('../data/pairs/10264000000.js');
   const st = gridBattle('10264000000', [1026400044]);
   const u = st.units[0];
   const lines = m => JSON.stringify(E.calcDamage(st, u, m, 'center', { forceCrit: false }).lines);
   const thunder = pair.moves.find(m => m.id === 87), buddy = pair.moves.find(m => m.id === 6001);
   assert.doesNotMatch(lines(thunder), /危機時威力提升５/);
-  u.hpPct = 25.1;
+  u.hpPct = 33.34;
   assert.doesNotMatch(lines(thunder), /危機時威力提升５/);
   u.hpPct = 25;
   assert.match(lines(thunder), /打雷：危機時威力提升５ \+50%/);
@@ -1707,16 +1707,16 @@ t('小春「貪吃鬼引擎」電氣場地時特攻 ×1.3、小青「肚子咕�
   }
 });
 
-t('小智：「首次危機時」的被動和石盤在 HP 第一次降到 25% 以下時各發動一次', () => {
+t('小智：「首次危機時」的被動和石盤在 HP 第一次降到最大值的三分之一以下時各發動一次', () => {
   const st = gridBattle('10264000000', [1026400041, 1026400045]);
   const u = st.units[0];
   const now = () => [u.upNext.spec, u.stages.eva, st.syncCd];
   st.syncCd = 9;
   E.setAllyHp(st, u, 50);
   assert.deepStrictEqual(now(), [0, 0, 9]);
-  E.setAllyHp(st, u, 25.1);
+  E.setAllyHp(st, u, 33.34);
   assert.deepStrictEqual(now(), [0, 0, 9]);
-  E.setAllyHp(st, u, 25);
+  E.setAllyHp(st, u, 100 / 3);
   assert.deepStrictEqual(now(), [2, 3, 6]);
   E.setAllyHp(st, u, 100);
   E.setAllyHp(st, u, 10);
@@ -1727,14 +1727,14 @@ t('小智：「首次危機時」的被動和石盤在 HP 第一次降到 25% �
   assert.deepStrictEqual([plain.units[0].upNext.spec, plain.units[0].stages.eva, plain.syncCd], [2, 0, 9]);
 });
 
-t('赤紅（妙蛙花）、明耀、生彩：「首次危機時」的效果在 HP 第一次降到 25% 以下時發動', () => {
+t('赤紅（妙蛙花）、明耀、生彩：「首次危機時」的效果在 HP 第一次降到最大值的三分之一以下時發動', () => {
   const setup = (id, slot) => {
     const pair = require(`../data/pairs/${id}.js`);
     const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, ...slot }, null, null], pairs: { [pair.id]: pair } });
     return [st, st.units[0]];
   };
   const [red, r] = setup('10000800001', { grid: [1000080123] });
-  E.setAllyHp(red, r, 30);
+  E.setAllyHp(red, r, 34);
   assert.strictEqual(r.upNext.spec, 0);
   E.setAllyHp(red, r, 20);
   assert.strictEqual(r.upNext.spec, 2);
@@ -2449,7 +2449,7 @@ const finalPower = (st, move) => Number(Object.fromEntries(E.calcDamage(st, st.u
 
 t('石盤：首次危機時攻擊+2、首次ＨＰ減半時閃避率+2，HP 沒降到門檻不發動', () => {
   const pinch = gridPair('10007400000', 1000740043);
-  for (const b of pinch) E.setAllyHp(b, b.units[0], 30);
+  for (const b of pinch) E.setAllyHp(b, b.units[0], 34);
   assert.strictEqual(stageDiff(pinch, 'atk'), 0);
   for (const b of pinch) E.setAllyHp(b, b.units[0], 20);
   assert.strictEqual(stageDiff(pinch, 'atk'), 2);
@@ -4448,7 +4448,7 @@ t('首次危機、首次半血、首次 60% 時回復自己的 HP，只有第一
     E.setAllyHp(st, u, to);
     assert.strictEqual(u.hpPct, to, id + ' 第二次');
   }
-  assert.strictEqual(dropTo('10003900000', 26, cell('10003900000', '首次危機時ＨＰ回復４')).units[0].hpPct, 26);
+  assert.strictEqual(dropTo('10003900000', 34, cell('10003900000', '首次危機時ＨＰ回復４')).units[0].hpPct, 34);
   assert.strictEqual(dropTo('10111000000', 61, cell('10111000000', '首次ＨＰ６０％時ＨＰ回復4')).units[0].hpPct, 61);
 });
 
@@ -4586,11 +4586,63 @@ t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：�
   assert.strictEqual(run('10335000000', true), true);
 });
 
+// ── 開放條件看自己的 HP ──
+t('開放條件寫自己的 HP 或危機的招式：都要有 requires，門檻照說明文字，不到就封印', () => {
+  const fs = require('fs'), num = z => +z.replace(/[０-９]/g, d => '０１２３４５６７８９'.indexOf(d)), bad = [];
+  let n = 0;
+  for (const f of fs.readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const id = f.slice(0, -3);
+    const p = realPair(id), all = [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+    for (const m of [...all, ...all.flatMap(x => x.overrideIf?.set.desc ? [x.overrideIf.set] : [])]) {
+      if (!/^【開放條件】自己[^【]*(ＨＰ|危機)/.test(m.desc || '')) continue;
+      n++;
+      if (!m.requires) bad.push(`${id} ${m.name}：沒有 requires`);
+      if (!p.moves.includes(m)) continue;   // 換過形態才有的招式，門檻另外測（越橘）
+      const open = m.desc.match(/^【開放條件】自己(?:的ＨＰ為([０-９]+)％以上|(的ＨＰ全滿)|(沒有陷入危機))時/);
+      if (!open) { bad.push(`${id} ${m.name}：這個測試還不認得的 HP 條件`); continue; }
+      const [ok, no] = open[1] ? [num(open[1]), num(open[1]) - 1] : open[2] ? [100, 99] : [33.34, 100 / 3];
+      const st = duo(id), u = st.units[0];
+      const why = hp => { u.hpPct = hp; return E.availableActions(st, 0).find(x => x.move.id === m.id).why; };
+      if (why(ok)) bad.push(`${id} ${m.name}：HP ${ok}% 應該開放，卻是「${why(ok)}」`);
+      if (why(no) !== `尚未開放（${open[0].replace('【開放條件】', '')}）`) bad.push(`${id} ${m.name}：HP ${no}% 應該封印，卻是「${why(no)}」`);
+    }
+  }
+  assert.deepStrictEqual([bad, n], [[], 12]);
+});
+
+t('越橘（便裝）超級進化後同步招式換成「出奇一擊・反」：威力 150、HP 不到 50% 才開放、吃「反」的石盤、隨機效果兩次', () => {
+  const id = '10048800001', FRONT = 6131, BACK = 6132;
+  const cells = move => realPair(id).grid.filter(c => c.moveId === move).map(c => c.cell);
+  const after = (grid, config) => {   // 首次拍組招式：超級進化，HP 掉到 40%
+    const st = squad([id, '10090000000'], { grid }); Object.assign(st.cfg, config);
+    syncNow(st); st.gauge = 6;
+    return st;
+  };
+  const buddy = st => E.availableActions(st, 0).find(a => a.move.group === 'buddy');
+  const before = duo(id);
+  assert.deepStrictEqual([buddy(before).move.id, buddy(before).move.power, buddy(before).ok], [FRONT, 100, true]);
+  assert.strictEqual(useMove(before, BACK).move?.name, '出奇一擊・正');   // 模擬器把選了「反」的那一步移到拍組招式前面
+  const st = after([]), u = st.units[0];
+  assert.deepStrictEqual([u.hpPct, buddy(st).move.name, buddy(st).move.power, buddy(st).ok], [40, '出奇一擊・反', 150, true]);
+  u.hpPct = 50;
+  assert.strictEqual(buddy(st).why, '尚未開放（自己的ＨＰ不到５０％時）');
+  u.hpPct = 40;
+  const power = grid => fxLines(after(grid), moveOf(st, FRONT))['最終威力'];
+  assert.notStrictEqual(power(cells(BACK)), power([]));
+  assert.strictEqual(power(cells(FRONT)), power([]));
+  for (const moveId of [FRONT, BACK]) {   // 計算頁用原本的編號，模擬器用現在的編號
+    const b = after([], { randomAssume: 'best' }), [me, mate] = b.units;
+    me.upNext.phys = mate.upNext.phys = 0;
+    assert.ok(useMove(b, moveId).dmg > 0);
+    assert.deepStrictEqual([me.upNext.phys, mate.upNext.phys], [6, 2]);   // 自己 +4，我方全體 +2
+  }
+});
+
 t('我方陷入危機時（彼特（競技服））：消耗迷你傷藥Ｇ回復全體，好幾組一起陷入危機也只有一次', () => {
   const st = healTeam('10246800000', { hp: 100 });
   E.setAlliesHp(st, [[st.units[1], 20], [st.units[2], 25]]);
   assert.deepStrictEqual([hpOf(st), st.units[0].uses[19001]], [[100, 60, 65], 1]);
-  E.setAllyHp(st, st.units[2], 26);
+  E.setAllyHp(st, st.units[2], 34);
   assert.strictEqual(st.units[0].uses[19001], 1);
   E.setAllyHp(st, st.units[2], 10);
   assert.deepStrictEqual([hpOf(st), st.units[0].uses[19001]], [[100, 100, 50], 2]);

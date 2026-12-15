@@ -152,6 +152,8 @@
         "gauge": 2,
         "uses": 0,
         "target": "allyAll",
+        "requires": { "k": "not", "of": "pinch" },
+        "requiresLabel": "自己沒有陷入危機時",
         "onUse": [
           {
             "op": "cure",
@@ -210,7 +212,7 @@
             }
           }
         ],
-        "notes": "開放條件「自己沒有陷入危機時」、封印條件「自己陷入危機時」未模擬（引擎假設自己沒有陷入危機，招式一直可用）。"
+        "notes": "開放和封印條件以 requires 表示：使出的當下檢查自己的 HP。"
       },
       {
         "id": 12914,

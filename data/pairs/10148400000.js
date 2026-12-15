@@ -221,7 +221,7 @@
         },
         "requiresLabel": "超級進化後取代暗影爪",
         "hideWhenUnavailable": true,
-        "notes": "MonsterVariation form 1 的 move1Id：超級詛咒娃娃把第 1 格的暗影爪換成影子偷襲（Move 標籤 QuickMove，快攻）；石盤和被動的「快攻招式後…」只對這個招式發動。引擎沒有招式欄位替換，用 requires mega／notMega 顯示取代，快攻的出手時間（先制）未模擬。"
+        "notes": "MonsterVariation form 1 的 move1Id：超級詛咒娃娃把第 1 格的暗影爪換成影子偷襲（Move 標籤 QuickMove，快攻）；石盤和被動的「快攻招式後…」只對這個招式發動。用 requires mega／notMega 顯示取代，快攻的出手時間（先制）未模擬。"
       }
     ],
     "sync": {
@@ -762,7 +762,7 @@
               "cond": "pinch"
             }
           ],
-          "notes": "等級 3 → +30%（通用規則：等級 × 10%），條件 pinch（HP 25% 以下）。"
+          "notes": "等級 3 → +30%（通用規則：等級 × 10%），條件 pinch（HP 不超過最大值的三分之一）。"
         },
         "encoded": true,
         "desc": "在陷入危機時，會提高招式的威力。"

@@ -572,6 +572,7 @@
     note(state, `${e.mon}的${STATUS_ZH[k]}解除，${state.cfg.nullSec} 秒內不會再陷入異常／妨害`);
   }
 
+  const PINCH_HP_PCT = 100 / 3;
   function setAllyHp(state, unit, percent) { setAlliesHp(state, [[unit, percent]]); }
   // list：[[拍組, HP%], …]。全部改完才發動，門檻看剛設定的 HP：前一組的回復不會讓後一組的被動漏掉
   function setAlliesHp(state, list) {
@@ -589,12 +590,12 @@
         unit.halfHpUsed = true;
         fire(state, unit, 'firstHalfHp', { actor: unit });
       }
-      if (hp <= 25 && !unit.pinchUsed) {
+      if (hp <= PINCH_HP_PCT && !unit.pinchUsed) {
         unit.pinchUsed = true;
         fire(state, unit, 'firstPinch', { actor: unit });
       }
     }
-    if (changed.some(([, from, hp]) => from > 25 && hp <= 25)) for (const u of state.units) if (u && !u.teamPinchOff) fire(state, u, 'teamPinch', {});
+    if (changed.some(([, from, hp]) => from > PINCH_HP_PCT && hp <= PINCH_HP_PCT)) for (const u of state.units) if (u && !u.teamPinchOff) fire(state, u, 'teamPinch', {});
   }
 
   // 「異常／妨害／下降／提升機率提升」：只提高寶可夢招式本身的追加效果（被動觸發的效果、拍組招式不算）。
@@ -1144,10 +1145,11 @@
     const tgt = ctx.targetEnemy;
     switch (c.k) {
       case 'hpReduced': return unit.hpPct < 100;
-      case 'pinch': return unit.hpPct <= 25;
+      case 'pinch': return unit.hpPct <= PINCH_HP_PCT;
       // 看觸發當下的 HP（ctx.hpPct：剛降到的、或使出招式時的），同一次已經回復的不算
       case 'hpAtMost': return (ctx.actor === unit && ctx.hpPct !== undefined ? ctx.hpPct : unit.hpPct) <= c.n;
       case 'hpAtLeastHalf': return unit.hpPct >= 50;
+      case 'hpAtLeast': return unit.hpPct >= c.n;
       case 'targetHpHalf': return !!tgt && tgt.hp <= tgt.maxHp / 2;
       case 'superEffective': return !!ctx.superEffective;
       case 'crit': return !!ctx.crit;
@@ -1236,7 +1238,7 @@
     }
   }
 
-  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、下次增強的高低；只看這組拍組自己，所以不用 state）成立時換掉的欄位
+  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、超級進化、下次增強的高低；只看這組拍組自己，所以不用 state）成立時換掉的欄位
   function moveInForm(unit, move) {
     if (unit.tera && move?.teraOverride) return { ...move, ...move.teraOverride, teraOverride: null };
     const o = move?.overrideIf;
@@ -1789,7 +1791,7 @@
     let move;
     if (action.kind === 'sync') move = u.sync;
     else if (action.kind === 'max') move = u.max;
-    else move = u.moves.find(m => m.id === action.moveId);
+    else move = u.moves.find(m => m.id === action.moveId || m.overrideIf?.set.id === action.moveId);   // 會換招的欄位，用哪一招的編號都可以；實際使出的看當下的樣子
     move = moveInForm(u, move);
     if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
     const replacementBlock = move.target === 'ally1' && state.units[action.allyTarget]?.ko
@@ -2318,7 +2320,7 @@
   }
 
   return {
-    EXPLOSION, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
+    PINCH_HP_PCT, EXPLOSION, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };

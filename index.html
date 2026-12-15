@@ -867,7 +867,7 @@ const reset = () => undoable('top', () => (S.fromSim ? '已全部重設，隊伍
 const fld = (label, control, note) => h('label', { class: 'fld' }, h('span', null, label, note || null), control);
 const grp = (label, control, note) => h('div', { class: 'fld' }, h('span', null, label, note || null), control);
 function hpBadge(pct, showValue = true) {
-  const [tone, label] = pct === 0 ? ['faint', '瀕死'] : pct <= 25 ? ['pinch', '危機'] : pct <= 50 ? ['low', '半血以下']
+  const [tone, label] = pct === 0 ? ['faint', '瀕死'] : pct <= E.PINCH_HP_PCT ? ['pinch', '危機'] : pct <= 50 ? ['low', '半血以下']
     : pct < 100 ? ['reduced', '非滿血'] : ['full', '滿血'];
   return h('span', { class: 'hp-badge hp-' + tone }, showValue ? `HP ${+pct.toFixed(2)}% · ${label}` : label);
 }

@@ -157,6 +157,8 @@
         "gauge": 1,
         "uses": 3,
         "target": "oppAll",
+        "requires": "hpAtLeastHalf",
+        "requiresLabel": "自己的ＨＰ為５０％以上時",
         "noSpread": true,
         "onUse": [
           {
@@ -1270,8 +1272,7 @@
       }
     ],
     "notes": [
-      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "同步招式與訓練家招式的 HP 條件以 HP 至少一半計算。"
+      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

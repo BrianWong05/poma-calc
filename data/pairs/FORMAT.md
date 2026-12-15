@@ -90,7 +90,8 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
-  overrideIf: { cond: { k: 'form', form: 'dance' }, set: { type: 'fighting' } },   // fields that change while `cond` holds, decided when the move is chosen. `cond` may only look at the pair itself: form, physBoostHigher, physBoost, specialBoost
+  requires: { k: 'not', of: 'pinch' }, requiresLabel: '自己沒有陷入危機時',   // 【開放條件】 (see Open conditions below): sealed while this Cond is false. The label is shown as 「尚未開放（…）」; use the official text. The calculator page still works out the damage of a sealed buddy move and adds that label as a warning; other moves and the simulator are blocked
+  overrideIf: { cond: { k: 'form', form: 'dance' }, set: { type: 'fighting' } },   // fields that change while `cond` holds, decided when the move is chosen. `cond` may only look at the pair itself: form, mega, physBoostHigher, physBoost, specialBoost. When a mega form has another move in that slot (MonsterVariation move1Id–move4Id), put that move in `set` with its own `id`, so the grid cells of that id apply. Older files list both moves in `moves` instead, with `requires: 'notMega'` / `'mega'` and `hideWhenUnavailable: true`; that works too, but such a move cannot have an open condition of its own without being hidden
   anim: 5.94,                       // optional: measured base animation in battle-timer seconds (effect pop-ups are added on top)
   animTotal: 9.3 | [19.0, 13.8],    // optional: measured WHOLE time of the move incl. the pop-ups it always shows;
                                     // an array is [1st use, 2nd use, …], the last value repeats. Pop-ups are NOT added on top.
@@ -99,7 +100,12 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
 }
 ```
 
-Open conditions such as 自己沒有陷入危機時 (not in a pinch) are not modelled (the engine assumes the pair is healthy); mention them in `notes`.
+Open conditions (【開放條件】…【封印條件】…): the field depends on the seal condition.
+- The seal is the exact opposite (自己沒有陷入危機時 / 自己陷入危機時): `requires`, checked each time the move is chosen. For a status on the foes use `{ k: 'enemyStatus' }`; the `target…` conditions never hold here, because no target is passed.
+- A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
+- 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
+- The seal is 使出此招式時: `lockedUntilTeamSync` (我方隊伍使出１次拍組招式時), `lockedUntilOwnSync` (自己使出１次拍組招式時) or `lockedUntilOwnMove` (自己使出１次招式時).
+- What the engine cannot check (受到Ｎ次招式攻擊時, 自己使出２次招式時) is treated as open; say so in `notes`.
 
 While a pair is terastallized the engine multiplies its Pokémon moves and buddy moves of the pair's `type` (the Tera Type) by 1.5 on its own; the tera move and sync moves are not boosted. Do not put this ×1.5 on the moves. A Stellar form's ×2 is the move's own `teraOverride.powerMultiplier`. The engine applies this form multiplier to the move's own power before the grid's 「威力+N」 is added (220×2＋2, checked against in-game damage).
 
@@ -221,10 +227,10 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `beforeMove` (在使出水屬性的招式前), with `moveType`: before a Pokémon move or buddy move deals damage, so a form change already counts for that move.
 - `crossHalfHp` (在自己的ＨＰ剩下一半以下時變成…，一半以上時變回…): every time this pair's HP goes from above 50% to 50% or below, or back.
 - `beforeFaint` (陷入瀕死狀態前): just before this pair faints, while its own stages and boosts still count. `allyFainted` (當我方隊伍的成員陷入瀕死狀態時) fires for the pairs still standing.
-- `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / 25% or below (including the opening HP set in the calculator).
-- `hpDrop` (在自己的ＨＰ首次剩下６０％以下時): every time this pair's HP goes down. Give the threshold with `if: { k: 'hpAtMost', n: 60 }`, and add `firstForTrigger: true` for 首次. For 50% and 25% use `firstHalfHp` / `firstPinch`. When the HP of several pairs is set at once, these triggers look at the HP as it was set, before any passive heals.
+- `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / one third or below (including the opening HP set in the calculator).
+- `hpDrop` (在自己的ＨＰ首次剩下６０％以下時): every time this pair's HP goes down. Give the threshold with `if: { k: 'hpAtMost', n: 60 }`, and add `firstForTrigger: true` for 首次. For half and one third use `firstHalfHp` / `firstPinch`. When the HP of several pairs is set at once, these triggers look at the HP as it was set, before any passive heals.
 - 「在自己的ＨＰ剩下一半以下時，會減少自己的「X」的使用次數１次並…」 is `firstHalfHp` with `spendUse`. The text has no 首次, but only the first time is counted, so the calculator can still show a pair at 50% or below (「開場前已觸發」). The same goes for 「受到招式或拍組招式攻擊後，在自己的ＨＰ剩下一半以下時」: the HP drops are typed in by hand and stand for foes' attacks.
-- `teamPinch` (我方陷入危機時): any pair on the team drops to 25% or below. Pairs that drop at the same time (the opening HP) count once. There is no 首次, so it fires again on the next drop; the calculator has a checkbox that turns it off.
+- `teamPinch` (我方陷入危機時): any pair on the team drops to one third or below. Pairs that drop at the same time (the opening HP) count once. There is no 首次, so it fires again on the next drop; the calculator has a checkbox that turns it off.
 - `teamSetCircle` (當我方將我方場地變成任一鬥陣時): any pair on the team, including this one, sets a circle.
 - 「我方隊伍使出拍組招式後」 is `teamSync` (any pair's sync move), not `afterSync` (this pair's own).
 - On a grid passive bound to one move (type 8), 「首次使出招式攻擊成功時」 means that move's first hit: use `moveId` + `firstMoveUse`, not `first` (which means the pair's first hit with any move).
@@ -232,7 +238,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - 「若使出有連續效果的招式，則在每次攻擊命中時…」: `afterAttackHit` fires once per action. For a move with `hits: N`, add a second trigger with that `moveId` repeating the effect N − 1 times.
 
 Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {k:'weather', key}, {k:'usesLeft', moveId, n}, {k:'circle', key}, targetStatus, targetConfused, targetFlinched, {k:'targetBreak', cat}, unscathed (the pair's HP is at 100%), mega, {k:'selfStatUp', stat}, firstUse, {k:'zone', type}, sunny,
-{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP 25% or below), {k:'hpAtMost', n} (own HP n% or below; on `hpDrop` the HP it dropped to, on a move the HP when the move was used, so a heal in the same action does not count), hpAtLeastHalf (own HP 50% or above), targetHpHalf (the target's remaining HP is half or below), gaugeAccel (我方招式計量槽加速狀態, excludes passive gauge speed bonuses), anyField (any weather, terrain or zone; this is 「天氣、場地或領域變化時」, a lasting state like its opposite 天氣正常時 = 「天氣沒有變化時」, not only the moment it changes), physBoost / specialBoost (own 下次物理／特殊增強 > 0), physBoostHigher (own 下次物理增強 is higher than 下次特殊增強),
+{k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP one third or below), {k:'hpAtMost', n} (own HP n% or below; on `hpDrop` the HP it dropped to, on a move the HP when the move was used, so a heal in the same action does not count), hpAtLeastHalf (own HP 50% or above), {k:'hpAtLeast', n} (own HP n% or above), targetHpHalf (the target's remaining HP is half or below), gaugeAccel (我方招式計量槽加速狀態, excludes passive gauge speed bonuses), anyField (any weather, terrain or zone; this is 「天氣、場地或領域變化時」, a lasting state like its opposite 天氣正常時 = 「天氣沒有變化時」, not only the moment it changes), physBoost / specialBoost (own 下次物理／特殊增強 > 0), physBoostHigher (own 下次物理增強 is higher than 下次特殊增強),
 {k:'and', of: [Cond, ...]}, {k:'or', of: [Cond, ...]}, {k:'not', of: Cond}, {k:'form', form} (the pair is in that form; effects of an action look at the form it was used in, even if the action itself changes it), {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
 {k:'targetWeakTo', types: [...]} (「目標對手的弱點屬性為…中任一屬性時」), {k:'targetStatDown', stat} (target's stat stage below 0), targetNotRaised (「對手沒有處於提高狀態的能力」「對手的任一能力未提高時」: none of the target's stat stages is above 0; do not encode it as always true, because some gym leaders raise Sp. Def on entry and the calculator can set raised stages), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type},
 {k:'inflictedOnTarget', kind} (this action newly inflicted that exact status on the selected target, excluding misses, blocked attempts and pre-existing statuses). 「讓對手陷入…狀態時，會讓對手全體拍組陷入相同的…狀態」 always uses it: keep the move on its own target and put `{ op: 'status', who: 'opps', kind }` in the passive
