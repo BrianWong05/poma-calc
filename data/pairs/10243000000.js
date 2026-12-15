@@ -805,8 +805,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 12430,
               "do": [
                 {
@@ -1229,8 +1228,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 12430,
               "do": [
                 {

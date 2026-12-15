@@ -671,8 +671,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 11949,
               "do": [
                 {

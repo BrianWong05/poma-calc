@@ -804,8 +804,7 @@
           "id": 13060202,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19100,
               "do": [
                 {
@@ -858,8 +857,7 @@
           "id": 18044102,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterTrainer",
               "moveId": 19100,
               "do": [
                 {
