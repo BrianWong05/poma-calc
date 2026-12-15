@@ -4723,22 +4723,24 @@ t('越橘：點了「惡顏領域時全種類↓無效」，惡顏領域時出�
   assert.deepStrictEqual([lowest([], 'dark'), lowest(tile, 'ice'), lowest(tile, 'dark')], [-1, -1, 0]);
 });
 
+const movesOf = p => [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+
 // ── 綁定一招的「招式成功時」 ──
 t('綁定一招的觸發：訓練家招式和道具用 afterTrainer，寶可夢招式用 afterMove，用錯就永遠不會發動', () => {
-  const bad = [], item = new Set(['trainer', 'item']);
+  const bad = [], trainerKinds = ['trainer', 'item'];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
-    const p = realPair(f.slice(0, -3)), group = Object.fromEntries([...p.moves, ...(p.learnable || []), ...(p.formMoves || [])].map(m => [m.id, m.group]));
+    const p = realPair(f.slice(0, -3)), group = Object.fromEntries(movesOf(p).map(m => [m.id, m.group]));
     const all = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || []).map(c => ({ ...c.effect, name: c.name }))].filter(Boolean);
     for (const x of all) for (const tr of x.triggers || []) {
       const g = tr.group || group[tr.moveId];
-      if (g && (item.has(g) ? ['afterMove', 'afterAttackHit'] : ['afterTrainer']).includes(tr.on)) bad.push(`${p.short} ${x.name}：${g} 用了 ${tr.on}`);
+      if (g && (trainerKinds.includes(g) ? ['afterMove', 'afterAttackHit'] : ['afterTrainer']).includes(tr.on)) bad.push(`${p.short} ${x.name}：${g} 用了 ${tr.on}`);
     }
   }
   assert.deepStrictEqual(bad, []);
 });
 
 t('訓練家招式和道具的石盤真的會發動：辛俐、秋明給全隊，美極套裝Ｎ、阿馴、雅典娜給自己，琴音的青草場地回復次數', () => {
-  const run = (id, use, ...cells) => { const st = squad([id, '10090000000'], { grid: cellsOf(id, ...cells) }); st.cfg.chanceAssume = 'apply'; use(st); return st; };
+  const run = (id, use, ...cells) => { const st = duo(id, { grid: cellsOf(id, ...cells) }); st.cfg.chanceAssume = 'apply'; use(st); return st; };
   const diff = (id, use, cell, look) => { const a = look(run(id, use)), b = look(run(id, use, cell)); return b.map((x, i) => x - a[i]); };
   const ups = st => st.units.filter(Boolean).flatMap(u => [u.upNext.phys, u.upNext.spec]);
   assert.deepStrictEqual(diff('10302000000', st => trainerMove(st, 13020), '加把勁啊～！：招式後賦予物理增強(１)Ｇ９', ups), [1, 0, 1, 0]);
@@ -4752,7 +4754,6 @@ t('訓練家招式和道具的石盤真的會發動：辛俐、秋明給全隊�
 });
 
 // ── 能力下降防禦狀態、被降低的能力回到初始狀態 ──
-const movesOf = p => [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
 // 說明寫到 phrase 的招式、被動、石盤…，都要有編碼 op；回傳筆數
 const describedBy = (phrase, op) => {
   const bad = []; let n = 0;
