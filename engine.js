@@ -583,7 +583,7 @@
       changed.push([unit, from, hp]);
     }
     for (const [unit, from, hp] of changed) if ((hp <= 50) !== (from <= 50)) fire(state, unit, 'crossHalfHp', { actor: unit, form: unit.form });
-    for (const [unit, from, hp] of changed) if (hp < from && !unit.hpDropUsed) fire(state, unit, 'hpDrop', { actor: unit });
+    for (const [unit, from, hp] of changed) if (hp < from && !unit.hpDropUsed) fire(state, unit, 'hpDrop', { actor: unit, hpPct: hp });
     for (const [unit, , hp] of changed) {
       if (hp <= 50 && !unit.halfHpUsed) {
         unit.halfHpUsed = true;
@@ -1140,7 +1140,8 @@
     switch (c.k) {
       case 'hpReduced': return unit.hpPct < 100;
       case 'pinch': return unit.hpPct <= 25;
-      case 'hpAtMost': return unit.hpPct <= c.n;
+      // 看觸發當下的 HP（ctx.hpPct：剛降到的、或使出招式時的），同一次已經回復的不算
+      case 'hpAtMost': return (ctx.actor === unit && ctx.hpPct !== undefined ? ctx.hpPct : unit.hpPct) <= c.n;
       case 'hpAtLeastHalf': return unit.hpPct >= 50;
       case 'targetHpHalf': return !!tgt && tgt.hp <= tgt.maxHp / 2;
       case 'superEffective': return !!ctx.superEffective;
@@ -1806,7 +1807,7 @@
     if (kind === 'sync') fire(state, u, 'beforeSync', { actor: u, kind, move, notFirst: u.firstSyncDone });
     // beforeMove（「在使出水屬性的招式前，會讓自己的拍組招式和部分被動技能變化」）：這一招就照變化後的被動算
     if (kind === 'move') fire(state, u, 'beforeMove', { actor: u, kind, move });
-    const form = u.form;
+    const form = u.form, hpPct = u.hpPct;
     // 6★EX 場地型：第一次拍組招式之前，設定和拍組招式同屬性的場地效果（持續時間較長）
     const syncZone = kind === 'sync' && !u.firstSyncDone && hasExRole(u, 'field') && move.type
       && fieldRoleEffect(state, u, move.type);
@@ -1912,7 +1913,7 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, form, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);

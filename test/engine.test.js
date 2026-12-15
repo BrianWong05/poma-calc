@@ -4452,6 +4452,27 @@ t('首次危機、首次半血、首次 60% 時回復自己的 HP，只有第一
   assert.strictEqual(dropTo('10111000000', 61, cell('10111000000', '首次ＨＰ６０％時ＨＰ回復4')).units[0].hpPct, 61);
 });
 
+t('首次 60% 時攻擊特攻提升 6 階（阿渡（快龍））：同時有首次 60% 回復也照樣發動，只有第一次', () => {
+  const id = '10111000000', up = '首次ＨＰ６０％時攻擊特攻提升6', heal = '首次ＨＰ６０％時ＨＰ回復4';
+  const run = (to, ...names) => { const st = dropTo(id, to, { grid: names.flatMap(n => cellsOf(id, n)) }); return [st, () => [st.units[0].hpPct, st.units[0].stages.atk, st.units[0].stages.spa]]; };
+  assert.deepStrictEqual(run(61, up)[1](), [61, 0, 0]);
+  assert.deepStrictEqual(run(60, up, heal)[1](), [100, 6, 6]);
+  const [st, now] = run(60, up);
+  assert.deepStrictEqual(now(), [60, 6, 6]);
+  st.units[0].stages.atk = st.units[0].stages.spa = 0;
+  E.setAllyHp(st, st.units[0], 50);
+  assert.deepStrictEqual(now(), [50, 0, 0]);
+  const self = healTeam(id, { hp: 100, grid: cellsOf(id, up) });   // 接我一招！會扣掉剩餘 HP 的一半
+  trainerMove(self, self.units[0].moves.find(m => m.name === '接我一招！').id);
+  assert.deepStrictEqual([self.units[0].hpPct, self.units[0].stages.atk, self.units[0].stages.spa], [50, 6, 6]);
+});
+
+t('ＨＰ減半時使出變化招式賦予特殊增強（美極套裝小光）：看使出時的 HP，不是月光回復後的', () => {
+  const use = (hp, moveId) => { const st = healTeam('10116100000', { hp }); useMove(st, moveId); return [st.units[0].hpPct, ...st.units.map(u => u.upNext.spec)]; };
+  assert.deepStrictEqual([use(50, 236), use(51, 236)], [[100, 1, 1, 1], [100, 0, 0, 0]]);
+  assert.deepStrictEqual(use(40, 93), [40, 0, 0, 0]);   // 念力不是變化招式
+});
+
 t('剩一半以下時消耗招式次數回復：沒有次數就不回復', () => {
   for (const [id, moveId, want] of [['10119400000', 105, 80], ['10133910000', 105, 100], ['10123900000', 236, 80], ['10107000000', 18500, 70], ['10242400000', 18500, 70], ['10317000000', 18500, 80]]) {
     const st = dropTo(id, 30), u = st.units[0];
