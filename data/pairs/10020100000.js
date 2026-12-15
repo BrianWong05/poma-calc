@@ -216,7 +216,30 @@
         "id": 99011701,
         "name": "鬥也的目的",
         "desc": "目標對手的弱點屬性為火、水、電、冰、蟲中任一屬性時，在使出招式攻擊成功時，會降低對手的弱點屬性的屬性抵抗１階段。此效果針對各個對手僅會發揮１次。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "if": {
+              "k": "targetWeakTo",
+              "types": [
+                "fire",
+                "water",
+                "electric",
+                "ice",
+                "bug"
+              ]
+            },
+            "oncePerTarget": true,
+            "do": [
+              {
+                "op": "rebuff",
+                "who": "hitTargets",
+                "type": "weak",
+                "n": -1
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 99011801,
@@ -385,9 +408,33 @@
         "kind": "passive",
         "name": "鬥也的目的",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": {
+                "k": "targetWeakTo",
+                "types": [
+                  "fire",
+                  "water",
+                  "electric",
+                  "ice",
+                  "bug"
+                ]
+              },
+              "oncePerTarget": true,
+              "do": [
+                {
+                  "op": "rebuff",
+                  "who": "hitTargets",
+                  "type": "weak",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "遊戲資料裡這一格和本體的被動是同一個技能（99011701），各有一份：當作兩個各自發揮，每個對手共降低 2 階段（推測，和其他重複的石盤被動一樣）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "目標對手的弱點屬性為火、水、電、冰、蟲中任一屬性時，在使出招式攻擊成功時，會降低對手的弱點屬性的屬性抵抗１階段。此效果針對各個對手僅會發揮１次。"
       },
       {

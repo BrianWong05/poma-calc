@@ -422,7 +422,15 @@
           if (unit.firedTriggers.has(tr)) continue;
           unit.firedTriggers.add(tr);
         }
-        applyEffects(state, unit, tr.do, { ...ctx, source: p.name });
+        let hitTargets = ctx.hitTargets;
+        if (tr.oncePerTarget) {   // 「此效果針對各個對手僅會發揮１次」
+          hitTargets = (hitTargets || []).filter(pos => {
+            const firedBy = state.enemies[pos].firedBy ||= new Set();
+            return !firedBy.has(tr) && firedBy.add(tr);
+          });
+          if (!hitTargets.length) continue;
+        }
+        applyEffects(state, unit, tr.do, { ...ctx, hitTargets, source: p.name });
       }
     }
   }
@@ -815,7 +823,9 @@
           note(state, `${src}${actor.name} 回復最大 HP 的 ${ef.percent}%`);
           break;
         case 'stat': {
-          const n = effN(state, ef, actor, ctx);
+          let n = effN(state, ef, actor, ctx);
+          // 「降低對手的能力時，降低階段會變成２倍」：這組拍組造成的都算（招式、被動、石盤）
+          if (n < 0 && ENEMY_WHO.has(ef.who) && actor.passives.some(p => p.doublesFoeDrops)) n *= 2;
           if (['self', 'allies', 'otherAllies', 'allyTarget', 'actingAlly'].includes(ef.who)) {
             const targets = unitsFor(state, actor, ef.who, ctx);
             const affected = targets.filter(u => {
@@ -825,14 +835,17 @@
               return false;
             });
             if (!affected.length) break;
+            // 「當自己的能力提高時，提高的階段變成２倍」：誰提高的都算；擊中要害率不在這 7 種能力裡
+            const doubled = u => n > 0 && STAT_KEYS.includes(ef.stat) && u.passives.some(p => p.doublesOwnRaises);
             for (const u of affected) {
-              u.stages[ef.stat] = clamp(u.stages[ef.stat] + n, ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
+              u.stages[ef.stat] = clamp(u.stages[ef.stat] + (doubled(u) ? n * 2 : n), ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
               if (u.stages[ef.stat] > 0) {
                 for (const m of u.moves) if (m.opensOnceStatRaised === ef.stat) u.open[m.id] = true;
               }
             }
             const subject = affected.length === targets.length ? whoZh(ef.who, actor) : affected.map(u => u.name).join('、');
             note(state, `${src}${subject}${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
+            for (const u of affected.filter(doubled)) note(state, `${u.name}的${STAT_ZH[ef.stat]}提升變成２倍（+${n * 2}）`);
             const cat = n > 0 ? 'statUp' : 'statDown';
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
           } else {
@@ -855,6 +868,31 @@
             if (!statShown.has('foe' + cat)) { statShown.add('foe' + cat); fx(cat); }
             if (absorbed) applyEffects(state, actor, [{ op: 'stat', who: ef.gain, stat: ef.stat, n: absorbed }], ctx);
           }
+          break;
+        }
+        // 「當能力處於降低（對手）／提高（我方）狀態時，還會再讓該能力降低／提高的幅度變成２倍」：7 種能力，不含擊中要害率
+        case 'doubleStages': {
+          const foes = ENEMY_WHO.has(ef.who);
+          let any = false;
+          for (const x of foes ? enemiesFor(state, ef.who, ctx) : unitsFor(state, actor, ef.who, ctx)) {
+            const changed = STAT_KEYS.filter(k => (foes ? x.stages[k] < 0 && x.stages[k] > -6 : x.stages[k] > 0 && x.stages[k] < 6)).map(k => {
+              const before = x.stages[k];
+              x.stages[k] = clamp(before * 2, -6, 6);
+              return `${STAT_ZH[k]}${before}→${x.stages[k]}`;
+            });
+            if (changed.length) { any = true; note(state, `${src}${x.mon || x.name}${foes ? '已降低' : '已提高'}的能力變成２倍：${changed.join('、')}`); }
+          }
+          if (any) fx(foes ? 'statDown' : 'statUp');
+          break;
+        }
+        case 'doubleUpNext': {
+          const units = unitsFor(state, actor, ef.who, ctx).filter(u => u.upNext[ef.cat] > 0 && u.upNext[ef.cat] < 10);
+          for (const u of units) {
+            const before = u.upNext[ef.cat];
+            u.upNext[ef.cat] = clamp(before * 2, 0, 10);
+            note(state, `${src}${u.name}下次${CAT_ZH[ef.cat]}威力增強變成２倍：${before}→${u.upNext[ef.cat]}`);
+          }
+          if (units.length) fx('buff');
           break;
         }
         case 'gaugeToCrit': {
@@ -961,8 +999,10 @@
           break;
         }
         case 'rebuff': {
-          for (const e of enemiesFor(state, ef.who, ctx)) e.rebuff[ef.type] = clamp((e.rebuff[ef.type] || 0) + effN(state, ef, actor, ctx), -3, 3);
-          note(state, `${src}對手${TYPE_ZH[ef.type]}屬性抵抗${ef.n}`);
+          const foes = enemiesFor(state, ef.who, ctx), typeOf = e => (ef.type === 'weak' ? e.weak : ef.type);   // weak：各個對手自己的弱點屬性
+          for (const e of foes) e.rebuff[typeOf(e)] = clamp((e.rebuff[typeOf(e)] || 0) + effN(state, ef, actor, ctx), -3, 3);
+          const types = ef.type === 'weak' ? [...new Set(foes.map(typeOf))] : [ef.type];
+          if (types.length) note(state, `${src}對手${types.map(type => TYPE_ZH[type]).join('、')}屬性抵抗${ef.n}`);
           break;
         }
         case 'clearPositiveStat': actor.stages[ef.stat] = Math.min(actor.stages[ef.stat], 0); break;
@@ -1059,6 +1099,7 @@
       case 'anyCircle': return Object.keys(state.field.circles).length > 0;
       case 'circle': return !!state.field.circles[c.key];
       case 'terrain': return state.field.terrain?.type === c.type;
+      case 'targetWeakTo': return !!tgt && c.types.includes(tgt.weak);
       case 'targetStatDown': return (tgt?.stages[c.stat] || 0) < 0;
       // 「對手沒有處於提高狀態的能力」：這個目標現在沒有任何一項是正的
       case 'targetNotRaised': return !!tgt && !Object.values(tgt.stages).some(n => n > 0);

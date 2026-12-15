@@ -449,9 +449,21 @@
         "kind": "passive",
         "name": "對手首次中拍組招式後能力下降２倍",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "doubleStages",
+                  "who": "hitTargets"
+                }
+              ]
+            }
+          ],
+          "notes": "只加倍攻擊、防禦、特攻、特防、速度、命中率、閃避率中已經降低的能力（最多 −6）。同一次拍組招式還有其他降低能力的被動時，依被動順序先降低再加倍（推測）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出以對手為對象的拍組招式成功時，當對手的能力處於降低狀態，還會再讓該能力降低的幅度變成２倍。"
       },
       {
