@@ -136,6 +136,11 @@
         "uses": 0,
         "target": "oppAll",
         "noSpread": true,
+        "requires": {
+          "k": "ownMoves",
+          "n": 2
+        },
+        "requiresLabel": "自己要先使出２次招式",
         "onHit": [
           {
             "op": "status",
@@ -144,7 +149,7 @@
             "chance": 0.2
           }
         ],
-        "notes": "開放條件「自己使出２次招式時」未編碼，一律當作已開放。20% 畏縮依「有機率的追加效果」設定（預設當作沒發生）。"
+        "notes": "20% 畏縮依「有機率的追加效果」設定（預設當作沒發生）。"
       },
       {
         "id": 12160,
@@ -1226,7 +1231,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-06-15 核對 PoMaTools 的 _startDate（2023-06-15T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeS、EX 體系 tech（2024-05-20 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。沒有極巨化、超級進化或太晶化資料（PoMaTools features 的 dynamax、megaEvolution、tera 都是 false），max 為 null。",
       "水君是閃光（色違）造型的水君（MonsterBase 21024500，isShiny），名稱照 monster_name 表（monsterNameId 20024500）是「水君」；訓練家名取自 trainer_name 表（ch0216）。形態沒有影響計算。",
-      "清淨之衝浪的開放條件「自己使出２次招式時」未編碼，一律當作已開放；20% 畏縮依「有機率的追加效果」設定（預設當作沒發生）。",
+      "清淨之衝浪的 20% 畏縮依「有機率的追加效果」設定（預設當作沒發生）。",
       "我會繼續追求！：特攻 +6、擊中要害率 +3 照編；「讓我方全體拍組變成異常狀態妨害賦予無效狀態」只影響我方受到的異常狀態，未編碼。",
       "被動「必中化」讓所有招式必中，暴風雪「當天氣為冰雹時必中」因此不另編；「對手束縛時寶可夢招式及拍組招式↑５」依通用規則（等級 5 × 10% = +50%，遊戲資料沒有倍率數字）以對手束縛（targetStatusKind trap）為條件；「命中時招式計量槽增加９」這組的寶可夢招式都不是連續攻擊，所以每次命中 +1 條。",
       "超覺醒被動「追尋著奔馳北風的人」（TrainerSpecialAwaking 32013201，超覺醒 5 解鎖）：首次訓練家招式後計數加速１、首次拍組招式後變成下雨、寶可夢首次出招後特殊增強２。",

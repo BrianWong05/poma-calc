@@ -4840,6 +4840,33 @@ t('開放條件「使出３次招式」：珠貝（表演服）算全隊，小�
   assert.deepStrictEqual([[VOW, GO], [VOW, GO, THUNDER], [THUNDER, THUNDER, THUNDER]].map(uses => locked(...ASH, uses, 0)), [true, false, false]);
 });
 
+// 水京、阿馴（英雄）的同步招式：照順序使出 uses 之後，還沒開放就是 true；uses 的每一項是 [格子, 種類, 招式]
+const lockedAfter = (id, buddy, uses, setup) => {
+  const st = squad([id, '10015000001']);
+  setup?.(st);
+  for (const [slot, kind, moveId] of uses) { st.gauge = 6; E.act(st, { slot, kind, moveId, target: 'center' }); }
+  return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
+};
+const ROCK_TOMB = [1, 'move', 317];   // 隊友小剛的岩石封鎖
+
+t('水京：清淨之衝浪要自己先使出２次招式，訓練家招式也算、隊友的不算，開放後不再封印', () => {
+  const SURF = [0, 'move', 6021], POOL = [0, 'move', 250], PURSUE = [0, 'trainer', 12160];
+  const locked = (...uses) => lockedAfter('10216000000', 6021, uses);
+  assert.deepStrictEqual([locked(), locked(POOL), locked(POOL, ROCK_TOMB, ROCK_TOMB)], [true, true, true]);
+  assert.deepStrictEqual([locked(POOL, POOL), locked(PURSUE, POOL), locked(POOL, POOL, SURF)], [false, false, false]);
+});
+
+t('阿馴（英雄）：螺旋超級角擊要自己的招式攻擊命中５次，連續攻擊每一下都算；使出後再次封印，重新累計', () => {
+  const HORN = [0, 'move', 6055], PIN = [0, 'move', 42], COMBAT = [0, 'move', 370], TRAINER = [0, 'trainer', 10994];
+  const locked = (...uses) => lockedAfter('10099400000', 6055, uses), times = (n, x) => Array(n).fill(x);
+  assert.deepStrictEqual([locked(...times(4, COMBAT)), locked(...times(5, COMBAT))], [true, false]);
+  assert.deepStrictEqual([locked(PIN), locked(PIN, PIN)], [true, false]);   // 飛彈針一次 3 下
+  assert.strictEqual(lockedAfter('10099400000', 6055, [PIN], st => E.megaEvolve(st, st.units[0])), false);   // 超級進化後一次 5 下
+  assert.strictEqual(locked(...times(4, COMBAT), TRAINER, ...times(5, ROCK_TOMB)), true);   // 訓練家招式、隊友的不算
+  // 開放之後的命中不留到下一輪
+  assert.deepStrictEqual([locked(...times(4, PIN), HORN), locked(...times(4, PIN), HORN, PIN), locked(...times(4, PIN), HORN, PIN, PIN)], [true, true, false]);
+});
+
 t('「首次招式成功時」只算那一招的第一次：水梧桐、赤焰松的次數只回復一次，竹蘭（2025夏季）只加速一次', () => {
   const bad = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
