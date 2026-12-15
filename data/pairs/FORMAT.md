@@ -90,8 +90,8 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
-  requires: { k: 'not', of: 'pinch' }, requiresLabel: '自己沒有陷入危機時',   // 【開放條件】: the move is sealed while this Cond is false. The label is the official text, shown as 「尚未開放（…）」
-  overrideIf: { cond: { k: 'form', form: 'dance' }, set: { type: 'fighting' } },   // fields that change while `cond` holds, decided when the move is chosen. `cond` may only look at the pair itself: form, mega, physBoostHigher, physBoost, specialBoost. When the mega form has another move in that slot, `set` holds its `id` too, so the grid cells of that id apply
+  requires: { k: 'not', of: 'pinch' }, requiresLabel: '自己沒有陷入危機時',   // 【開放條件】 (see Open conditions below): sealed while this Cond is false. The label is shown as 「尚未開放（…）」; use the official text. The calculator page still works out the damage of a sealed buddy move and adds that label as a warning; other moves and the simulator are blocked
+  overrideIf: { cond: { k: 'form', form: 'dance' }, set: { type: 'fighting' } },   // fields that change while `cond` holds, decided when the move is chosen. `cond` may only look at the pair itself: form, mega, physBoostHigher, physBoost, specialBoost. When a mega form has another move in that slot (MonsterVariation move1Id–move4Id), put that move in `set` with its own `id`, so the grid cells of that id apply. Older files list both moves in `moves` instead, with `requires: 'notMega'` / `'mega'` and `hideWhenUnavailable: true`; that works too, but such a move cannot have an open condition of its own without being hidden
   anim: 5.94,                       // optional: measured base animation in battle-timer seconds (effect pop-ups are added on top)
   animTotal: 9.3 | [19.0, 13.8],    // optional: measured WHOLE time of the move incl. the pop-ups it always shows;
                                     // an array is [1st use, 2nd use, …], the last value repeats. Pop-ups are NOT added on top.
@@ -100,7 +100,12 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
 }
 ```
 
-Open conditions about this pair's HP, status or boosts, the field or a status on the foes go in `requires`, checked each time the move is chosen, so the seal condition needs nothing more. What the engine cannot check (受到Ｎ次招式攻擊時, 自己使出Ｎ次招式時) is treated as open; say so in `notes`.
+Open conditions (【開放條件】…【封印條件】…): the field depends on the seal condition.
+- The seal is the exact opposite (自己沒有陷入危機時 / 自己陷入危機時): `requires`, checked each time the move is chosen. For a status on the foes use `{ k: 'enemyStatus' }`; the `target…` conditions never hold here, because no target is passed.
+- A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
+- 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
+- The seal is 使出此招式時: `lockedUntilTeamSync` (我方隊伍使出１次拍組招式時), `lockedUntilOwnSync` (自己使出１次拍組招式時) or `lockedUntilOwnMove` (自己使出１次招式時).
+- What the engine cannot check (受到Ｎ次招式攻擊時, 自己使出２次招式時) is treated as open; say so in `notes`.
 
 While a pair is terastallized the engine multiplies its Pokémon moves and buddy moves of the pair's `type` (the Tera Type) by 1.5 on its own; the tera move and sync moves are not boosted. Do not put this ×1.5 on the moves. A Stellar form's ×2 is the move's own `teraOverride.powerMultiplier`. The engine applies this form multiplier to the move's own power before the grid's 「威力+N」 is added (220×2＋2, checked against in-game damage).
 

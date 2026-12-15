@@ -1237,7 +1237,7 @@
     }
   }
 
-  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、下次增強的高低；只看這組拍組自己，所以不用 state）成立時換掉的欄位
+  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、超級進化、下次增強的高低；只看這組拍組自己，所以不用 state）成立時換掉的欄位
   function moveInForm(unit, move) {
     if (unit.tera && move?.teraOverride) return { ...move, ...move.teraOverride, teraOverride: null };
     const o = move?.overrideIf;
@@ -1790,7 +1790,7 @@
     let move;
     if (action.kind === 'sync') move = u.sync;
     else if (action.kind === 'max') move = u.max;
-    else move = u.moves.find(m => m.id === action.moveId || moveInForm(u, m).id === action.moveId);   // 換過樣子的招式，用原本或現在的編號都可以
+    else move = u.moves.find(m => m.id === action.moveId || m.overrideIf?.set.id === action.moveId);   // 會換招的欄位，用哪一招的編號都可以；實際使出的看當下的樣子
     move = moveInForm(u, move);
     if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
     const replacementBlock = move.target === 'ally1' && state.units[action.allyTarget]?.ko

@@ -4587,15 +4587,19 @@ t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：�
 });
 
 // ── 開放條件看自己的 HP ──
-t('開放條件寫自己的 HP 或危機的招式：門檻照說明文字，不到就封印', () => {
+t('開放條件寫自己的 HP 或危機的招式：都要有 requires，門檻照說明文字，不到就封印', () => {
   const fs = require('fs'), num = z => +z.replace(/[０-９]/g, d => '０１２３４５６７８９'.indexOf(d)), bad = [];
   let n = 0;
   for (const f of fs.readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const id = f.slice(0, -3);
-    for (const m of realPair(id).moves) {
-      const open = (m.desc || '').match(/^【開放條件】自己(?:的ＨＰ為([０-９]+)％以上|(的ＨＰ全滿)|(沒有陷入危機))時/);
-      if (!open) continue;
+    const p = realPair(id), all = [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+    for (const m of [...all, ...all.flatMap(x => x.overrideIf?.set.desc ? [x.overrideIf.set] : [])]) {
+      if (!/^【開放條件】自己[^【]*(ＨＰ|危機)/.test(m.desc || '')) continue;
       n++;
+      if (!m.requires) bad.push(`${id} ${m.name}：沒有 requires`);
+      if (!p.moves.includes(m)) continue;   // 換過形態才有的招式，門檻另外測（越橘）
+      const open = m.desc.match(/^【開放條件】自己(?:的ＨＰ為([０-９]+)％以上|(的ＨＰ全滿)|(沒有陷入危機))時/);
+      if (!open) { bad.push(`${id} ${m.name}：這個測試還不認得的 HP 條件`); continue; }
       const [ok, no] = open[1] ? [num(open[1]), num(open[1]) - 1] : open[2] ? [100, 99] : [26, 25];
       const st = duo(id), u = st.units[0];
       const why = hp => { u.hpPct = hp; return E.availableActions(st, 0).find(x => x.move.id === m.id).why; };
@@ -4603,7 +4607,7 @@ t('開放條件寫自己的 HP 或危機的招式：門檻照說明文字，不�
       if (why(no) !== `尚未開放（${open[0].replace('【開放條件】', '')}）`) bad.push(`${id} ${m.name}：HP ${no}% 應該封印，卻是「${why(no)}」`);
     }
   }
-  assert.deepStrictEqual([bad, n], [[], 11]);
+  assert.deepStrictEqual([bad, n], [[], 12]);
 });
 
 t('越橘（便裝）超級進化後同步招式換成「出奇一擊・反」：威力 150、HP 不到 50% 才開放、吃「反」的石盤、隨機效果兩次', () => {
@@ -4617,6 +4621,7 @@ t('越橘（便裝）超級進化後同步招式換成「出奇一擊・反」�
   const buddy = st => E.availableActions(st, 0).find(a => a.move.group === 'buddy');
   const before = duo(id);
   assert.deepStrictEqual([buddy(before).move.id, buddy(before).move.power, buddy(before).ok], [FRONT, 100, true]);
+  assert.strictEqual(useMove(before, BACK).move?.name, '出奇一擊・正');   // 模擬器把選了「反」的那一步移到拍組招式前面
   const st = after([]), u = st.units[0];
   assert.deepStrictEqual([u.hpPct, buddy(st).move.name, buddy(st).move.power, buddy(st).ok], [40, '出奇一擊・反', 150, true]);
   u.hpPct = 50;

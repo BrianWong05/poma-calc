@@ -1281,7 +1281,7 @@ function renderCalc(P) {
   const d = E.calcDamage(st, u, move, C.target, { nTargets: nT, forceCrit: ov.crit === '1' ? true : ov.crit === '0' ? false : null, maxNoSpread: move.group === 'max' && u.passives.some(p => p.maxHitsAllNoSpread) });
   const hpNow = e.hp;
   P.append(h('div', { class: 'card' },
-    h('h3', null, `${u.name}：${move.name} → ${e.mon}`, h('small', null, `HP ${fmt(hpNow)}`)),
+    h('h3', null, `${u.name}：${E.moveInForm(u, move).name} → ${e.mon}`, h('small', null, `HP ${fmt(hpNow)}`)),
     dk === 'def' && e.defDropImmune ? h('p', { class: 'note', style: 'margin-top:0' }, `${leaderOf().name}的寶可夢防禦不會降低，防禦階段最低算 0。`) : null,
     d.zero ? h('p', null, h('span', { class: 'chip warn' }, d.zero)) :
       h('div', { class: 'summary' },
@@ -1405,7 +1405,7 @@ function animEditor() {
   const rows = [];
   st.units.forEach((u, i) => {
     if (!u) return;
-    const list = u.moves.concat([u.sync, u.max].filter(Boolean));
+    const list = u.moves.flatMap(m => (m.overrideIf?.set.id ? [m, { ...m, ...m.overrideIf.set }] : m)).concat([u.sync, u.max].filter(Boolean));
     for (const m of list) {
       const a = E.animFor(st, u, m);
       const kindZh = m.group === 'sync' ? '拍組招式' : m.group === 'max' ? '極巨化' : m.group === 'buddy' ? '同步招式' : (m.group === 'trainer' || m.group === 'item') ? '訓練家招式' : '寶可夢招式';
