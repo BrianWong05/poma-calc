@@ -1207,7 +1207,8 @@
       case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && Object.values(e.rebuff).some(n => n < 0));
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
-      // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方／自己使出Ｎ次招式時」），訓練家招式和道具也算
+      case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
+      // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方使出Ｎ次招式時」），訓練家招式和道具也算
       case 'teamMoves': return ((c.trainer ? state.movesUsed : state.pokemonMoves) || 0) >= c.n;
       case 'teamSyncUsed': return state.syncCount > 0;
       case 'syncBoost': return unit.upNext.sync > 0;
@@ -1952,6 +1953,7 @@
     if (move.lockedUntilTeamSync || move.lockedUntilOwnSync) u.open[move.id] = false;
     if (kind === 'move' || kind === 'trainer') {
       u.hasUsedMove = true;
+      u.movesUsed = (u.movesUsed || 0) + 1;
       state.movesUsed = (state.movesUsed || 0) + 1;
       for (const m of u.moves) if (m.lockedUntilOwnMove) u.open[m.id] = m.id !== move.id;
     }

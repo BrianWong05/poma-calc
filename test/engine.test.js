@@ -4826,17 +4826,18 @@ t('「招式成功時」也算要扣計量槽的訓練家招式：火夏、美�
   assert.strictEqual(refund(LEAR, 8229, { lucky: 'ex12020109' }), 1);
 });
 
-t('開放條件「使出３次招式」：珠貝（表演服）、小智算進訓練家招式和道具，阿爾套裝阿渡寫「寶可夢使出」只算寶可夢招式', () => {
-  const locked = (id, buddy, uses) => {
+t('開放條件「使出３次招式」：珠貝（表演服）算全隊，小智只算自己，都包含訓練家招式和道具；阿爾套裝阿渡算全隊，只算寶可夢招式', () => {
+  const locked = (id, buddy, uses, slot = 1) => {
     const st = squad([id, '10015000001']);
-    for (const [kind, moveId] of uses) { st.gauge = 6; E.act(st, { slot: 1, kind, moveId, target: 'center' }); }
+    for (const [kind, moveId] of uses) { st.gauge = 6; E.act(st, { slot, kind, moveId, target: 'center' }); }
     return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
   };
   const CHEER = ['trainer', 8202], POTION = ['trainer', 10152], ROCK = ['move', 317];   // 小剛：關都的團結（道具）、放馬過來！（訓練家）、岩石封鎖
-  for (const [id, buddy] of [['10285400000', 6052], ['10264000000', 6001]]) {
-    assert.deepStrictEqual([[CHEER, POTION], [CHEER, POTION, ROCK], [ROCK, ROCK, ROCK]].map(uses => locked(id, buddy, uses)), [true, false, false], id);
-  }
+  assert.deepStrictEqual([[CHEER, POTION], [CHEER, POTION, ROCK], [ROCK, ROCK, ROCK]].map(uses => locked('10285400000', 6052, uses)), [true, false, false]);
   assert.deepStrictEqual([[CHEER, POTION, ROCK], [ROCK, ROCK, ROCK]].map(uses => locked('10111900000', 6078, uses)), [true, false]);
+  const ASH = ['10264000000', 6001], VOW = ['trainer', 12640], GO = ['trainer', 12649], THUNDER = ['move', 87];   // 小智自己：我絕不認輸！、使出全力上吧！、打雷
+  assert.strictEqual(locked(...ASH, [ROCK, ROCK, ROCK]), true);   // 隊友的不算
+  assert.deepStrictEqual([[VOW, GO], [VOW, GO, THUNDER], [THUNDER, THUNDER, THUNDER]].map(uses => locked(...ASH, uses, 0)), [true, false, false]);
 });
 
 t('「首次招式成功時」只算那一招的第一次：水梧桐、赤焰松的次數只回復一次，竹蘭（2025夏季）只加速一次', () => {

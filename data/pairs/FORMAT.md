@@ -104,9 +104,10 @@ Open conditions (【開放條件】…【封印條件】…): the field depends 
 - The seal is the exact opposite (自己沒有陷入危機時 / 自己陷入危機時): `requires`, checked each time the move is chosen. For a status on the foes use `{ k: 'enemyStatus' }`; the `target…` conditions never hold here, because no target is passed.
 - A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
 - 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
+- 自己使出Ｎ次招式時 with the seal 無: `requires: { k: 'ownMoves', n: N }` (the user's Pokémon moves, trainer moves and items).
 - 我方的寶可夢使出Ｎ次招式時: `requires: { k: 'teamMoves', n: N }`. Without 「寶可夢」 (我方使出Ｎ次招式時) add `trainer: true`, so trainer moves and items count too.
 - The seal is 使出此招式時: `lockedUntilTeamSync` (我方隊伍使出１次拍組招式時), `lockedUntilOwnSync` (自己使出１次拍組招式時) or `lockedUntilOwnMove` (自己使出１次招式時).
-- What the engine cannot check (受到Ｎ次招式攻擊時, 自己使出２次招式時) is treated as open; say so in `notes`.
+- What the engine cannot check (受到Ｎ次招式攻擊時) is treated as open; say so in `notes`.
 
 While a pair is terastallized the engine multiplies its Pokémon moves and buddy moves of the pair's `type` (the Tera Type) by 1.5 on its own; the tera move and sync moves are not boosted. Do not put this ×1.5 on the moves. A Stellar form's ×2 is the move's own `teraOverride.powerMultiplier`. The engine applies this form multiplier to the move's own power before the grid's 「威力+N」 is added (220×2＋2, checked against in-game damage).
 
