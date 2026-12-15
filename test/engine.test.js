@@ -4542,6 +4542,23 @@ t('剛石（表演服）：這就是時代的變化！讓自己灼傷，灼傷�
   assert.ok(useMove(st, BUDDY).warn.some(w => w.includes('尚未開放')));
 });
 
+t('竹蘭（2025夏季）：一起放鬆吧讓自己灼傷，盛夏的濁流要自己有異常才開放，灼傷時攻擊成功計量槽+2', () => {
+  const id = '10091400000', WATER_GUN = 55, BUDDY = 6135, TRAINER = 10914;
+  const st = duo(id), u = st.units[0];
+  const sealed = () => { st.gauge = 6; return useMove(st, BUDDY).warn.some(w => w.includes('尚未開放')); };
+  assert.ok(sealed());
+  trainerMove(st, TRAINER);
+  assert.deepStrictEqual([Object.keys(u.status), sealed()], [['burn'], false]);
+  assert.deepStrictEqual(['poison', 'sleep', 'confusion', null].map(k => { ail(u, k); return sealed(); }), [false, false, true, true]);
+  const gain = kind => {
+    const [on, off] = [cellsOf(id, '灼傷時攻擊時招式計量槽２↑９'), []].map(grid => {
+      const b = duo(id, { grid }); ail(b.units[0], kind); b.gauge = 2; useMove(b, WATER_GUN); return b.gauge;
+    });
+    return Math.round(on - off);   // 效果的動畫時間會多累積一點
+  };
+  assert.deepStrictEqual(['burn', 'poison', null].map(gain), [2, 0, 0]);
+});
+
 t('Ｎ（捷克羅姆）：逆鱗讓自己混亂，混亂時逆鱗威力 +30%，混亂期間的每一次都算；混亂無效就不會', () => {
   const id = '10089000000', run = (...cells) => {
     const st = duo(id, { grid: cellsOf(id, '逆鱗：混亂時威力提升３', ...cells) });
