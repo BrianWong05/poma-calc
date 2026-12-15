@@ -298,7 +298,8 @@
           "def",
           "spd",
           "acc",
-          "eva"
+          "eva",
+          "crit"
         ],
         "triggers": [
           {

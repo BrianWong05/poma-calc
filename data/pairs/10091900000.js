@@ -768,9 +768,10 @@
         "kind": "passive",
         "name": "沙暴時全種類下降無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          "immuneIf": { "k": "weather", "key": "sandstorm" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為沙暴時，所有的能力都不會降低。"
       },
       {

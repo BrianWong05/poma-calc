@@ -268,7 +268,8 @@
         "id": 18022501,
         "name": "淨空領域時全種類↓無效Ｇ",
         "desc": "當領域為淨空領域時，我方全體拍組所有的能力都不會降低。",
-        "notes": "領域中全隊能力下降無效尚未模擬。"
+        "teamStatImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+        "immuneIf": { "k": "zone", "type": "flying" }
       }
     ],
     "saPassive": {

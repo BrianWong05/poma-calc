@@ -1014,9 +1014,10 @@
         "kind": "passive",
         "effect": {
           "id": 18021001,
-          "notes": "沙暴時能力不會被降低：引擎只對指定單項能力有 statImmune，這個條件式的全種類無效未編碼（輸出不受影響，除非對手降低我方能力）。"
+          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          "immuneIf": { "k": "weather", "key": "sandstorm" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為沙暴時，所有的能力都不會降低。"
       },
       {

@@ -274,7 +274,8 @@
           "spd",
           "spe",
           "acc",
-          "eva"
+          "eva",
+          "crit"
         ],
         "triggers": [
           {

@@ -335,6 +335,8 @@
       "id": 32022101,
       "name": "既率真又彆扭的人",
       "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。當領域為妖精領域時，會提高我方全體拍組的招式的威力。當領域為妖精領域時，我方全體拍組所有的能力都不會降低。",
+      "teamStatImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+      "immuneIf": { "k": "zone", "type": "fairy" },
       "triggers": [
         {
           "on": "afterTrainer",
@@ -357,8 +359,7 @@
             "type": "fairy"
           }
         }
-      ],
-      "notes": "領域中的全隊能力下降無效尚未模擬。"
+      ]
     },
     "grid": [
       {

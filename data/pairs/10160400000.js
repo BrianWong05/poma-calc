@@ -262,7 +262,8 @@
         "id": 18022701,
         "name": "龍之領域時全種類↓無效Ｇ",
         "desc": "當領域為龍之領域時，我方全體拍組所有的能力都不會降低。",
-        "notes": "此效果尚未模擬。"
+        "teamStatImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+        "immuneIf": { "k": "zone", "type": "dragon" }
       },
       {
         "id": 99037601,

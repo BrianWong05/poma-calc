@@ -744,9 +744,10 @@
         "kind": "passive",
         "name": "妖精領域時全種類下降無效Ｇ",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "teamStatImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          "immuneIf": { "k": "zone", "type": "fairy" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為妖精領域時，我方全體拍組所有的能力都不會降低。"
       },
       {
