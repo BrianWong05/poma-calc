@@ -253,7 +253,7 @@
         "name": "能力下降反轉",
         "desc": "當自己的能力降低時，不但不會降低反而等量提高該能力。",
         "reverseStatDrop": true,
-        "notes": "對手造成的能力降低由引擎的 reverseStatDrop 改成等量提高；自己的招式造成的自降（畫龍點睛、流星群）引擎不會反轉，改在招式裡直接編成淨效果（提高）。"
+        "notes": "能力降低由引擎的 reverseStatDrop 改成等量提高；自己的招式造成的自降（畫龍點睛、流星群）已在招式裡直接編成淨效果（提高）。"
       },
       {
         "id": 13015701,
@@ -1144,7 +1144,7 @@
       "Trainer 表 role 0；這是舊拍組，Trainer 表沒有 EX 體系欄位，exRole 取 PoMaTools 的 5（hasEX true）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeP、exRole field。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，ScoutPickup 把這組列為精選的 6 個搜尋（scoutId）的 includePairTypes 都只有 MasterFair，所以歸類為大師；首次推出日期 2021-09-01 取自 PoMaTools 的 _startDate（UTC）。",
       "超級進化：拍組招式「抓住榮耀的王者之畫龍點睛」讓烈空坐超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：速度 ×1.4，其餘 ×1）；超級進化後「上場時」類的石盤（上場時攻擊提升１）會再觸發一次，「首次上場時」類不會。超級烈空坐沒有改變招式或屬性（MonsterVariation 的招式和屬性欄是 -1）。",
-      "被動「能力下降反轉」：對手造成的能力降低用 reverseStatDrop 處理；自己的畫龍點睛（降低防禦和特防）、流星群（降低特攻２階段）引擎不會自動反轉，已直接依淨效果編成提高，見各招式的 notes。",
+      "被動「能力下降反轉」：對手造成的能力降低用 reverseStatDrop 處理；自己的畫龍點睛（降低防禦和特防）、流星群（降低特攻２階段）已直接依淨效果編成提高，見各招式的 notes。",
       "被動「依能力升幅威力提升」加總七項能力升幅，包含要害率，最多 +110%。",
       "「天氣正常時…」類（石盤「天氣正常時威力提升１」（+10%）、「天氣正常時拍組招式威力提升５」（+50%）、「天氣正常時拍組招式威力提升９」（+90%），專屬幸運技能「天氣正常時拍組招式威力提升４」（+40%））：威力類以 noWeather 條件（場上沒有天氣）編碼，百分比依通用規則等級 × 10%，遊戲資料沒有直接寫數字。",
       "石盤「寶可夢出招後解除天氣９」用 clearField（weather）編碼：寶可夢招式使出後清掉場上天氣。",

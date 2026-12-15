@@ -4676,10 +4676,26 @@ t('自己的能力真的降低時才觸發：共平、赫普（冠軍）、皮�
   // 皮拿：對手降低速度也算（小剛第 2 輪中央攻擊後我方速度 −1）
   const id = '10327000000', giacomo = cells => {
     const st = tough(battle(realPair(id), { round: 2, team: [{ pairId: id, level: 150, moveLevel: 5, grid: cellsOf(id, ...cells) }, null, null], pairs: { [id]: realPair(id) }, config: { enemyMode: 'actions' } }));
-    const foes = []; for (let i = 0; i < 6 && !foes.length; i++) { st.gauge = 6; foes.push(...useMove(st, 442).foeActs); }
-    return [st.units[0].stages.spe, upOf(st)[0]];
+    let r; do { st.gauge = 6; r = useMove(st, 442); } while (!r.foeActs.length);
+    const at = s => r.events.findIndex(x => x.includes(s));
+    return { got: [st.units[0].stages.spe, upOf(st)[0]], t: st.t, order: at('速度-1') < at('物理招式威力增強+2') };
   };
-  assert.deepStrictEqual([giacomo([]), giacomo(['能力下降時賦予物理增強(２)９'])], [[-1, 0], [-1, 2]]);
+  const off = giacomo([]), on = giacomo(['能力下降時賦予物理增強(２)９']);
+  assert.deepStrictEqual([off.got, on.got], [[-1, 0], [-1, 2]]);
+  assert.ok(on.order, '先寫速度降低，再寫得到的增強');
+  assert.strictEqual(on.t, off.t);   // 對手出招時觸發的效果，不算進我方這一招的動畫時間
+});
+
+t('共平（冠軍）：邁向榮耀的挑戰讓被降低的能力回到 0，提高的不變，之後鱗射又能降低防禦並得到增強', () => {
+  const id = '10100900000', st = squad([id, '10090000000'], { grid: cellsOf(id, '能力下降時賦予物理增強(１)９') }), u = st.units[0];
+  const scale = () => { st.gauge = 6; useMove(st, 799); return [u.stages.def, upOf(st)[0]]; };
+  setStages(u, -6); u.stages.spa = 2;
+  assert.deepStrictEqual(scale(), [-6, 0]);
+  const r = trainerMove(st, 11009);
+  assert.deepStrictEqual([u.stages.def, u.stages.spa, u.stages.spe], [0, 2, 3]);
+  assert.ok(r.events.some(x => x.includes('被降低的能力回到初始狀態')), r.events.join('；'));
+  assert.strictEqual(scale()[0], -1);
+  assert.deepStrictEqual(scale(), [-2, 1]);
 });
 
 t('能力下降反轉先於「不會降低」：莉佳的特攻 −2 變 +2，並得到下次特殊招式威力增強', () => {

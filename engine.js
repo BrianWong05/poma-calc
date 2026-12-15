@@ -869,7 +869,7 @@
             const targets = unitsFor(state, actor, ef.who, ctx);
             const affected = targets.filter(u => {
               if (ef.skipCapped && u.stages[ef.stat] >= 6) return false;
-              if (n >= 0 || reversesDrop(u) || !statGuarded(state, u, ef.stat)) return true;
+              if (n >= 0 || !statGuarded(state, u, ef.stat)) return true;
               note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會降低`);
               return false;
             });
@@ -1059,6 +1059,12 @@
           for (const e of foes) e.rebuff[typeOf(e)] = clamp((e.rebuff[typeOf(e)] || 0) + effN(state, ef, actor, ctx), -3, 3);
           const types = ef.type === 'weak' ? [...new Set(foes.map(typeOf))] : [ef.type];
           if (types.length) note(state, `${src}對手${types.map(type => TYPE_ZH[type]).join('、')}屬性抵抗${ef.n}`);
+          break;
+        }
+        case 'clearDrops': {
+          const lowered = STAT_KEYS.filter(k => actor.stages[k] < 0);
+          for (const k of lowered) actor.stages[k] = 0;
+          if (lowered.length) note(state, `${src}${actor.name}被降低的能力回到初始狀態`);
           break;
         }
         case 'clearPositiveStat': actor.stages[ef.stat] = Math.min(actor.stages[ef.stat], 0); break;
@@ -2034,19 +2040,19 @@
   }
   /** u 不會陷入異常／妨害狀態 k。中毒無效也擋劇毒 */
   const usImmune = (state, u, k) => guarded(state, u, 'immune', 'teamImmune', ...(k === 'toxic' ? ['toxic', 'poison'] : [k]));
-  /** u 的能力 stat 不會降低。自己有「能力下降反轉」的先反轉，不看這個（順序沒有資料，是推測） */
-  const statGuarded = (state, u, stat) => guarded(state, u, 'statImmune', 'teamStatImmune', stat);
   const reversesDrop = u => u.passives.some(p => p.reverseStatDrop);
-  /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null） */
-  function hitUs(state, u, fx, src) {
+  /** u 的能力 stat 不會降低。自己有「能力下降反轉」的先反轉，不會被擋（順序沒有資料，是推測） */
+  const statGuarded = (state, u, stat) => !reversesDrop(u) && guarded(state, u, 'statImmune', 'teamStatImmune', stat);
+  /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null）。能力降低（或反轉）的拍組記進 dropped */
+  function hitUs(state, u, fx, dropped) {
     const cfg = state.cfg;
     if (fx.chance != null && fx.chance < 1 && !chanceHappens(state, fx.chance)) return null;
     if (fx.stat) {
-      if (fx.n < 0 && !reversesDrop(u) && statGuarded(state, u, fx.stat)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
+      if (fx.n < 0 && statGuarded(state, u, fx.stat)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
       const n = fx.n < 0 && reversesDrop(u) ? -fx.n : fx.n;
       u.stages[fx.stat] = clamp(before + n, -6, 6);
-      if (fx.n < 0 && (reversesDrop(u) || u.stages[fx.stat] < before)) fire(state, u, 'ownStatDrop', { actor: u });
+      if (fx.n < 0 && (reversesDrop(u) || u.stages[fx.stat] < before)) dropped.push(u);
       return u.stages[fx.stat] === before ? null : `${u.name}${STAT_ZH[fx.stat]}${n > 0 ? '+' : ''}${n}`;
     }
     if (fx.status) {
@@ -2095,7 +2101,7 @@
     let targets = [];
     if (isSync || m.target === '全體') targets = us;
     else if (m.target === '單體') targets = [alive(state.units[POS_IDX[pos]]) ? state.units[POS_IDX[pos]] : us[0]];
-    const out = [];
+    const out = [], dropped = [];
     const gym = state.setup.gym;
     for (const fx of (gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
       if (fx.who === 'foeTeam') {
@@ -2104,20 +2110,25 @@
       } else if (fx.who === 'field') {
         const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec, byEnemy: true });
         out.push(message || `${TYPE_ZH[fx.terrain]}場地`);
-      } else for (const u of targets) { const r = hitUs(state, u, fx); if (r) out.push(r); }
+      } else for (const u of targets) { const r = hitUs(state, u, fx, dropped); if (r) out.push(r); }
     }
     const round = state.setup.round;
     for (const p of (state.mech.onUs || [])) {
       if (round < p.from || (p.unit === 'center' && pos !== 'center')) continue;
       if (p.on === 'attack' && !(isAttack && !isSync)) continue;
       if (p.on === 'sync' && !isSync) continue;
-      for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx); if (r) out.push(`［${p.name}］${r}`); }
+      for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx, dropped); if (r) out.push(`［${p.name}］${r}`); }
     }
     const tgtTxt = targets.length === us.length && targets.length > 1 ? '我方全體' : targets.map(u => u.name).join('、');
     // 錄影實測：對手道具類招式約 4.1 秒；對手拍組招式只有「要認真了！」橫幅算時間，約 1.5 秒
     state.lastFoeAnim = isSync ? state.cfg.foeSyncAnim : foeAnim(state, m.zh);
     state.foeActs.push({ pos, mon: e.mon, move: m.zh, sync: isSync, target: tgtTxt, fx: out, sec: state.lastFoeAnim });
     note(state, `${e.mon}使出${isSync ? '拍組招式' : ''}「${m.zh}」${tgtTxt ? '→' + tgtTxt : ''}${out.length ? '：' + out.join('、') : ''}`);
+    // 對手出招時觸發的效果，不算進我方這一招的動畫時間
+    const anim = state.anim;
+    state.anim = null;
+    for (const u of dropped) fire(state, u, 'ownStatDrop', { actor: u });
+    state.anim = anim;
   }
   function foeNext(state, pos, e) {
     if (pos === 'center' && e.sync && state.foeSyncPending) return e.sync.zh + '（拍組招式）';
