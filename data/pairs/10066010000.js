@@ -183,7 +183,15 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "powerIf": [
+        {
+          "cond": "targetNotRaised",
+          "mult": 2,
+          "label": "對手沒有提高的能力"
+        }
+      ],
+      "notes": "「對手的任一能力未提高時，威力會提高」遊戲資料沒有倍率數字，依通用規則 ×2（估算）；條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
     },
     "max": null,
     "passives": [
@@ -242,6 +250,20 @@
       "id": 32016401,
       "name": "重視牽絆的王",
       "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。當對手沒有處於提高狀態的能力時，會提高自己的招式的威力。當攻擊對象沒有處於提高狀態的能力時，會提高我方全體拍組的招式的威力。",
+      "power": [
+        {
+          "scope": "move",
+          "value": 0.3,
+          "cond": "targetNotRaised"
+        },
+        {
+          "scope": "move",
+          "who": "allies",
+          "value": 0.2,
+          "cond": "targetNotRaised"
+        }
+      ],
+      "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、13017303 對手非能力上昇時威力提升３（自己的招式 +30%）、13081702 對手能力非提升時威力提升Ｇ２（我方全體招式 +20%）；倍率依通用規則（等級 × 10%），遊戲資料沒有數字。條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。",
       "triggers": [
         {
           "on": "battleStart",
@@ -1166,6 +1188,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": "targetNotRaised",
               "do": [
                 {
                   "op": "freeNext",

@@ -2959,4 +2959,124 @@ t('隨機抽選：赤紅石盤「攻擊時能力下降９」、越橘「出奇�
   assert.deepStrictEqual([surprise('skip'), surprise('best')], [0, 2]);
 });
 
+// ───── 對手沒有處於提高狀態的能力 ─────
+// 隊伍只有這一對；cells 是要開的石盤，sa 是超覺醒
+function notRaisedBattle(id, cells = [], sa = 0, config) {
+  const pair = realPair(id);
+  return battle(pair, {
+    leader: 'blaine',
+    team: [{ pairId: id, level: 150, moveLevel: 5, sa, grid: cells }, null, null],
+    pairs: { [id]: pair },
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, ...config },
+  });
+}
+const attackOf = st => st.units[0].moves.find(m => m.group === 'move' && m.power > 0 && !m.requires);
+const breakdown = (st, move) => { const l = Object.fromEntries(E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).lines); return `${l['威力加算區']} / ${l['招式條件'] || ''}`; };
+
+t('對手沒有提高的能力：威力加成只看目標現在有沒有正的能力階級', () => {
+  const cases = [
+    ['10012100000', [], 0, 'move', '對手非能力上昇時威力提升９ +90%'],
+    ['10012100000', [], 5, 'move', '潛影戰士 +20%'],
+    ['10012100000', [1001210042], 0, 'move', '對手非能力上昇時威力提升３ +30%'],
+    ['10012100000', [], 0, 'sync', '對手沒有提高的能力 ×2'],
+    ['10044400000', [1004440014], 0, 'move', '對手非能力上昇時威力提升５ +50%'],
+    ['10066010000', [], 5, 'move', '重視牽絆的王 +30%、重視牽絆的王 +20%'],
+    ['10066010000', [], 0, 'sync', '對手沒有提高的能力 ×2'],
+    ['10129400000', [1012940024], 0, 'move', '對手非能力上昇時威力提升３ +30%'],
+    ['10129400000', [1012940045], 0, 'sync', '對手能力非提升時拍組招式↑９ +90%'],
+    ['10143000000', [1014300035], 0, 'sync', '對手能力非提升時拍組招式↑５ +50%'],
+    ['10273000000', [1027300020], 0, 'move', '對手非能力上昇時威力提升３ +30%'],
+  ];
+  for (const [id, cells, sa, kind, label] of cases) {
+    const st = notRaisedBattle(id, cells, sa), e = st.enemies.center;
+    const move = kind === 'sync' ? st.units[0].sync : attackOf(st);
+    for (const [stages, on] of [[{ def: 0, spd: 0 }, true], [{ def: -2, spd: 0 }, true], [{ def: 0, spd: 1 }, false], [{ def: -2, spd: 1 }, false]]) {
+      e.stages = { ...stages };
+      assert.strictEqual(breakdown(st, move).includes(label), on, `${id} ${label} ${JSON.stringify(stages)}：${breakdown(st, move)}`);
+    }
+  }
+});
+
+t('對手沒有提高的能力：攻擊成功時的效果在對手能力提高時不發動', () => {
+  const run = (id, cells, spd, config) => {
+    const st = notRaisedBattle(id, cells, 0, config);
+    st.enemies.center.stages.spd = spd;
+    st.enemies.center.statusImmune.clear();
+    useMove(st, attackOf(st).id);
+    return st;
+  };
+  const apply = { chanceAssume: 'apply' };
+  for (const [id, cell, read, config] of [
+    ['10012100000', 1001210050, st => st.units[0].upNext.phys],
+    ['10066010000', 1006601050, st => st.units[0].freeNext],
+    ['10129400000', 1012940025, st => 'flinch' in st.enemies.center.status, apply],
+    ['10143000000', 1014300036, st => st.units[0].freeNext, apply],
+  ]) {
+    assert.deepStrictEqual([run(id, [cell], 0, config), run(id, [cell], 3, config)].map(st => !!read(st)), [true, false], `${id} ${cell}`);
+  }
+  // 希嘉娜（怪盜）的是主被動
+  assert.deepStrictEqual([0, 3].map(spd => !!run('10129400000', [], spd).units[0].freeNext), [true, false]);
+});
+
+// ───── 隨機階段（從Ｎ～Ｍ提高任一階段）、二選一 ─────
+t('隨機階段：當作沒發生時只算一定會有的下限，當作最有利時取上限', () => {
+  const up = nRange => onHit({ op: 'upNext', who: 'self', cat: 'phys', nRange });
+  const phys = (nRange, randomAssume) => rndAct([up(nRange)], { config: { randomAssume } });
+  assert.deepStrictEqual(['skip', 'best'].map(m => phys([1, 4], m).u.upNext.phys), [1, 4]);
+  assert.deepStrictEqual(['skip', 'best'].map(m => phys([0, 3], m).u.upNext.phys), [0, 3]);
+  assert.match(phys([1, 4], 'skip').events, /隨機提高 1～4 階，只算一定會有的 1 階/);
+  assert.match(phys([0, 3], 'skip').events, /隨機提高 0～3 階，假設沒有發生/);
+  assert.match(phys([1, 4], 'best').events, /隨機提高 1～4 階，當作抽到 4 階/);
+});
+
+t('隨機階段：擲骰時範圍內每一階都抽得到，全隊拿到同樣的階段', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const r = rndAct([onHit({ op: 'upNext', who: 'allies', cat: 'phys', nRange: [1, 4] })], { ally: {}, config: { randomAssume: 'roll', randomSeed: seed } });
+    const [a, b] = r.st.units.map(u => u && u.upNext.phys);
+    assert.strictEqual(a, b);
+    assert.match(r.events, new RegExp(`擲骰抽到 ${a} 階`));
+    seen.add(a);
+  }
+  assert.deepStrictEqual([...seen].sort(), [1, 2, 3, 4]);
+});
+
+t('隨機階段、二選一的拍組：照「隨機抽選的效果」設定', () => {
+  const run = (id, moveId, randomAssume, cells = [], setup) => {
+    const st = notRaisedBattle(id, cells, 0, { randomAssume });
+    const u = st.units[0];
+    u.upNext = { phys: 0, spec: 0, sync: 0 };
+    u.freeNext = false;
+    if (setup) setup(st, u);
+    const move = u.moves.find(m => m.id === moveId);
+    E.act(st, moveId ? { slot: 0, kind: move.group === 'trainer' ? 'trainer' : 'move', moveId, target: 'center' } : { slot: 0, kind: 'sync', target: 'center' });
+    return st;
+  };
+  const both = f => ['skip', 'best'].map(f);
+  const spec = (...a) => both(m => { const [id, moveId, cells, setup] = a; return run(id, moveId, m, cells, setup).units[0].upNext.spec; });
+  // 派帕（2025冬季）：同步招式、石盤拍組招式後
+  assert.deepStrictEqual(spec('10317400000', 6165, [], (st, u) => { u.hasUsedMove = true; u.open[6165] = true; }), [1, 4]);
+  const sync = cells => spec('10317400000', null, cells, st => { st.syncCd = 0; });
+  const plain = sync([]);
+  assert.deepStrictEqual(sync([1031740045]).map((n, i) => n - plain[i]), [1, 4]);
+  // 琉琪亞（2023新春）、亞堤（2021春季）、辛俐（2026春季）
+  assert.deepStrictEqual(both(m => run('10215400000', 12154, m).units[0].upNext.phys), [0, 3]);
+  assert.deepStrictEqual(both(m => { const s = run('10170400000', 11704, m).units[0].stages; return [s.acc, s.def, s.spd]; }), [[1, 1, 1], [1, 3, 3]]);
+  assert.deepStrictEqual(spec('10302400000', 13024), [3, 5]);
+  const raised = (st, u) => { u.stages.spa = 1; };
+  assert.deepStrictEqual(spec('10302400000', 6177, [], raised), [1, 4]);
+  assert.deepStrictEqual(spec('10302400000', 6177, [], (st, u) => { raised(st, u); st.enemies.center.status.toxic = { until: Infinity, acts: Infinity }; }), [2, 5]);
+  // 莉佳（2025春季）、珠貝（表演服）：二選一，只會發生其中一個（莉佳另有被動會加特殊增強，只看這一格多出來的）
+  const pick = (id, moveId, cells) => both(m => { const u = run(id, moveId, m, cells).units[0]; return [!!u.freeNext, u.upNext.spec]; });
+  const [erika, erikaPlain] = [[1000841014], []].map(cells => pick('10008410000', 437, cells));
+  assert.deepStrictEqual(erika.map(([free, n], i) => [free, n - erikaPlain[i][1]]), [[false, 0], [false, 1]]);
+  const shell = realPair('10285400000').moves.find(m => m.group === 'move' && m.power > 0 && !m.requires);
+  assert.deepStrictEqual(pick('10285400000', shell.id, []), [[false, 0], [false, 1]]);
+  for (let seed = 1; seed <= 20; seed++) {
+    const st = notRaisedBattle('10285400000', [], 0, { randomAssume: 'roll', randomSeed: seed }), u = st.units[0];
+    useMove(st, shell.id);
+    assert.strictEqual(!!u.freeNext + u.upNext.spec, 1, `種子 ${seed}`);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

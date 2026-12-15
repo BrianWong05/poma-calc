@@ -117,9 +117,26 @@
             "stat": "spd",
             "n": -2,
             "chance": 1
+          },
+          {
+            "op": "upNext",
+            "who": "self",
+            "cat": "spec",
+            "nRange": [1, 4]
+          },
+          {
+            "op": "upNext",
+            "who": "self",
+            "cat": "spec",
+            "n": 1,
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "poison"
+            }
           }
         ],
-        "requiresRaisedStat": "spa"
+        "requiresRaisedStat": "spa",
+        "notes": "「使自己的下次特殊招式威力增強從１～４提高任一階段」是隨機階段，以 nRange 表示，依「隨機抽選的效果」設定（當作沒發生時只算一定會有的下限 1 階，當作最有利時 4 階；擲骰時每一階機率相同，遊戲資料沒有機率，是假設）。「當對手陷入中毒或劇毒狀態時再提高１階段」看選定的目標。"
       },
       {
         "id": 182,
@@ -172,8 +189,15 @@
             "op": "zone",
             "type": "ground",
             "ex": false
+          },
+          {
+            "op": "upNext",
+            "who": "self",
+            "cat": "spec",
+            "nRange": [3, 5]
           }
-        ]
+        ],
+        "notes": "「使自己的下次特殊招式威力增強從３～５提高任一階段」是隨機階段，以 nRange 表示，依「隨機抽選的效果」設定（當作沒發生時只算一定會有的下限 3 階，當作最有利時 5 階；擲骰時每一階機率相同，遊戲資料沒有機率，是假設）。附帶回復狀態只影響 HP，未模擬。"
       }
     ],
     "sync": {
