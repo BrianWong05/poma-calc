@@ -413,6 +413,12 @@
         if (tr.zoneType && tr.zoneType !== ctx.zoneType) continue;
         if (tr.otherOnly && ctx.self) continue;
         if (tr.if && !checkCond(state, unit, tr.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
+        let hitTargets = ctx.hitTargets;
+        if (tr.hitTargetIf) {
+          hitTargets = (hitTargets || []).filter(pos =>
+            checkCond(state, unit, tr.hitTargetIf, { ...ctx, target: pos, targetEnemy: state.enemies[pos] }));
+          if (!hitTargets.length) continue;
+        }
         if (p.teamOnce) {
           if (seenTeamOnce.has(p.teamOnce + ':' + on)) continue;
           seenTeamOnce.add(p.teamOnce + ':' + on);
@@ -422,7 +428,6 @@
           if (unit.firedTriggers.has(tr)) continue;
           unit.firedTriggers.add(tr);
         }
-        let hitTargets = ctx.hitTargets;
         if (tr.oncePerTarget) {   // 「此效果針對各個對手僅會發揮１次」
           hitTargets = (hitTargets || []).filter(pos => {
             const firedBy = state.enemies[pos].firedBy ||= new Set();
@@ -989,6 +994,7 @@
               if (!hit) continue;
             }
             const c = state.cfg;
+            if (e === state.enemies[ctx.target]) (ctx.inflictedOnTarget ??= new Set()).add(ef.kind);
             e.status[ef.kind] = ef.kind === 'flinch' ? { until: state.t + c.flinchSec, acts: Infinity }
               : ef.kind === 'confusion' ? { until: Infinity, acts: c.confusionActs }
               : ef.kind === 'trap' ? { until: Infinity, acts: c.trapActs }
@@ -1104,6 +1110,7 @@
       // 「對手沒有處於提高狀態的能力」：這個目標現在沒有任何一項是正的
       case 'targetNotRaised': return !!tgt && !Object.values(tgt.stages).some(n => n > 0);
       case 'targetStatus': return tgt && liveStatus(tgt, state.t).length > 0;
+      case 'inflictedOnTarget': return !!ctx.inflictedOnTarget?.has(c.kind);
       case 'targetStatusKind': return tgt && liveStatus(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
       case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
       case 'targetRebuff': return tgt && Object.values(tgt.rebuff).some(n => n < 0);

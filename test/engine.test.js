@@ -3662,6 +3662,37 @@ t('辛俐（2026春季）：延長大地領域，劇毒讓對手全體陷入劇�
   assert.strictEqual(st.field.zone.until - r.time, st.cfg.fieldSec + 30);
 });
 
+for (const reason of ['免疫', '無效化', '已灼傷', '已劇毒', '未命中']) {
+  t(`辛俐（2026春季）：目標${reason}時，劇毒不擴散`, () => {
+    const st = tough(fxBattle('10302400000')), center = st.enemies.center;
+    if (reason === '免疫') center.statusImmune.add('toxic');
+    if (reason === '無效化') center.nullUntil = Infinity;
+    if (reason === '已灼傷') inflict('burn')(st);
+    if (reason === '已劇毒') inflict('toxic')(st);
+    E.act(st, { slot: 0, kind: 'move', moveId: 92, target: 'center', miss: reason === '未命中' });
+    assert.strictEqual(!!center.status.toxic, reason === '已劇毒');
+    for (const side of ['left', 'right']) assert.ok(!st.enemies[side].status.toxic, side);
+    assert.strictEqual(st.field.zone.type, 'ground');
+  });
+}
+
+t('美極套裝滿充：魅惑之聲只降低各自處於妨害狀態的對手特防', () => {
+  const positions = ['left', 'center', 'right'];
+  for (const [statuses, expected] of [
+    [[null, 'confusion', null], [0, -1, 0]],
+    [['trap', null, null], [-1, 0, 0]],
+    [['trap', 'confusion', 'flinch'], [-1, -1, -1]],
+    [[null, 'burn', null], [0, 0, 0]],
+  ]) {
+    const st = tough(fxBattle('10128100000', { grid: [1012810051] }));
+    statuses.forEach((kind, i) => {
+      if (kind) st.enemies[positions[i]].status[kind] = { until: Infinity, acts: Infinity };
+    });
+    useMove(st, 574);
+    assert.deepStrictEqual(positions.map(pos => st.enemies[pos].stages.spd || 0), expected, statuses.join(','));
+  }
+});
+
 t('石盤「攻擊妨害狀態對手時…」：美極套裝大吾、美極套裝滿充要對手陷入妨害狀態才發動', () => {
   for (const [id, cell, stat] of [['10090100000', 1009010045, 'atk'], ['10128100000', 1012810051, 'spd']]) {
     const pair = realPair(id), mv = { id: 1, name: '攻擊', group: 'move', type: 'normal', cat: 'spec', power: 100, acc: 100, gauge: 1, target: 'opp1' };
