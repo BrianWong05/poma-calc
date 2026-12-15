@@ -3323,4 +3323,128 @@ t('越橘（便裝）擲骰難收！：攻擊、防禦、特防各隨機 1～6 �
   assert.deepStrictEqual([at('skip'), at('best')], [[1, 1, 1], [6, 6, 6]]);
 });
 
+// ── 能力升降變成 2 倍、降低對手弱點屬性的抵抗 ──
+const syncNow = st => { st.syncCd = 0; const r = E.act(st, { slot: 0, kind: 'sync', target: 'center' }); assert.ok(r.hits.length, String(r.warn)); return r; };
+
+t('對手首次中拍組招式後能力下降２倍：只加倍已降低的能力、最多 −6，第二次拍組招式不再加倍', () => {
+  const cell = realPair('10352000000').grid.find(c => c.name === '對手首次中拍組招式後能力下降２倍').cell;
+  for (const [id, opts] of [['10301000000', {}], ['10335000000', {}], ['10352000000', { grid: [cell] }]]) {
+    const st = fxBattle(id, opts), { center: e, left } = st.enemies;
+    Object.assign(e, { hp: 1e9, maxHp: 1e9 });
+    const spread = st.units[0].sync.target === 'oppAll';
+    Object.assign(e.stages, { atk: 2, def: -2, spa: -1, spd: -4, spe: 0, acc: -3, eva: 0 });
+    if (left) Object.assign(left.stages, { def: -1 });
+    const r = syncNow(st);
+    assert.deepStrictEqual({ ...e.stages }, { ...e.stages, atk: 2, def: -4, spa: -2, spd: -6, spe: 0, acc: -6, eva: 0 }, id);
+    if (left) assert.strictEqual(left.stages.def, spread ? -2 : -1, id);
+    assert.ok(r.events.some(x => /對手首次中拍組招式後能力下降２倍.*防禦-2→-4/.test(x)), `${id} ${r.events.join('／')}`);
+    Object.assign(e.stages, { def: -1 });
+    syncNow(st);
+    assert.strictEqual(e.stages.def, -1, id);
+  }
+});
+
+t('葉子（冠軍）、婉龍（2024秋季）：招式命中後，對手已降低的能力變成 2 倍', () => {
+  const run = (id, moveId, setup) => {
+    const st = fxBattle(id), { center: e, left } = st.enemies;
+    for (const x of [e, left].filter(Boolean)) { Object.assign(x, { hp: 1e9, maxHp: 1e9 }); Object.assign(x.stages, { atk: 1, def: -1, spd: -2, spe: -5 }); }
+    setup(st);
+    assert.ok(useMove(st, moveId).hits.length);
+    return [e, left].filter(Boolean).map(x => [x.stages.atk, x.stages.def, x.stages.spd, x.stages.spe]);
+  };
+  const [doubled, same] = [[1, -2, -4, -6], [1, -1, -2, -5]];
+  const fire = run('10017900000', 6027, st => { st.enemies.center.rebuff.fire = -1; });
+  assert.deepStrictEqual(fire, fire.map((_, i) => (i ? same : doubled)));
+  const ice = run('10024400000', 6085, st => { st.field.weather = { key: 'hail', until: Infinity }; });
+  assert.deepStrictEqual(ice, ice.map(() => doubled));
+});
+
+t('水蓮（2026新春）上菜・宴：全隊已提高的能力變成 2 倍，要害率和已降低的能力不變', () => {
+  const id = '10160400000', ally = '10304000000', pairs = { [id]: realPair(id), [ally]: realPair(ally) };
+  const st = battle(pairs[id], { leader: 'blaine', pairs, team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: ally, level: 150, moveLevel: 5 }, null],
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+  const [a, b] = st.units;
+  Object.assign(a.stages, { atk: 2, def: 4, spa: -1, spd: 0, spe: 1, acc: 0, eva: 3, crit: 1 });
+  Object.assign(b.stages, { atk: 1, def: 0, spa: 0, spd: -2, spe: 5, acc: 0, eva: 0, crit: 1 });
+  assert.ok(useMove(st, 6169).hits.length);
+  assert.deepStrictEqual({ ...a.stages }, { atk: 4, def: 6, spa: -1, spd: 0, spe: 2, acc: 0, eva: 6, crit: 1 });
+  assert.deepStrictEqual({ ...b.stages }, { atk: 2, def: 0, spa: 0, spd: -2, spe: 6, acc: 0, eva: 0, crit: 1 });
+  assert.deepStrictEqual([a.upNext.phys, a.upNext.spec], [2, 2]);
+});
+
+t('自身能力提升效果２倍：自己被提高時加倍（隊友給的也算），要害率、降低和隊友不加倍', () => {
+  const id = '10116410000', ally = '10304000000', pairs = { [id]: realPair(id), [ally]: realPair(ally) };
+  const st = battle(pairs[id], { leader: 'blaine', pairs, team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: ally, level: 150, moveLevel: 5 }, null],
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+  const [a, b] = st.units, crit = a.stages.crit;
+  E.act(st, { slot: 0, kind: 'trainer', moveId: 11169 });
+  assert.strictEqual(a.stages.eva, 2);
+  const r = E.act(st, { slot: 1, kind: 'trainer', moveId: 13040 });
+  assert.deepStrictEqual([a.stages.spe, b.stages.spe], [4, 2], r.events.join('／'));
+  E.act(st, { slot: 1, kind: 'trainer', moveId: 19083 });
+  assert.deepStrictEqual([a.stages.crit - crit, b.stages.crit], [2, 2]);
+});
+
+t('能力下降效果２倍：招式、石盤和幸運技能的降低都加倍，別人造成的不加倍', () => {
+  const st = fxBattle('10116410000'), e = st.enemies.center;
+  useMove(st, 297);
+  assert.strictEqual(e.stages.atk, -4);
+  const id = '10092800000', iris = realPair(id);
+  const s2 = fxBattle(id, { grid: [1009280016], config: { chanceAssume: 'apply' } }), f = s2.enemies.center;
+  Object.assign(f, { hp: 1e9, maxHp: 1e9 });
+  for (const [moveId, stat] of [[784, 'atk'], [555, 'spa'], [407, 'spe']]) {
+    useMove(s2, moveId);
+    assert.strictEqual(f.stages[stat], -2, stat);
+  }
+  const lucky = iris.luckyExclusive.find(x => JSON.stringify(x).includes('"n":-2')), s3 = fxBattle(id, { lucky: lucky.key });
+  assert.strictEqual(s3.enemies.center.stages.atk, -4);
+});
+
+t('蕾荷 科技啊，啟動吧！：首次拍組招式把全隊的下次物理／特殊增強變成 2 倍（上限 10），只有一次', () => {
+  const id = '10348000000', ally = '10304000000', pairs = { [id]: realPair(id), [ally]: realPair(ally) };
+  const st = battle(pairs[id], { leader: 'blaine', pairs, team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: ally, level: 150, moveLevel: 5 }, null],
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+  const [a, b] = st.units;
+  Object.assign(a.upNext, { phys: 2, spec: 3, sync: 0 }); Object.assign(b.upNext, { phys: 7, spec: 0, sync: 1 });
+  syncNow(st);
+  assert.deepStrictEqual([a.upNext.phys, a.upNext.spec], [4, 6]);
+  assert.deepStrictEqual({ ...b.upNext }, { phys: 10, spec: 0, sync: 1 });
+  Object.assign(b.upNext, { phys: 1 });
+  syncNow(st);
+  assert.strictEqual(b.upNext.phys, 1);
+});
+
+t('首次攻擊時弱點屬性抵抗↓：青木、大吾（偵探）第一次招式命中後，對手的弱點屬性抵抗 −1，只有一次', () => {
+  for (const [id, moveId] of [['10304000000', 887], ['10090410000', 33]]) {
+    const st = fxBattle(id), e = st.enemies.center;
+    Object.assign(e, { hp: 1e9, maxHp: 1e9, weak: 'ghost' });
+    const r = useMove(st, moveId);
+    assert.deepStrictEqual({ ...e.rebuff }, { ghost: -1 }, id);
+    assert.ok(r.events.some(x => /首次攻擊時弱點屬性抵抗↓.*幽靈屬性抵抗-1/.test(x)), r.events.join('／'));
+    useMove(st, moveId);
+    assert.deepStrictEqual({ ...e.rebuff }, { ghost: -1 }, id);
+  }
+});
+
+t('鬥也的目的：弱點是火、水、電、冰、蟲才降低抵抗，每個對手一次；石盤的同名被動另外算一次', () => {
+  const id = '10020100000', hit = (st, target) => E.act(st, { slot: 0, kind: 'move', moveId: 546, target });
+  const start = (weak, grid = []) => {
+    const st = fxBattle(id, { grid });
+    for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9, weak });
+    return st;
+  };
+  for (const weak of ['fire', 'water', 'electric', 'ice', 'bug']) {
+    const st = start(weak);
+    hit(st, 'center'); hit(st, 'center');
+    assert.strictEqual(st.enemies.center.rebuff[weak], -1, weak);
+  }
+  const no = start('grass');
+  hit(no, 'center');
+  assert.deepStrictEqual({ ...no.enemies.center.rebuff }, {});
+  const both = start('fire', [1002010008]);
+  hit(both, 'center'); hit(both, 'center');
+  assert.strictEqual(both.enemies.center.rebuff.fire, -2);
+  if (both.enemies.left) { hit(both, 'left'); assert.strictEqual(both.enemies.left.rebuff.fire, -2); }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -314,7 +314,24 @@
         "id": 99042201,
         "name": "科技啊，啟動吧！",
         "desc": "首次使出拍組招式時，會分別讓我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強的階段數變成２倍。",
-        "notes": "全隊增強階段翻倍尚未模擬。"
+        "triggers": [
+          {
+            "on": "afterSync",
+            "first": true,
+            "do": [
+              {
+                "op": "doubleUpNext",
+                "who": "allies",
+                "cat": "phys"
+              },
+              {
+                "op": "doubleUpNext",
+                "who": "allies",
+                "cat": "spec"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": {
