@@ -4468,6 +4468,26 @@ t('剩一半以下時消耗招式次數回復：沒有次數就不回復', () =>
   assert.deepStrictEqual(hpOf(team), [55, 40, 40]);
 });
 
+t('一次設定好幾組的 HP：門檻看設定的 HP，前一組的回復不會讓後一組漏掉', () => {
+  for (const flip of [false, true]) {
+    const ids = ['10317000000', '10025400000'], st = squad([...(flip ? ids.reverse() : ids), '10250800000'], { grid: [] });
+    const arven = st.units[flip ? 1 : 0], candice = st.units[flip ? 0 : 1];
+    E.setAlliesHp(st, st.units.slice(0, 2).map(u => [u, 40]));   // 派帕回復全體 30%，自己再 20%
+    assert.deepStrictEqual([arven.hpPct, candice.hpPct, candice.form, candice.upNext.phys], [90, 70, 'normal', 4]);   // 變成達摩模式再變回來
+  }
+});
+
+t('閃亮登場！：自己睡眠時攻擊特攻多提升 1 階、回復 40% 並醒來', () => {
+  const use = asleep => {
+    const st = healTeam('10002400000'), u = st.units[0];
+    if (asleep) u.status.sleep = { until: Infinity, acts: Infinity };
+    st.gauge = 0;
+    useAny(st, 10024);
+    return [u.hpPct, u.stages.atk, u.stages.spa, !!u.status.sleep];
+  };
+  assert.deepStrictEqual([use(false), use(true)], [[10, 1, 1, false], [50, 2, 2, false]]);
+});
+
 t('我方陷入危機時（彼特（競技服））：消耗迷你傷藥Ｇ回復全體，好幾組一起陷入危機也只有一次', () => {
   const st = healTeam('10246800000', { hp: 100 });
   E.setAlliesHp(st, [[st.units[1], 20], [st.units[2], 25]]);
@@ -4583,7 +4603,7 @@ t('回復效果的比例和說明一致', () => {
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
   const half = s => s.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
   // 要看對手怎麼攻擊我方、自己的異常狀態或造成的傷害，引擎算不出來
-  const skip = /對手使出以自己為對象的攻擊招式失敗|受到拍組招式攻擊時|藉由防禦狀態使對手的招式無效|自己陷入(異常|睡眠)狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
+  const skip = /對手使出以自己為對象的攻擊招式失敗|受到拍組招式攻擊時|藉由防禦狀態使對手的招式無效|自己陷入異常狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
   let n = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const pair = require(path.join(dir, f));

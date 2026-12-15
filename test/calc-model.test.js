@@ -820,6 +820,27 @@ t('開場 HP：三組一次設定，回復全體的被動和拍組的順序無�
   assert.deepStrictEqual(hp([STEVEN, ARVEN], [{ hpPct: 50 }, { hpPct: 40 }]), [80, 90]);
   const cell = require('../data/pairs/' + CAITLIN + '.js').grid.find(c => c.name === '瀕死時我方ＨＰ中回復１').cell;
   assert.deepStrictEqual(hp([STEVEN, CAITLIN], [{ hpPct: 50 }, { ko: true }], { [CAITLIN]: [cell] }), [50, 0]);
+  // 隊友自己也有門檻被動：派帕先回復全隊，隊友的照樣發動
+  const SELENE = '10123900000', LANCE = '10111000000', lance = { [LANCE]: [require('../data/pairs/' + LANCE + '.js').grid.find(c => c.name === '首次ＨＰ６０％時ＨＰ回復4').cell] };
+  assert.deepStrictEqual(hp([ARVEN, SELENE], [{ hpPct: 40 }, { hpPct: 10 }]), [90, 90]);
+  assert.deepStrictEqual(hp([SELENE, ARVEN], [{ hpPct: 10 }, { hpPct: 40 }]), [90, 90]);
+  assert.deepStrictEqual(hp([ARVEN, LANCE], [{ hpPct: 40 }, { hpPct: 35 }], lance), [90, 100]);
+  assert.deepStrictEqual(hp([LANCE, ARVEN], [{ hpPct: 35 }, { hpPct: 40 }], lance), [100, 90]);
+});
+
+t('開場 HP：彼特（競技服）和阿渡（快龍）的回復也能勾掉，之後的行動照輸入的 HP', () => {
+  const PIERS = '10246800000', LANCE = '10111000000', cell = require('../data/pairs/' + LANCE + '.js').grid.find(c => c.name === '首次ＨＰ６０％時ＨＰ回復4').cell;
+  const run = (id, ally) => M.run(ctx({
+    pairs: { [LANCE]: require('../data/pairs/' + LANCE + '.js'), [PIERS]: require('../data/pairs/' + PIERS + '.js') }, rules: [],
+    team: [LANCE, PIERS].map(pairId => ({ pairId, level: 200, moveLevel: 5, grid: pairId === id && id === LANCE ? [cell] : [] })),
+    allies: id === LANCE ? [{ hpPct: 30, ...ally }, {}] : [{ hpPct: 20, pinchUsed: true }, ally],
+    actions: [20, 20].map(hpPct => ({ slot: 0, key: 'sync', target: 'center', actor: { hpPct: id === LANCE ? 30 : hpPct } })),
+  }));
+  const hp = r => [r.base.allies[0].hpResult?.hp, ...r.steps.map(s => s.actingHpPct)];
+  assert.deepStrictEqual(hp(run(LANCE, {})), [70, 30, 30]);
+  assert.deepStrictEqual(hp(run(LANCE, { hpDropUsed: true })), [undefined, 30, 30]);
+  assert.deepStrictEqual(hp(run(PIERS, {})), [60, 60, 20]);
+  assert.deepStrictEqual(hp(run(PIERS, { teamPinchOff: true })), [undefined, 20, 20]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

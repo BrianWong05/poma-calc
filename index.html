@@ -1131,12 +1131,14 @@ function allyCard(R, i) {
   const cells = pair.grid || [], on = new Set(slot.grid);
   const lucky = [['', '（無）'], ...Object.entries(E.LUCKY).filter(x => x[1]).map(([k, v]) => [k, v.name]), ...(pair.luckyExclusive || []).map(x => [x.key, '專屬：' + x.name])];
   const hpPassives = on => u.passives.filter(p => p.triggers?.some(t => t.on === on)).map(p => `「${p.name}」`).join('');
-  const halfHp = hpPassives('firstHalfHp'), pinch = hpPassives('firstPinch');
   const body = [
     pairSel,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
-    halfHp ? chk(`ally:${i}:halfHpUsed`, `開場前已觸發${halfHp}`, !!o.halfHpUsed, v => { o.halfHpUsed = v; }) : null,
-    pinch ? chk(`ally:${i}:pinchUsed`, `開場前已觸發${pinch}`, !!o.pinchUsed, v => { o.pinchUsed = v; }) : null,
+    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
+    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
+      const names = hpPassives(on);
+      return names ? chk(`ally:${i}:${k}`, label + names, !!o[k], v => { o[k] = v; }) : null;
+    }),
     b.hpResult
       ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), b.hpResult.spec ? `，下次特殊招式威力增強 +${b.hpResult.spec} 階` : null) : null,
     chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
