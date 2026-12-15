@@ -43,7 +43,7 @@
   }
 
   // 隊伍會打出哪些屬性、物理還是特殊、看對手的防禦還是特防：決定對手和我方卡片上要列哪些欄位
-  function profileOf(units) {
+  function profileOf(units, foes = []) {
     const types = [], cats = [], defs = [];
     for (const u of units) {
       if (!u) continue;
@@ -52,8 +52,11 @@
         if (!cats.includes(o.move.cat)) cats.push(o.move.cat);
         const def = o.move.defStat || (o.move.cat === 'phys' ? 'def' : 'spd');
         if (!defs.includes(def)) defs.push(def);
-        const t = o.move.type || u.pair.type;
-        if (t && !types.includes(t)) types.push(t);
+        // 「鬥也的策略」這類被動：招式屬性會變成對手的弱點屬性，那些屬性也要列
+        for (const m of [o.move, ...foes.map(e => E.moveAgainst(u, o.move, e))]) {
+          const t = m.type || u.pair.type;
+          if (t && !types.includes(t)) types.push(t);
+        }
       }
     }
     return { types, cats, defs };
@@ -203,7 +206,7 @@
     // 時間不走、計量槽用不完：每次引擎動過之後都撥回去
     const still = () => { st.t = 0; st.gauge = st.gaugeMax = Infinity; };
     still();
-    const profile = profileOf(st.units);
+    const profile = profileOf(st.units, Object.values(st.enemies));
 
     // 開場狀態（還沒套用手動調整）：畫面上的預設值
     const base = {

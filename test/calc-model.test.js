@@ -19,6 +19,11 @@ function t(name, fn) {
   catch (e) { console.log('FAIL', name, '\n     ', e.message); process.exitCode = 1; }
 }
 
+t('profileOf 未提供對手時沿用招式原本的屬性', () => {
+  const unit = { slot: {}, passives: [{ typeToFoeWeakness: ['fire'] }], moves: [{ group: 'move', cat: 'spec', type: 'bug' }] };
+  assert.deepStrictEqual(M.profileOf([unit]), { types: ['bug'], cats: ['spec'], defs: ['spd'] });
+});
+
 t('石盤：每個拍組的每一格都有位置，不重疊也不占中心格', () => {
   const fs = require('fs'), dir = path.join(root, 'data', 'pairs');
   for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
@@ -690,6 +695,13 @@ t('對手卡片的能力欄位：看對手防禦的特殊招式（卡露妮（�
   const diantha = defsOf('10158400000'), plain = defsOf('10158000000');
   assert.deepStrictEqual([diantha.cats, [...diantha.defs].sort()], [['spec'], ['def', 'spd']]);
   assert.deepStrictEqual([plain.cats, plain.defs], [['spec'], ['spd']]);
+});
+
+t('對手卡片的屬性抵抗：鬥也的攻擊招式會變成對手的弱點屬性，那個屬性也要列', () => {
+  const id = '10020100000', pair = require(path.join(root, 'data', 'pairs', id + '.js'));
+  const types = weak => M.run(ctx({ gym: { ...G, leaders: G.leaders.map(l => ({ ...l, weakKey: weak })) }, pairs: { [id]: pair },
+    team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions: [] })).profile.types;
+  assert.deepStrictEqual([types('fire'), types('grass'), types('bug')], [['bug', 'fire'], ['bug'], ['bug']]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
