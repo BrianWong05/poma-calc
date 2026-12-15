@@ -2048,15 +2048,18 @@
   /** u 不會陷入異常／妨害狀態 k。中毒無效也擋劇毒 */
   const usImmune = (state, u, k) => guarded(state, u, 'immune', 'teamImmune', ...(k === 'toxic' ? ['toxic', 'poison'] : [k]));
   const reversesDrop = u => u.passives.some(p => p.reverseStatDrop);
-  /** u 的能力 stat 不會降低。自己有「能力下降反轉」的先反轉，不會被擋（順序沒有資料，是推測） */
-  const statGuarded = (state, u, stat) => !reversesDrop(u) && guarded(state, u, 'statImmune', 'teamStatImmune', stat);
+  /**
+   * u 的能力 stat 不會降低。自己有「能力下降反轉」的先反轉，不會被擋（順序沒有資料，是推測）。
+   * 「能力下降防禦狀態」只擋對手造成的降低（byFoe；照本傳的白霧，是推測）
+   */
+  const statGuarded = (state, u, stat, byFoe) => !reversesDrop(u)
+    && ((byFoe && state.field.statGuard?.until > state.t) || guarded(state, u, 'statImmune', 'teamStatImmune', stat));
   /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null）。能力降低（或反轉）的拍組記進 dropped */
   function hitUs(state, u, fx, dropped) {
     const cfg = state.cfg;
     if (fx.chance != null && fx.chance < 1 && !chanceHappens(state, fx.chance)) return null;
     if (fx.stat) {
-      // 「能力下降防禦狀態」只擋對手造成的降低（照本傳的白霧，是推測）；自己有「能力下降反轉」的一樣先反轉
-      if (fx.n < 0 && (statGuarded(state, u, fx.stat) || (state.field.statGuard && !reversesDrop(u)))) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
+      if (fx.n < 0 && statGuarded(state, u, fx.stat, true)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
       const n = fx.n < 0 && reversesDrop(u) ? -fx.n : fx.n;
       u.stages[fx.stat] = clamp(before + n, -6, 6);

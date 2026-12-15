@@ -4724,12 +4724,13 @@ t('越橘：點了「惡顏領域時全種類↓無效」，惡顏領域時出�
 });
 
 // ── 能力下降防禦狀態、被降低的能力回到初始狀態 ──
+const movesOf = p => [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
 // 說明寫到 phrase 的招式、被動、石盤…，都要有編碼 op；回傳筆數
 const describedBy = (phrase, op) => {
   const bad = []; let n = 0;
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
-    const all = [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max, ...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || [])].filter(Boolean);
+    const all = [...movesOf(p), ...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || [])].filter(Boolean);
     for (const x of all.filter(x => phrase.test(x.desc || ''))) { n++; if (!deepHas(x, o => o.op === op)) bad.push(`${p.short} ${x.name}`); }
   }
   assert.deepStrictEqual(bad, []);
@@ -4752,6 +4753,14 @@ t('能力下降防禦狀態：擋下對手造成的降低，皮拿的石盤也�
     return [st.units[0].stages.spe, upOf(st)[0], r.events.some(x => x.includes('皮拿的速度不會降低'))];
   };
   assert.deepStrictEqual([run(false), run(true), run(true, 1)], [[-1, 2, false], [0, 0, true], [-1, 2, false]]);
+  // 拍組招式的動畫期間時間到：對手接著的那一招照常降低
+  const duringSync = left => {
+    const st = tough(battle(realPair(GIACOMO), { leader: 'erika', round: 3, team: [{ pairId: GIACOMO, level: 150, moveLevel: 5 }, null, null], pairs: { [GIACOMO]: realPair(GIACOMO) } }));
+    st.field.statGuard = { until: st.t + left }; st.syncCd = 0; st.foeGauge = st.foeGaugeMax - 0.5;
+    const r = E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+    return [r.foeActs.length, st.units[0].stages.def];
+  };
+  assert.deepStrictEqual([duringSync(0.5), duringSync(50)], [[1, -1], [1, 0]]);
   const st = squad([NATE, BRANDON], { grid: cellsOf(NATE, '能力下降時賦予物理增強(１)９') });
   E.act(st, { slot: 1, kind: 'move', moveId: 54, target: 'center' });
   st.gauge = 6; useMove(st, 799);
@@ -4802,7 +4811,7 @@ t('開放條件寫自己的 HP 或危機的招式：都要有 requires，門檻�
   let n = 0;
   for (const f of fs.readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const id = f.slice(0, -3);
-    const p = realPair(id), all = [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+    const p = realPair(id), all = movesOf(p);
     for (const m of [...all, ...all.flatMap(x => x.overrideIf?.set.desc ? [x.overrideIf.set] : [])]) {
       if (!/^【開放條件】自己[^【]*(ＨＰ|危機)/.test(m.desc || '')) continue;
       n++;

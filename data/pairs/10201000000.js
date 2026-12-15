@@ -140,8 +140,7 @@
           {
             "op": "statGuardField"
           }
-        ],
-        "notes": "「能力下降防禦狀態」以 statGuardField 表示，只擋對手造成的降低。"
+        ]
       },
       {
         "id": 12010,

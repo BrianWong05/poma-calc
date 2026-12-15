@@ -117,7 +117,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 |---|---|---|
 | `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%); `randomStat`, `sameStat`, `times`, `gain` for 「…中的一種能力」 (see Random effects) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
 | `doubleStages` | `who` | 「當能力處於降低／提高狀態時，還會再讓該能力降低／提高的幅度變成２倍」: enemies' lowered stats or our raised stats × 2 (−6..6); the 7 stats, not `crit` |
-| `clearDrops` | `who` (default self) | 「讓自己被降低的能力回到初始狀態」: lowered stats (the 7 stats) go back to 0; raised stats stay |
+| `clearDrops` | `who` (default self), `chance` (0..1, omit if 100%) | 「讓自己被降低的能力回到初始狀態」: lowered stats (the 7 stats) go back to 0; raised stats stay |
 | `doubleUpNext` | `who`, `cat` | 「下次…威力增強的階段數變成２倍」 (cap 10) |
 | `upNext` | `who`, `cat` (phys spec sync), `n`; `randomCat` for 「物理…或特殊…」 (see Random effects) | 下次物理／特殊／拍組招式威力增強 ranks |
 | `critNext` | `who` | 下次必中要害狀態 |
