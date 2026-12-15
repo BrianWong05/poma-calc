@@ -1143,9 +1143,9 @@ function allyCard(R, i) {
   ];
   const keys = [phys && ['atk', '攻擊階段'], spec && ['spa', '特攻階段']].filter(Boolean);
   // 拍組招式後才太晶化、超級進化的拍組（開場還沒變）：可以手動當作已經太晶化、超級進化
-  const canTera = b.canTera && !b.tera, canMega = b.canMega && !b.mega;
-  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0) + (o.mega ? 1 : 0);
-  if (keys.length || canTera || canMega) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
+  const canTera = b.canTera && !b.tera, canMega = b.canMega && !b.mega, foeForm = b.foeForm;
+  const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0) + (o.mega ? 1 : 0) + (o.form ? 1 : 0);
+  if (keys.length || canTera || canMega || foeForm) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
     ...keys.map(([k, label]) => {
       const value = o[k] ?? b[k];
       const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${k}-${value < 0 ? 'lower' : 'raise'}`), label);
@@ -1156,6 +1156,8 @@ function allyCard(R, i) {
     canTera ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會太晶化。按下去就當作一開始已經太晶化，不用先排拍組招式。') : null,
     canMega ? h('div', { class: 'line' }, statusButton(`ally:${i}:mega`, '開場就超級進化', !!o.mega, () => { if (o.mega) delete o.mega; else o.mega = true; })) : null,
     canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（寫「首次上場時」的不會）。') : null,
+    foeForm ? h('div', { class: 'line' }, statusButton(`ally:${i}:form`, `開場就是${foeForm.name}`, !!o.form, () => { if (o.form) delete o.form; else o.form = true; })) : null,
+    foeForm ? h('p', { class: 'note' }, `遊戲裡要被對手打到才會變成${foeForm.name}。這一頁的對手不會出招，所以要自己按。`) : null,
   ], true));
   const moveLevel = slot.moveLevel || 1;
   body.push(more(`ally:${i}:build`, '培養', [
@@ -1304,16 +1306,18 @@ function actionBoosts(a, before, idx) {
       if (!Object.keys(a.boosts).length) delete a.boosts;
     }
   }
-  const { kind, stages } = before;
-  const label = BOOST_LABEL[kind], fk = `act:${a.id}:seNext`;
+  const ups = before.both ? Object.entries(before.both) : before.stages != null ? [[before.kind, before.stages]] : [];
+  const fk = `act:${a.id}:seNext`;
   const seNext = a.boosts?.seNext;
   const seActive = seNext ?? before.seNext;
-  const stageOverride = a.boosts?.[kind];
-  const stageChoices = BOOST_STAGES.map(([n, text]) => [n, n === stages ? `固定 ${text}` : text]);
   return h('div', { class: 'act-boosts' },
-    stages != null ? h('label', { class: 'fld' }, statusIcon(BOOST_ICONS[kind]),
-      sel(`act:${a.id}:${kind}`, `第 ${idx + 1} 筆・${label}`, stageOverride ?? '',
-      [['', stageOverride == null ? `${stages} 階` : `沿用（${stages} 階）`], ...stageChoices], v => setBoost(kind, v === '' ? null : Number(v)))) : null,
+    ups.map(([kind, stages]) => {
+      const stageOverride = a.boosts?.[kind];
+      const stageChoices = BOOST_STAGES.map(([n, text]) => [n, n === stages ? `固定 ${text}` : text]);
+      return h('label', { class: 'fld' }, statusIcon(BOOST_ICONS[kind]),
+        sel(`act:${a.id}:${kind}`, `第 ${idx + 1} 筆・${BOOST_LABEL[kind]}`, stageOverride ?? '',
+        [['', stageOverride == null ? `${stages} 階` : `沿用（${stages} 階）`], ...stageChoices], v => setBoost(kind, v === '' ? null : Number(v))));
+    }),
     h('div', { class: 'line' },
       statusButton(fk, '下次效果絕佳威力提升', seActive, () => setBoost('seNext', !seActive), 'seNext'),
       seActive !== before.seNext ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆・沿用下次效果絕佳威力提升`,
@@ -1357,6 +1361,10 @@ function actionActorStatus(s, idx) {
   const megaKey = `${prefix}:mega`;
   const mega = before.canMega && (!before.mega || overrides.mega) ? grp('超級進化', h('div', { class: 'line' },
     statusButton(megaKey, '這一筆之前超級進化', !!overrides.mega, () => setOverride('mega', overrides.mega ? null : true)))) : null;
+  // 被對手打到才會換的型態：這一頁的對手不會出招，可以在這一筆之前手動換
+  const formKey = `${prefix}:form`, foeForm = before.foeForm;
+  const form = foeForm && (!foeForm.on || overrides.form) ? grp('型態', h('div', { class: 'line' },
+    statusButton(formKey, `這一筆之前變成${foeForm.name}`, !!overrides.form, () => setOverride('form', overrides.form ? null : true)))) : null;
   const hpKey = `${prefix}:hpPct`;
   const hp = overrides.hpPct ?? before.hpPct;
   const inheritedHp = +before.hpPct.toFixed(2);
@@ -1374,6 +1382,7 @@ function actionActorStatus(s, idx) {
     ...hpControls(),
     tera,
     mega,
+    form,
     h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
       const base = before.stages[key], override = overrides[key];

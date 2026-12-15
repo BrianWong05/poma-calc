@@ -140,8 +140,8 @@
         "target": "self",
         "onUse": [
           {
-            "op": "heal",
-            "who": "self"
+            "op": "healMaxHp",
+            "percent": 50
           }
         ]
       },

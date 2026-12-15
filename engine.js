@@ -200,6 +200,11 @@
   }
 
   // ───────────────────────── 我方拍組 ─────────────────────────
+  const immunities = passives => ({
+    immune: new Set(passives.flatMap(p => p.immune || [])),
+    statImmune: new Set(passives.flatMap(p => p.statImmune || [])),
+    cureFirst: new Set(passives.map(p => p.cureFirst).filter(Boolean)),
+  });
   // 潛力欄位最多可以填多少：沒勾 6★EX 是 6★EX 以前的每個階段各 20 級（天生 5★：20，4★：40，3★：60）；勾了是 0，6★EX 之後沒有成長潛力可用
   const potentialMax = (pair, slot) => (slot.ex6 ? 0 : (6 - (pair.rarity || 5)) * 20);
   // slot = { pairId, level, moveLevel, sa, ex6, exRole, potential（潛力等級，上限見 potentialMax）, grid:[cellId], lucky, gearPct（招式用）, gearSyncPct（拍組招式用）, extra:{atk,...}, moves:[moveId...] }
@@ -260,15 +265,14 @@
       base, flat, formFlat, gridPower, gridLearn,
       moveLevel: slot.moveLevel || 1, sa, gearPct: slot.gearPct || 0, gearSyncPct: slot.gearSyncPct || 0,
       moves, sync: pair.sync, max: pair.max || null, passives,
-      formMoves: (pair.formMoves || []).map(withGridAcc), formScale: null,
+      form: pair.startForm || null, formMoves: (pair.formMoves || []).map(withGridAcc), formScale: null,
+      opening: { moves, sync: pair.sync, passives },   // 開場的樣子：換型態時沒寫到的照這個
       stages: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 },
       upNext: { phys: 0, spec: 0, sync: 0 },
       critNext: false, seNext: false, freeNext: false,
       mega: false, maxUsed: false, uses: {}, depleted: new Set(), open: {}, firstSyncDone: false, firstAttackHitDone: false, firstHitDone: {},
       status: {}, cureUsed: {}, resistance: {},
-      immune: new Set(passives.flatMap(p => p.immune || [])),
-      statImmune: new Set(passives.flatMap(p => p.statImmune || [])),
-      cureFirst: new Set(passives.map(p => p.cureFirst).filter(Boolean)),
+      ...immunities(passives),
       unscathed: slot.unscathed !== false,
     };
   }
@@ -435,9 +439,10 @@
           seenTeamOnce.add(p.teamOnce + ':' + on);
         }
         if (tr.firstForTrigger) {
+          const once = tr.firstForTrigger === true ? tr : tr.firstForTrigger;   // 寫名字的：同名的幾個觸發合起來只有一次
           unit.firedTriggers ||= new Set();
-          if (unit.firedTriggers.has(tr)) continue;
-          unit.firedTriggers.add(tr);
+          if (unit.firedTriggers.has(once)) continue;
+          unit.firedTriggers.add(once);
         }
         if (tr.oncePerTarget) {   // 「此效果針對各個對手僅會發揮１次」
           hitTargets = (hitTargets || []).filter(pos => {
@@ -571,7 +576,9 @@
   function setAllyHp(state, unit, percent) {
     if (!alive(unit)) return;
     if (percent <= 0) return faintAllies(state, [unit.idx]);
+    const wasLow = unit.hpPct <= 50;
     unit.hpPct = Math.min(percent, 100);
+    if ((unit.hpPct <= 50) !== wasLow) fire(state, unit, 'crossHalfHp', { actor: unit, form: unit.form });
     if (unit.hpPct <= 50 && !unit.halfHpUsed) {
       unit.halfHpUsed = true;
       fire(state, unit, 'firstHalfHp', { actor: unit });
@@ -1068,15 +1075,7 @@
           }
           break;
         }
-        // 型態變化：四個招式全部換掉，部分被動換成別的，能力值乘上型態的倍率（直到對戰結束）
-        case 'form': {
-          const form = actor.pair.forms[ef.form];
-          actor.moves = form.moves.map(id => actor.formMoves.find(m => m.id === id));
-          actor.passives = actor.passives.map(p => form.passives[p.id] || p);
-          actor.formScale = form.scale || null;
-          note(state, `${src}${actor.name}${form.name ? `變成${form.name}，` : '的'}招式換成${actor.moves.map(m => m.name).join('、')}`);
-          break;
-        }
+        case 'form': changeForm(state, actor, ef.form, src); break;
         case 'explosion': {
           if (!ctx.res) break;
           note(state, `${src}${actor.name}使出${EXPLOSION.name}`);
@@ -1110,6 +1109,20 @@
     note(state, `${unit.name}超級進化`);
     fire(state, unit, 'battleStart', { reentry: true });
   }
+  // 型態變化：招式、拍組招式、部分被動和能力值倍率換成這個型態的，型態沒寫的照開場。石盤和幸運技能不變
+  function changeForm(state, unit, key, src = '') {
+    if (unit.form === key) return;
+    const form = unit.pair.forms[key], { opening } = unit, oldMoves = unit.moves, oldSync = unit.sync;
+    unit.form = key;
+    unit.moves = form.moves ? form.moves.map(id => [...unit.formMoves, ...opening.moves].find(m => m.id === id)) : opening.moves;
+    unit.sync = form.sync || opening.sync;
+    unit.passives = opening.passives.map(p => (!p.fromGrid && !p.fromLucky && form.passives?.[p.id]) || p);
+    unit.formScale = form.scale || null;
+    Object.assign(unit, immunities(unit.passives));
+    const added = unit.moves.filter(m => !oldMoves.includes(m)).map(m => m.name).join('、');
+    const parts = [form.name && `變成${form.name}`, added && `${form.name ? '' : '的'}招式換成${added}`, unit.sync !== oldSync && `拍組招式換成${unit.sync.name}`];
+    note(state, `${src}${unit.name}${parts.filter(Boolean).join('，')}`);
+  }
   function whoZh(who, actor) { return who === 'self' ? actor.name : who === 'allies' ? '我方全體' : who === 'otherAllies' ? '其他隊友' : '隊友'; }
 
   // ───────────────────────── 條件 ─────────────────────────
@@ -1132,9 +1145,13 @@
       case 'ownSyncUsed': return !!unit.firstSyncDone;
       case 'specialBoost': return unit.upNext.spec > 0;
       case 'physBoost': return unit.upNext.phys > 0;
+      case 'physBoostHigher': return unit.upNext.phys > unit.upNext.spec;
+      // 自己的型態：招式和它觸發的效果看出招當下的（ctx.form），打完才換型態的不影響這一招
+      case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
       case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
+      case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
       // 這個招式之前用過幾次（不含這一次）：min 預設 1；只給 max 時下限是 0
       case 'cast': { const n = (unit.casts && unit.casts[c.moveId]) || 0; return n >= (c.min ?? (c.max != null ? 0 : 1)) && (c.max == null || n <= c.max); }
       case 'enemyCount': return Object.values(state.enemies).filter(e => !e.ko).length === c.n;
@@ -1202,8 +1219,11 @@
     }
   }
 
+  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、下次增強的高低；只看這組拍組自己，所以不用 state）成立時換掉的欄位
   function moveInForm(unit, move) {
-    return unit.tera && move?.teraOverride ? { ...move, ...move.teraOverride, teraOverride: null } : move;
+    if (unit.tera && move?.teraOverride) return { ...move, ...move.teraOverride, teraOverride: null };
+    const o = move?.overrideIf;
+    return o && checkCond(null, unit, o.cond, {}) ? { ...move, ...o.set, overrideIf: null } : move;
   }
   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」：只有寶可夢的攻擊招式，拍組招式不變。
   // 回傳這一招打這個對手時的樣子；屬性已經依所選的目標決定過（typeFrom）就不再變，打全體時其他對手也用同一個屬性
@@ -1773,6 +1793,9 @@
     // beforeSync（小春（2026）的「首次使出拍組招式時拍組太晶化」）：也在拍組招式打出去之前發生。
     // 遊戲畫面裡對手還沒受傷，太晶化和「拍組太晶化中５種能力↑」的被動就跳出來了。
     if (kind === 'sync') fire(state, u, 'beforeSync', { actor: u, kind, move, notFirst: u.firstSyncDone });
+    // beforeMove（「在使出水屬性的招式前，會讓自己的拍組招式和部分被動技能變化」）：這一招就照變化後的被動算
+    if (kind === 'move') fire(state, u, 'beforeMove', { actor: u, kind, move });
+    const form = u.form;
     // 6★EX 場地型：第一次拍組招式之前，設定和拍組招式同屬性的場地效果（持續時間較長）
     const syncZone = kind === 'sync' && !u.firstSyncDone && hasExRole(u, 'field') && move.type
       && fieldRoleEffect(state, u, move.type);
@@ -1878,7 +1901,7 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { actor: u, kind, move, form, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
@@ -2278,6 +2301,6 @@
   return {
     EXPLOSION, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

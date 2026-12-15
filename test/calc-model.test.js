@@ -754,4 +754,40 @@ t('美極套裝大吾：自我再生每次回復最大 HP 的 50%，最多回到
   assert.strictEqual(r.units[0].hpPct, 100);
 });
 
+const NESSA = '10249400000', MELOETTA = '10101900000';
+t('手動換型態：露璃娜（2021冬季）可以開場就是解凍頭，或某一筆之前才變；使出冰雹變回結凍頭', () => {
+  const hail = { slot: 0, key: 'm258' }, powder = { slot: 0, key: 'm181' }, run = (acts, allies) => soloRun(NESSA, acts, { rules: [], allies });
+  const plain = run([powder]), start = run([powder], [{ form: true }]), later = run([powder, { ...powder, actor: { form: true } }, powder, hail, powder]);
+  assert.deepStrictEqual([plain.base.allies[0].foeForm, start.base.allies[0].foeForm], [{ name: '解凍頭', on: false }, { name: '解凍頭', on: false }]);
+  const dmg = s => s.hits.center?.min;
+  assert.ok(dmg(start.steps[0]) > dmg(plain.steps[0]), '特攻 110%');
+  assert.deepStrictEqual(later.steps.map(s => dmg(s) === dmg(start.steps[0]) ? '解' : dmg(s) === dmg(plain.steps[0]) ? '結' : '－').join(''), '結解解－結');
+  assert.deepStrictEqual(later.steps.map(s => s.beforeActor.foeForm.on), [false, false, true, true, false]);
+  assert.ok(later.steps[1].events.includes('露璃娜（2021冬季）變成解凍頭'));
+  // 自己的招式就能換型態的、沒有型態的都不用手動
+  for (const id of [MELOETTA, '10003900000', '10090100000', BEA]) assert.strictEqual(soloRun(id, []).base.allies[0].foeForm, null);
+});
+
+t('型態變化：對手欄位要列出另一個型態的屬性、分類；清單上的屬性和名稱照現在的型態', () => {
+  const meloetta = soloRun(MELOETTA, [{ slot: 0, key: 'm6039' }, { slot: 0, key: 'sync' }, { slot: 0, key: 'sync' }], { rules: [] });
+  const typeOf = (s, key) => s.opts.find(o => o.key === key).move.type;
+  assert.deepStrictEqual(meloetta.steps.map(s => [typeOf(s, 'm6039'), typeOf(s, 'sync')]), [['psychic', 'psychic'], ['fighting', 'fighting'], ['psychic', 'psychic']]);
+  const calem = soloRun('10003900000', [{ slot: 0, key: 'm594' }, { slot: 0, key: 'sync' }], { rules: [] });
+  assert.deepStrictEqual(calem.steps.map(s => s.opts.find(o => o.key === 'sync').name), ['深藏鬥志之暗襲要害', '一閃即逝的疾風之飛水手裡劍']);
+  for (const [r, types, defs] of [[meloetta, ['fighting', 'psychic'], ['spd']], [calem, ['dark', 'water'], ['def', 'spd']]]) {
+    for (const p of [r.profile, M.profileOf(r.units)]) assert.deepStrictEqual([p.types.slice().sort(), p.defs.slice().sort()], [types, defs]);
+  }
+});
+
+t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後分類跟著變', () => {
+  const run = boosts => soloRun('10272000000', [{ slot: 0, key: 'm6066', boosts }], { rules: [] }).steps[0];
+  const cat = s => s.opt.move.cat, up = { phys: 0, spec: 0 };
+  const none = run();
+  assert.deepStrictEqual([cat(none), none.beforeBoosts.both], ['spec', up]);
+  assert.ok(none.warn.some(w => /尚未開放（自己的下次物理或特殊招式威力增強要先提高）/.test(w)) && none.hits.center.min > 0);
+  assert.deepStrictEqual([cat(run({ phys: 3 })), cat(run({ phys: 3, spec: 3 })), cat(run({ spec: 2 }))], ['phys', 'spec', 'spec']);
+  assert.ok(run({ phys: 3, spec: 3 }).events.some(e => /下次特殊招式威力增強 3 階用掉/.test(e)));
+  assert.strictEqual(soloRun('10272000000', [{ slot: 0, key: 'm188' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

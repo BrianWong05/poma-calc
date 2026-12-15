@@ -4161,4 +4161,183 @@ t('美極套裝大吾：各型態的被動', () => {
   assert.deepStrictEqual(def.units.slice(0, 2).map(u => [u.stages.def, u.stages.spd]), [[2, 2], [2, 2]]);
 });
 
+// ── 自我再生、對戰中來回切換的型態 ──
+const formBattle = (id, opts) => { const st = tough(fxBattle(id, { grid: [], ...opts })); for (const e of Object.values(st.enemies)) e.weak = 'fairy'; return st; };
+const cellsOf = (id, ...names) => names.map(n => { const c = realPair(id).grid.find(x => x.name === n); assert.ok(c, `${id} ${n}`); return c.cell; });
+const unlock6 = st => { st.pokemonMoves = 10; return st; };   // 「我方使出招式攻擊命中１０次時」
+const upOf = st => [st.units[0].upNext.phys, st.units[0].upNext.spec];
+
+t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿爾套裝小銀回復最大 HP 的 50%', () => {
+  for (const id of ['10007410000', '10119400000', '10133910000']) {
+    const st = formBattle(id);
+    E.setAllyHp(st, st.units[0], 60); E.setAllyHp(st, st.units[0], 20);
+    useMove(st, 105);
+    assert.strictEqual(st.units[0].hpPct, 70, id);
+  }
+});
+
+const MELOETTA = '10101900000';
+t('鳴依：古老之歌和拍組招式每次切換歌聲／舞步形態，屬性和唱歌／搖晃舞跟著換', () => {
+  const st = formBattle(MELOETTA), u = st.units[0];
+  const look = () => [u.form, E.moveInForm(u, u.moves[0]).type, E.moveInForm(u, u.sync).type, u.moves.map(m => m.id).join(), u.passives.some(p => p.id === 99014502)];
+  const song = ['song', 'psychic', 'psychic', '6039,19000,47,11018', false], dance = ['dance', 'fighting', 'fighting', '6039,19000,298,11018', true];
+  assert.deepStrictEqual(look(), song);
+  const r = useMove(st, 6039);
+  assert.strictEqual(r.move.type, 'psychic');
+  assert.ok(r.events.includes('［古老鄉愁］鳴依變成舞步形態，招式換成搖晃舞'), r.events.join('；'));
+  assert.deepStrictEqual([look(), upOf(st)], [dance, [1, 1]]);
+  for (const e of Object.values(st.enemies)) e.weak = 'fighting';
+  const hit = useMove(st, 6039);
+  assert.deepStrictEqual([hit.move.type, look(), upOf(st)], ['fighting', song, [2, 1]]);   // 特殊增強被這一招用掉再補 1
+  assert.match(Object.fromEntries(hit.hits[0].d.lines)['倍率'], /效果絕佳/);
+  syncNow(st);
+  assert.deepStrictEqual(look(), dance);
+  assert.strictEqual(syncNow(st).move.type, 'fighting');
+  assert.deepStrictEqual(look(), song);
+});
+
+t('鳴依：操控感情的旋律在兩種形態各發動一次，看出招當下的形態', () => {
+  const st = formBattle(MELOETTA), rb = () => [st.enemies.center.rebuff.psychic || 0, st.enemies.center.rebuff.fighting || 0];
+  useMove(st, 6039); assert.deepStrictEqual(rb(), [-1, 0]);
+  useMove(st, 298); assert.deepStrictEqual(rb(), [-1, -1]);
+  assert.ok(SIDES.every(p => st.enemies[p].status.confusion), '搖晃舞讓對手全體混亂');
+  useMove(st, 6039); useMove(st, 47); useMove(st, 6039); useMove(st, 6039);
+  assert.deepStrictEqual(rb(), [-1, -1]);
+  // 唱歌、拍組招式也算第一次；沒命中的不算
+  const sing = formBattle(MELOETTA), r2 = () => [sing.enemies.center.rebuff.psychic || 0, sing.enemies.center.rebuff.fighting || 0];
+  E.act(sing, { slot: 0, kind: 'move', moveId: 47, target: 'center', miss: true }); assert.deepStrictEqual(r2(), [0, 0]);
+  useMove(sing, 47); assert.deepStrictEqual(r2(), [-1, 0]);
+  syncNow(sing); syncNow(sing); assert.deepStrictEqual(r2(), [-1, -1]);
+});
+
+t('鳴依：榮耀的讚歌和唱歌跳舞的表演台依形態給不同效果', () => {
+  const grid = cellsOf(MELOETTA, '榮耀的讚歌：唱歌跳舞的表演台'), st = formBattle(MELOETTA, { grid });
+  trainerMove(st, 11018);
+  assert.deepStrictEqual([upOf(st), st.field.terrain?.type, st.field.zone], [[0, 2], 'psychic', null]);
+  useMove(st, 6039);
+  assert.deepStrictEqual(upOf(st), [1, 1]);
+  trainerMove(st, 11018);
+  assert.deepStrictEqual([upOf(st), st.field.zone?.type], [[3, 1], 'fighting']);
+});
+
+t('石盤「搖晃舞：招式後招式計量槽增加２」：只有搖晃舞成功時有 30% 機率 +1', () => {
+  const run = grid => { const st = formBattle(MELOETTA, { grid, config: { chanceAssume: 'apply' } }); useMove(st, 6039); st.gauge = 4; const r = useMove(st, 298); return r.events.filter(x => /計量槽\+1/.test(x)).length; };
+  assert.deepStrictEqual([run([]), run(cellsOf(MELOETTA, '搖晃舞：招式後招式計量槽增加２'))], [0, 1]);
+});
+
+const CALEM = '10003900000', SERENA = '10130900000';
+t('卡魯穆（冠軍）：使出水屬性招式前變成水型態，惡屬性招式前變回來', () => {
+  const st = unlock6(formBattle(CALEM)), u = st.units[0];
+  const look = () => [u.form, u.sync.id, u.passives.slice(1).map(p => p.id).join(), u.statImmune.has('atk'), u.immune.has('burn')];
+  const dark = ['dark', 91400, '99012101,12021909,18020901', true, false], water = ['water', 94000, '99012201,11012202,17011701', false, true];
+  assert.deepStrictEqual(look(), dark);
+  useMove(st, 655); assert.deepStrictEqual(look(), dark);
+  const r = useMove(st, 594);
+  assert.ok(r.events.includes('［內蘊鬥志水變幻］卡魯穆（冠軍）變成水型態，拍組招式換成一閃即逝的疾風之飛水手裡劍'), r.events.join('；'));
+  assert.deepStrictEqual(look(), water);
+  const sync = syncNow(st);
+  assert.deepStrictEqual([sync.move.type, sync.move.cat, look()], ['water', 'spec', water]);
+  useMove(st, 655); assert.deepStrictEqual(look(), dark);
+});
+
+t('卡魯穆（冠軍）：影子分身・變幻和石盤的拍組招式威力看型態', () => {
+  const use = first => { const st = unlock6(formBattle(CALEM)); if (first) { useMove(st, first); Object.assign(st.units[0].upNext, { phys: 0, spec: 0 }); } useMove(st, 6006); return [upOf(st), st.field.zone?.type, st.field.weather?.key]; };
+  assert.deepStrictEqual([use(), use(594), use(655)], [[[2, 0], 'dark', undefined], [[0, 2], undefined, 'rain'], [[2, 0], 'dark', undefined]]);
+  const pow = (grid, first) => { const st = formBattle(CALEM, { grid }); if (first) useMove(st, first); return fxLines(st, st.units[0].sync)['基本威力']; };
+  const cell = cellsOf(CALEM, '一閃即逝的疾風之飛水手裡劍：威力+50');
+  assert.ok(/石盤 50/.test(pow(cell, 594)) && !/石盤/.test(pow(cell)));
+});
+
+t('莎莉娜（冠軍）：使出惡屬性招式前變成惡型態，拍組招式和被動跟著換，水屬性招式前變回來', () => {
+  const st = formBattle(SERENA, { config: { chanceAssume: 'apply' } }), u = st.units[0], foe = st.enemies.center;
+  const ids = () => [u.form, u.sync.id, u.passives.slice(1).map(p => p.id).join()];
+  const water = ['water', 91300, '99011901,13030201,18102209'], dark = ['dark', 93900, '99012001,17041302,18049109'];
+  assert.deepStrictEqual(ids(), water);
+  const r = useMove(st, 655);
+  assert.ok(r.events.includes('［時尚惡變幻］莎莉娜（冠軍）變成惡型態，拍組招式換成以真心誠意劈斬之暗襲要害'), r.events.join('；'));
+  assert.deepStrictEqual([ids(), foe.stages.acc, !!foe.status.flinch], [dark, -1, true]);
+  // 對手能力合計降低越多，惡型態的拍組招式也越強
+  const lines = fxLines(st, u.sync);
+  foe.stages.acc = -6;
+  assert.notStrictEqual(JSON.stringify(fxLines(st, u.sync)), JSON.stringify(lines));
+  const sync = syncNow(st);
+  assert.deepStrictEqual([sync.move.type, sync.move.cat], ['dark', 'phys']);
+  useMove(st, 594); assert.deepStrictEqual(ids(), water);
+});
+
+t('莎莉娜（冠軍）：電光一閃・自在降低的屬性抵抗看型態', () => {
+  const use = first => { const st = unlock6(formBattle(SERENA)); if (first) useMove(st, first); useMove(st, 6005); const b = st.enemies.center.rebuff; return [b.water || 0, b.dark || 0]; };
+  assert.deepStrictEqual([use(), use(655), use(594)], [[-1, 0], [0, -1], [-1, 0]]);
+});
+
+const KLARA = '10272000000';
+t('克拉拉：毒辣辣臂貝武器的分類和效果看兩種下次增強哪個高，一樣高時是特殊', () => {
+  const use = (phys, spec) => {
+    const st = formBattle(KLARA), u = st.units[0], foe = st.enemies.center;
+    Object.assign(u.upNext, { phys, spec });
+    const r = useMove(st, 6066), s = foe.stages;
+    return [r.move.cat, r.hits[0].d.avg > 0, [s.atk, s.def, s.spa, s.spd].map(n => n || 0), u.freeNext, !!foe.status.poison, upOf(st), r.warn.some(w => /尚未開放/.test(w))];
+  };
+  const spec = [0, 0, -2, -2], phys = [-2, -2, 0, 0];
+  assert.deepStrictEqual(use(1, 1), ['spec', true, spec, true, true, [1, 0], false]);
+  assert.deepStrictEqual(use(0, 2), ['spec', true, spec, true, true, [0, 0], false]);
+  assert.deepStrictEqual(use(2, 1), ['phys', true, phys, false, true, [0, 1], false]);
+  // 兩種增強都沒有：封印中，不能用
+  const st = formBattle(KLARA), r = useMove(st, 6066);
+  assert.ok(r.hits.length === 0 && /尚未開放（自己的下次物理或特殊招式威力增強要先提高）/.test(r.warn.join()), r.warn.join());
+});
+
+const NESSA = '10249400000';
+t('露璃娜（2021冬季）：解凍頭的能力值倍率、結凍頭限定的被動、用冰雹變回結凍頭', () => {
+  const st = formBattle(NESSA, { grid: cellsOf(NESSA, '結凍頭時效果絕佳時威力提升３', '結凍頭時攻擊時速度提升４'), config: { chanceAssume: 'apply' } }), u = st.units[0];
+  for (const e of Object.values(st.enemies)) e.weak = 'ice';
+  const powder = () => fxLines(st, u.moves.find(m => m.id === 181)), spe = () => E.teamSpeed(st)[0];
+  const ice = [powder(), spe()];
+  assert.match(ice[0]['威力加算區'], /結凍頭時效果絕佳時威力提升３/);
+  useMove(st, 181); assert.strictEqual(u.stages.spe, 1);
+  u.stages.spe = 0;
+  E.changeForm(st, u, 'noice');
+  const stat = (k, pct) => Math.floor((u.base[k] + u.formFlat[k]) * pct / 100) + u.flat[k] - u.formFlat[k];
+  assert.ok(!/結凍頭/.test(powder()['威力加算區']));
+  assert.match(powder()['攻擊方'], new RegExp(` ${stat('spa', 110)}(（|$| )`));
+  assert.strictEqual(spe(), stat('spe', 150));
+  useMove(st, 181); assert.strictEqual(u.stages.spe, 0);
+  const r = useMove(st, 258);
+  assert.ok(r.events.includes('［結凍頭］露璃娜（2021冬季）變成結凍頭'), r.events.join('；'));
+  assert.deepStrictEqual([u.form, spe()], ['ice', ice[1]]);
+});
+
+const MARNIE = '10245000000';
+t('瑪俐：每次使出寶可夢招式後切換花紋，氣場輪的屬性、依花紋的威力和訓練家招式跟著換', () => {
+  const st = formBattle(MARNIE), u = st.units[0], wheel = () => E.moveInForm(u, moveOf(st, 783));
+  const bonus = id => /依花紋不同威力提升/.test(fxLines(st, moveOf(st, id))['威力加算區'] || '');
+  const look = () => [u.form, wheel().type, bonus(84), bonus(643), bonus(783)];
+  const full = ['full', 'electric', true, false, true], hangry = ['hangry', 'dark', false, true, true];
+  assert.deepStrictEqual(look(), full);
+  trainerMove(st, 12450); assert.deepStrictEqual([u.stages.atk, u.stages.crit, look()], [1, 0, full]);   // 訓練家招式不切換
+  assert.strictEqual(useMove(st, 783).move.type, 'electric'); assert.deepStrictEqual(look(), hangry);
+  trainerMove(st, 12450); assert.deepStrictEqual([u.stages.atk, u.stages.crit], [3, 1]);   // 速度 +1，攻擊再多 1
+  assert.strictEqual(useMove(st, 783).move.type, 'dark'); assert.deepStrictEqual(look(), full);
+  syncNow(st); assert.deepStrictEqual(look(), full);
+  useMove(st, 84); syncNow(st); assert.deepStrictEqual(look(), full, '拍組招式變回滿腹花紋');
+});
+
+t('阿塞蘿拉（2020秋季）：現形之後「我們要相親相愛喔！」改成提高防禦和特防', () => {
+  const use = form => { const st = formBattle('10007400000'), u = st.units[0]; if (form) E.changeForm(st, u, form); trainerMove(st, 10074); return [u.stages.atk, u.stages.crit, u.stages.def, u.stages.spd]; };
+  assert.deepStrictEqual([use(), use('busted')], [[2, 1, 0, 0], [2, 0, 1, 1]]);
+});
+
+t('小菘（2024春季）：HP 降到一半以下變成達摩模式、回到一半以上變回來，每次下次物理增強+2', () => {
+  const st = formBattle('10025400000'), u = st.units[0], hp = v => { E.setAllyHp(st, u, v); return [u.form, u.upNext.phys]; };
+  assert.deepStrictEqual([hp(80), hp(50), hp(30), hp(51), hp(100), hp(10)], [['normal', 0], ['zen', 2], ['zen', 2], ['normal', 4], ['normal', 4], ['zen', 6]]);
+});
+
+t('型態變化：換型態不影響石盤和幸運技能，首次類的效果不會因為換回來又發動', () => {
+  const grid = realPair(CALEM).grid.map(c => c.cell), st = formBattle(CALEM, { grid, lucky: 'critStrike3' }), u = st.units[0];
+  const extra = () => u.passives.filter(p => p.fromGrid || p.fromLucky);
+  const before = extra();
+  useMove(st, 594); assert.deepStrictEqual(extra(), before);
+  useMove(st, 655); assert.ok(u.passives.every((p, i) => p === u.opening.passives[i]));
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
