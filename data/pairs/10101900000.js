@@ -744,7 +744,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetConfused"
               },
               "do": [
@@ -1130,7 +1130,10 @@
             {
               "on": "afterMove",
               "moveId": 47,
-              "requireHit": true,
+              "if": {
+                "k": "inflictedOnTarget",
+                "kind": "sleep"
+              },
               "do": [
                 {
                   "op": "status",
@@ -1140,7 +1143,7 @@
               ]
             }
           ],
-          "notes": "鳴依唯一會讓對手陷入異常狀態的變化招式是唱歌（睡眠），所以編成唱歌命中時對手全體都陷入睡眠。"
+          "notes": "鳴依唯一會讓對手陷入異常狀態的變化招式是唱歌（睡眠），所以編成唱歌成功讓目標新陷入睡眠時，才向其他對手擴散。"
         },
         "encoded": true,
         "desc": "使出變化招式讓對手陷入異常狀態時，會讓對手全體拍組陷入相同的異常狀態。"

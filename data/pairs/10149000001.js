@@ -217,7 +217,7 @@
         "triggers": [
           {
             "on": "afterAttackHit",
-            "if": {
+            "hitTargetIf": {
               "k": "targetStatusKind",
               "kind": "burn"
             },
@@ -239,7 +239,7 @@
         "triggers": [
           {
             "on": "afterAttackHit",
-            "if": {
+            "hitTargetIf": {
               "k": "targetStatusKind",
               "kind": "trap"
             },
@@ -438,7 +438,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "burn"
               },
@@ -926,7 +926,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "trap"
               },

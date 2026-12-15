@@ -302,7 +302,7 @@
         "triggers": [
           {
             "on": "afterAttackHit",
-            "if": {
+            "hitTargetIf": {
               "k": "targetConfused"
             },
             "do": [
@@ -971,7 +971,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetConfused"
               },
               "do": [
@@ -1268,7 +1268,7 @@
         "triggers": [
           {
             "on": "afterAttackHit",
-            "if": {
+            "hitTargetIf": {
               "k": "targetStatusKind",
               "kind": "poison"
             },

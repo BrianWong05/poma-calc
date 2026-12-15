@@ -1109,18 +1109,17 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": "targetConfused",
+              "hitTargetIf": "targetConfused",
               "do": [
                 {
                   "op": "stat",
-                  "who": "target",
+                  "who": "hitTargets",
                   "stat": "atk",
                   "n": -1
                 }
               ]
             }
-          ],
-          "notes": "條件看主要目標是否混亂，降低的也是主要目標的攻擊。"
+          ]
         },
         "encoded": true,
         "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊１階段。"

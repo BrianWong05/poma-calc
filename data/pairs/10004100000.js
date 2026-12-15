@@ -411,7 +411,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "burn"
               },
@@ -456,7 +456,7 @@
             },
             {
               "on": "afterSync",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "burn"
               },
@@ -501,7 +501,7 @@
             },
             {
               "on": "afterMax",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "burn"
               },

@@ -538,7 +538,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetInterference"
               },
               "do": [
@@ -1167,7 +1167,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetInterference"
               },
               "do": [

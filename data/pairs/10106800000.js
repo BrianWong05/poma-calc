@@ -287,6 +287,10 @@
           {
             "on": "afterAttackHit",
             "moveId": 609,
+            "if": {
+              "k": "inflictedOnTarget",
+              "kind": "paralysis"
+            },
             "do": [
               {
                 "op": "status",
@@ -298,17 +302,20 @@
           {
             "on": "afterAttackHit",
             "moveId": 84,
+            "if": {
+              "k": "inflictedOnTarget",
+              "kind": "paralysis"
+            },
             "do": [
               {
                 "op": "status",
                 "who": "opps",
-                "kind": "paralysis",
-                "chance": 0.1
+                "kind": "paralysis"
               }
             ]
           }
         ],
-        "notes": "招式的追加效果讓對手陷入麻痺時，對手全體拍組也陷入麻痺：本拍組只有蹭蹭臉頰（100%）和電擊（10%，依「有機率的追加效果」設定）會讓對手麻痺，所以用這兩招命中時對手全體麻痺表示；引擎沒有「追加效果成功」的條件。"
+        "notes": "招式的追加效果讓對手陷入麻痺時，對手全體拍組也陷入麻痺：本拍組只有蹭蹭臉頰（100%）和電擊（10%，依「有機率的追加效果」設定）會讓對手麻痺，所以編成這兩招成功讓目標新陷入麻痺時才向其他對手擴散。"
       }
     ],
     "saPassive": {

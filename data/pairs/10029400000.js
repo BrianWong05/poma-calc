@@ -582,6 +582,10 @@
             {
               "on": "afterAttackHit",
               "moveId": 83,
+              "if": {
+                "k": "inflictedOnTarget",
+                "kind": "trap"
+              },
               "do": [
                 {
                   "op": "status",
@@ -591,7 +595,7 @@
               ]
             }
           ],
-          "notes": "火焰旋渦的束縛是 100%，攻擊成功時讓對手全體陷入束縛（已陷入的不會重複賦予）。"
+          "notes": "火焰旋渦的束縛是 100%，成功讓目標新陷入束縛時，才向其他對手擴散。"
         },
         "encoded": true,
         "desc": "當招式的追加效果讓對手陷入狀態變化時，會讓對手全體拍組陷入相同的狀態變化。"
@@ -610,7 +614,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetInterference"
               },
               "do": [

@@ -661,7 +661,7 @@
             {
               "on": "afterAttackHit",
               "moveId": 314,
-              "if": {
+              "hitTargetIf": {
                 "k": "targetInterference"
               },
               "do": [

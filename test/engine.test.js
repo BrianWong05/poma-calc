@@ -3888,4 +3888,152 @@ t('記憶模擬器：只有破壞光線・Ｚ變成所選對手的弱點屬性�
   }
 });
 
+// ── 「對手」的條件逐個對手看；目標真的陷入狀態才會擴散 ──
+const deepHas = (o, f) => !!o && typeof o === 'object' && (f(o) || Object.values(o).some(v => deepHas(v, f)));
+// 所有拍組的被動、石盤格、超覺醒和幸運技能
+function everyPassive() {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), out = [];
+  for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
+    const pair = require(path.join(dir, f));
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      const triggers = o.triggers || o.effect?.triggers;
+      if (o.name && Array.isArray(triggers)) out.push({ pair, name: o.name, desc: o.desc || '', triggers });
+      Object.values(o).forEach(walk);
+    };
+    walk(pair);
+  }
+  return out;
+}
+const canHitAll = (pair, moveId) => deepHas(pair, o => o.targetsAllScope)
+  || deepHas(pair, o => ['phys', 'spec'].includes(o.cat) && o.target === 'oppAll' && !['sync', 'max'].includes(o.group) && (!moveId || o.id === moveId));
+const SIDES = ['left', 'center', 'right'];
+const statusOn = (kind, ...sides) => st => { for (const pos of sides) st.enemies[pos].status[kind] = { until: Infinity, acts: Infinity }; };
+// 石盤全開、所有招式都開放，有機率的效果當作沒發生
+function openBattle(id, { tera, ...opts } = {}) {
+  const st = tough(fxBattle(id, { grid: realPair(id).grid.map(c => c.cell), ...opts, config: { chanceAssume: 'skip', randomAssume: 'best', ...opts.config } })), u = st.units[0];
+  for (const k of Object.keys(u.open)) u.open[k] = true;
+  if (tera) E.terastallize(st, u);
+  return st;
+}
+
+t('打得到全體的拍組：「攻擊…的對手時」的效果都逐個對手看條件', () => {
+  const bad = [];
+  for (const { pair, name, triggers } of everyPassive()) for (const tr of triggers) {
+    if (tr.if && /^(after|team)AttackHit$/.test(tr.on) && /target|superEffective/.test(JSON.stringify(tr.if)) && deepHas(tr.do, o => ['hitTargets', 'target'].includes(o.who))
+      && (tr.on === 'teamAttackHit' || canHitAll(pair, tr.moveId))) bad.push(`${pair.short} ${name}`);
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('「讓對手全體拍組陷入相同的狀態」：都要目標真的陷入才擴散', () => {
+  const bad = [], found = new Set();
+  for (const { pair, name, desc, triggers } of everyPassive()) {
+    if (!/讓對手全體拍組陷入相同/.test(desc)) continue;
+    const spread = triggers.filter(tr => deepHas(tr.do, o => o.op === 'status' && o.who === 'opps'));
+    found.add(pair.id);
+    if (!spread.length || spread.some(tr => tr.if?.k !== 'inflictedOnTarget')) bad.push(`${pair.short} ${name}`);
+  }
+  assert.ok(found.size >= 21);
+  assert.deepStrictEqual(bad, []);
+});
+
+t('打全體時，只有符合條件的對手能力下降，選哪個當目標都一樣', () => {
+  for (const [id, moveId, kind, opts] of [
+    ['10216000000', 59, 'confusion'],                // 水京：石盤
+    ['10011100000', 786, 'poison'],                  // 霍米加：被動
+    ['10011100000', 786, 'paralysis'],
+    ['10149000001', 52, 'burn'],                     // 卡奇：被動把單體招式變成全體
+    ['10029400000', 4055, 'trap', { tera: true }],   // 亞莎：太晶爆發
+    ['10004100000', 'sync', 'burn', { ex6: true }],  // 鬥子：6★EX 的拍組招式打全體
+    ['10250800000', 6244, 'confusion'],              // 彩豆
+    ['10000100000', 6000, 'paralysis', { grid: [] }],   // 赤紅（異裝）、美月（阿羅拉）、奧利薇：條件寫在招式裡
+    ['10123800000', 6074, 'poison', { grid: [] }],
+    ['10263000000', 599, 'poison', { grid: [] }],
+  ]) {
+    const stages = prep => {
+      const st = openBattle(id, opts);
+      prep(st); st.syncCd = 0;
+      st.field.terrain = { type: 'electric', until: Infinity }; st.units[0].stages.spa = 1; st.field.circles = { kanto_phys: { key: 'kanto_phys', name: '關都鬥陣（物理）', cat: 'phys', level: 0, until: Infinity } };   // 開放條件
+      E.act(st, { slot: 0, kind: moveId === 'sync' ? 'sync' : 'move', moveId: moveId === 'sync' ? undefined : moveId, target: 'center' });
+      return SIDES.map(pos => JSON.stringify(st.enemies[pos].stages));
+    };
+    const none = stages(() => {});
+    for (const sides of [['left'], ['center'], ['left', 'right'], SIDES]) {
+      const got = stages(statusOn(kind, ...sides));
+      assert.deepStrictEqual(SIDES.filter((_, i) => got[i] !== none[i]), sides, `${id} ${kind} ${sides}`);
+    }
+  }
+});
+
+t('隨機妨害狀態挑隊伍用得到的那一種：逐個對手看的條件也算，擴散狀態的條件不算', () => {
+  const picked = (mate, grid) => {
+    const id = '10119400000', st = tough(battle(realPair(id), {
+      team: [{ pairId: id, level: 150, moveLevel: 5, grid: [1011940045] }, { pairId: mate, level: 150, moveLevel: 5, grid }, null],
+      pairs: { [id]: realPair(id), [mate]: realPair(mate) },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, randomAssume: 'best' },
+    }));
+    st.enemies.center.weak = 'normal';
+    useMove(st, 63);
+    return Object.keys(st.enemies.center.status);
+  };
+  assert.deepStrictEqual(picked('10223000000', []), ['confusion']);             // 阿潮：沒有用得到的，依順序
+  assert.deepStrictEqual(picked('10223000000', [1022300017]), ['trap']);        // 攻擊束縛中的對手時攻擊下降
+  assert.deepStrictEqual(picked('10029400000', [1002940013]), ['confusion']);   // 亞莎：擴散束縛不是用得到束縛
+});
+
+t('阿爾套裝阿響：隊友打全體時，也只降低陷入異常狀態的對手', () => {
+  const id = '10112900000', mate = '10216000000';
+  const total = e => Object.values(e.stages).reduce((a, b) => a + b, 0);
+  const run = prep => {
+    const st = tough(battle(realPair(id), {
+      team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: mate, level: 150, moveLevel: 5 }, null],
+      pairs: { [id]: realPair(id), [mate]: realPair(mate) },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, chanceAssume: 'skip', randomAssume: 'best' },
+    }));
+    prep(st);
+    E.act(st, { slot: 1, kind: 'move', moveId: 59, target: 'center' });
+    return SIDES.map(pos => total(st.enemies[pos]));
+  };
+  assert.deepStrictEqual(run(statusOn('burn', 'left')), [-1, 0, 0]);
+  assert.deepStrictEqual(run(statusOn('burn', 'center', 'right')), [0, -1, -1]);
+});
+
+t('格拉吉歐（學院）：效果絕佳時的妨害狀態只給效果絕佳的對手', () => {
+  for (const weak of [['grass', 'fairy', 'grass'], ['fairy', 'fairy', 'grass']]) {
+    const st = openBattle('10119400000');
+    SIDES.forEach((pos, i) => { st.enemies[pos].weak = weak[i]; });
+    useMove(st, 6141);
+    assert.deepStrictEqual(SIDES.map(pos => Object.keys(st.enemies[pos].status).length > 0), weak.map(x => x === 'fairy'));
+  }
+});
+
+t('擴散狀態：目標免疫、已經陷入或沒命中時，其他對手都不會陷入', () => {
+  for (const [id, moveId, kind] of [
+    ['10003100000', 261, 'burn'], ['10029400000', 83, 'trap'], ['10044400000', 328, 'trap'], ['10091900000', 328, 'trap'],
+    ['10101900000', 47, 'sleep'], ['10106800000', 609, 'paralysis'], ['10106800000', 84, 'paralysis'],
+    ['10108100000', 109, 'confusion'], ['10108100000', 261, 'burn'], ['10111000001', 86, 'paralysis'], ['10112900000', 86, 'paralysis'],
+    ['10130400000', 78, 'paralysis'], ['10146000000', 92, 'toxic'], ['10147400000', 261, 'burn'], ['10148400000', 261, 'burn'],
+    ['10148410000', 844, 'burn'], ['10148410000', 6118, 'burn'], ['10225000000', 92, 'toxic'], ['10226000000', 92, 'toxic'],
+    ['10227000000', 92, 'toxic'], ['10247800000', 261, 'burn'], ['10348000000', 92, 'toxic'], ['10352400000', 92, 'toxic'],
+  ]) {
+    const run = (prep, miss) => {
+      const pair = realPair(id), learn = (pair.learnable || []).some(m => m.id === moveId);
+      const st = openBattle(id, { moves: learn ? [moveId] : undefined, config: { chanceAssume: 'apply' } });
+      for (const e of Object.values(st.enemies)) e.statusImmune = new Set();
+      prep(st);
+      E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+      return SIDES.map(pos => !!st.enemies[pos].status[kind]);
+    };
+    const why = `${id} ${moveId}`;
+    assert.deepStrictEqual(run(() => {}), [true, true, true], why);
+    assert.deepStrictEqual(run(st => st.enemies.center.statusImmune.add(kind)), [false, false, false], why + ' 免疫');
+    assert.deepStrictEqual(run(statusOn(kind, 'center')), [false, true, false], why + ' 已經陷入');
+    const u = openBattle(id).units[0];
+    if (u.pair.moves.concat(u.pair.learnable || []).find(m => m.id === moveId).acc && !u.passives.some(p => p.sureHit)) {   // 必中的招式不會沒命中
+      assert.deepStrictEqual(run(() => {}, true), [false, false, false], why + ' 沒命中');
+    }
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

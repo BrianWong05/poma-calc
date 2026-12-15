@@ -268,7 +268,7 @@
         "triggers": [
           {
             "on": "afterAttackHit",
-            "if": {
+            "hitTargetIf": {
               "k": "targetAilment"
             },
             "do": [
@@ -811,7 +811,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "paralysis"
               },

@@ -277,7 +277,7 @@
                 "n": -1
               }
             ],
-            "if": {
+            "hitTargetIf": {
               "k": "targetStatusKind",
               "kind": "poison"
             }
@@ -292,7 +292,7 @@
                 "n": -1
               }
             ],
-            "if": {
+            "hitTargetIf": {
               "k": "targetStatusKind",
               "kind": "paralysis"
             }

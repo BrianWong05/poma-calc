@@ -395,6 +395,14 @@
     return state.units.filter(u => alive(u) && (u.pair.tags || []).includes(tag)).length;
   }
 
+  // hitTargetIf：打到的對手裡，各自符合條件的那些
+  function matchingHits(state, unit, cond, ctx) {
+    return (ctx.hitTargets || []).filter(pos => {
+      const e = state.enemies[pos];
+      return checkCond(state, unit, cond, { ...ctx, target: pos, targetEnemy: e, superEffective: e.weak === ctx.move?.type });
+    });
+  }
+
   function fire(state, unit, on, ctx) {
     if (!alive(unit)) return;
     const seenTeamOnce = state._teamOnce || (state._teamOnce = new Set());
@@ -415,8 +423,7 @@
         if (tr.if && !checkCond(state, unit, tr.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
         let hitTargets = ctx.hitTargets;
         if (tr.hitTargetIf) {
-          hitTargets = (hitTargets || []).filter(pos =>
-            checkCond(state, unit, tr.hitTargetIf, { ...ctx, target: pos, targetEnemy: state.enemies[pos] }));
+          hitTargets = matchingHits(state, unit, tr.hitTargetIf, ctx);
           if (!hitTargets.length) continue;
         }
         if (p.teamOnce) {
@@ -607,7 +614,7 @@
   }
   // 這一招看對手的哪一項。defStat：「不根據對手的特防，而根據對手的防禦給予傷害」
   const defenseStat = move => move.defStat || (move.cat === 'phys' ? 'def' : 'spd');
-  const COND_KEYS = new Set(['cond', 'if', 'requires', 'sureHitIf']);
+  const COND_KEYS = new Set(['cond', 'if', 'hitTargetIf', 'requires', 'sureHitIf']);
   // 走過還在場的拍組的被動、招式和拍組招式：每個字串和物件都交給 visit，inCond＝是不是在條件裡
   function walkTeam(state, visit) {
     const walk = (x, inCond) => {
@@ -630,7 +637,7 @@
         if (inCond && x === 'targetFlinched' && 'flinch' in count) count.flinch++;
         return;
       }
-      if (inCond && x.kind in count) count[x.kind]++;
+      if (inCond && x.k !== 'inflictedOnTarget' && x.kind in count) count[x.kind]++;
       for (const k in x.powerByTargetStatus || {}) if (k in count) count[k]++;
     });
     const order = ['confusion', 'flinch', 'trap'].filter(k => kinds.includes(k)).concat(kinds.filter(k => !INTERFERENCE.includes(k)));
@@ -779,11 +786,16 @@
     applyEffects(state, actor, [{ op: 'status', who: 'hitTargets', kind }], { ...ctx, hitTargets: targets.map(e => e.pos) });
   }
 
-  function applyEffects(state, actor, effects, ctx) {
+  function applyEffects(state, actor, effects, baseCtx) {
     if (!effects) return;
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
     const statShown = new Set();
     for (let ef of effects) {
+      let ctx = baseCtx;
+      if (ef.hitTargetIf) {
+        ctx = { ...baseCtx, hitTargets: matchingHits(state, actor, ef.hitTargetIf, baseCtx) };
+        if (!ctx.hitTargets.length) continue;
+      }
       if (ef.if && !checkCond(state, actor, ef.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
       const src = ctx.source ? `［${ctx.source}］` : '';
       const fx = cat => addAnim(state, ctx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, ctx.source);
