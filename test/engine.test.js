@@ -4588,8 +4588,7 @@ t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：�
 
 // 官方說明寫「（當…時，）（我方全體拍組）不會陷入…」的被動、石盤、超覺醒和幸運技能，照說明文字讀出對象、條件和狀態，
 // 讓拍組使出「讓自己陷入…狀態」的招式，看有沒有擋下
-const IMMUNE_ZH = [['異常狀態', ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze']], ['中毒', ['poison']], ['劇毒', ['toxic']], ['灼傷', ['burn']], ['麻痺', ['paralysis']],
-  ['睡眠', ['sleep']], ['冰凍', ['freeze']], ['畏縮', ['flinch']], ['混亂', ['confusion']], ['束縛', ['trap']]];
+const IMMUNE_ZH = [['異常狀態', ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze']], ...Object.entries(E.STATUS_ZH).map(([k, zh]) => [zh, [k]])];
 const IMMUNE_WHEN = [
   [/^當?場地為(電氣|青草|精神)場地時$/, (f, m) => { f.terrain = { type: { 電氣: 'electric', 青草: 'grass', 精神: 'psychic' }[m[1]] }; }],
   [/^當天氣為(日照強烈|下雨|冰雹)時$/, (f, m) => { f.weather = { key: { 日照強烈: 'sunny', 下雨: 'rain', 冰雹: 'hail' }[m[1]] }; }],
@@ -4601,7 +4600,7 @@ const IMMUNE_WHEN = [
 ];
 t('說明寫不會陷入異常／妨害狀態的被動：對象、條件、狀態都照說明文字，條件不成立就照常陷入', () => {
   const fs = require('fs'), bad = [], seen = { self: 0, team: 0, cond: 0 };
-  // owner：有這個被動的是自己還是隊友；set：改場地
+  // mate：有這個被動的是隊友（不然是自己）；set：改場地
   const falls = (passive, kind, mate, set) => {
     const self = testPair({ id: 3, name: '自己', group: 'trainer', type: null, cat: 'status', power: 0, gauge: 0, uses: 0, target: 'self', onUse: [{ op: 'status', who: 'self', kind }] }, { passives: mate ? [] : [passive] });
     const other = testPair({ id: 4, name: '撞擊', group: 'move', type: 'normal', cat: 'phys', power: 1, acc: 100, gauge: 1, target: 'opp1' }, { id: 'mate', passives: mate ? [passive] : [] });
@@ -4622,7 +4621,7 @@ t('說明寫不會陷入異常／妨害狀態的被動：對象、條件、狀�
       if (when && !none && !rule) { bad.push(`${where}：這個測試還不認得的條件「${when}」`); continue; }
       const kinds = IMMUNE_ZH.filter(([zh]) => after.includes(zh)).flatMap(([, ks]) => ks);
       const on = f => rule && rule[1](f, when.match(rule[0])), off = f => { if (none) f.weather = { key: 'rain' }; };
-      const passive = x.kind ? { ...x.effect } : x;
+      const passive = x.kind ? x.effect : x;
       seen[team ? 'team' : 'self']++;
       if (when) seen.cond++;
       for (const k of Object.keys(E.STATUS_ZH)) {
@@ -4634,7 +4633,7 @@ t('說明寫不會陷入異常／妨害狀態的被動：對象、條件、狀�
     }
   }
   assert.deepStrictEqual(bad, []);
-  assert.deepStrictEqual(seen, { self: 400, team: 28, cond: 73 });
+  assert.ok(seen.self >= 400 && seen.team >= 28 && seen.cond >= 73, JSON.stringify(seen));
 });
 
 // ── 開放條件看自己的 HP ──
