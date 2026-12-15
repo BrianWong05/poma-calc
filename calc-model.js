@@ -47,14 +47,16 @@
     const types = [], cats = [], defs = [];
     for (const u of units) {
       if (!u) continue;
-      // 型態變化（美極套裝大吾）之後才有的招式也算
-      for (const o of [...actionsOf(u), ...(u.pair?.formMoves || []).map(move => ({ move, attack: move.cat !== 'status' }))]) {
-        if (!o.attack) continue;
-        if (!cats.includes(o.move.cat)) cats.push(o.move.cat);
-        const def = o.move.defStat || (o.move.cat === 'phys' ? 'def' : 'spd');
+      // 設定欄位也要涵蓋換型態後的招式和瀕死前的被動攻擊。
+      const moves = actionsOf(u).map(o => o.move).concat(u.pair?.formMoves || []);
+      if (u.passives.some(p => p.triggers?.some(t => t.on === 'beforeFaint' && t.do.some(e => e.op === 'explosion')))) moves.push(E.EXPLOSION);
+      for (const move of moves) {
+        if (move.cat !== 'phys' && move.cat !== 'spec') continue;
+        if (!cats.includes(move.cat)) cats.push(move.cat);
+        const def = move.defStat || (move.cat === 'phys' ? 'def' : 'spd');
         if (!defs.includes(def)) defs.push(def);
         // 「鬥也的策略」這類被動：招式屬性會變成對手的弱點屬性，那些屬性也要列
-        for (const m of [o.move, ...foes.map(e => E.moveAgainst(u, o.move, e))]) {
+        for (const m of [move, ...foes.map(e => E.moveAgainst(u, move, e))]) {
           const t = m.type || u.pair.type;
           if (t && !types.includes(t)) types.push(t);
         }

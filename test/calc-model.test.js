@@ -737,4 +737,21 @@ t('瀕死時爆炸：瀕死退場那一筆列出大爆炸的傷害，算進累�
   assert.deepStrictEqual(soloRun(BEA, [{ slot: 0, key: 'faint' }]).steps[0].hits, {});
 });
 
+t('大爆炸列入開場傷害設定，但不能直接選用', () => {
+  for (const id of ['10282100000', '10143000000', '10206000000', '18000020521', '18000020711']) {
+    const { profile, units } = soloRun(id, []);
+    assert.ok(profile.types.includes('normal') && profile.cats.includes('phys') && profile.defs.includes('def'), id);
+    assert.ok(!M.actionsOf(units[0]).some(o => o.moveId === 153));
+  }
+  assert.ok(!soloRun('10196000000', []).profile.types.includes('normal'));
+});
+
+t('美極套裝大吾：自我再生每次回復最大 HP 的 50%，最多回到滿血', () => {
+  const r = soloRun('10090100000', [
+    { slot: 0, key: 'm10908' }, { slot: 0, key: 'm105' }, { slot: 0, key: 'm105' },
+  ], { allies: [{ hpPct: 30 }] });
+  assert.strictEqual(r.steps[2].beforeActor.hpPct, 80);
+  assert.strictEqual(r.units[0].hpPct, 100);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -1123,8 +1123,8 @@ function allyCard(R, i) {
   // 卡片顯示遊戲「隊伍裝備」畫面的數值（Lv＋潛力＋EX 體系＋裝備）：石盤和主題技能不算（算式的「攻擊方」會列出來），
   // 行動中才退場造成的「只剩自己」加成也不算進來
   const stat = k => { const v = u.base[k] + u.formFlat[k]; return Math.floor(R.startSurvivor[i] ? E.survivorStat(u, k, v) : v); };
-  const mine = M.actionsOf(u).filter(x => x.attack);
-  const phys = mine.some(x => x.move.cat === 'phys'), spec = mine.some(x => x.move.cat === 'spec');
+  const { cats } = M.profileOf([u]);
+  const phys = cats.includes('phys'), spec = cats.includes('spec');
   const set = (k, v) => { slot[k] = v; };
   const n = (k, label, min, max) => fld(label, numIn(`ally:${i}:${k}`, `${SLOT_ZH[i]}・${label}`, slot[k] || 0, min, max, v => set(k, v)));
   const ex = slot.extra, potMax = E.potentialMax(pair, slot);
