@@ -42,19 +42,21 @@
     });
   }
 
-  // 隊伍會打出哪些屬性、物理還是特殊：決定對手和我方卡片上要列哪些欄位
+  // 隊伍會打出哪些屬性、物理還是特殊、看對手的防禦還是特防：決定對手和我方卡片上要列哪些欄位
   function profileOf(units) {
-    const types = [], cats = [];
+    const types = [], cats = [], defs = [];
     for (const u of units) {
       if (!u) continue;
       for (const o of actionsOf(u)) {
         if (!o.attack) continue;
         if (!cats.includes(o.move.cat)) cats.push(o.move.cat);
+        const def = o.move.defStat || (o.move.cat === 'phys' ? 'def' : 'spd');
+        if (!defs.includes(def)) defs.push(def);
         const t = o.move.type || u.pair.type;
         if (t && !types.includes(t)) types.push(t);
       }
     }
-    return { types, cats };
+    return { types, cats, defs };
   }
 
   // 這一組有沒有「拍組太晶化」的被動（開場還沒太晶化的才需要手動開關）

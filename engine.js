@@ -579,7 +579,7 @@
   }
 
   // 「當作抽到對傷害最有利的」：
-  // 隨機降對手一種能力 → 每個對手、每一次各自選：隊伍主力（基礎攻擊或特攻最高的拍組）打物理就降防禦、打特殊就降特防，
+  // 隨機降對手一種能力 → 每個對手、每一次各自選：隊伍主力（基礎攻擊或特攻最高的拍組）打物理就降防禦、打特殊就降特防（拍組招式有 defStat 就降那一項），
   //   那一項已經 −6 或不會降低時，改降隊伍條件用得到、對手還沒被降的能力，再來是隊上有人用得到的另一項防禦方能力，都沒有就不套用；
   // 隨機提高我方一種能力 → 各自攻擊或特攻較高的那一項，寫明「相同能力」時大家都照隊伍主力，已經 +6 就不套用；
   // 隨機狀態 → 有對手陷入得了（不免疫、還沒有）、隊伍條件最常用到的那一種，沒有就依混亂、畏縮、束縛、清單順序；
@@ -592,6 +592,8 @@
   function mainAttackStat(top) {
     return top ? ownAttackStat(top) : 'atk';
   }
+  // 這一招看對手的哪一項。defStat：「不根據對手的特防，而根據對手的防禦給予傷害」
+  const defenseStat = move => move.defStat || (move.cat === 'phys' ? 'def' : 'spd');
   const COND_KEYS = new Set(['cond', 'if', 'requires', 'sureHitIf']);
   // 走過還在場的拍組的被動、招式和拍組招式：每個字串和物件都交給 visit，inCond＝是不是在條件裡
   function walkTeam(state, visit) {
@@ -637,10 +639,11 @@
       const [k, per] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
       if (per >= 0) return;
       const top = mainAttacker(state);
-      const main = mainAttackStat(top) === 'atk' ? 'def' : 'spd', other = main === 'def' ? 'spd' : 'def';
-      const otherCat = other === 'def' ? 'phys' : 'spec';
-      const otherUsed = state.units.some(u => u !== top && alive(u) &&
-        (u.sync?.cat === otherCat || u.moves.some(m => m.cat === otherCat)));
+      const mainDef = top?.sync?.defStat;
+      const main = mainDef || (mainAttackStat(top) === 'atk' ? 'def' : 'spd'), other = main === 'def' ? 'spd' : 'def';
+      // 主力的拍組招式有 defStat 時，主力自己的其他招式也可能看另一項（卡露妮（鎧甲）的波導彈看特防）
+      const otherUsed = state.units.some(u => (u !== top || mainDef) && alive(u) &&
+        [u.sync, ...u.moves].some(m => m && m.cat !== 'status' && defenseStat(m) === other));
       const wanted = {};   // 隊伍條件「對手某能力下降時」用到的能力
       walkTeam(state, (x, inCond) => { if (inCond && x.k === 'targetStatDown') wanted[x.stat] = (wanted[x.stat] || 0) + 1; });
       const targets = enemiesFor(state, ef.who, ctx);
@@ -1314,10 +1317,13 @@
       checkCond(state, unit, p.statMultiplier.cond, {}));
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
+    // 「連續招式次數最大化」：這一招的連續攻擊次數固定變成 n 次
+    const maxHits = unit.passives.find(p => p.maxHits?.moveId === move.id && checkCond(state, unit, p.maxHits.cond, {}))?.maxHits.n;
+
     function statsFor(isCrit) {
       const isPhys = move.cat === 'phys';
       const sk = attackStat;
-      const dk = isPhys ? 'def' : 'spd';
+      const dk = defenseStat(move);
       let rawA = unit.base[sk];
       if (unit.mega && unit.pair.megaScale) rawA = megaStat(unit, sk);
       rawA += unit.flat[sk];
@@ -1368,7 +1374,7 @@
         if (rb > 0) mul(REBUFF_UP[rb], `${TYPE_ZH[type]}屬性抵抗 +${rb}`);
         if (rbNormal < 0) mul(REBUFF_DOWN[-rbNormal], `一般屬性抵抗 ${rbNormal}`);
       }
-      if (move.hitCount) mul(move.hitCount, `連續攻擊估算 ${move.hitCount} 次`);
+      if (move.hitCount) mul(maxHits || move.hitCount, maxHits ? `連續攻擊 ${maxHits} 次` : `連續攻擊估算 ${move.hitCount} 次`);
       // 爆擊狀態（只對寶可夢招式）
       if (kind === 'move' && (move.cat === 'phys' ? e.brk.phys : e.brk.spec) > 0) mul(1.5, `${move.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
       // 多目標
@@ -1393,7 +1399,7 @@
       const pw = powerFor(isCrit);
       const st = statsFor(isCrit);
       const mu = multFor(isCrit);
-      const hits = move.hits || 1;
+      const hits = (move.hits && maxHits) || move.hits || 1;
       const core = pw.p * st.A * 0.5 / st.D * mu.m;
       const per = ROLLS.map(r => Math.min(DAMAGE_CAP, Math.floor(core * r)));
       return { pw, st, mu, hits, capped: Math.floor(core) > DAMAGE_CAP, min: per[0] * hits, max: per[10] * hits, avg: per.reduce((a, b) => a + b, 0) / per.length * hits };

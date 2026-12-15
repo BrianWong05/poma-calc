@@ -1020,7 +1020,7 @@ function towerRules(R) {
     R.units.some(u => u && !eligible(u)) ? h('p', { role: 'status' }, '目前隊伍有未符合入場條件的拍組。') : null);
 }
 function foeCard(R, p) {
-  const f = R.foes[p], o = currentFoes()[p], b = R.base.foes[p], cats = R.profile.cats;
+  const f = R.foes[p], o = currentFoes()[p], b = R.base.foes[p], { cats, defs } = R.profile;
   const open = WIDE.matches || S.open.foe === p;
   const body = [h('div', { class: 'line' }, S.mode === 'gym' && chk(`foe:${p}:present`, '在場', f.present, v => { o.present = v; }),
     h('span', { class: 'facts' }, 'HP ', h('b', null, f.maxHp === Infinity ? '∞' : fmt(f.maxHp)), '　弱點 ', h('b', null, typeLabel(f.weak))))];
@@ -1041,8 +1041,8 @@ function foeCard(R, p) {
         const active = o[key] ?? b[key];
         return statusButton(`foe:${p}:${key}`, label, active, () => ovSet(o, key, !active, b[key]), key);
       };
-      if (cats.includes('phys')) stage('def', '防禦階段', f.defDropImmune ? 0 : -6, f.defDropImmune ? '不會下降' : null);
-      if (cats.includes('spec')) stage('spd', '特防階段', -6);
+      if (defs.includes('def')) stage('def', '防禦階段', f.defDropImmune ? 0 : -6, f.defDropImmune ? '不會下降' : null);
+      if (defs.includes('spd')) stage('spd', '特防階段', -6);
       for (const t of R.profile.types) {
         const bv = b.rebuff[t] || 0;
         const current = reb[t] ?? bv;

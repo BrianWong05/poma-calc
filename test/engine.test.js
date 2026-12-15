@@ -2795,6 +2795,38 @@ t('隨機一種能力：當作最有利時，防禦方能力已經 −6 就改�
   assert.match(brock.events, /防禦不會降低，隨機抽選的效果沒有對傷害有利的選項/);
 });
 
+t('隨機降能力：招式看對手防禦的特殊主力（卡露妮（鎧甲））抽防禦，防禦降不了才抽她的波導彈用得到的特防', () => {
+  const diantha = '10158400000', mate = '10337000000';   // 寇沙：攻擊時同一能力↓２次
+  const pairs = { [diantha]: realPair(diantha), [mate]: realPair(mate) };
+  const run = setup => {
+    const st = battle(null, { leader: 'blaine', pairs, team: [diantha, mate].map(pairId => ({ pairId, level: 200, moveLevel: 5 })).concat(null), config: { foeActs: false, gaugeStart: 6, randomAssume: 'best', chanceAssume: 'apply' } });
+    const [d, m] = st.units, e = st.enemies.center, sword = () => E.calcDamage(st, d, d.moves.find(x => x.id === 548), 'center', { forceCrit: false }).avg;
+    if (setup) setup(e);
+    const before = sword(), r = E.act(st, { slot: 1, kind: 'move', moveId: m.moves.find(x => x.name === '岩崩').id, target: 'center' });
+    return { def: e.stages.def || 0, spd: e.stages.spd || 0, gain: sword() / before, events: r.events.join(' / ') };
+  };
+  const r = run();
+  assert.deepStrictEqual([r.def, r.spd], [-2, 0]);
+  assert.ok(r.gain > 1.1, `神秘之劍 ×${r.gain}`);
+  const immune = run(e => { e.defDropImmune = true; });
+  assert.deepStrictEqual([immune.def, immune.spd], [0, -2]);
+  assert.match(immune.events, /防禦不會降低，當作抽到特防×2（隊上有人用得到）/);
+});
+
+t('隨機降能力：隊友的特殊招式看對手防禦時，主力的特防已經 −6 就改抽防禦', () => {
+  const drop = onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 });
+  for (const [defStat, expected] of [['def', -1], [undefined, 0]]) {
+    const r = rndAct([drop], { ally: {}, setup(st) {
+      st.units[0].base.spa = 500;
+      st.enemies.center.stages.spd = -6;
+      const u = st.units[1];
+      u.moves = [{ ...u.moves[0], cat: 'spec', defStat }];
+      u.sync = { ...u.sync, cat: 'spec' };
+    } });
+    assert.strictEqual(r.e.stages.def || 0, expected, String(defStat));
+  }
+});
+
 t('隨機降能力：另一項防禦看隊友的招式和拍組招式，雙攻相同也能判斷', () => {
   const drop = onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 });
   for (const [move, sync, expected] of [['spec', 'phys', -1], ['phys', 'spec', -1], ['phys', 'phys', 0]]) {
@@ -3158,6 +3190,137 @@ t('全體招式的條件看選定的目標，不是第一個存活的對手：�
     st.enemies[raised].stages.spd = 2;
   }).freeNext;
   assert.deepStrictEqual([free('left', 'left'), free('left', 'center'), free('center', 'center'), free('center', 'left')], [false, true, false, true]);
+});
+
+// ───── 漏寫的拍組效果 ─────
+// 隊伍只有這一對；opts 是欄位設定（sa、grid、lucky、moves…），config 另外傳
+function fxBattle(id, opts = {}) {
+  const pair = realPair(id), { config, ...slot } = opts;
+  return battle(pair, {
+    leader: 'blaine',
+    team: [{ pairId: id, level: 150, moveLevel: 5, ...slot }, null, null],
+    pairs: { [id]: pair },
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, ...config },
+  });
+}
+const fxLines = (st, move) => Object.fromEntries(E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).lines);
+const fxAvg = (st, move) => E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).avg;
+const moveOf = (st, id) => st.units[0].moves.find(m => m.id === id);
+
+t('每個拍組的被動和超覺醒：沒有編碼效果的都要在 notes 寫原因', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bare = [];
+  for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
+    const pair = require(path.join(dir, f));
+    for (const p of [...pair.passives, pair.saPassive].filter(Boolean)) if (Object.keys(p).every(k => ['id', 'name', 'desc'].includes(k))) bare.push(`${pair.short} ${p.name}`);
+  }
+  assert.deepStrictEqual(bare, []);
+});
+
+t('弗拉達利：惡屬性威力 +50%；超覺醒讓全隊飛行、惡屬性招式 +20%、拍組倒數 −2', () => {
+  const parts = (sa, id) => { const st = fxBattle('10196000000', { sa }); return fxLines(st, moveOf(st, id))['威力加算區']; };
+  assert.match(parts(0, 399), /惡屬性威力提升５ \+50%/);
+  assert.doesNotMatch(parts(0, 613), /惡屬性威力提升５/);
+  for (const id of [399, 613]) assert.match(parts(5, id), /流淚的掠奪者 \+20%/);
+  assert.strictEqual(fxBattle('10196000000', { sa: 0 }).syncCd - fxBattle('10196000000', { sa: 5 }).syncCd, 2);
+});
+
+t('阿戴克：超覺醒上場時開玉蟲領域（延長 50 秒）並加速計量槽', () => {
+  const st = fxBattle('10132000000', { sa: 5 }), plain = fxBattle('10132000000', { sa: 0 });
+  assert.strictEqual(st.field.zone?.type, 'bug');
+  assert.notStrictEqual(plain.field.zone?.type, 'bug');
+  assert.strictEqual(st.field.zone.until, st.cfg.fieldSec + 50);   // 開場（t = 0）就變成領域
+  assert.match(fxLines(st, moveOf(st, 63))['倍率'], /領域 ×1\.5/);
+  assert.ok(E.gaugeRate(st) > E.gaugeRate(plain));
+});
+
+t('阿戴克：拍組招式後計量槽 +6，首次使出時倒數多減 2', () => {
+  const after = firstSyncDone => {
+    const st = fxBattle('10132000000');
+    Object.assign(st.units[0], { firstSyncDone });
+    st.syncCd = 0; st.gauge = 0;
+    const r = E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+    assert.ok(r.hits.length, String(r.warn));
+    return [st.gauge, st.syncCd];
+  };
+  const [first, later] = [after(false), after(true)];
+  assert.ok(first[0] >= 6 && later[0] >= 6, `計量槽 ${first[0]}、${later[0]}`);
+  assert.strictEqual(later[1] - first[1], 2);
+});
+
+t('Ｎ（捷克羅姆）：上場和拍組招式後下次計量槽消耗０；超覺醒加拍組招式威力，訓練家招式後物理增強 +1', () => {
+  const st = fxBattle('10089000000', { sa: 5 }), u = st.units[0], e = st.enemies.center;
+  assert.strictEqual(u.freeNext, true);
+  const before = u.upNext.phys;
+  assert.strictEqual(E.act(st, { slot: 0, kind: 'trainer', moveId: 10890 }).warn.length, 0);
+  assert.strictEqual(u.upNext.phys - before, 1);
+  const bonus = () => (fxLines(st, u.sync)['威力加算區'].match(/合眾的黑色英雄 \+\d+%/g) || []).join(' ');
+  e.weak = 'fire';
+  assert.strictEqual(bonus(), '');
+  u.stages.atk = 1;
+  assert.strictEqual(bonus(), '合眾的黑色英雄 +90%');
+  e.weak = 'electric';
+  assert.strictEqual(bonus(), '合眾的黑色英雄 +90% 合眾的黑色英雄 +50%');
+  u.freeNext = false;
+  st.syncCd = 0;
+  assert.ok(E.act(st, { slot: 0, kind: 'sync', target: 'center' }).hits.length);
+  assert.strictEqual(u.freeNext, true);
+});
+
+t('計量槽消耗增加威力提升：攻擊招式 +50%／+90%，多用 1 條計量槽；變化招式和拍組招式不變', () => {
+  for (const [id, pid, pct] of [['10109000000', 13014505, 50], ['10140100000', 13014505, 50], ['10158000000', 13014505, 50],
+    ['10262000000', 13014505, 50], ['10296400000', 13014505, 50], ['10118420000', 13014509, 90]]) {
+    const [st, plain] = passivePair(id, pid), label = /計量槽消耗增加威力提升[５９] \+(\d+)%/;
+    assert.strictEqual((fxLines(st, attackOf(st))['威力加算區'].match(label) || [])[1], String(pct), id);
+    assert.doesNotMatch(fxLines(st, st.units[0].sync)['威力加算區'], label, id);
+    const cost = (s, status) => { s.units[0].freeNext = false; return E.availableActions(s, 0).filter(a => a.kind === 'move' && (a.move.cat === 'status') === status).map(a => a.cost); };
+    assert.deepStrictEqual(cost(st, false), cost(plain, false).map(n => n + 1), id);
+    assert.deepStrictEqual(cost(st, true), cost(plain, true), id);
+  }
+});
+
+t('連續招式次數最大化：２～５次的招式以 5 次計算，沒有這個效果時仍是 3 次', () => {
+  const near = (on, off, moveId, id) => {
+    const ratio = fxAvg(on, moveOf(on, moveId)) / fxAvg(off, moveOf(off, moveId));
+    assert.ok(Math.abs(ratio - 5 / 3) < 0.01, `${id} ${ratio}`);
+  };
+  near(...passivePair('10005000001', 13030201), 333, '科拿');
+  for (const [id, moveId, moves] of [['10007100000', 331], ['10090400000', 333], ['10100900000', 799], ['10101420000', 331, [331]], ['10101420001', 331, [331]]]) {
+    const { cell } = realPair(id).grid.find(c => c.name.endsWith('連續招式次數最大化'));
+    near(fxBattle(id, { grid: [cell], moves }), fxBattle(id, { moves }), moveId, id);
+  }
+});
+
+t('阿馴（英雄）：超級進化後被動換成「連續招式次數最大化」，飛彈針從 3 次變成 5 次', () => {
+  const hits = mega => { const st = fxBattle('10099400000'); if (mega) E.megaEvolve(st, st.units[0]); return fxLines(st, moveOf(st, 42))['連續攻擊']; };
+  assert.deepStrictEqual([hits(false), hits(true)], ['3 次', '5 次']);
+});
+
+t('卡露妮（鎧甲）：神秘之劍和拍組招式看對手的防禦，不看特防', () => {
+  const st = fxBattle('10158400000'), e = st.enemies.center;
+  for (const move of [moveOf(st, 548), st.units[0].sync]) {
+    Object.assign(e.stages, { def: 0, spd: 0 });
+    const base = fxAvg(st, move);
+    assert.match(fxLines(st, move)['防禦方'], /^防禦 /, move.name);
+    e.stages.spd = -6;
+    assert.strictEqual(fxAvg(st, move), base, move.name);
+    e.stages.def = -6;
+    assert.ok(fxAvg(st, move) > base * 1.1, `${move.name} ${fxAvg(st, move)}／${base}`);
+  }
+});
+
+t('坂木的專屬幸運技能：場上有天氣、場地或領域時，全隊拍組招式 +20%、計量槽加速', () => {
+  const st = fxBattle('10140000001', { lucky: 'ex16030702' }), bonus = () => /天氣場地領域變化時拍組招式↑Ｇ2 \+20%/.test(fxLines(st, st.units[0].sync)['威力加算區']);
+  Object.assign(st.field, { weather: null, zone: null, terrain: null });
+  assert.strictEqual(bonus(), false);
+  st.field.weather = { key: 'sandstorm', until: Infinity };
+  assert.strictEqual(bonus(), true);
+  const rate = lucky => { const s = fxBattle('10140000001', { lucky }); s.field.weather = { key: 'sandstorm', until: Infinity }; return E.gaugeRate(s); };
+  assert.ok(rate('ex12012502') > rate(''));
+});
+
+t('越橘（便裝）擲骰難收！：攻擊、防禦、特防各隨機 1～6 階，預設 +1、最佳 +6', () => {
+  const at = randomAssume => { const { atk, def, spd } = fxBattle('10048800001', { config: { randomAssume } }).units[0].stages; return [atk, def, spd]; };
+  assert.deepStrictEqual([at('skip'), at('best')], [[1, 1, 1], [6, 6, 6]]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
