@@ -1860,6 +1860,7 @@
     if (charging) {
       u.chargingMove = move.id;
       note(state, `${u.name}進入等待攻擊狀態`);
+      if (confused) confused.acts--;
       advanceTime(state, animFor(state, u, move).sec, true);
       res.foeActs = state.foeActs.slice();
       res.t1 = state.t;
@@ -2024,7 +2025,7 @@
 
   const ABNORMAL = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'];
   const INTERFERENCE = ['flinch', 'confusion', 'trap'];
-  /** 對手的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null） */
+  /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null） */
   function hitUs(state, u, fx, src) {
     const cfg = state.cfg;
     if (fx.chance != null && fx.chance < 1 && !chanceHappens(state, fx.chance)) return null;
@@ -2039,7 +2040,8 @@
       const k = fx.status;
       const fam = ABNORMAL.includes(k) ? 'abnormal' : 'interference';
       const fieldImmune = fam === 'abnormal' && u.passives.some(p => p.abnormalImmuneInTerrain === state.field.terrain?.type && p.abnormalImmuneInTerrain);
-      if (fieldImmune || u.immune.has(k) || (k === 'toxic' && u.immune.has('poison'))) return `${u.name}不會陷入${STATUS_ZH[k]}`;
+      const teamImmune = state.units.some(x => alive(x) && x.passives.some(p => p.teamImmune?.includes(k)));
+      if (fieldImmune || teamImmune || u.immune.has(k) || (k === 'toxic' && u.immune.has('poison'))) return `${u.name}不會陷入${STATUS_ZH[k]}`;
       if (usLive(u, state.t).includes(k)) return null;
       if (fam === 'abnormal' && usLive(u, state.t).some(x => ABNORMAL.includes(x))) return null;   // 已經有異常狀態就不會再中別的
       if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了`; }

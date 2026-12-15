@@ -4518,6 +4518,8 @@ t('自己陷入異常狀態時威力提升（鬥也（2020秋季））：任何�
   assert.deepStrictEqual([null, 'poison', 'sleep', 'burn', 'confusion'].map(has), [false, true, true, true, false]);
   const speed = kind => { const b = duo(id), x = b.units[0]; ail(x, kind); trainerMove(b, 10204); return x.stages.spe; };
   assert.deepStrictEqual([speed(null), speed('paralysis')], [2, 6]);   // 大嚇你一跳！
+  const atk = kind => { ail(u, kind); return +fxLines(st, moveOf(st, 242))['攻擊方'].match(/→ (\d+)/)[1]; };
+  assert.strictEqual(atk('burn'), Math.floor(atk(null) * 0.8));   // 他沒有「無視灼傷」
 });
 
 t('剛石（表演服）：這就是時代的變化！讓自己灼傷，灼傷時威力提升、攻擊不下降、招式開放；灼傷解除就沒有', () => {
@@ -4547,6 +4549,24 @@ t('Ｎ（捷克羅姆）：逆鱗讓自己混亂，混亂時逆鱗威力 +30%，
   };
   assert.deepStrictEqual(run(), [false, true, true, false]);   // 混亂維持 2 次行動，第 4 次打完又混亂
   assert.deepStrictEqual(run('混亂無效'), [false, false, false, false]);
+});
+
+t('自己混亂時使出要等待攻擊的招式：等待的那一次也扣一次行動（鬥也（冠軍）極寒冷焰・零）', () => {
+  const st = duo('10020900000'), u = st.units[0];
+  u.status.confusion = { until: Infinity, acts: 5 };
+  const left = [0, 1].map(() => { st.gauge = 6; useMove(st, 6162); return u.status.confusion.acts; });
+  assert.deepStrictEqual(left, [4, 3]);
+});
+
+t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：擋下剛石自己的灼傷；隊友倒下就沒有', () => {
+  const run = (mate, ko) => {
+    const st = squad(['10284400000', mate]);
+    if (ko) E.faintAllies(st, [1]);
+    trainerMove(st, 12844);
+    return !!st.units[0].status.burn;
+  };
+  assert.deepStrictEqual(['10090000000', '10335000000', '10304410000'].map(m => run(m)), [true, false, false]);
+  assert.strictEqual(run('10335000000', true), true);
 });
 
 t('我方陷入危機時（彼特（競技服））：消耗迷你傷藥Ｇ回復全體，好幾組一起陷入危機也只有一次', () => {

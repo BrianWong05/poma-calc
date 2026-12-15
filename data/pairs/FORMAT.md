@@ -125,7 +125,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `zone` | `type`, `ex` | set a zone (EX zone = ×3) |
 | `weather` | `key` (sunny rain sandstorm hail), `ex` | |
 | `break` | `who`, `cat` | 物理／特殊招式爆擊狀態 on enemies |
-| `status` | `who` (`self` = 「讓自己陷入…狀態」, blocked by this pair's own immunities), `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
+| `status` | `who` (`self` = 「讓自己陷入…狀態」, blocked by this pair's own immunities and its team's `teamImmune`; it takes `kind` only, not `chance` or `randomKind`), `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
 | `rebuff` | `who` (target/opps/hitTargets), `type` (`'weak'` = each enemy's own weakness type, 「對手的弱點屬性的屬性抵抗」), `n` (negative lowers the enemy's resistance); a Stellar attack also takes the target's lowered Normal resistance, and the two bonuses add (−3 and −3 = ×2.2) | 屬性抵抗 |
 | `mega` | — | mega evolve the user |
 | `form` | `form` (key in the pair's `forms`) | 「變成攻擊形態直到對戰結束」「讓自己的招式變化成其他招式」「會切換歌聲形態及舞步形態」: the user takes that form; nothing happens if it is already in it. To toggle, write one `form` effect per direction, each with `if: { k: 'form', form: <the other one> }` |
@@ -166,6 +166,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
   reverseStatDrop: true,            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」: drops from foes and from this pair's own moves
   ignoreBurn: true,                 // 「無視灼傷狀態所造成的攻擊下降」: this pair's own burn does not lower its physical attack
+  teamImmune: ['burn'],             // 「我方全體拍組不會陷入灼傷狀態」: no pair on the team gets these statuses (from foes or from its own moves) while this pair is on the field. No cond: do not use it for 「天氣為…時」「場地為…時」
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
