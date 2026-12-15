@@ -3505,11 +3505,12 @@ const maxMove = st => E.act(st, { slot: 0, kind: 'max', target: 'center' });
 const inflict = kind => st => { st.enemies.center.status[kind] = { until: Infinity, acts: Infinity }; };
 const inZone = type => st => { st.field.zone = { type, until: Infinity }; };
 // 隊友放在第 2 格：看「我方」的效果給誰
-const duo = (id, opts = {}) => tough(battle(realPair(id), {
-  team: [{ pairId: id, level: 150, moveLevel: 5, ...opts }, { pairId: '10090000000', level: 150, moveLevel: 5 }, null],
-  pairs: { [id]: realPair(id), '10090000000': realPair('10090000000') },
+const squad = (ids, opts) => tough(battle(realPair(ids[0]), {
+  team: [0, 1, 2].map(i => ids[i] ? { pairId: ids[i], level: 150, moveLevel: 5, ...(i ? {} : opts) } : null),
+  pairs: Object.fromEntries(ids.map(id => [id, realPair(id)])),
   config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 },
 }));
+const duo = (id, opts = {}) => squad([id, '10090000000'], opts);
 
 t('超覺醒的威力加成：條件成立才加，標「Ｇ」的隊友也有', () => {
   const rebuffed = st => { st.enemies.center.rebuff.fire = -1; };
@@ -4351,13 +4352,8 @@ t('型態變化：換型態不影響石盤和幸運技能，首次類的效果�
 
 // ── 回復 HP ──
 // 三組隊伍，自己在第 1 格；所有招式都開放，三組的 HP 都先降到 hp%（「首次…時」先用掉）
-const HEAL_MATES = ['10090000000', '10250800000'];
 function healTeam(id, { hp = 10, ...opts } = {}) {
-  const ids = [id, ...HEAL_MATES.filter(x => x !== id)].slice(0, 3);
-  const st = tough(battle(realPair(id), {
-    team: ids.map((pairId, i) => ({ pairId, level: 150, moveLevel: 5, grid: [], ...(i ? {} : opts) })), pairs: Object.fromEntries(ids.map(x => [x, realPair(x)])),
-    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 },
-  }));
+  const st = squad([id, '10090000000', '10250800000'], { grid: [], ...opts });
   for (const k of Object.keys(st.units[0].open)) st.units[0].open[k] = true;
   for (const u of st.units) { u.halfHpUsed = u.pinchUsed = true; u.hpPct = hp; }
   return st;
@@ -4396,7 +4392,7 @@ t('自己多回復一份的招式：全體和自己的份都加', () => {
     const r = E.act(st, { slot: 0, kind: moveId === 6026 ? 'move' : 'trainer', moveId, target: 'center' });
     assert.deepStrictEqual(hpOf(st), [10 + self + all, 10 + all, 10 + all], `${id} ${r.warn}`);
   }
-  const id = '10243410000', cell = realPair(id).grid.find(c => c.name.endsWith('回復招式後ＨＰ中回復Ｇ１')).cell, st = healTeam(id, { grid: [cell] });
+  const id = '10243410000', st = healTeam(id, { grid: cellsOf(id, '盡情享受吧！：回復招式後ＨＰ中回復Ｇ１') });
   trainerMove(st, 12435);
   assert.deepStrictEqual(hpOf(st), [70, 50, 50]);
 });
@@ -4409,8 +4405,8 @@ t('光合作用、晨光、月光：正常 50%、日照強烈 60%、下雨／冰
 });
 
 t('海神之守住：我方全體回復 20%，妖精領域時 30%', () => {
-  const use = type => { const st = healTeam('10034100000'); st.field.zone = { type, until: Infinity }; useMove(st, 6016); return hpOf(st); };
-  assert.deepStrictEqual([use('rock'), use('fairy')], [[30, 30, 30], [40, 40, 40]]);
+  const use = type => { const st = healTeam('10034100000'); st.field.zone = { type, until: Infinity }; return [useMove(st, 6016).events.filter(x => x.includes('回復最大')), hpOf(st)]; };
+  assert.deepStrictEqual([use('rock'), use('fairy')], [[['我方全體 回復最大 HP 的 20%'], [30, 30, 30]], [['我方全體 回復最大 HP 的 30%'], [40, 40, 40]]]);
 });
 
 t('攻擊、拍組招式附帶的回復和隊伍使出拍組招式後的回復', () => {
@@ -4422,19 +4418,25 @@ t('攻擊、拍組招式附帶的回復和隊伍使出拍組招式後的回復',
   assert.deepStrictEqual([sync('10336000000'), sync('10291400000'), sync('10002900000')], [[40, 10, 10], [40, 10, 10], [30, 10, 10]]);
 });
 
-t('沒有公布回復量的被動：寫進紀錄，不加 HP', () => {
+t('沒有公布回復量的效果：寫進紀錄，不加 HP', () => {
   for (const [id, name] of [['10356000000', '命中時ＨＰ回復９'], ['10243410000', '充滿活力的笑容之光輝']]) {
     const st = healTeam(id, { hp: 50 }), u = st.units[0], mv = u.moves.find(m => ['phys', 'spec'].includes(m.cat) && m.group === 'move');
     const r = useMove(st, mv.id);
     assert.ok(r.events.some(x => x.includes(name) && x.includes('沒有公布回復量')), r.events.join('；'));
     assert.deepStrictEqual(hpOf(st), [50, 50, 50], id);
   }
+  // 吞下・暴飲：全體的 20% 照加，依防禦、特防多回復的那一份沒有數字
+  const st = healTeam('10140110000');
+  useMove(st, 254);
+  const r = useMove(st, 6094);
+  assert.ok(r.events.some(x => x.includes('防禦和特防') && x.includes('沒有公布回復量')), r.events.join('；'));
+  assert.deepStrictEqual(hpOf(st), [30, 30, 30]);
 });
 
 t('「ＨＰ全滿時」看實際的 HP：受傷後不算，回滿了又算', () => {
   for (const id of ['10109000000', '10118500000', '10193000000']) {
-    const cell = realPair(id).grid.find(c => c.name === '無傷時威力提升１').cell, st = healTeam(id, { hp: 100, grid: [cell] }), u = st.units[0];
-    const on = () => 'lines' in E.calcDamage(st, u, u.moves[0], 'center', {}) && JSON.stringify(E.calcDamage(st, u, u.moves[0], 'center', {}).lines).includes('無傷時威力提升１');
+    const st = healTeam(id, { hp: 100, grid: cellsOf(id, '無傷時威力提升１') }), u = st.units[0];
+    const on = () => JSON.stringify(fxLines(st, u.moves[0])).includes('無傷時威力提升１');
     const seen = [on()];
     E.setAllyHp(st, u, 99); seen.push(on());
     E.setAllyHp(st, u, 100); seen.push(on());
@@ -4451,7 +4453,7 @@ t('回復效果的比例和說明一致', () => {
     const walk = (o, desc) => {
       if (!o || typeof o !== 'object') return;
       if (o.op === 'heal') bad.push(`${pair.short}：heal`);
-      if (o.op === 'healMaxHp' && !/海神之守住|妖精領域時，回復約/.test(desc)) {
+      if (o.op === 'healMaxHp') {
         n++;
         const texts = [...half(desc).matchAll(/回復[^。]*?(\d+)％/g)].map(m => Number(m[1]));
         if (!texts.includes(o.percent)) bad.push(`${pair.short} ${o.percent}：${desc}`);

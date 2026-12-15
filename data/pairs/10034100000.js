@@ -133,12 +133,19 @@
           {
             "op": "healMaxHp",
             "who": "allies",
-            "percent": 20
+            "percent": 20,
+            "if": {
+              "k": "not",
+              "of": {
+                "k": "zone",
+                "type": "fairy"
+              }
+            }
           },
           {
             "op": "healMaxHp",
             "who": "allies",
-            "percent": 10,
+            "percent": 30,
             "if": {
               "k": "zone",
               "type": "fairy"
@@ -429,7 +436,7 @@
         "moveId": 577,
         "effect": {
           "id": 11010201,
-          "notes": "HP 回復量不影響輸出（引擎只追蹤「HP 全滿」，不計回復量），未模擬。"
+          "notes": "提高多少 HP 回復量沒有公布數字，未編碼。"
         },
         "encoded": false,
         "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"

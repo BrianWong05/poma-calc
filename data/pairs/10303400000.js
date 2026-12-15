@@ -244,7 +244,7 @@
             "n": 3
           }
         ],
-        "notes": "「讓我方變成附帶回復狀態」是持續回復 HP，引擎不計 HP 回復量，未模擬。對象是我方單一拍組（Move 表 target AllySingle），編成 ally1，效果落在被選的我方拍組（allyTarget）。"
+        "notes": "「讓我方變成附帶回復狀態」是持續回復 HP，引擎沒有這個狀態，未編碼。對象是我方單一拍組（Move 表 target AllySingle），編成 ally1，效果落在被選的我方拍組（allyTarget）。"
       }
     ],
     "sync": {
@@ -684,7 +684,7 @@
         "kind": "passive",
         "effect": {
           "id": 17060801,
-          "notes": "鋼鐵領域時每次行動後回復自己的 HP：引擎不計 HP 回復量，未模擬。"
+          "notes": "鋼鐵領域時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
         },
         "encoded": false,
         "desc": "當領域為鋼鐵領域時，寶可夢每次行動後都會回復自己的ＨＰ。"

@@ -113,8 +113,7 @@
             "who": "allyTarget",
             "percent": 40
           }
-        ],
-        "notes": "回復 HP，用 healMaxHp 表示。"
+        ]
       },
       {
         "id": 10171,
@@ -602,7 +601,7 @@
         "kind": "passive",
         "name": "傷藥：ＨＰ回復招式回復量增加２",
         "effect": {
-          "notes": "ＨＰ回復量不影響輸出（引擎不計回復量），未模擬。"
+          "notes": "提高多少 HP 回復量沒有公布數字，未編碼。"
         },
         "encoded": false,
         "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"

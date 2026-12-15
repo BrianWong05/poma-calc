@@ -1148,6 +1148,7 @@
       case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
+      case 'not': return !checkCond(state, unit, c.of, ctx);
       // 這個招式之前用過幾次（不含這一次）：min 預設 1；只給 max 時下限是 0
       case 'cast': { const n = (unit.casts && unit.casts[c.moveId]) || 0; return n >= (c.min ?? (c.max != null ? 0 : 1)) && (c.max == null || n <= c.max); }
       case 'enemyCount': return Object.values(state.enemies).filter(e => !e.ko).length === c.n;

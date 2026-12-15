@@ -150,6 +150,10 @@
             "percent": 20
           },
           {
+            "op": "note",
+            "text": "依自己提高的防禦和特防多回復的 HP：沒有公布回復量，沒有加進 HP"
+          },
+          {
             "op": "clearPositiveStat",
             "stat": "def"
           },

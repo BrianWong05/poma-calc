@@ -134,8 +134,7 @@
             "who": "allyTarget",
             "percent": 40
           }
-        ],
-        "notes": "回復 HP，用 healMaxHp 表示。"
+        ]
       },
       {
         "id": 63,

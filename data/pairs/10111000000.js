@@ -114,8 +114,7 @@
             "who": "allyTarget",
             "percent": 40
           }
-        ],
-        "notes": "回復約最大 HP 的 40%（healMaxHp）。"
+        ]
       },
       {
         "id": 63,
