@@ -221,7 +221,7 @@
     add({ hp: potHp * potLv, atk: potOther * potLv, def: potOther * potLv, spa: potOther * potLv, spd: potOther * potLv, spe: potOther * potLv });
     if (slot.exRole && exRole) add(EX_ROLE_STATS[exRole] || {});
     if (slot.extra) add(slot.extra);
-    // 潛力＋EX 體系＋裝備（＝遊戲隊伍畫面的能力值）：超級進化的倍率連這一段一起乘（見 megaStat），石盤和主題技能之後才加。
+    // 潛力＋EX 體系＋裝備（＝遊戲隊伍畫面的能力值）：超級進化和型態變化的倍率連這一段一起乘（見 formStat），石盤和主題技能之後才加。
     // 裝備也乘：影片實測（莎莉娜（2026）裝備攻擊 +80，超級進化後的光霞和兩次拍組招式都要 (444＋40＋80)×1.2 才對到個位數）。
     const formFlat = { ...flat };
     const gridSel = new Set(slot.grid || []);
@@ -247,7 +247,8 @@
     const passives = (pair.passives || []).slice();
     if (pair.teraMove) moves.push(pair.teraMove);
     if (pair.followUpMove) moves.push(pair.followUpMove);
-    moves = moves.map(m => gridAccuracy[m.id] ? { ...m, acc: Math.min(100, m.acc + gridAccuracy[m.id]) } : m);
+    const withGridAcc = m => gridAccuracy[m.id] ? { ...m, acc: Math.min(100, m.acc + gridAccuracy[m.id]) } : m;
+    moves = moves.map(withGridAcc);
     if (sa >= 5) passives.unshift(pair.saPassive);
     passives.push(...gridPassives);
     if (slot.lucky) {
@@ -259,6 +260,7 @@
       base, flat, formFlat, gridPower, gridLearn,
       moveLevel: slot.moveLevel || 1, sa, gearPct: slot.gearPct || 0, gearSyncPct: slot.gearSyncPct || 0,
       moves, sync: pair.sync, max: pair.max || null, passives,
+      formMoves: (pair.formMoves || []).map(withGridAcc), formScale: null,
       stages: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 },
       upNext: { phys: 0, spec: 0, sync: 0 },
       critNext: false, seNext: false, freeNext: false,
@@ -419,6 +421,8 @@
         if (tr.cat && (!ctx.move || ctx.move.cat !== tr.cat)) continue;
         if (tr.moveType && (!ctx.move || ctx.move.type !== tr.moveType)) continue;
         if (tr.zoneType && tr.zoneType !== ctx.zoneType) continue;
+        // 「下次…威力增強首次變成Ｎ階段以上時」：這次提高才跨過 N 階的才算
+        if (tr.boost && !(tr.boost === ctx.boost && ctx.from < tr.reach && unit.upNext[tr.boost] >= tr.reach)) continue;
         if (tr.otherOnly && ctx.self) continue;
         if (tr.if && !checkCond(state, unit, tr.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
         let hitTargets = ctx.hitTargets;
@@ -450,9 +454,11 @@
   function alive(u) { return !!u && !u.ko; }
 
   // Mark the whole batch before notifying survivors of each knockout.
-  function faintAllies(state, slots) {
+  // res：這次行動的結果，瀕死前使出的大爆炸記在裡面；沒給（開場前就已瀕死）時大爆炸當作已經打完，不再扣對手 HP
+  function faintAllies(state, slots, res) {
     const fallen = [...new Set(slots)].map(i => state.units[i]).filter(alive);
     if (!fallen.length) return;
+    for (const unit of fallen) fire(state, unit, 'beforeFaint', { actor: unit, res });
     for (const unit of fallen) {
       unit.ko = true;
       unit.hpPct = 0;
@@ -854,16 +860,20 @@
             if (!affected.length) break;
             // 「當自己的能力提高時，提高的階段變成２倍」：誰提高的都算；擊中要害率不在這 7 種能力裡
             const doubled = u => n > 0 && STAT_KEYS.includes(ef.stat) && u.passives.some(p => p.doublesOwnRaises);
+            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」：自己的招式造成的降低也算
+            const reversed = affected.filter(u => n < 0 && u.passives.some(p => p.reverseStatDrop));
             for (const u of affected) {
-              u.stages[ef.stat] = clamp(u.stages[ef.stat] + (doubled(u) ? n * 2 : n), ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
+              u.stages[ef.stat] = clamp(u.stages[ef.stat] + (reversed.includes(u) ? -n : doubled(u) ? n * 2 : n), ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
               if (u.stages[ef.stat] > 0) {
                 for (const m of u.moves) if (m.opensOnceStatRaised === ef.stat) u.open[m.id] = true;
               }
             }
-            const subject = affected.length === targets.length ? whoZh(ef.who, actor) : affected.map(u => u.name).join('、');
-            note(state, `${src}${subject}${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
+            const normal = affected.filter(u => !reversed.includes(u));
+            const subject = normal.length === targets.length ? whoZh(ef.who, actor) : normal.map(u => u.name).join('、');
+            if (normal.length) note(state, `${src}${subject}${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
+            for (const u of reversed) note(state, `${src}${u.name}的能力下降反轉：${STAT_ZH[ef.stat]}+${-n}`);
             for (const u of affected.filter(doubled)) note(state, `${u.name}的${STAT_ZH[ef.stat]}提升變成２倍（+${n * 2}）`);
-            const cat = n > 0 ? 'statUp' : 'statDown';
+            const cat = n > 0 || !normal.length ? 'statUp' : 'statDown';
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
           } else {
             let absorbed = 0;
@@ -908,6 +918,7 @@
             const before = u.upNext[ef.cat];
             u.upNext[ef.cat] = clamp(before * 2, 0, 10);
             note(state, `${src}${u.name}下次${CAT_ZH[ef.cat]}威力增強變成２倍：${before}→${u.upNext[ef.cat]}`);
+            fire(state, u, 'boostReached', { actor: u, boost: ef.cat, from: before });
           }
           if (units.length) fx('buff');
           break;
@@ -926,8 +937,10 @@
         }
         case 'upNext': {
           const n = effN(state, ef, actor, ctx);
-          for (const u of unitsFor(state, actor, ef.who, ctx)) u.upNext[ef.cat] = clamp(u.upNext[ef.cat] + n, 0, 10);
+          const raised = unitsFor(state, actor, ef.who, ctx).map(u => [u, u.upNext[ef.cat]]);
+          for (const [u, from] of raised) u.upNext[ef.cat] = clamp(from + n, 0, 10);
           note(state, `${src}${whoZh(ef.who, actor)}下次${CAT_ZH[ef.cat]}威力增強+${n}`);
+          for (const [u, from] of raised) fire(state, u, 'boostReached', { actor: u, boost: ef.cat, from });
           break;
         }
         case 'critNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.critNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次必中要害`); break;
@@ -1053,6 +1066,22 @@
             const m = u.moves.find(x => x.id === ef.moveId);
             if (m && u.uses[ef.moveId]) { u.uses[ef.moveId] = Math.max(0, u.uses[ef.moveId] - (ef.n || 1)); note(state, `${src}${m.name}的使用次數回復 ${ef.n || 1}`); }
           }
+          break;
+        }
+        // 型態變化：四個招式全部換掉，部分被動換成別的，能力值乘上型態的倍率（直到對戰結束）
+        case 'form': {
+          const form = actor.pair.forms[ef.form];
+          actor.moves = form.moves.map(id => actor.formMoves.find(m => m.id === id));
+          actor.passives = actor.passives.map(p => form.passives[p.id] || p);
+          actor.formScale = form.scale || null;
+          note(state, `${src}${actor.name}${form.name ? `變成${form.name}，` : '的'}招式換成${actor.moves.map(m => m.name).join('、')}`);
+          break;
+        }
+        case 'explosion': {
+          if (!ctx.res) break;
+          note(state, `${src}${actor.name}使出${EXPLOSION.name}`);
+          const tg = targetsOf(state, EXPLOSION, {}, actor);
+          for (const pos of tg) strikeFoe(state, ctx.res, actor, EXPLOSION, pos, { nTargets: tg.length });
           break;
         }
         case 'mega': if (!actor.mega) { actor.mega = true; note(state, `${src}${actor.name}超級進化`); } break;
@@ -1392,9 +1421,7 @@
       const isPhys = move.cat === 'phys';
       const sk = attackStat;
       const dk = defenseStat(move);
-      let rawA = unit.base[sk];
-      if (unit.mega && unit.pair.megaScale) rawA = megaStat(unit, sk);
-      rawA += unit.flat[sk];
+      let rawA = formStat(unit, sk) + unit.flat[sk];
       const themeType = (state.theme && state.theme.byType[fieldType]) || 0;   // 屬性主題技能：只在使出這個屬性的攻擊時加
       rawA += themeType;
       // teraScale 是被動技能「拍組太晶化中５種能力↑」的倍率：太晶化不改基礎能力值，乘在加總後的數值上（pasionavi：376 → 413.6）
@@ -1508,11 +1535,13 @@
   // ───────────────────────── 時間 ─────────────────────────
   // 計量槽（全隊共用）每秒回復格數 = 0.1 + (3A + 2B + C) / 22500，A ≥ B ≥ C 是三對拍組「目前」的速度（含速度階段）。
   // 來源：日本 seppin 與台灣巴哈姆特小狐狸兩份獨立的逐格實測，誤差 < 0.2%。場地「計量槽加速」狀態 ×1.5。
-  // 超級進化後的能力值（不含之後才加的 flat）：倍率乘在「等級能力值＋潛力＋EX 體系」上，石盤能力格、裝備、主題技能之後才加。
+  // 超級進化或型態變化後的能力值（不含之後才加的 flat）：倍率乘在「等級能力值＋潛力＋EX 體系」上，石盤能力格、裝備、主題技能之後才加。
   // 依據：PoMaTools 拍組信息頁的 Mega 形態數值和 pasionavi 一致（生彩 Lv140 6★EX 攻擊 (356＋40)×1.2＝475），
   // PoMaTools 開 EX 體系是 523、點滿攻擊格是 515。遊戲內沒有實測過。
-  function megaStat(u, k) {
-    return Math.floor((u.base[k] + u.formFlat[k]) * u.pair.megaScale[k] / 100) - u.formFlat[k];
+  // 型態變化（美極套裝大吾）的倍率跟超級進化在同一張遊戲表（MonsterVariation），乘的位置當作一樣，沒有實測過。
+  function formStat(u, k) {
+    const scale = (u.mega && u.pair.megaScale) || u.formScale;
+    return scale ? Math.floor((u.base[k] + u.formFlat[k]) * scale[k] / 100) - u.formFlat[k] : u.base[k];
   }
   function survivorStat(u, stat, value) {
     if (stat === 'hp' || !u.lastSurvivor || u.ko) return value;
@@ -1520,9 +1549,7 @@
     return passive ? value * passive.lastSurvivorStatScale : value;
   }
   function unitSpeed(u, t) {
-    let raw = u.base.spe;
-    if (u.mega && u.pair.megaScale) raw = megaStat(u, 'spe');
-    let total = raw + u.flat.spe;
+    let total = formStat(u, 'spe') + u.flat.spe;
     if (u.tera && u.pair.teraScale) total = total * u.pair.teraScale / 100;
     let sp = Math.floor(survivorStat(u, 'spe', total) * stageMult(u.stages.spe, 0, true));
     if (u.status && u.status.paralysis) sp = Math.floor(sp / 2);
@@ -1682,6 +1709,23 @@
     return [];
   }
 
+  // 「瀕死時爆炸」使出的大爆炸（遊戲表 Move 153；沒有拍組直接帶這一招，所以放在引擎裡）
+  const EXPLOSION = { id: 153, name: '大爆炸', group: 'move', type: 'normal', cat: 'phys', power: 350, acc: 100, target: 'oppAll' };
+
+  // 打一隻對手：算傷害、扣 HP、記進這次行動的結果
+  function strikeFoe(state, res, u, move, pos, opts) {
+    const d = calcDamage(state, u, move, pos, opts);
+    const e = state.enemies[pos];
+    const damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
+    const dealt = Math.min(e.hp, damage);
+    res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
+    if (!d.zero) {
+      e.hp -= dealt; res.dmg += dealt;
+      if (e.hp <= 0) { e.hp = 0; e.ko = true; note(state, `${e.mon}倒下了`); }
+    }
+    return d;
+  }
+
   function act(state, action) {
     state.events = [];
     state.foeActs = [];
@@ -1689,7 +1733,7 @@
     const u = state.units[action.slot];
     const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null };
     if (action.kind === 'faint' || (u && u.ko)) {
-      if (action.kind === 'faint') faintAllies(state, [action.slot]);
+      if (action.kind === 'faint') faintAllies(state, [action.slot], res);
       else res.warn.push('瀕死的拍組無法行動或成為目標');
       res.t1 = state.t;
       res.events = state.events;
@@ -1809,15 +1853,10 @@
         if (missed) { res.hits.push({ pos, mon: state.enemies[pos].mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
         const nT = spreadAll ? n : 1;
         const maxNoSpread = kind === 'max' && u.passives.some(p => p.maxHitsAllNoSpread);
-        const d = calcDamage(state, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars });
+        const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars });
         const e = state.enemies[pos];
-        const damage = cfg.damageRoll === 'min' ? d.min : d.avg;
-        const dealt = Math.min(e.hp, damage);
-        res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
-        if (!d.zero) {
-          e.hp -= dealt; res.dmg += dealt; anyHit = true;
-          if (e.hp <= 0) { e.hp = 0; e.ko = true; kos++; note(state, `${e.mon}倒下了`); }
-        }
+        if (!d.zero) anyHit = true;
+        if (e.ko) kos++;
         hitTargets.push(pos);
         const crit = d.pCrit >= 1 || (d.pCrit > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && d.pCrit >= 0.5)));
         if (crit) critHappened = true;
@@ -2237,7 +2276,7 @@
   }
 
   return {
-    FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
+    EXPLOSION, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };

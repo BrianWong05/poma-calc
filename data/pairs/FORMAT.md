@@ -39,6 +39,10 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   megaScale: { atk: 110, def: 110, spa: 110, spd: 110, spe: 110 },      // only if the pair can mega evolve (MonsterVariation form 1); multiplies level stat + potential + EX role + gear (slot.extra); after the mega sync, the pair's 上場時 triggers fire again (not 首次上場時 ones)
   teraScale: 110,                                                       // only for a passive like 「拍組太晶化中５種能力↑１」 (stats ×1.1 while terastallized); multiplies the summed stat
   moves: [Move, Move, Move, Move],    // in-game slot order
+  formMoves: [Move, ...],             // ONLY for a pair that changes form during battle without mega evolution or terastallization (美極套裝大吾): every move its forms bring in
+  forms: { attack: { name: '攻擊形態', scale: { hp: 100, atk: 200, def: 70, spa: 200, spd: 70, spe: 100 }, moves: [moveId x4], passives: { 18090101: Passive, 17043101: Passive } } },
+                                      // one entry per form (MonsterVariation form 2 or 3 rows with their own moves), entered with the `form` effect: `moves` (ids in formMoves) replace all four moves, `passives` maps the id of a passive it removes to the one that takes its place,
+                                      // `scale` (omit if all 100) multiplies the same stats as megaScale; `name` only if the text names the form
   learnable: [Move, ...],             // ONLY for pairs that learn moves from the grid (Academy pairs): every learnable move
   defaultMoves: [moveId x4],          // ONLY with learnable: the 4 moves to equip by default
   sync: Move,                         // group 'sync'
@@ -114,6 +118,8 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `status` | `who`, `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
 | `rebuff` | `who` (target/opps/hitTargets), `type` (`'weak'` = each enemy's own weakness type, 「對手的弱點屬性的屬性抵抗」), `n` (negative lowers the enemy's resistance); a Stellar attack also takes the target's lowered Normal resistance, and the two bonuses add (−3 and −3 = ×2.2) | 屬性抵抗 |
 | `mega` | — | mega evolve the user |
+| `form` | `form` (key in the pair's `forms`) | 「變成攻擊形態直到對戰結束」「讓自己的招式變化成其他招式」: the user takes that form until the battle ends |
+| `explosion` | — | 「陷入瀕死狀態前會使出大爆炸」 (with `on: 'beforeFaint'`): the user hits every foe with 大爆炸 (Move 153, defined in engine.js); the damage belongs to the action that made it faint. A pair that has fainted before the first action deals none |
 | `heal` | — | team healed (engine only tracks "HP full") |
 | `note` | `text` | anything else worth showing in the log |
 | `randomOne` | `of` ([[Effect], …]), `best` (index) | 「從下列任一追加效果中，隨機發揮１次」: one of the listed effect groups; `best` is the group the encoder judged best for damage (see Random effects) |
@@ -147,6 +153,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」 (attack moves only; status moves keep their cost). Negative = costs more: 「計量槽消耗增加威力提升Ｎ」 is -1 plus `power: [{ scope: 'move', value: N × 0.1 }]`
   typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list ('any' = every type; optional moveId = only that move); a spread move uses the selected target's weakness for everyone it hits; `moveType` triggers see the new type
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
+  reverseStatDrop: true,            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」: drops from foes and from this pair's own moves
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
@@ -196,6 +203,8 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `firstMoveUse: true` (首次招式成功時): only the first successful use of that move.
 - `firstDepleteMove` with `moveId` (當「X」的使用次數首次變成０時): fires once, when that move's uses first run out.
 - `afterKO` (使出招式打倒對手時): this pair's action knocked out at least one foe. Fires once per action, even if a spread move knocks out several. Not for 「對手失敗時」, which means a foe's attack on this pair failed; the engine does not model that.
+- `boostReached` with `boost` (phys spec sync) and `reach` (在自己的下次物理招式威力增強首次變成６階段以上時): one raise took that 下次…威力增強 from below `reach` to `reach` or more, whoever raised it. Add `firstForTrigger: true` for 首次. Boosts typed in by hand on the calculator page do not fire it.
+- `beforeFaint` (陷入瀕死狀態前): just before this pair faints, while its own stages and boosts still count. `allyFainted` (當我方隊伍的成員陷入瀕死狀態時) fires for the pairs still standing.
 - `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / 25% or below (including the opening HP set in the calculator).
 - `teamSetCircle` (當我方將我方場地變成任一鬥陣時): any pair on the team, including this one, sets a circle.
 - 「我方隊伍使出拍組招式後」 is `teamSync` (any pair's sync move), not `afterSync` (this pair's own).

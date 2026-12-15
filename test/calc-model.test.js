@@ -704,4 +704,54 @@ t('對手卡片的屬性抵抗：鬥也的攻擊招式會變成對手的弱點�
   assert.deepStrictEqual([types('fire'), types('grass'), types('bug')], [['bug', 'fire'], ['bug'], ['bug']]);
 });
 
+const soloRun = (id, actions, over) => M.run(ctx({ pairs: { [id]: require(path.join(root, 'data', 'pairs', id + '.js')) }, team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions, ...over }));
+t('型態變化：換型態之後的行動列出新的四個招式，欄位也照新招式的分類', () => {
+  const id = '10090100000', names = s => s.opts.map(o => o.name);
+  const r = soloRun(id, [{ slot: 0, key: 'm10907' }, { slot: 0, key: 'm354' }, { slot: 0, key: 'm428' }, { slot: 0, key: 'sync' }], { rules: [] });
+  assert.deepStrictEqual(names(r.steps[0]).slice(0, 4), ['試試看吧！', '著重攻擊！', '速戰速決！', '徹底防禦！']);
+  assert.deepStrictEqual(names(r.steps[1]).slice(0, 4), ['精神突進', '守住', '意念頭錘', '宇宙力量']);
+  assert.ok(r.steps[1].dmg > 0 && r.steps[2].dmg > 0);
+  assert.deepStrictEqual(Object.keys(r.steps[3].hits).sort(), ['center', 'left', 'right']);
+  assert.ok(r.steps[0].events.includes('美極套裝大吾變成攻擊形態，招式換成精神突進、守住、意念頭錘、宇宙力量'));
+  assert.deepStrictEqual([r.profile.cats.slice().sort(), r.profile.defs.slice().sort()], [['phys', 'spec'], ['def', 'spd']]);
+  // 型態那一筆被刪掉之後，選好的招式不存在了：改用第一個招式，但要說出來；沒選過的（空白）不用
+  const lost = soloRun(id, [{ slot: 0, key: 'm354' }, { slot: 0, key: '' }]).steps;
+  assert.deepStrictEqual([lost[0].opt.name, lost[0].warn], ['試試看吧！', ['這時沒有「精神突進」可以用，先照「試試看吧！」計算']]);
+  assert.strictEqual(lost[1].opt.name, '精神突進');
+  assert.ok(!lost[1].warn.some(w => /這時沒有/.test(w)));
+});
+
+t('瀕死時爆炸：瀕死退場那一筆列出大爆炸的傷害，算進累計；HP 設成 0% 也一樣', () => {
+  const id = '10282100000';
+  const r = soloRun(id, [{ slot: 0, key: 'faint' }]), s = r.steps[0];
+  assert.deepStrictEqual(Object.keys(s.hits).sort(), ['center', 'left', 'right']);
+  assert.ok(s.hits.center.min > 0);
+  assert.strictEqual(s.dmg, s.hits.left.dealt + s.hits.center.dealt + s.hits.right.dealt);
+  assert.deepStrictEqual([r.total, r.foes.center.dealt], [s.dmg, s.hits.center.dealt]);
+  assert.ok(s.events.some(e => /大爆炸/.test(e)));
+  const crit = soloRun(id, [{ slot: 0, key: 'faint', crit: '1' }]).steps[0];
+  assert.ok(crit.hits.center.min > s.hits.center.min);
+  assert.strictEqual(soloRun(id, [{ slot: 0, key: 'm412', actor: { hpPct: 0 } }]).total, r.total);
+  // 開場前就瀕死的已經爆炸過了，沒有這個被動的不會有傷害
+  assert.strictEqual(soloRun(id, [], { allies: [{ ko: true }] }).total, 0);
+  assert.deepStrictEqual(soloRun(BEA, [{ slot: 0, key: 'faint' }]).steps[0].hits, {});
+});
+
+t('大爆炸列入開場傷害設定，但不能直接選用', () => {
+  for (const id of ['10282100000', '10143000000', '10206000000', '18000020521', '18000020711']) {
+    const { profile, units } = soloRun(id, []);
+    assert.ok(profile.types.includes('normal') && profile.cats.includes('phys') && profile.defs.includes('def'), id);
+    assert.ok(!M.actionsOf(units[0]).some(o => o.moveId === 153));
+  }
+  assert.ok(!soloRun('10196000000', []).profile.types.includes('normal'));
+});
+
+t('美極套裝大吾：自我再生每次回復最大 HP 的 50%，最多回到滿血', () => {
+  const r = soloRun('10090100000', [
+    { slot: 0, key: 'm10908' }, { slot: 0, key: 'm105' }, { slot: 0, key: 'm105' },
+  ], { allies: [{ hpPct: 30 }] });
+  assert.strictEqual(r.steps[2].beforeActor.hpPct, 80);
+  assert.strictEqual(r.units[0].hpPct, 100);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

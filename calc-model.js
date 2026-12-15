@@ -47,13 +47,16 @@
     const types = [], cats = [], defs = [];
     for (const u of units) {
       if (!u) continue;
-      for (const o of actionsOf(u)) {
-        if (!o.attack) continue;
-        if (!cats.includes(o.move.cat)) cats.push(o.move.cat);
-        const def = o.move.defStat || (o.move.cat === 'phys' ? 'def' : 'spd');
+      // 設定欄位也要涵蓋換型態後的招式和瀕死前的被動攻擊。
+      const moves = actionsOf(u).map(o => o.move).concat(u.pair?.formMoves || []);
+      if (u.passives.some(p => p.triggers?.some(t => t.on === 'beforeFaint' && t.do.some(e => e.op === 'explosion')))) moves.push(E.EXPLOSION);
+      for (const move of moves) {
+        if (move.cat !== 'phys' && move.cat !== 'spec') continue;
+        if (!cats.includes(move.cat)) cats.push(move.cat);
+        const def = move.defStat || (move.cat === 'phys' ? 'def' : 'spd');
         if (!defs.includes(def)) defs.push(def);
         // 「鬥也的策略」這類被動：招式屬性會變成對手的弱點屬性，那些屬性也要列
-        for (const m of [o.move, ...foes.map(e => E.moveAgainst(u, o.move, e))]) {
+        for (const m of [move, ...foes.map(e => E.moveAgainst(u, move, e))]) {
           const t = m.type || u.pair.type;
           if (t && !types.includes(t)) types.push(t);
         }
@@ -256,10 +259,20 @@
     const critDefault = st.cfg.critAssume;
     const dealt = { left: 0, center: 0, right: 0 };
     const steps = [];
+    // 這次行動打到每隻對手的結果，順便加進累計
+    const readHits = res => {
+      const hits = {};
+      for (const hh of res.hits) {
+        hits[hh.pos] = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
+        dealt[hh.pos] += hits[hh.pos].dealt;
+      }
+      return hits;
+    };
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
       st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
       const rolls = st.rolls;
+      st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
@@ -268,7 +281,7 @@
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
         steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
-          hits: {}, dmg: 0, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
+          hits: readHits(res), dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
         continue;
       }
       // 手動太晶化、超級進化要在列出招式之前：太晶化會換招式的形態，兩者都可能改變場上狀態
@@ -280,6 +293,8 @@
       const formEvents = st.events;
       const opts = alive[a.slot] ? actionsOf(u) : [];
       const opt = opts.find(o => o.key === a.key) || opts[0] || null;
+      // 選好的招式這時不存在（例如前面換型態的那一筆被刪掉或移走了）：照第一個招式算，但要說出來
+      const lost = a.key && opt && opt.key !== a.key && [...u.pair.moves, ...(u.pair.formMoves || [])].find(m => 'm' + m.id === a.key);
       const beforeField = readField(st);
       if (opt && a.field) applyField(st, a.field);
       if (challenge || tower) st.cheer = false;
@@ -307,15 +322,10 @@
         if (hasStages && Number.isInteger(overrides[kind])) u.upNext[kind] = Math.max(0, Math.min(10, overrides[kind]));
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }
-      st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: challenge && challenge.count === 1 ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
-      const hits = {};
-      for (const hh of res.hits) {
-        hits[hh.pos] = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
-        dealt[hh.pos] += hits[hh.pos].dealt;
-      }
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits, dmg: res.dmg, warn: plain(res.warn), events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls });
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg,
+        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls });
     }
     st.cfg.critAssume = critDefault;
 

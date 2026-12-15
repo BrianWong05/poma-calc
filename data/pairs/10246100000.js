@@ -324,7 +324,34 @@
         "id": 99026101,
         "name": "銘刻歷史的名字",
         "desc": "在自己的下次物理招式威力增強首次變成６階段以上時，發動拍組招式所需的行動數會減少３次。在自己的下次特殊招式威力增強首次變成６階段以上時，會提高自己的下次特殊招式威力增強３階段。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "boostReached",
+            "boost": "phys",
+            "reach": 6,
+            "firstForTrigger": true,
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -3
+              }
+            ]
+          },
+          {
+            "on": "boostReached",
+            "boost": "spec",
+            "reach": 6,
+            "firstForTrigger": true,
+            "do": [
+              {
+                "op": "upNext",
+                "who": "self",
+                "cat": "spec",
+                "n": 3
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": {
