@@ -154,8 +154,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 60
           }
         ]
       },
@@ -266,8 +267,9 @@
             "first": true,
             "do": [
               {
-                "op": "heal",
-                "who": "allies"
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 20
               }
             ]
           }

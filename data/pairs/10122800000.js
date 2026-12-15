@@ -184,11 +184,16 @@
         "target": "allyAll",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allies"
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 20
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 20
           }
         ],
-        "notes": "回復我方全體約 20% HP 與自己再回復約 20% HP：引擎只追蹤「HP 全滿」，不計回復量；「讓我方全體拍組變成附帶回復狀態」未編碼。"
+        "notes": "回復我方全體約 20% HP 與自己再回復約 20% HP，各用一個 healMaxHp 表示；「讓我方全體拍組變成附帶回復狀態」未編碼。"
       }
     ],
     "sync": {

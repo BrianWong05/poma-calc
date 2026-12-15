@@ -159,8 +159,8 @@
         "noSpread": true,
         "onHit": [
           {
-            "op": "heal",
-            "who": "self"
+            "op": "healMaxHp",
+            "percent": 20
           },
           {
             "op": "spendUse",

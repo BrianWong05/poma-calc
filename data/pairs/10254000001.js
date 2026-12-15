@@ -128,11 +128,12 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ],
-        "notes": "傷藥是寶可夢的道具類招式（Move.user 為寶可夢、u3=2），綁在它身上的石盤效果用 afterTrainer 觸發。回復 HP 不影響輸出。"
+        "notes": "傷藥是寶可夢的道具類招式（Move.user 為寶可夢、u3=2），綁在它身上的石盤效果用 afterTrainer 觸發。回復量用 healMaxHp 表示。"
       },
       {
         "id": 6138,

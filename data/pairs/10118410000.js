@@ -116,8 +116,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ]
       },
@@ -1000,7 +1001,7 @@
     ],
     "notes": [
       "寶可夢形態：MonsterBase.formId 80007（monster_form「真品形態」），名稱寫進 name 和 mon；這組拍組在遊戲資料裡沒有形態切換。",
-      "傷藥（回復我方 HP）和特防強化Ｇ在 Move 表是 Pokémon 招式、u3 = 2、不消耗計量槽，依 FORMAT.md 歸為道具類招式（group item，只會觸發 afterTrainer）；傷藥的回復量引擎只記「回復」，不計 HP。",
+      "傷藥（回復我方 HP）和特防強化Ｇ在 Move 表是 Pokémon 招式、u3 = 2、不消耗計量槽，依 FORMAT.md 歸為道具類招式（group item，只會觸發 afterTrainer）；傷藥的回復量用 healMaxHp 表示。",
       "驚嚇「有 30% 機率讓對手畏縮」依「有機率的追加效果」設定（預設當作沒發生）。",
       "茶會時間！「從各種追加效果當中，隨機發動其中一種追加效果」：兩種追加效果（特攻２階段、附帶回復狀態）依「隨機抽選的效果」設定（預設當作沒發生），當作最有利時取特攻２階段；附帶回復狀態未模擬。",
       "被動「攻擊時ＨＰ回復Ｇ１」「被攻擊時ＨＰ回復Ｇ９」是回復 HP，不影響輸出，未模擬；「寶可夢出招後要害率↑Ｇ９」編碼為每次寶可夢使出招式後（afterMove）我方全體要害率 +1。",

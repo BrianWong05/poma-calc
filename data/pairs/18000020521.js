@@ -158,8 +158,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           },
           {
             "op": "stat",
@@ -168,7 +169,7 @@
             "n": 2
           }
         ],
-        "notes": "回復約 40% ＨＰ只記為 heal（引擎只追蹤「ＨＰ全滿」）；「讓我方變成附帶回復狀態」是持續回復，引擎不模擬回復量，未編碼。"
+        "notes": "回復約 40% ＨＰ用 healMaxHp 表示；「讓我方變成附帶回復狀態」是持續回復，引擎不模擬回復量，未編碼。"
       }
     ],
     "sync": {

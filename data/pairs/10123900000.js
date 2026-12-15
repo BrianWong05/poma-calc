@@ -132,8 +132,40 @@
         "target": "self",
         "onUse": [
           {
-            "op": "heal",
-            "who": "self"
+            "op": "healMaxHp",
+            "percent": 50,
+            "if": "noWeather"
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 60,
+            "if": {
+              "k": "sunny"
+            }
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 40,
+            "if": {
+              "k": "weather",
+              "key": "rain"
+            }
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 40,
+            "if": {
+              "k": "weather",
+              "key": "hail"
+            }
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 40,
+            "if": {
+              "k": "weather",
+              "key": "sandstorm"
+            }
           }
         ]
       },

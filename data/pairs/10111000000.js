@@ -110,11 +110,12 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ],
-        "notes": "回復約最大 HP 的 40%：引擎只追蹤「HP 全滿」，這裡當作回復到 HP 全滿。"
+        "notes": "回復約最大 HP 的 40%（healMaxHp）。"
       },
       {
         "id": 63,
@@ -1202,7 +1203,7 @@
       "Trainer 表 role 0；這是舊拍組，Trainer 表沒有 EX 體系欄位，exRole 取 PoMaTools 的 2（hasEX true）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeP、exRole support。",
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2019-12-26 取自 PoMaTools 的 _startDate（UTC，2019-12-26T06:00:00Z）。",
       "被動「龍屬性替換」：一般屬性的招式變成龍屬性。破壞光線（一般屬性）已直接編成龍屬性，所以會吃到龍屬性的本屬性加成和屬性相剋；引擎沒有屬性替換機制，因為這是固定生效，這樣編碼等價。",
-      "接我一招！：增加 6 條招式計量槽（gauge 6），並受到自己所剩ＨＰ的 50% 傷害（loseCurrentHp）。傷藥回復約 40% 的 HP，引擎只當作回復到 HP 全滿。",
+      "接我一招！：增加 6 條招式計量槽（gauge 6），並受到自己所剩ＨＰ的 50% 傷害（loseCurrentHp）。傷藥回復約 40% 的 HP（healMaxHp）。",
       "未編碼「在自己的ＨＰ（首次）剩下６０％以下時」類效果：被動／石盤「首次ＨＰ６０％時攻擊特攻提升６」（18108506，攻擊和特攻各 +6 階，對輸出影響大）、「ＨＰ６０％時計數加速至多一次９」（15012909）、「首次ＨＰ６０％時ＨＰ回復４」（11013404）、「首次ＨＰ６０％時下次傷害防禦」（17064801）。引擎只有 50%（firstHalfHp）和 25%（firstPinch）兩個 HP 門檻，沒有 60%，不自創近似條件。",
       "未編碼：石盤「被攻擊時招式計量槽增加３」（受到招式攻擊時 40% 增加 1 條計量槽，引擎不計我方受到的攻擊）、「無傷上場時附帶回復」（只影響我方 HP）。",
       "石盤「解除異常狀態」「解除妨害狀態」依引擎的 cureFirst 編碼；「首次危機時特攻提升３」以 firstPinch（HP 25% 以下）觸發。",

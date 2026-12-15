@@ -159,8 +159,13 @@
         "requiresLabel": "對手要有屬性抵抗降低",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allies"
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 30
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 30
           },
           {
             "op": "cure",

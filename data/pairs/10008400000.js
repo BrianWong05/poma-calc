@@ -153,8 +153,9 @@
         "target": "allyAll",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allies"
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 40
           },
           {
             "op": "stat",
@@ -163,7 +164,7 @@
             "n": 1
           }
         ],
-        "notes": "回復我方全體約 40% 最大 HP 以 heal 記錄（引擎只追蹤「HP 全滿」）；「讓我方全體拍組降低的能力回到初始狀態」引擎沒有對應效果，未模擬。"
+        "notes": "回復我方全體約 40% 最大 HP 以 healMaxHp 表示；「讓我方全體拍組降低的能力回到初始狀態」引擎沒有對應效果，未模擬。"
       }
     ],
     "sync": {

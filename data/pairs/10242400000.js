@@ -110,8 +110,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 20
           }
         ]
       },
@@ -1067,7 +1068,7 @@
       "體系 Trainer 表 role 2（引擎 support）。exRole：Trainer 表沒有 exRole／EX 欄位，採 PoMaTools（meta.exRole 3，hasEX true，_exRoleDate 與 _startDate 相同），依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 exRole tech。",
       "沒有極巨化、超級進化、太晶化或超覺醒資料（TrainerSpecialAwaking 沒有這組、PoMaTools features 的 specialAwakening／megaEvolution／dynamax／tera 都是 false），所以 max、saPassive 為 null。",
       "寶可夢是藏飽栗鼠（MonsterBase formId 0，沒有形態變化）。Trainer 表與 PoMaTools 的屬性（一般）、弱點（格鬥）一致。",
-      "文柚果（18500）是 Move.user 為寶可夢、u3 為 2 的道具招式（group item，不耗計量槽，使用次數 3 次，回復約 20% 最大 HP，以 heal 表示「HP 全滿」）；首先是備料！（12424）是訓練家招式（使用次數 2 次）。石盤掛在首先是備料！上的「招式後招式次數回復２」「出招後防禦特防提升Ｇ９」依規則用 afterTrainer 觸發；「招式後招式次數回復２」為 30% 機率，依「有機率的追加效果」設定表示。",
+      "文柚果（18500）是 Move.user 為寶可夢、u3 為 2 的道具招式（group item，不耗計量槽，使用次數 3 次，回復約 20% 最大 HP，以 healMaxHp 表示）；首先是備料！（12424）是訓練家招式（使用次數 2 次）。石盤掛在首先是備料！上的「招式後招式次數回復２」「出招後防禦特防提升Ｇ９」依規則用 afterTrainer 觸發；「招式後招式次數回復２」為 30% 機率，依「有機率的追加效果」設定表示。",
       "強力打嗝是同步招式（buddy，使用次數 2 次，必中）：開放條件以 requires 表示（見該招式備註）；「降低對手的攻擊、防禦、特攻和特防２階段」「讓對手陷入劇毒狀態」都是 100% 效果。",
       "沒有模擬的效果：小小偷吃一下（被攻擊且 HP 剩一半以下時才發動）、「首次ＨＰ減半時閃避率提升２」「危機時減輕物理傷害２」「被攻擊時招式計量槽增加９」「幽靈屬性防守」「ＨＰ回復招式回復量增加１」（引擎不模擬我方被攻擊與 HP 回復量，只影響我方受傷或回復）、首先是備料！的附帶回復狀態。",
       "機率效果依「有機率的追加效果」設定表示（預設當作沒發生）：「招式後招式計量槽增加３」（40%）、「攻擊時命中率下降４」「攻擊時賦予混亂４」（50%）、「攻擊時速度提升Ｇ５」（60%）。「攻擊時攻擊／特攻提升Ｇ９」視為必定發動，編為使出招式攻擊成功時我方全體該能力 +1。",

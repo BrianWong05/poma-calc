@@ -126,11 +126,12 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ],
-        "notes": "道具招式（group item）：回復我方一組約最大 HP 的 40%；引擎只追蹤「HP 全滿」，不計回復量。"
+        "notes": "道具招式（group item）：回復我方一組約最大 HP 的 40%（healMaxHp）。"
       },
       {
         "id": 19083,

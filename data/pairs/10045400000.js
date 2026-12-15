@@ -193,11 +193,12 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ],
-        "notes": "回復我方約 40% HP 以 heal 表示（引擎只追蹤「HP 全滿」）；解除異常狀態與畏縮、混亂、束縛狀態、附帶回復狀態、挺住狀態不影響輸出，未編碼。"
+        "notes": "回復我方約 40% HP 以 healMaxHp 表示；解除異常狀態與畏縮、混亂、束縛狀態、附帶回復狀態、挺住狀態不影響輸出，未編碼。"
       }
     ],
     "sync": {

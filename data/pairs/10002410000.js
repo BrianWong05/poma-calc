@@ -118,8 +118,9 @@
         "target": "allyAll",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allies"
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 20
           }
         ]
       },
@@ -1026,7 +1027,7 @@
       "主題技能 tags／themeSkills 依 Trainer.teamSkill1Id～5Id 的 TeamSkill、TeamSkillEffect、TeamSkillGrowth（等級 4）逐筆查得，並與 PoMaTools 的 themes 數值核對一致。「地面」主題是 HP（effect 40010001），沒有屬性攻擊加成。",
       "這組拍組有 EX 造型（Trainer.exScheduleId 與 PoMaTools features.ex = true），但沒有 EX 體系；引擎沒有 EX 造型欄位，不影響數值，只記在這裡。同訓練家另有 10002410001 琴音（隊員）＆瑪力露（BP大師），所以 short 加上寶可夢名區分。",
       "沒有超級進化、極巨化、太晶化、超覺醒（MonsterVariation、TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null、max 為 null。專屬幸運技能為塔專用潛能餅乾（PotentialItem 540000000412，PotentialLot 707005）三選一。",
-      "迷你傷藥Ｇ在 Move 表是 user=Pokemon、u3=2、不消耗計量槽（類物品），編成 group \"item\"，引擎當訓練家招式（觸發 afterTrainer）；回復量約最大ＨＰ的２０％，引擎只記錄「回復」，不算實際 HP。開始潛入！是訓練家招式（group trainer）。",
+      "迷你傷藥Ｇ在 Move 表是 user=Pokemon、u3=2、不消耗計量槽（類物品），編成 group \"item\"，引擎當訓練家招式（觸發 afterTrainer）；回復量約最大ＨＰ的２０％，用 healMaxHp 表示。開始潛入！是訓練家招式（group trainer）。",
       "開始潛入！「讓自己的抗性變成與最後受到的攻擊屬性相同」引擎沒有對應機制，未編碼；被動「被攻擊時攻擊提升Ｇ」和石盤「被攻擊時下次不消耗計量槽」需要「被攻擊」觸發，引擎沒有，未模擬。",
       "石盤「招式後招式計量槽增加３」是 40％ 機率、「招式後招式次數回復２」是 30％ 機率，都屬於有機率的追加效果，引擎依「有機率的追加效果」設定（預設當作沒發生）。",
       "沒有模擬的石盤被動：沙暴時閃避率提升、沙暴無效、擊中要害無效、減輕物理傷害、首次拍組招式後下次傷害防禦、ＨＰ回復招式回復量增加１（迷你傷藥Ｇ）、被攻擊時下次不消耗計量槽，都只影響我方受到的傷害、閃避或 HP 量，不影響輸出。",

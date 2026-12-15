@@ -132,11 +132,43 @@
         "target": "self",
         "onUse": [
           {
-            "op": "heal",
-            "who": "self"
+            "op": "healMaxHp",
+            "percent": 50,
+            "if": "noWeather"
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 60,
+            "if": {
+              "k": "sunny"
+            }
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 40,
+            "if": {
+              "k": "weather",
+              "key": "rain"
+            }
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 40,
+            "if": {
+              "k": "weather",
+              "key": "hail"
+            }
+          },
+          {
+            "op": "healMaxHp",
+            "percent": 40,
+            "if": {
+              "k": "weather",
+              "key": "sandstorm"
+            }
           }
         ],
-        "notes": "回復約 50％（日照強烈 60％、下雨／冰雹／沙暴 40％）的 HP 只在引擎裡當作回復到 HP 全滿。"
+        "notes": "回復約 50％（日照強烈 60％、下雨／冰雹／沙暴 40％）的 HP，用 healMaxHp 加天氣條件表示。"
       },
       {
         "id": 6019,
@@ -1172,7 +1204,7 @@
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，這組拍組在 ScoutPickup 裡只出現在 includePairTypes 只有 MasterFair 的搜尋（event_5050_1W_FesPickup_01、event_6100_4W_MasterFes_09／010 等），所以歸類為大師；首次推出日期 2023-05-31 取自 PoMaTools 的 _startDate（UTC）。",
       "Trainer 表沒有超覺醒，沒有 EX 體系欄位；Trainer 表沒有 verbose 名稱，名稱取 trainer_name。",
       "「神奧的鬥志」減輕我方全體受到物理招式攻擊時的傷害（含神奧標籤加成）只影響我方受傷，未模擬。",
-      "「洗翠流動的時間」：首次上場和使出拍組招式後把天氣變成日照強烈（weather sunny）；日照強烈時招式威力提升 +50% 依通用規則階級 × 10%。光合作用回復量依天氣不同引擎不模擬。",
+      "「洗翠流動的時間」：首次上場和使出拍組招式後把天氣變成日照強烈（weather sunny）；日照強烈時招式威力提升 +50% 依通用規則階級 × 10%。光合作用的回復量依天氣不同，用 healMaxHp 加天氣條件表示。",
       "飛葉快刀・銳刃是對手全體的攻擊：降低防禦和草屬性抵抗套用在全體對手；日照強烈時再降低防禦 1 階段以 if: sunny 表示。",
       "石盤「晴天時攻擊招式威力↓２」「首次拍組招式後下次傷害防禦」只影響受到的傷害，「晴天時異常無效」引擎沒有天氣版本的異常無效，「ＨＰ回復招式回復量增加１」只影響 HP，皆未編碼。",
       "石盤「依對手防禦降幅威力↑」以 perStage 0.05、上限 30% 編碼，「依攻擊升幅拍組招式↑」以 perStage 約 16.7%、上限 100% 編碼（引擎對這類被動的既有編碼，遊戲資料沒有倍率數字）。",

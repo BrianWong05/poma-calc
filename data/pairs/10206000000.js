@@ -167,11 +167,12 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 100
           }
         ],
-        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，引擎沒有對應，未編碼；回復 100% HP 只記為 heal。"
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，引擎沒有對應，未編碼；回復 100% HP 用 healMaxHp 表示。"
       }
     ],
     "sync": {

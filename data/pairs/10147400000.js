@@ -198,11 +198,12 @@
         "target": "allyAll",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allies"
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 20
           }
         ],
-        "notes": "回復我方全體約 20% HP 以 heal 表示（引擎只追蹤「HP 全滿」）。"
+        "notes": "回復我方全體約 20% HP 以 healMaxHp 表示。"
       },
       {
         "id": 261,

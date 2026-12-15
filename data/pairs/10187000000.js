@@ -116,11 +116,12 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 20
           }
         ],
-        "notes": "Move 標籤 33554688 含 33554432（樹果，lsd move_tag）；這是這組唯一有樹果效果的招式，被動、石盤的「有樹果效果的招式」都用 moveId 18500 表示。寶可夢的道具類招式（group item，計量槽 ０）。回復約最大 HP 的 20%：引擎只追蹤「HP 全滿」，不計回復量。"
+        "notes": "Move 標籤 33554688 含 33554432（樹果，lsd move_tag）；這是這組唯一有樹果效果的招式，被動、石盤的「有樹果效果的招式」都用 moveId 18500 表示。寶可夢的道具類招式（group item，計量槽 ０）。回復約最大 HP 的 20%（healMaxHp）。"
       },
       {
         "id": 6088,

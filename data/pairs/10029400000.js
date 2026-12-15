@@ -186,8 +186,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ],
         "notes": "下次傷害防禦狀態、挺住狀態尚未模擬。"

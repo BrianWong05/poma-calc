@@ -131,15 +131,25 @@
         "target": "allyAll",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allies"
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 20
+          },
+          {
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 10,
+            "if": {
+              "k": "zone",
+              "type": "fairy"
+            }
           }
         ],
         "requires": {
           "k": "anyField"
         },
         "requiresLabel": "天氣、場地或領域其中之一要生效",
-        "notes": "開放條件「天氣、場地或領域其中之一生效時」用 requires（anyField）表示，封印條件即全部解除時。回復我方全體約 20% HP（妖精領域時約 30%），引擎只追蹤「HP 全滿」，編成回復（heal）；「下次傷害防禦狀態」只影響我方受到的傷害，「下雨時讓我方全體降低的能力回到初始狀態」引擎沒有對應效果，皆未編碼。"
+        "notes": "開放條件「天氣、場地或領域其中之一生效時」用 requires（anyField）表示，封印條件即全部解除時。回復我方全體約 20% HP（妖精領域時約 30%），用 healMaxHp 表示；「下次傷害防禦狀態」只影響我方受到的傷害，「下雨時讓我方全體降低的能力回到初始狀態」引擎沒有對應效果，皆未編碼。"
       },
       {
         "id": 10341,
@@ -1202,7 +1212,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-04-30 核對 PoMaTools 的 _startDate（2023-04-30T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 sprint、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "海神之守住（buddy）的開放條件用 requires（anyField：天氣、場地或領域其中之一生效）表示；回復 HP 編成 heal（引擎只追蹤「HP 全滿」）；下次傷害防禦狀態與「下雨時降低的能力回到初始狀態」未編碼。",
+      "海神之守住（buddy）的開放條件用 requires（anyField：天氣、場地或領域其中之一生效）表示；回復 HP 編成 healMaxHp；下次傷害防禦狀態與「下雨時降低的能力回到初始狀態」未編碼。",
       "就像一幅畫呢！（訓練家招式）：特攻＋４為我方全體；下雨時再＋２（條件 rain）。要害防禦狀態與附帶回復狀態只影響我方，未編碼。",
       "「當我方使天氣、場地或領域生效時」類被動用 teamSetWeather／teamSetTerrain／teamSetZone 三個觸發表示。",
       "有機率的效果（吸取之吻的混亂 50%、招式後招式計量槽增加３ 40%、招式後招式次數回復２ 30%）依「有機率的追加效果」設定（預設當作沒發生）；訓練家招式的石盤依規則用 afterTrainer 加 moveId。",

@@ -258,8 +258,8 @@
             "on": "afterAttackHit",
             "do": [
               {
-                "op": "heal",
-                "who": "self"
+                "op": "note",
+                "text": "回復自己的 HP：沒有公布回復量，沒有加進 HP"
               }
             ]
           }

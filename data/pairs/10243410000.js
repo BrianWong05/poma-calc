@@ -128,7 +128,13 @@
         "target": "allyAll",
         "onUse": [
           {
-            "op": "heal"
+            "op": "healMaxHp",
+            "percent": 20
+          },
+          {
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 20
           },
           {
             "op": "cure",
@@ -308,7 +314,7 @@
           {
             "on": "afterAttackHit",
             "do": [
-              {"op": "heal"},
+              {"op": "note", "text": "回復我方全體的 HP：沒有公布回復量，沒有加進 HP"},
               {"op": "stat", "who": "allies", "stat": "def", "n": 2},
               {"op": "stat", "who": "allies", "stat": "spd", "n": 2},
               {"op": "freeNext", "who": "self"}
@@ -1200,14 +1206,15 @@
               "moveId": 12435,
               "do": [
                 {
-                  "op": "heal"
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 20
                 }
               ]
             }
-          ],
-          "notes": "只記錄回復狀態，未追蹤精確 HP 回復量。"
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當使出有回復效果的招式時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。",
         "moveId": 12435
       },
