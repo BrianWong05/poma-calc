@@ -200,6 +200,8 @@ Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {
 {k:'targetStatDown', stat} (target's stat stage below 0), targetNotRaised (「對手沒有處於提高狀態的能力」「對手的任一能力未提高時」: none of the target's stat stages is above 0; do not encode it as always true, because some gym leaders raise Sp. Def on entry and the calculator can set raised stages), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type},
 {k:'enemyStatus', kind} (any live enemy has that status; no kind = any 異常狀態), {k:'targetStatusKind', kind} (the target has that status); kind 'poison' also matches 劇毒 (toxic)
 
+For an action that hits all opponents, `target` (in `target…` conditions and in `who: 'target'`) is the opponent the player selected, not every opponent hit.
+
 If a passive needs a condition or trigger that is not in this list, do NOT invent one: encode what you can, and describe the rest in the passive's `notes` and the pair's `notes`.
 
 ## GridCell

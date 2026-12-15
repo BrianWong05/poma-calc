@@ -3104,7 +3104,7 @@ t('說明寫了機率的計數加速、下次不消耗計量槽、特殊增強�
       if (setup) setup(st);
       st.units[0].freeNext = false;
       const r = useMove(st, moveId || attackOf(st).id);
-      assert.ok(!r.error, `${id} ${r.error}`);
+      assert.ok(r.hits.length, `${id} ${r.warn}`);
       return read(st);
     };
     assert.deepStrictEqual(['skip', 'apply'].map(m => run(m, true) - run(m, false)), [0, gain], id);
@@ -3133,6 +3133,31 @@ t('招式後計數加速１也適用於訓練家招式和道具，小遙須先�
     };
     assert.strictEqual(run('skip') - run('apply'), expected, id + ' ' + moveId);
   }
+});
+
+t('全體招式的條件看選定的目標，不是第一個存活的對手：招式效果和被動觸發都一樣', () => {
+  const at = (id, moveId, target, setup) => {
+    const st = notRaisedBattle(id), u = st.units[0];
+    u.upNext.spec = 0;
+    u.freeNext = false;
+    setup(st, u);
+    const r = E.act(st, { slot: 0, kind: 'move', moveId, target });
+    assert.strictEqual(r.hits.length, 3, `${id} ${r.warn}`);
+    return u;
+  };
+  // 辛俐（2026春季）岩崖之大地之力：隨機階段當作沒發生時 +1，選定的目標中毒再 +1
+  const xinli = (target, poisoned) => at('10302400000', 6177, target, (st, u) => {
+    u.stages.spa = 1;
+    st.enemies[poisoned].status.toxic = { until: Infinity, acts: Infinity };
+  }).upNext.spec;
+  assert.deepStrictEqual([xinli('left', 'left'), xinli('left', 'center'), xinli('center', 'center'), xinli('center', 'left')], [2, 1, 2, 1]);
+  // 希嘉娜（怪盜）強奪之暗襲要害：選定的目標沒有提高的能力時，下次不消耗計量槽
+  const sneak = realPair('10129400000').moves.find(m => m.name === '強奪之暗襲要害');
+  const free = (target, raised) => at('10129400000', sneak.id, target, st => {
+    for (const e of Object.values(st.enemies)) e.rebuff.dark = -1;   // 開放條件
+    st.enemies[raised].stages.spd = 2;
+  }).freeNext;
+  assert.deepStrictEqual([free('left', 'left'), free('left', 'center'), free('center', 'center'), free('center', 'left')], [false, true, false, true]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
