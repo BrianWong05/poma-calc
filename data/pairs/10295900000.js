@@ -1252,9 +1252,10 @@
         "kind": "passive",
         "name": "劇毒領域時異常無效Ｇ",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": { "k": "zone", "type": "poison" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為劇毒領域時，我方全體拍組不會陷入異常狀態。"
       },
       {

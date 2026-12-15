@@ -631,9 +631,10 @@
         "kind": "passive",
         "effect": {
           "id": 17014001,
-          "notes": "「我方場地為任一鬥陣時不會陷入異常狀態」是有條件的免疫，引擎只有無條件的 immune，未編碼（只影響我方受到的狀態，不影響輸出）。"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": "anyCircle"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方場地為任一鬥陣時，不會陷入異常狀態。"
       },
       {

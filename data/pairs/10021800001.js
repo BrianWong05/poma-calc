@@ -848,9 +848,10 @@
         "kind": "passive",
         "name": "晴天時妨害狀態無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["flinch", "confusion", "trap"],
+          "immuneIf": "sunny"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為日照強烈時，不會陷入畏縮狀態、混亂狀態或束縛狀態。"
       },
       {

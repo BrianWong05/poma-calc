@@ -257,7 +257,8 @@
         "id": 17015401,
         "name": "大地領域時異常狀態妨害無效",
         "desc": "當領域為大地領域時，不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。",
-        "notes": "此效果尚未模擬。"
+        "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+        "immuneIf": { "k": "zone", "type": "ground" }
       },
       {
         "id": 99049701,

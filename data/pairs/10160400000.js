@@ -870,9 +870,10 @@
         "kind": "passive",
         "name": "龍之領域時妨害狀態無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["flinch", "confusion", "trap"],
+          "immuneIf": { "k": "zone", "type": "dragon" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為龍之領域時，不會陷入畏縮、混亂或束縛狀態。"
       },
       {

@@ -865,7 +865,8 @@
         "kind": "passive",
         "effect": {
           "id": 17011901,
-          "abnormalImmuneInTerrain": "grass"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": { "k": "terrain", "type": "grass" }
         },
         "encoded": true,
         "desc": "當場地為青草場地時，不會陷入異常狀態。"

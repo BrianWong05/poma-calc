@@ -1118,9 +1118,10 @@
         "kind": "passive",
         "name": "電氣場地時妨害狀態無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["flinch", "confusion", "trap"],
+          "immuneIf": { "k": "terrain", "type": "electric" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當場地為電氣場地時，不會陷入畏縮、混亂或束縛狀態。"
       },
       {

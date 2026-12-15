@@ -948,7 +948,8 @@
         "kind": "passive",
         "name": "電氣場地時異常無效",
         "effect": {
-          "abnormalImmuneInTerrain": "electric"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": { "k": "terrain", "type": "electric" }
         },
         "encoded": true,
         "desc": "當場地為電氣場地時，不會陷入異常狀態。"

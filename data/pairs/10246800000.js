@@ -303,7 +303,8 @@
         "id": 17015101,
         "name": "妖精領域時異常狀態妨害無效Ｇ",
         "desc": "當領域為妖精領域時，我方全體拍組不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。",
-        "notes": "妖精領域期間的全隊免疫尚未模擬。"
+        "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+        "immuneIf": { "k": "zone", "type": "fairy" }
       },
       {
         "id": 18116209,

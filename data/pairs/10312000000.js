@@ -1240,9 +1240,10 @@
         "kind": "passive",
         "name": "晴天時異常無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": "sunny"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為日照強烈時，不會陷入異常狀態。"
       },
       {

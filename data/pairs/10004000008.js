@@ -267,8 +267,8 @@
         "id": 17014201,
         "name": "青草場地時異常狀態妨害無效Ｇ",
         "desc": "當場地為青草場地時，我方全體拍組不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。",
-        "abnormalImmuneInTerrain": "grass",
-        "notes": "引擎只有場地條件的異常狀態免疫（abnormalImmuneInTerrain），沒有「畏縮、混亂、束縛」的場地條件免疫，這幾種未模擬；也只影響我方受到的狀態，不影響輸出。"
+        "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+        "immuneIf": { "k": "terrain", "type": "grass" }
       },
       {
         "id": 18117909,
