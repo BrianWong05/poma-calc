@@ -604,9 +604,10 @@
         "kind": "passive",
         "effect": {
           "id": 17012001,
-          "notes": "電氣場地時不會陷入畏縮、混亂或束縛：引擎的狀態免疫不能附場地條件，且不影響輸出，未編碼。"
+          "immune": ["flinch", "confusion", "trap"],
+          "immuneIf": { "k": "terrain", "type": "electric" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當場地為電氣場地時，不會陷入畏縮、混亂或束縛狀態。"
       },
       {
@@ -619,7 +620,8 @@
         "kind": "passive",
         "effect": {
           "id": 17012101,
-          "abnormalImmuneInTerrain": "electric"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": { "k": "terrain", "type": "electric" }
         },
         "encoded": true,
         "desc": "當場地為電氣場地時，不會陷入異常狀態。"

@@ -1122,9 +1122,10 @@
         "kind": "passive",
         "name": "大地領域時異常狀態妨害無效Ｇ",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+          "immuneIf": { "k": "zone", "type": "ground" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為大地領域時，我方全體拍組不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。"
       },
       {

@@ -815,9 +815,9 @@
         "kind": "passive",
         "effect": {
           "id": 17012201,
-          "notes": "我方全體不會陷入畏縮狀態：引擎的免疫只記在自己身上，對輸出沒有影響，未編碼。"
+          "teamImmune": ["flinch"]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "我方全體拍組不會陷入畏縮狀態。"
       },
       {

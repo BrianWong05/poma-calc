@@ -523,9 +523,10 @@
         "kind": "passive",
         "name": "玉蟲領域時異常無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": { "k": "zone", "type": "bug" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為玉蟲領域時，不會陷入異常狀態。"
       },
       {

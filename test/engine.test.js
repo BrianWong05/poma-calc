@@ -4239,7 +4239,7 @@ t('石盤「搖晃舞：招式後招式計量槽增加２」：只有搖晃舞�
 const CALEM = '10003900000', SERENA = '10130900000';
 t('卡魯穆（冠軍）：使出水屬性招式前變成水型態，惡屬性招式前變回來', () => {
   const st = unlock6(formBattle(CALEM)), u = st.units[0];
-  const look = () => [u.form, u.sync.id, u.passives.slice(1).map(p => p.id).join(), u.statImmune.has('atk'), u.immune.has('burn')];
+  const look = () => [u.form, u.sync.id, u.passives.slice(1).map(p => p.id).join(), u.statImmune.has('atk'), u.passives.some(p => p.immune?.includes('burn'))];
   const dark = ['dark', 91400, '99012101,12021909,18020901', true, false], water = ['water', 94000, '99012201,11012202,17011701', false, true];
   assert.deepStrictEqual(look(), dark);
   useMove(st, 655); assert.deepStrictEqual(look(), dark);
@@ -4584,6 +4584,57 @@ t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：�
   };
   assert.deepStrictEqual(['10090000000', '10335000000', '10304410000'].map(m => run(m)), [true, false, false]);
   assert.strictEqual(run('10335000000', true), true);
+});
+
+// 官方說明寫「（當…時，）（我方全體拍組）不會陷入…」的被動、石盤、超覺醒和幸運技能，照說明文字讀出對象、條件和狀態，
+// 讓拍組使出「讓自己陷入…狀態」的招式，看有沒有擋下
+const IMMUNE_ZH = [['異常狀態', ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze']], ['中毒', ['poison']], ['劇毒', ['toxic']], ['灼傷', ['burn']], ['麻痺', ['paralysis']],
+  ['睡眠', ['sleep']], ['冰凍', ['freeze']], ['畏縮', ['flinch']], ['混亂', ['confusion']], ['束縛', ['trap']]];
+const IMMUNE_WHEN = [
+  [/^當?場地為(電氣|青草|精神)場地時$/, (f, m) => { f.terrain = { type: { 電氣: 'electric', 青草: 'grass', 精神: 'psychic' }[m[1]] }; }],
+  [/^當天氣為(日照強烈|下雨|冰雹)時$/, (f, m) => { f.weather = { key: { 日照強烈: 'sunny', 下雨: 'rain', 冰雹: 'hail' }[m[1]] }; }],
+  [/^當領域為(.+)領域時$/, (f, m) => { f.zone = { type: { 妖精: 'fairy', 鋼鐵: 'steel', 岩石: 'rock', 惡顏: 'dark', 玉蟲: 'bug', 龍之: 'dragon', 冰柱: 'ice', 劇毒: 'poison', 大地: 'ground', 妖怪: 'ghost' }[m[1]] }; }],
+  [/^當我方場地為任一鬥陣時$/, f => { f.circles.kanto_phys = { key: 'kanto_phys' }; }],
+  [/^當我方場地為帕希歐鬥陣（防禦）時$/, f => { f.circles.pasio_def = { key: 'pasio_def' }; }],
+  [/^當我方場地為招式計量槽加速狀態時$/, f => { f.gaugeAccel = {}; }],
+  [/^當對手場地為毒傷害場地時$/, f => { f.hazard = 'poison'; }],
+];
+t('說明寫不會陷入異常／妨害狀態的被動：對象、條件、狀態都照說明文字，條件不成立就照常陷入', () => {
+  const fs = require('fs'), bad = [], seen = { self: 0, team: 0, cond: 0 };
+  // owner：有這個被動的是自己還是隊友；set：改場地
+  const falls = (passive, kind, mate, set) => {
+    const self = testPair({ id: 3, name: '自己', group: 'trainer', type: null, cat: 'status', power: 0, gauge: 0, uses: 0, target: 'self', onUse: [{ op: 'status', who: 'self', kind }] }, { passives: mate ? [] : [passive] });
+    const other = testPair({ id: 4, name: '撞擊', group: 'move', type: 'normal', cat: 'phys', power: 1, acc: 100, gauge: 1, target: 'opp1' }, { id: 'mate', passives: mate ? [passive] : [] });
+    const st = battle(self, { team: ['test', 'mate'].map(pairId => ({ pairId, level: 1, moveLevel: 1 })).concat(null), pairs: { test: self, mate: other } });
+    set(st.field);
+    E.act(st, { slot: 0, kind: 'trainer', moveId: 3 });
+    return !!st.units[0].status[kind];
+  };
+  for (const f of fs.readdirSync(path.join(__dirname, '../data/pairs')).filter(f => /^\d+\.js$/.test(f))) {
+    const p = require('../data/pairs/' + f);
+    if (p.id === '10304410000') continue;   // 青木（浴衣）一直睡眠，說明的寫法不同，另外測
+    const list = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...Object.values(p.forms || {}).flatMap(x => Object.values(x.passives || {})), ...(p.grid || []).filter(c => c.kind === 'passive')].filter(x => /不會陷入/.test(x?.desc));
+    for (const x of list) for (const line of x.desc.split('。').filter(s => /不會陷入/.test(s))) {
+      const where = `${p.id} ${x.name}`, [before, after] = line.split('不會陷入'), team = /我方全體拍組，?$/.test(before);
+      const lead = x.desc.match(/^(.+時)，會發揮下列所有效果。/)?.[1] || '';   // 條件寫在前一句（王家的財力）
+      const when = before.replace(/我方全體拍組$/, '').replace(/，$/, '').trim() || lead, none = when === '在天氣沒有變化時';
+      const rule = IMMUNE_WHEN.find(([re]) => re.test(when));
+      if (when && !none && !rule) { bad.push(`${where}：這個測試還不認得的條件「${when}」`); continue; }
+      const kinds = IMMUNE_ZH.filter(([zh]) => after.includes(zh)).flatMap(([, ks]) => ks);
+      const on = f => rule && rule[1](f, when.match(rule[0])), off = f => { if (none) f.weather = { key: 'rain' }; };
+      const passive = x.kind ? { ...x.effect } : x;
+      seen[team ? 'team' : 'self']++;
+      if (when) seen.cond++;
+      for (const k of Object.keys(E.STATUS_ZH)) {
+        const want = [kinds.includes(k), team && kinds.includes(k)];   // [自己, 隊友] 會不會被擋下
+        const got = [!falls(passive, k, false, on), !falls(passive, k, true, on)];
+        if (String(got) !== String(want)) bad.push(`${where}：${E.STATUS_ZH[k]} [自己, 隊友] 應該 ${want}，卻是 ${got}`);
+        if (when && (!falls(passive, k, false, off) || !falls(passive, k, true, off))) bad.push(`${where}：條件不成立還是擋下${E.STATUS_ZH[k]}`);
+      }
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+  assert.deepStrictEqual(seen, { self: 400, team: 28, cond: 73 });
 });
 
 // ── 開放條件看自己的 HP ──

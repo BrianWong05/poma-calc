@@ -767,9 +767,10 @@
         "kind": "passive",
         "effect": {
           "id": 17013001,
-          "notes": "冰雹時不會陷入異常狀態：引擎的免疫不能附天氣條件，且不影響輸出，未編碼。"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": { "k": "weather", "key": "hail" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為冰雹時，不會陷入異常狀態。"
       },
       {

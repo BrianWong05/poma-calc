@@ -245,7 +245,7 @@
         "id": 17013501,
         "name": "異常狀態妨害無效",
         "desc": "不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。",
-        "notes": "不會陷入異常狀態或畏縮、混亂、束縛：只影響我方受到的效果，此效果尚未模擬。"
+        "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"]
       }
     ],
     "saPassive": null,

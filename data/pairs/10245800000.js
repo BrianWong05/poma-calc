@@ -492,9 +492,10 @@
         "kind": "passive",
         "name": "惡顏領域時妨害狀態無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["flinch", "confusion", "trap"],
+          "immuneIf": { "k": "zone", "type": "dark" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當領域為惡顏領域時，不會陷入畏縮、混亂或束縛狀態。"
       },
       {

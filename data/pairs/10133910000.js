@@ -985,9 +985,10 @@
         "kind": "passive",
         "name": "晴天時異常狀態妨害無效Ｇ",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+          "immuneIf": "sunny"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為日照強烈時，我方全體拍組不會陷入異常狀態、畏縮狀態、混亂狀態或束縛狀態。"
       },
       {

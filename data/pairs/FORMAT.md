@@ -172,7 +172,9 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
   reverseStatDrop: true,            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」: drops from foes and from this pair's own moves
   ignoreBurn: true,                 // 「無視灼傷狀態所造成的攻擊下降」: this pair's own burn does not lower its physical attack
-  teamImmune: ['burn'],             // 「我方全體拍組不會陷入灼傷狀態」: no pair on the team gets these statuses (from foes or from its own moves) while this pair is on the field. No cond: do not use it for 「天氣為…時」「場地為…時」
+  immune: ['poison', 'toxic'],      // 「不會陷入中毒狀態和劇毒狀態」: this pair never gets these statuses, from foes or from its own moves. 異常狀態 = paralysis poison toxic burn sleep freeze; 畏縮、混亂、束縛 = flinch confusion trap
+  teamImmune: ['burn'],             // 「我方全體拍組不會陷入灼傷狀態」: the same for every pair on the team (this one too) while this pair is on the field
+  immuneIf: 'sunny',                // 「當天氣為日照強烈時，…不會陷入…」: Cond for this passive's `immune` / `teamImmune`, checked when the status would land; a status the pair already has stays
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction

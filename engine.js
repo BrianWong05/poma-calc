@@ -201,7 +201,6 @@
 
   // ───────────────────────── 我方拍組 ─────────────────────────
   const immunities = passives => ({
-    immune: new Set(passives.flatMap(p => p.immune || [])),
     statImmune: new Set(passives.flatMap(p => p.statImmune || [])),
     cureFirst: new Set(passives.map(p => p.cureFirst).filter(Boolean)),
   });
@@ -2027,6 +2026,11 @@
 
   const ABNORMAL = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'];
   const INTERFERENCE = ['flinch', 'confusion', 'trap'];
+  /** u 會不會陷入 k：自己被動的 immune，或在場拍組（含自己）的 teamImmune；有 immuneIf 的要條件成立。中毒無效也擋劇毒 */
+  function usImmune(state, u, k) {
+    const blocks = (x, field) => x.passives.some(p => (p[field]?.includes(k) || (k === 'toxic' && p[field]?.includes('poison'))) && checkCond(state, x, p.immuneIf, {}));
+    return blocks(u, 'immune') || state.units.some(x => alive(x) && blocks(x, 'teamImmune'));
+  }
   /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null） */
   function hitUs(state, u, fx, src) {
     const cfg = state.cfg;
@@ -2041,9 +2045,7 @@
     if (fx.status) {
       const k = fx.status;
       const fam = ABNORMAL.includes(k) ? 'abnormal' : 'interference';
-      const fieldImmune = fam === 'abnormal' && u.passives.some(p => p.abnormalImmuneInTerrain === state.field.terrain?.type && p.abnormalImmuneInTerrain);
-      const teamImmune = state.units.some(x => alive(x) && x.passives.some(p => p.teamImmune?.includes(k)));
-      if (fieldImmune || teamImmune || u.immune.has(k) || (k === 'toxic' && u.immune.has('poison'))) return `${u.name}不會陷入${STATUS_ZH[k]}`;
+      if (usImmune(state, u, k)) return `${u.name}不會陷入${STATUS_ZH[k]}`;
       if (usLive(u, state.t).includes(k)) return null;
       if (fam === 'abnormal' && usLive(u, state.t).some(x => ABNORMAL.includes(x))) return null;   // 已經有異常狀態就不會再中別的
       if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了`; }

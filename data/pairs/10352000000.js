@@ -426,9 +426,10 @@
         "kind": "passive",
         "name": "場地招式計量槽加速時異常狀態妨害無效Ｇ",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+          "immuneIf": "gaugeAccel"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方場地為招式計量槽加速狀態時，我方全體拍組不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。"
       },
       {

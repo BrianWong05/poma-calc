@@ -290,6 +290,8 @@
       "id": 32019101,
       "name": "劇毒哪怕是一丁點也會構成威脅！",
       "desc": "首次上場時，發動拍組招式所需的行動數會減少２次。當對手場地為毒傷害場地時，對手的攻擊不會擊中我方全體拍組的要害。當對手場地為毒傷害場地時，我方全體拍組不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。",
+      "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+      "immuneIf": { "k": "hazard", "type": "poison" },
       "triggers": [
         {
           "on": "battleStart",

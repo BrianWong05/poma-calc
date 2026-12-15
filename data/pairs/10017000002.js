@@ -626,9 +626,10 @@
         "kind": "passive",
         "name": "下雨時異常無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          "immuneIf": "rain"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當天氣為下雨時，不會陷入異常狀態。"
       },
       {

@@ -1271,9 +1271,9 @@
         "kind": "passive",
         "name": "異常狀態妨害無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。"
       },
       {

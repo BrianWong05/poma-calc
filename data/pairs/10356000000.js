@@ -475,9 +475,10 @@
         "kind": "passive",
         "name": "青草場地時妨害狀態無效",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "immune": ["flinch", "confusion", "trap"],
+          "immuneIf": { "k": "terrain", "type": "grass" }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當場地為青草場地時，不會陷入畏縮、混亂或束縛狀態。"
       },
       {
