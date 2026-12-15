@@ -149,11 +149,11 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
-        ],
-        "notes": "回復 HP，引擎只追蹤「HP 全滿」，這裡只記為回復。"
+        ]
       },
       {
         "id": 47,

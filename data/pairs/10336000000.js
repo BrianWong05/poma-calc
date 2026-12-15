@@ -237,8 +237,8 @@
             "on": "teamSync",
             "do": [
               {
-                "op": "heal",
-                "who": "self"
+                "op": "healMaxHp",
+                "percent": 30
               }
             ]
           }

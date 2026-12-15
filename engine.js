@@ -273,7 +273,6 @@
       mega: false, maxUsed: false, uses: {}, depleted: new Set(), open: {}, firstSyncDone: false, firstAttackHitDone: false, firstHitDone: {},
       status: {}, cureUsed: {}, resistance: {},
       ...immunities(passives),
-      unscathed: slot.unscathed !== false,
     };
   }
 
@@ -839,7 +838,7 @@
         if (!n) continue;
         ef = { ...ef, n };
       }
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', syncBuff: 'other', restoreUse: 'other', heal: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -848,10 +847,12 @@
           setAllyHp(state, actor, actor.hpPct * (100 - ef.percent) / 100);
           note(state, `${actor.name} 剩餘 HP ${+actor.hpPct.toFixed(2)}%`);
           break;
-        case 'healMaxHp':
-          setAllyHp(state, actor, actor.hpPct + ef.percent);
-          note(state, `${src}${actor.name} 回復最大 HP 的 ${ef.percent}%`);
+        case 'healMaxHp': {
+          const targets = unitsFor(state, actor, ef.who || 'self', ctx);
+          note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${ef.percent}%`);
+          for (const u of targets) setAllyHp(state, u, u.hpPct + ef.percent);
           break;
+        }
         case 'stat': {
           let n = effN(state, ef, actor, ctx);
           // 「降低對手的能力時，降低階段會變成２倍」：這組拍組造成的都算（招式、被動、石盤）
@@ -1084,11 +1085,6 @@
           break;
         }
         case 'mega': if (!actor.mega) { actor.mega = true; note(state, `${src}${actor.name}超級進化`); } break;
-        case 'heal': {
-          for (const u of unitsFor(state, actor, ef.who || 'allies', ctx)) u.unscathed = true;
-          note(state, `${src}${ef.who === 'self' ? actor.name : '全隊'}回復`);
-          break;
-        }
         case 'open': for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) u.open[ef.moveId] = true; break;
         case 'note': note(state, `${src}${ef.text}`); break;
         default: note(state, `（未支援的效果 ${ef.op}）`);
@@ -1152,6 +1148,7 @@
       case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
+      case 'not': return !checkCond(state, unit, c.of, ctx);
       // 這個招式之前用過幾次（不含這一次）：min 預設 1；只給 max 時下限是 0
       case 'cast': { const n = (unit.casts && unit.casts[c.moveId]) || 0; return n >= (c.min ?? (c.max != null ? 0 : 1)) && (c.max == null || n <= c.max); }
       case 'enemyCount': return Object.values(state.enemies).filter(e => !e.ko).length === c.n;
@@ -1184,7 +1181,7 @@
       case 'targetConfused': return tgt && liveStatus(tgt, state.t).includes('confusion');
       case 'targetFlinched': return tgt && liveStatus(tgt, state.t).includes('flinch');
       case 'targetBreak': return tgt && tgt.brk[c.cat || 'phys'] > 0;
-      case 'unscathed': return unit.unscathed;
+      case 'unscathed': return unit.hpPct >= 100;
       case 'mega': return unit.mega;
       case 'selfStatUp': return unit.stages[c.stat] > 0;
       case 'firstUse': return !ctx.notFirst;

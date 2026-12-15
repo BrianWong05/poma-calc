@@ -118,11 +118,12 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 20
           }
         ],
-        "notes": "Move 標籤為樹果（遊戲資料的樹果效果招式），寶可夢的道具類招式（group item，計量槽 ０）。回復量約 20% 最大 HP，引擎只追蹤「HP 全滿」。被動「派帕老哥的活力象徵」「秘傳調味料的功效」的「有樹果效果的招式」就是這一招。"
+        "notes": "Move 標籤為樹果（遊戲資料的樹果效果招式），寶可夢的道具類招式（group item，計量槽 ０）。回復量約 20% 最大 HP（healMaxHp）。被動「派帕老哥的活力象徵」「秘傳調味料的功效」的「有樹果效果的招式」就是這一招。"
       },
       {
         "id": 6072,

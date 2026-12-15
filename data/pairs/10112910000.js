@@ -200,8 +200,13 @@
         "target": "allyAll",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allies"
+            "op": "healMaxHp",
+            "percent": 20
+          },
+          {
+            "op": "healMaxHp",
+            "who": "allies",
+            "percent": 30
           }
         ]
       }

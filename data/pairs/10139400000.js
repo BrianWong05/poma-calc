@@ -120,8 +120,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ]
       },
@@ -641,7 +642,7 @@
         "moveId": 19000,
         "effect": {
           "id": 11010201,
-          "notes": "HP 回復量不影響輸出（引擎不計 HP 回復量），未模擬。"
+          "notes": "提高多少 HP 回復量沒有公布數字，未編碼。"
         },
         "encoded": false,
         "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
@@ -691,7 +692,7 @@
         "moveId": 19000,
         "effect": {
           "id": 11010201,
-          "notes": "HP 回復量不影響輸出（引擎不計 HP 回復量），未模擬。"
+          "notes": "提高多少 HP 回復量沒有公布數字，未編碼。"
         },
         "encoded": false,
         "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
@@ -1103,7 +1104,7 @@
         "id": 11011109,
         "name": "被攻擊時ＨＰ回復Ｇ９",
         "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。",
-        "notes": "被攻擊時回復我方全體的 HP：不影響輸出（引擎不模擬對手攻擊我方，也不計 HP 回復量），未模擬。"
+        "notes": "被攻擊時回復我方全體的 HP：引擎不模擬對手攻擊我方，未編碼。"
       },
       {
         "key": "ex17087201",
@@ -1154,7 +1155,7 @@
       "分類 special（Trainer 表 exclusivity 4、scoutMethod 1；PoMaTools meta.exclusivity 4）。體系 輔助型（Trainer.role 2，引擎 support）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；PoMaTools meta.exRole 為 −1（還沒有 EX 體系），所以 exRole 是 null；PoMaTools 的 hasEX 為 true（有 EX 立繪）。引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2023-04-02 取自 PoMaTools 的 _startDate（1680415200000，UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools 的 specialAwakening／megaEvolution／dynamax／tera 都是 false），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（鋼）、弱點（地面）一致。拍組招式「線索已湊齊之鋼之光線」沒有追加效果，威力 250。PoMaTools features.syncMove 為 false，但 Monster 表有拍組招式 96700，這裡照 Monster 表編碼。",
       "「攻擊時吸收５種能力中其中１種」（含石盤的 50％版本）降低的是隨機一種能力，依「隨機抽選的效果」設定（預設當作沒發生）。沒有模擬的被動：「被攻擊時吸收５種能力中其中１種」要對手攻擊我方，引擎不模擬對手攻擊我方；無傷上場時挺住、首次上場時附帶回復只影響我方生存；ＨＰ回復招式回復量增加、石盤的招式後減輕場地物理傷害９、好像解開了耶？的兩個場地防禦狀態只影響我方受到的效果或 HP。「鏡光射擊：下降機率提升１」依「等級＋1」約定編成 ×２（鏡光射擊降低命中率 30％ → 60％），是推測。",
-      "傷藥是寶可夢的道具類招式（Move.user 為寶可夢、u3=2，回復約 40％ HP，引擎只記「HP 全滿」）、好像解開了耶？是訓練家招式（對象我方場地，使用次數 2 次，不耗計量槽），綁在它們身上的石盤效果用 afterTrainer 加 moveId。",
+      "傷藥是寶可夢的道具類招式（Move.user 為寶可夢、u3=2，回復約 40％ HP，用 healMaxHp 表示）、好像解開了耶？是訓練家招式（對象我方場地，使用次數 2 次，不耗計量槽），綁在它們身上的石盤效果用 afterTrainer 加 moveId。",
       "石盤有機率的效果（招式後招式計量槽增加３ 40％、招式後招式次數回復２ 30％、攻擊時賦予束縛４ 50％）和鏡光射擊降低命中率 30％依設定「有機率的追加效果」當作沒發生或發生。石盤未編碼：沙暴無效；「防禦下降無效」用引擎的 statImmune 表示。",
       "專屬幸運技能（塔專用潛能餅乾，道具 540000000410，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９（不影響輸出，未模擬）、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。"
     ]

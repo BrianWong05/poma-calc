@@ -153,8 +153,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 40
           }
         ]
       },
@@ -538,7 +539,7 @@
         "moveId": 19000,
         "effect": {
           "id": 11010201,
-          "notes": "HP 回復量不影響輸出（引擎不計 HP 回復量），未模擬。"
+          "notes": "提高多少 HP 回復量沒有公布數字，未編碼。"
         },
         "encoded": false,
         "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
@@ -556,7 +557,7 @@
         "moveId": 19000,
         "effect": {
           "id": 11010201,
-          "notes": "HP 回復量不影響輸出（引擎不計 HP 回復量），未模擬。"
+          "notes": "提高多少 HP 回復量沒有公布數字，未編碼。"
         },
         "encoded": false,
         "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"

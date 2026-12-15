@@ -754,6 +754,15 @@ t('美極套裝大吾：自我再生每次回復最大 HP 的 50%，最多回到
   assert.strictEqual(r.units[0].hpPct, 100);
 });
 
+t('傷藥：選定的隊友回復後，下一筆的 HP 和看 HP 的威力跟著變', () => {
+  const pairs = Object.fromEntries(['10019100000', '10008400000'].map(id => [id, require(path.join(root, 'data', 'pairs', id + '.js'))]));
+  const run = potion => M.run(ctx({ pairs, rules: [], team: [{ pairId: '10019100000', level: 200, moveLevel: 5 }, { pairId: '10008400000', level: 200, moveLevel: 5, grid: [1000840036] }, null],
+    allies: [{}, { hpPct: 30 }], actions: [...(potion ? [{ slot: 0, key: 'm19000', ally: 1 }] : []), { slot: 1, key: 'm22' }] })).steps.at(-1);
+  const [low, healed] = [run(false), run(true)];
+  assert.deepStrictEqual([low.beforeActor.hpPct, healed.beforeActor.hpPct], [30, 70]);
+  assert.ok(healed.dmg > low.dmg, `${low.dmg} → ${healed.dmg}`);   // 威力隨ＨＰ提升５：不到 34% 沒有，超過 50% 加一半
+});
+
 const NESSA = '10249400000', MELOETTA = '10101900000';
 t('手動換型態：露璃娜（2021冬季）可以開場就是解凍頭，或某一筆之前才變；使出冰雹變回結凍頭', () => {
   const hail = { slot: 0, key: 'm258' }, powder = { slot: 0, key: 'm181' }, run = (acts, allies) => soloRun(NESSA, acts, { rules: [], allies });

@@ -72,8 +72,9 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "heal",
-            "who": "allyTarget"
+            "op": "healMaxHp",
+            "who": "allyTarget",
+            "percent": 60
           }
         ]
       },
@@ -829,7 +830,7 @@
         "kind": "passive",
         "effect": {
           "id": 17060801,
-          "notes": "鋼鐵領域時寶可夢每次行動後回復自己的 HP：引擎不計 HP 回復量，未模擬。"
+          "notes": "鋼鐵領域時寶可夢每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
         },
         "encoded": false,
         "desc": "當領域為鋼鐵領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
@@ -1112,7 +1113,7 @@
     "notes": [
       "分類：Trainer exclusivity 4（特別服裝，scoutMethod 1），category special。體系以 PoMaTools 為準：role 2（support），exRole 5（field）；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。",
       "單一形態，沒有超級進化、極巨化、太晶化或超覺醒（MonsterVariation、TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null、max 為 null。",
-      "好傷藥在 Move 表是 Pokémon 招式（u3 = 2）但消耗計量槽 1，依慣例歸為 group move（石盤的招式後效果用 afterMove）；回復量引擎只記「回復」，不計 HP。",
+      "好傷藥在 Move 表是 Pokémon 招式（u3 = 2）但消耗計量槽 1，依慣例歸為 group move（石盤的招式後效果用 afterMove）；回復量用 healMaxHp 表示。",
       "鋼翼・黑鋼的開放條件「自己使出１次招式時」、封印條件「無」以 requires ownMoveUsed 表示；將領域變成鋼鐵領域、提高我方全體防禦和特防２階段都放在 onHit。",
       "被動「翱翔於伽勒爾天空的黑鋼」以 selfSetZone（鋼鐵領域）觸發：減拍１、變成伽勒爾鬥陣（防禦）、我方全體下次物理／特殊招式威力增強各１階段；鬥陣等級依隊伍裡的伽勒爾標籤數量，由引擎計算。「能力下降反彈」只影響我方被降低能力時，未模擬。",
       "石盤「攻擊時賦予束縛９」依「等級 9 沒有機率字樣」編成 100%；「招式後招式計量槽增加３」40%、「招式後招式次數回復１／２」20%／30% 依「有機率的追加效果」設定（預設當作沒發生）；「鋼鐵領域時招式計量槽加速２」沿用引擎的 N × 25% 算法；遊戲資料沒有直接給這些倍率數字，屬估算。",
