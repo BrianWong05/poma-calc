@@ -1079,7 +1079,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {

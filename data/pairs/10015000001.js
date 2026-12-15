@@ -985,7 +985,7 @@
     "notes": [
       "拍組分類 gym：Trainer 表 exclusivity 1、scoutMethod 4（PoMaTools meta.exclusivity 995）。體系 輔助型／EX體系 場地型（Trainer.role 2、PoMaTools meta.exRole 5；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi）。這是舊 3★ 訓練家（trainerId 10015000000）的 5★ 版本（trainerId 10015000001）。",
       "首次推出日期 2025-01-29 取自 PoMaTools 的 _startDate（1738130400000，UTC 06:00）；格子數量與位置已和 PoMaTools 的 grid 逐格核對（48 格）。資料版本：brybry 遊戲資料表，2026-12-14 取得。",
-      "傷藥類招式在 Move 表是 user=Pokemon、u3=2（和訓練家招式同一類），編成 group \"item\"，引擎當訓練家招式（不耗計量槽，觸發 afterTrainer）。回復量用 healMaxHp 表示。",
+      "傷藥類招式在 Move 表是 user=Pokemon、u3=2（和訓練家招式同一類），編成 group \"item\"，引擎當訓練家招式（觸發 afterTrainer）。回復量用 healMaxHp 表示。",
       "關都的團結的鬥陣「減輕傷害」部分不影響輸出，未編碼；鬥陣威力加成由引擎依關都標籤數量計算（基本 5%，每有 1 對關都標籤拍組再 +5%，最多 20%）。這招在 Move 表是 user=Pokemon、group Regular、target AllyField、u3=2，編成 group \"item\"。",
       "領導被動「挖掘化石的成果」：岩石屬性威力↑Ｇ2 沒有明確數字，依段位×10% 估算為 +20%（範圍：寶可夢招式，不含拍組招式）；自身引發鬥陣時賦予物理／特殊增強各 1 階依說明編碼。",
       "超覺醒被動「化石寶可夢的浪漫」：首次上場時計數 −1、首次拍組招式後場地變成關都鬥陣（防禦）、時間延長 +30 秒（等級 3）。",

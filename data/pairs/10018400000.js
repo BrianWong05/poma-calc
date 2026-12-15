@@ -2463,7 +2463,7 @@
       "分類 academy（學院，PoMaTools meta.exclusivity 997）：Trainer 表 exclusivity 是 1、scoutMethod 是 5。首次推出日期 2026-01-16 取自 PoMaTools sync_meta_list 的 meta._startDate（1768543200000，UTC 06:00）。",
       "學院集訓拍組：Trainer 表只有 move1、沒有被動技能；其他招式和被動都來自石盤（學習招式 8 格、附在招式上的被動、獨立被動）。沒有極巨化、超級進化、太晶化或超覺醒資料（TrainerSpecialAwaking 沒有資料、MonsterVariation 沒有型態，PoMaTools features 的 specialAwakening／megaEvolution／dynamax／tera 都是 false）；PotentialItem 沒有這組拍組的專屬幸運技能，luckyExclusive 為空。",
       "可裝備招式數：遊戲表沒有直接寫。Trainer 表有 move1–move4 四個欄位，學院拍組只填 move1，石盤可學 8 招；引擎一律帶 4 招。固有招式沒有對應的「學習招式」格子，是固有招式；它能不能卸下，表裡查不到。預設帶哪四招沒有遊戲資料，defaultMoves 是推測（固有招式加上附有較多已編碼被動的招式），可在招式選單自行更換。",
-      "速度強化類、絕佳強化、要害攻擊Ｇ＋、迷你傷藥Ｇ、防禦強化Ｇ 等在 Move 表是 user=Pokemon、u3=2（和訓練家招式、傷藥等道具同一類），編成 group \"item\"，引擎當訓練家招式（不耗計量槽，觸發 afterTrainer）；應用／預習學科科目是 user=Trainer，編成 group \"trainer\"。掛在這些招式上的石盤被動（「招式後…」）因此都用 afterTrainer 加 moveId。",
+      "速度強化類、絕佳強化、要害攻擊Ｇ＋、迷你傷藥Ｇ、防禦強化Ｇ 等在 Move 表是 user=Pokemon、u3=2（和訓練家招式、傷藥等道具同一類），編成 group \"item\"，引擎當訓練家招式（觸發 afterTrainer）；應用／預習學科科目是 user=Trainer，編成 group \"trainer\"。掛在這些招式上的石盤被動（「招式後…」）因此都用 afterTrainer 加 moveId。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1），不是招式等級條件（type 6/7），所以沒有 moveLevel；能量消耗都是 0，中央 6 格滴晶 5，其餘 0（學院拍組用活動道具開格）。主題技能五個主題都是 HP（teamSkillEffectId 40010001），「火」「妖精」是 +60，其餘 +13／+13／+15／+15。",
       "機率類效果（「招式後招式計量槽增加３」40%、「招式後招式次數回復２／３」30%／40%、畏縮 50% 等）依「有機率的追加效果」設定（預設當作沒發生）。「異常機率提升」「妨害機率提升」資料沒有給倍率，沿用本專案既有的「階級＋1」約定（階級 1 → ×２、階級 9 → ×１０），是推測。",
       "妖精領域、城都鬥陣（防禦）相關：「首次攻擊時變成妖精領域＆城都鬥陣（防禦）」（觀察妖精寶可夢的成果）以 afterAttackHit（first）設定妖精領域和城都鬥陣（防禦）；「首次拍組招式後變成妖精領域」「首次拍組招式後場地變成城都鬥陣（防禦）」以 afterSync（first）；「妖精領域時間延長５」延長 50 秒；「妖精領域時招式計量槽加速２」「城都鬥陣（防禦）時威力↑Ｇ２」依既有編碼（gaugeAccel／power）；城都鬥陣（防禦）的減傷不影響輸出，未編碼。城都標籤數量決定鬥陣等級，克麗絲自己也算 1 對。",

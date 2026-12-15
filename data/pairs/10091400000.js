@@ -469,6 +469,7 @@
             {
               "on": "afterTrainer",
               "moveId": 8211,
+              "firstMoveUse": true,
               "do": [
                 {
                   "op": "syncCd",

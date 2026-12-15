@@ -2048,7 +2048,7 @@ t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９
   assert.strictEqual(cellAll.spec - plainAll.spec, 2);
 });
 
-t('彼特（冠軍）：石盤「招式後賦予物理／特殊增強(１)Ｇ９」寶可夢招式成功後我方全體各 +1，訓練家招式不算', () => {
+t('彼特（冠軍）：石盤「招式後賦予物理／特殊增強(１)Ｇ９」寶可夢招式和訓練家招式成功後，我方全體各 +1', () => {
   const bede = require('../data/pairs/10246900000.js'), mate = require('../data/pairs/10000000000.js');
   const run = (cells, action) => {
     const st = battle(bede, {
@@ -2061,7 +2061,7 @@ t('彼特（冠軍）：石盤「招式後賦予物理／特殊增強(１)Ｇ９
   };
   const diff = action => { const a = run([1024690049], action), b = run([], action); return a.map((v, i) => v - b[i]); };
   assert.deepStrictEqual(diff({ kind: 'move', moveId: 93 }), [1, 1, 1, 1]);      // 念力
-  assert.deepStrictEqual(diff({ kind: 'trainer', moveId: 12469 }), [0, 0, 0, 0]); // 追求榮耀的執著
+  assert.deepStrictEqual(diff({ kind: 'trainer', moveId: 12469 }), [1, 1, 1, 1]); // 追求榮耀的執著
 });
 
 t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組招式每階 +6.67% 上限 +120%，水蓮每階 +1% 上限 +30%', () => {
@@ -4798,6 +4798,59 @@ t('○○的熱情／分析／團結：觸發「訓練家使出招式時」和�
     const other = realPair(id).moves.find(m => m.group === 'trainer').id;
     assert.deepStrictEqual([run(id, moveId, cell), run(id, other, cell)].map(x => look(x.st)), [true, false], id);
   }
+});
+
+t('「在訓練家使出招式時」沒指定招式的，訓練家招式和道具都算：明輝（帝牙盧卡）、小遙（2022週年慶）、枇琶', () => {
+  const each = (id, moves, look, ...cells) => moves.map(moveId => {
+    const make = () => { const st = duo(id, { sa: 5, grid: cellsOf(id, ...cells) }); st.cfg.chanceAssume = 'apply'; return st; }, st = make();
+    trainerMove(st, moveId);
+    return look(st) - look(make());
+  });
+  const LUCAS = ['10162000000', [19650, 19052, 11620]], MAY = ['10126500000', [19720, 19031, 11269]], ERI = ['10330000000', [8226, 13300]];
+  assert.deepStrictEqual(LUCAS[1].map(moveId => { const st = duo(LUCAS[0], { sa: 5 }), n = upOf(st)[1]; trainerMove(st, moveId); return [upOf(st)[1] - n, st.units[0].freeNext]; }), [[1, true], [1, true], [1, true]]);
+  assert.deepStrictEqual(each(...LUCAS, st => +st.units[0].seNext, '訓練家出招後下次效果絕佳威力提升４'), [1, 1, 1]);
+  for (const [stat, name] of [['spa', '訓練家出招後特攻提升4'], ['spd', '訓練家出招後特防提升4']]) {
+    const look = st => st.units[0].stages[stat], plain = each(...MAY, look);
+    assert.deepStrictEqual(each(...MAY, look, name).map((n, i) => n - plain[i]), [1, 1, 1], name);
+  }
+  const phys = st => upOf(st)[0], plain = each(...ERI, phys);
+  assert.deepStrictEqual(each(...ERI, phys, '訓練家出招後賦予物理增強(１)Ｇ９').map((n, i) => n - plain[i]), [1, 1]);
+  assert.deepStrictEqual(each(...ERI, st => +st.units[0].freeNext, '訓練家出招後下次不消耗計量槽９'), [1, 1]);
+});
+
+t('「招式成功時」也算要扣計量槽的訓練家招式：火夏、美極套裝鎯琊補計量槽', () => {
+  const left = (id, moveId, opts) => { const st = duo(id, opts); st.gauge = 3; trainerMove(st, moveId); return st.gauge; };
+  const refund = (id, moveId, opts) => Math.round(left(id, moveId, opts) - left(id, moveId));   // 效果提示的時間也會多累積一點
+  const AREZU = '10312400000', LEAR = '10066100000';
+  assert.strictEqual(refund(AREZU, 13124, { grid: cellsOf(AREZU, '招式後招式計量槽２↑９') }), 2);
+  assert.strictEqual(refund(LEAR, 8229, { lucky: 'ex12020109' }), 1);
+});
+
+t('開放條件「使出３次招式」：珠貝（表演服）、小智算進訓練家招式和道具，阿爾套裝阿渡寫「寶可夢使出」只算寶可夢招式', () => {
+  const locked = (id, buddy, uses) => {
+    const st = squad([id, '10015000001']);
+    for (const [kind, moveId] of uses) { st.gauge = 6; E.act(st, { slot: 1, kind, moveId, target: 'center' }); }
+    return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
+  };
+  const CHEER = ['trainer', 8202], POTION = ['trainer', 10152], ROCK = ['move', 317];   // 小剛：關都的團結（道具）、放馬過來！（訓練家）、岩石封鎖
+  for (const [id, buddy] of [['10285400000', 6052], ['10264000000', 6001]]) {
+    assert.deepStrictEqual([[CHEER, POTION], [CHEER, POTION, ROCK], [ROCK, ROCK, ROCK]].map(uses => locked(id, buddy, uses)), [true, false, false], id);
+  }
+  assert.deepStrictEqual([[CHEER, POTION, ROCK], [ROCK, ROCK, ROCK]].map(uses => locked('10111900000', 6078, uses)), [true, false]);
+});
+
+t('「首次招式成功時」只算那一招的第一次：水梧桐、赤焰松的次數只回復一次，竹蘭（2025夏季）只加速一次', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const c of p.grid || []) if (/^首次招式成功時/.test(c.desc || '')) for (const tr of c.effect.triggers) if (!tr.firstMoveUse && !tr.first && !tr.firstForTrigger) bad.push(`${p.short} ${c.name}`);
+  }
+  assert.deepStrictEqual(bad, []);
+  const left = (id, moveId, cell) => { const st = duo(id, { grid: cellsOf(id, cell) }); st.syncCount = 1; st.units[0].open[moveId] = true; return [1, 2, 3].map(() => { st.gauge = 6; useMove(st, moveId); return st.units[0].uses[moveId]; }); };
+  assert.deepStrictEqual(left('10193400000', 4060, '太晶爆發・榍石：首次招式後招式次數回復１'), [0, 1, 2]);
+  assert.deepStrictEqual(left('10192400000', 6236, '塵土之重踏：首次招式後招式次數回復１'), [0, 1, 2]);
+  const CYNTHIA = '10091400000', cd = (...cells) => { const st = duo(CYNTHIA, { grid: cellsOf(CYNTHIA, ...cells) }); for (let i = 0; i < 2; i++) { st.gauge = 6; trainerMove(st, 8211); } return st.syncCd; };
+  assert.strictEqual(cd() - cd('神奧的團結：首次招式後計數加速１'), 1);
 });
 
 t('綁定一招的石盤，觸發都要寫那一招：Ｎ（2021週年慶）的青焰加速度，戰吼不算', () => {

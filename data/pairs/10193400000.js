@@ -537,6 +537,7 @@
               "on": "afterMove",
               "requireHit": true,
               "moveId": 4060,
+              "firstMoveUse": true,
               "do": [
                 {
                   "op": "restoreUse",
