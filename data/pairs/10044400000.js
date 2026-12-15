@@ -281,7 +281,10 @@
           {
             "on": "afterMove",
             "moveId": 328,
-            "requireHit": true,
+            "if": {
+              "k": "inflictedOnTarget",
+              "kind": "trap"
+            },
             "do": [
               {
                 "op": "status",
@@ -291,7 +294,7 @@
             ]
           }
         ],
-        "notes": "杜娟唯一會讓對手陷入狀態變化的招式是流沙地獄（束縛），所以編成流沙地獄命中時對手全體都陷入束縛（沿用既有拍組檔對同類被動 17041109 的編法）。"
+        "notes": "杜娟唯一會讓對手陷入狀態變化的招式是流沙地獄（束縛），所以編成流沙地獄成功讓目標新陷入束縛時，才向其他對手擴散（沿用既有拍組檔對同類被動 17041109 的編法）。"
       }
     ],
     "saPassive": null,
@@ -503,7 +506,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "trap"
               },

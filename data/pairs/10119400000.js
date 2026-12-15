@@ -943,7 +943,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "superEffective"
               },
               "do": [

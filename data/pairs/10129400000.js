@@ -701,7 +701,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": "targetNotRaised",
+              "hitTargetIf": "targetNotRaised",
               "do": [
                 {
                   "op": "status",

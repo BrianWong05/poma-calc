@@ -129,7 +129,7 @@
         "acc": 90,
         "gauge": 2,
         "uses": 0,
-        "target": "oppAll",
+        "target": "opp1",
         "onUse": [
           {
             "op": "status",
@@ -295,6 +295,21 @@
           {
             "on": "afterMove",
             "moveId": 86,
+            "if": {
+              "k": "inflictedOnTarget",
+              "kind": "paralysis"
+            },
+            "do": [
+              {
+                "op": "status",
+                "who": "opps",
+                "kind": "paralysis"
+              }
+            ]
+          },
+          {
+            "on": "afterMove",
+            "moveId": 86,
             "firstMoveUse": true,
             "do": [
               {
@@ -311,7 +326,8 @@
               }
             ]
           }
-        ]
+        ],
+        "notes": "電磁波成功讓目標新陷入麻痺時，才向其他對手擴散。"
       },
       {
         "id": 99027701,
@@ -320,7 +336,7 @@
         "triggers": [
           {
             "on": "teamAttackHit",
-            "if": {
+            "hitTargetIf": {
               "k": "targetAilment"
             },
             "do": [

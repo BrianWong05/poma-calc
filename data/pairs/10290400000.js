@@ -1007,7 +1007,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": "targetConfused",
+              "hitTargetIf": "targetConfused",
               "do": [
                 {
                   "op": "stat",

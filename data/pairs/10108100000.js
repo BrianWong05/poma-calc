@@ -947,7 +947,10 @@
             {
               "on": "afterMove",
               "moveId": 109,
-              "requireHit": true,
+              "if": {
+                "k": "inflictedOnTarget",
+                "kind": "confusion"
+              },
               "do": [
                 {
                   "op": "status",
@@ -1350,7 +1353,10 @@
             {
               "on": "afterMove",
               "moveId": 261,
-              "requireHit": true,
+              "if": {
+                "k": "inflictedOnTarget",
+                "kind": "burn"
+              },
               "do": [
                 {
                   "op": "status",

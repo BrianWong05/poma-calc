@@ -112,7 +112,7 @@
         "onUse": [
           {
             "op": "status",
-            "who": "opps",
+            "who": "hitTargets",
             "kind": "toxic",
             "chance": 1
           }
@@ -282,8 +282,23 @@
         "desc": "使出變化招式讓對手陷入異常狀態時，會讓對手全體拍組陷入相同的異常狀態。當對手陷入異常狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。",
         "triggers": [
           {
-            "on": "afterAttackHit",
+            "on": "afterMove",
+            "moveId": 92,
             "if": {
+              "k": "inflictedOnTarget",
+              "kind": "toxic"
+            },
+            "do": [
+              {
+                "op": "status",
+                "who": "opps",
+                "kind": "toxic"
+              }
+            ]
+          },
+          {
+            "on": "afterAttackHit",
+            "hitTargetIf": {
               "k": "targetAilment"
             },
             "do": [
@@ -302,7 +317,7 @@
             ]
           }
         ],
-        "notes": "變化招式造成的異常狀態擴散到對手全體，已直接寫在「劇毒」的效果上。"
+        "notes": "劇毒成功讓目標新陷入劇毒時，才向其他對手擴散。"
       },
       {
         "id": 13024902,

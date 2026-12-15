@@ -447,7 +447,10 @@
           "triggers": [
             {
               "on": "afterMove",
-              "requireHit": true,
+              "if": {
+                "k": "inflictedOnTarget",
+                "kind": "burn"
+              },
               "moveId": 261,
               "do": [
                 {
@@ -458,7 +461,7 @@
               ]
             }
           ],
-          "notes": "丹帝唯一會讓對手陷入異常狀態的變化招式是鬼火（灼傷），所以編成鬼火命中後對手全體都陷入灼傷。"
+          "notes": "丹帝唯一會讓對手陷入異常狀態的變化招式是鬼火（灼傷），所以編成鬼火成功讓目標新陷入灼傷時，才向其他對手擴散。"
         },
         "encoded": true,
         "desc": "使出變化招式讓對手陷入異常狀態時，會讓對手全體拍組陷入相同的異常狀態。"
@@ -979,7 +982,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "burn"
               },

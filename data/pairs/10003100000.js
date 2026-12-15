@@ -139,7 +139,7 @@
         "acc": 90,
         "gauge": 2,
         "uses": 0,
-        "target": "oppAll",
+        "target": "opp1",
         "onUse": [
           {
             "op": "status",
@@ -279,6 +279,21 @@
         "desc": "使出變化招式讓對手陷入異常狀態時，會讓對手全體拍組陷入相同的異常狀態。當對手陷入灼傷狀態且我方使出招式攻擊成功時，會提高自己的下次特殊招式威力增強１階段。",
         "triggers": [
           {
+            "on": "afterMove",
+            "moveId": 261,
+            "if": {
+              "k": "inflictedOnTarget",
+              "kind": "burn"
+            },
+            "do": [
+              {
+                "op": "status",
+                "who": "opps",
+                "kind": "burn"
+              }
+            ]
+          },
+          {
             "on": "teamAttackHit",
             "if": {
               "k": "targetStatusKind",
@@ -294,7 +309,7 @@
             ]
           }
         ],
-        "notes": "鬼火的異常擴散已反映於招式。"
+        "notes": "鬼火成功讓目標新陷入灼傷時，才向其他對手擴散。"
       },
       {
         "id": 13061509,
@@ -649,7 +664,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "burn"
               },
@@ -1173,7 +1188,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "confusion"
               },

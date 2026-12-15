@@ -570,7 +570,10 @@
             {
               "on": "afterMove",
               "moveId": 92,
-              "requireHit": true,
+              "if": {
+                "k": "inflictedOnTarget",
+                "kind": "toxic"
+              },
               "do": [
                 {
                   "op": "status",
@@ -580,7 +583,7 @@
               ]
             }
           ],
-          "notes": "劇毒（92）讓對手陷入劇毒是 100%，成功時讓對手全體陷入劇毒。"
+          "notes": "劇毒（92）讓對手陷入劇毒是 100%，成功讓目標新陷入劇毒時，才向其他對手擴散。"
         },
         "encoded": true,
         "desc": "使出變化招式讓對手陷入異常狀態時，會讓對手全體拍組陷入相同的異常狀態。"
@@ -599,7 +602,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "poison"
               },
