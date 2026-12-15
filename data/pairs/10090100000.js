@@ -144,9 +144,12 @@
             "who": "self",
             "stat": "spe",
             "n": 2
+          },
+          {
+            "op": "form",
+            "form": "normal"
           }
-        ],
-        "notes": "招式和被動技能的變化未模擬（見拍組備註）；資料表沒有寫使用次數，當作不限次數。"
+        ]
       },
       {
         "id": 10907,
@@ -174,6 +177,10 @@
             "stat": "crit",
             "n": 3,
             "chance": 1
+          },
+          {
+            "op": "form",
+            "form": "attack"
           }
         ]
       },
@@ -207,6 +214,10 @@
             "stat": "eva",
             "n": 3,
             "chance": 1
+          },
+          {
+            "op": "form",
+            "form": "speed"
           }
         ]
       },
@@ -236,10 +247,338 @@
             "stat": "spa",
             "n": 4,
             "chance": 1
+          },
+          {
+            "op": "form",
+            "form": "defense"
           }
         ]
       }
     ],
+    "formMoves": [
+      {
+        "id": 354,
+        "name": "精神突進",
+        "desc": "降低自己的特攻２階段。",
+        "group": "move",
+        "type": "psychic",
+        "cat": "spec",
+        "power": 200,
+        "acc": 90,
+        "gauge": 4,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "spa",
+            "n": -2
+          }
+        ]
+      },
+      {
+        "id": 105,
+        "name": "自我再生",
+        "desc": "回復自己的ＨＰ，約為自己最大ＨＰ的５０％。",
+        "group": "move",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 2,
+        "uses": 2,
+        "target": "self",
+        "onUse": [
+          {
+            "op": "heal",
+            "who": "self"
+          }
+        ]
+      },
+      {
+        "id": 428,
+        "name": "意念頭錘",
+        "desc": "有２０％的機率會讓對手陷入畏縮狀態。",
+        "group": "move",
+        "type": "psychic",
+        "cat": "phys",
+        "power": 51,
+        "acc": 90,
+        "gauge": 2,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "hitTargets",
+            "kind": "flinch",
+            "chance": 0.2
+          }
+        ]
+      },
+      {
+        "id": 322,
+        "name": "宇宙力量",
+        "desc": "提高自己的防禦和特防１階段。",
+        "group": "move",
+        "type": "psychic",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 2,
+        "uses": 0,
+        "target": "self",
+        "onUse": [
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "def",
+            "n": 1
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "spd",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": 182,
+        "name": "守住",
+        "desc": "讓自己變成下次傷害防禦狀態。",
+        "group": "move",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 2,
+        "uses": 1,
+        "target": "self",
+        "notes": "下次傷害防禦狀態只影響我方受到的傷害，未模擬。"
+      },
+      {
+        "id": 104,
+        "name": "影子分身",
+        "desc": "提高自己的閃避率１階段。",
+        "group": "move",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 1,
+        "uses": 0,
+        "target": "self",
+        "onUse": [
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "eva",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": 334,
+        "name": "鐵壁",
+        "desc": "提高自己的防禦２階段。",
+        "group": "move",
+        "type": "steel",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 2,
+        "uses": 0,
+        "target": "self",
+        "onUse": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "def",
+            "n": 2
+          }
+        ],
+        "notes": "只有防禦形態有這一招；被動「寶可夢使出變化招式時能力提升全體化９」會把對象變成我方全體，直接寫在效果上。"
+      }
+    ],
+    "forms": {
+      "normal": {
+        "moves": [
+          354,
+          105,
+          428,
+          322
+        ],
+        "passives": {
+          "17043101": {
+            "id": 22010202,
+            "name": "妨害機率提升２",
+            "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。",
+            "statusChanceMultiplier": 3,
+            "statusFamily": "interference",
+            "notes": "妨害機率提升２：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（２階 ×３，意念頭錘的畏縮 20% 變 60%）；這是推測。"
+          },
+          "18090101": {
+            "id": 13015901,
+            "name": "寶可夢招式計量槽消耗量減少１",
+            "desc": "使出寶可夢招式時，會減少使用１條招式計量槽。",
+            "gaugeCostDown": 1
+          }
+        }
+      },
+      "attack": {
+        "name": "攻擊形態",
+        "scale": {
+          "hp": 100,
+          "atk": 200,
+          "def": 70,
+          "spa": 200,
+          "spd": 70,
+          "spe": 100
+        },
+        "moves": [
+          354,
+          182,
+          428,
+          322
+        ],
+        "passives": {
+          "17043101": {
+            "id": 17049202,
+            "name": "招式後賦予物理／特殊增強(１)２",
+            "desc": "招式成功時，有３０％的機率會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。",
+            "triggers": [
+              {
+                "on": "afterMove",
+                "requireHit": true,
+                "do": [
+                  {
+                    "op": "upNext",
+                    "who": "self",
+                    "cat": "phys",
+                    "n": 1,
+                    "chance": 0.3
+                  },
+                  {
+                    "op": "upNext",
+                    "who": "self",
+                    "cat": "spec",
+                    "n": 1,
+                    "chance": 0.3
+                  }
+                ]
+              }
+            ],
+            "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+          },
+          "18090101": {
+            "id": 23011301,
+            "name": "拍組招式全體化",
+            "desc": "拍組招式的攻擊對象會變成全體。受到此被動技能效果影響的拍組招式的攻擊，即使對象為複數，威力也不會降低。",
+            "targetsAllScope": "sync"
+          }
+        }
+      },
+      "speed": {
+        "name": "速度形態",
+        "scale": {
+          "hp": 100,
+          "atk": 100,
+          "def": 130,
+          "spa": 100,
+          "spd": 130,
+          "spe": 160
+        },
+        "moves": [
+          354,
+          105,
+          428,
+          104
+        ],
+        "passives": {
+          "17043101": {
+            "id": 19022101,
+            "name": "寶可夢首次使出變化招式時場地招式計量槽加速",
+            "desc": "在寶可夢首次使出變化招式時，會讓我方場地變成招式計量槽加速狀態。",
+            "triggers": [
+              {
+                "on": "afterMove",
+                "cat": "status",
+                "firstForTrigger": true,
+                "do": [
+                  {
+                    "op": "gaugeAccelField"
+                  }
+                ]
+              }
+            ]
+          },
+          "18090101": {
+            "id": 15012002,
+            "name": "寶可夢首次使出變化招式時計數加速２",
+            "desc": "在寶可夢首次使出變化招式時，會讓發動拍組招式所需的行動數減少２次。",
+            "triggers": [
+              {
+                "on": "afterMove",
+                "cat": "status",
+                "firstForTrigger": true,
+                "do": [
+                  {
+                    "op": "syncCd",
+                    "n": -2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "defense": {
+        "name": "防禦形態",
+        "scale": {
+          "hp": 100,
+          "atk": 50,
+          "def": 200,
+          "spa": 50,
+          "spd": 200,
+          "spe": 50
+        },
+        "moves": [
+          354,
+          105,
+          428,
+          334
+        ],
+        "passives": {
+          "17043101": {
+            "id": 18100409,
+            "name": "寶可夢使出變化招式時特防提升２階段Ｇ９",
+            "desc": "在寶可夢使出變化招式時，會提高我方全體拍組的特防２階段。",
+            "triggers": [
+              {
+                "on": "afterMove",
+                "cat": "status",
+                "do": [
+                  {
+                    "op": "stat",
+                    "who": "allies",
+                    "stat": "spd",
+                    "n": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "18090101": {
+            "id": 23011209,
+            "name": "寶可夢使出變化招式時能力提升全體化９",
+            "desc": "當寶可夢使出的變化招式只提高自己的能力時，會讓提高能力的對象變成我方全體拍組。",
+            "notes": "防禦形態只有鐵壁是「只提高自己能力」的變化招式，已直接編成提高我方全體防禦２階段。"
+          }
+        }
+      }
+    },
     "sync": {
       "id": 89700,
       "name": "探求宇宙的石頭之精神突進",
@@ -262,7 +601,7 @@
         "name": "能力下降反轉",
         "desc": "當自己的能力降低時，不但不會降低反而等量提高該能力。",
         "reverseStatDrop": true,
-        "notes": "對手造成的能力降低由引擎的 reverseStatDrop 改成等量提高。"
+        "notes": "對手和自己的招式（精神突進的特攻降低）造成的能力降低，都由引擎的 reverseStatDrop 改成等量提高。"
       },
       {
         "id": 18090101,
@@ -1361,7 +1700,7 @@
     ],
     "notes": [
       "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "四種型態的能力值、招式替換及型態被動尚未模擬。"
+      "四個訓練家招式各會換成一種型態（遊戲表 MonsterVariation）：四個招式全部換掉，所以每場只能選一種；被動「上場時命中率提升１」「上場時下次計量槽消耗０」換成該型態的兩個被動，能力下降反轉、超覺醒被動和石盤照舊。型態的能力值倍率（例如攻擊形態攻擊和特攻 200%）乘在等級能力值＋潛力＋EX 體系＋裝備上，跟超級進化同一個位置；遊戲內沒有實測過。"
     ],
     "category": "pokefair"
   };

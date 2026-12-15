@@ -3905,7 +3905,7 @@ function everyPassive() {
   }
   return out;
 }
-const canHitAll = (pair, moveId) => deepHas(pair, o => o.targetsAllScope)
+const canHitAll = (pair, moveId) => deepHas(pair, o => o.targetsAllScope && o.targetsAllScope !== 'sync')   // 攻擊成功的觸發不含拍組招式
   || deepHas(pair, o => ['phys', 'spec'].includes(o.cat) && o.target === 'oppAll' && !['sync', 'max'].includes(o.group) && (!moveId || o.id === moveId));
 const SIDES = ['left', 'center', 'right'];
 const statusOn = (kind, ...sides) => st => { for (const pos of sides) st.enemies[pos].status[kind] = { until: Infinity, acts: Infinity }; };
@@ -4034,6 +4034,131 @@ t('擴散狀態：目標免疫、已經陷入或沒命中時，其他對手都�
       assert.deepStrictEqual(run(() => {}, true), [false, false, false], why + ' 沒命中');
     }
   }
+});
+
+// ── 首次達到Ｎ階、瀕死前、型態變化 ──
+t('美極套裝彼特：下次物理／特殊增強首次達到 6 階時計數−3、特殊再+3，各只發動一次', () => {
+  const pairs = passivePair('10246100000', 99026101), boosts = st => [st.units[0].upNext.phys, st.units[0].upNext.spec];
+  const cdDiff = () => pairs[0].syncCd - pairs[1].syncCd;
+  const both = id => pairs.forEach(st => { st.syncCd = 9; useMove(st, id); });
+  both(19170);
+  assert.deepStrictEqual([boosts(pairs[0]), cdDiff()], [[4, 4], 0]);
+  both(19170);
+  assert.deepStrictEqual([boosts(pairs[0]), boosts(pairs[1]), cdDiff()], [[8, 10], [8, 8], -3]);
+  for (const st of pairs) { Object.assign(st.units[0].upNext, { phys: 0, spec: 0 }); st.units[0].uses = {}; }
+  both(19170); both(19170);
+  assert.deepStrictEqual([boosts(pairs[0]), boosts(pairs[1]), cdDiff()], [[8, 8], [8, 8], 0]);
+  // 超覺醒 5：開場 2 階，第一次驅勁能量就到 6 階
+  const st = fxBattle('10246100000', { sa: 5 });
+  useMove(st, 19170);
+  assert.deepStrictEqual(boosts(st), [6, 9]);
+});
+
+t('首次達到Ｎ階：變成２倍跨過去也算，已經在Ｎ階以上再提高不算', () => {
+  const mv = onUse => ({ id: 61, name: '增強', group: 'move', type: null, cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse });
+  const run = (onUse, from) => {
+    const st = battle(testPair(mv(onUse), { passives: [{ name: '首次６階', triggers: [{ on: 'boostReached', boost: 'phys', reach: 6, firstForTrigger: true, do: [{ op: 'critNext', who: 'self' }] }] }] }));
+    Object.assign(st.units[0].upNext, { phys: from, spec: from });
+    useMove(st, 61);
+    return st.units[0].critNext;
+  };
+  const plus = cat => [{ op: 'upNext', who: 'self', cat, n: 2 }], dbl = [{ op: 'doubleUpNext', who: 'self', cat: 'phys' }];
+  assert.deepStrictEqual([run(plus('phys'), 3), run(plus('phys'), 4), run(plus('phys'), 6), run(plus('spec'), 4), run(dbl, 2), run(dbl, 3)], [false, true, false, false, false, true]);
+});
+
+const EXPLOSION = { id: 153, name: '大爆炸', group: 'move', type: 'normal', cat: 'phys', power: 350, acc: 100, target: 'oppAll' };
+const faintNow = st => E.act(st, { slot: 0, kind: 'faint' });
+t('瀕死時爆炸：退場前對所有對手使出大爆炸，傷害算在這一筆', () => {
+  for (const id of ['10282100000', '10143000000', '10206000000', '18000020521', '18000020711']) {
+    const st = tough(fxBattle(id)), u = st.units[0];
+    const want = SIDES.map(pos => E.calcDamage(st, u, EXPLOSION, pos, { nTargets: 3 }).avg);
+    const r = faintNow(st);
+    assert.deepStrictEqual(SIDES.map(pos => r.hits.find(h => h.pos === pos).dealt), want, id);
+    assert.ok(want.every(d => d > 0) && u.ko, id);
+    assert.strictEqual(r.dmg, want.reduce((a, b) => a + b, 0));
+    assert.strictEqual(st.enemies.center.hp, 1e9 - want[1]);
+    assert.strictEqual(faintNow(st).hits.length, 0, '已經瀕死的不會再爆炸一次');
+  }
+  const plain = tough(fxBattle('10250800000'));
+  assert.strictEqual(faintNow(plain).hits.length, 0);
+});
+
+t('美極套裝阿球：瀕死前計數−9；開場就瀕死時只算計數，不扣對手 HP', () => {
+  const st = tough(fxBattle('10282100000'));
+  st.syncCd = 12;
+  faintNow(st);
+  assert.strictEqual(st.syncCd, 3);
+  const start = tough(fxBattle('10282100000'));
+  start.syncCd = 12;
+  E.faintAllies(start, [0]);
+  assert.deepStrictEqual([start.syncCd, start.units[0].ko, start.enemies.center.hp], [3, true, 1e9]);
+  const other = tough(fxBattle('10143000000'));
+  other.syncCd = 12;
+  faintNow(other);
+  assert.strictEqual(other.syncCd, 12);
+});
+
+const STEVEN = '10090100000';
+const FORMS = {   // 訓練家招式：[四個招式, 換上的兩個被動, 攻擊／特攻／速度倍率 %]
+  10901: [[354, 105, 428, 322], [13015901, 22010202], [100, 100, 100]],
+  10907: [[354, 182, 428, 322], [23011301, 17049202], [200, 200, 100]],
+  10908: [[354, 105, 428, 104], [15012002, 19022101], [100, 100, 160]],
+  10909: [[354, 105, 428, 334], [23011209, 18100409], [50, 50, 50]],
+};
+const steven = (trainer, opts) => { const st = tough(fxBattle(STEVEN, { grid: realPair(STEVEN).grid.map(c => c.cell), ...opts })); if (trainer) trainerMove(st, trainer); return st; };
+t('美極套裝大吾：四種型態換掉招式、兩個被動和能力值', () => {
+  for (const [id, [moves, passives, scale]] of Object.entries(FORMS)) {
+    const st = steven(Number(id)), u = st.units[0];
+    assert.deepStrictEqual(u.moves.map(m => m.id), moves, id);
+    const ids = u.passives.map(p => p.id).filter(Boolean);
+    assert.deepStrictEqual([18095201, ...passives].filter(x => !ids.includes(x)), [], id);
+    assert.ok(!ids.includes(18090101) && !ids.includes(17043101), id);
+    // 倍率乘在等級能力值＋潛力＋EX 體系＋裝備上，石盤能力格之後才加
+    const stat = (k, pct) => Math.floor((u.base[k] + u.formFlat[k]) * pct / 100) + u.flat[k] - u.formFlat[k];
+    for (const [cat, k, pct] of [['phys', 'atk', scale[0]], ['spec', 'spa', scale[1]]]) {
+      u.stages[k] = 0;
+      assert.match(fxLines(st, { ...u.sync, cat })['攻擊方'], new RegExp(` ${stat(k, pct)}(（|$| )`), `${id} ${k}`);
+    }
+    u.stages.spe = 0;
+    assert.strictEqual(E.teamSpeed(st)[0], stat('spe', scale[2]), id);
+    assert.strictEqual(u.moves.find(m => m.id === 354).acc, 100, '石盤「精神突進：命中率+10」');
+    assert.ok(/找不到/.test(String(trainerMove(st, 10907).warn)), '換掉之後訓練家招式不能再用');
+  }
+});
+
+t('美極套裝大吾：能力下降反轉讓精神突進的特攻−2 變成+2', () => {
+  const st = steven(10901, { grid: [] }), u = st.units[0];
+  assert.strictEqual(u.stages.spa, 2);
+  const r = useMove(st, 354);
+  assert.ok(r.dmg > 0 && r.events.includes('美極套裝大吾的能力下降反轉：特攻+2'), r.events.join('；'));
+  assert.strictEqual(u.stages.spa, 4);
+  // 弗拉達利「破壞世界！」降低自己的防禦和特防：點了石盤「能力下降反轉」才反轉
+  const id = '10196000000', cell = realPair(id).grid.find(c => c.name === '能力下降反轉').cell;
+  const drop = grid => { const s = fxBattle(id, { grid }); const mv = s.units[0].moves.find(m => deepHas(m, o => o.op === 'stat' && o.who === 'self' && o.n === -1)); trainerMove(s, mv.id); return [s.units[0].stages.def, s.units[0].stages.spd]; };
+  assert.deepStrictEqual([drop([]), drop([cell])], [[-1, -1], [1, 1]]);
+});
+
+t('美極套裝大吾：各型態的被動', () => {
+  // 攻擊：拍組招式打全體，威力不分攤
+  const atk = steven(10907), solo = E.calcDamage(atk, atk.units[0], atk.units[0].sync, 'center', {}).avg;
+  const hits = syncNow(atk).hits;
+  assert.strictEqual(hits.length, 3);
+  assert.strictEqual(hits.find(h => h.pos === 'center').d.avg, solo);
+  // 攻擊：30% 機率下次物理、特殊各+1
+  const lucky = steven(10907, { config: { chanceAssume: 'apply' } });
+  useMove(lucky, 428);
+  assert.deepStrictEqual([lucky.units[0].upNext.phys, lucky.units[0].upNext.spec], [1, 1]);
+  // 速度：第一次變化招式計數−2、計量槽加速
+  const spe = steven(10908);
+  spe.syncCd = 9; useMove(spe, 104);
+  assert.deepStrictEqual([spe.syncCd, !!spe.field.gaugeAccel], [6, true]);
+  useMove(spe, 104);
+  assert.strictEqual(spe.syncCd, 5);
+  // 防禦：鐵壁變成全隊防禦+2；每次變化招式全隊特防+2
+  const pair = realPair(STEVEN), mate = realPair('10250800000');
+  const def = tough(battle(pair, { team: [{ pairId: pair.id, level: 150 }, { pairId: mate.id, level: 150 }, null], pairs: { [pair.id]: pair, [mate.id]: mate }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } }));
+  trainerMove(def, 10909); useMove(def, 334);
+  assert.deepStrictEqual(def.units.slice(0, 2).map(u => [u.stages.def, u.stages.spd]), [[2, 2], [2, 2]]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

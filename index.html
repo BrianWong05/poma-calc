@@ -1586,15 +1586,17 @@ function actRow(R, s, idx) {
     : o && o.pickAlly ? sel(`act:${a.id}:ally`, `第 ${idx + 1} 筆・對象`, a.ally == null ? a.slot : a.ally, [0, 1, 2].filter(i => s.alive[i]).map(i => [i, `給${R.units[i].name}`]), v => { a.ally = Number(v); }) : null;
   // 要害機率是 0% 或 100% 時勾不勾都一樣，鎖住並顯示實際結果
   const pc = Object.values(s.hits).map(x => x.pCrit);
+  const hitPos = POS.filter(p => s.hits[p]);
+  // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」
+  const attacks = o && (o.attack || hitPos.length > 0);
   const fixed = pc.length > 0 && (pc.every(p => p >= 1) || pc.every(p => p <= 0));
-  const crit = o && o.attack ? chk(`act:${a.id}:crit`, '擊中要害', fixed ? pc[0] >= 1 : a.crit === '1', v => { a.crit = v ? '1' : '0'; }, fixed, 'sure-crit-next') : null;
+  const crit = attacks ? chk(`act:${a.id}:crit`, '擊中要害', fixed ? pc[0] >= 1 : a.crit === '1', v => { a.crit = v ? '1' : '0'; }, fixed, 'sure-crit-next') : null;
   // 必中的招式、拍組招式、極巨化招式不會沒命中，不給勾
   const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, '沒命中', a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 真的擲骰時：這一筆有擲骰才給「重抽」，只換這一筆的種子
   const reroll = rolling() && s.rolled ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆重新抽`, 'data-fk': `act:${a.id}:reroll`, onclick: () => { a.seed = newSeed(); render(); } }, '重抽') : null;
   const rollNotes = rolling() ? s.events.filter(t => t.includes('擲骰')) : [];
   const flags = crit || miss || reroll ? h('div', { class: 'flags' }, crit, miss, reroll) : null;
-  const hitPos = POS.filter(p => s.hits[p]);
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
   const lead = hitPos.includes(a.target) ? a.target : hitPos[0];
   return h('li', { class: 'act card' },
@@ -1603,7 +1605,9 @@ function actRow(R, s, idx) {
     h('div', { class: 'mv' }, mv),
     tg || flags ? h('div', { class: 'opt' }, tg, flags) : null,
     h('button', { type: 'button', class: 'btn is-icon del', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => { S.actions.splice(idx, 1); render(); } }, '✕'),
-    o && o.kind === 'faint' ? (s.beforeActor ? h('div', { class: 'damage' }, actionActorStatus(s, idx)) : null) : h('div', { class: 'damage' }, o ? actionField(R, s, idx) : null, s.beforeActor ? actionActorStatus(s, idx) : null,
+    o && o.kind === 'faint' ? (s.beforeActor || attacks ? h('div', { class: 'damage' }, s.beforeActor ? actionActorStatus(s, idx) : null,
+      attacks ? h('div', { class: 'res' }, POS.map(p => h('div', { class: 'cell' + (s.hits[p] ? '' : ' is-none') }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`),
+        h('b', null, s.hits[p] ? fmt(s.hits[p].zero ? 0 : s.hits[p].min) : '—')))) : null) : null) : h('div', { class: 'damage' }, o ? actionField(R, s, idx) : null, s.beforeActor ? actionActorStatus(s, idx) : null,
       o ? h('div', { class: 'res' }, POS.map(p => h('div', { class: 'cell' + (s.hits[p] ? '' : ' is-none') }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`),
         s.beforeBoosts ? h('b', null, s.hits[p] ? (s.hits[p].zero ? '0' : fmt(s.hits[p].min)) : '—') : null,
         actionFoeStatus(R, s, idx, p)))) : null),
@@ -1611,7 +1615,7 @@ function actRow(R, s, idx) {
       rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
       (!o || !o.attack) && s.events.length > rollNotes.length ? h('p', null, s.events.filter(t => !rollNotes.includes(t)).slice(0, 2).join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
     h('div', { class: 'foot' },
-      h('span', { class: 'foot-t' }, o && o.attack ? h('span', null, '合計 ', h('b', null, fmt(sum))) : null),
+      h('span', { class: 'foot-t' }, attacks ? h('span', null, '合計 ', h('b', null, fmt(sum))) : null),
       h('span', { class: 'mvb' },
         h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往上移`, disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: () => { S.actions.splice(idx - 1, 0, S.actions.splice(idx, 1)[0]); render(); } }, '↑'),
         h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往下移`, disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: () => { S.actions.splice(idx + 1, 0, S.actions.splice(idx, 1)[0]); render(); } }, '↓'))),
@@ -1670,7 +1674,9 @@ function addAction(R) {
   const alive = i => !!R.units[i] && !R.units[i].ko;
   const slot = last && alive(last.slot) ? last.slot : R.units.findIndex((u, i) => alive(i));
   if (slot < 0) return;
-  S.actions.push({ id: ++S.seq, slot, key: last && last.slot === slot ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
+  // 換型態之後，上一筆的招式可能已經不在了：留空白＝新招式的第一個
+  const again = last && last.slot === slot && M.actionsOf(R.units[slot]).some(o => o.key === last.key);
+  S.actions.push({ id: ++S.seq, slot, key: again ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
 }
 
 function render() {
