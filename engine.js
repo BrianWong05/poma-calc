@@ -572,20 +572,30 @@
     note(state, `${e.mon}的${STATUS_ZH[k]}解除，${state.cfg.nullSec} 秒內不會再陷入異常／妨害`);
   }
 
-  function setAllyHp(state, unit, percent) {
-    if (!alive(unit)) return;
-    if (percent <= 0) return faintAllies(state, [unit.idx]);
-    const wasLow = unit.hpPct <= 50;
-    unit.hpPct = Math.min(percent, 100);
-    if ((unit.hpPct <= 50) !== wasLow) fire(state, unit, 'crossHalfHp', { actor: unit, form: unit.form });
-    if (unit.hpPct <= 50 && !unit.halfHpUsed) {
-      unit.halfHpUsed = true;
-      fire(state, unit, 'firstHalfHp', { actor: unit });
+  function setAllyHp(state, unit, percent) { setAlliesHp(state, [[unit, percent]]); }
+  // list：[[拍組, HP%], …]。全部改完才看門檻，所以回復全體的被動不會因為拍組的順序而漏掉
+  function setAlliesHp(state, list) {
+    const changed = [];
+    for (const [unit, percent] of list) {
+      if (!alive(unit)) continue;
+      if (percent <= 0) { faintAllies(state, [unit.idx]); continue; }
+      changed.push([unit, unit.hpPct]);
+      unit.hpPct = Math.min(percent, 100);
     }
-    if (unit.hpPct <= 25 && !unit.pinchUsed) {
-      unit.pinchUsed = true;
-      fire(state, unit, 'firstPinch', { actor: unit });
+    const teamPinch = changed.some(([unit, from]) => from > 25 && unit.hpPct <= 25);
+    for (const [unit, from] of changed) {
+      if ((unit.hpPct <= 50) !== (from <= 50)) fire(state, unit, 'crossHalfHp', { actor: unit, form: unit.form });
+      if (unit.hpPct <= 50 && !unit.halfHpUsed) {
+        unit.halfHpUsed = true;
+        fire(state, unit, 'firstHalfHp', { actor: unit });
+      }
+      if (unit.hpPct <= 25 && !unit.pinchUsed) {
+        unit.pinchUsed = true;
+        fire(state, unit, 'firstPinch', { actor: unit });
+      }
+      if (unit.hpPct < from) fire(state, unit, 'hpDrop', { actor: unit });
     }
+    if (teamPinch) fireAll(state, 'teamPinch', {});
   }
 
   // 「異常／妨害／下降／提升機率提升」：只提高寶可夢招式本身的追加效果（被動觸發的效果、拍組招式不算）。
@@ -849,8 +859,10 @@
           break;
         case 'healMaxHp': {
           const targets = unitsFor(state, actor, ef.who || 'self', ctx);
-          note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${ef.percent}%`);
-          for (const u of targets) setAllyHp(state, u, u.hpPct + ef.percent);
+          if (!targets.length) break;
+          const percent = ef.percent + (ef.perMoveLevel || 0) * (actor.moveLevel - 1);
+          note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${percent}%`);
+          for (const u of targets) setAllyHp(state, u, u.hpPct + percent);
           break;
         }
         case 'stat': {
@@ -1129,6 +1141,7 @@
     switch (c.k) {
       case 'hpReduced': return unit.hpPct < 100;
       case 'pinch': return unit.hpPct <= 25;
+      case 'hpAtMost': return unit.hpPct <= c.n;
       case 'hpAtLeastHalf': return unit.hpPct >= 50;
       case 'targetHpHalf': return !!tgt && tgt.hp <= tgt.maxHp / 2;
       case 'superEffective': return !!ctx.superEffective;
@@ -2299,6 +2312,6 @@
   return {
     EXPLOSION, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

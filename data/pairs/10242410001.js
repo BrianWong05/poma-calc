@@ -2220,10 +2220,21 @@
         "energy": 0,
         "orbs": 0,
         "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。",
-        "notes": "首次危機時回復 40% HP：還沒編碼。"
+        "effect": {
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
       },
       {
         "cell": 1024241194,

@@ -521,9 +521,22 @@
         "kind": "passive",
         "name": "搶奪：招式後ＨＰ回復４",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 289,
+              "requireHit": true,
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 20,
+                  "chance": 0.5
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，有５０％的機率會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
       },
       {

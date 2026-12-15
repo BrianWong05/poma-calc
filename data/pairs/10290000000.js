@@ -752,9 +752,21 @@
         "moveLevel": 3,
         "kind": "passive",
         "moveId": 19100,
-        "effect": null,
-        "encoded": false,
-        "notes": "招式計量槽填充成功時回復約２０％ＨＰ：還沒編碼。",
+        "effect": {
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 19100,
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
         "desc": "招式成功時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
       },
       {

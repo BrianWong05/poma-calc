@@ -799,4 +799,27 @@ t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後�
   assert.strictEqual(soloRun('10272000000', [{ slot: 0, key: 'm188' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
 });
 
+// 開場 HP：ids 依序放在三格，allies 是開場設定
+const openHp = (ids, allies, grids = {}) => M.run(ctx({
+  pairs: Object.fromEntries(ids.map(id => [id, require('../data/pairs/' + id + '.js')])), rules: [],
+  team: ids.map(pairId => ({ pairId, level: 200, moveLevel: 5, grid: grids[pairId] || [] })), allies, actions: [],
+}));
+
+t('開場 HP：首次危機的回復算在內，勾「開場前已觸發」就照輸入的 HP', () => {
+  const id = '10003900000', cell = require('../data/pairs/' + id + '.js').grid.find(c => c.name === '首次危機時ＨＰ回復４').cell;
+  const run = a => { const r = openHp([id], [a], { [id]: [cell] }); return [r.units[0].hpPct, r.base.allies[0].hpResult]; };
+  assert.deepStrictEqual(run({ hpPct: 20 }), [60, { hp: 60, spec: 0 }]);
+  assert.deepStrictEqual(run({ hpPct: 20, pinchUsed: true }), [20, undefined]);
+  assert.deepStrictEqual(run({ hpPct: 26 }), [26, undefined]);
+});
+
+t('開場 HP：三組一次設定，回復全體的被動和拍組的順序無關；開場就瀕死的不再回復隊友', () => {
+  const ARVEN = '10317000000', STEVEN = '10090000000', CAITLIN = '10095400000';
+  const hp = (ids, allies, grids) => openHp(ids, allies, grids).units.map(u => u.hpPct);
+  assert.deepStrictEqual(hp([ARVEN, STEVEN], [{ hpPct: 40 }, { hpPct: 50 }]), [90, 80]);
+  assert.deepStrictEqual(hp([STEVEN, ARVEN], [{ hpPct: 50 }, { hpPct: 40 }]), [80, 90]);
+  const cell = require('../data/pairs/' + CAITLIN + '.js').grid.find(c => c.name === '瀕死時我方ＨＰ中回復１').cell;
+  assert.deepStrictEqual(hp([STEVEN, CAITLIN], [{ hpPct: 50 }, { ko: true }], { [CAITLIN]: [cell] }), [50, 0]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -1261,9 +1261,19 @@
         "kind": "passive",
         "name": "首次ＨＰ減半時ＨＰ回復５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "firstHalfHp",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 50
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在自己的ＨＰ首次剩下一半以下時，會回復自己的ＨＰ，約為自己最大ＨＰ的５０％。"
       },
       {

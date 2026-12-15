@@ -337,26 +337,27 @@
         "triggers": [
           {
             "on": "firstHalfHp",
-            "if": {
-              "k": "cast",
-              "moveId": 19000,
-              "max": 1
-            },
             "do": [
               {
-                "op": "healMaxHp",
-                "percent": 60
-              },
-              {
-                "op": "upNext",
-                "n": 3,
-                "cat": "spec",
-                "who": "self"
+                "op": "spendUse",
+                "moveId": 19000,
+                "effects": [
+                  {
+                    "op": "healMaxHp",
+                    "percent": 60
+                  },
+                  {
+                    "op": "upNext",
+                    "n": 3,
+                    "cat": "spec",
+                    "who": "self"
+                  }
+                ]
               }
             ]
           }
         ],
-        "notes": "「傷藥」還有使用次數時才發動（用過的次數少於 2）；扣掉「傷藥」的使用次數未模擬。"
+        "notes": "「傷藥」還有使用次數時才發動，並扣掉 1 次。只算第一次降到一半以下。"
       }
     ],
     "saPassive": null,

@@ -269,7 +269,20 @@
             "sec": 30
           }
         ],
-        "notes": "PassiveSkillChild：19020903 下雨時間延長３、11016509。下雨時我方攻擊成功回復ＨＰ尚未模擬。"
+        "triggers": [
+          {
+            "on": "teamAttackHit",
+            "if": "rain",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "actingAlly",
+                "percent": 10
+              }
+            ]
+          }
+        ],
+        "notes": "PassiveSkillChild：19020903 下雨時間延長３、11016509。"
       },
       {
         "id": 99044301,
@@ -957,9 +970,19 @@
         "kind": "passive",
         "name": "首次危機時ＨＰ回復４",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
       },
       {

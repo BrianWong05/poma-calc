@@ -256,7 +256,17 @@
         "id": 11010104,
         "name": "首次危機時ＨＰ回復4",
         "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。",
-        "notes": "首次陷入危機時回復自己的 HP，不影響輸出，未編碼。"
+        "triggers": [
+          {
+            "on": "firstPinch",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "percent": 40
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": {
@@ -644,9 +654,21 @@
         "kind": "passive",
         "effect": {
           "id": 11012701,
-          "notes": "首次使出拍組招式時回復我方全體拍組的ＨＰ，不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
       },
       {

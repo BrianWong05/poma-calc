@@ -1166,9 +1166,19 @@
         "kind": "passive",
         "name": "拍組極巨化招式後ＨＰ回復２",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMax",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組極巨化招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
       },
       {

@@ -996,7 +996,19 @@
         "id": 11010701,
         "name": "拍組招式後ＨＰ中回復Ｇ１",
         "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。",
-        "notes": "回復我方全體拍組的 HP 不影響輸出，未編碼。 鳴依（2019冬季）專用潛能餅乾１（itemId 540000000701，PotentialLot 811006）。"
+        "triggers": [
+          {
+            "on": "afterSync",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 20
+              }
+            ]
+          }
+        ],
+        "notes": "鳴依（2019冬季）專用潛能餅乾１（itemId 540000000701，PotentialLot 811006）。"
       }
     ],
     "notes": [
