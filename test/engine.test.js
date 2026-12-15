@@ -3079,4 +3079,36 @@ t('隨機階段、二選一的拍組：照「隨機抽選的效果」設定', ()
   }
 });
 
+t('說明寫了機率的計數加速、下次不消耗計量槽、特殊增強：照「有機率的追加效果」設定，不會必定發動', () => {
+  // [拍組, 石盤格（null 是主被動）, 使出的招式, 看哪個值, 發生時多多少, 開打前的準備]
+  const cd = st => -st.syncCd, free = st => +st.units[0].freeNext, spec = st => st.units[0].upNext.spec;
+  const paralysed = st => { st.enemies.center.status.paralysis = { until: Infinity, acts: Infinity }; };
+  for (const [id, cell, moveId, read, gain, setup] of [
+    ['10000000000', null, null, cd, 1],
+    ['10066010000', null, null, cd, 1],
+    ['10090100000', 1009010017, 354, free, 1],   // 精神突進是型態招式，資料還沒收，下面補一個假的
+    ['10106110000', 1800101512, 847, spec, 1, paralysed],
+    ['10118500000', 1011850015, null, cd, 1],
+    ['10122000002', 1012200243, 421, free, 1],
+  ]) {
+    const run = (chanceAssume, on) => {
+      const real = realPair(id);
+      const pair = moveId && !real.moves.some(m => m.id === moveId) ? { ...real, moves: [...real.moves, { ...rndMove, id: moveId }] } : real;
+      const p = cell || on ? pair : { ...pair, passives: pair.passives.filter(x => x.name !== '招式後計數加速１') };
+      const st = battle(p, {
+        leader: 'blaine',
+        team: [{ pairId: id, level: 150, moveLevel: 5, grid: cell && on ? [cell] : [] }, null, null],
+        pairs: { [id]: p },
+        config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, chanceAssume },
+      });
+      if (setup) setup(st);
+      st.units[0].freeNext = false;
+      const r = useMove(st, moveId || attackOf(st).id);
+      assert.ok(!r.error, `${id} ${r.error}`);
+      return read(st);
+    };
+    assert.deepStrictEqual(['skip', 'apply'].map(m => run(m, true) - run(m, false)), [0, gain], id);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
