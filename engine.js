@@ -1158,12 +1158,10 @@
     return unit.tera && move?.teraOverride ? { ...move, ...move.teraOverride, teraOverride: null } : move;
   }
   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」：只有寶可夢的攻擊招式，拍組招式不變
-  function weaknessTypePassive(unit, move, e) {
-    return kindOf(move) === 'move' && move.cat !== 'status' ? unit.passives.find(p => p.typeToFoeWeakness?.includes(e?.weak)) : undefined;
-  }
-  // 這一招打這個對手時的樣子（屬性可能變成對手的弱點屬性）
   function moveAgainst(unit, move, e) {
-    return weaknessTypePassive(unit, move, e) ? { ...move, type: e.weak } : move;
+    if (move.typeFrom || !e?.weak || kindOf(move) !== 'move' || move.cat === 'status') return move;
+    const p = unit.passives.find(x => x.typeToFoeWeakness?.includes(e.weak));
+    return p ? { ...move, type: e.weak, typeFrom: p.name } : move;
   }
 
   /** 計算一次攻擊對一個目標的傷害（不改變 state） */
@@ -1206,8 +1204,7 @@
     let basePow = powerAtLevel(move.power, lvl, unit.sa, unit.role, kind);
     if (kind === 'sync' && hasExRole(unit, 'tech')) basePow = Math.floor(basePow * 1.5);
     const gridPow = unit.gridPower[move.id] || 0;
-    const typePassive = weaknessTypePassive(unit, move, e);
-    if (typePassive) L('招式屬性', `${TYPE_ZH[type]}（${typePassive.name}）`);
+    if (move.typeFrom) L('招式屬性', `${TYPE_ZH[type]}（${move.typeFrom}）`);
     L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa ? `、超覺醒 ${unit.sa}` : ''}：${basePow}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
 
     const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);

@@ -43,7 +43,7 @@
   }
 
   // 隊伍會打出哪些屬性、物理還是特殊、看對手的防禦還是特防：決定對手和我方卡片上要列哪些欄位
-  function profileOf(units, foes) {
+  function profileOf(units, foes = []) {
     const types = [], cats = [], defs = [];
     for (const u of units) {
       if (!u) continue;

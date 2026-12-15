@@ -19,6 +19,11 @@ function t(name, fn) {
   catch (e) { console.log('FAIL', name, '\n     ', e.message); process.exitCode = 1; }
 }
 
+t('profileOf 未提供對手時沿用招式原本的屬性', () => {
+  const unit = { slot: {}, passives: [{ typeToFoeWeakness: ['fire'] }], moves: [{ group: 'move', cat: 'spec', type: 'bug' }] };
+  assert.deepStrictEqual(M.profileOf([unit]), { types: ['bug'], cats: ['spec'], defs: ['spd'] });
+});
+
 t('石盤：每個拍組的每一格都有位置，不重疊也不占中心格', () => {
   const fs = require('fs'), dir = path.join(root, 'data', 'pairs');
   for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
