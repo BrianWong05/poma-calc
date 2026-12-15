@@ -125,7 +125,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `zone` | `type`, `ex` | set a zone (EX zone = ×3) |
 | `weather` | `key` (sunny rain sandstorm hail), `ex` | |
 | `break` | `who`, `cat` | 物理／特殊招式爆擊狀態 on enemies |
-| `status` | `who`, `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
+| `status` | `who` (`self` = 「讓自己陷入…狀態」, blocked by this pair's own immunities and its team's `teamImmune`; it takes `kind` only, not `chance` or `randomKind`), `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
 | `rebuff` | `who` (target/opps/hitTargets), `type` (`'weak'` = each enemy's own weakness type, 「對手的弱點屬性的屬性抵抗」), `n` (negative lowers the enemy's resistance); a Stellar attack also takes the target's lowered Normal resistance, and the two bonuses add (−3 and −3 = ×2.2) | 屬性抵抗 |
 | `mega` | — | mega evolve the user |
 | `form` | `form` (key in the pair's `forms`) | 「變成攻擊形態直到對戰結束」「讓自己的招式變化成其他招式」「會切換歌聲形態及舞步形態」: the user takes that form; nothing happens if it is already in it. To toggle, write one `form` effect per direction, each with `if: { k: 'form', form: <the other one> }` |
@@ -165,6 +165,8 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list ('any' = every type; optional moveId = only that move); a spread move uses the selected target's weakness for everyone it hits; `moveType` triggers see the new type
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
   reverseStatDrop: true,            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」: drops from foes and from this pair's own moves
+  ignoreBurn: true,                 // 「無視灼傷狀態所造成的攻擊下降」: this pair's own burn does not lower its physical attack
+  teamImmune: ['burn'],             // 「我方全體拍組不會陷入灼傷狀態」: no pair on the team gets these statuses (from foes or from its own moves) while this pair is on the field. No cond: do not use it for 「天氣為…時」「場地為…時」
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
@@ -234,7 +236,7 @@ Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {
 {k:'and', of: [Cond, ...]}, {k:'or', of: [Cond, ...]}, {k:'not', of: Cond}, {k:'form', form} (the pair is in that form; effects of an action look at the form it was used in, even if the action itself changes it), {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
 {k:'targetWeakTo', types: [...]} (「目標對手的弱點屬性為…中任一屬性時」), {k:'targetStatDown', stat} (target's stat stage below 0), targetNotRaised (「對手沒有處於提高狀態的能力」「對手的任一能力未提高時」: none of the target's stat stages is above 0; do not encode it as always true, because some gym leaders raise Sp. Def on entry and the calculator can set raised stages), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type},
 {k:'inflictedOnTarget', kind} (this action newly inflicted that exact status on the selected target, excluding misses, blocked attempts and pre-existing statuses). 「讓對手陷入…狀態時，會讓對手全體拍組陷入相同的…狀態」 always uses it: keep the move on its own target and put `{ op: 'status', who: 'opps', kind }` in the passive
-{k:'enemyStatus', kind} (any live enemy has that status; no kind = any 異常狀態), {k:'targetStatusKind', kind} (the target has that status); kind 'poison' also matches 劇毒 (toxic); {k:'selfStatusKind', kind} (this pair has exactly that status, 當自己陷入睡眠狀態時)
+{k:'enemyStatus', kind} (any live enemy has that status; no kind = any 異常狀態), {k:'targetStatusKind', kind} (the target has that status); kind 'poison' also matches 劇毒 (toxic); selfAilment (當自己陷入異常狀態時: this pair has any 異常狀態; 混亂, 畏縮 and 束縛 do not count), {k:'selfStatusKind', kind} (this pair has exactly that status, 當自己陷入睡眠狀態時)
 
 For an action that hits all opponents, `target` (in `target…` conditions and in `who: 'target'`) is the opponent the player selected, not every opponent hit.
 
