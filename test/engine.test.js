@@ -2795,6 +2795,38 @@ t('隨機一種能力：當作最有利時，防禦方能力已經 −6 就改�
   assert.match(brock.events, /防禦不會降低，隨機抽選的效果沒有對傷害有利的選項/);
 });
 
+t('隨機降能力：招式看對手防禦的特殊主力（卡露妮（鎧甲））抽防禦，防禦降不了才抽她的波導彈用得到的特防', () => {
+  const diantha = '10158400000', mate = '10337000000';   // 寇沙：攻擊時同一能力↓２次
+  const pairs = { [diantha]: realPair(diantha), [mate]: realPair(mate) };
+  const run = setup => {
+    const st = battle(null, { leader: 'blaine', pairs, team: [diantha, mate].map(pairId => ({ pairId, level: 200, moveLevel: 5 })).concat(null), config: { foeActs: false, gaugeStart: 6, randomAssume: 'best', chanceAssume: 'apply' } });
+    const [d, m] = st.units, e = st.enemies.center, sword = () => E.calcDamage(st, d, d.moves.find(x => x.id === 548), 'center', { forceCrit: false }).avg;
+    if (setup) setup(e);
+    const before = sword(), r = E.act(st, { slot: 1, kind: 'move', moveId: m.moves.find(x => x.name === '岩崩').id, target: 'center' });
+    return { def: e.stages.def || 0, spd: e.stages.spd || 0, gain: sword() / before, events: r.events.join(' / ') };
+  };
+  const r = run();
+  assert.deepStrictEqual([r.def, r.spd], [-2, 0]);
+  assert.ok(r.gain > 1.1, `神秘之劍 ×${r.gain}`);
+  const immune = run(e => { e.defDropImmune = true; });
+  assert.deepStrictEqual([immune.def, immune.spd], [0, -2]);
+  assert.match(immune.events, /防禦不會降低，當作抽到特防×2（隊上有人用得到）/);
+});
+
+t('隨機降能力：隊友的特殊招式看對手防禦時，主力的特防已經 −6 就改抽防禦', () => {
+  const drop = onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 });
+  for (const [defStat, expected] of [['def', -1], [undefined, 0]]) {
+    const r = rndAct([drop], { ally: {}, setup(st) {
+      st.units[0].base.spa = 500;
+      st.enemies.center.stages.spd = -6;
+      const u = st.units[1];
+      u.moves = [{ ...u.moves[0], cat: 'spec', defStat }];
+      u.sync = { ...u.sync, cat: 'spec' };
+    } });
+    assert.strictEqual(r.e.stages.def || 0, expected, String(defStat));
+  }
+});
+
 t('隨機降能力：另一項防禦看隊友的招式和拍組招式，雙攻相同也能判斷', () => {
   const drop = onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 });
   for (const [move, sync, expected] of [['spec', 'phys', -1], ['phys', 'spec', -1], ['phys', 'phys', 0]]) {
