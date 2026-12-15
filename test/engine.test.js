@@ -4586,6 +4586,53 @@ t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：�
   assert.strictEqual(run('10335000000', true), true);
 });
 
+// ── 開放條件看自己的 HP ──
+t('開放條件寫自己的 HP 或危機的招式：門檻照說明文字，不到就封印', () => {
+  const fs = require('fs'), num = z => +z.replace(/[０-９]/g, d => '０１２３４５６７８９'.indexOf(d)), bad = [];
+  let n = 0;
+  for (const f of fs.readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const id = f.slice(0, -3);
+    for (const m of realPair(id).moves) {
+      const open = (m.desc || '').match(/^【開放條件】自己(?:的ＨＰ為([０-９]+)％以上|(的ＨＰ全滿)|(沒有陷入危機))時/);
+      if (!open) continue;
+      n++;
+      const [ok, no] = open[1] ? [num(open[1]), num(open[1]) - 1] : open[2] ? [100, 99] : [26, 25];
+      const st = duo(id), u = st.units[0];
+      const why = hp => { u.hpPct = hp; return E.availableActions(st, 0).find(x => x.move.id === m.id).why; };
+      if (why(ok)) bad.push(`${id} ${m.name}：HP ${ok}% 應該開放，卻是「${why(ok)}」`);
+      if (why(no) !== `尚未開放（${open[0].replace('【開放條件】', '')}）`) bad.push(`${id} ${m.name}：HP ${no}% 應該封印，卻是「${why(no)}」`);
+    }
+  }
+  assert.deepStrictEqual([bad, n], [[], 11]);
+});
+
+t('越橘（便裝）超級進化後同步招式換成「出奇一擊・反」：威力 150、HP 不到 50% 才開放、吃「反」的石盤、隨機效果兩次', () => {
+  const id = '10048800001', FRONT = 6131, BACK = 6132;
+  const cells = move => realPair(id).grid.filter(c => c.moveId === move).map(c => c.cell);
+  const after = (grid, config) => {   // 首次拍組招式：超級進化，HP 掉到 40%
+    const st = squad([id, '10090000000'], { grid }); Object.assign(st.cfg, config);
+    syncNow(st); st.gauge = 6;
+    return st;
+  };
+  const buddy = st => E.availableActions(st, 0).find(a => a.move.group === 'buddy');
+  const before = duo(id);
+  assert.deepStrictEqual([buddy(before).move.id, buddy(before).move.power, buddy(before).ok], [FRONT, 100, true]);
+  const st = after([]), u = st.units[0];
+  assert.deepStrictEqual([u.hpPct, buddy(st).move.name, buddy(st).move.power, buddy(st).ok], [40, '出奇一擊・反', 150, true]);
+  u.hpPct = 50;
+  assert.strictEqual(buddy(st).why, '尚未開放（自己的ＨＰ不到５０％時）');
+  u.hpPct = 40;
+  const power = grid => fxLines(after(grid), moveOf(st, FRONT))['最終威力'];
+  assert.notStrictEqual(power(cells(BACK)), power([]));
+  assert.strictEqual(power(cells(FRONT)), power([]));
+  for (const moveId of [FRONT, BACK]) {   // 計算頁用原本的編號，模擬器用現在的編號
+    const b = after([], { randomAssume: 'best' }), [me, mate] = b.units;
+    me.upNext.phys = mate.upNext.phys = 0;
+    assert.ok(useMove(b, moveId).dmg > 0);
+    assert.deepStrictEqual([me.upNext.phys, mate.upNext.phys], [6, 2]);   // 自己 +4，我方全體 +2
+  }
+});
+
 t('我方陷入危機時（彼特（競技服））：消耗迷你傷藥Ｇ回復全體，好幾組一起陷入危機也只有一次', () => {
   const st = healTeam('10246800000', { hp: 100 });
   E.setAlliesHp(st, [[st.units[1], 20], [st.units[2], 25]]);

@@ -142,6 +142,8 @@
         "gauge": 0,
         "uses": 3,
         "target": "allyAll",
+        "requires": { "k": "not", "of": "pinch" },
+        "requiresLabel": "自己沒有陷入危機時",
         "onUse": [
           {
             "op": "zone",
@@ -194,7 +196,7 @@
             "n": 1
           }
         ],
-        "notes": "危機封印條件尚未模擬。"
+        "notes": "開放和封印條件以 requires 表示：使出的當下檢查自己的 HP。"
       },
       {
         "id": 12465,

@@ -843,6 +843,17 @@ t('開場 HP：彼特（競技服）和阿渡（快龍）的回復也能勾掉�
   assert.deepStrictEqual(hp(run(PIERS, { teamPinchOff: true })), [undefined, 20, 20]);
 });
 
+t('自己陷入危機時才封印的同步招式（阿爾套裝可爾妮）：提示尚未開放，傷害照算', () => {
+  const id = '10012900000', run = hpPct => M.run(ctx({
+    pairs: { [id]: require('../data/pairs/' + id + '.js') }, rules: [], allies: [{ hpPct, pinchUsed: true, halfHpUsed: true }],
+    team: [{ pairId: id, level: 200, moveLevel: 5, grid: [] }, null, null],
+    actions: [{ slot: 0, key: 'm6186', target: 'center' }],
+  })).steps[0];
+  const sealed = s => s.warn.some(w => w.includes('尚未開放（自己沒有陷入危機時），已按開放後計算傷害'));
+  assert.deepStrictEqual([sealed(run(100)), sealed(run(26)), sealed(run(25))], [false, false, true]);
+  assert.ok(run(25).dmg > 0);
+});
+
 t('行動前把自己設成灼傷：剛石（表演服）的異常時威力提升照算，不用先使出這就是時代的變化！', () => {
   const id = '10284400000', run = actor => M.run(ctx({
     pairs: { [id]: require('../data/pairs/' + id + '.js') }, rules: [],

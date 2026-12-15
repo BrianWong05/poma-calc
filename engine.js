@@ -1148,6 +1148,7 @@
       // 看觸發當下的 HP（ctx.hpPct：剛降到的、或使出招式時的），同一次已經回復的不算
       case 'hpAtMost': return (ctx.actor === unit && ctx.hpPct !== undefined ? ctx.hpPct : unit.hpPct) <= c.n;
       case 'hpAtLeastHalf': return unit.hpPct >= 50;
+      case 'hpAtLeast': return unit.hpPct >= c.n;
       case 'targetHpHalf': return !!tgt && tgt.hp <= tgt.maxHp / 2;
       case 'superEffective': return !!ctx.superEffective;
       case 'crit': return !!ctx.crit;
@@ -1789,7 +1790,7 @@
     let move;
     if (action.kind === 'sync') move = u.sync;
     else if (action.kind === 'max') move = u.max;
-    else move = u.moves.find(m => m.id === action.moveId);
+    else move = u.moves.find(m => m.id === action.moveId || moveInForm(u, m).id === action.moveId);   // 換過樣子的招式，用原本或現在的編號都可以
     move = moveInForm(u, move);
     if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
     const replacementBlock = move.target === 'ally1' && state.units[action.allyTarget]?.ko
