@@ -145,7 +145,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond)
   targetsAllScope: 'moveAndSync',   // 「攻擊對象會變成全體」：這個範圍內原本打單體的攻擊改打全體，威力不分攤
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」 (attack moves only; status moves keep their cost). Negative = costs more: 「計量槽消耗增加威力提升Ｎ」 is -1 plus `power: [{ scope: 'move', value: N × 0.1 }]`
-  typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list; `moveType` triggers see the new type
+  typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list ('any' = every type; optional moveId = only that move); a spread move uses the selected target's weakness for everyone it hits; `moveType` triggers see the new type
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents

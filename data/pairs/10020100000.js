@@ -270,8 +270,29 @@
               "chance": 1
             }
           ]
+        },
+        {
+          "on": "afterAttackHit",
+          "if": "superEffective",
+          "do": [
+            {
+              "op": "freeNext",
+              "who": "self"
+            }
+          ]
         }
-      ]
+      ],
+      "power": [
+        {
+          "scope": "move",
+          "who": "allies",
+          "value": 0.2,
+          "cond": {
+            "k": "targetRebuff"
+          }
+        }
+      ],
+      "notes": "PassiveSkillChild：16017702 對手抵抗↓時威力提升Ｇ２（+20%）。威力依通用規則：等級 × 10%，遊戲資料沒有倍率數字。"
     },
     "grid": [
       {

@@ -231,8 +231,28 @@
                 "ex": false
               }
             ]
+          },
+          {
+            "on": "afterMove",
+            "moveId": 92,
+            "requireHit": true,
+            "do": [
+              {
+                "op": "status",
+                "who": "opps",
+                "kind": "toxic"
+              }
+            ]
           }
-        ]
+        ],
+        "extends": [
+          {
+            "field": "zone",
+            "key": "ground",
+            "sec": 30
+          }
+        ],
+        "notes": "PassiveSkillChild：19028203 大地領域時間延長３（30 秒）、17041109 變化招式賦予異常狀態Ｇ９。這組會讓對手陷入異常狀態的變化招式只有劇毒，所以編成劇毒命中時對手全體都陷入劇毒。"
       },
       {
         "id": 18127204,

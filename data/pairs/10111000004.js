@@ -162,6 +162,36 @@
             "op": "zone",
             "type": "rock",
             "ex": false
+          },
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "atk",
+            "n": 1
+          },
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "def",
+            "n": 1
+          },
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spa",
+            "n": 1
+          },
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spd",
+            "n": 1
+          },
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spe",
+            "n": 1
           }
         ],
         "requires": "ownMoveUsed",
@@ -233,6 +263,31 @@
                 "name": "關都鬥陣（特殊）",
                 "cat": "spec",
                 "tag": "關都"
+              }
+            ]
+          },
+          {
+            "on": "afterSync",
+            "first": true,
+            "do": [
+              {
+                "op": "circle",
+                "key": "kanto_spec",
+                "name": "關都鬥陣（特殊）",
+                "cat": "spec",
+                "tag": "關都"
+              }
+            ]
+          },
+          {
+            "on": "afterAttackHit",
+            "if": {
+              "k": "anyCircle"
+            },
+            "do": [
+              {
+                "op": "freeNext",
+                "who": "self"
               }
             ]
           }

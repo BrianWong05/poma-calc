@@ -191,6 +191,10 @@
             "op": "zone",
             "type": "dragon",
             "ex": false
+          },
+          {
+            "op": "syncCd",
+            "n": -1
           }
         ]
       }

@@ -214,7 +214,25 @@
         "acc": 0,
         "gauge": 0,
         "uses": 1,
-        "target": "ally1"
+        "target": "ally1",
+        "onUse": [
+          {
+            "op": "syncCd",
+            "n": -1
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "spa",
+            "n": 4
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "crit",
+            "n": 3
+          }
+        ]
       }
     ],
     "sync": {
@@ -242,7 +260,14 @@
       "gauge": 0,
       "uses": 0,
       "target": "oppAll",
-      "noSpread": true
+      "noSpread": true,
+      "onUse": [
+        {
+          "op": "terrain",
+          "type": "electric",
+          "ex": false
+        }
+      ]
     },
     "passives": [
       {

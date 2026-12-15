@@ -114,7 +114,39 @@
         "acc": 0,
         "gauge": 0,
         "uses": 0,
-        "target": "field"
+        "target": "field",
+        "onUse": [
+          {
+            "op": "terrain",
+            "type": "psychic",
+            "ex": false
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "def",
+            "n": 2
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "spa",
+            "n": 2
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "spd",
+            "n": 2
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "spe",
+            "n": 2
+          }
+        ],
+        "notes": "招式和被動技能的變化未模擬（見拍組備註）；資料表沒有寫使用次數，當作不限次數。"
       },
       {
         "id": 10907,
@@ -278,6 +310,17 @@
           "do": [
             {
               "op": "syncCd",
+              "n": -1
+            }
+          ]
+        },
+        {
+          "on": "afterAttackHit",
+          "do": [
+            {
+              "op": "stat",
+              "who": "hitTargets",
+              "stat": "spd",
               "n": -1
             }
           ]
@@ -1093,6 +1136,9 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": {
+                "k": "targetInterference"
+              },
               "do": [
                 {
                   "op": "stat",

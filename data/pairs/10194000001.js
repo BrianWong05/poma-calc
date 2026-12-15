@@ -181,10 +181,20 @@
         "target": "ally1",
         "onUse": [
           {
+            "op": "syncCd",
+            "n": -1
+          },
+          {
             "op": "stat",
             "who": "allyTarget",
             "stat": "atk",
             "n": 4
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "crit",
+            "n": 3
           }
         ]
       }
@@ -211,6 +221,10 @@
         "triggers": [
           {
             "on": "afterAttackHit",
+            "if": {
+              "k": "zone",
+              "type": "ice"
+            },
             "do": [
               {
                 "op": "freeNext",
@@ -224,7 +238,8 @@
               }
             ]
           }
-        ]
+        ],
+        "sureHit": true
       },
       {
         "id": 17092509,

@@ -1157,10 +1157,11 @@
   function moveInForm(unit, move) {
     return unit.tera && move?.teraOverride ? { ...move, ...move.teraOverride, teraOverride: null } : move;
   }
-  // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」：只有寶可夢的攻擊招式，拍組招式不變
+  // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」：只有寶可夢的攻擊招式，拍組招式不變。
+  // 回傳這一招打這個對手時的樣子；屬性已經依所選的目標決定過（typeFrom）就不再變，打全體時其他對手也用同一個屬性
   function moveAgainst(unit, move, e) {
     if (move.typeFrom || !e?.weak || kindOf(move) !== 'move' || move.cat === 'status') return move;
-    const p = unit.passives.find(x => x.typeToFoeWeakness?.includes(e.weak));
+    const p = unit.passives.find(x => x.typeToFoeWeakness && (!x.moveId || x.moveId === move.id) && (x.typeToFoeWeakness === 'any' || x.typeToFoeWeakness.includes(e.weak)));
     return p ? { ...move, type: e.weak, typeFrom: p.name } : move;
   }
 

@@ -348,8 +348,27 @@
               "who": "self"
             }
           ]
+        },
+        {
+          "on": "afterSync",
+          "first": true,
+          "do": [
+            {
+              "op": "zone",
+              "type": "fighting",
+              "ex": false
+            }
+          ]
         }
-      ]
+      ],
+      "extends": [
+        {
+          "field": "zone",
+          "key": "fighting",
+          "sec": 30
+        }
+      ],
+      "notes": "PassiveSkillChild：19056503 拳頭領域時間延長３（30 秒）。"
     },
     "grid": [
       {

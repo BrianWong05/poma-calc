@@ -165,7 +165,58 @@
             "mult": 2,
             "label": "對手陷入異常或妨害狀態"
           }
-        ]
+        ],
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "stat": "def",
+            "n": -2,
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "paralysis"
+            }
+          },
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "stat": "spd",
+            "n": -2,
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "burn"
+            }
+          },
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "stat": "spe",
+            "n": -2,
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "flinch"
+            }
+          },
+          {
+            "op": "freeNext",
+            "who": "self",
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "trap"
+            }
+          },
+          {
+            "op": "upNext",
+            "n": 1,
+            "cat": "spec",
+            "who": "self",
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "confusion"
+            }
+          }
+        ],
+        "notes": "開放條件「對手的場地上有陷入異常狀態，或畏縮、混亂、束縛的狀態變化的寶可夢時」：引擎的 enemyStatus 只認異常狀態，未編碼，當作隨時可用。中毒或劇毒時回復我方全體拍組的ＨＰ只影響 HP，未編碼。"
       },
       {
         "id": 11081,
@@ -234,7 +285,15 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "onUse": [
+        {
+          "op": "stat",
+          "who": "opps",
+          "stat": "def",
+          "n": -2
+        }
+      ]
     },
     "passives": [
       {
@@ -243,18 +302,28 @@
         "desc": "當對手陷入異常狀態且以對手為對象的拍組極巨化招式成功時，會讓自己發動拍組招式所需的行動數減少２次。當對手陷入畏縮、混亂或束縛狀態且以對手為對象的拍組極巨化招式成功時，會提高自己的下次特殊招式威力增強２階段。",
         "triggers": [
           {
-            "on": "afterMove",
-            "requireHit": true,
+            "on": "afterMax",
+            "if": {
+              "k": "targetAilment"
+            },
+            "do": [
+              {
+                "op": "syncCd",
+                "n": -2
+              }
+            ]
+          },
+          {
+            "on": "afterMax",
+            "if": {
+              "k": "targetInterference"
+            },
             "do": [
               {
                 "op": "upNext",
                 "n": 2,
                 "cat": "spec",
                 "who": "self"
-              },
-              {
-                "op": "syncCd",
-                "n": -2
               }
             ]
           }
@@ -267,18 +336,13 @@
         "triggers": [
           {
             "on": "afterMove",
+            "requireHit": true,
             "do": [
               {
-                "op": "stat",
-                "who": "self",
-                "stat": "spa",
-                "n": 2
-              },
-              {
-                "op": "stat",
-                "who": "self",
-                "stat": "crit",
-                "n": 1
+                "op": "upNext",
+                "n": 1,
+                "cat": "spec",
+                "who": "allies"
               }
             ]
           }

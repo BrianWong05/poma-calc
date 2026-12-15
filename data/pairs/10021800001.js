@@ -190,14 +190,18 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "seNext",
-            "who": "self"
+            "op": "syncCd",
+            "n": -1
           },
           {
             "op": "stat",
             "who": "allyTarget",
             "stat": "atk",
             "n": 4
+          },
+          {
+            "op": "seNext",
+            "who": "allyTarget"
           }
         ]
       }

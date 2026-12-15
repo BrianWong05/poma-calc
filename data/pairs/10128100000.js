@@ -309,7 +309,26 @@
             }
           ]
         }
-      ]
+      ],
+      "power": [
+        {
+          "scope": "move",
+          "value": 0.9,
+          "cond": {
+            "k": "targetConfused"
+          }
+        },
+        {
+          "scope": "move",
+          "who": "allies",
+          "value": 0.2,
+          "cond": {
+            "k": "zone",
+            "type": "fairy"
+          }
+        }
+      ],
+      "notes": "PassiveSkillChild：13011809 對手混亂時威力提升９（+90%，只有自己）、13082502 妖精領域時威力↑Ｇ２（+20%，我方全體）。威力依通用規則：等級 × 10%，遊戲資料沒有倍率數字。"
     },
     "grid": [
       {
@@ -1269,6 +1288,9 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": {
+                "k": "targetInterference"
+              },
               "do": [
                 {
                   "op": "stat",

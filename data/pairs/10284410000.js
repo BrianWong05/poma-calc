@@ -138,14 +138,6 @@
         "uses": 0,
         "target": "oppAll",
         "noSpread": true,
-        "onUse": [
-          {
-            "op": "upNext",
-            "n": 2,
-            "cat": "phys",
-            "who": "self"
-          }
-        ],
         "onHit": [
           {
             "op": "stat",
@@ -153,6 +145,25 @@
             "stat": "atk",
             "n": -1,
             "chance": 0.1
+          },
+          {
+            "op": "spendUse",
+            "moveId": 18501,
+            "effects": [
+              {
+                "op": "upNext",
+                "n": 2,
+                "cat": "phys",
+                "who": "self"
+              },
+              {
+                "op": "circle",
+                "key": "sinnoh_phys",
+                "name": "神奧鬥陣（物理）",
+                "cat": "phys",
+                "tag": "神奧"
+              }
+            ]
           }
         ],
         "requires": "ownMoveUsed",

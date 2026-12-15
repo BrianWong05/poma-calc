@@ -156,17 +156,25 @@
             "stat": "spe",
             "n": -1,
             "chance": 1
+          },
+          {
+            "op": "spendUse",
+            "moveId": 19660,
+            "effects": [
+              {
+                "op": "zone",
+                "type": "dark",
+                "ex": false
+              },
+              {
+                "op": "syncCd",
+                "n": -2
+              }
+            ]
           }
         ],
         "requires": "ownMoveUsed",
-        "requiresLabel": "自己使出１次招式時",
-        "onUse": [
-          {
-            "op": "zone",
-            "type": "dark",
-            "ex": false
-          }
-        ]
+        "requiresLabel": "自己使出１次招式時"
       },
       {
         "id": 10988,
@@ -182,8 +190,12 @@
         "target": "ally1",
         "onUse": [
           {
+            "op": "syncCd",
+            "n": -1
+          },
+          {
             "op": "seNext",
-            "who": "self"
+            "who": "allyTarget"
           }
         ]
       }

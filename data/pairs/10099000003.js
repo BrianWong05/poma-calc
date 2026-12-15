@@ -176,7 +176,15 @@
           "k": "zone",
           "type": "fighting"
         },
-        "requiresLabel": "領域變成拳頭領域時"
+        "requiresLabel": "領域變成拳頭領域時",
+        "onFirstHit": [
+          {
+            "op": "rebuff",
+            "who": "hitTargets",
+            "type": "fighting",
+            "n": -1
+          }
+        ]
       },
       {
         "id": 10997,
@@ -192,14 +200,20 @@
         "target": "ally1",
         "onUse": [
           {
-            "op": "seNext",
-            "who": "self"
-          },
-          {
             "op": "stat",
             "who": "allyTarget",
             "stat": "atk",
             "n": 4
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "crit",
+            "n": 3
+          },
+          {
+            "op": "seNext",
+            "who": "allyTarget"
           }
         ]
       }

@@ -184,7 +184,8 @@
             "kind": "poison",
             "chance": 1
           }
-        ]
+        ],
+        "notes": "開放條件「受到１次招式攻擊時」、封印條件「使出此招式時」：引擎不模擬對手攻擊我方，未編碼，當作隨時可用。"
       },
       {
         "id": 13020,
@@ -199,6 +200,9 @@
         "uses": 2,
         "target": "allyAll",
         "onUse": [
+          {
+            "op": "gaugeAccelField"
+          },
           {
             "op": "stat",
             "who": "allies",
@@ -287,8 +291,31 @@
               "chance": 1
             }
           ]
+        },
+        {
+          "on": "afterSync",
+          "first": true,
+          "do": [
+            {
+              "op": "restoreUse",
+              "moveId": 19041,
+              "n": 1
+            }
+          ]
         }
-      ]
+      ],
+      "power": [
+        {
+          "scope": "move",
+          "who": "allies",
+          "value": 0.2,
+          "cond": {
+            "k": "targetStatusKind",
+            "kind": "poison"
+          }
+        }
+      ],
+      "notes": "PassiveSkillChild：13081402 對手中毒時威力提升Ｇ２（+20%）。威力依通用規則：等級 × 10%，遊戲資料沒有倍率數字。「招式的使用次數回復１次」只算特防強化Ｇ：說明寫的是「招式」而不是「同步招式」，不確定是否也包含怒濤之擲泥，未編碼。"
     },
     "grid": [
       {
