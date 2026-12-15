@@ -1704,8 +1704,9 @@
       out.push({ kind: kind === 'trainer' ? 'trainer' : 'move', move: m, ok, why, usesLeft, cost: moveGaugeCost(u, m) });
     }
     if (u.sync) {
-      const why = moveRequirementBlock(state, u, u.sync) || (state.syncCd > 0 ? `拍組倒數還剩 ${state.syncCd}` : '');
-      out.push({ kind: 'sync', move: u.sync, ok: !why, why, cost: 0 });
+      const move = moveInForm(u, u.sync);
+      const why = moveRequirementBlock(state, u, move) || (state.syncCd > 0 ? `拍組倒數還剩 ${state.syncCd}` : '');
+      out.push({ kind: 'sync', move, ok: !why, why, cost: 0 });
     }
     if (u.max) out.push({ kind: 'max', move: u.max, ok: !u.maxUsed, why: u.maxUsed ? '這對拍組本場已極巨化' : '', cost: 0 });
     return out;

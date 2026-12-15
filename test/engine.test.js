@@ -4177,6 +4177,15 @@ t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿�
 });
 
 const MELOETTA = '10101900000';
+t('鳴依：拍組招式預覽和實際出招的屬性一致', () => {
+  const st = formBattle(MELOETTA);
+  for (const type of ['psychic', 'fighting', 'psychic']) {
+    const preview = E.availableActions(st, 0).find(a => a.kind === 'sync');
+    assert.strictEqual(preview.move.type, type);
+    assert.strictEqual(syncNow(st).move.type, type);
+  }
+});
+
 t('鳴依：古老之歌和拍組招式每次切換歌聲／舞步形態，屬性和唱歌／搖晃舞跟著換', () => {
   const st = formBattle(MELOETTA), u = st.units[0];
   const look = () => [u.form, E.moveInForm(u, u.moves[0]).type, E.moveInForm(u, u.sync).type, u.moves.map(m => m.id).join(), u.passives.some(p => p.id === 99014502)];
