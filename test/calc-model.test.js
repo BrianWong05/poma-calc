@@ -843,4 +843,17 @@ t('開場 HP：彼特（競技服）和阿渡（快龍）的回復也能勾掉�
   assert.deepStrictEqual(hp(run(PIERS, { teamPinchOff: true })), [undefined, 20, 20]);
 });
 
+t('行動前把自己設成灼傷：剛石（表演服）的異常時威力提升照算，不用先使出這就是時代的變化！', () => {
+  const id = '10284400000', run = actor => M.run(ctx({
+    pairs: { [id]: require('../data/pairs/' + id + '.js') }, rules: [],
+    team: [{ pairId: id, level: 200, moveLevel: 5, grid: [] }, null, null],
+    actions: [{ slot: 0, key: 'm6051', target: 'center', actor }],
+  })).steps[0];
+  const lines = s => JSON.stringify(s.hits.center.lines);
+  const off = run({}), on = run({ ailment: 'burn' });
+  assert.deepStrictEqual([/熾烈熱舞/.test(lines(off)), off.warn.some(w => w.includes('尚未開放'))], [false, true]);
+  assert.deepStrictEqual([/熾烈熱舞 \+50%/.test(lines(on)), on.warn.some(w => w.includes('尚未開放'))], [true, false]);
+  assert.strictEqual(on.hits.center.lines.find(l => l[0] === '攻擊方')[1], off.hits.center.lines.find(l => l[0] === '攻擊方')[1]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

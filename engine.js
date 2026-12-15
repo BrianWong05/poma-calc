@@ -1024,6 +1024,11 @@
           break;
         }
         case 'status': {
+          if (ef.who === 'self') {   // 「讓自己陷入…狀態」：和對手的效果一樣看免疫
+            const text = hitUs(state, actor, { status: ef.kind });
+            if (text) note(state, `${src}${text}`);
+            break;
+          }
           const rollEach = chance < 1 && state.cfg.chanceAssume === 'roll';   // 擲骰時每個對手各擲一次
           if (chance < 1 && !rollEach && state.cfg.chanceAssume !== 'apply') { note(state, `${src}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，假設沒有發生`); break; }
           let any = false;
@@ -1179,6 +1184,7 @@
       case 'targetNotRaised': return !!tgt && !Object.values(tgt.stages).some(n => n > 0);
       case 'targetStatus': return tgt && liveStatus(tgt, state.t).length > 0;
       case 'inflictedOnTarget': return !!ctx.inflictedOnTarget?.has(c.kind);
+      case 'selfAilment': return liveStatus(unit, state.t).some(k => ABNORMAL.includes(k));
       case 'selfStatusKind': return liveStatus(unit, state.t).includes(c.kind);
       case 'targetStatusKind': return tgt && liveStatus(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
       case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
@@ -1462,7 +1468,7 @@
       let aStage = unit.stages[sk];
       if (isCrit && aStage < 0) aStage = 0;
       let A = Math.floor(rawA * Math.round(stageMult(aStage, 0, false) * 1000) / 1000);
-      if (isPhys && unit.status && unit.status.burn) A = Math.floor(A * 0.8);
+      if (isPhys && unit.status && unit.status.burn && !unit.passives.some(p => p.ignoreBurn)) A = Math.floor(A * 0.8);
       let dStage = e.stages[dk] || 0;
       if (isCrit && dStage > 0) dStage = 0;
       const mit = e.mit[dk];
@@ -1823,10 +1829,8 @@
     }
     if (move.thawsUser && u.status.freeze) delete u.status.freeze;
     if (u.status.paralysis && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
-    if (u.status.confusion && kind === 'move' && (move.cat === 'phys' || move.cat === 'spec')) {
-      res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
-      u.status.confusion.acts--;
-    }
+    const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && u.status.confusion;
+    if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
     // 可用性
     if (kind === 'sync' && state.syncCd > 0) res.warn.push(`拍組倒數還剩 ${state.syncCd}，這時還不能使出拍組招式`);
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
@@ -1917,6 +1921,7 @@
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
+    if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
