@@ -159,6 +159,9 @@
         "target": "allyField",
         "onUse": [
           {
+            "op": "statGuardField"
+          },
+          {
             "op": "syncCd",
             "n": -1
           },

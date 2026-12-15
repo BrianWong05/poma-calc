@@ -117,7 +117,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 |---|---|---|
 | `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%); `randomStat`, `sameStat`, `times`, `gain` for 「…中的一種能力」 (see Random effects) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
 | `doubleStages` | `who` | 「當能力處於降低／提高狀態時，還會再讓該能力降低／提高的幅度變成２倍」: enemies' lowered stats or our raised stats × 2 (−6..6); the 7 stats, not `crit` |
-| `clearDrops` | | 「讓自己被降低的能力回到初始狀態」: this pair's lowered stats go back to 0; raised stats stay |
+| `clearDrops` | `who` (default self) | 「讓自己被降低的能力回到初始狀態」: lowered stats (the 7 stats) go back to 0; raised stats stay |
 | `doubleUpNext` | `who`, `cat` | 「下次…威力增強的階段數變成２倍」 (cap 10) |
 | `upNext` | `who`, `cat` (phys spec sync), `n`; `randomCat` for 「物理…或特殊…」 (see Random effects) | 下次物理／特殊／拍組招式威力增強 ranks |
 | `critNext` | `who` | 下次必中要害狀態 |
@@ -127,6 +127,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `gauge` | `n` | add move-gauge bars |
 | `restoreUse` | `moveId`, `n`, `who` | give back uses of a limited move (招式次數回復) |
 | `gaugeAccelField` | — | 我方場地變成招式計量槽加速狀態 (gauge refill ×1.5 for the field duration) |
+| `statGuardField` | — | 我方場地變成能力下降防禦狀態: for the field duration, foes cannot lower our side's stats. Drops from our own moves still land (a guess, from 白霧 in the main games); `reverseStatDrop` comes first |
 | `syncBuff` | `n` | add sync buffs (氣魄) |
 | `circle` | `key`, `name`, `cat` (phys spec def), `tag` | set a circle; level = number of team pairs with `tag` (engine caps 1..4). Damage: a `phys`/`spec` circle multiplies moves and sync moves of that category by (11+level)/10, a `def` circle multiplies both categories by (21+level)/20; max moves get neither. key = `<region>_<cat>`, region one of kanto johto hoenn sinnoh unova kalos alola galar paldea pasio (e.g. `galar_phys`, `kalos_spec`); `tag` = the region's zh name (伽勒爾). Same key replaces, different keys (also same cat, other region) coexist and multiply; calc.html's manual circles use the same keys |
 | `zone` | `type`, `ex` | set a zone (EX zone = ×3) |

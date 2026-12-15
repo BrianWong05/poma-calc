@@ -162,13 +162,16 @@
         "target": "allyField",
         "onUse": [
           {
+            "op": "statGuardField"
+          },
+          {
             "op": "stat",
             "who": "allies",
             "stat": "crit",
             "n": 2
           }
         ],
-        "notes": "「讓我方場地變成變化招式防禦狀態」「讓我方場地變成能力下降防禦狀態」只影響我方受到的效果，未模擬。"
+        "notes": "「讓我方場地變成變化招式防禦狀態」只影響我方受到的效果，未模擬。"
       }
     ],
     "sync": {

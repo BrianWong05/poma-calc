@@ -844,7 +844,7 @@
         if (!n) continue;
         ef = { ...ef, n };
       }
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -983,6 +983,11 @@
           note(state, `${src}我方場地變成招式計量槽加速狀態（×1.5）`);
           break;
         }
+        case 'statGuardField': {
+          state.field.statGuard = { until: state.t + state.cfg.fieldSec };
+          note(state, `${src}我方場地變成能力下降防禦狀態`);
+          break;
+        }
         case 'syncBuff': state.syncBuff += ef.n; note(state, `${src}氣魄+${ef.n}`); break;
         case 'circle': {
           const level = clamp(teamTagCount(state, ef.tag), 1, 4);
@@ -1062,9 +1067,11 @@
           break;
         }
         case 'clearDrops': {
-          const lowered = STAT_KEYS.filter(k => actor.stages[k] < 0);
-          for (const k of lowered) actor.stages[k] = 0;
-          if (lowered.length) note(state, `${src}${actor.name}被降低的能力回到初始狀態`);
+          for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
+            const lowered = STAT_KEYS.filter(k => u.stages[k] < 0);
+            for (const k of lowered) u.stages[k] = 0;
+            if (lowered.length) note(state, `${src}${u.name}被降低的能力回到初始狀態`);
+          }
           break;
         }
         case 'clearPositiveStat': actor.stages[ef.stat] = Math.min(actor.stages[ef.stat], 0); break;
@@ -2048,7 +2055,8 @@
     const cfg = state.cfg;
     if (fx.chance != null && fx.chance < 1 && !chanceHappens(state, fx.chance)) return null;
     if (fx.stat) {
-      if (fx.n < 0 && statGuarded(state, u, fx.stat)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
+      // 「能力下降防禦狀態」只擋對手造成的降低（照本傳的白霧，是推測）；自己有「能力下降反轉」的一樣先反轉
+      if (fx.n < 0 && (statGuarded(state, u, fx.stat) || (state.field.statGuard && !reversesDrop(u)))) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
       const n = fx.n < 0 && reversesDrop(u) ? -fx.n : fx.n;
       u.stages[fx.stat] = clamp(before + n, -6, 6);
@@ -2226,6 +2234,7 @@
     const f = state.field;
     for (const [key, c] of Object.entries(f.circles)) if (state.t >= c.until) { note(state, `${c.name}結束了`); delete f.circles[key]; }
     if (f.gaugeAccel && f.gaugeAccel.until != null && state.t >= f.gaugeAccel.until) { note(state, '招式計量槽加速狀態結束了'); f.gaugeAccel = null; }
+    if (f.statGuard && state.t >= f.statGuard.until) { note(state, '能力下降防禦狀態結束了'); f.statGuard = null; }
     for (const k of ['zone', 'weather', 'terrain']) {
       if (f[k] && f[k].until != null && !f[k].permanent && state.t >= f[k].until) {
         note(state, `${k === 'zone' ? (f[k].ex ? 'ＥＸ' : '') + TYPE_ZH[f[k].type] + '領域' : '天氣／場地'}結束了`);

@@ -180,6 +180,9 @@
         "target": "allyField",
         "onUse": [
           {
+            "op": "statGuardField"
+          },
+          {
             "op": "stat",
             "who": "self",
             "stat": "eva",
@@ -191,8 +194,7 @@
             "stat": "crit",
             "n": 2
           }
-        ],
-        "notes": "「讓我方場地變成能力下降防禦狀態」只影響我方受到的效果，未模擬。"
+        ]
       }
     ],
     "sync": {
