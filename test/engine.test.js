@@ -4723,8 +4723,37 @@ t('越橘：點了「惡顏領域時全種類↓無效」，惡顏領域時出�
   assert.deepStrictEqual([lowest([], 'dark'), lowest(tile, 'ice'), lowest(tile, 'dark')], [-1, -1, 0]);
 });
 
-// ── 能力下降防禦狀態、被降低的能力回到初始狀態 ──
 const movesOf = p => [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+
+// ── 綁定一招的「招式成功時」 ──
+t('綁定一招的觸發：訓練家招式和道具用 afterTrainer，寶可夢招式用 afterMove，用錯就永遠不會發動', () => {
+  const bad = [], trainerKinds = ['trainer', 'item'];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3)), group = Object.fromEntries(movesOf(p).map(m => [m.id, m.group]));
+    const all = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || []).map(c => ({ ...c.effect, name: c.name }))].filter(Boolean);
+    for (const x of all) for (const tr of x.triggers || []) {
+      const g = tr.group || group[tr.moveId];
+      if (g && (trainerKinds.includes(g) ? ['afterMove', 'afterAttackHit'] : ['afterTrainer']).includes(tr.on)) bad.push(`${p.short} ${x.name}：${g} 用了 ${tr.on}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('訓練家招式和道具的石盤真的會發動：辛俐、秋明給全隊，美極套裝Ｎ、阿馴、雅典娜給自己，琴音的青草場地回復次數', () => {
+  const run = (id, use, ...cells) => { const st = duo(id, { grid: cellsOf(id, ...cells) }); st.cfg.chanceAssume = 'apply'; use(st); return st; };
+  const diff = (id, use, cell, look) => { const a = look(run(id, use)), b = look(run(id, use, cell)); return b.map((x, i) => x - a[i]); };
+  const ups = st => st.units.filter(Boolean).flatMap(u => [u.upNext.phys, u.upNext.spec]);
+  assert.deepStrictEqual(diff('10302000000', st => trainerMove(st, 13020), '加把勁啊～！：招式後賦予物理增強(１)Ｇ９', ups), [1, 0, 1, 0]);
+  assert.deepStrictEqual(diff('10328000000', st => trainerMove(st, 13280), '在下的毒之真髓：招式後賦予特殊增強(２)Ｇ９', ups), [0, 2, 0, 2]);
+  assert.deepStrictEqual(diff('10099000003', st => trainerMove(st, 10997), '我相信這傢伙！：招式後賦予物理增強(２)９', ups), [2, 0, 0, 0]);
+  const stages = st => [st.units[0].stages.atk, st.units[0].stages.spa];
+  assert.deepStrictEqual(diff('10089100000', st => trainerMove(st, 10891), '我的公式！：招式後特攻提升２', stages), [0, 2]);
+  assert.strictEqual(run('10142000000', st => trainerMove(st, 11420), '真是囂張……：招式後下次效果絕佳威力提升９').units[0].seNext, true);
+  assert.deepStrictEqual(diff('10192400000', st => trainerMove(st, 19000), '傷藥：招式後招式次數回復２', st => [st.units[0].uses[19000]]), [-1]);
+  assert.deepStrictEqual(diff('10002100000', st => useMove(st, 580), '青草場地：招式後招式次數回復２', st => [st.units[0].uses[580]]), [-1]);
+});
+
+// ── 能力下降防禦狀態、被降低的能力回到初始狀態 ──
 // 說明寫到 phrase 的招式、被動、石盤…，都要有編碼 op；回傳筆數
 const describedBy = (phrase, op) => {
   const bad = []; let n = 0;
