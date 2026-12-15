@@ -1672,14 +1672,14 @@ t('小春 閃電猛衝／Ｖ・閃電猛衝、小青 全開猛撞／Ｓ・全開
   }
 });
 
-t('小智：石盤「打雷：危機時威力提升５」只在 HP 25% 以下時讓打雷 +50%', () => {
+t('小智：石盤「打雷：危機時威力提升５」只在 HP 不超過最大值的三分之一時讓打雷 +50%', () => {
   const pair = require('../data/pairs/10264000000.js');
   const st = gridBattle('10264000000', [1026400044]);
   const u = st.units[0];
   const lines = m => JSON.stringify(E.calcDamage(st, u, m, 'center', { forceCrit: false }).lines);
   const thunder = pair.moves.find(m => m.id === 87), buddy = pair.moves.find(m => m.id === 6001);
   assert.doesNotMatch(lines(thunder), /危機時威力提升５/);
-  u.hpPct = 25.1;
+  u.hpPct = 33.34;
   assert.doesNotMatch(lines(thunder), /危機時威力提升５/);
   u.hpPct = 25;
   assert.match(lines(thunder), /打雷：危機時威力提升５ \+50%/);
@@ -1707,16 +1707,16 @@ t('小春「貪吃鬼引擎」電氣場地時特攻 ×1.3、小青「肚子咕�
   }
 });
 
-t('小智：「首次危機時」的被動和石盤在 HP 第一次降到 25% 以下時各發動一次', () => {
+t('小智：「首次危機時」的被動和石盤在 HP 第一次降到最大值的三分之一以下時各發動一次', () => {
   const st = gridBattle('10264000000', [1026400041, 1026400045]);
   const u = st.units[0];
   const now = () => [u.upNext.spec, u.stages.eva, st.syncCd];
   st.syncCd = 9;
   E.setAllyHp(st, u, 50);
   assert.deepStrictEqual(now(), [0, 0, 9]);
-  E.setAllyHp(st, u, 25.1);
+  E.setAllyHp(st, u, 33.34);
   assert.deepStrictEqual(now(), [0, 0, 9]);
-  E.setAllyHp(st, u, 25);
+  E.setAllyHp(st, u, 100 / 3);
   assert.deepStrictEqual(now(), [2, 3, 6]);
   E.setAllyHp(st, u, 100);
   E.setAllyHp(st, u, 10);
@@ -1727,14 +1727,14 @@ t('小智：「首次危機時」的被動和石盤在 HP 第一次降到 25% �
   assert.deepStrictEqual([plain.units[0].upNext.spec, plain.units[0].stages.eva, plain.syncCd], [2, 0, 9]);
 });
 
-t('赤紅（妙蛙花）、明耀、生彩：「首次危機時」的效果在 HP 第一次降到 25% 以下時發動', () => {
+t('赤紅（妙蛙花）、明耀、生彩：「首次危機時」的效果在 HP 第一次降到最大值的三分之一以下時發動', () => {
   const setup = (id, slot) => {
     const pair = require(`../data/pairs/${id}.js`);
     const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, ...slot }, null, null], pairs: { [pair.id]: pair } });
     return [st, st.units[0]];
   };
   const [red, r] = setup('10000800001', { grid: [1000080123] });
-  E.setAllyHp(red, r, 30);
+  E.setAllyHp(red, r, 34);
   assert.strictEqual(r.upNext.spec, 0);
   E.setAllyHp(red, r, 20);
   assert.strictEqual(r.upNext.spec, 2);
@@ -2449,7 +2449,7 @@ const finalPower = (st, move) => Number(Object.fromEntries(E.calcDamage(st, st.u
 
 t('石盤：首次危機時攻擊+2、首次ＨＰ減半時閃避率+2，HP 沒降到門檻不發動', () => {
   const pinch = gridPair('10007400000', 1000740043);
-  for (const b of pinch) E.setAllyHp(b, b.units[0], 30);
+  for (const b of pinch) E.setAllyHp(b, b.units[0], 34);
   assert.strictEqual(stageDiff(pinch, 'atk'), 0);
   for (const b of pinch) E.setAllyHp(b, b.units[0], 20);
   assert.strictEqual(stageDiff(pinch, 'atk'), 2);
@@ -4448,7 +4448,7 @@ t('首次危機、首次半血、首次 60% 時回復自己的 HP，只有第一
     E.setAllyHp(st, u, to);
     assert.strictEqual(u.hpPct, to, id + ' 第二次');
   }
-  assert.strictEqual(dropTo('10003900000', 26, cell('10003900000', '首次危機時ＨＰ回復４')).units[0].hpPct, 26);
+  assert.strictEqual(dropTo('10003900000', 34, cell('10003900000', '首次危機時ＨＰ回復４')).units[0].hpPct, 34);
   assert.strictEqual(dropTo('10111000000', 61, cell('10111000000', '首次ＨＰ６０％時ＨＰ回復4')).units[0].hpPct, 61);
 });
 
@@ -4600,7 +4600,7 @@ t('開放條件寫自己的 HP 或危機的招式：都要有 requires，門檻�
       if (!p.moves.includes(m)) continue;   // 換過形態才有的招式，門檻另外測（越橘）
       const open = m.desc.match(/^【開放條件】自己(?:的ＨＰ為([０-９]+)％以上|(的ＨＰ全滿)|(沒有陷入危機))時/);
       if (!open) { bad.push(`${id} ${m.name}：這個測試還不認得的 HP 條件`); continue; }
-      const [ok, no] = open[1] ? [num(open[1]), num(open[1]) - 1] : open[2] ? [100, 99] : [26, 25];
+      const [ok, no] = open[1] ? [num(open[1]), num(open[1]) - 1] : open[2] ? [100, 99] : [33.34, 100 / 3];
       const st = duo(id), u = st.units[0];
       const why = hp => { u.hpPct = hp; return E.availableActions(st, 0).find(x => x.move.id === m.id).why; };
       if (why(ok)) bad.push(`${id} ${m.name}：HP ${ok}% 應該開放，卻是「${why(ok)}」`);
@@ -4642,7 +4642,7 @@ t('我方陷入危機時（彼特（競技服））：消耗迷你傷藥Ｇ回�
   const st = healTeam('10246800000', { hp: 100 });
   E.setAlliesHp(st, [[st.units[1], 20], [st.units[2], 25]]);
   assert.deepStrictEqual([hpOf(st), st.units[0].uses[19001]], [[100, 60, 65], 1]);
-  E.setAllyHp(st, st.units[2], 26);
+  E.setAllyHp(st, st.units[2], 34);
   assert.strictEqual(st.units[0].uses[19001], 1);
   E.setAllyHp(st, st.units[2], 10);
   assert.deepStrictEqual([hpOf(st), st.units[0].uses[19001]], [[100, 100, 50], 2]);

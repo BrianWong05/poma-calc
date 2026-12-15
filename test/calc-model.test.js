@@ -600,15 +600,15 @@ t('尖釘的好勝：扣血跨越半血時觸發，再次降至半血不重複',
   assert.strictEqual(low.upNext.spec, 3);
 });
 
-t('瑪俐：非滿血和危機石盤依招式分類，危機包含 25%', () => {
+t('瑪俐：非滿血和危機石盤依招式分類，危機包含剛好三分之一', () => {
   const grid = [1024500115, 1024500125, 1024500145];
   const power = (hp, key) => Number(Object.fromEntries(marnie(hp, [key], grid, true).steps[0].hits.center.lines)['最終威力']);
   assert.strictEqual(power(100, 'm822'), 223); // 186 × 1.2（伽勒爾的信念）
-  assert.strictEqual(power(25.1, 'm822'), 279);
-  assert.strictEqual(power(25, 'm822'), 334);
-  assert.strictEqual(power(25, 'm6010'), 518); // 240 × 1.2 × 1.8
+  assert.strictEqual(power(33.34, 'm822'), 279);
+  assert.strictEqual(power(100 / 3, 'm822'), 334);
+  assert.strictEqual(power(100 / 3, 'm6010'), 518); // 240 × 1.2 × 1.8
   assert.strictEqual(power(100, 'sync'), 300);
-  assert.strictEqual(power(25, 'sync'), 450);
+  assert.strictEqual(power(100 / 3, 'sync'), 450);
 });
 
 t('逐筆設定 HP：只改行動者，先判定回血與增強，再出招並沿用血量', () => {
@@ -810,7 +810,7 @@ t('開場 HP：首次危機的回復算在內，勾「開場前已觸發」就�
   const run = a => { const r = openHp([id], [a], { [id]: [cell] }); return [r.units[0].hpPct, r.base.allies[0].hpResult]; };
   assert.deepStrictEqual(run({ hpPct: 20 }), [60, { hp: 60, spec: 0 }]);
   assert.deepStrictEqual(run({ hpPct: 20, pinchUsed: true }), [20, undefined]);
-  assert.deepStrictEqual(run({ hpPct: 26 }), [26, undefined]);
+  assert.deepStrictEqual(run({ hpPct: 34 }), [34, undefined]);
 });
 
 t('開場 HP：三組一次設定，回復全體的被動和拍組的順序無關；開場就瀕死的不再回復隊友', () => {
@@ -837,8 +837,9 @@ t('開場 HP：彼特（競技服）和阿渡（快龍）的回復也能勾掉�
     actions: [20, 20].map(hpPct => ({ slot: 0, key: 'sync', target: 'center', actor: { hpPct: id === LANCE ? 30 : hpPct } })),
   }));
   const hp = r => [r.base.allies[0].hpResult?.hp, ...r.steps.map(s => s.actingHpPct)];
-  assert.deepStrictEqual(hp(run(LANCE, {})), [70, 30, 30]);
-  assert.deepStrictEqual(hp(run(LANCE, { hpDropUsed: true })), [undefined, 30, 30]);
+  // 30% 同時觸發阿渡和彼特的回復。彼特的迷你傷藥Ｇ可用兩次。
+  assert.deepStrictEqual(hp(run(LANCE, {})), [100, 70, 30]);
+  assert.deepStrictEqual(hp(run(LANCE, { hpDropUsed: true })), [70, 70, 30]);
   assert.deepStrictEqual(hp(run(PIERS, {})), [60, 60, 20]);
   assert.deepStrictEqual(hp(run(PIERS, { teamPinchOff: true })), [undefined, 20, 20]);
 });
@@ -850,7 +851,7 @@ t('自己陷入危機時才封印的同步招式（阿爾套裝可爾妮）：�
     actions: [{ slot: 0, key: 'm6186', target: 'center' }],
   })).steps[0];
   const sealed = s => s.warn.some(w => w.includes('尚未開放（自己沒有陷入危機時），已按開放後計算傷害'));
-  assert.deepStrictEqual([sealed(run(100)), sealed(run(26)), sealed(run(25))], [false, false, true]);
+  assert.deepStrictEqual([sealed(run(100)), sealed(run(34)), sealed(run(30))], [false, false, true]);
   assert.ok(run(25).dmg > 0);
 });
 
