@@ -401,7 +401,7 @@
     for (const p of unit.passives) {
       if (ctx.reentry && /首次上場時/.test(p.desc || '')) continue;
       for (const tr of p.triggers || []) {
-        if (tr.on !== on) continue;
+        if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))) continue;
         if (tr.first && ctx.notFirst) continue;
         if (tr.firstMoveUse && ctx.notFirstMoveUse) continue;
         if (tr.kind && ctx.kind !== tr.kind) continue;
@@ -486,7 +486,7 @@
   function effN(state, ef, actor, ctx) {
     if (ef.byTargetDrop) {
       const { stat, amounts } = ef.byTargetDrop;
-      const stage = state.enemies[ctx.selectedTarget ?? ctx.target]?.stages[stat] || 0;
+      const stage = state.enemies[ctx.target]?.stages[stat] || 0;
       return amounts[clamp(-stage, 0, amounts.length - 1)];
     }
     if (ef.scale) {
@@ -767,7 +767,7 @@
     if (!effects) return;
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
     const statShown = new Set();
-    for (const ef of effects) {
+    for (let ef of effects) {
       if (ef.if && !checkCond(state, actor, ef.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
       const src = ctx.source ? `［${ctx.source}］` : '';
       const fx = cat => addAnim(state, ctx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, ctx.source);
@@ -789,6 +789,14 @@
         else if (state.cfg.randomAssume === 'roll') applyRolledRandom(state, actor, ef, ctx, src);
         else note(state, `${src}隨機抽選的效果，假設沒有發生`);
         continue;
+      }
+      // 「從Ｎ～Ｍ提高任一階段」：下限一定會有，所以「當作沒發生」時只算下限；對象有好幾個時共用同一個結果
+      if (ef.nRange) {
+        const [lo, hi] = ef.nRange, how = state.cfg.randomAssume;
+        const n = how === 'best' ? hi : how === 'roll' ? lo + Math.floor(roll(state) * (hi - lo + 1)) : lo;
+        note(state, `${src}隨機提高 ${lo}～${hi} 階，${how === 'best' ? `當作抽到 ${n} 階` : how === 'roll' ? `擲骰抽到 ${n} 階` : n ? `只算一定會有的 ${n} 階` : '假設沒有發生'}`);
+        if (!n) continue;
+        ef = { ...ef, n };
       }
       const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', syncBuff: 'other', restoreUse: 'other', heal: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
@@ -1049,6 +1057,8 @@
       case 'circle': return !!state.field.circles[c.key];
       case 'terrain': return state.field.terrain?.type === c.type;
       case 'targetStatDown': return (tgt?.stages[c.stat] || 0) < 0;
+      // 「對手沒有處於提高狀態的能力」：這個目標現在沒有任何一項是正的
+      case 'targetNotRaised': return !!tgt && !Object.values(tgt.stages).some(n => n > 0);
       case 'targetStatus': return tgt && liveStatus(tgt, state.t).length > 0;
       case 'targetStatusKind': return tgt && liveStatus(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
       case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
@@ -1752,13 +1762,11 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    // target 是選定的目標（全體招式也是，條件和「對手」單體效果都看它）；選的已經倒下就用第一個打得到的
+    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg.includes(action.target) ? action.target : tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
-    if (move.onHit && ctx.hit) {
-      const selectedTarget = ctx.hitTargets.includes(action.target) ? action.target : ctx.hitTargets[0];
-      applyEffects(state, u, move.onHit, { ...ctx, selectedTarget });
-    }
+    if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;

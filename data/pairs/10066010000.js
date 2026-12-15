@@ -183,7 +183,15 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "powerIf": [
+        {
+          "cond": "targetNotRaised",
+          "mult": 2,
+          "label": "對手沒有提高的能力"
+        }
+      ],
+      "notes": "「對手的任一能力未提高時，威力會提高」遊戲資料沒有倍率數字，依通用規則 ×2（估算）；條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
     },
     "max": null,
     "passives": [
@@ -209,16 +217,18 @@
         "desc": "招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
                 "op": "syncCd",
-                "n": -1
+                "n": -1,
+                "chance": 0.2
               }
             ]
           }
-        ]
+        ],
+        "notes": "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。寶可夢招式、訓練家招式和道具招式成功時皆可觸發。"
       },
       {
         "id": 15010302,
@@ -242,6 +252,20 @@
       "id": 32016401,
       "name": "重視牽絆的王",
       "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。當對手沒有處於提高狀態的能力時，會提高自己的招式的威力。當攻擊對象沒有處於提高狀態的能力時，會提高我方全體拍組的招式的威力。",
+      "power": [
+        {
+          "scope": "move",
+          "value": 0.3,
+          "cond": "targetNotRaised"
+        },
+        {
+          "scope": "move",
+          "who": "allies",
+          "value": 0.2,
+          "cond": "targetNotRaised"
+        }
+      ],
+      "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、13017303 對手非能力上昇時威力提升３（自己的招式 +30%）、13081702 對手能力非提升時威力提升Ｇ２（我方全體招式 +20%）；倍率依通用規則（等級 × 10%），遊戲資料沒有數字。條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。",
       "triggers": [
         {
           "on": "battleStart",
@@ -1166,6 +1190,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": "targetNotRaised",
               "do": [
                 {
                   "op": "freeNext",
