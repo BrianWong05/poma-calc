@@ -196,6 +196,15 @@
             "stat": "spd",
             "n": -1,
             "chance": 1
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "atk",
+            "n": 3,
+            "if": {
+              "k": "mega"
+            }
           }
         ]
       },
@@ -302,6 +311,17 @@
       "name": "起始的紅色旅途",
       "desc": "首次使出拍組招式時，會將天氣變成日照強烈的狀態。上場時，會分別提高自己的下次特殊招式威力增強和下次拍組招式威力增強３階段。",
       "triggers": [
+        {
+          "on": "afterSync",
+          "first": true,
+          "do": [
+            {
+              "op": "weather",
+              "key": "sunny",
+              "ex": false
+            }
+          ]
+        },
         {
           "on": "battleStart",
           "do": [

@@ -145,7 +145,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond)
   targetsAllScope: 'moveAndSync',   // 「攻擊對象會變成全體」：這個範圍內原本打單體的攻擊改打全體，威力不分攤
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」 (attack moves only; status moves keep their cost). Negative = costs more: 「計量槽消耗增加威力提升Ｎ」 is -1 plus `power: [{ scope: 'move', value: N × 0.1 }]`
-  typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list; `moveType` triggers see the new type
+  typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list ('any' = every type; optional moveId = only that move); a spread move uses the selected target's weakness for everyone it hits; `moveType` triggers see the new type
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
@@ -183,13 +183,14 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - 「威力隨ＨＰ提升Ｎ」 (passive 130110RR): `value: N × 0.05, byOwnHp: true`. `value` is the bonus at full HP; above 50% HP counts half, 34–50% a quarter, below 34% nothing (the passive owner's HP; Bulbapedia HP Advantage, PoMaTools).
 - 「威力隨招式計量槽提升Ｎ」 (130105RR): `perGauge: N × 0.01`, bonus = perGauge × whole gauge bars when the move is chosen, before its cost is paid (Bulbapedia Power Flux). 「拍組招式威力隨招式計量槽提升」 (16013701): `scope: 'sync', syncPowerFlux: true` (Pasionavi). Add one sixth per whole bar (up to six) to the rounded percentage from other bonuses. Round the gauge percentage only for display.
 
-Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, requireHit }`
+Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTargetIf, requireHit }`
 - `on`: battleStart (首次上場時 / 上場時), afterSync (this pair used its sync move; add `first: true` for 首次使出拍組招式時), beforeSync (before this pair's sync move deals damage, with `first: true`: 小春（2026）'s 首次使出拍組招式時拍組太晶化, so the first sync move already has her tera stat boost; do not put sync-countdown or field effects here, the countdown is reset after the hit), allyAfterSync (another pair used a sync move), teamSync (any pair incl. self used a sync move), afterMax (使出拍組極巨化招式後), afterTrainer (this pair's trainer move), allyTrainer (another pair's trainer move), afterAttackHit (this pair's Pokémon move / buddy move hit; 使出招式攻擊成功時), afterMove (any Pokémon move by this pair), selfSetCircle (當自己將我方場地變成任一鬥陣時)
 - `moveId` / `group` / `cat`: restrict to a specific move (grid passives attached to one move), to buddy moves (`group: 'buddy'` for 同步招式), or to a category
 - `moveType` (「X屬性攻擊時…」): only when the move used is of that type (`ctx.move.type`, e.g. `'bug'`). Pair with `on: 'afterAttackHit'` and `who: 'hitTargets'`.
 - 「效果絕佳時…」 on a trigger is `if: 'superEffective'`: at least one target hit is weak to the move's type.
 - `afterMoveOrTrainer` matches either `afterMove` or `afterTrainer` for the user, including items. Use with `requireHit: true` for 招式後計數加速１. Sync and max moves are excluded.
 - Trainer moves and items (`group: 'trainer'` / `'item'`) fire `afterTrainer`, never `afterMove`: a grid passive attached to one of them (「招式後…」) must use `on: 'afterTrainer'` with its `moveId`.
+- `hitTargetIf` evaluates a condition for each hit enemy independently. Only matching enemies remain in `hitTargets` for this trigger. If none match, the trigger is skipped.
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - `oncePerTarget: true` (此效果針對各個對手僅會發揮１次): each enemy gets this trigger once; use with `who: 'hitTargets'`.
 - `firstMoveUse: true` (首次招式成功時): only the first successful use of that move.
@@ -206,6 +207,7 @@ Cond (string or object): always, superEffective, crit, anyCircle, rain, sunny, {
 {k:'weather', key, ex: true} (EX weather only), noWeather (天氣正常時: no weather on the field), pinch (HP 25% or below), hpAtLeastHalf (own HP 50% or above), targetHpHalf (the target's remaining HP is half or below), gaugeAccel (我方招式計量槽加速狀態, excludes passive gauge speed bonuses), anyField (any weather, terrain or zone; this is 「天氣、場地或領域變化時」, a lasting state like its opposite 天氣正常時 = 「天氣沒有變化時」, not only the moment it changes), physBoost (own 下次物理增強 > 0),
 {k:'and', of: [Cond, ...]}, {k:'cast', moveId, min, max} (times this pair used the move before, min defaults to 1; with only max the floor is 0),
 {k:'targetWeakTo', types: [...]} (「目標對手的弱點屬性為…中任一屬性時」), {k:'targetStatDown', stat} (target's stat stage below 0), targetNotRaised (「對手沒有處於提高狀態的能力」「對手的任一能力未提高時」: none of the target's stat stages is above 0; do not encode it as always true, because some gym leaders raise Sp. Def on entry and the calculator can set raised stages), tera (this pair is terastallized), {k:'enemyCount', n} (live enemies), {k:'hitCount', n} (targets hit by this action; for triggers), {k:'hazard', type},
+{k:'inflictedOnTarget', kind} (this action newly inflicted that exact status on the selected target, excluding misses, blocked attempts and pre-existing statuses)
 {k:'enemyStatus', kind} (any live enemy has that status; no kind = any 異常狀態), {k:'targetStatusKind', kind} (the target has that status); kind 'poison' also matches 劇毒 (toxic)
 
 For an action that hits all opponents, `target` (in `target…` conditions and in `who: 'target'`) is the opponent the player selected, not every opponent hit.

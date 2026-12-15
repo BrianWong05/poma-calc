@@ -196,6 +196,12 @@
             "who": "allyTarget",
             "stat": "spa",
             "n": 4
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "crit",
+            "n": 3
           }
         ]
       }
@@ -251,6 +257,11 @@
                 "n": 1,
                 "cat": "spec",
                 "who": "allies"
+              },
+              {
+                "op": "restoreUse",
+                "moveId": 6119,
+                "n": 1
               }
             ]
           }
@@ -263,6 +274,10 @@
         "triggers": [
           {
             "on": "afterAttackHit",
+            "if": {
+              "k": "zone",
+              "type": "steel"
+            },
             "do": [
               {
                 "op": "freeNext",

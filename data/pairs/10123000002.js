@@ -157,19 +157,6 @@
         "uses": 0,
         "target": "oppAll",
         "noSpread": true,
-        "onUse": [
-          {
-            "op": "upNext",
-            "n": 1,
-            "cat": "phys",
-            "who": "allies"
-          },
-          {
-            "op": "zone",
-            "type": "fairy",
-            "ex": false
-          }
-        ],
         "onHit": [
           {
             "op": "stat",
@@ -184,6 +171,23 @@
             "stat": "spa",
             "n": -2,
             "chance": 1
+          },
+          {
+            "op": "spendUse",
+            "moveId": 19680,
+            "effects": [
+              {
+                "op": "zone",
+                "type": "fairy",
+                "ex": false
+              },
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              }
+            ]
           }
         ],
         "requires": "ownMoveUsed",
@@ -203,8 +207,18 @@
         "target": "ally1",
         "onUse": [
           {
+            "op": "syncCd",
+            "n": -1
+          },
+          {
             "op": "seNext",
-            "who": "self"
+            "who": "allyTarget"
+          },
+          {
+            "op": "upNext",
+            "n": 5,
+            "cat": "sync",
+            "who": "allyTarget"
           }
         ]
       }

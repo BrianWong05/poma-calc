@@ -3498,4 +3498,394 @@ t('鬥也的策略：「X屬性攻擊時」的石盤、效果絕佳的條件都�
   assert.strictEqual(st.units[0].seNext, false);
 });
 
+// ── 只寫了一部分的超覺醒、被動、石盤和招式 ──
+const tough = st => { for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 }); return st; };
+const trainerMove = (st, moveId, allyTarget) => E.act(st, { slot: 0, kind: 'trainer', moveId, target: 'center', allyTarget });
+const maxMove = st => E.act(st, { slot: 0, kind: 'max', target: 'center' });
+const inflict = kind => st => { st.enemies.center.status[kind] = { until: Infinity, acts: Infinity }; };
+const inZone = type => st => { st.field.zone = { type, until: Infinity }; };
+// 隊友放在第 2 格：看「我方」的效果給誰
+const duo = (id, opts = {}) => tough(battle(realPair(id), {
+  team: [{ pairId: id, level: 150, moveLevel: 5, ...opts }, { pairId: '10090000000', level: 150, moveLevel: 5 }, null],
+  pairs: { [id]: realPair(id), '10090000000': realPair('10090000000') },
+  config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 },
+}));
+
+t('超覺醒的威力加成：條件成立才加，標「Ｇ」的隊友也有', () => {
+  const rebuffed = st => { st.enemies.center.rebuff.fire = -1; };
+  const accel = st => { st.field.gaugeAccel = { until: Infinity }; };
+  for (const [id, name, pct, kind, setup, allies] of [
+    ['10020100000', '古代的狩獵技巧', 20, 'move', rebuffed, true],
+    ['10089100000', '改變世界的公式', 20, 'move', inflict('burn'), true],
+    ['10128100000', '綠髮貴公子', 90, 'move', st => { st.field.zone = null; inflict('confusion')(st); }, false],
+    ['10128100000', '綠髮貴公子', 20, 'move', inZone('fairy'), true],
+    ['10212000000', '突破難關的強者', 20, 'sync', inZone('bug'), true],
+    ['10302000000', '打頭陣的帕底亞四天王', 20, 'move', inflict('toxic'), true],
+    ['10352000000', '礦山大王的千金', 50, 'sync', accel, false],
+  ]) {
+    const st = duo(id, { sa: 5 }), off = duo(id, { sa: 5 });
+    off.field.zone = null;
+    setup(st);
+    const power = (b, slot, k) => {
+      const u = b.units[slot], mv = k === 'sync' ? u.sync : u.moves.find(m => m.group === 'move' && m.power);
+      return String(E.calcDamage(b, u, mv, 'center', { forceCrit: false }).lines.find(l => l[0] === '威力加算區')?.[1]);
+    };
+    const has = new RegExp(`${name} \\+${pct}%`), other = kind === 'sync' ? 'move' : 'sync';
+    assert.match(power(st, 0, kind), has, id);
+    assert.doesNotMatch(power(st, 0, other), new RegExp(name), id);
+    assert.doesNotMatch(power(off, 0, kind), new RegExp(name), id);
+    if (allies) assert.match(power(st, 1, kind), has, id); else assert.doesNotMatch(power(st, 1, kind), new RegExp(name), id);
+  }
+});
+
+t('超覺醒的觸發效果：首次拍組招式後的天氣、領域、鬥陣和次數；攻擊時和訓練家招式後的效果', () => {
+  const start = id => tough(fxBattle(id, { sa: 5 }));
+  const red = start('10000000000');
+  syncNow(red);
+  assert.strictEqual(red.field.weather?.key, 'sunny');
+  red.field.weather = null; syncNow(red);
+  assert.strictEqual(red.field.weather, null);
+
+  const bede = start('10246100000');
+  bede.field.zone = null;
+  const sync = syncNow(bede);
+  assert.strictEqual(bede.field.zone?.type, 'fighting');
+  assert.strictEqual(bede.field.zone.until - sync.time, bede.cfg.fieldSec + 30);
+
+  const rika = start('10302000000');
+  rika.gauge = 6; useMove(rika, 19041);
+  assert.strictEqual(rika.units[0].uses[19041], 1);
+  syncNow(rika);
+  assert.strictEqual(rika.units[0].uses[19041], 0);
+
+  const perrin = start('10356000000');
+  useMove(perrin, 310);
+  assert.ok(perrin.field.circles.paldea_def);
+  perrin.field.circles = {}; useMove(perrin, 310);
+  assert.ok(!perrin.field.circles.paldea_def);
+  syncNow(perrin);
+  assert.ok(perrin.field.circles.paldea_def);
+
+  const steven = start('10090100000');
+  const before = steven.enemies.center.stages.spd || 0;
+  syncNow(steven);
+  assert.strictEqual(steven.enemies.center.stages.spd || 0, before);   // 拍組招式不是「招式攻擊」
+
+  const hop = start('10243000000'), phys = hop.units[0].upNext.phys || 0;
+  trainerMove(hop, 12430);
+  assert.strictEqual((hop.units[0].upNext.phys || 0) - phys, 3);
+  assert.strictEqual(hop.units[0].critNext, true);
+  const crit = sa => { const st = fxBattle('10243000000', { sa }); return E.calcDamage(st, st.units[0], st.units[0].sync, 'center', {}).pCrit; };
+  assert.ok(crit(5) > crit(4));
+
+  for (const [weak, free] of [['bug', true], ['grass', false]]) {
+    const st = hilbert(weak, { sa: 5 });
+    useMove(st, 546);
+    assert.strictEqual(!!st.units[0].freeNext, free, weak);
+  }
+});
+
+t('美極套裝大吾超覺醒：型態招式攻擊時對手特防 −1', () => {
+  const pair = realPair('10090100000'), mv = { id: 1, name: '型態招式', group: 'move', type: 'psychic', cat: 'spec', power: 100, acc: 100, gauge: 2, target: 'opp1' };
+  const p = { ...pair, moves: [...pair.moves, mv] };
+  const st = tough(battle(p, { team: [{ pairId: p.id, level: 150, moveLevel: 5, sa: 5 }, null, null], pairs: { [p.id]: p } }));
+  st.gauge = 6; useMove(st, 1);
+  assert.strictEqual(st.enemies.center.stages.spd, -1);
+});
+
+t('蕃石郎、紫竽的超覺醒只延長領域，不會自己開領域', () => {
+  const bug = tough(fxBattle('10212000000', { sa: 5 }));
+  syncNow(bug);
+  assert.strictEqual(bug.field.zone, null);
+  const max = maxMove(bug);
+  assert.deepStrictEqual([bug.field.zone.type, bug.field.zone.ex], ['bug', true]);
+  assert.strictEqual(bug.field.zone.until - max.time, bug.cfg.fieldSec + 30);
+  const fairy = tough(fxBattle('10352000000', { sa: 5 }));
+  assert.strictEqual(fairy.field.zone, null);
+  fairy.gauge = 6; trainerMove(fairy, 13520);
+  const shine = useMove(fairy, 6115);
+  assert.strictEqual(fairy.field.zone.until - shine.time, fairy.cfg.fieldSec + 30);
+});
+
+t('阿渡：首次拍組招式後再開關都鬥陣；有鬥陣時攻擊才不消耗下次計量槽', () => {
+  const st = tough(fxBattle('10111000004'));
+  useMove(st, 63);
+  assert.strictEqual(st.units[0].freeNext, true);
+  st.units[0].freeNext = false; st.field.circles = {}; st.gauge = 6;
+  useMove(st, 63);
+  assert.ok(!st.units[0].freeNext);
+  syncNow(st);
+  assert.ok(st.field.circles.kanto_spec);
+});
+
+t('小光、赤日、蕃石郎、北尚的被動：補上次數、領域和異常條件', () => {
+  const dawn = tough(fxBattle('10116000002')), u = dawn.units[0];
+  useMove(dawn, 430);
+  assert.ok(!u.freeNext);
+  useMove(dawn, 19670); dawn.gauge = 6; useMove(dawn, 6119);
+  assert.deepStrictEqual([u.freeNext, u.uses[6119]], [true, 1]);
+  syncNow(dawn);
+  assert.strictEqual(u.uses[6119], 0);
+
+  const cyrus = tough(fxBattle('10194000001')), c = cyrus.units[0];
+  useMove(cyrus, 556);
+  assert.deepStrictEqual([!!c.freeNext, c.upNext.phys || 0], [false, 0]);
+  inZone('ice')(cyrus); cyrus.gauge = 6; useMove(cyrus, 556);
+  assert.deepStrictEqual([c.freeNext, c.upNext.phys], [true, 2]);
+
+  const blanche = tough(fxBattle('10212000000'));
+  maxMove(blanche);
+  assert.deepStrictEqual([blanche.field.zone?.type, blanche.field.zone?.ex, blanche.units[0].upNext.spec], ['bug', true, 3]);   // 極巨化招式後 +2、我方引發玉蟲領域 +1
+
+  for (const [kind, cd, spec] of [[null, 0, 0], ['burn', -2, 0], ['confusion', 0, 2]]) {
+    const [st, plain] = passivePair('10108100000', 99019501).map(tough);
+    for (const b of [st, plain]) { b.syncCd = 9; if (kind) inflict(kind)(b); maxMove(b); }
+    assert.deepStrictEqual([st.syncCd - plain.syncCd, upDiff([st, plain], 'spec')], [cd, spec], String(kind));
+    const [a, b] = passivePair('10108100000', 99019501);
+    for (const x of [a, b]) { x.syncCd = 9; useMove(x, 109); }
+    assert.deepStrictEqual([a.syncCd - b.syncCd, upDiff([a, b], 'spec')], [0, 0]);
+  }
+  const ingo = passivePair('10108100000', 17049809);
+  for (const b of ingo) useMove(b, 109);
+  assert.strictEqual(upDiff(ingo, 'spec'), 1);
+  assert.strictEqual(ingo[0].units[0].stages.spa, ingo[1].units[0].stages.spa);
+});
+
+t('鬥子（冠軍）：終極衝擊少用 1 條招式計量槽', () => {
+  assert.strictEqual(E.availableActions(fxBattle('10004900000'), 0).find(a => a.move.id === 416).cost, 2);
+});
+
+t('辛俐（2026春季）：延長大地領域，劇毒讓對手全體陷入劇毒', () => {
+  const st = tough(fxBattle('10302400000'));
+  const r = useMove(st, 92);
+  for (const e of Object.values(st.enemies)) assert.ok(e.status.toxic, e.mon);
+  assert.strictEqual(st.field.zone.until - r.time, st.cfg.fieldSec + 30);
+});
+
+for (const reason of ['免疫', '無效化', '已灼傷', '已劇毒', '未命中']) {
+  t(`辛俐（2026春季）：目標${reason}時，劇毒不擴散`, () => {
+    const st = tough(fxBattle('10302400000')), center = st.enemies.center;
+    if (reason === '免疫') center.statusImmune.add('toxic');
+    if (reason === '無效化') center.nullUntil = Infinity;
+    if (reason === '已灼傷') inflict('burn')(st);
+    if (reason === '已劇毒') inflict('toxic')(st);
+    E.act(st, { slot: 0, kind: 'move', moveId: 92, target: 'center', miss: reason === '未命中' });
+    assert.strictEqual(!!center.status.toxic, reason === '已劇毒');
+    for (const side of ['left', 'right']) assert.ok(!st.enemies[side].status.toxic, side);
+    assert.strictEqual(st.field.zone.type, 'ground');
+  });
+}
+
+t('美極套裝滿充：魅惑之聲只降低各自處於妨害狀態的對手特防', () => {
+  const positions = ['left', 'center', 'right'];
+  for (const [statuses, expected] of [
+    [[null, 'confusion', null], [0, -1, 0]],
+    [['trap', null, null], [-1, 0, 0]],
+    [['trap', 'confusion', 'flinch'], [-1, -1, -1]],
+    [[null, 'burn', null], [0, 0, 0]],
+  ]) {
+    const st = tough(fxBattle('10128100000', { grid: [1012810051] }));
+    statuses.forEach((kind, i) => {
+      if (kind) st.enemies[positions[i]].status[kind] = { until: Infinity, acts: Infinity };
+    });
+    useMove(st, 574);
+    assert.deepStrictEqual(positions.map(pos => st.enemies[pos].stages.spd || 0), expected, statuses.join(','));
+  }
+});
+
+t('石盤「攻擊妨害狀態對手時…」：美極套裝大吾、美極套裝滿充要對手陷入妨害狀態才發動', () => {
+  for (const [id, cell, stat] of [['10090100000', 1009010045, 'atk'], ['10128100000', 1012810051, 'spd']]) {
+    const pair = realPair(id), mv = { id: 1, name: '攻擊', group: 'move', type: 'normal', cat: 'spec', power: 100, acc: 100, gauge: 1, target: 'opp1' };
+    const p = { ...pair, moves: [...pair.moves, mv] };
+    for (const [kind, n] of [[null, 0], ['confusion', -1]]) {
+      const st = tough(battle(p, { team: [{ pairId: id, level: 150, moveLevel: 5, grid: [cell] }, null, null], pairs: { [id]: p } }));
+      if (kind) inflict(kind)(st);
+      st.gauge = 6; useMove(st, 1);
+      assert.strictEqual(st.enemies.center.stages[stat] || 0, n, `${id} ${kind}`);
+    }
+  }
+});
+
+t('石盤「拍組極巨化招式後下次不消耗計量槽Ｇ」：蕃石郎給我方全體', () => {
+  const st = duo('10212000000', { grid: [1800101415] });
+  maxMove(st);
+  assert.deepStrictEqual(st.units.slice(0, 2).map(u => !!u.freeNext), [true, true]);
+});
+
+t('訓練家招式補上的效果：拍組倒數、計量槽加速、能力和下次增強，「我方」給所選的隊友', () => {
+  // [拍組, 招式, 倒數（不含訓練家招式本身的 1）, 計量槽加速, 隊友的能力, 隊友的下次增強, 隊友的下次狀態]
+  for (const [id, moveId, cd, accel, stages, boosts = {}, flag] of [
+    ['10021800001', 10215, 1, false, { atk: 4 }, {}, 'seNext'],
+    ['10098000002', 10988, 1, false, {}, {}, 'seNext'],
+    ['10099000003', 10997, 0, false, { atk: 4, crit: 3 }, {}, 'seNext'],
+    ['10106110000', 11062, 1, false, { spa: 4, crit: 3 }],
+    ['10116000002', 11167, 0, false, { spa: 4, crit: 3 }],
+    ['10122000002', 11226, 1, false, {}, { phys: 2 }, 'freeNext'],
+    ['10123000002', 11231, 1, false, {}, { sync: 5 }, 'seNext'],
+    ['10160400000', 11602, 1, false, {}],
+    ['10162000002', 11628, 0, true, { atk: 4, crit: 3 }],
+    ['10194000001', 11949, 1, false, { atk: 4, crit: 3 }],
+    ['10212000000', 12120, 0, true, { spa: 4, crit: 3 }],
+    ['10352000000', 13520, 0, true, { spa: 4, crit: 3 }],
+    ['10017000002', 10177, 0, true, { def: 4 }],
+  ]) {
+    const st = duo(id), [me, ally] = st.units;
+    st.syncCd = 9; st.field.gaugeAccel = null;
+    const was = { ...ally.stages }, up = { ...ally.upNext }, mine = { ...me.stages };
+    me.seNext = me.freeNext = ally.seNext = ally.freeNext = false;
+    const r = trainerMove(st, moveId, 1);
+    assert.strictEqual(st.syncCd, 8 - cd, `${id} ${r.warn}`);
+    assert.strictEqual(!!st.field.gaugeAccel, accel, id);
+    for (const s of ['atk', 'def', 'spa', 'spd', 'spe', 'crit']) {
+      assert.strictEqual((ally.stages[s] || 0) - (was[s] || 0), stages[s] || 0, `${id} ${s}`);
+      assert.strictEqual(me.stages[s] || 0, mine[s] || 0, `${id} 自己 ${s}`);
+    }
+    for (const c of ['phys', 'spec', 'sync']) if (boosts[c]) assert.ok((ally.upNext[c] || 0) - (up[c] || 0) >= boosts[c], `${id} ${c}`);
+    for (const f of ['seNext', 'freeNext']) assert.deepStrictEqual([!!me[f], !!ally[f]], [false, f === flag], `${id} ${f}`);
+  }
+});
+
+t('其他招式補上的效果：自己和全隊的訓練家招式、絕佳強化、招式計量槽填充', () => {
+  const lillie = duo('10118420000');
+  trainerMove(lillie, 11186);
+  assert.ok(lillie.field.gaugeAccel);
+  const rika = duo('10302000000');
+  trainerMove(rika, 13020);
+  assert.ok(rika.field.gaugeAccel);
+
+  const st = duo('10212000000');
+  E.act(st, { slot: 0, kind: 'move', moveId: 19160, target: 'center', allyTarget: 1 });
+  assert.deepStrictEqual(st.units.slice(0, 2).map(u => !!u.seNext), [false, true]);
+
+  const hop = fxBattle('10243000000');
+  hop.gauge = 1; useMove(hop, 19100);
+  assert.ok(hop.gauge >= 4, String(hop.gauge));
+
+  const red = fxBattle('10000000000');
+  trainerMove(red, 10000);
+  assert.strictEqual(red.units[0].stages.atk || 0, 0);
+  red.units[0].mega = true; trainerMove(red, 10000);
+  assert.strictEqual(red.units[0].stages.atk, 3);
+
+  const steven = fxBattle('10090100000'), was = { ...steven.units[0].stages };
+  trainerMove(steven, 10901);
+  assert.strictEqual(steven.field.terrain?.type, 'psychic');
+  assert.deepStrictEqual(['atk', 'def', 'spa', 'spd', 'spe'].map(s => (steven.units[0].stages[s] || 0) - (was[s] || 0)), [0, 2, 2, 2, 2]);
+
+  const cynthia = fxBattle('10091400000');
+  cynthia.field.circles = {}; useMove(cynthia, 8211);
+  assert.ok(cynthia.field.circles.sinnoh_def);
+
+  const tera = tough(fxBattle('10356000000'));
+  useMove(tera, 4042);
+  assert.strictEqual(tera.field.terrain?.type, 'grass');
+  tera.field.terrain = null; tera.units[0].uses[4042] = 0; tera.gauge = 6;
+  useMove(tera, 4042);
+  assert.strictEqual(tera.field.terrain, null);
+});
+
+t('同步招式補上的效果：全隊能力、抵抗、狀態條件和開放條件', () => {
+  const lance = duo('10111000004');
+  useMove(lance, 8201); lance.gauge = 6;
+  const was = lance.units.slice(0, 2).map(u => ({ ...u.stages }));
+  useMove(lance, 6252);
+  lance.units.slice(0, 2).forEach((u, i) => { for (const s of ['atk', 'def', 'spa', 'spd', 'spe']) assert.strictEqual((u.stages[s] || 0) - (was[i][s] || 0), 1, s); });
+
+  const lillie = duo('10118420000');
+  useMove(lillie, 47); lillie.gauge = 6;
+  for (const u of lillie.units) if (u) u.seNext = u.freeNext = false;
+  useMove(lillie, 6092);
+  assert.deepStrictEqual(lillie.units.slice(0, 2).map(u => [!!u.seNext, !!u.freeNext]), [[true, true], [true, true]]);
+
+  const marshal = tough(fxBattle('10099000003'));
+  useMove(marshal, 19570);
+  marshal.gauge = 6; useMove(marshal, 6151);
+  marshal.gauge = 6; useMove(marshal, 6151);
+  assert.strictEqual(marshal.enemies.center.rebuff.fighting, -1);
+
+  const nemona = tough(fxBattle('10352400000'));
+  useMove(nemona, 92); nemona.gauge = 6;
+  const spd = Object.values(nemona.enemies).map(e => e.stages.spd || 0);
+  useMove(nemona, 6155);
+  Object.values(nemona.enemies).forEach((e, i) => assert.strictEqual((e.stages.spd || 0) - spd[i], -3, e.mon));
+
+  for (const [kind, want] of [[null, {}], ['paralysis', { def: -2 }], ['burn', { spd: -2 }], ['flinch', { spe: -2 }]]) {
+    const st = tough(fxBattle('10108100000'));
+    if (kind) inflict(kind)(st);
+    useMove(st, 6086);
+    for (const s of ['def', 'spd', 'spe']) assert.strictEqual(st.enemies.center.stages[s] || 0, want[s] || 0, `${kind} ${s}`);
+  }
+  const ingo = kind => { const st = tough(fxBattle('10108100000')); if (kind) inflict(kind)(st); st.units[0].upNext.spec = 0; useMove(st, 6086); return [!!st.units[0].freeNext, st.units[0].upNext.spec]; };
+  const [, base] = ingo(null);
+  assert.deepStrictEqual([ingo(null)[0], ingo('trap')[0], ingo('confusion')[1] - base], [false, true, 1]);
+
+  // 蕃石郎要先使出訓練家招式，紫竽要在招式計量槽加速狀態
+  for (const [id, moveId, trainer] of [['10212000000', 6122, 12120], ['10352000000', 6115, 13520]]) {
+    const st = tough(fxBattle(id)), open = () => E.availableActions(st, 0).find(a => a.move.id === moveId).ok;
+    assert.strictEqual(open(), false, id);
+    trainerMove(st, trainer);
+    assert.strictEqual(open(), true, id);
+  }
+});
+
+t('極巨化招式補上的效果：電氣場地、對手全體防禦或特攻 −2', () => {
+  const elesa = tough(fxBattle('10106110000'));
+  maxMove(elesa);
+  assert.strictEqual(elesa.field.terrain?.type, 'electric');
+  for (const [id, stat] of [['10108100000', 'def'], ['10212000000', 'spa']]) {
+    const st = tough(fxBattle(id));
+    maxMove(st);
+    for (const e of Object.values(st.enemies)) assert.strictEqual(e.stages[stat], -2, `${id} ${e.mon}`);
+  }
+});
+
+t('消耗祈願次數的同步招式：哈烏、小陽、美月、剛石用完次數就不再發動', () => {
+  for (const [id, moveId, fuel, uses, prep, cat, each] of [
+    ['10098000002', 6195, 19660, 2, 655, null, 0],
+    ['10122000002', 6170, 19640, 2, 421, 'phys', 2],
+    ['10123000002', 6220, 19680, 2, 583, 'phys', 1],
+    ['10284410000', 6176, 18501, 3, 416, 'phys', 2],
+  ]) {
+    const st = tough(fxBattle(id)), u = st.units[0];
+    for (const k of ['atk', 'spa']) u.stages[k] = 6;
+    useMove(st, prep);
+    const field = () => id === '10284410000' ? !!st.field.circles.sinnoh_phys : !!st.field.zone;
+    const clear = () => { st.field.zone = null; st.field.circles = {}; st.gauge = 6; st.syncCd = 9; u.upNext.phys = 0; u.uses[moveId] = 0; };
+    for (let i = 1; i <= uses; i++) {
+      clear(); useMove(st, moveId);
+      assert.strictEqual(u.uses[fuel], i, id);
+      assert.strictEqual(field(), true, id);
+      if (cat) assert.ok(u.upNext[cat] >= each, `${id} ${u.upNext[cat]}`);
+      if (id === '10098000002') assert.strictEqual(st.syncCd, 6);   // 自己的 1 次 ＋ 減少 2 次
+    }
+    clear(); useMove(st, moveId);
+    assert.deepStrictEqual([u.uses[fuel], field(), u.upNext.phys, st.syncCd], [uses, false, 0, 8], id);
+  }
+});
+
+// ── 格拉吉歐（學院）：記憶模擬器 ──
+t('記憶模擬器：只有破壞光線・Ｚ變成所選對手的弱點屬性，打到的其他對手也用同一個屬性', () => {
+  const gladion = (center, side) => {
+    const st = tough(fxBattle('10119400000'));
+    for (const [pos, e] of Object.entries(st.enemies)) e.weak = pos === 'center' ? center : side;
+    st.units[0].open[6141] = true;
+    return st;
+  };
+  for (const [weak, zh] of [['fairy', '妖精'], ['ghost', '幽靈'], ['dragon', '龍']]) {
+    const st = gladion(weak, 'grass'), lines = fxLines(st, moveOf(st, 6141));
+    assert.strictEqual(lines['招式屬性'], `${zh}（記憶模擬器）`);
+    assert.match(lines['倍率'], /效果絕佳 ×2/);
+    assert.ok(!('招式屬性' in fxLines(st, moveOf(st, 63))));
+    assert.doesNotMatch(fxLines(st, moveOf(st, 63))['倍率'], /效果絕佳/);
+    assert.ok(!('招式屬性' in fxLines(st, st.units[0].sync)));
+  }
+  const st = gladion('fairy', 'grass');
+  assert.ok(Object.keys(st.enemies).length > 1);
+  const r = useMove(st, 6141), line = pos => Object.fromEntries(r.hits.find(h => h.pos === pos).d.lines);
+  for (const h of r.hits) {
+    assert.strictEqual(line(h.pos)['招式屬性'], '妖精（記憶模擬器）');
+    assert.strictEqual(/效果絕佳/.test(line(h.pos)['倍率']), h.pos === 'center', h.pos);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

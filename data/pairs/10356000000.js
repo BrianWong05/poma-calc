@@ -278,6 +278,26 @@
             {
               "op": "syncCd",
               "n": -1
+            },
+            {
+              "op": "circle",
+              "key": "paldea_def",
+              "name": "帕底亞鬥陣（防禦）",
+              "cat": "def",
+              "tag": "帕底亞"
+            }
+          ]
+        },
+        {
+          "on": "afterAttackHit",
+          "first": true,
+          "do": [
+            {
+              "op": "circle",
+              "key": "paldea_def",
+              "name": "帕底亞鬥陣（防禦）",
+              "cat": "def",
+              "tag": "帕底亞"
             }
           ]
         }
@@ -1326,6 +1346,13 @@
           "n": 2,
           "cat": "spec",
           "who": "allies"
+        }
+      ],
+      "onFirstHit": [
+        {
+          "op": "terrain",
+          "type": "grass",
+          "ex": false
         }
       ]
     }

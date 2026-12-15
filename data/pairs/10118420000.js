@@ -166,11 +166,11 @@
           },
           {
             "op": "seNext",
-            "who": "self"
+            "who": "allies"
           },
           {
             "op": "freeNext",
-            "who": "self"
+            "who": "allies"
           }
         ],
         "requires": "ownMoveUsed",
@@ -189,6 +189,9 @@
         "uses": 1,
         "target": "allyField",
         "onUse": [
+          {
+            "op": "gaugeAccelField"
+          },
           {
             "op": "stat",
             "who": "self",

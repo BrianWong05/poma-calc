@@ -150,6 +150,9 @@
         "target": "ally1",
         "onUse": [
           {
+            "op": "gaugeAccelField"
+          },
+          {
             "op": "stat",
             "who": "allyTarget",
             "stat": "def",

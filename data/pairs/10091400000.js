@@ -134,6 +134,13 @@
             "n": 1,
             "cat": "spec",
             "who": "allies"
+          },
+          {
+            "op": "circle",
+            "key": "sinnoh_def",
+            "name": "神奧鬥陣（防禦）",
+            "cat": "def",
+            "tag": "神奧"
           }
         ]
       },

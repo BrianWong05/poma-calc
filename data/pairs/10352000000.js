@@ -177,7 +177,11 @@
             "times": 6
           }
         ],
-        "notes": "「降低對手的…中的一種能力１階段的效果發揮６次」：每次都是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時 6 次全部算在同一種（最多 −6）。"
+        "notes": "「降低對手的…中的一種能力１階段的效果發揮６次」：每次都是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時 6 次全部算在同一種（最多 −6）。",
+        "requires": {
+          "k": "gaugeAccel"
+        },
+        "requiresLabel": "我方場地變成招式計量槽加速狀態時"
       },
       {
         "id": 13520,
@@ -190,7 +194,24 @@
         "acc": 0,
         "gauge": 0,
         "uses": 1,
-        "target": "ally1"
+        "target": "ally1",
+        "onUse": [
+          {
+            "op": "gaugeAccelField"
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "spa",
+            "n": 4
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "crit",
+            "n": 3
+          }
+        ]
       }
     ],
     "sync": {
@@ -276,15 +297,27 @@
             {
               "op": "syncCd",
               "n": -1
-            },
-            {
-              "op": "zone",
-              "type": "fairy",
-              "ex": false
             }
           ]
         }
-      ]
+      ],
+      "power": [
+        {
+          "scope": "sync",
+          "value": 0.5,
+          "cond": {
+            "k": "gaugeAccel"
+          }
+        }
+      ],
+      "extends": [
+        {
+          "field": "zone",
+          "key": "fairy",
+          "sec": 30
+        }
+      ],
+      "notes": "PassiveSkillChild：16030305 場地招式計量槽加速時拍組招式↑５（+50%）、19023103 妖精領域時間延長３（30 秒）。威力依通用規則：等級 × 10%，遊戲資料沒有倍率數字。"
     },
     "grid": [
       {

@@ -122,7 +122,13 @@
         "acc": 0,
         "gauge": 0,
         "uses": 2,
-        "target": "self"
+        "target": "self",
+        "onUse": [
+          {
+            "op": "gauge",
+            "n": 3
+          }
+        ]
       },
       {
         "id": 583,
@@ -169,6 +175,10 @@
             "stat": "atk",
             "n": 2,
             "chance": 1
+          },
+          {
+            "op": "critNext",
+            "who": "self"
           }
         ]
       }
@@ -257,6 +267,23 @@
               "n": -1
             }
           ]
+        },
+        {
+          "on": "afterTrainer",
+          "do": [
+            {
+              "op": "upNext",
+              "n": 3,
+              "cat": "phys",
+              "who": "self"
+            }
+          ]
+        }
+      ],
+      "critStage": [
+        {
+          "scope": "sync",
+          "n": 1
         }
       ]
     },

@@ -139,7 +139,7 @@
         "onUse": [
           {
             "op": "seNext",
-            "who": "self"
+            "who": "allyTarget"
           }
         ]
       },
@@ -172,7 +172,12 @@
             "n": -3,
             "chance": 1
           }
-        ]
+        ],
+        "requires": {
+          "k": "cast",
+          "moveId": 12120
+        },
+        "requiresLabel": "須先使出看是誰比較強！"
       },
       {
         "id": 12120,
@@ -185,7 +190,24 @@
         "acc": 0,
         "gauge": 0,
         "uses": 1,
-        "target": "ally1"
+        "target": "ally1",
+        "onUse": [
+          {
+            "op": "gaugeAccelField"
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "spa",
+            "n": 4
+          },
+          {
+            "op": "stat",
+            "who": "allyTarget",
+            "stat": "crit",
+            "n": 3
+          }
+        ]
       }
     ],
     "sync": {
@@ -212,7 +234,15 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "onUse": [
+        {
+          "op": "stat",
+          "who": "opps",
+          "stat": "spa",
+          "n": -2
+        }
+      ]
     },
     "passives": [
       {
@@ -223,6 +253,11 @@
           {
             "on": "afterMax",
             "do": [
+              {
+                "op": "zone",
+                "type": "bug",
+                "ex": true
+              },
               {
                 "op": "upNext",
                 "n": 2,
@@ -250,7 +285,8 @@
               }
             ]
           }
-        ]
+        ],
+        "sureHit": true
       },
       {
         "id": 13015901,
@@ -271,15 +307,29 @@
             {
               "op": "syncCd",
               "n": -1
-            },
-            {
-              "op": "zone",
-              "type": "bug",
-              "ex": false
             }
           ]
         }
-      ]
+      ],
+      "power": [
+        {
+          "scope": "sync",
+          "who": "allies",
+          "value": 0.2,
+          "cond": {
+            "k": "zone",
+            "type": "bug"
+          }
+        }
+      ],
+      "extends": [
+        {
+          "field": "zone",
+          "key": "bug",
+          "sec": 30
+        }
+      ],
+      "notes": "PassiveSkillChild：16030402 玉蟲領域時拍組招式↑Ｇ２（+20%）、19052703 玉蟲領域時間延長３（30 秒）。威力依通用規則：等級 × 10%，遊戲資料沒有倍率數字。"
     },
     "grid": [
       {
@@ -1067,7 +1117,7 @@
               "do": [
                 {
                   "op": "freeNext",
-                  "who": "self"
+                  "who": "allies"
                 }
               ]
             }

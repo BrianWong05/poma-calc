@@ -151,6 +151,12 @@
         "target": "oppAll",
         "onUse": [
           {
+            "op": "stat",
+            "who": "opps",
+            "stat": "spd",
+            "n": -3
+          },
+          {
             "op": "upNext",
             "n": 1,
             "cat": "spec",
