@@ -2285,7 +2285,7 @@ t('美極套裝鬥也：石盤「效果絕佳時速度下降２階段９」只�
     return st.enemies.center.stages.spe || 0;
   };
   assert.strictEqual(spe([1002010010], 'bug'), -2);
-  assert.strictEqual(spe([1002010010], 'fire'), 0);
+  assert.strictEqual(spe([1002010010], 'grass'), 0);   // 弱點是火、水、電、冰時會變成那個屬性（鬥也的策略），一樣是效果絕佳
   assert.strictEqual(spe([], 'bug'), 0);
 });
 
@@ -3445,6 +3445,57 @@ t('鬥也的目的：弱點是火、水、電、冰、蟲才降低抵抗，每�
   hit(both, 'center'); hit(both, 'center');
   assert.strictEqual(both.enemies.center.rebuff.fire, -2);
   if (both.enemies.left) { hit(both, 'left'); assert.strictEqual(both.enemies.left.rebuff.fire, -2); }
+});
+
+// ── 鬥也的策略：攻擊招式變成對手的弱點屬性 ──
+const hilbert = (weak, opts = {}) => {
+  const st = fxBattle('10020100000', opts);
+  for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9, weak });
+  return st;
+};
+
+t('鬥也的策略：弱點是火、水、電、冰時高科技光炮變成那個屬性；其他弱點和拍組招式維持蟲屬性', () => {
+  const bug = fxAvg(hilbert('bug'), moveOf(hilbert('bug'), 546));
+  for (const [weak, zh] of [['fire', '火'], ['water', '水'], ['electric', '電'], ['ice', '冰']]) {
+    const st = hilbert(weak), lines = fxLines(st, moveOf(st, 546));
+    assert.match(lines['倍率'], /效果絕佳 ×2/, weak);
+    assert.strictEqual(lines['招式屬性'], `${zh}（鬥也的策略）`);
+    assert.strictEqual(fxAvg(st, moveOf(st, 546)), bug, weak);
+    assert.doesNotMatch(fxLines(st, st.units[0].sync)['倍率'], /效果絕佳/, weak);
+  }
+  const grass = hilbert('grass'), lines = fxLines(grass, moveOf(grass, 546));
+  assert.doesNotMatch(lines['倍率'], /效果絕佳/);
+  assert.ok(!('招式屬性' in lines));
+  assert.ok(!('招式屬性' in fxLines(hilbert('bug'), moveOf(hilbert('bug'), 546))));
+});
+
+t('鬥也的策略：天氣、抵抗和場上效果都看變更後的屬性', () => {
+  const st = hilbert('fire'), e = st.enemies.center, mult = () => fxLines(st, moveOf(st, 546))['倍率'];
+  st.field.weather = { key: 'sunny', until: Infinity };
+  st.field.zone = { type: 'bug', until: Infinity };
+  Object.assign(e.rebuff, { fire: -1, bug: -3 });
+  assert.match(mult(), /天氣 ×1\.5/);
+  assert.match(mult(), /火屬性抵抗 -1/);
+  assert.doesNotMatch(mult(), /領域|蟲屬性抵抗/);
+});
+
+t('鬥也的策略：「X屬性攻擊時」的石盤、效果絕佳的條件都看變更後的屬性，各看所選的對手', () => {
+  const grid = [1002010017, 1002010047, 1002010040, 1002010010];   // 蟲：特攻−1、火：攻擊−1、電：麻痺、效果絕佳：速度−2
+  const st = hilbert('fire', { grid }), { center, left } = st.enemies;
+  useMove(st, 546);
+  assert.deepStrictEqual([center.stages.atk, center.stages.spa || 0, center.stages.spe], [-1, 0, -2]);
+  assert.deepStrictEqual({ ...center.rebuff }, { fire: -1 });
+  if (left) {
+    left.weak = 'electric';
+    E.act(st, { slot: 0, kind: 'move', moveId: 546, target: 'left' });
+    assert.deepStrictEqual([left.stages.atk || 0, left.stages.spe, !!left.status.paralysis], [0, -2, true]);
+    left.weak = 'grass'; left.stages.spe = 0;
+    E.act(st, { slot: 0, kind: 'move', moveId: 546, target: 'left' });
+    assert.deepStrictEqual([left.stages.spa, left.stages.spe], [-1, 0]);
+  }
+  st.units[0].seNext = true;
+  useMove(st, 546);
+  assert.strictEqual(st.units[0].seNext, false);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

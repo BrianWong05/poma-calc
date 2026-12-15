@@ -1157,6 +1157,14 @@
   function moveInForm(unit, move) {
     return unit.tera && move?.teraOverride ? { ...move, ...move.teraOverride, teraOverride: null } : move;
   }
+  // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」：只有寶可夢的攻擊招式，拍組招式不變
+  function weaknessTypePassive(unit, move, e) {
+    return kindOf(move) === 'move' && move.cat !== 'status' ? unit.passives.find(p => p.typeToFoeWeakness?.includes(e?.weak)) : undefined;
+  }
+  // 這一招打這個對手時的樣子（屬性可能變成對手的弱點屬性）
+  function moveAgainst(unit, move, e) {
+    return weaknessTypePassive(unit, move, e) ? { ...move, type: e.weak } : move;
+  }
 
   /** 計算一次攻擊對一個目標的傷害（不改變 state） */
   function calcDamage(state, unit, move, targetPos, opts) {
@@ -1170,7 +1178,7 @@
     const L = (label, value) => br.lines.push([label, value]);
     if (unit.ko) return { zero: '拍組已瀕死', min: 0, max: 0, avg: 0, lines: [] };
     if (!e || e.ko) return { zero: '目標已被打倒', min: 0, max: 0, avg: 0, lines: [] };
-    move = moveInForm(unit, move);
+    move = moveAgainst(unit, moveInForm(unit, move), e);
     const type = opts.typeOverride || move.type;
     const fieldType = type === 'stellar' ? 'normal' : type;
     const se = type === e.weak;
@@ -1198,6 +1206,8 @@
     let basePow = powerAtLevel(move.power, lvl, unit.sa, unit.role, kind);
     if (kind === 'sync' && hasExRole(unit, 'tech')) basePow = Math.floor(basePow * 1.5);
     const gridPow = unit.gridPower[move.id] || 0;
+    const typePassive = weaknessTypePassive(unit, move, e);
+    if (typePassive) L('招式屬性', `${TYPE_ZH[type]}（${typePassive.name}）`);
     L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa ? `、超覺醒 ${unit.sa}` : ''}：${basePow}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
 
     const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);
@@ -1761,6 +1771,9 @@
 
     // 傷害
     const tg = targetsOf(state, move, action, u);
+    // 選定的目標（全體招式也是，條件和「對手」單體效果都看它）；選的已經倒下就用第一個打得到的
+    const target = tg.includes(action.target) ? action.target : tg[0] || action.target;
+    move = moveAgainst(u, move, state.enemies[target]);
     const n = tg.length;
     const isAttack = move.cat === 'phys' || move.cat === 'spec';
     // 指定沒命中（action.miss）：只有不是必中的寶可夢招式會沒命中，拍組招式和極巨化招式一定命中
@@ -1809,8 +1822,7 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    // target 是選定的目標（全體招式也是，條件和「對手」單體效果都看它）；選的已經倒下就用第一個打得到的
-    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target: tg.includes(action.target) ? action.target : tg[0] || action.target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { actor: u, kind, move, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
@@ -2210,6 +2222,6 @@
   return {
     FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, targetsAllByPassive, terastallize, megaEvolve, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

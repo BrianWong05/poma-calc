@@ -692,4 +692,11 @@ t('對手卡片的能力欄位：看對手防禦的特殊招式（卡露妮（�
   assert.deepStrictEqual([plain.cats, plain.defs], [['spec'], ['spd']]);
 });
 
+t('對手卡片的屬性抵抗：鬥也的攻擊招式會變成對手的弱點屬性，那個屬性也要列', () => {
+  const id = '10020100000', pair = require(path.join(root, 'data', 'pairs', id + '.js'));
+  const types = weak => M.run(ctx({ gym: { ...G, leaders: G.leaders.map(l => ({ ...l, weakKey: weak })) }, pairs: { [id]: pair },
+    team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions: [] })).profile.types;
+  assert.deepStrictEqual([types('fire'), types('grass'), types('bug')], [['bug', 'fire'], ['bug'], ['bug']]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
