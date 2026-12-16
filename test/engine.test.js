@@ -4521,6 +4521,7 @@ t('揮指：計量槽只扣自己的，抽到的攻擊會用掉必中要害、�
       const st = metronome(id, { randomAssume, gaugeStart: 3 });
       st.units[0].critNext = true;
       st.units[0].passives = st.units[0].passives.filter(p => p.name !== '做生意的機會');   // 攻擊成功時計量槽 +1
+      st.units[0].moves = st.units[0].moves.map(m => ({ ...m, onUse: m.onUse?.filter(e => e.op !== 'randomOne') }));   // 抽到招式計量槽加速狀態
       useMove(st, metroId(id));
       return st;
     });
@@ -4638,6 +4639,28 @@ t('揮指本身是變化招式：「使出變化招式時」在攻擊之後發�
     const rate = Object.fromEntries(only(6053, name, () => useMove(st, 6053)).hits[0].d.lines)['倍率'];
     assert.strictEqual(/效果絕佳/.test(rate), weak === 'fairy', `${name} ${weak}`);
   }
+});
+
+t('望羅「妙技・揮指」：另外隨機發動一種追加效果，種類和機率照 Serebii', () => {
+  const run = (randomAssume, randomSeed) => {
+    const st = metronome(VOLO, { randomAssume, randomSeed }), r = useMove(st, 6053), up = st.units.filter(Boolean).map(u => [u.upNext.phys, u.upNext.spec]);
+    return { st, r, up, accel: !!st.field.gaugeAccel, guard: !!st.field.statGuard, move: drawn(r)?.[2], pick: r.events.filter(x => /隨機抽選.*(我方場地|沒有發生)/.test(x) && !x.startsWith('［')) };
+  };
+  const skip = run('skip'), best = run('best');
+  assert.deepStrictEqual([skip.accel, skip.guard, skip.pick], [false, false, ['隨機抽選的效果，假設沒有發生']]);
+  assert.deepStrictEqual([best.accel, best.guard, best.pick], [true, false, ['隨機抽選，當作抽到對傷害最有利的「我方場地變成招式計量槽加速狀態」']]);
+  const seen = {}, both = new Set();
+  for (let seed = 1; seed <= 600; seed++) {
+    const r = run('roll', seed), [, got, pct] = /^隨機抽選，擲骰抽到「(.+)」（機率 (\d+)%）$/.exec(r.pick.join('\n'));
+    assert.deepStrictEqual([r.accel, r.guard], [got === '我方場地變成招式計量槽加速狀態', got === '我方場地變成能力下降防禦狀態'], got);
+    assert.deepStrictEqual(r.up[1], skip.up[1], '下次增強一定會加');
+    assert.strictEqual(+pct, 17);
+    seen[got] = (seen[got] || 0) + 1;
+    both.add(r.move + got);
+  }
+  assert.deepStrictEqual(Object.keys(seen).sort(), ['招式計量槽加速狀態', '減輕物理傷害狀態（未模擬）', '減輕特殊傷害狀態（未模擬）', '要害防禦狀態（未模擬）', '能力下降防禦狀態', '異常狀態防禦狀態（未模擬）'].map(x => '我方場地變成' + x).sort());
+  for (const [k, n] of Object.entries(seen)) assert.ok(n > 60 && n < 145, `${k} ${n}`);
+  assert.ok(both.size > 50, '招式和追加效果各抽各的');
 });
 
 t('阿響：石盤「對手中寶可夢變化招式時防禦下降９」只有瞪眼會觸發，給我方的龍淚之求雨不會', () => {
