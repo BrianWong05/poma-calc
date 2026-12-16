@@ -2128,15 +2128,15 @@ t('烏栗：被動「依對手能力降幅拍組招式威力提升」對手所�
   assert.strictEqual(bonus(), 120);
 });
 
-t('大吾（2021週年慶）：含要害率的 45 階升幅，只增強寶可夢招式', () => {
-  const pair = require('../data/pairs/10090500000.js');
-  const st = rosterBattle('10090500000');
+for (const id of ['10090500000', '10012100000']) t(`${realPair(id).short}：含要害率的 45 階升幅，只增強寶可夢招式`, () => {
+  const pair = realPair(id);
+  const st = rosterBattle(id);
   const u = st.units[0];
   const bonus = move => {
     const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
     return Number(JSON.stringify(lines).match(/依能力升幅威力提升 \+(\d+)%/)?.[1] || 0);
   };
-  Object.assign(u.stages, { crit: 0, def: -6 });
+  Object.assign(u.stages, { atk: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0, def: -6 });
   assert.strictEqual(bonus(pair.moves[0]), 0);
   u.stages.spe = 6;
   assert.strictEqual(bonus(pair.moves[0]), 15);
@@ -2146,6 +2146,54 @@ t('大吾（2021週年慶）：含要害率的 45 階升幅，只增強寶可夢
   u.stages.crit = 3;
   assert.strictEqual(bonus(pair.moves[0]), 110);
   assert.strictEqual(bonus(pair.sync), 0);
+});
+
+for (const [id, cell] of [['10109400000'], ['10004100000', 1000410022], ['10012100000', 1001210044], ['10016400000', 1001640016],
+  ['10031400000', 1003140024], ['10048800001', 1800101956], ['10066010000', 1006601025], ['10096100000', 1009610016],
+  ['10129400000', 1012940034], ['10298000000', 1029800050]]) t(`${realPair(id).short}：依能力升幅拍組招式↑ 看七項能力和要害率的升幅合計，18 階達到 +120%`, () => {
+  const pair = realPair(id), st = cell ? gridBattle(id, [cell]) : rosterBattle(id), u = st.units[0];
+  const bonus = move => {
+    const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
+    return Number(JSON.stringify(lines).match(/依能力升幅拍組招式↑ \+(\d+)%/)?.[1] || 0);
+  };
+  const raise = stages => Object.assign(u.stages, { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 }, stages);
+  for (const [stages, expected] of [[{}, 0], [{ spe: -6 }, 0], [{ atk: 6 }, 40], [{ def: 6 }, 40], [{ crit: 3 }, 20],
+    [{ atk: 6, def: 6, crit: 3, spd: -6 }, 100], [{ atk: 6, def: 6, spe: 6 }, 120], [{ atk: 6, def: 6, spe: 6, crit: 3 }, 120]]) {
+    raise(stages);
+    assert.strictEqual(bonus(pair.sync), expected, JSON.stringify(stages));
+    assert.strictEqual(bonus(pair.moves[0]), 0);
+  }
+});
+
+t('依對手能力降幅威力↑：艾莉絲（冠軍）、小光（2021春季）、鳴依（觀光大使）都看七項能力的降幅合計，只增強寶可夢招式', () => {
+  const STATS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+  for (const id of ['10092800000', '10116400000', '10101410000']) {
+    const pair = realPair(id);
+    const st = rosterBattle(id);
+    const u = st.units[0];
+    const foe = st.enemies.center;
+    const bonus = move => {
+      const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
+      return Number(JSON.stringify(lines).match(/依對手能力降幅威力↑ \+(\d+)%/)?.[1] || 0);
+    };
+    const attacks = pair.moves.filter(m => m.power && m.cat !== 'status');
+    const lower = stages => Object.assign(foe.stages, Object.fromEntries(STATS.map(k => [k, 0])), stages);
+    assert.ok(attacks.length, id);
+    for (const move of attacks) {
+      const label = `${id} ${move.name}`;
+      lower({});
+      assert.strictEqual(bonus(move), 0, label);
+      for (const k of STATS) {
+        lower({ [k]: -6 });
+        assert.strictEqual(bonus(move), 15, `${label} ${k}`);
+      }
+      lower({ atk: -6, spe: -6, eva: -6, def: 6 });
+      assert.strictEqual(bonus(move), 46, label);
+      lower(Object.fromEntries(STATS.map(k => [k, -6])));
+      assert.strictEqual(bonus(move), 108, label);
+    }
+    assert.strictEqual(bonus(pair.sync), 0, id);
+  }
 });
 
 t('阿爾套裝N：兩種暗黑爆破命中後必定降低目標命中率六階', () => {
@@ -2203,7 +2251,9 @@ t('阿爾套裝娜姿：精神強念・神識按目標降幅每階增加 10%，�
 });
 
 t('Pasionavi：拍組招式依自己能力升幅或目標降幅，18 階達到 2.2 倍', () => {
-  for (const id of ['10090100000', '10142000000', '10017900000', '10089400000', '10130900000']) {
+  const ids = ['10090100000', '10142000000', '10017900000', '10089400000', '10130900000',
+    '10024400000', '10092800000', '10106800000', '10116400000', '10247800000', '10263000000'];
+  for (const id of ids) {
     const st = rosterBattle(id);
     const sync = require('../data/pairs/' + id + '.js').sync;
     const self = id === '10090100000';
