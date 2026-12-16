@@ -200,16 +200,8 @@
       "gauge": 0,
       "uses": 0,
       "target": "opp1",
-      "powerByTargetDrops": [
-        "atk",
-        "def",
-        "spa",
-        "spd",
-        "spe",
-        "acc",
-        "eva"
-      ],
-      "notes": "「對手的能力降低得越多，威力就越大」：遊戲資料沒有倍率數字，依引擎的 powerByTargetDrops 計算（對手七項能力降幅合計 ÷ 42，威力最多 ×2），與其他同類拍組招式的既有編碼相同。"
+      "syncByTotalStages": "enemy",
+      "notes": "「對手的能力降低得越多，威力就越大」遊戲資料沒有倍率數字，依 Pasionavi 和 ScipocketEX，目標能力降幅合計每階 +120% ÷ 18，18 階達到 ×2.2。"
     },
     "max": null,
     "passives": [
