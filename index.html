@@ -271,6 +271,8 @@ button.hex:focus-visible::before { inset: 4px; }
 /* 拍組圖原檔 128px，手機畫 64px、寬螢幕 80px；換過型態的加框，標記掛在上緣 */
 .act > .face { grid-area: face; position: relative; display: grid; place-items: center; width: var(--face); height: var(--face); border-radius: var(--radius-row); background: var(--color-fill); font-size: var(--text-sm); color: var(--color-muted); }
 .act.is-mega > .face, .act.is-tera > .face { box-shadow: 0 0 0 2px var(--form-c); }
+.act > .face .foe-portraits { width: 100%; height: 100%; --badge-size: calc(var(--face) * .45); }
+.act > .face .foe-portraits .pokemon { width: var(--badge-size); height: var(--badge-size); }
 .act > .face img { width: 100%; height: 100%; object-fit: contain; }
 .act > .face .n { position: absolute; left: -.375rem; bottom: -.375rem; display: grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding-inline: var(--space-3xs); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-card); font-family: var(--font-display); font-size: var(--text-xs); }
 .act > .face .form-badge { position: absolute; top: -.625rem; left: 50%; translate: -50%; padding-inline: var(--space-4xs) var(--space-3xs); line-height: 1.5; }
@@ -1048,10 +1050,13 @@ function openingFlag(fk, label, overrides, key, base, icon = key) {
 }
 const ovRow = (label, changed, baseText, control, hint) => h('div', { class: 'rowc' }, h('span', { class: 'lab' }, label, changed ? h('small', null, `開場是 ${baseText}`) : hint ? h('small', { class: 'is-hint' }, hint) : null), control);
 
-function unitHead(kind, id, pos, name, sum, open, form) {
-  const portraits = kind === 'foe' && S.mode === 'gym' && typeof Gym5Portraits !== 'undefined' && Gym5Portraits?.[S.leader]?.[name];
-  const icons = portraits && h('span', { class: 'foe-portraits', 'aria-hidden': 'true' },
+function foePortrait(name) {
+  const portraits = S.mode === 'gym' && typeof Gym5Portraits !== 'undefined' && Gym5Portraits?.[S.leader]?.[name];
+  return portraits && h('span', { class: 'foe-portraits', 'aria-hidden': 'true' },
     portraits.map((actor, i) => h('img', { class: i ? 'pokemon' : 'trainer', src: 'data/foes/' + actor + '.png', alt: '', onerror: e => e.currentTarget.remove() })));
+}
+function unitHead(kind, id, pos, name, sum, open, form) {
+  const icons = kind === 'foe' && foePortrait(name);
   const kids = [h('span', { class: 'pos' }, pos), icons, h('span', { class: 'nm' }, name), formBadge(form), sum ? h('span', { class: 'sum num' }, sum) : null];
   if (WIDE.matches) return h('div', { class: 'unit-h' }, kids);
   return h('button', { type: 'button', class: 'unit-h', 'aria-expanded': String(open), 'data-fk': `head:${kind}:${id}`, onclick: () => { S.open[kind] = open ? null : id; render(); } },
@@ -1710,7 +1715,7 @@ function actRow(R, s, idx) {
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
   const lead = hitPos.includes(a.target) ? a.target : hitPos[0];
   const form = o && formOf(s);
-  const face = s.foe ? '對手' : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
+  const face = s.foe ? (foePortrait(R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
   const swap = to => () => { S.actions.splice(to, 0, S.actions.splice(idx, 1)[0]); render(); };
   return h('li', { class: 'act card' + (form ? ` is-${form}` : '') },
