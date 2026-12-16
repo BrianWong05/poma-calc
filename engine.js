@@ -2009,7 +2009,7 @@
       }
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
       // 連續攻擊每一下、全體攻擊每隻對手都算一次（依據見 FORMAT.md）。
-      // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己不算，這一點是假設
+      // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己是在封印前使出的，不算
       u.ownHits = (u.ownHits || 0) + landedHits;
       for (const o of state.units) if (o) o.teamHits = (o.teamHits || 0) + landedHits;
       if (['ownHits', 'teamHits'].includes(move.requires?.k)) u[move.requires.k] = 0;
