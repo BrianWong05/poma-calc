@@ -6198,16 +6198,17 @@ t('莉莉艾（洋裝）「茶會時間！」：全體特攻 +2 一定發動，�
       pairs: { [id]: realPair(id), test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, randomAssume, randomSeed } });
     if (zone) st.field.zone = { type: zone, ex: false, until: st.t + 60 };
     const r = E.act(st, { slot: 0, kind: 'move', moveId: 11189, target: 'center' });
-    return { spa: st.units.filter(Boolean).map(u => u.stages.spa), zone: st.field.zone?.type, accel: !!st.field.gaugeAccel, pick: r.events.filter(x => x.includes('隨機抽選')).join() };
+    return { spa: st.units.filter(Boolean).map(u => u.stages.spa), zone: st.field.zone?.type, ex: !!st.field.zone?.ex, accel: !!st.field.gaugeAccel, pick: r.events.filter(x => x.includes('隨機抽選')).join() };
   };
-  assert.deepStrictEqual(run('skip'), { spa: [2, 2], zone: undefined, accel: false, pick: '隨機抽選的效果，假設沒有發生' });
-  // 當作最有利：計量槽加速，不會換掉隊伍原本的領域
-  assert.deepStrictEqual(run('best', 1, 'dark'), { spa: [2, 2], zone: 'dark', accel: true, pick: '隨機抽選，當作抽到對傷害最有利的「我方場地變成招式計量槽加速狀態」' });
+  assert.deepStrictEqual(run('skip'), { spa: [2, 2], zone: undefined, ex: false, accel: false, pick: '隨機抽選的效果，假設沒有發生' });
+  // 當作最有利：沒有別的領域時取幽靈屬性的領域，有的話不換掉，改取計量槽加速
+  const best = (zone, accel, name) => ({ spa: [2, 2], zone, ex: false, accel, pick: `隨機抽選，當作抽到對傷害最有利的「${name}」` });
+  assert.deepStrictEqual([undefined, 'ghost', 'dark'].map(zone => run('best', 1, zone)), [best('ghost', false, '幽靈領域'), best('ghost', false, '幽靈領域'), best('dark', true, '我方場地變成招式計量槽加速狀態')]);
   // 擲骰：種類和機率照 Serebii，抽到的效果真的發動
   const seen = {};
   for (let seed = 1; seed <= 400; seed++) {
     const r = run('roll', seed), [, got, pct] = /擲骰抽到「(.+)」（機率 (\d+)%）/.exec(r.pick);
-    assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '幽靈領域' ? 'ghost' : undefined, accel: got.includes('計量槽加速'), pick: r.pick });
+    assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '幽靈領域' ? 'ghost' : undefined, ex: false, accel: got.includes('計量槽加速'), pick: r.pick });
     seen[got] = +pct;
   }
   assert.deepStrictEqual(seen, { '我方場地變成異常狀態防禦狀態（未模擬）': 19, '我方場地變成減輕特殊傷害狀態（未模擬）': 19, '我方場地變成減輕物理傷害狀態（未模擬）': 19,

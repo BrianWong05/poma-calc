@@ -158,7 +158,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `cure` | `who` (required), `kinds`, `chance` (0..1, omit if 100%) | 「解除…的異常狀態」: removes these statuses from our pairs. 異常狀態 only: `kinds` = paralysis poison toxic burn sleep freeze; without `kinds` it also removes 畏縮、混亂、束縛. Skipped, without rolling the chance, when there is nothing to remove |
 | `spendUse` | `moveId`, `effects` | 「會減少自己的「傷藥」的使用次數１次並發揮下列所有效果」: uses up one use of that move, then applies `effects`; nothing happens when it has no uses left |
 | `note` | `text` | anything else worth showing in the log |
-| `randomOne` | `of` ([[Effect], …]), `best` (index), `odds` (optional list of weights, one per group; omit when no source gives them) | 「從下列任一追加效果中，隨機發揮１次」: one of the listed effect groups; `best` is the group the encoder judged best for damage (see Random effects) |
+| `randomOne` | `of` ([[Effect], …]), `best` (index), `odds` (optional list of weights, one per group; omit when no source gives them) | 「從下列任一追加效果中，隨機發揮１次」: one of the listed effect groups; `best` is the group the encoder judged best for damage (see Random effects). When that group sets a zone, give a list such as `[5, 3]` that ends with a group without a zone: the first one that does not replace a different zone on the field is used |
 | `hazard` | `type` | 讓對手場地變成某屬性的傷害場地（隱形岩）。只記種類，持續傷害和時間不模擬，設定後一直存在 |
 
 Random effects (the 「隨機抽選的效果」 setting `randomAssume`: `skip` = 當作沒發生, the default; `best` = 當作抽到對傷害最有利的; `roll` = 擲骰抽. Only the calculator page sets `roll`: it sets `chanceAssume: 'roll'` with it and passes `randomSeed`, and each action draws from its own seed. In `roll` mode every listed option is equally likely, since the game data gives no weights, except in a `randomOne` with `odds`):
