@@ -5446,4 +5446,22 @@ t('回復效果的比例和說明一致', () => {
   assert.deepStrictEqual(bad, []);
 });
 
+// ───── 資料錯誤和引擎已經做得到的條件 ─────
+t('水蓮（2026新春）：太晶爆發・青金首次攻擊成功時變成龍之領域，之後不再變', () => {
+  const st = fxBattle('10160400000');
+  const burst = () => E.act(st, { slot: 0, kind: 'move', moveId: 4049, target: 'center' });
+  assert.ok(!st.field.zone);
+  burst();
+  assert.strictEqual(st.field.zone?.type, 'dragon');
+  assert.ok(!st.field.zone.ex);
+  st.field.zone = null;
+  burst();
+  assert.ok(!st.field.zone);
+});
+
+t('艾莉絲（學院）：自己設合眾鬥陣（特殊）時我方全體防禦、特防 +2', () => {
+  const pair = passivePair('10092410000', 99029201);
+  assert.deepStrictEqual([stageDiff(pair, 'def'), stageDiff(pair, 'spd')], [2, 2]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
