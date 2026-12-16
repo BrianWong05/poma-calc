@@ -1174,7 +1174,7 @@ function allyCard(R, i) {
     canMega ? h('div', { class: 'line' }, statusButton(`ally:${i}:mega`, '開場就超級進化', !!o.mega, () => { if (o.mega) delete o.mega; else o.mega = true; })) : null,
     canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（寫「首次上場時」的不會）。') : null,
     foeForm ? h('div', { class: 'line' }, statusButton(`ally:${i}:form`, `開場就是${foeForm.name}`, !!o.form, () => { if (o.form) delete o.form; else o.form = true; })) : null,
-    foeForm ? h('p', { class: 'note' }, `遊戲裡要被對手打到才會變成${foeForm.name}。這一頁的對手不會出招，所以要自己按。`) : null,
+    foeForm ? h('p', { class: 'note' }, `遊戲裡要被對手的${foeForm.by}打到才會變成${foeForm.name}。可以加一筆打這一組的對手行動，也可以按這裡，當作一開始就變了。`) : null,
   ], true));
   const moveLevel = slot.moveLevel || 1;
   body.push(more(`ally:${i}:build`, '培養', [
@@ -1379,7 +1379,7 @@ function actionActorStatus(s, idx) {
   const megaKey = `${prefix}:mega`;
   const mega = before.canMega && (!before.mega || overrides.mega) ? grp('超級進化', h('div', { class: 'line' },
     statusButton(megaKey, '這一筆之前超級進化', !!overrides.mega, () => setOverride('mega', overrides.mega ? null : true)))) : null;
-  // 被對手打到才會換的型態：這一頁的對手不會出招，可以在這一筆之前手動換
+  // 被對手打到才會換的型態：可以加對手行動，也可以在這一筆之前手動換
   const formKey = `${prefix}:form`, foeForm = before.foeForm;
   const form = foeForm && (!foeForm.on || overrides.form) ? grp('型態', h('div', { class: 'line' },
     statusButton(formKey, `這一筆之前變成${foeForm.name}`, !!overrides.form, () => setOverride('form', overrides.form ? null : true)))) : null;
@@ -1626,8 +1626,9 @@ function actRow(R, s, idx) {
   const crit = attacks ? chk(`act:${a.id}:crit`, '擊中要害', fixed ? pc[0] >= 1 : a.crit === '1', v => { a.crit = v ? '1' : '0'; }, fixed, 'sure-crit-next') : null;
   // 必中的招式、拍組招式、極巨化招式不會沒命中，不給勾
   const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, '沒命中', a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
-  // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」這種看屬性的效果才給勾
+  // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
   const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
+  if (s.foeMovePhys) foeTypes.push(chk(`act:${a.id}:foePhys`, '物理招式', a.foeMovePhys === true, v => { if (v) a.foeMovePhys = true; else delete a.foeMovePhys; }));
   // 真的擲骰時：這一筆有擲骰才給「重抽」，只換這一筆的種子
   const reroll = rolling() && s.rolled ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆重新抽`, 'data-fk': `act:${a.id}:reroll`, onclick: () => { a.seed = newSeed(); render(); } }, '重抽') : null;
   const rollNotes = rolling() ? s.events.filter(t => t.includes('擲骰')) : [];
@@ -1788,7 +1789,7 @@ function render() {
       themeNote(R),
       fieldStrip(R)),
     h('section', { class: 'sec', 'aria-label': '行動' },
-      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到時的效果，就加一筆對手行動（不算我方受到的傷害）。')),
+      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。')),
       luckRow(R),
       legacyBoostNotice(),
       R.steps.length ? h('ol', { class: 'acts' }, R.steps.map((s, i) => actRow(R, s, i))) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),

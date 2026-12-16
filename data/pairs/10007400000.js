@@ -274,7 +274,22 @@
         "id": 99010301,
         "name": "畫皮",
         "desc": "對戰中僅限１次，受到招式攻擊時不會產生傷害。該效果發動時，寶可夢將從「化形的樣子」變成「現形的樣子」。",
-        "notes": "形態被動（MonsterBase.formPassiveId）。受到招式攻擊才會變成現形的樣子，計算頁的對手不會出招，所以用手動開關變；「受到招式攻擊時不會產生傷害」不影響輸出，未模擬。"
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "if": {
+              "k": "form",
+              "form": "disguised"
+            },
+            "do": [
+              {
+                "op": "form",
+                "form": "busted"
+              }
+            ]
+          }
+        ],
+        "notes": "形態被動（MonsterBase.formPassiveId）。受到招式攻擊就變成現形的樣子，計算頁也可以手動變；「受到招式攻擊時不會產生傷害」不影響輸出，未模擬。"
       }
     ],
     "saPassive": null,
@@ -1154,7 +1169,7 @@
     "notes": [
       "Trainer 表沒有 exRole 欄位（這組是 2.70 才補上 EX 體系的舊拍組）：Trainer 表 role 3；exRole 4 取自 PoMaTools（sync_meta_list／拍組頁，exRoleDate 2026/07/07）。依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role tech、exRole sprint。",
       "分類 seasonal（季節）：Trainer 表 exclusivity 3、PoMaTools exclusivity 3；首次推出日期取 PoMaTools meta._startDate 1602741600000 → 2020-10-15（UTC）。沒有超覺醒、超級進化、極巨化或太晶化資料。",
-      "謎擬Ｑ的形態（畫皮）：開場是化形的樣子（formId 70021），受到第一次招式攻擊時變成現形的樣子（formId 70022，MonsterVariation form 2，能力倍率皆 100）直到對戰結束；訓練家招式「我們要相親相愛喔！」的效果看當下的樣子。計算頁的對手不會出招，變成現形的樣子要手動選。",
+      "謎擬Ｑ的形態（畫皮）：開場是化形的樣子（formId 70021），受到第一次招式攻擊時變成現形的樣子（formId 70022，MonsterVariation form 2，能力倍率皆 100）直到對戰結束；訓練家招式「我們要相親相愛喔！」的效果看當下的樣子。計算頁可以加一筆對手行動，也可以手動選。",
       "潛靈奇襲為兩段式招式，引擎當作一次攻擊，等待與無敵狀態未模擬（見該招式 notes）。",
       "對手混亂時的威力：吵著要點心之暗影爪「對手混亂時威力提高」的倍率不在資料表，依通用規則 ×2；石盤「對手混亂時威力提升２／３」「對手混亂時拍組招式↑５」依等級 × 10%（拍組招式 +50%）。",
       "石盤「寶可夢出招後速度↑２」「招式後招式計量槽增加」「招式後招式次數回復」的機率（30%／40%）取自遊戲說明，依「有機率的追加效果」設定（預設當作沒發生）。「招式後招式次數回復」掛在訓練家招式上，依規則用 afterTrainer 加 moveId。",

@@ -422,6 +422,7 @@
         if (tr.moveType && (!ctx.move || ctx.move.type !== tr.moveType)) continue;
         if (tr.zoneType && tr.zoneType !== ctx.zoneType) continue;
         if (tr.foeMoveType && tr.foeMoveType !== ctx.foeMoveType) continue;   // 「受到Ｘ屬性的招式攻擊時」
+        if (tr.foeMoveCat && tr.foeMoveCat !== ctx.foeMoveCat) continue;   // 「受到物理招式攻擊時」
         // 「下次…威力增強首次變成Ｎ階段以上時」：這次提高才跨過 N 階的才算
         if (tr.boost && !(tr.boost === ctx.boost && ctx.from < tr.reach && unit.upNext[tr.boost] >= tr.reach)) continue;
         if (tr.otherOnly && ctx.self) continue;
@@ -1882,7 +1883,7 @@
     if (kind === 'sync') fire(state, u, 'beforeSync', { actor: u, kind, move, notFirst: u.firstSyncDone });
     // beforeMove（「在使出水屬性的招式前，會讓自己的拍組招式和部分被動技能變化」）：這一招就照變化後的被動算
     if (kind === 'move') fire(state, u, 'beforeMove', { actor: u, kind, move });
-    const form = u.form, hpPct = u.hpPct;
+    const hpPct = u.hpPct;
     // 這一招打出去當下的樣子（拍組招式打完才太晶化的，這一招不算）
     res.mega = !!u.mega; res.tera = !!u.tera;
     // 6★EX 場地型：第一次拍組招式之前，設定和拍組招式同屬性的場地效果（持續時間較長）
@@ -1914,12 +1915,13 @@
     }
 
     // 計量槽：等到夠用再出招
-    const cost = moveGaugeCost(u, move);
+    let cost = moveGaugeCost(u, move);
     if (cost > state.gaugeMax) res.warn.push(`計量槽上限 ${state.gaugeMax} 格，放不出需要 ${cost} 格的招式`);
     if (cost > state.gauge) {
-      // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）
-      res.waits = waitFor(state, () => (cost - state.gauge) * secPerBar(state));
+      // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）；被打到而變成消耗０狀態時不用再等
+      res.waits = waitFor(state, () => ((cost = moveGaugeCost(u, move)) - state.gauge) * secPerBar(state));
     }
+    const form = u.form;   // 等待的期間被打到，可能換了型態
     if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
     expireField(state);
     expireStatus(state);
@@ -2121,9 +2123,14 @@
   const statGuarded = (state, u, stat, byFoe) => !reversesDrop(u)
     && ((byFoe && state.field.statGuard?.until > state.t) || guarded(state, u, 'statImmune', 'teamStatImmune', stat));
   /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null）。能力降低（或反轉）的拍組記進 dropped */
-  function hitUs(state, u, fx, dropped) {
+  function hitUs(state, u, fx, dropped, odds) {
     const cfg = state.cfg;
-    if (fx.chance != null && fx.chance < 1 && !chanceHappens(state, fx.chance)) return null;
+    if (fx.chance != null && fx.chance < 1) {
+      const happened = chanceHappens(state, fx.chance), text = `${fx.stat ? STAT_ZH[fx.stat] + (fx.n > 0 ? '+' : '') + fx.n : STATUS_ZH[fx.status]}機率 ${Math.round(fx.chance * 100)}%，`;
+      if (cfg.chanceAssume === 'roll') odds.add(`${u.name}${text}擲骰${happened ? '發生了' : '沒有發生'}`);
+      else if (!happened) odds.add(`${text}假設沒有發生`);
+      if (!happened) return null;
+    }
     if (fx.stat) {
       if (fx.n < 0 && statGuarded(state, u, fx.stat, true)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
@@ -2153,11 +2160,12 @@
     }
   }
 
-  /** targets 被位置 pos 的對手打到（sync＝對手的拍組招式）：記次數，發動「受到攻擊時」的效果 */
-  function takeHits(state, targets, pos, sync, foeMoveType) {
+  /** targets 被位置 pos 的對手用招式 m 打到（sync＝對手的拍組招式）：記次數，發動「受到攻擊時」的效果 */
+  function takeHits(state, targets, pos, m, sync) {
+    const foeMoveCat = m.cat === '物理' ? 'phys' : 'spec';
     for (const u of targets) {
       if (!sync) u.foeHits = (u.foeHits || 0) + 1;
-      fire(state, u, sync ? 'hitBySync' : 'hitByMove', { actor: u, hitTargets: [pos], foeMoveType });
+      fire(state, u, sync ? 'hitBySync' : 'hitByMove', { actor: u, hitTargets: [pos], foeMoveType: m.typeKey, foeMoveCat });
       fireAll(state, 'teamHit', { actor: u, hitTargets: [pos] });
     }
   }
@@ -2191,7 +2199,7 @@
     const one = state.units[opts.slot ?? POS_IDX[pos]];
     if (opts.all ?? (isSync || m.target === '全體')) targets = us;
     else if (m.target === '單體') targets = [alive(one) ? one : us[0]];
-    const out = [], dropped = [];
+    const out = [], dropped = [], odds = new Set();   // odds：有機率的追加效果有沒有發生
     const gym = state.setup.gym;
     for (const fx of (gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
       if (fx.who === 'foeTeam') {
@@ -2200,26 +2208,27 @@
       } else if (fx.who === 'field') {
         const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec, byEnemy: true });
         out.push(message || `${TYPE_ZH[fx.terrain]}場地`);
-      } else for (const u of targets) { const r = hitUs(state, u, fx, dropped); if (r) out.push(r); }
+      } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds); if (r) out.push(r); }
     }
     const round = state.setup.round;
     for (const p of (state.mech.onUs || [])) {
       if (round < p.from || (p.unit === 'center' && pos !== 'center')) continue;
       if (p.on === 'attack' && !(isAttack && !isSync)) continue;
       if (p.on === 'sync' && !isSync) continue;
-      for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx, dropped); if (r) out.push(`［${p.name}］${r}`); }
+      for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx, dropped, odds); if (r) out.push(`［${p.name}］${r}`); }
     }
     const tgtTxt = targets.length === us.length && targets.length > 1 ? '我方全體' : targets.map(u => u.name).join('、');
     // 錄影實測：對手道具類招式約 4.1 秒；對手拍組招式只有「要認真了！」橫幅算時間，約 1.5 秒
     state.lastFoeAnim = isSync ? state.cfg.foeSyncAnim : foeAnim(state, m.zh);
     state.foeActs.push({ pos, mon: e.mon, move: m.zh, sync: isSync, target: tgtTxt, fx: out, sec: state.lastFoeAnim });
     note(state, `${e.mon}使出${isSync ? '拍組招式' : ''}「${m.zh}」${tgtTxt ? '→' + tgtTxt : ''}${out.length ? '：' + out.join('、') : ''}`);
+    for (const text of odds) note(state, text);
     if (isSync) { state.foeSyncBuff += 1; note(state, `對手的氣魄 → ${state.foeSyncBuff}`); }
     // 對手出招時觸發的效果，不算進我方這一招的動畫時間
     const anim = state.anim;
     state.anim = null;
     for (const u of dropped) fire(state, u, 'ownStatDrop', { actor: u });
-    if (isAttack) takeHits(state, targets, pos, isSync, m.typeKey);
+    if (isAttack) takeHits(state, targets, pos, m, isSync);
     state.anim = anim;
   }
   function foeNext(state, pos, e) {
