@@ -106,9 +106,12 @@ Open conditions (【開放條件】…【封印條件】…): the field depends 
 - A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
 - 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
 - 自己使出Ｎ次招式時 with the seal 無: `requires: { k: 'ownMoves', n: N }` (the user's Pokémon moves, trainer moves and items).
+- 自己使出１次訓練家招式時 with the seal 無: `requires` with a `cast` for each of the pair's trainer moves and items, joined by `or`.
+- 自己使出１次拍組招式時 with the seal 無: `requires: 'ownSyncUsed'`.
+- 自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時: `requires: { k: 'ownActions', n: N }`.
 - 封印狀態下自己／我方使出招式攻擊命中Ｎ次時 with the seal 使出此招式時: `requires: { k: 'ownHits', n: N }` / `{ k: 'teamHits', n: N }`. Using the move starts the count again. Every hit of a 連續 move counts, and a move that hits several foes counts once for each foe. The move itself does not count towards the next time, because it is used before it seals. The game data does not say this; a player confirmed all three (2026-12-16).
 - 我方的寶可夢使出Ｎ次招式時: `requires: { k: 'teamMoves', n: N }`. Without 「寶可夢」 (我方使出Ｎ次招式時) add `trainer: true`, so trainer moves and items count too. With the seal 使出此招式時 add `reseal: true`: the count starts again after the move is used (the move itself does not count).
-- The seal is 使出此招式時: `lockedUntilTeamSync: true` (我方隊伍使出１次拍組招式時), `lockedUntilOwnSync: true` (自己使出１次拍組招式時) or `lockedUntilOwnMove` (自己使出１次招式時: `true`; 自己的寶可夢使出１次招式時: `'move'`; 自己使出１次訓練家招式時: `'trainer'`, items count too; 使出「X」時: the id of X). For `'move'`, `'trainer'` and an id also give `requiresLabel`.
+- The seal is 使出此招式時: `lockedUntilTeamSync` (我方隊伍使出１次拍組招式時: `true`; 我方隊伍使出１次拍組極巨化招式時: `'max'`), `lockedUntilOwnSync: true` (自己使出１次拍組招式時) or `lockedUntilOwnMove` (自己使出１次招式時: `true`; 自己的寶可夢使出１次招式時: `'move'`; 自己使出１次訓練家招式時: `'trainer'`, items count too; 使出「X」時: the id of X). For `'move'`, `'trainer'` and an id also give `requiresLabel`.
 - What the engine cannot check (受到Ｎ次招式攻擊時) is treated as open; say so in `notes`.
 
 While a pair is terastallized the engine multiplies its Pokémon moves and buddy moves of the pair's `type` (the Tera Type) by 1.5 on its own; the tera move and sync moves are not boosted. Do not put this ×1.5 on the moves. A Stellar form's ×2 is the move's own `teraOverride.powerMultiplier`. The engine applies this form multiplier to the move's own power before the grid's 「威力+N」 is added (220×2＋2, checked against in-game damage).

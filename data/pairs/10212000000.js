@@ -174,10 +174,19 @@
           }
         ],
         "requires": {
-          "k": "cast",
-          "moveId": 12120
+          "k": "or",
+          "of": [
+            {
+              "k": "cast",
+              "moveId": 12120
+            },
+            {
+              "k": "cast",
+              "moveId": 19160
+            }
+          ]
         },
-        "requiresLabel": "須先使出看是誰比較強！"
+        "requiresLabel": "自己使出１次訓練家招式時"
       },
       {
         "id": 12120,

@@ -1210,6 +1210,7 @@
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
+      case 'ownActions': return Object.values(unit.casts || {}).reduce((a, b) => a + b, 0) >= c.n;   // 「自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時」
       case 'ownHits': case 'teamHits': return (unit[c.k] || 0) >= c.n;   // 「封印狀態下自己／我方使出招式攻擊命中Ｎ次時」
       // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方使出Ｎ次招式時」），訓練家招式和道具也算
       case 'teamMoves': return teamMoveCount(state, c) - (unit.teamMovesAtSeal || 0) >= c.n;
@@ -1704,7 +1705,7 @@
     return '';
   }
 
-  const openLabel = m => m.lockedUntilTeamSync ? '我方隊伍使出１次拍組招式時' : m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
+  const openLabel = m => m.lockedUntilTeamSync ? `我方隊伍使出１次拍組${m.lockedUntilTeamSync === 'max' ? '極巨化' : ''}招式時` : m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
 
   function moveGaugeCost(unit, move) {
     if (unit.freeNext || unit.chargingMove === move.id) return 0;
@@ -1993,10 +1994,11 @@
       if (first && u.slot.ex6) ex6Effect(state, u, u.role);
       if (first && u.slot.exRole && u.exRole) ex6Effect(state, u, u.exRole);
       // 開放「隊伍使出拍組招式時」開放的招式
-      for (const o of state.units) if (o) for (const m of o.moves) if (m.lockedUntilTeamSync) o.open[m.id] = true;
+      for (const o of state.units) if (o) for (const m of o.moves) if (m.lockedUntilTeamSync === true) o.open[m.id] = true;
       fireAll(state, 'teamSync', ctx);
     } else if (kind === 'max') {
       state.teamMaxUsed = true; u.maxUsed = true;
+      for (const o of state.units) if (o) for (const m of o.moves) if (m.lockedUntilTeamSync === 'max') o.open[m.id] = true;
       fire(state, u, 'afterMax', ctx);
     } else if (kind === 'trainer') {
       fire(state, u, 'afterTrainer', ctx);

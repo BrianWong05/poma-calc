@@ -4411,7 +4411,7 @@ t('海神之守住：我方全體回復 20%，妖精領域時 30%', () => {
 });
 
 t('攻擊、拍組招式附帶的回復和隊伍使出拍組招式後的回復', () => {
-  const hit = (id, moveId) => { const st = healTeam(id); useMove(st, moveId); return hpOf(st); };
+  const hit = (id, moveId) => { const st = healTeam(id); st.units[0].casts = { [moveId]: 5 }; useMove(st, moveId); return hpOf(st); };
   assert.deepStrictEqual(hit('10134000000', 6028), [60, 10, 10]);   // Ｇ・終極衝擊
   assert.deepStrictEqual(hit('10120110000', 6249), [30, 10, 10]);   // 流星光束・浮月
   const sync = id => { const st = healTeam(id); syncNow(st); return hpOf(st); };
@@ -4950,15 +4950,49 @@ t('「尚未開放」的提示用官方說明的原文', () => {
   assert.deepStrictEqual(bad, []);
 });
 
+t('開放條件：蕃石郎的道具也算訓練家招式；桄榔要自己行動５次，拍組招式和極巨化招式也算；赫普（轟擂金剛猩）要隊伍使出拍組極巨化招式', () => {
+  const benga = (...uses) => lockedAfter('10212000000', 6122, uses);
+  assert.deepStrictEqual([benga(), benga([522], ROCK_TOMB), benga([19160]), benga([12120]), benga([19160], [6122])], [true, true, false, false, false]);
+
+  // steps 的每一項：招式，或 [格子, 'sync' | 'max']
+  const locked = (ids, buddy, steps) => {
+    const st = squad(ids);
+    return steps.map(step => {
+      st.gauge = 6; st.syncCd = 0;
+      if (Array.isArray(step)) E.act(st, { slot: step[0], kind: step[1], moveId: st.units[step[0]][step[1]].id, target: 'center' });
+      else if (step) useAny(st, step);
+      return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
+    });
+  };
+  const palmer = steps => locked(['10134000000', '10212000000'], 6028, steps);
+  assert.deepStrictEqual(palmer([462, 19510, 11340, [0, 'sync'], [1, 'max'], [0, 'max']]), [true, true, true, true, true, false]);   // 隊友的不算
+  assert.deepStrictEqual(palmer([462, 462, 462, 462, 462]), [true, true, true, true, false]);
+  const hop = steps => locked(['10244000001', '10212000000'], 6102, steps);
+  assert.deepStrictEqual(hop([0, 778, [0, 'sync'], [1, 'max'], 6102, [0, 'max'], 6102]), [true, true, true, false, true, false, true]);
+  assert.deepStrictEqual(locked(['10192400000', '10212000000'], 6236, [[1, 'max'], [1, 'sync']]), [true, false]);   // 赤焰松（2026秋季）寫的是「拍組招式」，極巨化招式不算
+});
+
+t('封印條件：梧桐使出後不會再次封印，瑪俐（學院）的攻擊不再提高就封印', () => {
+  const paulo = squad(['10064010000']), why = (st, id) => E.availableActions(st, 0).find(x => x.move.id === id).why;
+  assert.strictEqual(why(paulo, 6029), '尚未開放（自己使出１次拍組招式時）');
+  paulo.syncCd = 0; E.act(paulo, { slot: 0, kind: 'sync', moveId: paulo.units[0].sync.id, target: 'center' });
+  useMove(paulo, 6029); paulo.units[0].uses[6029] = 0;
+  assert.strictEqual(why(paulo, 6029), '');
+  const marnie = squad(['10245420000']);
+  assert.deepStrictEqual([0, 1, 0].map(n => { marnie.units[0].stages.atk = 0; if (n) E.act(marnie, { slot: 0, kind: 'trainer', moveId: 12452, target: 'center' }); return !!why(marnie, 6117); }), [true, false, true]);
+});
+
 t('同步招式會不會再次封印，和官方說明的【封印條件】一致', () => {
   const bad = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
     for (const m of p.moves) {
-      const [, open, seal] = (m.group === 'buddy' && m.uses !== 1 && (m.desc || '').match(/^【開放條件】(.*?)【封印條件】(無|使出此招式時)/)) || [];
-      if (!open || !/使出|命中/.test(open) || m.id === 6102) continue;   // 只能用 1 次的不比，用完就沒有了；6102：赫普（轟擂金剛猩）的「使出拍組極巨化招式」還沒有編碼
+      const [, open, seal] = (m.group === 'buddy' && (m.desc || '').match(/^【開放條件】(.*?)【封印條件】(無|.*?時)/)) || [];
+      if ((m.opensOnceStatRaised && seal !== '無') || (m.requiresRaisedStat && seal === '無')) bad.push(`${p.short} ${m.name}`);
+      if (!/使出|命中/.test(open)) continue;
       const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits'].includes(m.requires?.k));
-      if (!(reseals || m.requires) || reseals !== (seal !== '無')) bad.push(`${p.short} ${m.name}`);
+      // 只能用 1 次的招式，用完就沒有了，不必再封印
+      if (!(reseals || m.requires) || (seal === '無' ? reseals : !reseals && m.uses !== 1)) bad.push(`${p.short} ${m.name}`);
     }
   }
   assert.deepStrictEqual(bad, []);
