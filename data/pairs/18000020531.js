@@ -457,9 +457,22 @@
         "kind": "passive",
         "effect": {
           "id": 18043201,
-          "notes": "受到招式攻擊時 20% 機率提高自己的防禦 1 階段：引擎不模擬我方被攻擊，未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "def",
+                  "n": 1,
+                  "chance": 0.2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，有２０％的機率會提高自己的防禦１階段。"
       },
       {
@@ -758,9 +771,22 @@
         "kind": "passive",
         "effect": {
           "id": 18043301,
-          "notes": "受到招式攻擊時 20% 機率提高自己的特防 1 階段：引擎不模擬我方被攻擊，未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spd",
+                  "n": 1,
+                  "chance": 0.2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，有２０％的機率會提高自己的特防１階段。"
       },
       {
@@ -964,7 +990,7 @@
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null，也沒有 megaScale／teraScale；也沒有專屬幸運技能（PotentialItem 沒有這組拍組的列）。",
       "「要害攻擊Ｇ＋」在 Move 表是 user=Pokemon、u3=2、不耗計量槽、使用次數 2，編成 group \"item\"（引擎當訓練家招式，觸發 afterTrainer）；「鐵紺色正義」是訓練家招式（user=Trainer，使用次數 2），石盤上綁在這兩招的被動都用 afterTrainer。",
       "「聖劍」無視對手能力提升的效果、「碎岩」之外的招式沒有追加效果；被動「寶可夢出招後速度↑Ｇ４」（50%）、石盤「招式後招式計量槽增加」（20%／40%）、「招式後招式次數回復３」（40%）都依「有機率的追加效果」設定表示（預設當作沒發生）。",
-      "沒有模擬的效果（只影響我方 HP、被攻擊時的反應或狀態，不影響輸出）：無傷上場時挺住／附帶回復、被攻擊時防禦／特防提升、拍組招式後解除異常狀態、碎岩的「寶可夢招式下降Ｇ４」（降能力擴及對手全體）。",
+      "沒有模擬的效果（只影響我方 HP 或狀態，或引擎沒有對應效果）：無傷上場時挺住／附帶回復、拍組招式後解除異常狀態、碎岩的「寶可夢招式下降Ｇ４」（降能力擴及對手全體）。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組拍組的 AbilityPanel 沒有延伸石盤。"
     ]
   };

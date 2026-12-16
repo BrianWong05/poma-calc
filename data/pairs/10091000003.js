@@ -373,9 +373,20 @@
         "kind": "passive",
         "name": "被攻擊時招式計量槽增加４",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 1,
+                  "chance": 0.5
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。"
       },
       {

@@ -5818,6 +5818,69 @@ t('受到招式攻擊時：28 組的被動、石盤、超覺醒、幸運技能�
   }
 });
 
+t('受到招式攻擊時：其餘 34 組只影響計量槽、倒數、自己的能力的被動、石盤', () => {
+  const bar = '計量槽+1', def = 'me def+1', spd = 'me spd+1', eva = 'me eva+1', cd = '倒數-1';
+  for (const [id, part, want] of [
+    ['10005000001', '被攻擊時招式計量槽增加２', bar], ['10008400000', '被攻擊時特防提升４', spd], ['10008400000', '被攻擊時計數加速１', cd], ['10028400000', '被攻擊時招式計量槽增加４', bar],
+    ['10041000002', '被攻擊時招式計量槽增加４', '計量槽+2'], ['10041000002', '被攻擊時防禦提升９', def],   // 計量槽的石盤有 2 格
+    ['10045400000', '被攻擊時招式計量槽增加４', bar], ['10067010000', '', bar], ['10067010000', '被攻擊時防禦提升１', def], ['10067010000', '被攻擊時特防提升１', spd], ['10090900000', '被攻擊時招式計量槽增加４', bar],
+    ['10091000003', '被攻擊時招式計量槽增加４', bar], ['10095400000', '被攻擊時招式計量槽增加３', bar], ['10101420000', '被攻擊時閃避率提升３', eva], ['10101420001', '被攻擊時閃避率提升３', eva],
+    ['10108000000', '被攻擊時招式計量槽增加９', bar], ['10111000000', '被攻擊時招式計量槽增加3', bar], ['10116400000', '被攻擊時防禦提升３', def], ['10116400000', '被攻擊時招式計量槽增加３', bar], ['10118400000', '被攻擊時防禦提升３', def],
+    ['10124000001', '被攻擊時招式計量槽增加9', bar], ['10124400000', '被攻擊時招式計量槽增加９', bar], ['10126400000', '', bar], ['10126400000', '被攻擊時計數加速１', cd], ['10136400000', '被攻擊時招式計量槽增加９', bar],
+    ['10144000000', '', bar], ['10150000002', '被攻擊時招式計量槽增加4', bar], ['10160000002', '', eva], ['10205000000', '', bar], ['10205000000', '被攻擊時防禦提升１', def], ['10205000000', '被攻擊時特防提升１', spd],
+    ['10242400000', '被攻擊時招式計量槽增加９', bar], ['10246900000', '被攻擊時速度提升２階段３', 'me spe+2'], ['10251400000', '', bar], ['10255000001', '被攻擊時招式計量槽增加4', bar], ['10293000000', '被攻擊時招式計量槽增加４', '計量槽+2'],
+    ['10294000000', '被攻擊時招式計量槽增加９', bar], ['18000020521', '被攻擊時防禦提升１', def], ['18000020521', '被攻擊時特防提升１', spd], ['18000020531', '被攻擊時防禦提升１', def], ['18000020531', '被攻擊時特防提升１', spd],
+    ['18000020641', '', 'me 消耗０'], ['18000020641', '被攻擊時防禦提升３', def], ['18000020641', '被攻擊時特防提升３', spd], ['18000020711', '被攻擊時招式計量槽增加４', bar],
+  ]) {
+    const base = takeHit(id), grid = realPair(id).grid.filter(c => c.name === part).map(c => c.cell);   // 同名的石盤全裝
+    assert.strictEqual((part ? takeHit(id, { grid }).filter(x => !base.includes(x)) : base).join(), want, `${id} ${part}`);
+    assert.deepStrictEqual(takeHit(id, { grid, sync: true }), takeHit(id, { sync: true }), `${id} ${part}：拍組招式不算`);
+  }
+  // 歐尼奧（2022秋季）的被動和石盤同名的效果，各加 1 條
+  assert.deepStrictEqual(takeHit('10251400000', { grid: cellsOf('10251400000', '被攻擊時招式計量槽增加２') }), ['計量槽+2']);
+});
+
+t('成也・大木：受到招式攻擊時回復文柚果的使用次數', () => {
+  const st = fxBattle('10138000000', { grid: cellsOf('10138000000', '被攻擊時樹果次數回復2'), config: { chanceAssume: 'apply' } }), used = () => st.units[0].uses[18500] || 0;
+  st.units[0].uses[18500] = 2;
+  E.act(st, foeHit());
+  assert.strictEqual(used(), 1);
+});
+
+t('也慈（阿爾套裝）、阿米：在劇毒／淨空領域受到拍組招式攻擊時回復最大 HP 的 20%', () => {
+  const run = (id, zone, sync) => {
+    const st = battle(null, { leader: 'blue', team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: 'test', level: 1, moveLevel: 1 }, null], pairs: { [id]: realPair(id), test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false } });
+    st.field.zone = zone && { type: zone, ex: false, until: Infinity };
+    E.setAlliesHp(st, [[st.units[0], 60], [st.units[1], 60]]);
+    E.act(st, foeHit({ sync }));
+    return st.units.filter(Boolean).map(u => u.hpPct);
+  };
+  for (const [id, zone, want] of [['10295900000', 'poison', [80, 80]], ['10311000000', 'normal', [80, 60]]])
+    assert.deepStrictEqual([run(id, zone, true), run(id, zone, false), run(id, null, true), run(id, 'fire', true)], [want, [60, 60], [60, 60], [60, 60]], id);
+});
+
+t('受到招式攻擊時：有寫多少的效果都有編碼，機率和說明一致', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  const half = x => x.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      const said = typeof o.desc === 'string' ? half(o.desc).split('。').map(x => /^受到(物理)?招式攻擊時，(?:有(\d+)％的機率)?會(?!減輕|無視|回復[^％]*ＨＰ$)/.exec(x)).filter(Boolean) : [];
+      const does = (o.triggers || o.effect?.triggers || []).filter(x => x.on === 'hitByMove').flatMap(x => x.do), has = e => JSON.stringify(e);
+      if (said.length) n++;
+      if (said.length && does.length < said.length) bad.push(`${pair.short} ${o.name}：沒有編碼`);
+      const want = said.map(m => Number(m[2] || 100) / 100);
+      for (const e of does) if (said.length && !want.includes(e.chance ?? 1)) bad.push(`${pair.short} ${o.name}：${has(e)}`);
+      Object.values(o).forEach(walk);
+    };
+    walk(pair);
+  }
+  assert.ok(n > 80, String(n));
+  assert.deepStrictEqual(bad, []);
+});
+
 t('受到招式攻擊時：有機率的效果照「有機率的追加效果」的設定', () => {
   const run = chanceAssume => {
     const st = fxBattle('10092800000', { grid: cellsOf('10092800000', '被攻擊時攻擊提升３'), config: { chanceAssume } }), was = st.units[0].stages.atk;
