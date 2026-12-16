@@ -2148,8 +2148,10 @@ for (const id of ['10090500000', '10012100000']) t(`${realPair(id).short}：含�
   assert.strictEqual(bonus(pair.sync), 0);
 });
 
-t('南廈（禮服）：依能力升幅拍組招式↑ 看七項能力和要害率的升幅合計，18 階達到 +120%', () => {
-  const id = '10109400000', pair = realPair(id), st = rosterBattle(id), u = st.units[0];
+for (const [id, cell] of [['10109400000'], ['10004100000', 1000410022], ['10012100000', 1001210044], ['10016400000', 1001640016],
+  ['10031400000', 1003140024], ['10048800001', 1800101956], ['10066010000', 1006601025], ['10096100000', 1009610016],
+  ['10129400000', 1012940034], ['10298000000', 1029800050]]) t(`${realPair(id).short}：依能力升幅拍組招式↑ 看七項能力和要害率的升幅合計，18 階達到 +120%`, () => {
+  const pair = realPair(id), st = cell ? gridBattle(id, [cell]) : rosterBattle(id), u = st.units[0];
   const bonus = move => {
     const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
     return Number(JSON.stringify(lines).match(/依能力升幅拍組招式↑ \+(\d+)%/)?.[1] || 0);
