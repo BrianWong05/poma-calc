@@ -2847,11 +2847,9 @@ t('隨機提高全體相同能力：只套用並記錄未滿階的隊員', () =>
   const raise = onHit({ op: 'stat', who: 'allies', randomStat: SEVEN, sameStat: true, n: 1 });
   const r = rndAct([raise], { ally: {}, setup(st) {
     st.units[0].stages.atk = 6;
-    st.units[0].moves.push({ ...rndMove, id: 52, opensOnceStatRaised: 'atk' });
     st.units[1].name = '未滿階隊友';
   } });
   assert.deepStrictEqual([r.u.stages.atk, r.st.units[1].stages.atk], [6, 1]);
-  assert.ok(!r.u.open[52]);
   assert.match(r.events, /未滿階隊友攻擊[+]1/);
   assert.doesNotMatch(r.events, /我方全體攻擊/);
 });
@@ -5069,28 +5067,35 @@ t('同步招式開放門檻、再次封印和提示文字', () => {
 });
 
 t('封印條件是「無」的同步招式，開放條件成立過一次就不再封印', () => {
-  const reset = st => { st.field.circles = {}; st.syncBuff = 0; for (const e of Object.values(st.enemies)) Object.assign(e, { status: {}, rebuff: {} }); };
+  const reset = st => { st.field.circles = {}; st.field.weather = null; st.syncBuff = 0; for (const e of Object.values(st.enemies)) Object.assign(e, { status: {}, rebuff: {} }); };
   const rebuff = st => { st.enemies.left.rebuff = { fire: -1 }; }, ailment = st => { st.enemies.left.status = { burn: { until: Infinity, acts: Infinity } }; };
-  const circle = key => st => { st.field.circles = { [key]: { key } }; }, buff = st => { st.syncBuff = 1; };
+  const circle = key => st => { st.field.circles = { [key]: { key } }; }, buff = st => { st.syncBuff = 1; }, sand = st => { st.field.weather = { key: 'sandstorm' }; };
   for (const [id, move, happen] of [
     ['10098900000', 6242, rebuff], ['10119900000', 6240, rebuff], ['10295900000', 6205, rebuff],
     ['10112910000', 6199, circle('kanto_phys')], ['10145000000', 6156, circle('kanto_phys')], ['10113420000', 6160, circle('johto_spec')],
-    ['10285410000', 6145, ailment], ['10285410000', 6146, ailment], ['10029400000', 6194, buff],
+    ['10285410000', 6145, ailment], ['10285410000', 6146, ailment], ['10029400000', 6194, buff], ['10091900000', 6076, sand],
   ]) {
     const st = squad([id]), m = realPair(id).moves.find(x => x.id === move);
-    reset(st);
+    reset(st); st.units[0].open = {};
     const before = whyLocked(st, move);
     happen(st); E.act(st, { slot: 0, kind: 'wait', seconds: 1 }); reset(st);   // 自己沒有出招，條件成立過就算
     assert.deepStrictEqual([before, whyLocked(st, move)], [`尚未開放（${m.desc.match(/^【開放條件】(.*?)【封印條件】無/)[1]}）`, ''], `${m.name}`);
   }
   // 阿蜜（學院）：別的鬥陣不算；城都鬥陣在同一次行動裡出現又結束也算
-  const lyra = squad(['10113420000']);
-  circle('kanto_spec')(lyra); E.act(lyra, { slot: 0, kind: 'wait', seconds: 1 });
-  assert.notStrictEqual(whyLocked(lyra, 6160), '');
-  lyra.field.circles = {};
-  lyra.cfg.fieldSec = 1; lyra.cfg.gaugeDuringAnim = true;
-  E.act(lyra, { slot: 0, kind: 'trainer', moveId: 8204, target: 'center' });
-  assert.deepStrictEqual([lyra.field.circles, whyLocked(lyra, 6160)], [{}, '']);
+  const jasmine = squad(['10113420000']);
+  circle('kanto_spec')(jasmine); E.act(jasmine, { slot: 0, kind: 'wait', seconds: 1 });
+  assert.notStrictEqual(whyLocked(jasmine, 6160), '');
+  jasmine.field.circles = {};
+  jasmine.cfg.fieldSec = 1; jasmine.cfg.gaugeDuringAnim = true;
+  E.act(jasmine, { slot: 0, kind: 'trainer', moveId: 8204, target: 'center' });
+  assert.deepStrictEqual([jasmine.field.circles, whyLocked(jasmine, 6160)], [{}, '']);
+  // 進場時成立的也算：阿響（冠軍）自己的鬥陣；小銀（冠軍）的沙暴馬上被赤焰松換成晴天，阿爾套裝竹蘭還是開放
+  const ethan = squad(['10112910000']), cynthia = squad(['10091900000', '10133900000', '10192000000']);
+  reset(ethan);
+  assert.deepStrictEqual([whyLocked(ethan, 6199), cynthia.field.weather.key, whyLocked(cynthia, 6076)], ['', 'sunny', '']);
+  // 能力提高過（莉佳（2025春季）的特攻）
+  const erika = squad(['10008410000']), spa = n => { erika.units[0].stages.spa = n; E.act(erika, { slot: 0, kind: 'wait', seconds: 1 }); return whyLocked(erika, 6107); };
+  assert.deepStrictEqual([spa(0), spa(2), spa(0)], ['尚未開放（自己的特攻需要提升）', '', '']);
 });
 
 t('瑪俐（學院）命中時計量槽增加按每一下判定，包括石盤', () => {
@@ -5108,7 +5113,7 @@ t('瑪俐（學院）命中時計量槽增加按每一下判定，包括石盤',
 });
 
 t('同步招式的開放條件欄位只缺美蓉和青木（浴衣）', () => {
-  const FIELDS = ['requires', 'lockedUntilOwnMove', 'lockedUntilOwnSync', 'lockedUntilTeamSync', 'opensOnceStatRaised', 'requiresRaisedStat', 'opensOnceWeather'];
+  const FIELDS = ['requires', 'lockedUntilOwnMove', 'lockedUntilOwnSync', 'lockedUntilTeamSync', 'opensOnceStatRaised', 'requiresRaisedStat'];
   const open = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));

@@ -175,7 +175,12 @@
             }
           }
         ],
-        "opensOnceWeather": "sandstorm"
+        "requires": {
+          "k": "weather",
+          "key": "sandstorm"
+        },
+        "requiresLabel": "天氣變成沙暴時",
+        "opensOnce": true
       },
       {
         "id": 10917,

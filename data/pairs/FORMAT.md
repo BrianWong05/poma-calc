@@ -92,7 +92,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
-  requires: { k: 'not', of: 'pinch' }, requiresLabel: '自己沒有陷入危機時',   // 【開放條件】 (see Open conditions below): sealed while this Cond is false. The label is shown as 「尚未開放（…）」; use the official text. The calculator page still works out the damage of a sealed buddy move and adds that label as a warning; other moves and the simulator are blocked
+  requires: { k: 'not', of: 'pinch' }, requiresLabel: '自己沒有陷入危機時',   // 【開放條件】 (see Open conditions below): sealed while this Cond is false (with `opensOnce: true`, only until it has held once). The label is shown as 「尚未開放（…）」; use the official text. The calculator page still works out the damage of a sealed buddy move and adds that label as a warning; other moves and the simulator are blocked
   overrideIf: { cond: { k: 'form', form: 'dance' }, set: { type: 'fighting' } },   // fields that change while `cond` holds, decided when the move is chosen. `cond` may only look at the pair itself: form, mega, physBoostHigher, physBoost, specialBoost, hasUse (「「文柚果」的剩餘次數為１以上時…攻擊的次數會達到最大」: `set: { hits: 5, hitCount: null }`). When a mega form has another move in that slot (MonsterVariation move1Id–move4Id), put that move in `set` with its own `id`, so the grid cells of that id apply. Older files list both moves in `moves` instead, with `requires: 'notMega'` / `'mega'` and `hideWhenUnavailable: true`; that works too, but such a move cannot have an open condition of its own without being hidden
   anim: 5.94,                       // optional: measured base animation in battle-timer seconds (effect pop-ups are added on top)
   animTotal: 9.3 | [19.0, 13.8],    // optional: measured WHOLE time of the move incl. the pop-ups it always shows;
@@ -104,7 +104,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
 
 Open conditions (【開放條件】…【封印條件】…): the field depends on the seal condition.
 - The seal is the exact opposite (自己沒有陷入危機時 / 自己陷入危機時): `requires`, checked each time the move is chosen. For a status on the foes use `{ k: 'enemyStatus' }`; the `target…` conditions never hold here, because no target is passed.
-- The seal is 無 and the condition can stop holding (我方場地變成任一鬥陣時, 對手的場地上有陷入異常狀態的寶可夢時, 當自己的氣魄為１以上時…): `requires` with `opensOnce: true`. Once the condition has held, whoever caused it, the move stays open. Leave it out when the condition cannot stop holding (moves used, mega evolution).
+- The seal is 無 and the condition can stop holding (我方場地變成任一鬥陣時, 天氣變成沙暴時, 對手的場地上有陷入異常狀態的寶可夢時, 當自己的氣魄為１以上時…): `requires` with `opensOnce: true`. Once the condition has held, whoever caused it, the move stays open. Leave it out when the condition cannot stop holding (moves used, mega evolution).
 - A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
 - 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
 - 自己使出Ｎ次招式時 with the seal 無: `requires: { k: 'ownMoves', n: N }` (the user's Pokémon moves, trainer moves and items).
