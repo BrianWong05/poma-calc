@@ -835,6 +835,29 @@ t('型態變化：對手欄位要列出另一個型態的屬性、分類；清�
   }
 });
 
+t('揮指：計算頁依隨機設定顯示抽到的招式，對手的防禦和特防都要列', () => {
+  for (const [id, key, n, types] of [['10170400000', 'm118', 19, ['fairy']], ['10297000000', 'm6053', 10, ['fairy']]]) {
+    const act = { slot: 0, key, actor: { open: true } }, run = (config, seed) => soloRun(id, [{ ...act, seed }], { rules: [], config });
+    const skip = run({}), best = run({ chanceAssume: 'apply', randomAssume: 'best' });
+    assert.deepStrictEqual([skip.steps[0].hits.center?.avg || 0, best.steps[0].hits.center.avg > 0], [0, true], id);
+    assert.deepStrictEqual([skip.profile.cats.slice().sort(), skip.profile.defs.slice().sort()], [['phys', 'spec'], ['def', 'spd']], id);
+    assert.deepStrictEqual(skip.profile.types.filter(t => !types.includes(t)), [], id);
+    assert.ok(best.steps[0].events.some(e => e.includes(`（共 ${n} 種）`)), id);
+  }
+  const mate = soloRun('10090000000', [], { rules: [] });
+  assert.deepStrictEqual(M.profileOf(mate.units), mate.profile);
+});
+
+t('揮指：可以改物理、特殊兩種下次增強和下次效果絕佳，抽到的招式會用到', () => {
+  const run = (randomAssume, boosts) => soloRun('10106400000', [{ slot: 0, key: 'm118', boosts }], { rules: [], config: { randomAssume } }).steps[0], dmg = b => run('best', b).dmg;
+  assert.deepStrictEqual(run('best').beforeBoosts, { kind: 'status', stages: null, seNext: false, both: { phys: 0, spec: 0 } });
+  const name = b => run('best', b).events[0].match(/「(.+)」/)[1], none = dmg();
+  assert.ok(dmg({ spec: 5 }) > none * 2 && dmg({ phys: 5 }) > none && dmg({ seNext: true }) > none * 1.4, '三種都會變高');
+  assert.deepStrictEqual([name({ phys: 5 }), name({ spec: 5 })], ['岩崩', '真氣彈']);
+  assert.ok(run('best', { phys: 5 }).events.some(e => /下次物理招式威力增強 5 階用掉/.test(e)));
+  assert.strictEqual(run('skip', { phys: 5, spec: 5, seNext: true }).dmg, 0);
+});
+
 t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後分類跟著變', () => {
   const run = boosts => soloRun('10272000000', [{ slot: 0, key: 'm6066', boosts }], { rules: [] }).steps[0];
   const cat = s => s.opt.move.cat, up = { phys: 0, spec: 0 };

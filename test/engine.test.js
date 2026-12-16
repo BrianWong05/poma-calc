@@ -4416,13 +4416,14 @@ t('「以對手為對象的招式成功時」：越橘（便裝）、亞堤（20
     assert.deepStrictEqual(onFoe(who, moveId).diff, want, `${who} ${moveId}`);
     const skip = onFoe(who, moveId, { randomAssume: 'skip' });
     assert.deepStrictEqual(skip.diff, UNCHANGED);
-    assert.match(skip.events, /隨機抽選的效果，假設沒有發生/, `${who} ${moveId}`);
+    if (E.METRONOME[moveId]) assert.strictEqual(skip.events, '', `${who}：沒有抽出招式`);
+    else assert.match(skip.events, /隨機抽選的效果，假設沒有發生/, `${who} ${moveId}`);
   }
   assert.deepStrictEqual(onFoe('亞堤', 118, { chanceAssume: 'skip' }).diff, UNCHANGED);   // ６０％ 的機率沒發生
-  // 隨機清單的每一項都和攻擊命中時相同
-  for (const [id, name] of Object.values(ON_FOE)) {
+  // 隨機清單的每一項都和攻擊命中時相同；揮指使出的是攻擊招式，另外寫變化招式的觸發會發動兩次
+  for (const [who, [id, name]] of Object.entries(ON_FOE)) {
     const p = realPair(id), { triggers } = p.passives.find(x => x.name === name) || p.grid.find(x => x.name === name).effect;
-    assert.deepStrictEqual(triggers.find(x => x.on === 'afterMove').do, triggers.find(x => x.on === 'afterAttackHit').do, name);
+    assert.deepStrictEqual(triggers.find(x => x.on === 'afterMove')?.do, ['亞堤', '望羅'].includes(who) ? undefined : triggers.find(x => x.on === 'afterAttackHit').do, name);
   }
 });
 
@@ -4444,11 +4445,11 @@ t('說明寫「以對手為對象的…招式」的：同一組打對手的變�
     const walk = x => {
       if (!x || typeof x !== 'object') return;
       const on = x.triggers || x.effect?.triggers || [];
-      // 只綁定某一招的（「撞擊：對手中招後…」）不看
+      // 揮指使出的是攻擊招式，靠 afterAttackHit，再寫變化招式的觸發會發動兩次；只綁定某一招的（「撞擊：對手中招後…」）不看
       if (/以對手為對象的(寶可夢(的變化)?)?招式/.test(x.desc) && on.some(tr => !tr.moveId)) for (const m of moves) {
         seen++;
         const fires = on.some(tr => tr.on === 'afterMove' && (!tr.moveId || tr.moveId === m.id) && (!tr.cat || tr.cat === 'status'));
-        if (fires !== m.target.startsWith('opp')) (fires ? extra : missing).push(`${p.short} ${x.name} ${m.name}`);
+        if (fires !== (m.target.startsWith('opp') && !E.METRONOME[m.id])) (fires ? extra : missing).push(`${p.short} ${x.name} ${m.name}`);
       }
       for (const v of Object.values(x)) walk(v);
     };
@@ -4456,6 +4457,187 @@ t('說明寫「以對手為對象的…招式」的：同一組打對手的變�
   }
   assert.ok(seen > 25, `只檢查到 ${seen} 個`);
   assert.deepStrictEqual({ missing, extra }, { missing: [], extra: [] });
+});
+
+// 揮指（118）、妙技・揮指（6053）：使出隨機一種招式
+const [BURGH, VOLO, ELESA] = ['10170400000', '10297000000', '10106400000'];
+const metronome = (id, config, grid = [], over) => {
+  const mate = '10090000000', st = tough(battle(null, {
+    team: [{ pairId: id, level: 150, moveLevel: 5, grid }, { pairId: mate, level: 150, moveLevel: 5 }, null], pairs: { [id]: realPair(id), [mate]: realPair(mate) },
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, ...config }, ...over,
+  }));
+  st.units[0].open[6053] = true;
+  return st;
+};
+const metroId = id => id === VOLO ? 6053 : 118;
+const drawn = r => r.events.map(e => e.match(/隨機抽選，(擲骰抽到|當作抽到傷害最高的|每一招都沒有傷害，當作抽到沒有追加效果的)「(.+)」（共 (\d+) 種）(，傷害未模擬)?$/)).find(Boolean);
+const sumDealt = r => r.hits.reduce((a, h) => a + h.dealt, 0);
+// 指定抽到哪一招：清單暫時只留那一招
+const only = (id, name, fn) => {
+  const list = E.METRONOME[id], keep = list.filter(m => m.name === name);
+  assert.strictEqual(keep.length, 1, name);
+  E.METRONOME[id] = keep;
+  try { return fn(); } finally { E.METRONOME[id] = list; }
+};
+
+t('揮指：會使出的招式和遊戲表、Serebii 的清單一致', () => {
+  // 名稱、屬性、分類、威力、命中率、對象（遊戲表 Move）；追加效果、機率（Serebii）
+  const TABLE = {
+    118: [
+      ['暴風雪', 'ice', 'spec', 126, 70, 'oppAll', 'freeze 0.1'], ['蟲鳴', 'bug', 'spec', 99, 100, 'opp1', 'spd-1 0.1'], ['惡之波動', 'dark', 'spec', 95, 100, 'opp1', 'flinch 0.2'],
+      ['龍之波動', 'dragon', 'spec', 100, 100, 'opp1', ''], ['啄鑽', 'flying', 'phys', 100, 100, 'opp1', ''], ['地震', 'ground', 'phys', 100, 100, 'oppAll', ''],
+      ['大字爆炎', 'fire', 'spec', 116, 85, 'opp1', 'burn 0.1'], ['地裂', undefined, 'status', undefined, undefined, undefined, ''], ['真氣彈', 'fighting', 'spec', 142, 70, 'opp1', 'spd-1 0.1'],
+      ['鐵尾', 'steel', 'phys', 132, 75, 'opp1', 'def-1 0.3'], ['嬉鬧', 'fairy', 'phys', 111, 90, 'opp1', 'atk-1 0.1'], ['強力鞭打', 'grass', 'phys', 118, 85, 'opp1', ''],
+      ['精神強念', 'psychic', 'spec', 99, 100, 'opp1', 'spd-1 0.1'], ['岩崩', 'rock', 'phys', 105, 90, 'oppAll', 'flinch 0.3'], ['暗影球', 'ghost', 'spec', 99, 100, 'opp1', 'spd-1 0.2'],
+      ['污泥炸彈', 'poison', 'spec', 92, 100, 'opp1', 'poison 0.3'], ['衝浪', 'water', 'spec', 100, 100, 'oppAll', ''], ['打雷', 'electric', 'spec', 124, 70, 'opp1', 'paralysis 0.3'],
+      ['三重攻擊', 'normal', 'spec', 117, 100, 'opp1', 'burn,paralysis,freeze 0.2'],
+    ],
+    // 終極衝擊、破壞光線在遊戲表是一般屬性，望羅的被動變成妖精
+    6053: [
+      ['爆炸烈焰', 'fire', 'spec', 178, 90, 'opp1', ''], ['爆裂拳', 'fighting', 'phys', 198, 50, 'opp1', 'confusion 1'], ['瘋狂植物', 'grass', 'spec', 178, 90, 'opp1', ''],
+      ['終極衝擊', 'fairy', 'phys', 223, 90, 'opp1', ''], ['垃圾射擊', 'poison', 'phys', 194, 80, 'opp1', 'poison 0.3'], ['加農水炮', 'water', 'spec', 178, 90, 'opp1', ''],
+      ['破壞光線', 'fairy', 'spec', 223, 90, 'opp1', ''], ['煉獄', 'fire', 'spec', 183, 50, 'opp1', 'burn 1'], ['超級角擊', 'bug', 'phys', 189, 85, 'opp1', ''], ['電磁炮', 'electric', 'spec', 183, 50, 'opp1', 'paralysis 1'],
+    ],
+  };
+  const extra = m => (m.onHit || []).map(x => { assert.strictEqual(x.who, 'hitTargets'); return `${x.stat ? x.stat + x.n : x.kind || x.randomKind.join()} ${x.chance}`; }).join('；');
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(E.METRONOME).map(([id, l]) => [id, l.map(m => [m.name, m.type, m.cat, m.power, m.acc, m.target, extra(m)])])), TABLE);
+  assert.deepStrictEqual(E.METRONOME[118].filter(m => m.sureHitIf).map(m => [m.name, m.sureHitIf.k, m.sureHitIf.key]), [['暴風雪', 'weather', 'hail'], ['打雷', 'weather', 'rain']]);
+});
+
+t('揮指：每一招都是 0 傷害時，不會多送追加效果；「對手中招後…」還是會發動', () => {
+  // 小剛第 5 輪：對手沒有異常狀態時傷害是 0
+  for (const [id, name] of [[BURGH, '龍之波動'], [ELESA, '龍之波動'], [VOLO, '爆炸烈焰']]) {
+    const st = metronome(id, { randomAssume: 'best', chanceAssume: 'apply' }, [], { round: 5 }), r = useMove(st, metroId(id));
+    assert.deepStrictEqual([drawn(r).slice(1, 3), sumDealt(r)], [['每一招都沒有傷害，當作抽到沒有追加效果的', name], 0], id);
+    for (const p of SIDES) assert.deepStrictEqual(Object.keys(st.enemies[p].status), [], `${id} ${p}`);
+    if (id === BURGH) assert.deepStrictEqual([st.units[0].stages.atk, st.units[0].stages.spa], [1, 1]);
+    assert.strictEqual(sumDealt(E.act(st, { slot: 1, kind: 'move', moveId: st.units[1].moves.find(m => m.power).id, target: 'center' })), 0, '後面的攻擊也還是 0');
+  }
+});
+
+t('揮指：計量槽只扣自己的，抽到的攻擊會用掉必中要害、累計命中數；妙技・揮指用完再次封印', () => {
+  for (const id of [BURGH, VOLO, ELESA]) {
+    const run = randomAssume => only(metroId(id), id === VOLO ? '爆炸烈焰' : '衝浪', () => {
+      const st = metronome(id, { randomAssume, gaugeStart: 3 });
+      st.units[0].critNext = true;
+      st.units[0].passives = st.units[0].passives.filter(p => p.name !== '做生意的機會');   // 攻擊成功時計量槽 +1
+      useMove(st, metroId(id));
+      return st;
+    });
+    const best = run('best'), skip = run('skip'), u = best.units[0];
+    assert.strictEqual(best.gauge, skip.gauge, id);
+    assert.deepStrictEqual([u.critNext, u.ownHits, best.units[1].teamHits, u.casts[metroId(id)], u.firstHitDone[metroId(id)]], [false, id === VOLO ? 1 : 3, id === VOLO ? 1 : 3, 1, true], id);
+    assert.deepStrictEqual([skip.units[0].critNext, skip.units[0].ownHits || 0], [true, 0], id);
+    if (id === VOLO) assert.deepStrictEqual([u.open[6053], skip.units[0].open[6053]], [false, false]);
+  }
+});
+
+t('揮指：當作沒發生時沒有傷害，其他都和以前一樣', () => {
+  for (const id of [BURGH, VOLO, ELESA]) {
+    const st = metronome(id), u = st.units[0], r = useMove(st, metroId(id));
+    assert.deepStrictEqual([r.hits, r.dmg, u.casts[metroId(id)]], [[], 0, 1], id);
+    assert.strictEqual(r.events.filter(e => e.endsWith('：隨機使出一種招式，假設沒有造成傷害')).length, 1, id);
+  }
+});
+
+t('揮指：最有利時使出總傷害最高的招式，數字等於直接使出那一招', () => {
+  for (const id of [BURGH, VOLO, ELESA]) for (const only of [false, true]) for (const weak of ['fire', 'ground', 'bug', 'rock']) {
+    const setup = () => {
+      const st = metronome(id, { randomAssume: 'best' });
+      for (const p of SIDES) { st.enemies[p].weak = weak; if (only && p !== 'center') st.enemies[p].ko = true; }
+      return st;
+    };
+    const st = setup(), u = st.units[0], alive = SIDES.filter(p => !st.enemies[p].ko), base = u.moves.find(m => m.id === metroId(id));
+    const totals = E.METRONOME[metroId(id)].filter(m => m.cat !== 'status').map(m => {
+      const all = m.target === 'oppAll', tg = all ? alive : ['center'];
+      return [m.name, tg.map(p => E.calcDamage(st, u, { ...base, ...m }, p, { nTargets: all ? tg.length : 1 }).avg)];
+    });
+    const sum = x => x[1].reduce((a, b) => a + b, 0), top = totals.reduce((a, b) => sum(b) > sum(a) ? b : a);
+    const r = useMove(st, metroId(id)), at = `${id} ${weak} ${alive.length}`;
+    assert.deepStrictEqual([drawn(r)[2], r.hits.map(h => h.d.avg)], top, at);
+    assert.ok(sumDealt(r) > 0, at);
+  }
+});
+
+t('揮指：擲骰時每一招都抽得到，同一個種子結果相同；抽到地裂沒有傷害', () => {
+  for (const id of [BURGH, VOLO]) {
+    const names = E.METRONOME[metroId(id)].map(m => m.name), seen = {};
+    const run = randomSeed => useMove(metronome(id, { randomAssume: 'roll', chanceAssume: 'roll', randomSeed }), metroId(id));
+    for (let seed = 1; seed <= 400; seed++) {
+      const r = run(seed), [, how, name, count, skipped] = drawn(r);
+      seen[name] = (seen[name] || 0) + 1;
+      assert.deepStrictEqual([how, Number(count), !!skipped], ['擲骰抽到', names.length, name === '地裂']);
+      const m = E.METRONOME[metroId(id)].find(x => x.name === name);
+      assert.strictEqual(r.hits.length, name === '地裂' ? 0 : m.target === 'oppAll' ? 3 : 1, name);
+      assert.strictEqual(sumDealt(r) > 0, name !== '地裂', name);
+      if (seed <= 5) assert.deepStrictEqual([run(seed).events, sumDealt(run(seed))], [r.events, sumDealt(r)]);
+    }
+    assert.deepStrictEqual(Object.keys(seen).sort(), [...names].sort());
+    const even = 400 / names.length;
+    for (const n of names) assert.ok(seen[n] > even * 0.4 && seen[n] < even * 1.8, `${n} ${seen[n]}`);
+  }
+});
+
+t('揮指：抽到的招式的追加效果和沒命中', () => {
+  const st = () => metronome(ELESA, { randomAssume: 'best', chanceAssume: 'apply' });
+  for (const [name, look, want] of [
+    ['鐵尾', e => e.stages.def, -1], ['嬉鬧', e => e.stages.atk, -1], ['暗影球', e => e.stages.spd, -1],
+    ['污泥炸彈', e => !!e.status.poison, true], ['打雷', e => !!e.status.paralysis, true], ['三重攻擊', e => ['burn', 'paralysis', 'freeze'].filter(k => e.status[k]).length, 1],
+  ]) {
+    const a = st(), b = metronome(ELESA, { randomAssume: 'best', chanceAssume: 'skip' });
+    for (const x of [a, b]) Object.assign(x.enemies.center, { immune: [], defDropImmune: false });
+    only(118, name, () => { useMove(a, 118); useMove(b, 118); });
+    assert.strictEqual(look(a.enemies.center), want, name);
+    assert.ok(!look(b.enemies.center), name);
+  }
+  const miss = s => E.act(s, { slot: 0, kind: 'move', moveId: 118, target: 'center', miss: true });
+  const missed = only(118, '打雷', () => miss(st()));
+  assert.deepStrictEqual([missed.hits.map(h => h.d.zero), sumDealt(missed)], [['沒命中'], 0]);
+  const rain = st();   // 雨天必中
+  rain.field.weather = { key: 'rain', until: Infinity };
+  assert.ok(sumDealt(only(118, '打雷', () => miss(rain))) > 0);
+  assert.ok(only(118, '打雷', () => useMove(st(), 118)).warn.some(w => /命中率約 70%/.test(w)));
+});
+
+t('小菊兒（2023春季）：揮指的石盤看抽到的招式', () => {
+  const cell = n => cellsOf(ELESA, n), run = (name, weak, grid) => only(118, name, () => {
+    const st = metronome(ELESA, { randomAssume: 'best', chanceAssume: 'apply' }, grid), cd = st.syncCd;
+    for (const p of SIDES) st.enemies[p].weak = weak;
+    const r = useMove(st, 118);
+    return { st, r, cut: cd - st.syncCd, dealt: sumDealt(r) };
+  });
+  const faster = cell('揮指：效果絕佳時計數加速９'), power = cell('揮指：效果絕佳時威力提升５');
+  // 出招減 1；效果絕佳時被動「效果絕佳時計數加速９」再減 1，石盤再減 1
+  assert.deepStrictEqual(['water', 'fire'].map(w => [run('衝浪', w).cut, run('衝浪', w, faster).cut]), [[2, 3], [1, 1]]);
+  // 威力 120：被動「寶可夢招式及拍組招式效果絕佳時威力↑５」+50%，石盤再 +50%
+  assert.ok(Math.abs(run('衝浪', 'water', power).dealt / run('衝浪', 'water').dealt - 240 / 180) < 0.01);
+  assert.strictEqual(run('衝浪', 'fire', power).dealt, run('衝浪', 'fire').dealt);
+  // 沒有抽的時候不發動
+  const st = metronome(ELESA, {}, faster), cd = st.syncCd;
+  for (const p of SIDES) st.enemies[p].weak = 'normal';
+  useMove(st, 118);
+  assert.strictEqual(cd - st.syncCd, 1);
+});
+
+t('揮指本身是變化招式：「使出變化招式時」在攻擊之後發動一次；抽到的一般屬性招式在望羅是妖精屬性', () => {
+  for (const randomAssume of ['skip', 'best', 'roll']) {
+    const elesa = metronome(ELESA, { randomAssume }), up = { ...elesa.units[0].upNext };
+    const r = useMove(elesa, 118), name = '寶可夢使出變化招式時賦予物理／特殊增強(１)９';
+    assert.strictEqual(r.events.filter(e => e.includes(name) && /下次物理/.test(e)).length, 1, randomAssume);
+    const cat = randomAssume === 'skip' ? null : E.METRONOME[118].find(m => m.name === drawn(r)[2]).cat;
+    for (const k of ['phys', 'spec']) assert.strictEqual(elesa.units[0].upNext[k], (k === cat ? 0 : up[k] || 0) + 1, `${randomAssume} ${k}`);
+    const volo = metronome(VOLO, { randomAssume });
+    volo.units[0].upNext.phys = volo.units[0].upNext.spec = 0;
+    const v = useMove(volo, 6053);
+    assert.deepStrictEqual([volo.units[0].upNext.phys, volo.units[0].upNext.spec, volo.units[1].upNext.phys >= 1, volo.field.zone?.type], [1, 1, true, 'fairy'], randomAssume);
+    assert.ok(!v.hits.some(h => h.d.lines.some(l => /威力增強/.test(l.join(' ')))), '下次增強是攻擊之後才加的');
+  }
+  for (const name of ['終極衝擊', '破壞光線']) for (const weak of ['fairy', 'normal']) {
+    const st = metronome(VOLO, { randomAssume: 'best' });
+    st.enemies.center.weak = weak;
+    const rate = Object.fromEntries(only(6053, name, () => useMove(st, 6053)).hits[0].d.lines)['倍率'];
+    assert.strictEqual(/效果絕佳/.test(rate), weak === 'fairy', `${name} ${weak}`);
+  }
 });
 
 t('阿響：石盤「對手中寶可夢變化招式時防禦下降９」只有瞪眼會觸發，給我方的龍淚之求雨不會', () => {
