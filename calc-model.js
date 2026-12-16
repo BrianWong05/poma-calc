@@ -28,14 +28,14 @@
 
   // 行動清單裡的「瀕死退場」：這一筆讓拍組退場，之後不能再行動
   const FAINT = { key: 'faint', kind: 'faint', name: '瀕死退場', attack: false };
-  // 對手行動：這一筆是對手用某一招打我方，發動招式和被打到時的效果，不算我方受到的傷害。
+  // 對手行動：這一筆是對手用某一招打我方，發動招式、被打到和沒命中時的效果，不算我方受到的傷害。
   // aim：'one' 選打誰、'all' 打我方全體、null 沒有打我方；'pick' 兩種都能選：拍組招式（資料寫單體，模擬器當成打全體，沒有實測）和沒有招式資料的對手
   const PLAIN = { zh: '招式攻擊', cat: '物理', target: '單體' }, PLAIN_SYNC = { ...PLAIN, zh: '拍組招式' };
-  function foeActionsOf(e) {
+  function foeActionsOf(st, e) {
     const known = e.moves.length > 0, sync = known ? e.sync : PLAIN_SYNC;
     const out = (known ? e.moves : [PLAIN]).filter((m, i, all) => all.findIndex(x => x.zh === m.zh) === i).map(m => ({ move: m, sync: false, aim: !known ? 'pick' : m.target === '單體' ? 'one' : m.target === '全體' ? 'all' : null }));
     if (sync) out.push({ move: sync, sync: true, aim: 'pick' });
-    return out.map(o => ({ ...o, key: o.move.zh, kind: 'foe', name: o.move.zh, attack: false, noData: !known }));
+    return out.map(o => ({ ...o, key: o.move.zh, kind: 'foe', name: o.move.zh, attack: false, noData: !known, canMiss: E.foeCanMiss(st, o.move, o.sync) }));
   }
 
   // 這一格拍組能排進清單的行動
@@ -182,7 +182,7 @@
    *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
    *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）, form?:true（這一筆之前被對手打到換了型態）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
-   *   對手行動：{ foe:'left'|'center'|'right', key:對手招式的名稱, slot:打我方哪一格, all?:true|false（打不打全體，只有拍組招式和沒有招式資料的對手看這個）, foeMoveType?:沒有招式資料時那一招的屬性, foeMovePhys?:true（沒有招式資料時，那一招是物理招式）, seed? }。
+   *   對手行動：{ foe:'left'|'center'|'right', key:對手招式的名稱, slot:打我方哪一格, all?:true|false（打不打全體，只有拍組招式和沒有招式資料的對手看這個）, foeMoveType?:沒有招式資料時那一招的屬性, foeMovePhys?:true（沒有招式資料時，那一招是物理招式）, miss?:true（沒命中）, seed? }。
    *   config.randomSeed＋每一筆的 seed 決定擲骰結果：同樣的種子每次算出來都一樣。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。
    * }
@@ -307,13 +307,13 @@
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
       const only = challenge && challenge.count === 1;
       if (a.foe) {
-        const foe = only ? 'center' : a.foe, opts = foeActionsOf(st.enemies[foe]);
+        const foe = only ? 'center' : a.foe, opts = foeActionsOf(st, st.enemies[foe]);
         const opt = opts.find(o => o.key === a.key) || opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊');
         // 沒有對手招式的資料時，隊上有效果看屬性、看是不是物理招式才需要選
         const asks = opt.noData ? st.units.filter((x, k) => alive[k]).flatMap(x => x.passives).flatMap(p => p.triggers || []).filter(t => t.on === (opt.sync ? 'hitBySync' : 'hitByMove')) : [];
         const foeMoveTypes = [...new Set(asks.map(t => t.foeMoveType).filter(Boolean))], foeMovePhys = asks.some(t => t.foeMoveCat);
         const all = opt.aim === 'pick' ? a.all ?? opt.sync : undefined;
-        const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all });
+        const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true });
         still();
         steps.push({ action: a, unit: null, foe, all, alive, opts, opt, foeMoveTypes, foeMovePhys, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, dmg: 0, mega: false, tera: false,
           warn: [...(a.key && opt.key !== a.key ? [`這時沒有「${a.key}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain(res.events), after: res.after, rolled: st.rolls > rolls });

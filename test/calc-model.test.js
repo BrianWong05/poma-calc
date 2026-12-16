@@ -1028,4 +1028,18 @@ t('對手行動：不算時間，對手的爆擊狀態不會因為對手行動�
   assert.deepStrictEqual(runWith('10000400000', [{ slot: 0, key: 'm6142', target: 'center' }, foe, foe, foe]).steps.map(s => s.after.enemies.center.brk.phys), [true, true, true, true]);
 });
 
+t('對手行動可以勾沒命中：發動「對手攻擊失敗時」的效果；必中的招式、拍組招式、訓練家招式不給勾', () => {
+  const id = '10318000000', kick = { slot: 0, key: 'm' + require(`../data/pairs/${id}.js`).moves.find(m => m.cat === 'phys' && m.group === 'move').id, target: 'center' };   // 克拉韋爾：下次物理招式威力增強 +2
+  const grid = [require(`../data/pairs/${id}.js`).grid.find(c => c.name === '對手失敗時賦予物理增強(２)９').cell], foe = { slot: 0, foe: 'left', key: '咬住' };
+  const run = (acts, over) => runWith(id, acts, { slot: { grid }, ...over }), dmg = acts => run([...acts, kick]).steps.at(-1).dmg;
+  assert.strictEqual(dmg([foe]), dmg([]));
+  assert.ok(Math.abs(dmg([{ ...foe, miss: true }]) / dmg([]) - 1.8) < 0.02);
+  assert.deepStrictEqual(run([{ slot: 0, foe: 'center', key: '' }]).steps[0].opts.map(o => [o.name, o.canMiss]), [['狂舞揮打', true], ['惡之波動', true], ['破壞光線', true], ['岩崩', true], ['力量強化Ｇ', false], ['特攻強化Ｇ', false], ['拍組惡之衝擊', false]]);
+  const star = run([{ slot: 0, foe: 'center', key: '高速星星', miss: true }], { leader: 'misty' }).steps[0];
+  assert.deepStrictEqual([star.opt.name, star.opt.canMiss, star.events[0].includes('沒命中')], ['高速星星', false, false]);
+  const thunder = weather => run([{ slot: 0, foe: 'right', key: '打雷', miss: true }], { leader: 'surge', field: { weather } }).steps[0];
+  assert.deepStrictEqual(['none', 'rain', 'rain+ex'].map(w => [thunder(w).opt.canMiss, thunder(w).events[0].includes('沒命中')]), [[true, true], [false, false], [false, false]]);
+  assert.deepStrictEqual(run([foe], { mode: 'sparring', sparringStage: 'tierno' }).steps[0].opts.map(o => [o.name, o.canMiss]), [['招式攻擊', true], ['拍組招式', false]]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

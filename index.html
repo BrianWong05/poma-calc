@@ -1600,8 +1600,8 @@ function actRow(R, s, idx) {
   });
   // 對手也可以行動：這一筆就是那隻對手用哪一招打我方
   const foes = POS.filter(p => p === s.foe || R.foes[p].present).map(p => ({ value: p, name: `對手${POS_ZH[p]}・${R.foes[p].mon}`, detail: () => '使出招式打我方' }));
-  const moves = s.foe ? opts.map(({ key, name, move: m, aim, sync, plain }) => ({ value: key, name, icon: sync ? () => statusIcon('sync-move') : null,
-    detail: () => plain ? '打我方一組或全體' : aim ? typeLabel(m.typeKey, `・${m.cat}・${aim === 'one' ? '單體' : aim === 'all' ? '全體' : '拍組招式'}`) : m.cat })) : opts.map(x => {
+  const moves = s.foe ? opts.map(({ key, name, move: m, aim, sync, noData }) => ({ value: key, name, icon: sync ? () => statusIcon('sync-move') : null,
+    detail: () => noData ? '打我方一組或全體' : aim ? typeLabel(m.typeKey, `・${m.cat}・${aim === 'one' ? '單體' : aim === 'all' ? '全體' : '拍組招式'}`) : m.cat })) : opts.map(x => {
     const icon = { sync: 'sync-move', max: 'dynamax' }[x.kind] || (x.move.group === 'buddy' ? 'bmove' : null);
     return { value: x.key, name: x.name,
       icon: icon ? () => statusIcon(icon) : null,
@@ -1609,7 +1609,7 @@ function actRow(R, s, idx) {
   });
   if (!s.foe && s.alive[a.slot]) moves.push({ value: M.FAINT.key, name: M.FAINT.name, detail: () => '這一步退場，之後不能再行動' });
   const who = actionPicker(`act:${a.id}:slot`, `第 ${idx + 1} 筆・誰行動`, s.foe || a.slot, [...allies, ...foes],
-    v => { if (POS.includes(v)) { a.foe = v; a.slot = hitSlot(R, v); } else { delete a.foe; a.slot = v; } a.key = ''; delete a.boosts; delete a.actor; delete a.all; }, '選擇拍組');
+    v => { if (POS.includes(v)) { a.foe = v; a.slot = hitSlot(R, v); } else { delete a.foe; a.slot = v; } a.key = ''; delete a.boosts; delete a.actor; delete a.all; delete a.miss; }, '選擇拍組');
   const mv = actionPicker(`act:${a.id}:key`, `第 ${idx + 1} 筆・招式`, o?.key, moves,
     v => { a.key = v; delete a.boosts; delete a.all; if (a.actor?.hpPct === 0) delete a.actor.hpPct; }, '選擇招式');
   const tg = o && o.pickFoe ? sel(`act:${a.id}:target`, `第 ${idx + 1} 筆・目標`, (S.mode === 'challenge' || S.mode === 'sparring') && !R.foes.left.present ? 'center' : a.target || 'center', POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => [p, `打${POS_ZH[p]}・${R.foes[p].mon}`]), v => { a.target = v; })
@@ -1789,7 +1789,7 @@ function render() {
       themeNote(R),
       fieldStrip(R)),
     h('section', { class: 'sec', 'aria-label': '行動' },
-      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。')),
+      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。')),
       luckRow(R),
       legacyBoostNotice(),
       R.steps.length ? h('ol', { class: 'acts' }, R.steps.map((s, i) => actRow(R, s, i))) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),

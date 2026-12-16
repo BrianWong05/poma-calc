@@ -1235,9 +1235,21 @@
         "kind": "passive",
         "name": "對手失敗時速度提升Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spe",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手使出以自己為對象的攻擊招式失敗時，會提高我方全體拍組的速度１階段。"
       },
       {

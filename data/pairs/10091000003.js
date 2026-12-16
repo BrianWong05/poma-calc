@@ -637,9 +637,51 @@
         "kind": "passive",
         "name": "對手失敗時防禦特防提升Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "randomOne",
+                  "of": [
+                    [
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "def",
+                        "n": 1
+                      }
+                    ],
+                    [
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "spd",
+                        "n": 1
+                      }
+                    ],
+                    [
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "def",
+                        "n": 1
+                      },
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "spd",
+                        "n": 1
+                      }
+                    ]
+                  ],
+                  "best": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手使出以自己為對象的攻擊招式失敗時，會提高我方全體拍組的防禦或特防１階段，或是兩種皆會提高１階段。"
       },
       {
@@ -808,9 +850,21 @@
         "kind": "passive",
         "name": "對手失敗時速度提升Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spe",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手使出以自己為對象的攻擊招式失敗時，會提高我方全體拍組的速度１階段。"
       },
       {
@@ -991,9 +1045,19 @@
         "kind": "passive",
         "name": "對手失敗時招式計量槽↑１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手使出以自己為對象的攻擊招式失敗時，會幫自己增加１條招式計量槽。"
       },
       {
