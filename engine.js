@@ -334,6 +334,7 @@
       foeGauge: 0,
       foeSyncCd: cfg.foeSyncCd,
       foeSyncPending: 0,
+      foeSyncBuff: 0,   // 對手的氣魄：對手每使出 1 次拍組招式 +1
       foeActs: [],
       field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false },
       units: [],
@@ -1232,6 +1233,7 @@
       case 'teamSyncUsed': return state.syncCount > 0;
       case 'syncBoost': return unit.upNext.sync > 0;
       case 'noSyncBuff': return state.syncBuff === 0;
+      case 'foeSyncBuff': return state.foeSyncBuff > 0;   // 「當對手的氣魄提高時」；沒有提高時用 not
       case 'notMega': return !unit.mega;
       case 'setField': return ctx.fieldKey === c.key;
       case 'targetConfused': return tgt && liveStatus(tgt, state.t).includes('confusion');
@@ -1989,7 +1991,7 @@
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
     if (move.uses) {
       spendUse(state, u, move, ctx);
-      if (move.restoreUseIf && checkCond(state, u, move.restoreUseIf, ctx)) {
+      if (move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx)) {
         applyEffects(state, u, [{ op: 'restoreUse', moveId: move.id }], ctx);
       }
     }
@@ -2192,6 +2194,7 @@
     state.lastFoeAnim = isSync ? state.cfg.foeSyncAnim : foeAnim(state, m.zh);
     state.foeActs.push({ pos, mon: e.mon, move: m.zh, sync: isSync, target: tgtTxt, fx: out, sec: state.lastFoeAnim });
     note(state, `${e.mon}使出${isSync ? '拍組招式' : ''}「${m.zh}」${tgtTxt ? '→' + tgtTxt : ''}${out.length ? '：' + out.join('、') : ''}`);
+    if (isSync) { state.foeSyncBuff += 1; note(state, `對手的氣魄 → ${state.foeSyncBuff}`); }
     // 對手出招時觸發的效果，不算進我方這一招的動畫時間
     const anim = state.anim;
     state.anim = null;

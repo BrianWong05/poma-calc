@@ -974,10 +974,10 @@ function more(key, title, hint, build, defOpen) {
 }
 // 開場狀態的欄位：沒改過就照開場（含首次上場時的被動），改過的在名稱下面寫原本的值
 const ovSet = (o, key, v, base) => { if (String(v) === String(base)) delete o[key]; else o[key] = v; };
-function openingFlag(fk, label, overrides, key, base) {
+function openingFlag(fk, label, overrides, key, base, icon = key) {
   const active = overrides[key] ?? base;
   return h('div', { class: 'line' },
-    statusButton(fk, label, active, () => ovSet(overrides, key, !active, base), key),
+    statusButton(fk, label, active, () => ovSet(overrides, key, !active, base), icon),
     overrides[key] != null ? h('button', { type: 'button', class: 'btn', 'aria-label': `${label}回到開場設定`,
       onclick: () => { delete overrides[key]; focusNext = fk; render(); } }, `照開場（${base ? '開' : '關'}）`) : null);
 }
@@ -1269,7 +1269,8 @@ function fieldStrip(R) {
       S.mode === 'gym' && chk('field:cheer', '有聲援', S.cheer, v => { S.cheer = v; }),
       openingFlag('field:gaugeAccel', '我方招式計量槽加速', o, 'gaugeAccel', b.gaugeAccel),
       openingFlag('field:oppPhysDR', '對手物理減傷', o, 'oppPhysDR', b.oppPhysDR),
-      openingFlag('field:oppSpecDR', '對手特殊減傷', o, 'oppSpecDR', b.oppSpecDR)),
+      openingFlag('field:oppSpecDR', '對手特殊減傷', o, 'oppSpecDR', b.oppSpecDR),
+      openingFlag('field:oppSyncBuff', '對手氣魄提高', o, 'oppSyncBuff', b.oppSyncBuff, null)),
     circleList(R));
 }
 
@@ -1528,12 +1529,12 @@ function actionField(R, s, idx) {
     return o[key] != null && !same ? h('button', { type: 'button', class: 'btn', 'aria-label': `沿用${label}`,
       onclick: () => { set(key, null); render(); } }, '沿用') : null;
   }
-  function flag(key, label) {
+  function flag(key, label, icon = key) {
     const fk = `${prefix}:${key}`;
     const active = o[key] ?? b[key];
     const control = key === 'cheer'
       ? chk(fk, label, active, v => set(key, v))
-      : statusButton(fk, label, active, () => set(key, !active), key);
+      : statusButton(fk, label, active, () => set(key, !active), icon);
     return h('div', { class: 'line' }, control, reset(key, label));
   }
   const count = Object.keys(o).length;
@@ -1542,7 +1543,7 @@ function actionField(R, s, idx) {
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
       choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
-    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷')),
+    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null)),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')]);
 }
 
