@@ -741,18 +741,21 @@
           : ef.op === 'zone' ? `${TYPE_ZH[ef.type]}領域`
             : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
               : ef.op === 'freeNext' ? '下次計量槽消耗０'
-                : ef.op === 'healMaxHp' ? `回復最大 HP 的 ${ef.percent}%`
-                  : ef.op === 'cure' ? '解除異常狀態' : null);
+                : ef.op === 'seNext' ? `${WHO_ZH[ef.who] || ''}下次效果絕佳威力提升`
+                  : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%` : null);
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 
   // 「真的隨機抽」：每一次、每一個對象各自抽；寫明「相同能力」或只給自己時，同一次大家抽同一種
   function applyRolledRandom(state, actor, ef, ctx, src) {
-    const { randomStat, randomCat, sameStat, times, of, chance, if: _if, byTargetDrop, ...rest } = ef;
+    const { randomStat, randomCat, sameStat, times, of, odds, chance, if: _if, byTargetDrop, ...rest } = ef;
     const pick = list => list[Math.floor(roll(state) * list.length)];
     if (ef.op === 'randomOne') {
-      const i = Math.floor(roll(state) * of.length);
-      note(state, `${src}隨機抽選，擲骰抽到「${groupText(of[i]) || `第 ${i + 1} 組`}」（共 ${of.length} 組）`);
+      // 有寫 odds 時照各組的比重抽，沒有寫就每組機率相同
+      const total = odds ? odds.reduce((a, b) => a + b, 0) : of.length;
+      let left = roll(state) * total;
+      const i = odds ? odds.findIndex(w => (left -= w) < 0) : Math.floor(left);
+      note(state, `${src}隨機抽選，擲骰抽到「${groupText(of[i]) || `第 ${i + 1} 組`}」（${odds ? `機率 ${Math.round(odds[i] / total * 100)}%` : `共 ${of.length} 組`}）`);
       applyEffects(state, actor, of[i], ctx);
       return;
     }
