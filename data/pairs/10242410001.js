@@ -256,6 +256,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "opp1",
+        "thawsUser": true,
         "onHit": [
           {
             "op": "status",
@@ -263,8 +264,7 @@
             "kind": "burn",
             "chance": 0.3
           }
-        ],
-        "notes": "「解除自己的冰凍狀態」沒有模擬。"
+        ]
       },
       {
         "id": 17502,

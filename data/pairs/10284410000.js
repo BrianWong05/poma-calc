@@ -123,7 +123,21 @@
         "acc": 0,
         "gauge": 0,
         "uses": 3,
-        "target": "ally1"
+        "target": "ally1",
+        "onUse": [
+          {
+            "op": "cure",
+            "who": "allyTarget",
+            "kinds": [
+              "paralysis",
+              "poison",
+              "toxic",
+              "burn",
+              "sleep",
+              "freeze"
+            ]
+          }
+        ]
       },
       {
         "id": 6176,

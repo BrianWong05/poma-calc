@@ -6089,4 +6089,86 @@ t('自己的招式失敗時：只算勾了沒命中的攻擊招式；變化招�
   assert.deepStrictEqual([run({}, true), run({}, false), run({ cat: 'status', power: 0 }, true), run({}, false, zero)], [1, 0, 0, 0]);
 });
 
+// ───── 解除我方的異常狀態 ─────
+const ABNORMAL6 = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'], lasting = { until: Infinity, acts: Infinity };
+const learnt = (id, moveId) => (realPair(id).learnable || []).some(m => m.id === moveId) ? { moves: [moveId] } : {};   // 可學習的招式要帶上場
+// 兩對拍組都陷入灼傷和混亂，行動後各自剩下的狀態
+function cureRun(id, act, opts = {}) {
+  const pair = realPair(id), st = battle(null, { leader: 'blue', team: [{ pairId: id, level: 150, moveLevel: 5, ...opts }, { pairId: 'test', level: 1, moveLevel: 1 }, null],
+    pairs: { [id]: pair, test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, chanceAssume: 'apply' } });
+  const us = st.units.filter(Boolean);
+  for (const u of us) u.status = { burn: lasting, confusion: lasting };
+  E.act(st, { slot: 0, target: 'center', ...act });
+  return us.map(u => Object.keys(u.status).join('+') || '無').join('／');
+}
+
+t('解除異常狀態的石盤、被動、招式：該解除的對象才解除，混亂要說明有寫才解除', () => {
+  const self = 'confusion／burn+confusion', all = 'confusion／confusion', ally = 'burn+confusion／confusion', none = 'burn+confusion／burn+confusion';
+  const sync = { kind: 'sync' }, max = { kind: 'max' }, use = (moveId, allyTarget) => ({ kind: 'move', moveId, allyTarget });
+  for (const [id, name, act, want] of [
+    ...['10002000001', '10018000001', '10067010000', '10068010000', '10108000000', '10118500000', '10205000000', '18000020521', '18000020531'].map(id => [id, '拍組招式後解除異常狀態', sync, self]),
+    ...['10095400000', '10124400000', '10317000000'].map(id => [id, '拍組招式後解除異常狀態Ｇ９', sync, all]),
+    ['10000800000', '拍組極巨化招式後解除異常狀態Ｇ9', max, all],
+    ...['10101410000', '10101900000', '10286000001', '10348000000', '18000020711'].map(id => [id, '傷藥：我方中招後解除異常狀態９', use(19000, 1), ally]),
+    ['10206000000', '我等不及了喲！：我方中招後解除異常狀態９', use(12060, 1), ally],
+    ['10264000000', '我絕不認輸！：出招後解除異常狀態９', use(12640), self],
+    ['10142000000', '寶可夢出招後解除異常狀態Ｇ４', use(realPair('10142000000').moves[0].id), all],
+  ]) {
+    const run = grid => cureRun(id, act, { grid, ...learnt(id, act.moveId) });
+    assert.deepStrictEqual([run(cellsOf(id, name)), run([])], [want, none], `${id} ${name}`);
+  }
+  assert.strictEqual(cureRun('10008400000', use(realPair('10008400000').moves[0].id), { grid: [] }), all);   // 被動
+  assert.strictEqual(cureRun('10284410000', use(18501, 1)), ally);                                          // 木子果
+  assert.strictEqual(cureRun('10045400000', use(10454, 1)), 'burn+confusion／無');                          // 蟲是很難纏的喔！也解除混亂
+});
+
+t('解除自己的冰凍狀態的招式：冰凍時不用等就能使出，用完解除', () => {
+  for (const [id, moveId] of [['10000000000', 394], ['10021800001', 394], ['10145000000', 6156], ['10147400000', 394], ['10196100000', 592], ['10205000000', 172], ['10205000000', 221], ['10242410001', 503], ['10243810000', 780], ['10356000000', 902]]) {
+    const run = frozen => {
+      const st = fxBattle(id, learnt(id, moveId)), u = st.units[0];
+      if (id === '10000000000') u.mega = true;   // 超級進化後才有這一招
+      st.field.circles = { p: { key: 'p', name: '測試鬥陣（物理）', cat: 'phys', level: 1 } };   // 舞火之閃焰衝鋒的開放條件
+      if (frozen) u.status = { freeze: { until: st.t + 5, acts: Infinity } };
+      const r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+      return [r.t1, Object.keys(u.status).length];
+    };
+    assert.deepStrictEqual(run(true), [run(false)[0], 0], `${id} ${moveId}`);
+  }
+});
+
+t('首次陷入異常狀態時解除：可爾妮、美極套裝克麗絲、卡蕪、古魯夏，只有第一次', () => {
+  for (const id of ['10012000001', '10018100000', '10252000002', '10294000001']) {
+    const run = grid => { const st = fxBattle(id, { grid }), u = st.units[0]; return [1, 2].map(() => { E.act(st, foeHit({}, { zh: '蹭蹭臉頰' })); const k = Object.keys(u.status); u.status = {}; return k.join(); }); };
+    assert.deepStrictEqual([run([]), run(cellsOf(id, '解除異常狀態'))], [['paralysis', 'paralysis'], ['', 'paralysis']], id);
+  }
+});
+
+t('說明寫了解除我方的異常狀態或冰凍：都有編碼，解除的狀態和說明一致', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  const skip = new Set(['療癒心靈的美麗', '療癒系睡臉']);   // 瀕死前才解除；一直睡著，引擎不記
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    const cures = (o, own) => !o || typeof o !== 'object' || (!own && typeof o.desc === 'string') ? [] : [...(o.op === 'cure' ? [o] : []), ...Object.values(o).flatMap(x => cures(x))];
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.desc === 'string' && !skip.has(o.name)) {
+        const says = re => o.desc.split('。').some(x => re.test(x)), fx = { ...o.effect, ...o }, no = why => bad.push(`${pair.short} ${o.name}：${why}`);
+        const ice = says(/解除自己的冰凍狀態/), first = says(/首次陷入異常狀態時，會解除/), abnormal = !first && says(/解除[^時]*的異常狀態/), mixed = says(/解除[^時]*畏縮、混亂/);
+        if (ice || first || abnormal) n++;
+        if (ice && !o.thawsUser) no('沒有 thawsUser');
+        if (first && fx.cureFirst !== 'abnormal') no('沒有 cureFirst');
+        const list = abnormal ? cures({ ...o, desc: undefined, effect: { ...o.effect, desc: undefined } }, true) : [];
+        if (abnormal && !list.length) no('沒有 cure');
+        for (const c of list) if ([...(c.kinds || ['全部'])].sort().join() !== (mixed ? ['全部'] : [...ABNORMAL6]).sort().join()) no(JSON.stringify(c));
+        if ((first || abnormal) && o.encoded === false) no('encoded 是 false');
+      }
+      Object.values(o).forEach(walk);
+    };
+    walk(pair);
+  }
+  assert.ok(n >= 200, String(n));
+  assert.deepStrictEqual(bad, []);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

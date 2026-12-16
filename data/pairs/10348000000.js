@@ -1052,9 +1052,29 @@
         "kind": "passive",
         "name": "傷藥：我方中招後解除異常狀態９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 19000,
+              "do": [
+                {
+                  "op": "cure",
+                  "who": "allyTarget",
+                  "kinds": [
+                    "paralysis",
+                    "poison",
+                    "toxic",
+                    "burn",
+                    "sleep",
+                    "freeze"
+                  ]
+                }
+              ]
+            }
+          ],
+          "notes": "傷藥成功時解除受到回復的我方拍組的異常狀態；道具招式只會觸發 afterTrainer。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會解除受到該招式效果影響的我方拍組的異常狀態。"
       },
       {

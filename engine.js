@@ -742,7 +742,7 @@
             : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
               : ef.op === 'freeNext' ? '下次計量槽消耗０'
                 : ef.op === 'healMaxHp' ? `回復最大 HP 的 ${ef.percent}%`
-                  : ef.op === 'cure' ? '解除異常和妨害狀態' : null);
+                  : ef.op === 'cure' ? '解除異常狀態' : null);
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 

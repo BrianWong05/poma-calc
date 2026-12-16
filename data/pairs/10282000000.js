@@ -156,7 +156,15 @@
               [
                 {
                   "op": "cure",
-                  "who": "allies"
+                  "who": "allies",
+                  "kinds": [
+                    "paralysis",
+                    "poison",
+                    "toxic",
+                    "burn",
+                    "sleep",
+                    "freeze"
+                  ]
                 }
               ],
               [

@@ -110,6 +110,7 @@
         "gauge": 2,
         "uses": 0,
         "target": "opp1",
+        "thawsUser": true,
         "onHit": [
           {
             "op": "status",
@@ -117,8 +118,7 @@
             "kind": "burn",
             "chance": 0.1
           }
-        ],
-        "notes": "「解除自己的冰凍狀態」未模擬（引擎沒有我方冰凍狀態）。"
+        ]
       },
       {
         "id": 19111,
@@ -146,6 +146,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "opp1",
+        "thawsUser": true,
         "onHit": [
           {
             "op": "status",
@@ -153,8 +154,7 @@
             "kind": "burn",
             "chance": 0.5
           }
-        ],
-        "notes": "「解除自己的冰凍狀態」未模擬（引擎沒有我方冰凍狀態）。"
+        ]
       },
       {
         "id": 12050,
@@ -762,9 +762,27 @@
         "kind": "passive",
         "effect": {
           "id": 17030601,
-          "notes": "使出拍組招式後解除自己的異常狀態：引擎沒有重設自己異常狀態的效果，未編碼。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "cure",
+                  "who": "self",
+                  "kinds": [
+                    "paralysis",
+                    "poison",
+                    "toxic",
+                    "burn",
+                    "sleep",
+                    "freeze"
+                  ]
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會解除自己的異常狀態。"
       },
       {
@@ -1014,9 +1032,9 @@
       "這組有 EX 立繪／姿勢（PoMaTools features.ex = true，_exStartDate 1724824800000 = 2024-08-28；Trainer.exScheduleId chara_6080_0828_FOREVER）。EX 開放只影響外觀和 6★EX 的培養上限，沒有獨立的招式或被動資料，引擎的拍組資料也沒有 EX 外觀欄位（已併入的 bpMaster 拍組也沒有），所以沒有編碼；EX 體系（exRole）沒有（meta.exRole −1）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null，也沒有 megaScale／teraScale；也沒有專屬幸運技能（PotentialItem 沒有這組拍組的列）。",
       "「慢性回復Ｇ」在 Move 表是 user=Pokemon、u3=2、不耗計量槽、使用次數 2，編成 group \"item\"（引擎當訓練家招式，觸發 afterTrainer）；「別客氣喲」是訓練家招式（user=Trainer，使用次數 1），石盤上綁在這兩招的被動都用 afterTrainer。「慢性回復Ｇ」的附帶回復只影響 HP，未模擬。",
-      "「火焰輪」10%、「神聖之火」50% 灼傷是有機率的追加效果；被動／石盤的「招式後招式計量槽增加」（20%／40%）、「招式後招式次數回復３」（40%）也一樣，都依「有機率的追加效果」設定表示（預設當作沒發生）。火焰輪、神聖之火的「解除自己的冰凍狀態」未模擬。",
+      "「火焰輪」10%、「神聖之火」50% 灼傷是有機率的追加效果；被動／石盤的「招式後招式計量槽增加」（20%／40%）、「招式後招式次數回復３」（40%）也一樣，都依「有機率的追加效果」設定表示（預設當作沒發生）。火焰輪、神聖之火的「解除自己的冰凍狀態」用引擎的 thawsUser 表示。",
       "「對手異常時威力提升２」用階級 × 10% = +20% 的通用規則，條件 targetAilment（引擎的「對手有異常狀態」）。",
-      "沒有模擬的效果（只影響我方 HP 或狀態，不影響輸出）：攻擊時ＨＰ回復Ｇ３、無傷上場時挺住、拍組招式後解除異常狀態、「慢性回復Ｇ」的附帶回復。",
+      "沒有模擬的效果（只影響我方 HP 或狀態，不影響輸出）：攻擊時ＨＰ回復Ｇ３、無傷上場時挺住、「慢性回復Ｇ」的附帶回復。拍組招式後解除異常狀態用引擎的 cure 表示。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組拍組的 AbilityPanel 沒有延伸石盤。"
     ]
   };

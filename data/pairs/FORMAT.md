@@ -80,6 +80,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   target: 'opp1' | 'oppAll' | 'self' | 'ally1' | 'allyAll' | 'allyField',
   critStage: 1,                     // only if the text says 容易擊中要害 (+1 crit stage)
   alwaysCrit: true,                 // only if the text says it always lands a critical hit
+  thawsUser: true,                  // 「解除自己的冰凍狀態」: usable while frozen, and thaws the user
   noSpread: true,                   // only if the text says power is not lowered with multiple targets
   hitCount: 3,                      // estimated number for a variable-length attack. Use hits instead for a fixed number.
   hits: 3,                          // only for multi-hit moves (連續攻擊ｎ次)
@@ -154,6 +155,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `form` | `form` (key in the pair's `forms`) | 「變成攻擊形態直到對戰結束」「讓自己的招式變化成其他招式」「會切換歌聲形態及舞步形態」: the user takes that form; nothing happens if it is already in it. To toggle, write one `form` effect per direction, each with `if: { k: 'form', form: <the other one> }` |
 | `explosion` | — | 「陷入瀕死狀態前會使出大爆炸」 (with `on: 'beforeFaint'`): the user hits every foe with 大爆炸 (Move 153, defined in engine.js); the damage belongs to the action that made it faint. A pair that has fainted before the first action deals none |
 | `healMaxHp` | `percent`, `who` (default `self`; `allyTarget`, `allies`, `otherAllies`, `actingAlly`), `chance` (0..1, omit if 100%), `perMoveLevel` | 「回復我方的ＨＰ，約為最大ＨＰ的４０％」: adds `percent` points to the HP%, never above 100; a fainted pair is not healed. One effect per part (全體 30% and 自己再 30% are two). When the amount depends on the weather or zone (光合作用, 海神之守住), write one effect per amount with `if`, so that only one applies. `perMoveLevel: 5` adds 5 points for each sync move level above 1 (「每提高１招式等級，ＨＰ回復量＋５％」). When the text gives no amount (命中時ＨＰ回復９), write a `note` instead and do not guess; if another source gives the amount, use it and name the source in `notes` (天翻地覆的紀念自拍, 被攻擊時ＨＰ回復Ｇ９: 6.25%) |
+| `cure` | `who`, `kinds`, `chance` (0..1, omit if 100%) | 「解除…的異常狀態」: removes these statuses from our pairs. 異常狀態 only: `kinds` = paralysis poison toxic burn sleep freeze; without `kinds` it also removes 畏縮、混亂、束縛 |
 | `spendUse` | `moveId`, `effects` | 「會減少自己的「傷藥」的使用次數１次並發揮下列所有效果」: uses up one use of that move, then applies `effects`; nothing happens when it has no uses left |
 | `note` | `text` | anything else worth showing in the log |
 | `randomOne` | `of` ([[Effect], …]), `best` (index) | 「從下列任一追加效果中，隨機發揮１次」: one of the listed effect groups; `best` is the group the encoder judged best for damage (see Random effects) |
@@ -193,6 +195,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   teamImmune: ['burn'],             // 「我方全體拍組不會陷入灼傷狀態」: the same for every pair on the team (this one too) while this pair is on the field
   statImmune: ['def', 'spd'],       // 「防禦和特防都不會降低」: drops from foes and from this pair's own moves. 所有的能力 = atk def spa spd spe acc eva crit
   teamStatImmune: ['def'],          // 「我方全體拍組的防禦不會降低」: the same for every pair on the team (this one too) while this pair is on the field
+  cureFirst: 'abnormal',            // 「當自己首次陷入異常狀態時，會解除自己的異常狀態」: cancels the first one. 'interference' = 畏縮、混亂、束縛
   immuneIf: 'sunny',                // 「當天氣為日照強烈時，…不會陷入…／…不會降低」: Cond for this passive's `immune` / `teamImmune` / `statImmune` / `teamStatImmune`, checked when the status or drop would land; a status the pair already has and stages already lost stay
   statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
