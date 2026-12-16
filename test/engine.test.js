@@ -5516,8 +5516,8 @@ t('「ＨＰ全滿時」看實際的 HP：受傷後不算，回滿了又算', ()
 t('回復效果的比例和說明一致', () => {
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
   const half = s => s.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
-  // 要看對手怎麼攻擊我方、自己的異常狀態或造成的傷害，引擎算不出來
-  const skip = /受到拍組招式攻擊時|藉由防禦狀態使對手的招式無效|自己陷入異常狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
+  // 要看防禦狀態、自己的異常狀態或造成的傷害，引擎算不出來
+  const skip = /藉由防禦狀態使對手的招式無效|自己陷入異常狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
   const sourced = { 10257410000: 6.25 };   // 說明沒寫比例，數字來自 PasioNavi（見該被動的 notes）
   let n = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
@@ -5818,7 +5818,7 @@ t('受到招式攻擊時：28 組的被動、石盤、超覺醒、幸運技能�
   }
 });
 
-t('受到招式攻擊時：其餘 34 組只影響計量槽、倒數、自己的能力的被動、石盤', () => {
+t('受到招式攻擊時：影響計量槽、倒數、自己的能力或消耗０的 33 組', () => {
   const bar = '計量槽+1', def = 'me def+1', spd = 'me spd+1', eva = 'me eva+1', cd = '倒數-1';
   for (const [id, part, want] of [
     ['10005000001', '被攻擊時招式計量槽增加２', bar], ['10008400000', '被攻擊時特防提升４', spd], ['10008400000', '被攻擊時計數加速１', cd], ['10028400000', '被攻擊時招式計量槽增加４', bar],
@@ -5843,6 +5843,8 @@ t('受到招式攻擊時：其餘 34 組只影響計量槽、倒數、自己的�
 t('成也・大木：受到招式攻擊時回復文柚果的使用次數', () => {
   const st = fxBattle('10138000000', { grid: cellsOf('10138000000', '被攻擊時樹果次數回復2'), config: { chanceAssume: 'apply' } }), used = () => st.units[0].uses[18500] || 0;
   st.units[0].uses[18500] = 2;
+  E.act(st, foeHit({ sync: true }));
+  assert.strictEqual(used(), 2);   // 拍組招式不算
   E.act(st, foeHit());
   assert.strictEqual(used(), 1);
 });
@@ -5867,17 +5869,18 @@ t('受到招式攻擊時：有寫多少的效果都有編碼，機率和說明�
     const pair = require(path.join(dir, f));
     const walk = o => {
       if (!o || typeof o !== 'object') return;
-      const said = typeof o.desc === 'string' ? half(o.desc).split('。').map(x => /^受到(物理)?招式攻擊時，(?:有(\d+)％的機率)?會(?!減輕|無視|回復[^％]*ＨＰ$)/.exec(x)).filter(Boolean) : [];
+      const said = typeof o.desc === 'string' ? half(o.desc).split('。').map(x => /^受到招式攻擊時，(?:有(\d+)％的機率)?會(?!回復[^％]*ＨＰ$)/.exec(x)).filter(Boolean) : [];
       const does = (o.triggers || o.effect?.triggers || []).filter(x => x.on === 'hitByMove').flatMap(x => x.do), has = e => JSON.stringify(e);
       if (said.length) n++;
       if (said.length && does.length < said.length) bad.push(`${pair.short} ${o.name}：沒有編碼`);
-      const want = said.map(m => Number(m[2] || 100) / 100);
+      if (said.length && o.encoded === false) bad.push(`${pair.short} ${o.name}：encoded 是 false`);
+      const want = said.map(m => Number(m[1] || 100) / 100);
       for (const e of does) if (said.length && !want.includes(e.chance ?? 1)) bad.push(`${pair.short} ${o.name}：${has(e)}`);
       Object.values(o).forEach(walk);
     };
     walk(pair);
   }
-  assert.ok(n > 80, String(n));
+  assert.ok(n >= 109, String(n));
   assert.deepStrictEqual(bad, []);
 });
 
