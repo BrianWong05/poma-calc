@@ -396,6 +396,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="engine.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="data/pasio-towers.js" charset="utf-8"></script>
+<script src="data/tower-portraits.js" charset="utf-8"></script>
 <script src="data/gym5.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs/10250800000.js" charset="utf-8"></script>
@@ -1055,13 +1056,15 @@ function openingFlag(fk, label, overrides, key, base, icon = key) {
 }
 const ovRow = (label, changed, baseText, control, hint) => h('div', { class: 'rowc' }, h('span', { class: 'lab' }, label, changed ? h('small', null, `開場是 ${baseText}`) : hint ? h('small', { class: 'is-hint' }, hint) : null), control);
 
-function foePortrait(name) {
-  const portraits = S.mode === 'gym' && typeof Gym5Portraits !== 'undefined' && Gym5Portraits?.[S.leader]?.[name];
+function foePortrait(position, name) {
+  const portraits = S.mode === 'tower' && typeof TowerPortraits !== 'undefined'
+    ? TowerPortraits[PasioTowers.types[S.tower.type][S.tower.floor - 1]]?.[position]
+    : S.mode === 'gym' && typeof Gym5Portraits !== 'undefined' && Gym5Portraits?.[S.leader]?.[name];
   return portraits && h('span', { class: 'foe-portraits', 'aria-hidden': 'true' },
     portraits.map((actor, i) => h('img', { class: i ? 'pokemon' : 'trainer', src: 'data/foes/' + actor + '.png', alt: '', onerror: e => e.currentTarget.remove() })));
 }
 function unitHead(kind, id, pos, name, sum, open, form) {
-  const icons = kind === 'foe' && foePortrait(name);
+  const icons = kind === 'foe' && foePortrait(id, name);
   const kids = [h('span', { class: 'pos' }, pos), icons, h('span', { class: 'nm' }, name), formBadge(form), sum ? h('span', { class: 'sum num' }, sum) : null];
   if (WIDE.matches) return h('div', { class: 'unit-h' }, kids);
   return h('button', { type: 'button', class: 'unit-h', 'aria-expanded': String(open), 'data-fk': `head:${kind}:${id}`, onclick: () => { S.open[kind] = open ? null : id; render(); } },
@@ -1681,7 +1684,7 @@ function actRow(R, s, idx) {
       icon: () => PairPicker.icon(h, pair), detail: () => [SLOT_ZH[i], pair?.mon].filter(Boolean).join('・') };
   });
   // 對手也可以行動：這一筆就是那隻對手用哪一招打我方
-  const foes = POS.filter(p => p === s.foe || R.foes[p].present).map(p => ({ value: p, name: `對手${POS_ZH[p]}・${R.foes[p].mon}`, icon: () => foePortrait(R.foes[p].mon), detail: () => '使出招式打我方' }));
+  const foes = POS.filter(p => p === s.foe || R.foes[p].present).map(p => ({ value: p, name: `對手${POS_ZH[p]}・${R.foes[p].mon}`, icon: () => foePortrait(p, R.foes[p].mon), detail: () => '使出招式打我方' }));
   const moves = s.foe ? opts.map(({ key, name, move: m, aim, sync, noData }) => ({ value: key, name, icon: sync ? () => statusIcon('sync-move') : null,
     detail: () => noData ? '打我方一組或全體' : aim ? typeLabel(m.typeKey, `・${m.cat}・${aim === 'one' ? '單體' : aim === 'all' ? '全體' : '拍組招式'}`) : m.cat })) : opts.map(x => {
     const icon = { sync: 'sync-move', max: 'dynamax' }[x.kind] || (x.move.group === 'buddy' ? 'bmove' : null);
@@ -1698,7 +1701,7 @@ function actRow(R, s, idx) {
   const tg = o?.pickFoe ? actionPicker(`act:${a.id}:target`, `第 ${idx + 1} 筆・目標`,
     (S.mode === 'challenge' || S.mode === 'sparring') && !R.foes.left.present ? 'center' : a.target || 'center',
     POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => ({
-      value: p, name: `打${POS_ZH[p]}・${R.foes[p].mon}`, icon: () => foePortrait(R.foes[p].mon),
+      value: p, name: `打${POS_ZH[p]}・${R.foes[p].mon}`, icon: () => foePortrait(p, R.foes[p].mon),
     })), v => { a.target = v; }, '選擇目標')
     : o?.pickAlly ? actionPicker(`act:${a.id}:ally`, `第 ${idx + 1} 筆・對象`, a.ally ?? a.slot,
       living.map(({ value, name, icon }) => ({ value, name: `給${name}`, icon })), v => { a.ally = v; }, '選擇對象')
@@ -1728,7 +1731,7 @@ function actRow(R, s, idx) {
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
   const lead = hitPos.includes(a.target) ? a.target : hitPos[0];
   const form = o && formOf(s);
-  const face = s.foe ? (foePortrait(R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
+  const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
   const swap = to => () => { S.actions.splice(to, 0, S.actions.splice(idx, 1)[0]); render(); };
   return h('li', { class: 'act card' + (form ? ` is-${form}` : '') },
