@@ -169,7 +169,15 @@
           },
           {
             "op": "cure",
-            "who": "allies"
+            "who": "allies",
+            "kinds": [
+              "paralysis",
+              "poison",
+              "toxic",
+              "burn",
+              "sleep",
+              "freeze"
+            ]
           }
         ],
         "notes": "附帶回復狀態尚未模擬。"

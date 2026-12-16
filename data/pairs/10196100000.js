@@ -95,6 +95,7 @@
         "gauge": 4,
         "uses": 0,
         "target": "opp1",
+        "thawsUser": true,
         "onHit": [
           {
             "op": "status",
@@ -103,7 +104,7 @@
             "chance": 0.3
           }
         ],
-        "notes": "30% 灼傷，依「有機率的追加效果」設定（預設當作沒發生）；被動「異常機率提升３」（×４，30% → 100%）由引擎的 statusChanceMultiplier 處理（見被動）。「解除自己的冰凍狀態」（Move 標籤 OkWhileFrozen，冰凍時也能使用）不影響輸出，未模擬。"
+        "notes": "30% 灼傷，依「有機率的追加效果」設定（預設當作沒發生）；被動「異常機率提升３」（×４，30% → 100%）由引擎的 statusChanceMultiplier 處理（見被動）。「解除自己的冰凍狀態」（Move 標籤 OkWhileFrozen，冰凍時也能使用）用 thawsUser 表示。"
       },
       {
         "id": 257,

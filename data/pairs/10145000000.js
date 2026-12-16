@@ -106,6 +106,7 @@
         "gauge": 4,
         "uses": 0,
         "target": "oppAll",
+        "thawsUser": true,
         "noSpread": true,
         "onHit": [
           {
@@ -124,7 +125,7 @@
         "requires": "anyCircle",
         "requiresLabel": "我方場地變成任一鬥陣時",
         "opensOnce": true,
-        "notes": "「解除自己的冰凍狀態」不影響輸出，未模擬。灼傷 10% 是機率效果，依「有機率的追加效果」設定。"
+        "notes": "灼傷 10% 是機率效果，依「有機率的追加效果」設定。"
       },
       {
         "id": 8212,

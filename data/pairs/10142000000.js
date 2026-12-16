@@ -478,9 +478,29 @@
         "kind": "passive",
         "name": "寶可夢出招後解除異常狀態Ｇ４",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "do": [
+                {
+                  "op": "cure",
+                  "who": "allies",
+                  "kinds": [
+                    "paralysis",
+                    "poison",
+                    "toxic",
+                    "burn",
+                    "sleep",
+                    "freeze"
+                  ],
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式時，有５０％的機率會解除我方全體拍組的異常狀態。"
       },
       {

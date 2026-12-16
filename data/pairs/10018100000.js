@@ -932,9 +932,9 @@
         "kind": "passive",
         "effect": {
           "id": 17030501,
-          "notes": "首次陷入異常狀態時解除，引擎不模擬我方受異常狀態，未編碼。"
+          "cureFirst": "abnormal"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
       },
       {
@@ -1225,7 +1225,7 @@
     "notes": [
       "Trainer 表 role 2、PoMaTools exRole 4：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role support、exRole sprint。",
       "拍組分類 master（Trainer 表 exclusivity 2；ScoutPickup 的 Scout 只有 includePairTypes = MasterFair；PoMaTools meta.exclusivity 999）。首次推出日期 2022-06-03 取自 PoMaTools 的 _startDate（1654236000000，UTC 06:00）；資料版本 brybry 2.75。",
-      "沒有模擬的石盤被動：場上拍組數換算的計量槽增加、HP 回復量、下雨時 HP 回復、無傷上場時挺住、首次陷入異常狀態時解除；被動「首次拍組招式後招式次數回復１」（資料沒指明是哪一招）也未編碼。減傷（城都的先驅）不影響輸出，未編碼。",
+      "沒有模擬的石盤被動：場上拍組數換算的計量槽增加、HP 回復量、下雨時 HP 回復、無傷上場時挺住；被動「首次拍組招式後招式次數回復１」（資料沒指明是哪一招）也未編碼。減傷（城都的先驅）不影響輸出，未編碼。",
       "鹽水「對手所剩的ＨＰ在一半以下時威力變成２倍」以 powerIf targetHpHalf ×2 表示。",
       "「招式後招式計量槽增加３」是 40% 機率、「招式後招式次數回復２／３」是 30%／40% 機率、「攻擊時賦予畏縮２」是 30% 機率、「寶可夢出招後防禦↑Ｇ４」是 50% 機率、「使出次數限定招式時賦予特殊增強(１)Ｇ２」是 30% 機率，都依「有機率的追加效果」設定表示。",
       "迷你傷藥Ｇ（Move.user Pokemon、u3 = 2）是道具招式，編為 group item，石盤上掛在它上面的被動用 afterTrainer 觸發；求雨是一般寶可夢招式（afterMove）。看我的學習成果！是訓練家招式（afterTrainer）。",

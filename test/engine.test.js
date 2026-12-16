@@ -3044,6 +3044,20 @@ t('真的隨機抽：隨機狀態、物理或特殊、追加效果清單都會�
   assert.deepStrictEqual([kinds.size, cats.size, groups.size], [3, 2, 2]);
 });
 
+t('真的隨機抽：追加效果清單有寫 odds 時照機率抽，比重不用剛好 100', () => {
+  const count = odds => {
+    const n = [0, 0, 0];
+    for (let randomSeed = 1; randomSeed <= 1000; randomSeed++) {
+      const { u } = rndAct([onHit({ op: 'randomOne', odds, best: 0, of: ['spa', 'spd', 'spe'].map(stat => [{ op: 'stat', who: 'self', stat, n: 1 }]) })], { config: { randomAssume: 'roll', randomSeed } });
+      n[['spa', 'spd', 'spe'].findIndex(k => u.stages[k])]++;
+    }
+    return n;
+  };
+  assert.deepStrictEqual([count([0, 1, 0]), count([0, 0, 1])], [[0, 1000, 0], [0, 0, 1000]]);
+  const n = count([6, 3, 1]);
+  assert.ok([600, 300, 100].every((want, i) => Math.abs(n[i] - want) < 60), n.join());
+});
+
 t('有機率的效果擲骰：有時發生有時沒有，提示寫出擲骰結果', () => {
   const cfg = seed => ({ config: { chanceAssume: 'roll', randomSeed: seed } });
   let yes = 0, no = 0;
@@ -5520,6 +5534,8 @@ t('回復效果的比例和說明一致', () => {
   const skip = /藉由防禦狀態使對手的招式無效|自己陷入異常狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
   // 說明沒寫比例的用 6.25%，數字來自 PasioNavi（見該被動的 notes）
   const unsaid = /(受到招式攻擊|攻擊招式失敗)時，[^。]*回復(自己|我方全體拍組)的ＨＰ。/;
+  // 隨機發動的追加效果，說明沒有列出；數字來自日文攻略 Wiki（見該招式的 notes）
+  const wiki = (pair, o) => pair.id === '10282000000' && o.who === 'allies' && o.percent === 20;
   let n = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const pair = require(path.join(dir, f));
@@ -5530,7 +5546,7 @@ t('回復效果的比例和說明一致', () => {
       if (o.op === 'healMaxHp') {
         n++;
         const texts = [...half(desc).matchAll(/回復[^。]*?(\d+)％/g)].map(m => Number(m[1]));
-        if (!texts.includes(o.percent) && !(o.percent === 6.25 && unsaid.test(desc))) bad.push(`${pair.short} ${o.percent}：${desc}`);
+        if (!texts.includes(o.percent) && !(o.percent === 6.25 && unsaid.test(desc)) && !wiki(pair, o)) bad.push(`${pair.short} ${o.percent}：${desc}`);
       }
       for (const v of Object.values(o)) walk(v, typeof o.desc === 'string' ? o.desc : desc);
     };
@@ -6087,6 +6103,156 @@ t('自己的招式失敗時：只算勾了沒命中的攻擊招式；變化招�
   };
   const zero = st => { st.cfg.zeroDamageHit = false; st.rules.add('B'); };   // 規則 B：沒有異常的對手受到 0 傷害，設成不算攻擊成功
   assert.deepStrictEqual([run({}, true), run({}, false), run({ cat: 'status', power: 0 }, true), run({}, false, zero)], [1, 0, 0, 0]);
+});
+
+// ───── 解除我方的異常狀態 ─────
+const ABNORMAL6 = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'], lasting = { until: Infinity, acts: Infinity };
+const learnt = (id, moveId) => (realPair(id).learnable || []).some(m => m.id === moveId) ? { moves: [moveId] } : {};   // 可學習的招式要帶上場
+// 兩對拍組都陷入灼傷和混亂，行動後各自剩下的狀態；events 是這次行動的紀錄
+function cureAct(id, act, opts = {}) {
+  const { pair = realPair(id), healthy, hp = 100, config, ...slot } = opts;
+  const st = battle(null, { leader: 'blue', team: [{ pairId: id, level: 150, moveLevel: 5, ...slot }, { pairId: 'test', level: 1, moveLevel: 1 }, null],
+    pairs: { [id]: pair, test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, chanceAssume: 'apply', ...config } });
+  const us = st.units.filter(Boolean);
+  if (!healthy) for (const u of us) u.status = { burn: { ...lasting }, confusion: { ...lasting } };
+  for (const u of us) u.hpPct = hp;
+  const r = E.act(st, { slot: 0, target: 'center', ...act });
+  return { left: us.map(u => Object.keys(u.status).join('+') || '無').join('／'), events: r.events, rolls: st.rolls, us };
+}
+const cureRun = (...args) => cureAct(...args).left;
+const CHANCE_CURES = [['10142000000', '寶可夢出招後解除異常狀態Ｇ４'], ['10008400000', '寶可夢出招後解除異常狀態Ｇ２']];
+
+t('解除異常狀態的石盤、被動、招式：該解除的對象才解除，混亂要說明有寫才解除', () => {
+  const self = 'confusion／burn+confusion', all = 'confusion／confusion', ally = 'burn+confusion／confusion', none = 'burn+confusion／burn+confusion';
+  const sync = { kind: 'sync' }, max = { kind: 'max' }, use = (moveId, allyTarget) => ({ kind: 'move', moveId, allyTarget }), skip = { config: { chanceAssume: 'skip' } };
+  for (const [id, name, act, want] of [
+    ...['10002000001', '10018000001', '10067010000', '10068010000', '10108000000', '10118500000', '10205000000', '18000020521', '18000020531'].map(id => [id, '拍組招式後解除異常狀態', sync, self]),
+    ...['10095400000', '10124400000', '10317000000'].map(id => [id, '拍組招式後解除異常狀態Ｇ９', sync, all]),
+    ['10000800000', '拍組極巨化招式後解除異常狀態Ｇ9', max, all],
+    ...['10101410000', '10101900000', '10286000001', '10348000000', '18000020711'].map(id => [id, '傷藥：我方中招後解除異常狀態９', use(19000, 1), ally]),
+    ['10206000000', '我等不及了喲！：我方中招後解除異常狀態９', use(12060, 1), ally],
+    ['10264000000', '我絕不認輸！：出招後解除異常狀態９', use(12640), self],
+  ]) {
+    const run = grid => cureRun(id, act, { grid, ...skip, ...learnt(id, act.moveId) });   // 沒有寫機率：設定成「當作沒發生」也要解除
+    assert.deepStrictEqual([id, name, run(cellsOf(id, name)), run([])], [id, name, want, none]);
+  }
+  assert.strictEqual(cureRun('10284410000', use(18501, 1), skip), ally);                                    // 木子果
+  assert.strictEqual(cureRun('10045400000', use(10454, 1), skip), 'burn+confusion／無');                    // 蟲是很難纏的喔！也解除混亂
+  // 有機率的：石盤各自單獨看（莉佳的被動是同一個效果，先拿掉）
+  for (const [id, name] of CHANCE_CURES) {
+    const bare = { ...realPair(id), passives: [] }, run = (grid, opts) => cureRun(id, use(bare.moves[0].id), { grid, pair: bare, ...opts }), grid = cellsOf(id, name);
+    assert.deepStrictEqual([id, run(grid), run(grid, skip), run([])], [id, all, none, none]);
+  }
+  assert.deepStrictEqual([{}, skip].map(o => cureRun('10008400000', use(realPair('10008400000').moves[0].id), { grid: [], ...o })), [all, none]);   // 莉佳的被動
+});
+
+t('解除異常狀態：有解除才寫紀錄；沒有狀態可以解除時不算機率、不擲骰', () => {
+  const lines = r => r.events.filter(x => /解除|機率/.test(x));
+  assert.deepStrictEqual(lines(cureAct('10284410000', { kind: 'move', moveId: 18501, allyTarget: 1 })), ['測試的灼傷解除了']);
+  assert.deepStrictEqual(lines(cureAct('10284410000', { kind: 'move', moveId: 18501, allyTarget: 1 }, { healthy: true })), []);
+  for (const [id, name] of CHANCE_CURES) {
+    const pair = { ...realPair(id), passives: [] }, move = pair.moves.find(m => m.cat === 'status' && m.group === 'move') || pair.moves[0];
+    const run = (chanceAssume, healthy) => cureAct(id, { kind: 'move', moveId: move.id }, { grid: cellsOf(id, name), pair, healthy, config: { chanceAssume } });
+    const pct = { '10142000000': 50, '10008400000': 30 }[id];
+    assert.deepStrictEqual([id, lines(run('apply')), lines(run('skip'))], [id, [`［${name}］${pair.short}的灼傷解除了`, `［${name}］測試的灼傷解除了`], [`［${name}］${pct}% 機率的效果，假設沒有發生`]]);
+    assert.deepStrictEqual([id, ...['apply', 'skip', 'roll'].map(c => lines(run(c, true))), run('roll', true).rolls, run('roll').rolls], [id, [], [], [], 0, 1]);
+  }
+  // 冰凍時使出會解凍的招式
+  const st = fxBattle('10021800001'), u = st.units[0];
+  u.status = { freeze: { until: st.t + 5, acts: Infinity } };
+  assert.deepStrictEqual(lines(E.act(st, { slot: 0, kind: 'move', moveId: 394, target: 'center' })).filter(x => x.includes('冰凍')), [`${u.name}的冰凍解除了`]);
+});
+
+t('阿球「加油加油啊球！」：回復自己、解除全體、擊中要害率一定發動，另外隨機發動一種', () => {
+  const move = realPair('10282000000').moves.find(m => m.id === 12820), extra = move.onUse.filter(x => x.op === 'randomOne');
+  const run = (randomAssume, randomSeed = 1) => {
+    const r = cureAct('10282000000', { kind: 'move', moveId: 12820 }, { hp: 50, config: { randomAssume, randomSeed } });
+    return { ...r, hp: r.us.map(u => u.hpPct), crit: r.us.map(u => u.stages.crit) };
+  };
+  // 預設（隨機的當作沒發生）：三個固定效果都有
+  const skip = run('skip');
+  assert.deepStrictEqual([skip.left, skip.hp, skip.crit], ['confusion／confusion', [60, 50], [1, 1]]);
+  assert.strictEqual(skip.events.filter(x => /隨機抽選的效果，假設沒有發生/.test(x)).length, 1);
+  // 隨機的那一種和機率：Serebii 和日文攻略 Wiki；全體回復 20% 只有 Wiki 有列
+  const up = (stat) => [{ op: 'stat', who: 'allies', stat, n: 1 }];
+  assert.deepStrictEqual(extra.map(x => x.of.map((g, i) => [x.odds[i], g])), [[
+    [15, up('atk')], [15, up('def')], [15, up('spa')], [10, up('spd')], [10, up('spe')], [10, [...up('spd'), ...up('spe')]],
+    [10, [{ op: 'upNext', who: 'allies', cat: 'phys', n: 1 }, { op: 'upNext', who: 'allies', cat: 'spec', n: 1 }]],
+    [5, [{ op: 'seNext', who: 'allies' }]], [10, [{ op: 'healMaxHp', who: 'allies', percent: 20 }]],
+  ]]);
+  assert.strictEqual(extra[0].odds.reduce((a, b) => a + b, 0), 100);
+  // 擲骰：固定效果不變，每一種都抽得到，紀錄寫出抽到什麼、機率多少
+  const seen = {};
+  for (let seed = 1; seed <= 400; seed++) {
+    const r = run('roll', seed), got = /隨機抽選，擲骰抽到「(.+)」（機率 (\d+)%）/.exec(r.events.join('\n'));
+    assert.deepStrictEqual([r.left, r.crit, r.hp], ['confusion／confusion', [1, 1], got[1].includes('回復') ? [80, 70] : [60, 50]]);
+    seen[got[1]] = +got[2];
+  }
+  assert.deepStrictEqual(seen, { '我方全體攻擊+1': 15, '我方全體防禦+1': 15, '我方全體特攻+1': 15, '我方全體特防+1': 10, '我方全體速度+1': 10, '我方全體特防+1、我方全體速度+1': 10,
+    '我方全體下次物理招式威力增強+1、我方全體下次特殊招式威力增強+1': 10, '我方全體下次效果絕佳威力提升': 5, '我方全體回復最大 HP 的 20%': 10 });
+});
+
+t('解除自己的冰凍狀態的招式：冰凍時不用等就能使出，用完解除', () => {
+  for (const [id, moveId] of [['10000000000', 394], ['10021800001', 394], ['10145000000', 6156], ['10147400000', 394], ['10196100000', 592], ['10205000000', 172], ['10205000000', 221], ['10242410001', 503], ['10243810000', 780], ['10356000000', 902]]) {
+    const run = frozen => {
+      const st = fxBattle(id, learnt(id, moveId)), u = st.units[0];
+      if (id === '10000000000') u.mega = true;   // 超級進化後才有這一招
+      st.field.circles = { p: { key: 'p', name: '測試鬥陣（物理）', cat: 'phys', level: 1 } };   // 舞火之閃焰衝鋒的開放條件
+      if (frozen) u.status = { freeze: { until: st.t + 5, acts: Infinity } };
+      const r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+      return [r.t1, Object.keys(u.status).length];
+    };
+    assert.deepStrictEqual([id, moveId, ...run(true)], [id, moveId, run(false)[0], 0]);
+  }
+});
+
+t('首次陷入異常狀態時解除：可爾妮、美極套裝克麗絲、卡蕪、古魯夏，只有第一次', () => {
+  for (const id of ['10012000001', '10018100000', '10252000002', '10294000001']) {
+    const run = grid => { const st = fxBattle(id, { grid }), u = st.units[0]; return [1, 2].map(() => { E.act(st, foeHit({}, { zh: '蹭蹭臉頰' })); const k = Object.keys(u.status); u.status = {}; return k.join(); }); };
+    assert.deepStrictEqual([id, run([]), run(cellsOf(id, '解除異常狀態'))], [id, ['paralysis', 'paralysis'], ['', 'paralysis']]);
+  }
+});
+
+t('說明寫了解除我方的異常狀態或冰凍：都有編碼，對象、機率、時機、狀態都和說明一致', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  const skip = new Set(['療癒心靈的美麗', '療癒系睡臉']);   // 瀕死前才解除；一直睡著，引擎不記
+  const num = s => +s.replace(/[０-９]/g, c => '０１２３４５６７８９'.indexOf(c));
+  // 這一格（或被動、招式）自己的 cure，連同觸發它的條件；包在 randomOne 裡的標出來（說明寫的都是一定會解除）
+  const cures = (o, trigger) => !o || typeof o !== 'object' || typeof o.desc === 'string' ? []
+    : o.op === 'randomOne' ? cures(o.of, trigger).map(c => ({ ...c, random: true }))
+    : o.op === 'cure' ? [{ who: o.who, chance: o.chance, kinds: o.kinds, trigger }]
+      : Object.values(o).flatMap(x => cures(x, o.on && o.do ? (({ do: _, ...when }) => when)(o) : trigger));
+  // 照說明應該怎麼編碼
+  const expected = (moveId, text, mixed) => {
+    const pct = /有([０-９]+)％的機率/.exec(text), on = /使出拍組極巨化招式後/.test(text) ? 'afterMax' : /使出拍組招式後/.test(text) ? 'afterSync' : /寶可夢使出招式時/.test(text) ? 'afterMove' : /招式.*成功時/.test(text) ? 'afterTrainer' : null;
+    return { who: /解除我方全體/.test(text) ? 'allies' : /解除自己/.test(text) ? 'self' : 'allyTarget', chance: pct ? num(pct[1]) / 100 : undefined, kinds: mixed ? undefined : ABNORMAL6,
+      trigger: on ? { on, ...(on === 'afterTrainer' ? { moveId } : {}) } : undefined };
+  };
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    const walk = (o, moveId) => {   // moveId：石盤格子綁定的招式，被動的資料在裡面一層
+      if (!o || typeof o !== 'object') return;
+      moveId = o.moveId || moveId;
+      if (typeof o.desc === 'string' && !skip.has(o.name)) {
+        const text = re => o.desc.split('。').find(x => re.test(x)), fx = { ...o.effect, ...o }, no = why => bad.push(`${pair.short} ${o.name}：${why}`);
+        const ice = text(/解除自己的冰凍狀態/), first = text(/首次陷入異常狀態時，會解除/), abnormal = !first && text(/解除[^時]*的異常狀態/), mixed = text(/解除[^時]*畏縮、混亂/);
+        if (ice || first || abnormal) n++;
+        if (ice && !o.thawsUser) no('沒有 thawsUser');
+        if (first && fx.cureFirst !== 'abnormal') no('沒有 cureFirst');
+        if (abnormal) {
+          const got = cures({ ...o, desc: undefined, effect: { ...o.effect, desc: undefined } }), want = expected(moveId, abnormal, mixed);
+          try { assert.deepStrictEqual(got.map(c => ({ ...c, kinds: c.kinds && ABNORMAL6.filter(k => c.kinds.includes(k)).concat(c.kinds.filter(k => !ABNORMAL6.includes(k))) })), [want]); }
+          catch { no(`編成 ${JSON.stringify(got)}，應該是 ${JSON.stringify([want])}`); }
+        }
+        if ((first || abnormal) && o.encoded === false) no('encoded 是 false');
+      }
+      Object.values(o).forEach(x => walk(x, moveId));
+    };
+    walk(pair);
+  }
+  assert.ok(n >= 228, `只找到 ${n} 個，2026-12-17 有 228 個`);
+  assert.deepStrictEqual(bad, []);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

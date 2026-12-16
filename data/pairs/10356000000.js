@@ -150,6 +150,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "oppAll",
+        "thawsUser": true,
         "onHit": [
           {
             "op": "status",

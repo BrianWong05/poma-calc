@@ -741,18 +741,21 @@
           : ef.op === 'zone' ? `${TYPE_ZH[ef.type]}領域`
             : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
               : ef.op === 'freeNext' ? '下次計量槽消耗０'
-                : ef.op === 'healMaxHp' ? `回復最大 HP 的 ${ef.percent}%`
-                  : ef.op === 'cure' ? '解除異常和妨害狀態' : null);
+                : ef.op === 'seNext' ? `${WHO_ZH[ef.who] || ''}下次效果絕佳威力提升`
+                  : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%` : null);
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 
   // 「真的隨機抽」：每一次、每一個對象各自抽；寫明「相同能力」或只給自己時，同一次大家抽同一種
   function applyRolledRandom(state, actor, ef, ctx, src) {
-    const { randomStat, randomCat, sameStat, times, of, chance, if: _if, byTargetDrop, ...rest } = ef;
+    const { randomStat, randomCat, sameStat, times, of, odds, chance, if: _if, byTargetDrop, ...rest } = ef;
     const pick = list => list[Math.floor(roll(state) * list.length)];
     if (ef.op === 'randomOne') {
-      const i = Math.floor(roll(state) * of.length);
-      note(state, `${src}隨機抽選，擲骰抽到「${groupText(of[i]) || `第 ${i + 1} 組`}」（共 ${of.length} 組）`);
+      // 有寫 odds 時照各組的比重抽，沒有寫就每組機率相同
+      const total = odds ? odds.reduce((a, b) => a + b, 0) : of.length;
+      let left = roll(state) * total;
+      const i = odds ? odds.findIndex(w => (left -= w) < 0) : Math.floor(left);
+      note(state, `${src}隨機抽選，擲骰抽到「${groupText(of[i]) || `第 ${i + 1} 組`}」（${odds ? `機率 ${Math.round(odds[i] / total * 100)}%` : `共 ${of.length} 組`}）`);
       applyEffects(state, actor, of[i], ctx);
       return;
     }
@@ -826,6 +829,8 @@
       if (ef.if && !checkCond(state, actor, ef.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
       const src = ctx.source ? `［${ctx.source}］` : '';
       const fx = cat => addAnim(state, ctx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, ctx.source);
+      // 沒有狀態可以解除：跳過，不算機率
+      if (ef.op === 'cure' && !unitsFor(state, actor, ef.who, ctx).some(u => curable(u, ef, state.t).length)) continue;
       // 有機率的效果：依設定當作沒發生、發生或擲骰（status 自己處理，提示文字比較清楚）
       const chance = ef.chance != null ? chanceOf(actor, ef, ctx) : 1;
       if (ef.op !== 'status' && chance < 1) {
@@ -957,7 +962,9 @@
         }
         case 'cure': {
           for (const u of unitsFor(state, actor, ef.who, ctx)) {
-            for (const k of ef.kinds || Object.keys(u.status)) delete u.status[k];
+            const gone = curable(u, ef, state.t);
+            for (const k of gone) delete u.status[k];
+            if (gone.length) note(state, `${src}${u.name}的${gone.map(k => STATUS_ZH[k]).join('、')}解除了`);
           }
           break;
         }
@@ -1650,6 +1657,7 @@
     return sp;
   }
   function usLive(u, t) { return Object.keys(u.status || {}).filter(k => u.status[k] && u.status[k].until > t && u.status[k].acts > 0); }
+  function curable(u, ef, t) { return usLive(u, t).filter(k => !ef.kinds || ef.kinds.includes(k)); }
   function hasGaugeAccel(state) {
     const ga = state.field.gaugeAccel;
     return !!ga && (ga.until == null || ga.until > state.t);
@@ -1899,7 +1907,7 @@
       waitFor(state, () => until - state.t);
       expireUs(state);
     }
-    if (move.thawsUser && u.status.freeze) delete u.status.freeze;
+    if (move.thawsUser && u.status.freeze) { delete u.status.freeze; note(state, `${u.name}的${STATUS_ZH.freeze}解除了`); }
     if (u.status.paralysis && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
     const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
