@@ -175,8 +175,7 @@
           "k": "enemyStatus",
           "kind": "poison"
         },
-        "requiresLabel": "對手的場地上有陷入中毒或劇毒狀態的寶可夢時",
-        "notes": "開放條件「對手的場地上有陷入中毒或劇毒狀態的寶可夢」：引擎的 enemyStatus 帶 kind poison 時不認劇毒（toxic），而劇毒是布爾美麗自己的招式，所以改用不帶 kind 的 enemyStatus（對手有任一異常狀態即開放，會比遊戲多開放燒傷、麻痺等情況）；封印條件未模擬。"
+        "requiresLabel": "對手的場地上有陷入中毒或劇毒狀態的寶可夢時"
       },
       {
         "id": 11218,

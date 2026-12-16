@@ -2035,8 +2035,9 @@
       // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己是在封印前使出的，不算
       u.ownHits = (u.ownHits || 0) + landedHits;
       for (const o of state.units) if (o) o.teamHits = (o.teamHits || 0) + landedHits;
-      if (['ownHits', 'teamHits', 'syncCuts'].includes(move.requires?.k) || (move.requires?.k === 'foeHits' && move.requires.reseal)) u[move.requires.k] = 0;
-      if (move.requires?.reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
+      const { k, reseal } = move.requires || {};
+      if (['ownHits', 'teamHits', 'syncCuts'].includes(k) || (k === 'foeHits' && reseal)) u[k] = 0;
+      if (k === 'teamMoves' && reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
       fire(state, u, 'afterMove', ctx);
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）
