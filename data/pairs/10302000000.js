@@ -152,6 +152,12 @@
         "gauge": 1,
         "uses": 1,
         "target": "oppAll",
+        "requires": {
+          "k": "foeHits",
+          "n": 1,
+          "reseal": true
+        },
+        "requiresLabel": "受到１次招式攻擊時",
         "onUse": [
           {
             "op": "upNext",
@@ -185,7 +191,7 @@
             "chance": 1
           }
         ],
-        "notes": "開放條件「受到１次招式攻擊時」、封印條件「使出此招式時」：引擎不模擬對手攻擊我方，未編碼，當作隨時可用。"
+        "notes": "開放條件「受到１次招式攻擊時」、封印條件「使出此招式時」以 foeHits 加 reseal 表示。"
       },
       {
         "id": 13020,

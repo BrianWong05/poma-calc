@@ -3810,15 +3810,15 @@ t('同步招式補上的效果：全隊能力、抵抗、狀態條件和開放�
   useMove(nemona, 6155);
   Object.values(nemona.enemies).forEach((e, i) => assert.strictEqual((e.stages.spd || 0) - spd[i], -3, e.mon));
 
-  for (const [kind, want] of [[null, {}], ['paralysis', { def: -2 }], ['burn', { spd: -2 }], ['flinch', { spe: -2 }]]) {
+  for (const [kind, want] of [['confusion', {}], ['paralysis', { def: -2 }], ['burn', { spd: -2 }], ['flinch', { spe: -2 }]]) {
     const st = tough(fxBattle('10108100000'));
-    if (kind) inflict(kind)(st);
+    inflict(kind)(st);
     useMove(st, 6086);
     for (const s of ['def', 'spd', 'spe']) assert.strictEqual(st.enemies.center.stages[s] || 0, want[s] || 0, `${kind} ${s}`);
   }
-  const ingo = kind => { const st = tough(fxBattle('10108100000')); if (kind) inflict(kind)(st); st.units[0].upNext.spec = 0; useMove(st, 6086); return [!!st.units[0].freeNext, st.units[0].upNext.spec]; };
-  const [, base] = ingo(null);
-  assert.deepStrictEqual([ingo(null)[0], ingo('trap')[0], ingo('confusion')[1] - base], [false, true, 1]);
+  const ingo = kind => { const st = tough(fxBattle('10108100000')); inflict(kind)(st); st.units[0].upNext.spec = 0; useMove(st, 6086); return [!!st.units[0].freeNext, st.units[0].upNext.spec]; };
+  const [, base] = ingo('burn');
+  assert.deepStrictEqual([ingo('burn')[0], ingo('trap')[0], ingo('confusion')[1] - base], [false, true, 1]);
 
   // 蕃石郎要先使出訓練家招式，紫竽要在招式計量槽加速狀態
   for (const [id, moveId, trainer] of [['10212000000', 6122, 12120], ['10352000000', 6115, 13520]]) {
@@ -4903,7 +4903,7 @@ t('命中次數：「連續攻擊２～５次」的招式照估算的次數算�
       seen[p.short] = st.units[0].teamHits;
     }
   }
-  assert.deepStrictEqual(seen, { '科拿': 5, '風露（2025夏季）': 3, '大吾（2020夏季）': 3, '共平（冠軍）': 3, '莎莉娜（2026週年慶）': 3, '瑪俐（學院）': 3, '彩豆（2022春季）': 3 });
+  assert.deepStrictEqual(seen, { '科拿': 5, '風露（2025夏季）': 3, '大吾（2020夏季）': 3, '共平（冠軍）': 3, '莎莉娜（2026週年慶）': 3, '瑪俐（學院）': 5, '彩豆（2022春季）': 3 });
 });
 
 t('使出後再次封印：珠貝（表演服）重新累計我方３次招式', () => {
@@ -4978,6 +4978,79 @@ t('封印條件：梧桐使出後不會再次封印，瑪俐（學院）的攻�
   assert.deepStrictEqual([0, 1, 0].map(n => { marnie.units[0].stages.atk = 0; if (n) E.act(marnie, { slot: 0, kind: 'trainer', moveId: 12452, target: 'center' }); return !!why(marnie, 6117); }), [true, false, true]);
 });
 
+// 同步招式 moveId 現在為什麼不能用（'' ＝ 可以用）
+const whyLocked = (st, moveId) => E.availableActions(st, 0).find(x => x.move.id === moveId).why;
+
+t('開放條件「受到Ｎ次招式攻擊時」：只算打到自己的攻擊招式；辛俐、美極套裝竹蘭（異裝２）使出後重新累計，枇琶開放後不再封印', () => {
+  // uses 的每一項：'use'＝使出這一招，'sync'＝對手的拍組招式，[分類, 對象]＝中央的對手使出招式（「單體」打第 2 格的小剛）
+  const locked = (id, moveId, uses) => {
+    const st = squad([id, '10015000001']), foe = st.enemies.center;
+    st.cfg.foeActs = true;
+    return [!!whyLocked(st, moveId), ...uses.map(use => {
+      st.gauge = 6; st.enemyIdx = 0;
+      st.cfg.enemyEvery = Array.isArray(use) ? 1 : Infinity;
+      if (Array.isArray(use)) foe.moves = [{ zh: '測試', cat: use[0], target: use[1] }];
+      if (use === 'sync') st.foeSyncPending = 1;
+      if (use === 'use') { useMove(st, moveId); st.units[0].uses[moveId] = 0; } else assert.strictEqual(useAny(st, ...ROCK_TOMB).foeActs.length, 1);
+      return !!whyLocked(st, moveId);
+    })];
+  };
+  const HIT = ['特殊', '全體'];
+  assert.deepStrictEqual(locked('10302000000', 6057, [['變化', '全體'], ['物理', '單體'], 'sync', HIT, 'use', HIT]), [true, true, true, true, false, true, false]);
+  assert.deepStrictEqual(locked('10091100000', 6002, [HIT, HIT, 'use', HIT, HIT]), [true, true, false, true, true, false]);
+  assert.deepStrictEqual(locked('10330000000', 6090, [HIT, 'use', 'use']), [true, false, false, false]);
+  assert.strictEqual(whyLocked(squad(['10302000000']), 6057), '');   // 設定成對手不出招時算不出來，當作已開放
+});
+
+t('開放條件「發動拍組招式所需的行動數減少Ｎ次時」：隊友行動和計數加速（首次上場時的也是）都算，倒數到 0 就不再減少，使出後重新累計', () => {
+  const MARLEY = ['10097400000', 6106], run = ([id, moveId], steps, setup) => {
+    const st = squad([id, '10015000001']); setup?.(st);
+    return [!!whyLocked(st, moveId), ...steps.map(step => { st.gauge = 6; step(st); return !!whyLocked(st, moveId); })];
+  };
+  const ally = st => useAny(st, ...ROCK_TOMB), use = id => st => useMove(st, id);
+  const allySync = st => { st.syncCd = 0; E.act(st, { slot: 1, kind: 'sync', moveId: st.units[1].sync.id, target: 'center' }); };
+  assert.deepStrictEqual(run(MARLEY, [ally, ally, ally, use(6106), ally, ally, ally]), [true, true, true, false, true, true, true, false]);
+  assert.deepStrictEqual(run(MARLEY, [ally, ally, ally, allySync, ally], st => { st.syncCd = 1; }), [true, true, true, true, true, false]);   // 小剛的「首次拍組招式後計數加速１」也算
+  assert.deepStrictEqual(run(['10244900000', 6011], Array(6).fill(ally)), [true, true, true, true, true, false, false]);   // 首次上場時計數加速１也算，所以是 5 次行動
+  // 隊友第一次拍組招式的［6★EX 速戰型］倒數 −3
+  assert.deepStrictEqual(run(MARLEY, [allySync], st => { Object.assign(st.units[1], { role: 'sprint' }); st.units[1].slot.ex6 = true; }), [true, false]);
+  // 彼特：也有首次上場時計數加速１；剩餘次數 0 時不累計，次數回復之後才開始算
+  const refill = st => { st.units[0].uses[6012] = 0; st.syncCd = 9; };
+  assert.deepStrictEqual(run(['10246900000', 6012], [ally, ally, ally, use(6012), st => { ally(st); ally(st); ally(st); refill(st); }, ally, ally, ally]), [true, true, false, false, true, true, true, true, false]);
+});
+
+t('開放條件看自己、隊友或對手的狀態：北尚、南廈、小陽（阿羅拉）、奇樹、吉尼亞、滿充、N', () => {
+  const locked = (id, moveId, set) => { const st = squad([id, '10048800001']); set?.(st); return !!whyLocked(st, moveId); };
+  for (const [id, moveId] of [['10108100000', 6086], ['10109100000', 6087]]) {
+    const on = kind => locked(id, moveId, st => { st.enemies.left.status = kind ? { [kind]: { until: Infinity, acts: Infinity } } : {}; });
+    assert.deepStrictEqual([null, 'paralysis', 'flinch', 'confusion', 'trap'].map(on), [true, false, false, false, false]);
+  }
+  assert.deepStrictEqual([5, 6].map(n => locked('10122800000', 6073, st => { st.units[0].stages.def = n; })), [true, false]);
+  assert.deepStrictEqual([2, 3].map(n => locked('10296000000', 6044, st => { st.units[0].upNext.spec = n; })), [true, false]);
+  const JACQ = stages => locked('10298000000', 6054, st => { setStages(st.units[0], 0); Object.assign(st.units[0].stages, stages); });
+  assert.deepStrictEqual([{ atk: 6, spa: 3, crit: 3 }, { atk: 6, spa: 3, eva: 1 }, { atk: 6, spa: 4, def: -6 }].map(JACQ), [true, false, false]);
+  assert.deepStrictEqual([null, st => E.megaEvolve(st, st.units[0]), st => E.megaEvolve(st, st.units[1]), st => { E.megaEvolve(st, st.units[1]); E.faintAllies(st, [1]); }].map(set => locked('10128100000', 6003, set)), [true, false, false, false]);
+  const n = (...uses) => lockedAfter('10089100000', 6004, uses);   // 冰凍伏特：變成等待攻擊狀態
+  assert.deepStrictEqual([n(), n([58]), n([553]), n([553], [6004])], [true, true, false, true]);
+});
+
+t('瑪俐（學院）：有文柚果時連續攻擊 5 次，我方累計的命中次數也加 5 次', () => {
+  const run = used => { const st = squad(['10245420000', '10048800001']); st.units[0].stages.atk = 1; st.units[0].uses[18500] = used; const r = useMove(st, 6117); return [st.units[1].teamHits, r.hits[0].d.noCrit.max]; };
+  const [[hits, dmg], [fewer, less]] = [run(0), run(3)];
+  assert.deepStrictEqual([hits, fewer], [5, 3]);
+  assert.ok(Math.abs(dmg / less - 5 / 3) < 0.001, `${dmg} / ${less}`);
+});
+
+t('同步招式的【開放條件】都有編碼', () => {
+  const FIELDS = ['requires', 'lockedUntilOwnMove', 'lockedUntilOwnSync', 'lockedUntilTeamSync', 'opensOnceStatRaised', 'requiresRaisedStat', 'opensOnceWeather'];
+  const open = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const m of p.moves) if (/^【開放條件】/.test(m.desc || '') && !FIELDS.some(k => m[k])) open.push(m.id);
+  }
+  assert.deepStrictEqual(open.sort(), [6137, 6193]);   // 美蓉：還沒有「我方場地減輕特殊傷害」；青木（浴衣）：一直處於睡眠狀態
+});
+
 t('同步招式會不會再次封印，和官方說明的【封印條件】一致', () => {
   const bad = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
@@ -4985,8 +5058,8 @@ t('同步招式會不會再次封印，和官方說明的【封印條件】一�
     for (const m of p.moves) {
       const [, open, seal] = (m.group === 'buddy' && (m.desc || '').match(/^【開放條件】(.*?)【封印條件】(無|.*?時)/)) || [];
       if ((m.opensOnceStatRaised && seal !== '無') || (m.requiresRaisedStat && seal === '無')) bad.push(`${p.short} ${m.name}`);
-      if (!open || !/使出|命中/.test(open)) continue;
-      const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits'].includes(m.requires?.k));
+      if (!open || (seal !== '使出此招式時' && !/使出|命中|受到/.test(open))) continue;
+      const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits', 'syncCuts'].includes(m.requires?.k));
       // ownActions 使出後不會重新累計，只能用在只能使出 1 次的招式
       const once = m.requires?.k === 'ownActions' && m.uses === 1;
       if (!(reseals || m.requires) || (seal === '無' ? reseals : !reseals && !once)) bad.push(`${p.short} ${m.name}`);

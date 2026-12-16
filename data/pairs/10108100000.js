@@ -157,6 +157,25 @@
         "gauge": 2,
         "uses": 0,
         "target": "opp1",
+        "requires": {
+          "k": "or",
+          "of": [
+            "enemyStatus",
+            {
+              "k": "enemyStatus",
+              "kind": "flinch"
+            },
+            {
+              "k": "enemyStatus",
+              "kind": "confusion"
+            },
+            {
+              "k": "enemyStatus",
+              "kind": "trap"
+            }
+          ]
+        },
+        "requiresLabel": "對手的場地上有陷入異常狀態，或畏縮、混亂、束縛的狀態變化的寶可夢時",
         "powerIf": [
           {
             "cond": {
@@ -216,7 +235,7 @@
             }
           }
         ],
-        "notes": "開放條件「對手的場地上有陷入異常狀態，或畏縮、混亂、束縛的狀態變化的寶可夢時」：引擎的 enemyStatus 只認異常狀態，未編碼，當作隨時可用。中毒或劇毒時回復我方全體拍組的ＨＰ只影響 HP，未編碼。"
+        "notes": "開放條件「對手的場地上有陷入異常狀態，或畏縮、混亂、束縛的狀態變化的寶可夢時」、封印條件相反，以 requires: enemyStatus（異常狀態）加上畏縮、混亂、束縛表示。中毒或劇毒時回復我方全體拍組的ＨＰ只影響 HP，未編碼。"
       },
       {
         "id": 11081,

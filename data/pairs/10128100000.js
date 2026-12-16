@@ -148,6 +148,8 @@
         "gauge": 0,
         "uses": 1,
         "target": "oppAll",
+        "requires": "teamMega",
+        "requiresLabel": "我方變成超級進化的樣子時",
         "onHit": [
           {
             "op": "stat",
@@ -168,7 +170,7 @@
             "n": -1
           }
         ],
-        "notes": "我方其他拍組超級進化也能開放此招。"
+        "notes": "開放條件「我方變成超級進化的樣子時」以 teamMega 表示：我方其他拍組超級進化也能開放此招；封印條件為無。"
       },
       {
         "id": 11281,
