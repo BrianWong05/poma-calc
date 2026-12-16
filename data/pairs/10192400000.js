@@ -178,8 +178,7 @@
             "chance": 1
           }
         ],
-        "requires": "teamSyncUsed",
-        "requiresLabel": "我方隊伍使出１次拍組招式時"
+        "lockedUntilTeamSync": true
       },
       {
         "id": 11924,

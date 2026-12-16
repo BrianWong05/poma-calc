@@ -131,8 +131,9 @@
             "cat": "phys"
           }
         ],
-        "lockedUntilOwnMove": true,
-        "notes": "開放條件「自己使出１次招式時」以 lockedUntilOwnMove 表示；攻擊必定會命中（Move 表 SureHit，命中率 0，引擎本來就當作命中）。首次攻擊成功時的「物理招式爆擊」以 onFirstHit 的 break 表示。"
+        "requires": "ownMoveUsed",
+        "requiresLabel": "自己使出１次招式時",
+        "notes": "攻擊必定會命中（Move 表 SureHit，命中率 0，引擎本來就當作命中）。首次攻擊成功時的「物理招式爆擊」以 onFirstHit 的 break 表示。"
       },
       {
         "id": 8212,
@@ -1231,7 +1232,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 速戰型、EX體系 攻擊型（物理）（PoMaTools meta.role 4、exRole 0）。首次推出日期 2025-10-23 取自 PoMaTools 的 _startDate（1761199200000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "壓水之水流尾（同步招式）：開放條件「自己使出１次招式時」以 lockedUntilOwnMove 表示、封印條件為無；降低防禦和速度 2 階為每次命中，首次命中的「物理招式爆擊」以 onFirstHit 表示。",
+      "壓水之水流尾（同步招式）：開放條件「自己使出１次招式時」以 requires: ownMoveUsed 表示、封印條件為無；降低防禦和速度 2 階為每次命中，首次命中的「物理招式爆擊」以 onFirstHit 表示。",
       "合眾的熱情的合眾鬥陣（物理）由引擎依合眾標籤數量計算威力加成；減傷效果不影響輸出，未編碼。",
       "被動「最好的水」編為 teamSetCircle：我方任一拍組將場地變成任一鬥陣時，我方全體速度 +2 階並進入下次計量槽消耗０狀態。「使出合眾的熱情時計數加速」編為 afterTrainer 加 moveId。",
       "「對手中毒時威力提升３」「合眾鬥陣（物理）時拍組招式威力↑９」依通用規則：階級 × 10%（+30%、+90%），遊戲資料沒有倍率數字；「合眾鬥陣（物理）時間延長３」依延長 N×10 秒編為 30 秒；「鬥陣時招式計量槽加速２」依引擎既有 gaugeAccel 規則。",
