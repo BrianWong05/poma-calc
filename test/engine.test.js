@@ -5533,4 +5533,36 @@ t('成也・大木：使出文柚果時，日照必定回復次數，不是日�
   assert.deepStrictEqual([used(true, 'skip'), used(true, 'apply'), used(false, 'skip'), used(false, 'apply')], [2, 2, 3, 2]);
 });
 
+// 從攻擊開始，把 n 階分到各能力（每項最多 6 階，擊中要害率 3 階）
+const raiseTotal = (u, n) => { for (const k of [...SEVEN, 'crit']) { u.stages[k] = Math.min(n, k === 'crit' ? 3 : 6); n -= u.stages[k]; } };
+const totalMult = (id, move, n) => {
+  const st = fxBattle(id, { grid: [] }), u = st.units[0], mv = move(u);
+  const at = k => { raiseTotal(u, k); return finalPower(st, mv); };
+  return +(at(n) / at(0)).toFixed(2);
+};
+
+t('拍組招式「自己的能力提高得越多，威力就越大」：所有能力合計每階 1/15，最多 +120%', () => {
+  for (const id of ['10298000000', '10116410000', '10129400000', '10245400000']) {
+    assert.deepStrictEqual([3, 9, 18, 30].map(n => totalMult(id, u => u.pair.sync, n)), [1.2, 1.6, 2.2, 2.2], id);
+  }
+});
+
+t('原型輔助力量、囂張：所有能力（含擊中要害率）合計每階 +10%；每階 +100%，最多 +1100%', () => {
+  const move = id => u => u.moves.find(m => m.id === id);
+  assert.deepStrictEqual([10, 42, 45].map(n => totalMult('10298000000', move(6054), n)), [2, 5.2, 5.5]);
+  const st = fxBattle('10245000000', { grid: [] }), u = st.units[0], base = (raiseTotal(u, 0), finalPower(st, moveOf(st, 643)));
+  assert.deepStrictEqual([1, 8, 11, 20].map(n => { raiseTotal(u, n); return finalPower(st, moveOf(st, 643)) / base; }), [2, 9, 12, 12]);
+  raiseTotal(u, 2); u.stages.def = -3;   // 降低的能力不扣
+  assert.strictEqual(finalPower(st, moveOf(st, 643)), 3 * base);
+});
+
+t('原型輔助力量：先用提高的能力算傷害，打完才消耗', () => {
+  const st = fxBattle('10298000000', { grid: [] }), u = st.units[0];
+  u.uses[18501] = 3;   // 木子果用完，攻擊後不會再提高特攻、特防
+  raiseTotal(u, 12);
+  const want = E.calcDamage(st, u, moveOf(st, 6054), 'center').avg, r = useMove(st, 6054);
+  assert.strictEqual(r.hits[0].d.avg, want);
+  assert.strictEqual(SEVEN.reduce((n, k) => n + Math.max(0, u.stages[k]), 0), 0);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -210,8 +210,8 @@
       "gauge": 0,
       "uses": 0,
       "target": "opp1",
-      "powerByStatStage": "atk",
-      "notes": "「自己的能力提高得越多，威力就越大」遊戲資料沒有倍率數字，引擎的 powerByStatStage 只能指定單一能力；選用這組拍組的主要物理能力「攻擊」（力量強化Ｇ提高攻擊），依引擎既有的估算（每階 +16.7%，上限 ×2）。其他能力的升幅不計入，是推測。"
+      "syncByTotalStages": "self",
+      "notes": "「自己的能力提高得越多，威力就越大」：遊戲資料沒有倍率數字，依 ScipocketEX，自己能力升幅（含要害率）合計每階 +1/15，18 階達到 ×2.2。"
     },
     "max": null,
     "passives": [

@@ -1453,6 +1453,13 @@
         modifier *= mult;
         modParts.push(`${self ? '自己能力提高' : '對手能力降低'} ${total} 階 ×${mult.toFixed(3)}`);
       }
+      if (move.powerByTotalStages) {
+        const { perStage, cap = Infinity } = move.powerByTotalStages;
+        const total = STATS_WITH_CRIT.reduce((sum, k) => sum + Math.max(0, unit.stages[k] || 0), 0);
+        const mult = 1 + Math.min(cap, total * perStage);
+        modifier *= mult;
+        modParts.push(`自己能力提高 ${total} 階 ×${mult.toFixed(2)}`);
+      }
       if (move.powerByTargetDrops) {
         const drops = move.powerByTargetDrops.reduce((sum, k) => sum + Math.max(0, -(e.stages[k] || 0)), 0);
         const bonus = move.targetDropBonus;
