@@ -482,9 +482,22 @@
         "kind": "passive",
         "effect": {
           "id": 18043201,
-          "notes": "受到招式攻擊時 20% 機率提高自己的防禦 1 階段：引擎不模擬我方被攻擊，未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "def",
+                  "n": 1,
+                  "chance": 0.2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，有２０％的機率會提高自己的防禦１階段。"
       },
       {
@@ -815,9 +828,22 @@
         "kind": "passive",
         "effect": {
           "id": 18043301,
-          "notes": "受到招式攻擊時 20% 機率提高自己的特防 1 階段：引擎不模擬我方被攻擊，未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spd",
+                  "n": 1,
+                  "chance": 0.2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，有２０％的機率會提高自己的特防１階段。"
       },
       {
@@ -1044,7 +1070,7 @@
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null，也沒有 megaScale／teraScale；也沒有專屬幸運技能（PotentialItem 沒有這組拍組的列）。",
       "「力量強化Ｇ」（19011）在 Move 表是 user=Pokemon、u3=2、不耗計量槽，編成 group \"item\"（引擎當訓練家招式，觸發 afterTrainer）；「巨石守護」是訓練家招式（user=Trainer，使用次數 2），石盤上綁在這兩招的被動都用 afterTrainer。",
       "「岩石封鎖」降低對手速度 1 階段是 100% 的追加效果（遊戲說明沒有機率），編成每次命中降速。石盤招式後招式計量槽增加３、招式後招式次數回復３（都是 40％）依「有機率的追加效果」設定表示（預設當作沒發生）。",
-      "沒有模擬的效果（只影響我方 HP、被攻擊時的反應或狀態，不影響輸出）：無傷上場時挺住、再次挺住、被攻擊時防禦／特防提升、ＨＰ回復招式回復量增加、拍組招式後解除異常狀態、沙暴無效、岩石封鎖的「寶可夢招式下降Ｇ４」（降能力擴及對手全體）、領袖的傷害減輕。",
+      "沒有模擬的效果（只影響我方 HP 或狀態，或引擎沒有對應效果）：無傷上場時挺住、再次挺住、ＨＰ回復招式回復量增加、拍組招式後解除異常狀態、沙暴無效、岩石封鎖的「寶可夢招式下降Ｇ４」（降能力擴及對手全體）、領袖的傷害減輕。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組拍組的 AbilityPanel 只有一個版本（version 0，scheduleId FOREVER），沒有延伸石盤。"
     ]
   };

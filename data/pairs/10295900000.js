@@ -382,7 +382,37 @@
         "id": 99044501,
         "name": "邁向更高的境界",
         "desc": "當領域為劇毒領域且受到招式攻擊時，會回復我方全體拍組的ＨＰ。當領域為劇毒領域且受到拍組招式攻擊時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "if": {
+              "k": "zone",
+              "type": "poison"
+            },
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 6.25
+              }
+            ]
+          },
+          {
+            "on": "hitBySync",
+            "if": {
+              "k": "zone",
+              "type": "poison"
+            },
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 20
+              }
+            ]
+          }
+        ],
+        "notes": "受到招式攻擊時的回復沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
       },
       {
         "id": 21011701,

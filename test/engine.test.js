@@ -5516,9 +5516,10 @@ t('「ＨＰ全滿時」看實際的 HP：受傷後不算，回滿了又算', ()
 t('回復效果的比例和說明一致', () => {
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
   const half = s => s.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
-  // 要看對手怎麼攻擊我方、自己的異常狀態或造成的傷害，引擎算不出來
-  const skip = /受到拍組招式攻擊時|藉由防禦狀態使對手的招式無效|自己陷入異常狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
-  const sourced = { 10257410000: 6.25 };   // 說明沒寫比例，數字來自 PasioNavi（見該被動的 notes）
+  // 要看防禦狀態、自己的異常狀態或造成的傷害，引擎算不出來
+  const skip = /藉由防禦狀態使對手的招式無效|自己陷入異常狀態時|傷害越多，自己的ＨＰ就回復得越多。１次/;
+  // 說明沒寫比例的用 6.25%，數字來自 PasioNavi（見該被動的 notes）
+  const unsaid = /(受到招式攻擊|攻擊招式失敗)時，[^。]*回復(自己|我方全體拍組)的ＨＰ。/;
   let n = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const pair = require(path.join(dir, f));
@@ -5529,13 +5530,13 @@ t('回復效果的比例和說明一致', () => {
       if (o.op === 'healMaxHp') {
         n++;
         const texts = [...half(desc).matchAll(/回復[^。]*?(\d+)％/g)].map(m => Number(m[1]));
-        if (!texts.includes(o.percent) && sourced[pair.id] !== o.percent) bad.push(`${pair.short} ${o.percent}：${desc}`);
+        if (!texts.includes(o.percent) && !(o.percent === 6.25 && unsaid.test(desc))) bad.push(`${pair.short} ${o.percent}：${desc}`);
       }
       for (const v of Object.values(o)) walk(v, typeof o.desc === 'string' ? o.desc : desc);
     };
     walk(pair, '');
   }
-  assert.ok(n > 280);
+  assert.ok(n >= 465, String(n));
   assert.deepStrictEqual(bad, []);
 });
 
@@ -5816,6 +5817,100 @@ t('受到招式攻擊時：28 組的被動、石盤、超覺醒、幸運技能�
     const base = takeHit(ID[name], opts);
     assert.strictEqual(takeHit(ID[name], { ...opts, ...add }).filter(x => !base.includes(x)).join(), want, `${name} ${part}`);
   }
+});
+
+t('受到招式攻擊時：影響計量槽、倒數、自己的能力或消耗０的 33 組', () => {
+  const bar = '計量槽+1', def = 'me def+1', spd = 'me spd+1', eva = 'me eva+1', cd = '倒數-1';
+  for (const [id, part, want] of [
+    ['10005000001', '被攻擊時招式計量槽增加２', bar], ['10008400000', '被攻擊時特防提升４', spd], ['10008400000', '被攻擊時計數加速１', cd], ['10028400000', '被攻擊時招式計量槽增加４', bar],
+    ['10041000002', '被攻擊時招式計量槽增加４', '計量槽+2'], ['10041000002', '被攻擊時防禦提升９', def],   // 計量槽的石盤有 2 格
+    ['10045400000', '被攻擊時招式計量槽增加４', bar], ['10067010000', '', bar], ['10067010000', '被攻擊時防禦提升１', def], ['10067010000', '被攻擊時特防提升１', spd], ['10090900000', '被攻擊時招式計量槽增加４', bar],
+    ['10091000003', '被攻擊時招式計量槽增加４', bar], ['10095400000', '被攻擊時招式計量槽增加３', bar], ['10101420000', '被攻擊時閃避率提升３', eva], ['10101420001', '被攻擊時閃避率提升３', eva],
+    ['10108000000', '被攻擊時招式計量槽增加９', bar], ['10111000000', '被攻擊時招式計量槽增加3', bar], ['10116400000', '被攻擊時防禦提升３', def], ['10116400000', '被攻擊時招式計量槽增加３', bar], ['10118400000', '被攻擊時防禦提升３', def],
+    ['10124000001', '被攻擊時招式計量槽增加9', bar], ['10124400000', '被攻擊時招式計量槽增加９', bar], ['10126400000', '', bar], ['10126400000', '被攻擊時計數加速１', cd], ['10136400000', '被攻擊時招式計量槽增加９', bar],
+    ['10144000000', '', bar], ['10150000002', '被攻擊時招式計量槽增加4', bar], ['10160000002', '', eva], ['10205000000', '', bar], ['10205000000', '被攻擊時防禦提升１', def], ['10205000000', '被攻擊時特防提升１', spd],
+    ['10242400000', '被攻擊時招式計量槽增加９', bar], ['10246900000', '被攻擊時速度提升２階段３', 'me spe+2'], ['10251400000', '', bar], ['10255000001', '被攻擊時招式計量槽增加4', bar], ['10293000000', '被攻擊時招式計量槽增加４', '計量槽+2'],
+    ['10294000000', '被攻擊時招式計量槽增加９', bar], ['18000020521', '被攻擊時防禦提升１', def], ['18000020521', '被攻擊時特防提升１', spd], ['18000020531', '被攻擊時防禦提升１', def], ['18000020531', '被攻擊時特防提升１', spd],
+    ['18000020641', '', 'me 消耗０'], ['18000020641', '被攻擊時防禦提升３', def], ['18000020641', '被攻擊時特防提升３', spd], ['18000020711', '被攻擊時招式計量槽增加４', bar],
+  ]) {
+    const base = takeHit(id), grid = realPair(id).grid.filter(c => c.name === part).map(c => c.cell);   // 同名的石盤全裝
+    assert.strictEqual((part ? takeHit(id, { grid }).filter(x => !base.includes(x)) : base).join(), want, `${id} ${part}`);
+    assert.deepStrictEqual(takeHit(id, { grid, sync: true }), takeHit(id, { sync: true }), `${id} ${part}：拍組招式不算`);
+  }
+  // 歐尼奧（2022秋季）的被動和石盤同名的效果，各加 1 條
+  assert.deepStrictEqual(takeHit('10251400000', { grid: cellsOf('10251400000', '被攻擊時招式計量槽增加２') }), ['計量槽+2']);
+});
+
+t('成也・大木：受到招式攻擊時回復文柚果的使用次數', () => {
+  const st = fxBattle('10138000000', { grid: cellsOf('10138000000', '被攻擊時樹果次數回復2'), config: { chanceAssume: 'apply' } }), used = () => st.units[0].uses[18500] || 0;
+  st.units[0].uses[18500] = 2;
+  E.act(st, foeHit({ sync: true }));
+  assert.strictEqual(used(), 2);   // 拍組招式不算
+  E.act(st, foeHit());
+  assert.strictEqual(used(), 1);
+});
+
+// 兩組都 60% HP，第一組被打到之後的 HP
+function hpAfterHit(id, { zone, sync, chanceAssume = 'apply', ...opts } = {}) {
+  const st = battle(null, { leader: 'blue', team: [{ pairId: id, level: 150, moveLevel: 5, ...opts }, { pairId: 'test', level: 1, moveLevel: 1 }, null], pairs: { [id]: realPair(id), test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, chanceAssume } });
+  st.field.zone = zone && { type: zone, ex: false, until: Infinity };
+  E.setAlliesHp(st, [[st.units[0], 60], [st.units[1], 60]]);
+  E.act(st, foeHit({ sync }));
+  return st.units.filter(Boolean).map(u => u.hpPct);
+}
+
+t('也慈（阿爾套裝）、阿米：在劇毒／淨空領域受到招式攻擊時全體回復最大 HP 的 6.25%，受到拍組招式攻擊時回復 20%', () => {
+  for (const [id, zone, want] of [['10295900000', 'poison', [80, 80]], ['10311000000', 'normal', [80, 60]]]) {
+    assert.deepStrictEqual([hpAfterHit(id, { zone, sync: true }), hpAfterHit(id, { zone })], [want, [66.25, 66.25]], id);
+    for (const other of [null, 'fire']) for (const sync of [true, false]) assert.deepStrictEqual(hpAfterHit(id, { zone: other, sync }), [60, 60], `${id} ${other} ${sync}`);
+  }
+});
+
+t('被攻擊時ＨＰ回復：回復最大 HP 的 6.25%，全體或只有自己，照說明的機率和領域；拍組招式不算', () => {
+  const both = [66.25, 66.25], me = [66.25, 60], none = [60, 60];
+  for (const [id, opts, want, skip] of [
+    ['10002410000', { lucky: 'ex11011109' }, both, both],                                        // Ｇ９：專屬幸運技能
+    ['10002410000', {}, none, none],                                                             // 沒裝就沒有
+    ['10302000000', { lucky: 'arcLucky11011109' }, [72.5, 72.5], [72.5, 72.5]],                  // 固有被動和幸運技能各算一次
+    ['10067010000', {}, both, none],                                                             // Ｇ１：20%
+    ['10113400000', { grid: cellsOf('10113400000', '被攻擊時ＨＰ回復Ｇ2') }, both, none],           // 30%
+    ['10160000002', { grid: cellsOf('10160000002', '被攻擊時ＨＰ回復９') }, me, me],
+    ['10124400000', { grid: cellsOf('10124400000', '被攻擊時ＨＰ回復４') }, me, none],              // 50%
+    ['10091100000', { grid: cellsOf('10091100000', '拳頭領域時被攻擊時ＨＰ回復４'), zone: 'fighting' }, me, none],
+    ['10091100000', { grid: cellsOf('10091100000', '拳頭領域時被攻擊時ＨＰ回復４') }, none, none],
+  ]) {
+    assert.deepStrictEqual([hpAfterHit(id, opts), hpAfterHit(id, { ...opts, chanceAssume: 'skip' }), hpAfterHit(id, { ...opts, sync: true })], [want, skip, none], `${id} ${JSON.stringify(opts)}`);
+  }
+});
+
+t('受到招式攻擊時：效果都有編碼，機率和說明一致，沒寫回復多少的是 6.25%', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  const half = x => x.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)), zones = { 拳頭: 'fighting', 劇毒: 'poison', 淨空: 'normal' };
+  let n = 0, heals = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      const said = typeof o.desc === 'string' ? half(o.desc).split('。').map(x => /^(?:當領域為(拳頭|劇毒|淨空)領域且)?受到招式攻擊時，(?:有(\d+)％的機率)?會(?:回復(自己|我方全體拍組)的ＨＰ$)?/.exec(x)).filter(Boolean) : [];
+      const hits = (o.triggers || o.effect?.triggers || []).filter(x => x.on === 'hitByMove'), does = hits.flatMap(x => x.do), has = e => JSON.stringify(e);
+      if (said.length) n++;
+      if (said.length && does.length < said.length) bad.push(`${pair.short} ${o.name}：沒有編碼`);
+      if (said.length && o.encoded === false) bad.push(`${pair.short} ${o.name}：encoded 是 false`);
+      const want = said.map(m => Number(m[2] || 100) / 100);
+      // 沒有寫回復多少的都是 6.25%
+      said.forEach(([, zone, , who], i) => {
+        if (!who) return;
+        heals++;
+        const ok = hits.some(x => x.if?.type === zones[zone] && x.do.some(e => e.op === 'healMaxHp' && e.percent === 6.25 && e.who === (who === '自己' ? 'self' : 'allies') && (e.chance ?? 1) === want[i]));
+        if (!ok) bad.push(`${pair.short} ${o.name}：回復`);
+      });
+      for (const e of does) if (said.length && !want.includes(e.chance ?? 1)) bad.push(`${pair.short} ${o.name}：${has(e)}`);
+      Object.values(o).forEach(walk);
+    };
+    walk(pair);
+  }
+  assert.ok(n >= 221 && heals >= 113, `${n} ${heals}`);
+  assert.deepStrictEqual(bad, []);
 });
 
 t('受到招式攻擊時：有機率的效果照「有機率的追加效果」的設定', () => {

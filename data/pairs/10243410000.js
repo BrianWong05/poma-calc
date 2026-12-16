@@ -1277,7 +1277,19 @@
         "name": "被攻擊時ＨＰ回復Ｇ９",
         "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。",
         "key": "gloriaTeamTriage",
-        "notes": "受攻擊時的全隊 HP 回復尚未模擬。"
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 6.25
+              }
+            ]
+          }
+        ],
+        "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）是 PasioNavi 同一個技能（11011109）的數值，沒有在遊戲裡實測。"
       },
       {
         "id": 17087201,
