@@ -2148,6 +2148,37 @@ t('大吾（2021週年慶）：含要害率的 45 階升幅，只增強寶可夢
   assert.strictEqual(bonus(pair.sync), 0);
 });
 
+t('依對手能力降幅威力↑：艾莉絲（冠軍）、小光（2021春季）、鳴依（觀光大使）都看七項能力的降幅合計，只增強寶可夢招式', () => {
+  const STATS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+  for (const id of ['10092800000', '10116400000', '10101410000']) {
+    const pair = realPair(id);
+    const st = rosterBattle(id);
+    const u = st.units[0];
+    const foe = st.enemies.center;
+    const bonus = move => {
+      const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
+      return Number(JSON.stringify(lines).match(/依對手能力降幅威力↑ \+(\d+)%/)?.[1] || 0);
+    };
+    const attacks = pair.moves.filter(m => m.power && m.cat !== 'status');
+    const lower = stages => Object.assign(foe.stages, Object.fromEntries(STATS.map(k => [k, 0])), stages);
+    assert.ok(attacks.length, id);
+    for (const move of attacks) {
+      const label = `${id} ${move.name}`;
+      lower({});
+      assert.strictEqual(bonus(move), 0, label);
+      for (const k of STATS) {
+        lower({ [k]: -6 });
+        assert.strictEqual(bonus(move), 15, `${label} ${k}`);
+      }
+      lower({ atk: -6, spe: -6, eva: -6, def: 6 });
+      assert.strictEqual(bonus(move), 46, label);
+      lower(Object.fromEntries(STATS.map(k => [k, -6])));
+      assert.strictEqual(bonus(move), 108, label);
+    }
+    assert.strictEqual(bonus(pair.sync), 0, id);
+  }
+});
+
 t('阿爾套裝N：兩種暗黑爆破命中後必定降低目標命中率六階', () => {
   for (const moveId of [6111, 539]) {
     const st = rosterBattle('10089900000');
