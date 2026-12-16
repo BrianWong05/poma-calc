@@ -318,7 +318,19 @@
         "id": 11012909,
         "name": "被攻擊時ＨＰ回復９",
         "desc": "受到招式攻擊時，會回復自己的ＨＰ。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "self",
+                "percent": 6.25
+              }
+            ]
+          }
+        ],
+        "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
       }
     ],
     "saPassive": null,

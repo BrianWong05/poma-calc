@@ -240,6 +240,20 @@
         "desc": "當領域為淨空領域且受到招式攻擊時，會回復我方全體拍組的ＨＰ。當領域為淨空領域且受到拍組招式攻擊時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。",
         "triggers": [
           {
+            "on": "hitByMove",
+            "if": {
+              "k": "zone",
+              "type": "normal"
+            },
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 6.25
+              }
+            ]
+          },
+          {
             "on": "hitBySync",
             "if": {
               "k": "zone",
@@ -254,7 +268,7 @@
             ]
           }
         ],
-        "notes": "受到招式攻擊時的回復沒有寫回復多少，未編碼。"
+        "notes": "受到招式攻擊時的回復沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
       },
       {
         "id": 18116209,
@@ -831,9 +845,21 @@
         "kind": "passive",
         "name": "被攻擊時ＨＰ回復Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 6.25
+                }
+              ]
+            }
+          ],
+          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。"
       },
       {
@@ -1292,7 +1318,19 @@
         "id": 11011109,
         "name": "被攻擊時ＨＰ回復Ｇ９",
         "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。",
-        "notes": "此效果尚未模擬。",
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 6.25
+              }
+            ]
+          }
+        ],
+        "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）是 PasioNavi 同一個技能（11011109）的數值，沒有在遊戲裡實測。",
         "key": "arcLucky11011109"
       },
       {

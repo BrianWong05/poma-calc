@@ -1160,7 +1160,19 @@
         "id": 11011109,
         "name": "被攻擊時ＨＰ回復Ｇ９",
         "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。",
-        "notes": "塔專用潛能餅乾１（PotentialItem 540000000330，PotentialLot 707005 三選一之一）。"
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 6.25
+              }
+            ]
+          }
+        ],
+        "notes": "塔專用潛能餅乾１（PotentialItem 540000000330，PotentialLot 707005 三選一之一）。說明沒有寫回復多少；最大 HP 的 6.25%（1/16）是 PasioNavi 同一個技能（11011109）的數值，沒有在遊戲裡實測。"
       },
       {
         "key": "ex17087201",

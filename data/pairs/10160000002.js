@@ -713,9 +713,21 @@
         "kind": "passive",
         "effect": {
           "id": 11012909,
-          "notes": "受到招式攻擊時回復 HP，不影響輸出，未編碼。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "self",
+                  "percent": 6.25
+                }
+              ]
+            }
+          ],
+          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，會回復自己的ＨＰ。"
       },
       {

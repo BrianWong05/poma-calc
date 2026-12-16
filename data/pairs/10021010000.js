@@ -1204,9 +1204,22 @@
         "kind": "passive",
         "name": "被攻擊時ＨＰ回復Ｇ２",
         "effect": {
-          "notes": "受到招式攻擊時有 30％ 機率回復我方全體拍組的 HP：沒有寫回復多少，未編碼。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "allies",
+                  "percent": 6.25,
+                  "chance": 0.3
+                }
+              ]
+            }
+          ],
+          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，有３０％的機率會回復我方全體拍組的ＨＰ。"
       },
       {
@@ -1432,7 +1445,19 @@
         "id": 11011109,
         "name": "被攻擊時ＨＰ回復Ｇ９",
         "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。",
-        "notes": "受到招式攻擊時回復我方全體拍組的 HP：沒有寫回復多少，未編碼。",
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 6.25
+              }
+            ]
+          }
+        ],
+        "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）是 PasioNavi 同一個技能（11011109）的數值，沒有在遊戲裡實測。",
         "key": "arcLucky11011109"
       },
       {
