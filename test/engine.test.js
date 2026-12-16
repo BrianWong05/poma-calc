@@ -4380,6 +4380,99 @@ t('琴音（冠軍）、八朔、寇沙、烏栗：打全體時所有對手降�
   }
 });
 
+// 「以對手為對象的招式成功時」的被動或石盤：使出一招，和拿掉它時比較，對手（左中右）和我方（自己、隊友）的能力差多少
+const ON_FOE = { 越橘: ['10048800001', '對手中招後攻擊防禦↓９'], 亞堤: ['10170400000', '對手中招後攻擊特攻↑Ｇ５'], 望羅: ['10297000000', '對手中招後防禦特防↓９'],
+  八朔: ['10335000000', '對手中招後同一能力２↓９'], 小光: ['10116410000', '對手中寶可夢招式後能力下降９'] };
+const UNCHANGED = [{}, {}, {}, {}, {}];
+function onFoe(who, moveId, config, action) {
+  const [id, name] = ON_FOE[who], mate = '10090000000';   // 大吾：隊伍主力打物理
+  const grid = realPair(id).grid.filter(c => c.name === name).map(c => c.cell);
+  const run = keep => {
+    const st = tough(battle(null, {
+      leader: 'blaine', team: [{ pairId: id, level: 150, moveLevel: 5, grid }, { pairId: mate, level: 150, moveLevel: 5 }, null], pairs: { [id]: realPair(id), [mate]: realPair(mate) },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, chanceAssume: 'apply', randomAssume: 'best', ...config },
+    }));
+    const u = st.units[0];
+    assert.ok(u.passives.some(p => p.name === name), who);
+    if (!keep) u.passives = u.passives.filter(p => p.name !== name);
+    u.open[moveId] = true;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', ...action });
+    return { events: r.events.filter(e => e.includes(name)).join(' / '), stages: [st.enemies.left, st.enemies.center, st.enemies.right, u, st.units[1]].map(x => SEVEN.map(n => x.stages[n] || 0)) };
+  };
+  const on = run(true), off = run(false);
+  return { events: on.events, diff: on.stages.map((x, n) => Object.fromEntries(SEVEN.map((stat, j) => [stat, x[j] - off.stages[n][j]]).filter(([, v]) => v))) };
+}
+
+t('「以對手為對象的招式成功時」：越橘（便裝）、亞堤（2021春季）、望羅、八朔、小光（2023新春）的變化招式也算', () => {
+  const up = { atk: 1, spa: 1 }, def2 = { def: -2 };
+  for (const [who, moveId, want] of [
+    ['越橘', 289, [{}, { atk: -1, def: -1 }, {}, {}, {}]],    // 搶奪
+    ['亞堤', 118, [{}, {}, {}, up, up]],                        // 揮指
+    ['望羅', 6053, [{}, { def: -1, spd: -1 }, {}, {}, {}]],   // 妙技・揮指
+    ['八朔', 43, [def2, def2, def2, {}, {}]],                   // 瞪眼（全體）
+    ['小光', 297, [{}, def2, {}, {}, {}]],                      // 羽毛舞；被動「能力下降效果２倍」
+    ['小光', 298, [def2, def2, def2, {}, {}]],                  // 搖晃舞（全體）
+  ]) {
+    assert.deepStrictEqual(onFoe(who, moveId).diff, want, `${who} ${moveId}`);
+    const skip = onFoe(who, moveId, { randomAssume: 'skip' });
+    assert.deepStrictEqual(skip.diff, UNCHANGED);
+    assert.match(skip.events, /隨機抽選的效果，假設沒有發生/, `${who} ${moveId}`);
+  }
+  assert.deepStrictEqual(onFoe('亞堤', 118, { chanceAssume: 'skip' }).diff, UNCHANGED);   // ６０％ 的機率沒發生
+  // 隨機清單的每一項都和攻擊命中時相同
+  for (const [id, name] of Object.values(ON_FOE)) {
+    const p = realPair(id), { triggers } = p.passives.find(x => x.name === name) || p.grid.find(x => x.name === name).effect;
+    assert.deepStrictEqual(triggers.find(x => x.on === 'afterMove').do, triggers.find(x => x.on === 'afterAttackHit').do, name);
+  }
+});
+
+t('「以對手為對象的招式成功時」：變化招式沒命中不算；攻擊招式還是只算一次', () => {
+  for (const [who, moveId] of [['八朔', 43], ['小光', 297], ['小光', 298]]) for (const randomAssume of ['best', 'roll', 'skip']) {
+    assert.deepStrictEqual(onFoe(who, moveId, { randomAssume }, { miss: true }), { events: '', diff: UNCHANGED }, `${who} ${moveId} ${randomAssume}`);
+  }
+  for (const [who, moveId, want] of [['八朔', 784, { def: -2 }], ['小光', 8044, { def: -2 }], ['望羅', 605, { def: -1, spd: -1 }], ['越橘', 44, { atk: -1, def: -1 }]]) {
+    assert.deepStrictEqual(onFoe(who, moveId).diff[1], want, `${who} ${moveId}`);
+  }
+});
+
+t('說明寫「以對手為對象的…招式」的：同一組打對手的變化招式要會觸發，給我方的變化招式不會', () => {
+  const missing = [], extra = [];
+  let seen = 0;
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const moves = [...p.moves, ...(p.learnable || []), ...(p.formMoves || [])].filter(m => ['move', 'buddy'].includes(m.group) && m.cat === 'status');
+    const walk = x => {
+      if (!x || typeof x !== 'object') return;
+      const on = x.triggers || x.effect?.triggers || [];
+      // 只綁定某一招的（「撞擊：對手中招後…」）不看
+      if (/以對手為對象的(寶可夢(的變化)?)?招式/.test(x.desc) && on.some(tr => !tr.moveId)) for (const m of moves) {
+        seen++;
+        const fires = on.some(tr => tr.on === 'afterMove' && (!tr.moveId || tr.moveId === m.id) && (!tr.cat || tr.cat === 'status'));
+        if (fires !== m.target.startsWith('opp')) (fires ? extra : missing).push(`${p.short} ${x.name} ${m.name}`);
+      }
+      for (const v of Object.values(x)) walk(v);
+    };
+    walk(p);
+  }
+  assert.ok(seen > 25, `只檢查到 ${seen} 個`);
+  assert.deepStrictEqual({ missing, extra }, { missing: [], extra: [] });
+});
+
+t('阿響：石盤「對手中寶可夢變化招式時防禦下降９」只有瞪眼會觸發，給我方的龍淚之求雨不會', () => {
+  const id = '10112000002', name = '對手中寶可夢變化招式時防禦下降９';
+  const use = (moveId, ...cells) => {
+    const st = squad([id], { grid: cellsOf(id, ...cells) });
+    for (const e of Object.values(st.enemies)) e.defDropImmune = false;
+    st.units[0].open[6238] = true;
+    const r = useMove(st, moveId);
+    return [st.enemies.center.stages.def, r.events.filter(e => e.includes(name)).length, r.t1 - r.t0];
+  };
+  assert.deepStrictEqual(use(43, name).slice(0, 2), [-2, 1]);   // 瞪眼自己也降１階段
+  assert.strictEqual(use(43)[0], -1);
+  assert.deepStrictEqual(use(6238, name), use(6238));
+  assert.strictEqual(use(6238, name)[1], 0);
+});
+
 t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿爾套裝小銀回復最大 HP 的 50%', () => {
   for (const id of ['10007410000', '10119400000', '10133910000']) {
     const st = formBattle(id);
