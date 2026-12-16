@@ -1831,6 +1831,62 @@
   // 「瀕死時爆炸」使出的大爆炸（遊戲表 Move 153；沒有拍組直接帶這一招，所以放在引擎裡）
   const EXPLOSION = { id: 153, name: '大爆炸', group: 'move', type: 'normal', cat: 'phys', power: 350, acc: 100, target: 'oppAll' };
 
+  // 揮指（118）和妙技・揮指（6053）會使出的招式。清單依 Serebii，屬性、威力、命中率、對象依遊戲表 Move，追加效果依招式說明
+  const drop = (stat, chance) => [{ op: 'stat', who: 'hitTargets', stat, n: -1, chance }];
+  const inflict = (kind, chance = 1) => [{ op: 'status', who: 'hitTargets', kind, chance }];
+  const METRONOME = {
+    118: [
+      { name: '暴風雪', type: 'ice', cat: 'spec', power: 126, acc: 70, target: 'oppAll', sureHitIf: { k: 'weather', key: 'hail' }, onHit: inflict('freeze', 0.1) },
+      { name: '蟲鳴', type: 'bug', cat: 'spec', power: 99, acc: 100, target: 'opp1', onHit: drop('spd', 0.1) },
+      { name: '惡之波動', type: 'dark', cat: 'spec', power: 95, acc: 100, target: 'opp1', onHit: inflict('flinch', 0.2) },
+      { name: '龍之波動', type: 'dragon', cat: 'spec', power: 100, acc: 100, target: 'opp1' },
+      { name: '啄鑽', type: 'flying', cat: 'phys', power: 100, acc: 100, target: 'opp1' },
+      { name: '地震', type: 'ground', cat: 'phys', power: 100, acc: 100, target: 'oppAll' },
+      { name: '大字爆炎', type: 'fire', cat: 'spec', power: 116, acc: 85, target: 'opp1', onHit: inflict('burn', 0.1) },
+      { name: '地裂', cat: 'status' },   // 最大ＨＰ的１００％傷害，有「特定情況」的例外：不計算
+      { name: '真氣彈', type: 'fighting', cat: 'spec', power: 142, acc: 70, target: 'opp1', onHit: drop('spd', 0.1) },
+      { name: '鐵尾', type: 'steel', cat: 'phys', power: 132, acc: 75, target: 'opp1', onHit: drop('def', 0.3) },
+      { name: '嬉鬧', type: 'fairy', cat: 'phys', power: 111, acc: 90, target: 'opp1', onHit: drop('atk', 0.1) },
+      { name: '強力鞭打', type: 'grass', cat: 'phys', power: 118, acc: 85, target: 'opp1' },
+      { name: '精神強念', type: 'psychic', cat: 'spec', power: 99, acc: 100, target: 'opp1', onHit: drop('spd', 0.1) },
+      { name: '岩崩', type: 'rock', cat: 'phys', power: 105, acc: 90, target: 'oppAll', onHit: inflict('flinch', 0.3) },
+      { name: '暗影球', type: 'ghost', cat: 'spec', power: 99, acc: 100, target: 'opp1', onHit: drop('spd', 0.2) },
+      { name: '污泥炸彈', type: 'poison', cat: 'spec', power: 92, acc: 100, target: 'opp1', onHit: inflict('poison', 0.3) },
+      { name: '衝浪', type: 'water', cat: 'spec', power: 100, acc: 100, target: 'oppAll' },
+      { name: '打雷', type: 'electric', cat: 'spec', power: 124, acc: 70, target: 'opp1', sureHitIf: { k: 'weather', key: 'rain' }, onHit: inflict('paralysis', 0.3) },
+      { name: '三重攻擊', type: 'normal', cat: 'spec', power: 117, acc: 100, target: 'opp1', onHit: [{ op: 'status', who: 'hitTargets', randomKind: ['burn', 'paralysis', 'freeze'], chance: 0.2 }] },
+    ],
+    // 只有望羅有這一招：「深受刺激的好奇心」把一般屬性的終極衝擊和破壞光線變成妖精屬性
+    6053: [
+      { name: '爆炸烈焰', type: 'fire', cat: 'spec', power: 178, acc: 90, target: 'opp1' },
+      { name: '爆裂拳', type: 'fighting', cat: 'phys', power: 198, acc: 50, target: 'opp1', onHit: inflict('confusion') },
+      { name: '瘋狂植物', type: 'grass', cat: 'spec', power: 178, acc: 90, target: 'opp1' },
+      { name: '終極衝擊', type: 'fairy', cat: 'phys', power: 223, acc: 90, target: 'opp1' },
+      { name: '垃圾射擊', type: 'poison', cat: 'phys', power: 194, acc: 80, target: 'opp1', onHit: inflict('poison', 0.3) },
+      { name: '加農水炮', type: 'water', cat: 'spec', power: 178, acc: 90, target: 'opp1' },
+      { name: '破壞光線', type: 'fairy', cat: 'spec', power: 223, acc: 90, target: 'opp1' },
+      { name: '煉獄', type: 'fire', cat: 'spec', power: 183, acc: 50, target: 'opp1', onHit: inflict('burn') },
+      { name: '超級角擊', type: 'bug', cat: 'phys', power: 189, acc: 85, target: 'opp1' },
+      { name: '電磁炮', type: 'electric', cat: 'spec', power: 183, acc: 50, target: 'opp1', onHit: inflict('paralysis') },
+    ],
+  };
+
+  // 揮指這次使出的招式，沒有抽就回傳 null。編號留著揮指的：石盤「揮指：效果絕佳時威力提升５」也算在抽到的招式上
+  function drawMove(state, u, move, action) {
+    const list = METRONOME[move.id], how = state.cfg.randomAssume;
+    if (!list) return null;
+    if (how === 'skip') { note(state, `${move.name}：隨機使出一種招式，假設沒有造成傷害`); return null; }
+    const moves = list.map(m => ({ ...move, ...m }));
+    const damage = m => {
+      const tg = m.cat === 'status' ? [] : targetsOf(state, m, action, u);
+      return tg.reduce((sum, pos) => sum + calcDamage(state, u, m, pos, { nTargets: m.target === 'oppAll' ? tg.length : 1 }).avg, 0);
+    };
+    const pick = how === 'roll' ? moves[Math.floor(roll(state) * moves.length)]
+      : moves.map(m => [m, damage(m)]).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+    note(state, `${move.name}隨機抽選，${how === 'roll' ? '擲骰抽到' : '當作抽到傷害最高的'}「${pick.name}」（共 ${list.length} 種）${pick.cat === 'status' ? '，傷害未模擬' : ''}`);
+    return pick.cat === 'status' ? null : pick;
+  }
+
   // 打一隻對手：算傷害、扣 HP、記進這次行動的結果
   function strikeFoe(state, res, u, move, pos, opts) {
     const d = calcDamage(state, u, move, pos, opts);
@@ -1962,6 +2018,8 @@
     if (releasingCharge) u.chargingMove = null;
 
     // 傷害
+    const used = move, drawn = drawMove(state, u, move, action);
+    if (drawn) move = drawn;
     const tg = targetsOf(state, move, action, u);
     // 選定的目標（全體招式也是，條件和「對手」單體效果都看它）；選的已經倒下就用第一個打得到的
     const target = tg.includes(action.target) ? action.target : tg[0] || action.target;
@@ -2087,7 +2145,7 @@
       const { k, reseal } = move.requires || {};
       if (['ownHits', 'teamHits', 'syncCuts'].includes(k) || (k === 'foeHits' && reseal)) u[k] = 0;
       if (k === 'teamMoves' && reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
-      fire(state, u, 'afterMove', ctx);
+      fire(state, u, 'afterMove', drawn ? { ...ctx, move: used } : ctx);   // 揮指本身是變化招式
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）
     if (kos) fire(state, u, 'afterKO', ctx);
@@ -2466,7 +2524,7 @@
   }
 
   return {
-    PINCH_HP_PCT, EXPLOSION, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
+    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };

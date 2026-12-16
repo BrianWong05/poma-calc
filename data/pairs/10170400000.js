@@ -95,13 +95,7 @@
         "gauge": 1,
         "uses": 0,
         "target": "opp1",
-        "onUse": [
-          {
-            "op": "note",
-            "text": "揮指：隨機使用一種招式（未模擬）"
-          }
-        ],
-        "notes": "「從各種招式當中，使用其中一種招式」是隨機招式，遊戲資料沒有候選招式清單，未模擬；只照資料表當作一般屬性的變化招式（計量槽 1、不造成傷害），不影響輸出。"
+        "notes": "每次隨機使出 19 種招式之一（引擎的 METRONOME），依「隨機抽選的效果」設定：當作沒發生時不造成傷害，最有利時取傷害最高的那一招。清單依 Serebii，威力和命中率依遊戲表。"
       },
       {
         "id": 19083,
@@ -198,54 +192,10 @@
         "id": 18092605,
         "name": "對手中招後攻擊特攻↑Ｇ５",
         "desc": "當以對手為對象的招式成功時，有６０％的機率會提高我方全體拍組的攻擊或特攻１階段，或是兩種皆會提高１階段。",
-        "notes": "60% 機率先看「有機率的追加效果」設定。「攻擊或特攻，或是兩種皆會提高」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都提高。變化招式（揮指）也算：揮指抽到的 19 種都是打對手的攻擊招式（Serebii 的清單），未模擬，一律當作成功。",
+        "notes": "60% 機率先看「有機率的追加效果」設定。「攻擊或特攻，或是兩種皆會提高」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都提高。揮指在抽到的招式命中時發動。",
         "triggers": [
           {
             "on": "afterAttackHit",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "atk",
-                      "n": 1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "spa",
-                      "n": 1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "atk",
-                      "n": 1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "spa",
-                      "n": 1
-                    }
-                  ]
-                ],
-                "best": 2,
-                "chance": 0.6
-              }
-            ]
-          },
-          {
-            "on": "afterMove",
-            "cat": "status",
-            "requireHit": true,
             "do": [
               {
                 "op": "randomOne",
@@ -1252,7 +1202,7 @@
       "Trainer 表 role 2、exRole：Trainer 表沒有 exRole／EX 欄位，採 PoMaTools meta.exRole 4（這組拍組在 v2.70 之後才有 EX 體系；_exRoleDate 1783404000000）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role support、exRole sprint。",
       "分類 seasonal：Trainer 表 exclusivity 是 3、scoutMethod 是 1，和 PoMaTools meta.exclusivity 3 一致。首次推出日期 2021-04-02 取自 PoMaTools sync_meta_list 的 meta._startDate（1617343200000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化或超覺醒資料（TrainerSpecialAwaking 沒有這組拍組、MonsterVariation 沒有波克比的型態；PoMaTools features 的 specialAwakening／megaEvolution／dynamax／tera 都是 false），所以 max、saPassive 為 null。",
-      "揮指（118）是寶可夢招式（Move.user 寶可夢、u3 為 1），一般屬性的變化招式、計量槽 1，效果是「從各種招式當中，使用其中一種招式」：隨機招式，遊戲資料沒有候選招式清單，不模擬；石盤「招式後招式計量槽增加１」掛在它上面（20%），仍以 afterMove 加 moveId 編碼（變化招式只要沒被標為落空就算成功）。",
+      "揮指（118）是寶可夢招式（Move.user 寶可夢、u3 為 1），一般屬性的變化招式、計量槽 1，效果是「從各種招式當中，使用其中一種招式」：會抽到的招式寫在引擎的 METRONOME（清單依 Serebii，數值依遊戲表 Move）；石盤「招式後招式計量槽增加１」掛在它上面（20%），仍以 afterMove 加 moveId 編碼（變化招式只要沒被標為落空就算成功）。",
       "要害攻擊Ｇ＋、傷藥是 Move.user 為寶可夢、u3 為 2 的道具招式（group item），描繪幸福！是訓練家招式：石盤「招式後招式次數回復２」掛在它們上面，因此用 afterTrainer 加 moveId（30% 機率，依「有機率的追加效果」設定）。",
       "描繪幸福！「防禦和特防從１～３提高任一階段」是隨機階段，以 nRange 表示，依「隨機抽選的效果」設定。被動「對手中招後攻擊特攻↑Ｇ５」是 60% 機率隨機提高我方全體攻擊、特攻或兩者，先看「有機率的追加效果」設定，再依「隨機抽選的效果」設定（預設當作沒發生）。",
       "石盤「效果絕佳時計數加速９」（效果絕佳時拍組倒數 −1）以 afterAttackHit 加 if: superEffective 編碼，但波克比沒有攻擊招式，不會發動；「效果絕佳時威力提升２／３」「擊中要害時威力提升１」依階級 × 10%（FORMAT.md 的規則）。「上場時特攻提升Ｇ１」「上場時攻擊提升Ｇ１」編為上場時我方全體對應能力 +1。",

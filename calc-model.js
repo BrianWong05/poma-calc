@@ -72,6 +72,8 @@
           if (t && !types.includes(t)) types.push(t);
         }
       }
+      // 揮指會使出的招式物理、特殊都有；屬性太多，不列
+      if (moves.some(m => E.METRONOME[m.id])) for (const [list, all] of [[cats, ['phys', 'spec']], [defs, ['def', 'spd']]]) list.push(...all.filter(x => !list.includes(x)));
     }
     return { types, cats, defs };
   }
