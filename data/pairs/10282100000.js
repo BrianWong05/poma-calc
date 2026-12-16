@@ -731,9 +731,21 @@
         "kind": "passive",
         "name": "瀕死時拍組招式增強Ｇ１０",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "beforeFaint",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "sync",
+                  "n": 10
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "陷入瀕死狀態前，會提高我方全體拍組的下次拍組招式威力增強１０階段。"
       },
       {

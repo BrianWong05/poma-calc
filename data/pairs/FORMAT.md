@@ -88,6 +88,8 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2; cond can be superEffective, e.g. 「當效果絕佳時，威力會變成１．３倍」 is mult 1.3)
   powerBySpeedStage: true,          // sync moves "自己的速度提高得越多，威力就越大"
   powerByHp: { who: 'self' | 'target', steps: [[100, 1], [75, 1.1], [0, 1.5]] },   // 「所剩ＨＰ的比例越低，威力就越大／降低得越多」: [min HP %, multiplier], the first step with HP ≥ min applies
+  powerByTotalStages: { perStage: 1, cap: 11 },   // Pokémon / buddy moves 「自己的能力提高得越多，威力就越大」: × (1 + raised stages of all stats incl. critical-hit rate × perStage, at most cap; no cap when omitted). Sync moves use syncByTotalStages
+  powerByFoeHits: { perHit: 1, cap: 6 },   // 「每受到１次攻擊威力提升＋１００％，最多可提升６００％」: × (1 + hits taken × perHit, at most cap). Needs `requires: { k: 'foeHits', n }`: it counts at least n hits, because the move cannot be used before that (also when foes do not act: the calculator page, or the simulator setting)
   onUse: [Effect],                  // applied every time the move is used (status/trainer moves: put their effects here)
   onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)

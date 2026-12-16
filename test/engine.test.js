@@ -5446,4 +5446,123 @@ t('回復效果的比例和說明一致', () => {
   assert.deepStrictEqual(bad, []);
 });
 
+// ───── 資料錯誤和引擎已經做得到的條件 ─────
+t('水蓮（2026新春）：太晶爆發・青金首次攻擊成功時變成龍之領域，之後不再變', () => {
+  const st = fxBattle('10160400000');
+  const burst = () => E.act(st, { slot: 0, kind: 'move', moveId: 4049, target: 'center' });
+  assert.ok(!st.field.zone);
+  burst();
+  assert.strictEqual(st.field.zone?.type, 'dragon');
+  assert.ok(!st.field.zone.ex);
+  st.field.zone = null;
+  burst();
+  assert.ok(!st.field.zone);
+});
+
+t('艾莉絲（學院）：自己設合眾鬥陣（特殊）時我方全體防禦、特防 +2', () => {
+  const pair = passivePair('10092410000', 99029201);
+  assert.deepStrictEqual([stageDiff(pair, 'def'), stageDiff(pair, 'spd')], [2, 2]);
+});
+
+t('皮拿：我方瀕死時下次物理招式威力增強 +1，自己瀕死不算', () => {
+  const st = squad(['10327000000', '10090000000', '10250800000'], { grid: [] }), up = () => st.units[0].upNext.phys;
+  const start = up();
+  E.act(st, { slot: 1, kind: 'faint' });
+  assert.strictEqual(up(), start + 1);
+  E.act(st, { slot: 2, kind: 'faint' });
+  assert.strictEqual(up(), start + 2);
+});
+
+t('望羅：非效果絕佳時威力提升２，打弱點時沒有', () => {
+  const st = gridBattle('10297000000', cellsOf('10297000000', '非效果絕佳時威力提升２')), move = attackOf(st);
+  const added = weak => { st.enemies.center.weak = weak; return fxLines(st, move)['威力加算區'].includes('非效果絕佳時威力提升２ +20%'); };
+  assert.deepStrictEqual([added(move.type === 'rock' ? 'fire' : 'rock'), added(move.type)], [true, false]);
+});
+
+t('阿渡（快龍）：ＨＰ降到 60% 以下時拍組倒數 −1，只有一次', () => {
+  const st = gridBattle('10111000000', cellsOf('10111000000', 'ＨＰ６０％時計數加速至多一次9')), u = st.units[0];
+  const start = st.syncCd;
+  E.setAllyHp(st, u, 61);
+  assert.strictEqual(st.syncCd, start);
+  E.setAllyHp(st, u, 60);
+  assert.strictEqual(st.syncCd, start - 1);
+  E.setAllyHp(st, u, 100); E.setAllyHp(st, u, 20);
+  assert.strictEqual(st.syncCd, start - 1);
+});
+
+t('美極套裝阿球：瀕死前我方全體下次拍組招式威力增強 +10', () => {
+  const run = grid => {
+    const st = squad(['10282100000', '10090000000', '10250800000'], { grid });
+    const before = st.units.map(u => u.upNext.sync);
+    E.act(st, { slot: 0, kind: 'faint' });
+    return st.units.slice(1).map((u, i) => u.upNext.sync - before[i + 1]);
+  };
+  assert.deepStrictEqual([run([]), run(cellsOf('10282100000', '瀕死時拍組招式增強Ｇ１０'))], [[0, 0], [10, 10]]);
+});
+
+t('青木（浴衣）：一直睡著，攻擊成功時隨機一種能力 +1', () => {
+  const run = grid => {
+    const st = fxBattle('10304410000', { grid, config: { randomAssume: 'best' } });
+    const total = () => SEVEN.reduce((n, k) => n + st.units[0].stages[k], 0), before = total();
+    useMove(st, 317);
+    return total() - before;
+  };
+  assert.deepStrictEqual([run([]), run(cellsOf('10304410000', '睡眠時攻擊時能力↑９'))], [0, 1]);
+});
+
+t('枇琶：友愛之憤怒之拳每受到 1 次招式攻擊威力 +100%，最多 +600%', () => {
+  const power = (foeActs, hits) => {
+    const st = fxBattle('10330000000', { config: { foeActs } });
+    st.units[0].foeHits = hits;
+    const move = moveOf(st, 6090);
+    return finalPower(st, move) / finalPower(st, { ...move, powerByFoeHits: null });
+  };
+  assert.deepStrictEqual([1, 3, 6, 9].map(n => power(true, n)), [2, 4, 7, 7]);
+  // 還沒被打過（計算頁、模擬器的傷害試算）：能使出就至少被打過 1 次
+  assert.deepStrictEqual([power(true, 0), power(false, 0)], [2, 2]);
+});
+
+t('成也・大木：使出文柚果時，日照必定回復次數，不是日照時 50%', () => {
+  const used = (sunny, chanceAssume) => {
+    const st = fxBattle('10138000000', { config: { chanceAssume } });
+    st.field.weather = sunny ? { key: 'sunny', until: Infinity } : null;
+    st.units[0].uses[18500] = 2;
+    useAny(st, 18500);
+    return st.units[0].uses[18500];
+  };
+  assert.deepStrictEqual([used(true, 'skip'), used(true, 'apply'), used(false, 'skip'), used(false, 'apply')], [2, 2, 3, 2]);
+});
+
+// 從攻擊開始，把 n 階分到各能力（每項最多 6 階，擊中要害率 3 階）
+const raiseTotal = (u, n) => { for (const k of [...SEVEN, 'crit']) { u.stages[k] = Math.min(n, k === 'crit' ? 3 : 6); n -= u.stages[k]; } };
+const totalMult = (id, move, n) => {
+  const st = fxBattle(id, { grid: [] }), u = st.units[0], mv = move(u);
+  const at = k => { raiseTotal(u, k); return finalPower(st, mv); };
+  return +(at(n) / at(0)).toFixed(2);
+};
+
+t('拍組招式「自己的能力提高得越多，威力就越大」：所有能力合計每階 1/15，最多 +120%', () => {
+  for (const id of ['10298000000', '10116410000', '10129400000', '10245400000']) {
+    assert.deepStrictEqual([3, 9, 18, 30].map(n => totalMult(id, u => u.pair.sync, n)), [1.2, 1.6, 2.2, 2.2], id);
+  }
+});
+
+t('原型輔助力量、囂張：所有能力（含擊中要害率）合計每階 +10%；每階 +100%，最多 +1100%', () => {
+  const move = id => u => u.moves.find(m => m.id === id);
+  assert.deepStrictEqual([10, 42, 45].map(n => totalMult('10298000000', move(6054), n)), [2, 5.2, 5.5]);
+  const st = fxBattle('10245000000', { grid: [] }), u = st.units[0], base = (raiseTotal(u, 0), finalPower(st, moveOf(st, 643)));
+  assert.deepStrictEqual([1, 8, 11, 20].map(n => { raiseTotal(u, n); return finalPower(st, moveOf(st, 643)) / base; }), [2, 9, 12, 12]);
+  raiseTotal(u, 2); u.stages.def = -3;   // 降低的能力不扣
+  assert.strictEqual(finalPower(st, moveOf(st, 643)), 3 * base);
+});
+
+t('原型輔助力量：先用提高的能力算傷害，打完才消耗', () => {
+  const st = fxBattle('10298000000', { grid: [] }), u = st.units[0];
+  u.uses[18501] = 3;   // 木子果用完，攻擊後不會再提高特攻、特防
+  raiseTotal(u, 12);
+  const want = E.calcDamage(st, u, moveOf(st, 6054), 'center').avg, r = useMove(st, 6054);
+  assert.strictEqual(r.hits[0].d.avg, want);
+  assert.strictEqual(SEVEN.reduce((n, k) => n + Math.max(0, u.stages[k]), 0), 0);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -1418,6 +1418,13 @@
         modifier *= mult;
         modParts.push(`依下次威力增強提升威力 ×${mult.toFixed(2)}`);
       }
+      if (move.powerByFoeHits) {   // 「每受到１次招式攻擊威力提升」；最少照開放條件要被打的次數算（還沒被打過時的試算、對手不出招時）
+        const { perHit, cap } = move.powerByFoeHits;
+        const n = Math.max(unit.foeHits || 0, move.requires.n);
+        const mult = 1 + Math.min(cap, n * perHit);
+        modifier *= mult;
+        modParts.push(`受到 ${n} 次招式攻擊 ×${mult.toFixed(2)}`);
+      }
       if (move.powerByTargetStatus) {
         const mult = 1 + liveStatus(e, state.t).reduce((sum, k) => sum + (move.powerByTargetStatus[k] || 0), 0);
         modifier *= mult;
@@ -1445,6 +1452,13 @@
         const mult = 1 + Math.min(total, 18) / 15;
         modifier *= mult;
         modParts.push(`${self ? '自己能力提高' : '對手能力降低'} ${total} 階 ×${mult.toFixed(3)}`);
+      }
+      if (move.powerByTotalStages) {
+        const { perStage, cap = Infinity } = move.powerByTotalStages;
+        const total = STATS_WITH_CRIT.reduce((sum, k) => sum + Math.max(0, unit.stages[k] || 0), 0);
+        const mult = 1 + Math.min(cap, total * perStage);
+        modifier *= mult;
+        modParts.push(`自己能力提高 ${total} 階 ×${mult.toFixed(2)}`);
       }
       if (move.powerByTargetDrops) {
         const drops = move.powerByTargetDrops.reduce((sum, k) => sum + Math.max(0, -(e.stages[k] || 0)), 0);

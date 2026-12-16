@@ -239,13 +239,13 @@
                 "op": "stat",
                 "who": "allies",
                 "stat": "def",
-                "n": 1
+                "n": 2
               },
               {
                 "op": "stat",
                 "who": "allies",
                 "stat": "spd",
-                "n": 1
+                "n": 2
               }
             ]
           }
