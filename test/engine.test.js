@@ -5920,8 +5920,33 @@ t('對手使出以自己為對象的攻擊招式失敗時：被打的每一組�
   // 必中的招式（沒有命中率）、拍組招式、訓練家招式勾了也不會沒命中
   run({}, { acc: null });
   run({ sync: true });
-  run({}, { cat: '訓練家招式', target: '我方全體', acc: null });
+  assert.doesNotMatch(run({}, { cat: '訓練家招式', target: '我方全體', acc: 100 })[0], /沒命中/);
   assert.deepStrictEqual([got('phys'), got('spec'), got('sync')], [[1, 2, 1], [0, 1, 0], [0, 1, 0]]);
+});
+
+t('對手的招式沒命中：館主命中後才發動的被動也不發生', () => {
+  const st = hitTeam('erika', [{ on: 'foeMiss', do: [upOne('phys')] }], { foeActs: false }), drops = () => st.units.map(u => [u.stages.def, u.stages.spd]);
+  st.setup.round = 3;   // 第 3 輪起：攻擊時防禦下降９、攻擊時特防下降９
+  E.act(st, foeHit({ slot: 1, miss: true }));
+  assert.deepStrictEqual([drops(), st.units[1].upNext.phys], [[[0, 0], [0, 0], [0, 0]], 1]);
+  E.act(st, foeHit({ slot: 1 }));
+  assert.deepStrictEqual([drops(), st.units[1].upNext.phys], [[[0, 0], [-1, -1], [0, 0]], 1]);
+});
+
+t('對手的打雷、暴風雪在下雨、冰雹時必中，勾了也不會沒命中', () => {
+  const foeMoves = G.leaders.flatMap(l => Object.values(l.npcs)).flatMap(n => n.moves);
+  for (const m of foeMoves) {
+    const when = /當天氣為(下雨|冰雹)時，攻擊必定會命中/.exec(m.desc);
+    assert.deepStrictEqual(m.sureHitIf, when ? { k: 'weather', key: { 下雨: 'rain', 冰雹: 'hail' }[when[1]] } : undefined, m.zh);
+    if (/必定會命中/.test(m.desc) && !when) assert.strictEqual(m.acc, null, m.zh);
+  }
+  const got = (zh, key) => {
+    const st = hitTeam('blue', [{ on: 'foeMiss', do: [upOne('phys')] }], { foeActs: false });
+    st.field.weather = key && { key, until: Infinity };
+    E.act(st, foeHit({ miss: true, all: undefined }, foeMoves.find(m => m.zh === zh)));
+    return st.units[0].upNext.phys;
+  };
+  assert.deepStrictEqual([got('打雷'), got('打雷', 'hail'), got('打雷', 'rain'), got('暴風雪'), got('暴風雪', 'rain'), got('暴風雪', 'hail')], [1, 1, 0, 1, 1, 0]);
 });
 
 t('對手攻擊失敗時：22 組的被動、石盤逐一發動', () => {
@@ -5950,10 +5975,22 @@ t('古茲馬（鎧甲）：自己的攻擊招式沒命中時下次物理招式�
     const g = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss }).events.filter(e => e.includes('失敗時招式計量槽增加')).length;
     return [u.upNext.phys, g];
   };
-  const moves = realPair('10125400000').moves.filter(m => m.cat === 'phys'), punch = moves.find(m => m.name === '爆裂拳').id, other = moves.find(m => m.name !== '爆裂拳' && m.acc && m.group === 'move')?.id;
+  const moves = realPair('10125400000').moves.filter(m => m.cat === 'phys'), punch = moves.find(m => m.name === '爆裂拳').id, arm = moves.find(m => m.name === '臂錘').id;
   const all = ['爆裂拳：失敗時招式計量槽增加1', '失敗時物理招式增強1'];
   assert.deepStrictEqual([run([], punch, false), run([], punch, true), run(all, punch, true)], [[0, 0], [3, 0], [4, 1]]);
-  if (other) assert.deepStrictEqual(run(all, other, true), [4, 0]);
+  assert.deepStrictEqual(run(all, arm, true), [4, 0]);
+});
+
+t('自己的招式失敗時：只算勾了沒命中的攻擊招式；變化招式、命中但傷害是 0 的不算', () => {
+  const run = (move, miss, setup) => {
+    const pair = testPair({ id: 900, name: '測試招式', group: 'move', type: 'fighting', cat: 'phys', power: 50, acc: 90, gauge: 0, target: 'opp1', ...move }, { passives: [{ id: 1, name: '失敗時', triggers: [{ on: 'ownMiss', do: [upOne('spec')] }] }] });
+    const st = battle(pair, { config: { enemyEvery: Infinity, foeActs: false } });
+    if (setup) setup(st);
+    E.act(st, { slot: 0, kind: 'move', moveId: 900, target: 'center', miss });
+    return st.units[0].upNext.spec;
+  };
+  const zero = st => { st.cfg.zeroDamageHit = false; st.rules.add('B'); };   // 規則 B：沒有異常的對手受到 0 傷害，設成不算攻擊成功
+  assert.deepStrictEqual([run({}, true), run({}, false), run({ cat: 'status', power: 0 }, true), run({}, false, zero)], [1, 0, 0, 0]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

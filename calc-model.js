@@ -28,14 +28,14 @@
 
   // 行動清單裡的「瀕死退場」：這一筆讓拍組退場，之後不能再行動
   const FAINT = { key: 'faint', kind: 'faint', name: '瀕死退場', attack: false };
-  // 對手行動：這一筆是對手用某一招打我方，發動招式和被打到時的效果，不算我方受到的傷害。
+  // 對手行動：這一筆是對手用某一招打我方，發動招式、被打到和沒命中時的效果，不算我方受到的傷害。
   // aim：'one' 選打誰、'all' 打我方全體、null 沒有打我方；'pick' 兩種都能選：拍組招式（資料寫單體，模擬器當成打全體，沒有實測）和沒有招式資料的對手
   const PLAIN = { zh: '招式攻擊', cat: '物理', target: '單體' }, PLAIN_SYNC = { ...PLAIN, zh: '拍組招式' };
-  function foeActionsOf(e) {
+  function foeActionsOf(st, e) {
     const known = e.moves.length > 0, sync = known ? e.sync : PLAIN_SYNC;
     const out = (known ? e.moves : [PLAIN]).filter((m, i, all) => all.findIndex(x => x.zh === m.zh) === i).map(m => ({ move: m, sync: false, aim: !known ? 'pick' : m.target === '單體' ? 'one' : m.target === '全體' ? 'all' : null }));
     if (sync) out.push({ move: sync, sync: true, aim: 'pick' });
-    return out.map(o => ({ ...o, key: o.move.zh, kind: 'foe', name: o.move.zh, attack: false, noData: !known, canMiss: !o.sync && o.aim !== null && o.move.acc !== null }));
+    return out.map(o => ({ ...o, key: o.move.zh, kind: 'foe', name: o.move.zh, attack: false, noData: !known, canMiss: E.foeCanMiss(st, o.move, o.sync) }));
   }
 
   // 這一格拍組能排進清單的行動
@@ -307,7 +307,7 @@
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
       const only = challenge && challenge.count === 1;
       if (a.foe) {
-        const foe = only ? 'center' : a.foe, opts = foeActionsOf(st.enemies[foe]);
+        const foe = only ? 'center' : a.foe, opts = foeActionsOf(st, st.enemies[foe]);
         const opt = opts.find(o => o.key === a.key) || opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊');
         // 沒有對手招式的資料時，隊上有效果看屬性、看是不是物理招式才需要選
         const asks = opt.noData ? st.units.filter((x, k) => alive[k]).flatMap(x => x.passives).flatMap(p => p.triggers || []).filter(t => t.on === (opt.sync ? 'hitBySync' : 'hitByMove')) : [];

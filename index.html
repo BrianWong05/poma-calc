@@ -1609,7 +1609,7 @@ function actRow(R, s, idx) {
   });
   if (!s.foe && s.alive[a.slot]) moves.push({ value: M.FAINT.key, name: M.FAINT.name, detail: () => '這一步退場，之後不能再行動' });
   const who = actionPicker(`act:${a.id}:slot`, `第 ${idx + 1} 筆・誰行動`, s.foe || a.slot, [...allies, ...foes],
-    v => { if (POS.includes(v)) { a.foe = v; a.slot = hitSlot(R, v); } else { delete a.foe; a.slot = v; } a.key = ''; delete a.boosts; delete a.actor; delete a.all; }, '選擇拍組');
+    v => { if (POS.includes(v)) { a.foe = v; a.slot = hitSlot(R, v); } else { delete a.foe; a.slot = v; } a.key = ''; delete a.boosts; delete a.actor; delete a.all; delete a.miss; }, '選擇拍組');
   const mv = actionPicker(`act:${a.id}:key`, `第 ${idx + 1} 筆・招式`, o?.key, moves,
     v => { a.key = v; delete a.boosts; delete a.all; if (a.actor?.hpPct === 0) delete a.actor.hpPct; }, '選擇招式');
   const tg = o && o.pickFoe ? sel(`act:${a.id}:target`, `第 ${idx + 1} 筆・目標`, (S.mode === 'challenge' || S.mode === 'sparring') && !R.foes.left.present ? 'center' : a.target || 'center', POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => [p, `打${POS_ZH[p]}・${R.foes[p].mon}`]), v => { a.target = v; })

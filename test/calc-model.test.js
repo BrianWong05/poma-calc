@@ -1037,6 +1037,8 @@ t('對手行動可以勾沒命中：發動「對手攻擊失敗時」的效果�
   assert.deepStrictEqual(run([{ slot: 0, foe: 'center', key: '' }]).steps[0].opts.map(o => [o.name, o.canMiss]), [['狂舞揮打', true], ['惡之波動', true], ['破壞光線', true], ['岩崩', true], ['力量強化Ｇ', false], ['特攻強化Ｇ', false], ['拍組惡之衝擊', false]]);
   const star = run([{ slot: 0, foe: 'center', key: '高速星星', miss: true }], { leader: 'misty' }).steps[0];
   assert.deepStrictEqual([star.opt.name, star.opt.canMiss, star.events[0].includes('沒命中')], ['高速星星', false, false]);
+  const thunder = weather => run([{ slot: 0, foe: 'right', key: '打雷', miss: true }], { leader: 'surge', field: { weather } }).steps[0];
+  assert.deepStrictEqual(['none', 'rain', 'rain+ex'].map(w => [thunder(w).opt.canMiss, thunder(w).events[0].includes('沒命中')]), [[true, true], [false, false], [false, false]]);
   assert.deepStrictEqual(run([foe], { mode: 'sparring', sparringStage: 'tierno' }).steps[0].opts.map(o => [o.name, o.canMiss]), [['招式攻擊', true], ['拍組招式', false]]);
 });
 

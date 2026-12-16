@@ -2171,10 +2171,12 @@
   }
 
   const POS_IDX = { left: 0, center: 1, right: 2 };
+  // 對手這一招會不會沒命中：只有攻擊招式會；沒有命中率的、這時的天氣讓它必中的和拍組招式一定命中
+  const foeCanMiss = (state, m, sync) => !sync && (m.cat === '物理' || m.cat === '特殊') && m.acc !== null && !(m.sureHitIf && checkCond(state, null, m.sureHitIf, {}));
   /**
    * 對手出招：照資料裡的招式順序輪流；中央的拍組招式倒數到 0 時改用拍組招式。
    * opts.move：指定用這一招（sync＝它是拍組招式），不動順序、次數和倒數；slot＝單體時打哪一格，all＝有沒有打全體（沒寫就照招式），
-   * miss＝沒命中（必中的招式和拍組招式不會）
+   * miss＝沒命中（只對 foeCanMiss 的招式有效）
    */
   function foeMove(state, pos, e, opts) {
     opts = opts || {};
@@ -2200,7 +2202,7 @@
     const one = state.units[opts.slot ?? POS_IDX[pos]];
     if (opts.all ?? (isSync || m.target === '全體')) targets = us;
     else if (m.target === '單體') targets = [alive(one) ? one : us[0]];
-    const missed = !!opts.miss && isAttack && !isSync && m.acc !== null;   // 沒命中：沒有追加效果，也不算受到攻擊
+    const missed = !!opts.miss && foeCanMiss(state, m, isSync);   // 沒命中：沒有追加效果，也不算受到攻擊
     const out = missed ? ['沒命中'] : [], dropped = [], odds = new Set();   // odds：有機率的追加效果有沒有發生
     const gym = state.setup.gym;
     for (const fx of (!missed && gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
@@ -2447,6 +2449,6 @@
   return {
     PINCH_HP_PCT, EXPLOSION, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });
