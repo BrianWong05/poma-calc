@@ -960,8 +960,25 @@
         "orbs": 120,
         "moveLevel": 5,
         "kind": "passive",
-        "effect": null,
-        "encoded": false,
+        "effect": {
+          "triggers": [
+            {
+              "on": "hpDrop",
+              "if": {
+                "k": "hpAtMost",
+                "n": 60
+              },
+              "firstForTrigger": true,
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -1
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
         "desc": "在自己的ＨＰ剩下６０％以下時，會讓發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
       },
       {
