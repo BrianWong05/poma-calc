@@ -5696,29 +5696,53 @@ t('受到某屬性的招式攻擊時：看對手招式的屬性', () => {
   assert.deepStrictEqual(st.units.map(u => [u.upNext.phys, u.upNext.spec]), [[0, 0], [1, 0], [0, 0]]);
 });
 
-t('行動「受到招式攻擊」：不花時間和計量槽，算一次被攻擊；瀕死的拍組、倒下的對手沒有作用', () => {
+// 計算頁的「對手行動」：指定對手用哪一招打 slot（沒寫 all 時，拍組招式打全體）
+const foeHit = (over, move) => ({ kind: 'foe', foe: 'left', slot: 0, all: false, move: { zh: '測試', cat: '物理', target: '單體', ...move }, ...over });
+
+t('對手行動：使出指定的招式，不花時間、計量槽，也不動對手自己的出招順序；倒下的對手不能行動', () => {
   const st = hitTeam('blue', [{ on: 'hitByMove', do: [upOne('phys'), { op: 'stat', who: 'hitTargets', stat: 'atk', n: -1 }] }, { on: 'hitBySync', do: [upOne('sync')] }, { on: 'hitByMove', foeMoveType: 'fire', do: [upOne('spec')] }], { foeActs: false });
-  const hit = over => E.act(st, { slot: 1, kind: 'hit', target: 'left', ...over });
-  const was = { t: st.t, gauge: st.gauge, syncCd: st.syncCd };
-  const r = hit();
-  assert.deepStrictEqual([st.units.map(u => u.upNext.phys), st.enemies.left.stages.atk, st.units[1].foeHits], [[0, 1, 0], -1, 1]);
-  assert.ok(r.events.some(e => /受到.+的招式攻擊/.test(e)));
+  const run = (over, move) => E.act(st, foeHit({ slot: 1, ...over }, move)), got = cat => st.units.map(u => u.upNext[cat]);
+  const was = { t: st.t, gauge: st.gauge, syncCd: st.syncCd, foeSyncCd: st.foeSyncCd, idx: st.enemies.left.moveIdx };
+  const r = run();
+  assert.deepStrictEqual([got('phys'), st.enemies.left.stages.atk, st.units.map(u => u.foeHits || 0)], [[0, 1, 0], -1, [0, 1, 0]]);
+  assert.ok(r.events[0].includes('使出「測試」'));
   assert.deepStrictEqual([r.dmg, r.hits, r.t1], [0, [], was.t]);
-  hit({ foeMoveType: 'fire' });
-  assert.deepStrictEqual([st.units[1].upNext.phys, st.units[1].upNext.spec, st.units[1].upNext.sync], [2, 1, 0]);
-  hit({ sync: true });
-  assert.deepStrictEqual([st.units[1].upNext.phys, st.units[1].upNext.sync, st.units[1].foeHits], [2, 1, 2]);
-  assert.deepStrictEqual({ t: st.t, gauge: st.gauge, syncCd: st.syncCd }, was);
-  st.enemies.right.ko = true;
-  assert.match(String(hit({ target: 'right' }).warn), /倒下/);
+  run({}, { typeKey: 'fire' });
+  assert.deepStrictEqual([got('phys'), got('spec')], [[0, 2, 0], [0, 1, 0]]);
+  run({ all: undefined }, { target: '全體' });
+  assert.deepStrictEqual(got('phys'), [1, 3, 1]);
+  run({}, { cat: '訓練家招式', target: '我方全體' });   // 變化、訓練家招式沒有打到我方
+  assert.deepStrictEqual(got('phys'), [1, 3, 1]);
+  // 拍組招式：可以只打一組，沒指定時打全體；對手的氣魄提高
+  run({ sync: true });
+  assert.deepStrictEqual([got('sync'), st.foeSyncBuff], [[0, 1, 0], 1]);
+  run({ sync: true, all: undefined });
+  assert.deepStrictEqual([got('sync'), got('phys'), st.foeSyncBuff], [[1, 2, 1], [1, 3, 1], 2]);
+  assert.deepStrictEqual({ t: st.t, gauge: st.gauge, syncCd: st.syncCd, foeSyncCd: st.foeSyncCd, idx: st.enemies.left.moveIdx }, was);
+  // 要打的那一組已經瀕死：改打還在場的第一組
   st.units[1].ko = true;
-  assert.match(String(hit().warn), /瀕死/);
-  assert.strictEqual(st.units[1].upNext.phys, 2);
+  run();
+  assert.deepStrictEqual(got('phys'), [2, 3, 1]);
+  st.enemies.left.ko = true;
+  assert.match(String(run().warn), /不在場上/);
+  assert.deepStrictEqual(got('phys'), [2, 3, 1]);
 });
 
-t('行動「受到招式攻擊」：枇琶的友愛之憤怒之拳照累計的次數提高', () => {
+t('對手行動：招式和館主被動對我方、對手的追加效果也會發動', () => {
+  const st = hitTeam('brock', [], { foeActs: false, chanceAssume: 'apply' });
+  st.setup.round = 2;
+  const of = (pos, zh) => G.leaders.find(l => l.key === 'brock').npcs[pos].moves.find(m => m.zh === zh);
+  E.act(st, { kind: 'foe', foe: 'left', slot: 2, move: of('left', '岩石封鎖') });   // 速度 −1
+  assert.deepStrictEqual(st.units.map(u => u.stages.spe), [0, 0, -1]);
+  E.act(st, { kind: 'foe', foe: 'center', slot: 0, move: of('center', '岩崩') });   // 全體、30% 畏縮；中央的被動讓速度再 −1
+  assert.deepStrictEqual(st.units.map(u => [u.stages.spe, !!u.status.flinch]), [[-1, true], [-1, true], [-2, true]]);
+  E.act(st, { kind: 'foe', foe: 'left', slot: 0, move: of('left', '防禦強化Ｇ') });
+  assert.deepStrictEqual(['left', 'center', 'right'].map(p => st.enemies[p].stages.def), [2, 2, 2]);
+});
+
+t('對手行動：枇琶的友愛之憤怒之拳照累計的次數提高', () => {
   const st = fxBattle('10330000000'), power = () => finalPower(st, moveOf(st, 6090)), base = power();
-  const at = [1, 2, 3].map(() => { E.act(st, { slot: 0, kind: 'hit', target: 'center' }); return +(power() / base).toFixed(2); });
+  const at = [1, 2, 3].map(() => { E.act(st, foeHit({ foe: 'center' })); return +(power() / base).toFixed(2); });
   assert.deepStrictEqual(at, [1.4, 2.7, 4.4]);   // 還沒被打過時算 ×2；之後 ×2、×3、×4，再乘被動給的物理增強 1～3 階
 });
 
@@ -5732,7 +5756,7 @@ function takeHit(id, { slot = 0, sync, foeMoveType, ...opts } = {}) {
   for (const u of st.units) if (u) { for (const k in u.stages) u.stages[k] = 0; u.upNext = { phys: 0, spec: 0, sync: 0 }; u.freeNext = false; }
   for (const e of Object.values(st.enemies)) { e.status = {}; for (const k in e.stages) e.stages[k] = 0; }
   st.gauge = 0; st.field.weather = null;
-  E.act(st, { slot, kind: 'hit', target: 'left', sync, foeMoveType });
+  E.act(st, foeHit({ slot, sync }, { typeKey: foeMoveType }));
   const out = [];
   const num = (who, o) => { for (const [k, v] of Object.entries(o)) if (v) out.push(`${who}${k}${v > 0 ? '+' : ''}${v}`); };
   const [a, b] = st.units;
@@ -5794,7 +5818,7 @@ t('受到招式攻擊時：28 組的被動、石盤、超覺醒、幸運技能�
 t('受到招式攻擊時：有機率的效果照「有機率的追加效果」的設定', () => {
   const run = chanceAssume => {
     const st = fxBattle('10092800000', { grid: cellsOf('10092800000', '被攻擊時攻擊提升３'), config: { chanceAssume } }), was = st.units[0].stages.atk;
-    E.act(st, { slot: 0, kind: 'hit', target: 'center' });
+    E.act(st, foeHit());
     return st.units[0].stages.atk - was;
   };
   assert.deepStrictEqual([run('skip'), run('apply')], [0, 1]);

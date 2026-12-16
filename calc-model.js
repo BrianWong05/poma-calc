@@ -28,15 +28,15 @@
 
   // 行動清單裡的「瀕死退場」：這一筆讓拍組退場，之後不能再行動
   const FAINT = { key: 'faint', kind: 'faint', name: '瀕死退場', attack: false };
-  // 行動清單裡的「受到招式攻擊」：這一筆是對手打了這一組一下，只發動被打到時的效果，不算我方受到的傷害
-  const HIT = { key: 'hit', kind: 'hit', name: '受到招式攻擊', attack: false, pickFoe: true };
-  const HIT_SYNC = { ...HIT, key: 'hitSync', sync: true, name: '受到拍組招式攻擊' };
-  const triggersOf = u => u.passives.flatMap(p => p.triggers || []);
-  // 這一組被打到時有作用的才列：自己「受到招式／拍組招式攻擊時」的效果，或在場隊友看「我方受到傷害時」
-  const hitsOf = (u, units) => [
-    (triggersOf(u).some(t => t.on === 'hitByMove') || units.some(x => x && !x.ko && triggersOf(x).some(t => t.on === 'teamHit'))) && HIT,
-    triggersOf(u).some(t => t.on === 'hitBySync') && HIT_SYNC,
-  ].filter(Boolean);
+  // 對手行動：這一筆是對手用某一招打我方，發動招式和被打到時的效果，不算我方受到的傷害。
+  // aim：'one' 選打誰、'all' 打我方全體、null 沒有打我方；'pick' 兩種都能選：拍組招式（資料寫單體，模擬器當成打全體，沒有實測）和沒有招式資料的對手
+  const PLAIN = { zh: '招式攻擊', cat: '物理', target: '單體' }, PLAIN_SYNC = { ...PLAIN, zh: '拍組招式' };
+  function foeActionsOf(e) {
+    const known = e.moves.length > 0, sync = known ? e.sync : PLAIN_SYNC;
+    const out = (known ? e.moves : [PLAIN]).filter((m, i, all) => all.findIndex(x => x.zh === m.zh) === i).map(m => ({ move: m, sync: false, aim: !known ? 'pick' : m.target === '單體' ? 'one' : m.target === '全體' ? 'all' : null }));
+    if (sync) out.push({ move: sync, sync: true, aim: 'pick' });
+    return out.map(o => ({ ...o, key: o.move.zh, kind: 'foe', name: o.move.zh, attack: false, plain: !known }));
+  }
 
   // 這一格拍組能排進清單的行動
   function actionsOf(u) {
@@ -182,7 +182,7 @@
    *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
    *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）, form?:true（這一筆之前被對手打到換了型態）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
-   *   key:'hit'（受到招式攻擊）、'hitSync'（受到拍組招式攻擊）時，target＝哪個對手打的，foeMoveType?＝對手那一招的屬性（只有看屬性的效果用得到）。
+   *   對手行動：{ foe:'left'|'center'|'right', key:對手招式的名稱, slot:打我方哪一格, all?:true|false（打不打全體，只有拍組招式和沒有招式資料的對手看這個）, foeMoveType?:沒有招式資料時那一招的屬性, seed? }。
    *   config.randomSeed＋每一筆的 seed 決定擲骰結果：同樣的種子每次算出來都一樣。
    *   boosts 只覆寫這一招適用的出招前狀態，未指定就延用引擎累積的值。
    * }
@@ -305,22 +305,25 @@
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
-      const hitOpts = alive[a.slot] ? hitsOf(u, st.units) : [];
+      const only = challenge && challenge.count === 1;
+      if (a.foe) {
+        const foe = only ? 'center' : a.foe, opts = foeActionsOf(st.enemies[foe]);
+        const opt = opts.find(o => o.key === a.key) || opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊');
+        // 不知道對手招式的屬性時，隊上有人看屬性才需要選
+        const foeMoveTypes = opt.plain ? [...new Set(st.units.filter((x, k) => alive[k]).flatMap(x => x.passives).flatMap(p => p.triggers || []).map(t => t.foeMoveType).filter(Boolean))] : [];
+        const all = opt.aim === 'pick' ? a.all ?? opt.sync : undefined;
+        const res = E.act(st, { kind: 'foe', foe, move: opt.plain ? { ...opt.move, typeKey: a.foeMoveType } : opt.move, sync: opt.sync, slot: a.slot, all });
+        still();
+        steps.push({ action: a, unit: null, foe, all, alive, opts, opt, foeMoveTypes, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, dmg: 0, mega: false, tera: false,
+          warn: [...(a.key && opt.key !== a.key ? [`這時沒有「${a.key}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain(res.events), after: res.after, rolled: st.rolls > rolls });
+        continue;
+      }
       if ((a.key === FAINT.key || hpFaint) && alive[a.slot]) {
         const beforeActor = hpFaint ? { hpPct: u.hpPct, status: [] } : null;
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
-        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), hitOpts, opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
+        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
           hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
-        continue;
-      }
-      const aim = challenge && challenge.count === 1 ? 'center' : a.target;
-      const hit = alive[a.slot] && [HIT, HIT_SYNC].find(o => o.key === a.key);
-      if (hit) {
-        const res = E.act(st, { slot: a.slot, kind: 'hit', sync: hit.sync, target: aim || 'center', foeMoveType: a.foeMoveType });
-        still();
-        steps.push({ action: a, unit: u, alive, opts: actionsOf(u), hitOpts, opt: hit, foeMoveTypes: [...new Set(triggersOf(u).map(t => t.foeMoveType).filter(Boolean))], beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null,
-          hits: {}, dmg: 0, mega: res.mega, tera: res.tera, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: st.rolls > rolls });
         continue;
       }
       // 手動太晶化、超級進化、換型態要在列出招式之前：太晶化會換招式的形態，都可能改變場上狀態
@@ -365,9 +368,9 @@
         if (both) opt = actionsOf(u).find(o => o.key === opt.key);
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }
-      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: aim, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
+      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
-      steps.push({ action: a, unit: u, alive, opts, hitOpts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls });
     }
     st.cfg.critAssume = critDefault;
@@ -384,5 +387,5 @@
     };
   }
 
-  return { SPARRING, AILMENTS, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, actionsOf, hitsOf, profileOf, run };
+  return { SPARRING, AILMENTS, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, actionsOf, profileOf, run };
 });

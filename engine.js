@@ -1832,6 +1832,13 @@
     keepOpen(state);
     const u = state.units[action.slot];
     const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null, mega: !!u?.mega, tera: !!u?.tera };
+    // 計算頁的「對手行動」：對手用指定的招式打 slot，不花時間和計量槽
+    if (action.kind === 'foe') {
+      const e = state.enemies[action.foe];
+      if (e.ko) res.warn.push(`${e.mon}不在場上，不能行動`);
+      else foeMove(state, action.foe, e, action);
+      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state); return res;
+    }
     if (action.kind === 'faint' || (u && u.ko)) {
       if (action.kind === 'faint') faintAllies(state, [action.slot], res);
       else res.warn.push('瀕死的拍組無法行動或成為目標');
@@ -1848,16 +1855,6 @@
       res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state); return res;
     }
     if (!u) { res.warn.push('這個位置沒有拍組'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
-    // 計算頁的「受到招式攻擊」：對手沒有真的出招，只發動被打到時的效果，不花時間和計量槽
-    if (action.kind === 'hit') {
-      const e = state.enemies[action.target];
-      if (e.ko) res.warn.push(`${e.mon}已經倒下，不能攻擊`);
-      else {
-        note(state, `${u.name}受到${e.mon}的${action.sync ? '拍組招式' : '招式'}攻擊`);
-        takeHits(state, [u], action.target, action.sync, action.foeMoveType);
-      }
-      res.t1 = state.t; res.events = state.events; res.after = snapshot(state); return res;
-    }
     let move;
     if (action.kind === 'sync') move = u.sync;
     else if (action.kind === 'max') move = u.max;
@@ -2166,16 +2163,19 @@
   }
 
   const POS_IDX = { left: 0, center: 1, right: 2 };
-  /** 對手出招：照資料裡的招式順序輪流；中央的拍組招式倒數到 0 時改用拍組招式 */
+  /**
+   * 對手出招：照資料裡的招式順序輪流；中央的拍組招式倒數到 0 時改用拍組招式。
+   * opts.move：指定用這一招（sync＝它是拍組招式），不動順序、次數和倒數；slot＝單體時打哪一格，all＝有沒有打全體（沒寫就照招式）
+   */
   function foeMove(state, pos, e, opts) {
     opts = opts || {};
     const cfg = state.cfg;
-    if (!cfg.foeActs) return;
+    if (!cfg.foeActs && !opts.move) return;
     const us = state.units.filter(alive);
     if (!us.length) return;
-    let m = null, isSync = !!opts.sync;
-    if (isSync) { m = e.sync; state.foeSyncCd = cfg.foeSyncCd; state.foeSyncPending = 0; }
-    else {
+    let m = opts.move || null, isSync = !!opts.sync;
+    if (!m && isSync) { m = e.sync; state.foeSyncCd = cfg.foeSyncCd; state.foeSyncPending = 0; }
+    else if (!m) {
       for (let i = 0; i < e.moves.length; i++) {
         const idx = (e.moveIdx + i) % e.moves.length, c = e.moves[idx];
         if (c.uses && (e.moveUses[idx] || 0) >= c.uses) continue;
@@ -2188,8 +2188,9 @@
     if (!m) return;
     const isAttack = m.cat === '物理' || m.cat === '特殊';
     let targets = [];
-    if (isSync || m.target === '全體') targets = us;
-    else if (m.target === '單體') targets = [alive(state.units[POS_IDX[pos]]) ? state.units[POS_IDX[pos]] : us[0]];
+    const one = state.units[opts.slot ?? POS_IDX[pos]];
+    if (opts.all ?? (isSync || m.target === '全體')) targets = us;
+    else if (m.target === '單體') targets = [alive(one) ? one : us[0]];
     const out = [], dropped = [];
     const gym = state.setup.gym;
     for (const fx of (gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
