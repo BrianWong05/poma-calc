@@ -396,6 +396,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="engine.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="data/pasio-towers.js" charset="utf-8"></script>
+<script src="data/challenge-lineups.js" charset="utf-8"></script>
 <script src="data/tower-portraits.js" charset="utf-8"></script>
 <script src="data/gym5.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
@@ -1056,10 +1057,22 @@ function openingFlag(fk, label, overrides, key, base, icon = key) {
 }
 const ovRow = (label, changed, baseText, control, hint) => h('div', { class: 'rowc' }, h('span', { class: 'lab' }, label, changed ? h('small', null, `開場是 ${baseText}`) : hint ? h('small', { class: 'is-hint' }, hint) : null), control);
 
+function challengeLineup() {
+  if (typeof ChallengeLineups === 'undefined') return;
+  if (S.mode === 'challenge') return ChallengeLineups[S.challenge.weak + S.challenge.count];
+  if (S.mode === 'sparring') {
+    const stage = M.SPARRING[S.sparring.stage];
+    const lineup = ChallengeLineups[stage.weak + stage.count];
+    if (lineup?.center.mon === stage.mon) return lineup;
+  }
+}
+
 function foePortrait(position, name) {
   const portraits = S.mode === 'tower' && typeof TowerPortraits !== 'undefined'
     ? TowerPortraits[PasioTowers.types[S.tower.type][S.tower.floor - 1]]?.[position]
-    : S.mode === 'gym' && typeof Gym5Portraits !== 'undefined' && Gym5Portraits?.[S.leader]?.[name];
+    : S.mode === 'gym' && typeof Gym5Portraits !== 'undefined'
+      ? Gym5Portraits[S.leader]?.[name]
+      : challengeLineup()?.[position]?.portraits;
   return portraits && h('span', { class: 'foe-portraits', 'aria-hidden': 'true' },
     portraits.map((actor, i) => h('img', { class: i ? 'pokemon' : 'trainer', src: 'data/foes/' + actor + '.png', alt: '', onerror: e => e.currentTarget.remove() })));
 }
@@ -1835,7 +1848,7 @@ function render() {
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   let R;
   try {
-    R = M.run({ mode: S.mode, challenge: S.challenge, sparringStage: S.sparring.stage, towerStage: S.mode === 'tower' ? PasioTowers.stage(S.tower.type, S.tower.floor) : null, gym: G, pairs: PAIRS, team: S.team, leader: S.leader, round: S.round, tickets: S.round >= 4 ? S.tickets : 3, cheer: S.cheer, ruleSet: S.ruleSet, rules: S.rules, config: S.seMode ? { ...S.config, seRuleMode: S.seMode } : S.config,
+    R = M.run({ mode: S.mode, challenge: S.challenge, challengeLineup: challengeLineup(), sparringStage: S.sparring.stage, towerStage: S.mode === 'tower' ? PasioTowers.stage(S.tower.type, S.tower.floor) : null, gym: G, pairs: PAIRS, team: S.team, leader: S.leader, round: S.round, tickets: S.round >= 4 ? S.tickets : 3, cheer: S.cheer, ruleSet: S.ruleSet, rules: S.rules, config: S.seMode ? { ...S.config, seRuleMode: S.seMode } : S.config,
       foes: currentFoes(), allies: S.allies, field: S.field, actions: S.actions });
   } catch (err) {
     // 算不出來的狀態不存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設

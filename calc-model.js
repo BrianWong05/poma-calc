@@ -200,7 +200,7 @@
     if (challenge) {
       const { weak, def, spd, rule } = challenge;
       const stats = { hp: Infinity, def, spd };
-      const npcs = Object.fromEntries(POS.map(p => [p, { mon: '挑戰對手' }]));
+      const npcs = Object.fromEntries(POS.map(p => [p, { mon: ctx.challengeLineup?.[p]?.mon || '挑戰對手' }]));
       if (sparring) npcs.center = { trainer: sparring.trainer, mon: sparring.mon };
       const gym = {
         leaders: [{ key: 'challenge', weakKey: weak, npcs, rules: [[['E', ...(rule ? [rule] : [])]]] }],
