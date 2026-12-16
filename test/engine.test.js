@@ -2194,15 +2194,17 @@ t('對手的氣魄提高時：巨獸斬、極巨炮 ×1.5，巨獸斬・蒼牙�
   }
 });
 
-t('巨獸斬・蒼牙：對手的氣魄沒有提高時回復 1 次，提高時改成拍組倒數減少 2 次', () => {
-  const use = foeSyncBuff => {
+t('巨獸斬・蒼牙：對手的氣魄沒有提高時回復 1 次，提高時改成拍組倒數減少 2 次，沒命中時都不發生', () => {
+  const use = (foeSyncBuff, miss) => {
     const st = rosterBattle('10244000003'), u = st.units[0];
     u.stages.atk = 1; st.foeSyncBuff = foeSyncBuff; st.syncCd = 9;
-    E.act(st, { slot: 0, kind: 'move', moveId: 6113, target: 'center' });
+    E.act(st, { slot: 0, kind: 'move', moveId: 6113, target: 'center', miss });
     return [u.uses[6113] || 0, st.syncCd];
   };
   assert.deepStrictEqual(use(0), [0, 8]);
   assert.deepStrictEqual(use(1), [1, 6]);
+  assert.deepStrictEqual(use(0, true), [1, 8]);
+  assert.deepStrictEqual(use(1, true), [1, 8]);
 });
 
 t('依對手能力降幅威力↑：艾莉絲（冠軍）、小光（2021春季）、鳴依（觀光大使）都看七項能力的降幅合計，只增強寶可夢招式', () => {

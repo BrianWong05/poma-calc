@@ -1991,7 +1991,7 @@
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
     if (move.uses) {
       spendUse(state, u, move, ctx);
-      if (move.restoreUseIf && checkCond(state, u, move.restoreUseIf, ctx)) {
+      if (move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx)) {
         applyEffects(state, u, [{ op: 'restoreUse', moveId: move.id }], ctx);
       }
     }
