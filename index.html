@@ -161,7 +161,7 @@ button.unit-h:active { background: var(--color-fill); }
 .fld:has(.hp-faint) .hp-input { accent-color: #475569; }
 .hp-faint { color: #fff; background: #475569; }
 .hp-pinch { color: #a01424; background: #ffe0e3; }
-/* 超級進化、太晶化的標記：行動清單裡掛在拍組選單的上緣；窄螢幕的我方卡片標題只留圖示，名字才放得下 */
+/* 超級進化、太晶化的標記；窄螢幕的我方卡片標題只留圖示，名字才放得下 */
 .is-mega { --form-c: var(--hex-sync); }
 .is-tera { --form-c: var(--color-accent); }
 .form-badge { flex: none; display: inline-flex; align-items: center; gap: var(--space-4xs); padding-inline: var(--space-3xs) var(--space-2xs); border: 1px solid var(--form-c); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--form-c) 14%, var(--color-card)); color: color-mix(in oklab, var(--form-c) 60%, var(--color-ink)); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
@@ -172,6 +172,8 @@ button.unit-h:active { background: var(--color-fill); }
 .stats b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
 .note { font-size: var(--text-sm); color: var(--color-muted); }
 .trio + .note { margin-top: var(--space-2xs); }
+.unit .pair-trigger { min-height: 3.5rem; }
+.unit .pair-trigger img { width: 3rem; height: 3rem; }
 /* 石盤：六角格照遊戲裡的位置排，放不下就在框裡捲動 */
 .hexwrap { --hex-r: calc(2.75rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(27rem, 70vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain; }
 .hexboard { position: relative; width: calc((var(--w) * 1.5 + 2) * var(--hex-r)); height: calc((var(--h) + 1) * 1.732 * var(--hex-r)); margin: var(--space-2xs) auto; }
@@ -239,13 +241,33 @@ button.hex:focus-visible::before { inset: 4px; }
 
 /* ── 行動清單 ── */
 .acts { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
-.act { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; grid-template-areas: "n who del" "mv mv mv" "opt opt opt" "res res res" "notes notes notes" "foot foot foot" "more more more"; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); }
-.act > .n { grid-area: n; font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-muted); text-align: center; }
-.act > .who { grid-area: who; }
-.act > .mv { grid-area: mv; }
-.act > .who:has(.form-badge) { position: relative; }
-.act > .who:has(.form-badge) .action-trigger { border-color: var(--form-c); box-shadow: inset 0 0 0 1px var(--form-c); }
-.act > .who > .form-badge { position: absolute; top: -.875rem; right: var(--space-sm); pointer-events: none; }
+.act { --face: 4rem; display: grid; grid-template-columns: var(--face) minmax(0, 1fr) auto; grid-template-areas: "face who tools" "face mv mv" "tg tg tg" "sum sum sum" "notes notes notes" "states states states"; align-items: center; gap: var(--space-2xs) var(--space-xs); padding: var(--space-xs); }
+/* 拍組圖原檔 128px，手機畫 64px、寬螢幕 80px；換過型態的加框，標記掛在上緣 */
+.act > .face { grid-area: face; position: relative; display: grid; place-items: center; width: var(--face); height: var(--face); border-radius: var(--radius-row); background: var(--color-fill); font-size: var(--text-sm); color: var(--color-muted); }
+.act.is-mega > .face, .act.is-tera > .face { box-shadow: 0 0 0 2px var(--form-c); }
+.act > .face img { width: 100%; height: 100%; object-fit: contain; }
+.act > .face .n { position: absolute; left: -.375rem; bottom: -.375rem; display: grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding-inline: var(--space-3xs); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-card); font-family: var(--font-display); font-size: var(--text-xs); }
+.act > .face .form-badge { position: absolute; top: -.625rem; left: 50%; translate: -50%; padding-inline: var(--space-4xs) var(--space-3xs); line-height: 1.5; }
+.act > .face .form-badge .status-icon { width: 1rem; height: 1rem; }
+@media (min-width: 40rem) {
+  .act { --face: 5rem; }
+  .act > .face .form-badge { top: -.75rem; font-size: var(--text-md); }
+  .act > .face .form-badge .status-icon { width: 1.25rem; height: 1.25rem; }
+}
+.act > .who { grid-area: who; min-width: 0; }
+.act > .who .action-trigger img { display: none; }   /* 左邊已經有大圖 */
+.act > .who .action-option > img { width: 2.5rem; height: 2.5rem; }
+.act > .mv { grid-area: mv; min-width: 0; }
+.act > .tg { grid-area: tg; min-width: 0; }
+.act > .tools { grid-area: tools; display: flex; justify-content: end; gap: var(--space-4xs); }
+.tools .btn { border-color: transparent; background: transparent; }
+.tools .btn:hover:not(:disabled) { background: var(--color-fill); }
+@media (max-width: 39.99rem) { .tools .btn { width: 2rem; } }
+/* 很窄的手機：按鈕移到最下面，拍組名稱才放得下 */
+@media (max-width: 23.99rem) {
+  .act { grid-template-areas: "face who who" "face mv mv" "tg tg tg" "sum sum sum" "notes notes notes" "states states states" "tools tools tools"; }
+  .tools .btn { width: var(--ctl-h); }
+}
 .action-trigger { display: flex; align-items: center; gap: var(--space-2xs); padding-inline-end: var(--space-lg); text-align: start; cursor: pointer; }
 .action-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .action-trigger img, .action-option > img { flex: none; width: 1.5rem; height: 1.5rem; object-fit: contain; }
@@ -261,41 +283,51 @@ button.hex:focus-visible::before { inset: 4px; }
 [id="picker-tower:type"] .action-option { gap: .5rem; padding: .4rem .5rem; }
 [id="picker-tower:type"] .action-option[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; color: var(--color-accent); font-weight: 700; }
 .action-option:disabled { color: var(--color-muted); cursor: not-allowed; }
-.act > .opt { grid-area: opt; display: grid; grid-template-columns: minmax(0, 1fr) 11rem; align-items: center; gap: var(--space-2xs); }
-@media (max-width: 27.49rem) { .act > .opt { grid-template-columns: minmax(0, 1fr); } }
-.flags { display: flex; flex-wrap: wrap; gap: 0 var(--space-xs); }
+.flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); }
+.locked { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .luck { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-bottom: var(--space-2xs); }
-.act > .opt > :only-child { grid-column: 1 / -1; }
-.act > .del { grid-area: del; }
-.act > .damage { grid-area: res; display: grid; gap: var(--space-2xs); }
 .act-boosts { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); }
 .act-boosts .fld { flex: 0 1 10rem; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2xs); }
 @media (max-width: 39.99rem) { .act-boosts .fld { flex: 1 1 8rem; } }
 .act > .notes { grid-area: notes; }
-.act > .foot { grid-area: foot; }
-.act > details { grid-area: more; }
-@media (min-width: 40rem) {
-  .act { grid-template-columns: 1.75rem minmax(0, 13rem) minmax(0, 1fr) auto; grid-template-areas: "n who mv del" "opt opt opt opt" "res res res res" "notes notes notes notes" "foot foot foot foot" "more more more more"; }
-  .act > .opt > .flags:only-child { grid-column: 2; }
-}
+.act > .sum { grid-area: sum; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); min-height: var(--ctl-h); }
+.act > .states { grid-area: states; }
 @media (min-width: 60rem) {
-  .act { grid-template-columns: 1.75rem minmax(0, 13rem) minmax(0, 1.3fr) minmax(0, 1.8fr) auto; grid-template-areas: "n who mv opt del" "res res res res res" "notes notes notes notes notes" "foot foot foot foot foot" "more more more more more"; padding-inline: var(--space-sm); }
+  .act { grid-template-columns: var(--face) minmax(0, 14rem) minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "face who mv tg tools" "face sum sum sum sum" ". notes notes notes notes" ". states states states states"; padding-inline: var(--space-sm); }
 }
-.act:has(> .who > .form-badge) { padding-top: var(--space-sm); }
-.res { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
-.cell { min-width: 0; padding: var(--space-3xs) var(--space-2xs); border-radius: var(--radius-row); background: var(--color-paper); }
-.cell small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
-.cell b { display: block; font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-num); line-height: 1.3; white-space: nowrap; }
-@media (max-width: 39.99rem) { .res { grid-template-columns: minmax(0, 1fr); } }
+/* 傷害：打一隻寫成一行，打多隻一隻一欄、最後是合計 */
+.hit { display: flex; align-items: baseline; gap: var(--space-2xs); min-width: 0; white-space: nowrap; }
+.hit small { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); }
+.hit b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: 1.5rem; line-height: 1.2; }
+.hits.is-all { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xs) var(--space-2xs); width: 100%; }
+.is-all .hit { display: grid; gap: 0; }
+.is-all .hit b { font-size: var(--text-num); }
+.is-all .is-sum { grid-column: 1 / -1; display: flex; gap: var(--space-2xs); padding-top: var(--space-3xs); border-top: 1px solid var(--color-rule); }
+.is-all .is-sum b { font-size: var(--text-num-l); color: var(--color-accent); }
+@media (min-width: 40rem) {
+  .hits.is-all { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: auto; gap: var(--space-lg); width: auto; }
+  .is-all .hit { min-width: 5.5rem; }
+  .is-all .hit b, .is-all .is-sum b { font-size: 1.25rem; }
+  .is-all .is-sum { grid-column: auto; display: grid; gap: 0; padding: 0 0 0 var(--space-sm); border-top: 0; border-inline-start: 1px solid var(--color-rule); }
+}
+/* 標題位置固定的收合鈕：一列排開，內容依序放在下面 */
+.toggle { display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: var(--ctl-h); padding: 0; border: 0; background: none; color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; cursor: pointer; }
+.toggle::before { content: "▸"; font-size: .8em; }
+.toggle[aria-expanded="true"] { color: var(--color-accent); font-weight: 600; }
+.toggle[aria-expanded="true"]::before { content: "▾"; }
+.toggle:hover { color: var(--color-accent); }
+.toggle:active { color: var(--color-focus); }
+.toggle small { font-size: var(--text-xs); font-weight: 400; color: var(--color-accent); }
+.states { border-top: 1px solid var(--color-rule); }
+.toggles { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); }
+.panel { display: grid; gap: var(--space-3xs); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); }
+.panel h3 { font-size: var(--text-sm); font-weight: 600; }
+.res { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--space-2xs); }
+.cell { display: grid; gap: var(--space-3xs); min-width: 0; padding: var(--space-2xs); border-radius: var(--radius-row); background: var(--color-paper); }
+.cell > small { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
 .foe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-2xs); }
-.cell.is-none b { color: var(--color-muted); }
-@media (min-width: 60rem) { .cell { padding-inline: var(--space-xs); } }
 .notes { display: grid; gap: var(--space-4xs); font-size: var(--text-sm); color: var(--color-muted); }
 .notes .warn { color: var(--color-warn); }
-.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
-.foot-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-sm); }
-.foot b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-lg); color: var(--color-ink); }
-.foot .mvb { display: flex; gap: var(--space-3xs); }
 .evs { padding-inline-start: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 .bd { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: var(--space-3xs) var(--space-xs); font-size: var(--text-sm); }
 .bd dt { color: var(--color-muted); }
@@ -308,14 +340,13 @@ button.hex:focus-visible::before { inset: 4px; }
 
 /* ── 底部：每隻對手的累計傷害和剩餘 HP ── */
 .tally { position: sticky; bottom: 0; z-index: 3; margin: var(--space-md) calc(-1 * var(--space-2xs)) 0; padding: var(--space-2xs) var(--space-2xs) calc(var(--space-2xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: var(--color-paper); }
-.tally-foes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs) var(--space-sm); }
+.tally-foes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs) var(--space-sm); }
 .tf { min-width: 0; }
 .tf-n { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
 .tf-d { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: var(--text-num-l); line-height: 1.2; white-space: nowrap; }
 .bar { height: .5rem; margin-block: var(--space-4xs); border-radius: var(--radius-pill); background: var(--color-fill); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); }
 .tf-r { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--color-muted); white-space: nowrap; }
-.tf.is-out .tf-d { color: var(--color-muted); }
 @media (max-width: 29.99rem) { .tf-r .cut { display: none; } }
 .tally-sum { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); margin-top: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); }
 .tally-sum b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
@@ -972,6 +1003,13 @@ function more(key, title, hint, build, defOpen) {
   return h('details', { class: 'more', open: open || null, ontoggle: e => { if (open !== e.target.open) { S.det[key] = e.target.open; render(); } } },
     h('summary', { 'data-fk': 'det:' + key }, h('span', null, title), hint ? h('small', null, hint) : null), open ? h('div', { class: 'in' }, build()) : null);
 }
+// 標題位置固定的收合鈕：開關和 more() 共用 S.det，內容由呼叫的地方放在下面
+const toggle = (key, title, hint) => h('button', { type: 'button', class: 'toggle', 'aria-expanded': String(!!S.det[key]), 'data-fk': 'det:' + key,
+  onclick: () => { S.det[key] = !S.det[key]; render(); } }, title, hint ? h('small', null, hint) : null);
+// 一列收合鈕加上打開的內容。items：{ key, title 按鈕上的短名, full 內容的標題, hint, build }
+const toggles = items => h('div', { class: 'states' },
+  h('div', { class: 'toggles' }, items.map(x => toggle(x.key, x.title, x.hint))),
+  items.filter(x => S.det[x.key]).map(x => h('section', { class: 'panel' }, h('h3', null, x.full || x.title), x.build())));
 // 開場狀態的欄位：沒改過就照開場（含首次上場時的被動），改過的在名稱下面寫原本的值
 const ovSet = (o, key, v, base) => { if (String(v) === String(base)) delete o[key]; else o[key] = v; };
 function openingFlag(fk, label, overrides, key, base, icon = key) {
@@ -1386,7 +1424,6 @@ function actionActorStatus(s, idx) {
   const hpKey = `${prefix}:hpPct`;
   const hp = overrides.hpPct ?? before.hpPct;
   const inheritedHp = +before.hpPct.toFixed(2);
-  const hpHint = h('span', null, hpBadge(s.actingHpPct), changed ? `・已改 ${changed} 項` : null);
   const hpControls = () => [
     hpField(hpKey, name, '出招前剩餘 HP %', hp, v => setOverride('hpPct', v)),
     h('div', { class: 'line' },
@@ -1395,8 +1432,9 @@ function actionActorStatus(s, idx) {
           onclick: () => { setOverride('hpPct', null); focusNext = hpKey; render(); } }, `恢復沿用（${inheritedHp}%）`),
       s.actingHpPct > hp ? h('small', null, '被動回復後 ', hpBadge(s.actingHpPct)) : null),
   ];
-  if (s.actingHpPct === 0) return more(prefix, '我方出招前狀態', hpHint, hpControls);
-  return more(prefix, '我方出招前狀態', hpHint, () => [
+  const item = { key: prefix, title: '我方狀態', full: '我方出招前狀態', hint: changed ? `已改 ${changed} 項` : null };
+  if (s.actingHpPct === 0) return { ...item, build: hpControls };
+  return { ...item, build: () => [
     ...hpControls(),
     tera,
     mega,
@@ -1428,74 +1466,78 @@ function actionActorStatus(s, idx) {
             onclick: () => { setOverride(k, null); focusNext = fk; render(); } }, '沿用') : null);
       })))),
     beforeBoosts ? actionBoosts(a, beforeBoosts, idx) : null,
-  ]);
+  ] };
 }
 
+const foeChanged = f => Object.keys(f || {}).filter(k => k !== 'rebuff').length + Object.keys(f?.rebuff || {}).length;
+function actionFoes(R, s, idx) {
+  const shown = POS.filter(p => s.beforeFoes[p]);
+  if (!shown.length) return null;
+  const changed = shown.reduce((n, p) => n + foeChanged(s.action.foes?.[p]), 0);
+  return { key: `act:${s.action.id}:foes`, title: '對手狀態', full: '出招前的對手狀態', hint: changed ? `已改 ${changed} 項` : null,
+    build: () => h('div', { class: 'res' }, shown.map(p => actionFoeStatus(R, s, idx, p))) };
+}
 function actionFoeStatus(R, s, idx, p) {
   const a = s.action, before = s.beforeFoes[p];
-  if (!before) return null;
   const name = `${POS_ZH[p]}・${R.foes[p].mon}`;
   const overrides = a.foes?.[p] || {};
-  const changed = Object.keys(overrides).filter(k => k !== 'rebuff').length + Object.keys(overrides.rebuff || {}).length;
-  return more(`act:${a.id}:foes:${p}`, '出招前狀態', changed ? `已改 ${changed} 項` : null, () => {
-    function setOverride(key, value, group) {
-      if (value == null) {
-        const target = group ? overrides[group] : overrides;
-        delete target[key];
-        if (group && !Object.keys(target).length) delete overrides[group];
-        if (!Object.keys(overrides).length) delete a.foes[p];
-        if (!Object.keys(a.foes).length) delete a.foes;
-      } else {
-        a.foes ||= {};
-        const foe = a.foes[p] ||= {};
-        const target = group ? (foe[group] ||= {}) : foe;
-        target[key] = value;
-      }
-    }
-    function control(key, label, current, choices, group) {
-      const value = group ? overrides[group]?.[key] : overrides[key];
-      const stage = value ?? current;
-      const icon = group === 'rebuff' ? typeIcon(key, stage || -1) : statusIcon(`${key}-${stage > 0 ? 'raise' : 'lower'}`);
-      return statField(label, icon, sel(`act:${a.id}:${p}:${key}`, `第 ${idx + 1} 筆・${name}・${label}`, value ?? 'inherit',
-        [['inherit', `沿用（${sgn(current)}）`], ...choices], v => setOverride(key, v === 'inherit' ? null : choices.find(([option]) => String(option) === v)[0], group)));
-    }
-    function flag(key, label, inherited) {
-      const fk = `act:${a.id}:${p}:${key}`;
-      const active = overrides[key] ?? inherited;
-      return h('div', { class: 'line' },
-        statusButton(fk, label, active, () => setOverride(key, !active), key),
-        active !== inherited ? h('button', { type: 'button', class: 'btn',
-          'aria-label': `第 ${idx + 1} 筆・${name}・沿用${label}`,
-          onclick: () => { setOverride(key, null); focusNext = fk; render(); } }, '沿用') : null);
-    }
-    const stages = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => [min + i, sgn(min + i)]);
-    const fk = `act:${a.id}:foes:${p}:group`;
-    const group = S.det[fk] || 'status';
-    let fields;
-    if (group === 'defense') {
-      fields = [
-        control('def', '防禦階段', before.def, stages(R.foes[p].defDropImmune ? 0 : -6, 6)),
-        control('spd', '特防階段', before.spd, stages(-6, 6)),
-        ...R.profile.types.map(t => control(t, E.TYPE_ZH[t] + '抵抗', before.rebuff[t] || 0, stages(-3, 3), 'rebuff'))];
-    } else if (group === 'break') {
-      fields = [h('div', { class: 'status-options crit-options', role: 'group', 'aria-label': `${name}・爆擊狀態` },
-        flag('brkPhys', '物理爆擊狀態', before.brkPhys),
-        flag('brkSpec', '特殊爆擊狀態', before.brkSpec))];
-    } else if (R.base.rules.includes('I')) {
-      fields = [E.RULE_ZH.I];
+  const changed = foeChanged(overrides);
+  function setOverride(key, value, group) {
+    if (value == null) {
+      const target = group ? overrides[group] : overrides;
+      delete target[key];
+      if (group && !Object.keys(target).length) delete overrides[group];
+      if (!Object.keys(overrides).length) delete a.foes[p];
+      if (!Object.keys(a.foes).length) delete a.foes;
     } else {
-      const inherited = before.status.find(k => M.AILMENTS.includes(k));
-      fields = [
-        grp('異常狀態', actionAilmentPicker(`act:${a.id}:${p}:ailment`, `第 ${idx + 1} 筆・${name}・異常狀態`,
-          overrides.ailment, inherited, v => setOverride('ailment', v))),
-        grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・妨害狀態` },
-          E.INTERFERENCE.map(k => flag(k, E.STATUS_ZH[k], before.status.includes(k)))))];
+      a.foes ||= {};
+      const foe = a.foes[p] ||= {};
+      const target = group ? (foe[group] ||= {}) : foe;
+      target[key] = value;
     }
-    return [
-      seg(fk, `${name}・設定類別`, group, [['status', '狀態'], ['defense', '防禦／抵抗'], ['break', '爆擊']], v => { S.det[fk] = v; }),
-      h('div', { class: 'foe-fields' }, fields)];
-
-  });
+  }
+  function control(key, label, current, choices, group) {
+    const value = group ? overrides[group]?.[key] : overrides[key];
+    const stage = value ?? current;
+    const icon = group === 'rebuff' ? typeIcon(key, stage || -1) : statusIcon(`${key}-${stage > 0 ? 'raise' : 'lower'}`);
+    return statField(label, icon, sel(`act:${a.id}:${p}:${key}`, `第 ${idx + 1} 筆・${name}・${label}`, value ?? 'inherit',
+      [['inherit', `沿用（${sgn(current)}）`], ...choices], v => setOverride(key, v === 'inherit' ? null : choices.find(([option]) => String(option) === v)[0], group)));
+  }
+  function flag(key, label, inherited) {
+    const fk = `act:${a.id}:${p}:${key}`;
+    const active = overrides[key] ?? inherited;
+    return h('div', { class: 'line' },
+      statusButton(fk, label, active, () => setOverride(key, !active), key),
+      active !== inherited ? h('button', { type: 'button', class: 'btn',
+        'aria-label': `第 ${idx + 1} 筆・${name}・沿用${label}`,
+        onclick: () => { setOverride(key, null); focusNext = fk; render(); } }, '沿用') : null);
+  }
+  const stages = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => [min + i, sgn(min + i)]);
+  const fk = `act:${a.id}:foes:${p}:group`;
+  const group = S.det[fk] || 'status';
+  let fields;
+  if (group === 'defense') {
+    fields = [
+      control('def', '防禦階段', before.def, stages(R.foes[p].defDropImmune ? 0 : -6, 6)),
+      control('spd', '特防階段', before.spd, stages(-6, 6)),
+      ...R.profile.types.map(t => control(t, E.TYPE_ZH[t] + '抵抗', before.rebuff[t] || 0, stages(-3, 3), 'rebuff'))];
+  } else if (group === 'break') {
+    fields = [h('div', { class: 'status-options crit-options', role: 'group', 'aria-label': `${name}・爆擊狀態` },
+      flag('brkPhys', '物理爆擊狀態', before.brkPhys),
+      flag('brkSpec', '特殊爆擊狀態', before.brkSpec))];
+  } else if (R.base.rules.includes('I')) {
+    fields = [E.RULE_ZH.I];
+  } else {
+    const inherited = before.status.find(k => M.AILMENTS.includes(k));
+    fields = [
+      grp('異常狀態', actionAilmentPicker(`act:${a.id}:${p}:ailment`, `第 ${idx + 1} 筆・${name}・異常狀態`,
+        overrides.ailment, inherited, v => setOverride('ailment', v))),
+      grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・妨害狀態` },
+        E.INTERFERENCE.map(k => flag(k, E.STATUS_ZH[k], before.status.includes(k)))))];
+  }
+  return h('div', { class: 'cell' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`, changed ? `・已改 ${changed} 項` : null),
+    seg(fk, `${name}・設定類別`, group, [['status', '狀態'], ['defense', '防禦／抵抗'], ['break', '爆擊']], v => { S.det[fk] = v; }),
+    h('div', { class: 'foe-fields' }, fields));
 }
 
 function actionField(R, s, idx) {
@@ -1538,13 +1580,13 @@ function actionField(R, s, idx) {
     return h('div', { class: 'line' }, control, reset(key, label));
   }
   const count = Object.keys(o).length;
-  return more(prefix, '出招前的場上狀態', count ? `已改 ${count} 項` : null, () => [
+  return { key: prefix, title: '場上狀態', full: '出招前的場上狀態', hint: count ? `已改 ${count} 項` : null, build: () => [
     h('div', { class: 'foe-fields' },
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
       choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
     h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null)),
-    circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')]);
+    circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
 }
 
 function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
@@ -1617,13 +1659,14 @@ function actRow(R, s, idx) {
     : o && (o.aim === 'one' || o.aim === 'pick') ? sel(`act:${a.id}:hits`, `第 ${idx + 1} 筆・打我方哪一組`, s.all ? 'all' : s.alive[a.slot] ? a.slot : s.alive.indexOf(true),
       [...[0, 1, 2].filter(i => s.alive[i]).map(i => [i, `打${SLOT_ZH[i]}・${R.units[i].name}`]), ...(o.aim === 'pick' ? [['all', '打我方全體']] : [])],
       v => { a.all = v === 'all'; if (v !== 'all') a.slot = Number(v); }) : null;
-  // 要害機率是 0% 或 100% 時勾不勾都一樣，鎖住並顯示實際結果
+  // 要害機率是 0% 或 100% 時勾不勾都一樣，不給勾，直接寫結果
   const pc = Object.values(s.hits).map(x => x.pCrit);
   const hitPos = POS.filter(p => s.hits[p]);
   // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」
   const attacks = o && (o.attack || hitPos.length > 0);
   const fixed = pc.length > 0 && (pc.every(p => p >= 1) || pc.every(p => p <= 0));
-  const crit = attacks ? chk(`act:${a.id}:crit`, '擊中要害', fixed ? pc[0] >= 1 : a.crit === '1', v => { a.crit = v ? '1' : '0'; }, fixed, 'sure-crit-next') : null;
+  const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
+    : chk(`act:${a.id}:crit`, '擊中要害', a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
   // 必中的招式、拍組招式、極巨化招式不會沒命中，不給勾
   const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, '沒命中', a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
@@ -1634,55 +1677,59 @@ function actRow(R, s, idx) {
   const rollNotes = rolling() ? s.events.filter(t => t.includes('擲骰')) : [];
   // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列
   const told = s.events.filter(t => !rollNotes.includes(t)), shown = s.foe ? told : told.slice(0, 2);
-  const flags = crit || miss || reroll || foeTypes.length ? h('div', { class: 'flags' }, crit, miss, foeTypes, reroll) : null;
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
   const lead = hitPos.includes(a.target) ? a.target : hitPos[0];
   const form = o && formOf(s);
-  return h('li', { class: 'act card' },
-    h('span', { class: 'n num', 'aria-hidden': 'true' }, idx + 1),
-    h('div', { class: 'who' + (form ? ` is-${form}` : '') }, who, formBadge(form)),
+  const face = s.foe ? '對手' : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
+  const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
+  const swap = to => () => { S.actions.splice(to, 0, S.actions.splice(idx, 1)[0]); render(); };
+  return h('li', { class: 'act card' + (form ? ` is-${form}` : '') },
+    h('div', { class: 'face' }, face, formBadge(form), h('span', { class: 'n num', 'aria-hidden': 'true' }, idx + 1)),
+    h('div', { class: 'who' }, who),
     h('div', { class: 'mv' }, mv),
-    tg || flags ? h('div', { class: 'opt' }, tg, flags) : null,
-    h('button', { type: 'button', class: 'btn is-icon del', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => { S.actions.splice(idx, 1); render(); } }, '✕'),
-    o && (o.kind === 'faint' || s.foe) ? (s.beforeActor || attacks ? h('div', { class: 'damage' }, s.beforeActor ? actionActorStatus(s, idx) : null,
-      attacks ? h('div', { class: 'res' }, POS.map(p => h('div', { class: 'cell' + (s.hits[p] ? '' : ' is-none') }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`),
-        h('b', null, s.hits[p] ? fmt(s.hits[p].zero ? 0 : s.hits[p].min) : '—')))) : null) : null) : h('div', { class: 'damage' }, o ? actionField(R, s, idx) : null, s.beforeActor ? actionActorStatus(s, idx) : null,
-      o ? h('div', { class: 'res' }, POS.map(p => h('div', { class: 'cell' + (s.hits[p] ? '' : ' is-none') }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`),
-        s.beforeBoosts ? h('b', null, s.hits[p] ? (s.hits[p].zero ? '0' : fmt(s.hits[p].min)) : '—') : null,
-        actionFoeStatus(R, s, idx, p)))) : null),
+    tg ? h('div', { class: 'tg' }, tg) : null,
+    h('div', { class: 'tools' },
+      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往上移`, disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: swap(idx - 1) }, '↑'),
+      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往下移`, disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: swap(idx + 1) }, '↓'),
+      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => { S.actions.splice(idx, 1); render(); } }, '✕')),
+    attacks || flags.length ? h('div', { class: 'sum' },
+      attacks ? h('div', { class: 'hits' + (hitPos.length > 1 ? ' is-all' : '') },
+        hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
+        hitPos.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null,
+      h('div', { class: 'flags' }, flags)) : null,
     s.warn.length || rollNotes.length || (!o || !o.attack) && s.events.length ? h('div', { class: 'notes' },
       rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
       (!o || !o.attack) && shown.length ? h('p', null, shown.join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
-    h('div', { class: 'foot' },
-      h('span', { class: 'foot-t' }, attacks ? h('span', null, '合計 ', h('b', null, fmt(sum))) : null),
-      h('span', { class: 'mvb' },
-        h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往上移`, disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: () => { S.actions.splice(idx - 1, 0, S.actions.splice(idx, 1)[0]); render(); } }, '↑'),
-        h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往下移`, disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: () => { S.actions.splice(idx + 1, 0, S.actions.splice(idx, 1)[0]); render(); } }, '↓'))),
-    more(`act:${a.id}`, '算式與經過', s.events.length ? `${s.events.length} 個變化` : '', () => [
-      s.events.length ? h('ul', { class: 'evs' }, s.events.map(t => h('li', null, t))) : h('p', { class: 'note' }, '這一筆沒有造成其他變化。'),
-      hitPos.map(p => {
-        const hit = s.hits[p];
-        return h('p', { class: 'bd-t' }, `打${POS_ZH[p]}的${R.foes[p].mon}：`,
-          h('span', { class: 'num' }, hit.zero || `${fmt(hit.min)}–${fmt(hit.max)}`));
-      }),
-      hitPos.length > 1 ? h('p', { class: 'bd-t' }, `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式`) : null,
-      lead ? h('dl', { class: 'bd', 'aria-label': `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式` },
-        s.hits[lead].lines.map(([k, t]) => [h('dt', null, k), h('dd', null, t)])) : null,
-    ]));
+    toggles([
+      o && s.beforeField ? actionField(R, s, idx) : null,
+      s.beforeActor ? actionActorStatus(s, idx) : null,
+      actionFoes(R, s, idx),
+      { key: `act:${a.id}`, title: '算式與經過', hint: s.events.length ? `${s.events.length} 個變化` : null, build: () => [
+        s.events.length ? h('ul', { class: 'evs' }, s.events.map(t => h('li', null, t))) : h('p', { class: 'note' }, '這一筆沒有造成其他變化。'),
+        hitPos.map(p => {
+          const hit = s.hits[p];
+          return h('p', { class: 'bd-t' }, `打${POS_ZH[p]}的${R.foes[p].mon}：`,
+            h('span', { class: 'num' }, hit.zero || `${fmt(hit.min)}–${fmt(hit.max)}`));
+        }),
+        hitPos.length > 1 ? h('p', { class: 'bd-t' }, `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式`) : null,
+        lead ? h('dl', { class: 'bd', 'aria-label': `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式` },
+          s.hits[lead].lines.map(([k, t]) => [h('dt', null, k), h('dd', null, t)])) : null,
+      ] },
+    ].filter(Boolean)));
 }
 
 // ── 底部：每隻對手的累計 ──
 function tally(R) {
+  const present = POS.filter(p => R.foes[p].present);
   return h('footer', { class: 'tally', 'aria-label': '累計結果', 'aria-live': 'polite' },
-    h('div', { class: 'tally-foes' }, POS.map(p => {
+    h('div', { class: 'tally-foes' }, present.map(p => {
       const f = R.foes[p];
-      if (!f.present) return h('div', { class: 'tf is-out' }, h('div', { class: 'tf-n' }, `${POS_ZH[p]} ${f.mon}`), h('div', { class: 'tf-d' }, '—'), h('div', { class: 'bar' }), h('div', { class: 'tf-r' }, '不在場'));
       if (f.maxHp === Infinity) return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p]), h('div', { class: 'tf-d' }, fmt(f.dealt)));
       return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, `${POS_ZH[p]} ${f.mon}`), h('div', { class: 'tf-d' }, fmt(f.dealt)),
         h('div', { class: 'bar', role: 'img', 'aria-label': `剩餘 HP ${pct(f.hp / f.maxHp)}` }, h('i', { style: `width:${(f.hp / f.maxHp * 100).toFixed(2)}%` })),
         h('div', { class: 'tf-r' }, h('span', { class: 'cut' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`));
     })),
-    h('div', { class: 'tally-sum' }, h('span', null, '合計 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
+    present.length > 1 || S.mode === 'gym' ? h('div', { class: 'tally-sum' }, h('span', null, '合計 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))) : null);
 }
 
 // 機率和隨機效果：計算頁只給三種組合，引擎的「有機率的追加效果」和「隨機抽選的效果」一起切
@@ -1789,7 +1836,8 @@ function render() {
       themeNote(R),
       fieldStrip(R)),
     h('section', { class: 'sec', 'aria-label': '行動' },
-      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。')),
+      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
+        S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       luckRow(R),
       legacyBoostNotice(),
       R.steps.length ? h('ol', { class: 'acts' }, R.steps.map((s, i) => actRow(R, s, i))) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),
