@@ -178,5 +178,21 @@
     return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync), env, base: info.base, field: info.field, regionCount: info.regionCount, profile: info.profile };
   }
 
-  return { SLOTS, STAT_ZH, DEF, statOptions, skillOf, fromScan, holds, fires, ZONE_TYPES: Object.keys(FIELD_COND.zone), fieldConds, sum, neutralGym, attacksOf, compare };
+  // ── 簡單比較：不選拍組，兩套裝備直接比 ──
+  // 傷害和（原本的攻擊＋裝備的攻擊）×（1＋裝備威力 %）成正比，其他倍率兩套一樣，相除就約掉，所以只有「原本的攻擊」（不含裝備）要假設。
+  // Lv 200、6★EX 的拍組，中位數大約 525，七成在 400–700（2026-12-17 統計已收錄的 399 組）
+  const TYPICAL = { lo: 400, mid: 525, hi: 700 };
+  /* a、b = { stat: 攻擊或特攻合計, pct: 威力 % 合計 }
+   * 回傳 { win: 0（a 強）|1（b 強）|null（一樣強）, lo, mid, hi, flip }：win 照 at.mid；lo／mid／hi＝原本的攻擊是那個數字時，b 比 a 多多少（0.03＝多 3%，負的是 a 強）。
+   * flip＝原本的攻擊高低會換贏家時的分界 { at, below, above }（below／above＝低於、高於時強的那一套），不會換就是 null */
+  function duel(a, b, at = TYPICAL) {
+    const rel = s => (s + b.stat) * (100 + b.pct) / ((s + a.stat) * (100 + a.pct)) - 1;
+    const r = { lo: rel(at.lo), mid: rel(at.mid), hi: rel(at.hi) };
+    const even = (b.stat * (100 + b.pct) - a.stat * (100 + a.pct)) / (a.pct - b.pct);   // 威力 % 一樣時是 ±Infinity 或 NaN，不會換贏家
+    // 已收錄的拍組（Lv 140 以上，含石盤、超覺醒、超級進化）原本的攻擊都在 150–1000，分界在外面就等於不會換
+    const flip = even > 150 && even < 1000 ? { at: Math.round(even), below: a.pct < b.pct ? 0 : 1, above: a.pct < b.pct ? 1 : 0 } : null;
+    return { win: r.mid > 0 ? 1 : r.mid < 0 ? 0 : null, ...r, flip };
+  }
+
+  return { SLOTS, STAT_ZH, DEF, TYPICAL, duel, statOptions, skillOf, fromScan, holds, fires, ZONE_TYPES: Object.keys(FIELD_COND.zone), fieldConds, sum, neutralGym, attacksOf, compare };
 });
