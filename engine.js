@@ -742,7 +742,9 @@
             : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
               : ef.op === 'freeNext' ? '下次計量槽消耗０'
                 : ef.op === 'seNext' ? `${WHO_ZH[ef.who] || ''}下次效果絕佳威力提升`
-                  : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%` : null);
+                  : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%`
+                    : ef.op === 'gaugeAccelField' ? '我方場地變成招式計量槽加速狀態'
+                      : ef.op === 'note' ? ef.text : null);
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 

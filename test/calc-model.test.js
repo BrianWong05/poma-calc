@@ -707,6 +707,16 @@ t('真的擲骰：同一個種子算出來一樣，換這一筆的種子會重�
   assert.strictEqual(run(5, 'skip').rolled, false);
 });
 
+t('真的擲骰：抽到計量槽的效果也列出抽到什麼（莉莉艾（洋裝）「茶會時間！」）', () => {
+  const LIL = '10118410000', lil = require(path.join(root, 'data', 'pairs', LIL + '.js'));
+  const run = seed => M.run(ctx({ pairs: { ...PAIRS, [LIL]: lil }, team: [{ pairId: LIL, level: 200, moveLevel: 5 }, null, null],
+    config: { chanceAssume: 'roll', randomAssume: 'roll', randomSeed: 1 }, actions: [{ slot: 0, key: 'm11189', seed }] })).steps[0];
+  const events = Array.from({ length: 60 }, (_, k) => run(k).events);
+  assert.ok(events.every(list => list.filter(x => x.includes('擲骰抽到')).length === 1));
+  // 這一頁不算計量槽：抽到加速時只列抽到的結果，不再列一次變化
+  assert.deepStrictEqual(events.find(list => list.join().includes('計量槽')).filter(x => !x.includes('特攻')), ['隨機抽選，擲骰抽到「我方場地變成招式計量槽加速狀態」（機率 19%）']);
+});
+
 t('真的擲骰：開場（上場時）抽到的結果另外列出，跟著整頁的種子換', () => {
   const FLY = '10016400000', fly = require(path.join(root, 'data', 'pairs', FLY + '.js'));
   const run = (seed, luck) => M.run(ctx({
