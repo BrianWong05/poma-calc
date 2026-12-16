@@ -292,7 +292,40 @@
         "id": 99028001,
         "name": "金色的正直之心",
         "desc": "受到招式攻擊時，會降低剛才來攻擊自己的對手的攻擊和特攻２階段。受到招式攻擊時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。（提高我方全體拍組的相同能力。）",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "do": [
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "stat": "atk",
+                "n": -2
+              },
+              {
+                "op": "stat",
+                "who": "hitTargets",
+                "stat": "spa",
+                "n": -2
+              },
+              {
+                "op": "stat",
+                "who": "allies",
+                "randomStat": [
+                  "atk",
+                  "def",
+                  "spa",
+                  "spd",
+                  "spe",
+                  "acc",
+                  "eva"
+                ],
+                "n": 2,
+                "sameStat": true
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 99028101,
@@ -1230,7 +1263,20 @@
         "id": 18096904,
         "name": "被攻擊時速度提升Ｇ４",
         "desc": "受到招式攻擊時，有５０％的機率會提高我方全體拍組的速度１階段。",
-        "notes": "此效果尚未模擬。",
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "do": [
+              {
+                "op": "stat",
+                "who": "allies",
+                "stat": "spe",
+                "n": 1,
+                "chance": 0.5
+              }
+            ]
+          }
+        ],
         "key": "arcLucky18096904"
       },
       {

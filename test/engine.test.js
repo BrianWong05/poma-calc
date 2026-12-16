@@ -5657,4 +5657,250 @@ t('原型輔助力量：先用提高的能力算傷害，打完才消耗', () =>
   assert.strictEqual(SEVEN.reduce((n, k) => n + Math.max(0, u.stages[k]), 0), 0);
 });
 
+// ───── 受到對手攻擊時的效果 ─────
+const hitPair = (id, triggers) => testPair({ id: 900, name: '測試招式', group: 'move', type: 'fighting', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self' },
+  { id, passives: [{ id: 1, name: '被攻擊', triggers }] });
+// 三組都有同一個觸發，對手是 leader 的第 1 輪，我方每行動一次對手就行動一次
+function hitTeam(leader, triggers, config) {
+  const pairs = Object.fromEntries(['a', 'b', 'c'].map(id => [id, hitPair(id, triggers)]));
+  return battle(null, { leader, team: Object.keys(pairs).map(pairId => ({ pairId, level: 1, moveLevel: 1 })), pairs,
+    config: { enemyMode: 'actions', enemyEvery: 1, foeActs: true, gaugeStart: 6, ...config } });
+}
+const passTurn = st => E.act(st, { slot: 0, kind: 'move', moveId: 900 });
+const upOne = (cat, who = 'self') => ({ op: 'upNext', who, cat, n: 1 });
+
+t('受到招式攻擊時：被打到的每一組各觸發一次，只影響來攻擊的對手；變化、訓練家招式不算', () => {
+  const st = hitTeam('blue', [{ on: 'hitByMove', do: [upOne('phys'), { op: 'stat', who: 'hitTargets', stat: 'atk', n: -1 }] }]);
+  const seen = () => [st.units.map(u => u.upNext.phys), ['left', 'center', 'right'].map(p => st.enemies[p].stages.atk || 0)];
+  passTurn(st);   // 中央：狂舞揮打（全體）
+  assert.deepStrictEqual(seen(), [[1, 1, 1], [0, -3, 0]]);
+  passTurn(st);   // 右側：速度強化Ｇ
+  assert.deepStrictEqual(seen(), [[1, 1, 1], [0, -3, 0]]);
+  passTurn(st);   // 中央：惡之波動（單體，打中央那一組）
+  assert.deepStrictEqual(seen(), [[1, 2, 1], [0, -4, 0]]);
+});
+
+t('受到拍組招式攻擊時：只有對手的拍組招式會觸發，「受到招式攻擊時」不會；我方受到傷害時兩種都算，每一組被打到的拍組各一次', () => {
+  const st = hitTeam('blue', [{ on: 'hitBySync', do: [upOne('phys')] }, { on: 'hitByMove', do: [upOne('spec')] }, { on: 'teamHit', do: [upOne('sync')] }]);
+  st.units[0].ko = true;   // 瀕死的拍組沒有被打到
+  st.foeSyncPending = 1;
+  E.act(st, { slot: 1, kind: 'move', moveId: 900 });   // 中央：狂舞揮打（全體），再使出拍組招式（打全體）
+  assert.deepStrictEqual(st.units.map(u => u.upNext), [{ phys: 0, spec: 0, sync: 0 }, { phys: 1, spec: 1, sync: 4 }, { phys: 1, spec: 1, sync: 4 }]);
+});
+
+t('受到某屬性的招式攻擊時：看對手招式的屬性', () => {
+  const st = hitTeam('blaine', [{ on: 'hitByMove', foeMoveType: 'fire', do: [upOne('phys')] }, { on: 'hitByMove', foeMoveType: 'water', do: [upOne('spec')] }]);
+  passTurn(st);   // 中央：閃焰衝鋒（火，單體）
+  assert.deepStrictEqual(st.units.map(u => [u.upNext.phys, u.upNext.spec]), [[0, 0], [1, 0], [0, 0]]);
+});
+
+// 計算頁的「對手行動」：指定對手用哪一招打 slot（沒寫 all 時，拍組招式打全體）
+const foeHit = (over, move) => ({ kind: 'foe', foe: 'left', slot: 0, all: false, move: { zh: '測試', cat: '物理', target: '單體', ...move }, ...over });
+
+t('對手行動：使出指定的招式，不花時間、計量槽，也不動對手自己的出招順序；倒下的對手不能行動', () => {
+  const st = hitTeam('blue', [{ on: 'hitByMove', do: [upOne('phys'), { op: 'stat', who: 'hitTargets', stat: 'atk', n: -1 }] }, { on: 'hitBySync', do: [upOne('sync')] }, { on: 'hitByMove', foeMoveType: 'fire', do: [upOne('spec')] }], { foeActs: false });
+  const run = (over, move) => E.act(st, foeHit({ slot: 1, ...over }, move)), got = cat => st.units.map(u => u.upNext[cat]);
+  const was = { t: st.t, gauge: st.gauge, syncCd: st.syncCd, foeSyncCd: st.foeSyncCd, idx: st.enemies.left.moveIdx };
+  const r = run();
+  assert.deepStrictEqual([got('phys'), st.enemies.left.stages.atk, st.units.map(u => u.foeHits || 0)], [[0, 1, 0], -1, [0, 1, 0]]);
+  assert.ok(r.events[0].includes('使出「測試」'));
+  assert.deepStrictEqual([r.dmg, r.hits, r.t1], [0, [], was.t]);
+  run({}, { typeKey: 'fire' });
+  assert.deepStrictEqual([got('phys'), got('spec')], [[0, 2, 0], [0, 1, 0]]);
+  run({ all: undefined }, { target: '全體' });
+  assert.deepStrictEqual(got('phys'), [1, 3, 1]);
+  run({}, { cat: '訓練家招式', target: '我方全體' });   // 變化、訓練家招式沒有打到我方
+  assert.deepStrictEqual(got('phys'), [1, 3, 1]);
+  // 拍組招式：可以只打一組，沒指定時打全體；對手的氣魄提高
+  run({ sync: true });
+  assert.deepStrictEqual([got('sync'), st.foeSyncBuff], [[0, 1, 0], 1]);
+  run({ sync: true, all: undefined });
+  assert.deepStrictEqual([got('sync'), got('phys'), st.foeSyncBuff], [[1, 2, 1], [1, 3, 1], 2]);
+  assert.deepStrictEqual({ t: st.t, gauge: st.gauge, syncCd: st.syncCd, foeSyncCd: st.foeSyncCd, idx: st.enemies.left.moveIdx }, was);
+  // 要打的那一組已經瀕死：改打還在場的第一組
+  st.units[1].ko = true;
+  run();
+  assert.deepStrictEqual(got('phys'), [2, 3, 1]);
+  st.enemies.left.ko = true;
+  assert.match(String(run().warn), /不在場上/);
+  assert.deepStrictEqual(got('phys'), [2, 3, 1]);
+});
+
+t('對手行動：招式和館主被動對我方、對手的追加效果也會發動', () => {
+  const st = hitTeam('brock', [], { foeActs: false, chanceAssume: 'apply' });
+  st.setup.round = 2;
+  const of = (pos, zh) => G.leaders.find(l => l.key === 'brock').npcs[pos].moves.find(m => m.zh === zh);
+  E.act(st, { kind: 'foe', foe: 'left', slot: 2, move: of('left', '岩石封鎖') });   // 速度 −1
+  assert.deepStrictEqual(st.units.map(u => u.stages.spe), [0, 0, -1]);
+  E.act(st, { kind: 'foe', foe: 'center', slot: 0, move: of('center', '岩崩') });   // 全體、30% 畏縮；中央的被動讓速度再 −1
+  assert.deepStrictEqual(st.units.map(u => [u.stages.spe, !!u.status.flinch]), [[-1, true], [-1, true], [-2, true]]);
+  E.act(st, { kind: 'foe', foe: 'left', slot: 0, move: of('left', '防禦強化Ｇ') });
+  assert.deepStrictEqual(['left', 'center', 'right'].map(p => st.enemies[p].stages.def), [2, 2, 2]);
+});
+
+t('對手行動：枇琶的友愛之憤怒之拳照累計的次數提高', () => {
+  const st = fxBattle('10330000000'), power = () => finalPower(st, moveOf(st, 6090)), base = power();
+  const at = [1, 2, 3].map(() => { E.act(st, foeHit({ foe: 'center' })); return +(power() / base).toFixed(2); });
+  assert.deepStrictEqual(at, [1.4, 2.7, 4.4]);   // 還沒被打過時算 ×2；之後 ×2、×3、×4，再乘被動給的物理增強 1～3 階
+});
+
+// 隊伍是這一對和一組測試拍組，左邊的對手打 slot（預設這一對）一下；回傳有變的項目
+function takeHit(id, { slot = 0, sync, foeMoveType, ...opts } = {}) {
+  const pair = realPair(id), lucky = opts.lucky && pair.luckyExclusive.find(x => x.name === opts.lucky);
+  assert.ok(!opts.lucky || lucky, `${id} ${opts.lucky}`);
+  const st = battle(null, { leader: 'blue', team: [{ pairId: id, level: 150, moveLevel: 5, grid: [], ...opts, lucky: lucky?.key }, { pairId: 'test', level: 1, moveLevel: 1 }, null],
+    pairs: { [id]: pair, test: hitPair('test', []) },
+    config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 0, chanceAssume: 'apply', randomAssume: 'best' } });
+  for (const u of st.units) if (u) { for (const k in u.stages) u.stages[k] = 0; u.upNext = { phys: 0, spec: 0, sync: 0 }; u.freeNext = false; }
+  for (const e of Object.values(st.enemies)) { e.status = {}; for (const k in e.stages) e.stages[k] = 0; }
+  st.gauge = 0; st.field.weather = null;
+  E.act(st, foeHit({ slot, sync }, { typeKey: foeMoveType }));
+  const out = [];
+  const num = (who, o) => { for (const [k, v] of Object.entries(o)) if (v) out.push(`${who}${k}${v > 0 ? '+' : ''}${v}`); };
+  const [a, b] = st.units;
+  for (const [u, o, who] of [[a, b, 'me'], [b, a, 'ally']]) {
+    // 兩組都一樣的寫成 all，只寫一次
+    const same = (x, y) => Object.fromEntries(Object.entries(x).filter(([k, v]) => v && y[k] === v)), only = (x, y) => Object.fromEntries(Object.entries(x).filter(([k, v]) => v && y[k] !== v));
+    for (const f of ['stages', 'upNext']) { const pre = f === 'upNext' ? ' 下次' : ' '; if (who === 'me') num('all' + pre, same(u[f], o[f])); num(who + pre, only(u[f], o[f])); }
+    if (u.freeNext && !(who === 'ally' && o.freeNext)) out.push(`${o.freeNext ? 'all' : who} 消耗０`);
+  }
+  num('foe ', st.enemies.left.stages);
+  for (const k of Object.keys(st.enemies.left.status)) out.push(`foe ${k}`);
+  for (const p of ['center', 'right']) { num(p + ' ', st.enemies[p].stages); for (const k of Object.keys(st.enemies[p].status)) out.push(`${p} ${k}`); }
+  if (st.gauge) out.push(`計量槽+${st.gauge}`);
+  if (st.field.weather) out.push(st.field.weather.key);
+  return out.sort();
+}
+
+t('受到招式攻擊時：28 組的被動、石盤、超覺醒、幸運技能逐一發動', () => {
+  const ID = { 琴音: '10002410000', 鬥子: '10004410000', 風露: '10016400000', 青綠: '10021010000', 竹蘭: '10091400000', 艾莉絲: '10092800000', 阿蜜: '10113410000', 小銀: '10133910000', 莎娜: '10139400000',
+    亞堤: '10170400000', 朝蜜: '10207000000', 阿球: '10282000000', 麗棗: '10300000000', 秋明: '10328000000', 奧爾迪加: '10329000000', 赫普: '10244000003', 奇樹: '10296000000', 青木: '10304400000', 皮拿: '10327000000',
+    枇琶: '10330000000', 辛俐: '10302000000', 莉莉艾: '10118410000', 亞洛: '10248000000', 卡蕪: '10252000000', 小驅: '10279000000', 阿塞蘿拉: '10007410000', 雷公: '18000020961', 奇巴納: '10257410000' };
+  const up = 'all 下次phys+1,all 下次spec+1', both = 'all atk+1,all spa+1';
+  // 沒裝石盤、幸運技能，沒有超覺醒時
+  for (const [name, want, opts] of [
+    ['琴音', 'all atk+1'], ['鬥子', 'all atk+1'], ['風露', ''], ['青綠', both], ['竹蘭', ''], ['艾莉絲', ''], ['阿蜜', ''],
+    ['小銀', 'all atk+2,foe atk-2,foe spa-2'],   // 我方全體提高「相同能力」
+    ['莎娜', 'foe spd-1,me spd+1'],              // 吸收
+    ['亞堤', ''], ['朝蜜', ''], ['阿球', 'all atk+1,foe poison'], ['麗棗', ''], ['秋明', ''],
+    ['奧爾迪加', up], ['奧爾迪加', 'all 下次phys+2,all 下次spec+2', { foeMoveType: 'fire' }], ['奧爾迪加', up, { foeMoveType: 'fire', sync: true }], ['奧爾迪加', '', { sync: true }],
+    ['赫普', ''], ['奇樹', 'all 下次spec+1,all 消耗０'], ['青木', ''], ['青木', up, { sync: true }],
+    ['皮拿', 'me 下次sync+1'], ['皮拿', 'me 下次sync+1', { sync: true }], ['皮拿', 'me 下次sync+1', { slot: 1 }],
+    ['枇琶', 'all def+1,all spd+1,all 下次phys+1'], ['辛俐', 'foe def-2'], ['莉莉艾', ''], ['亞洛', 'foe spe-2'], ['卡蕪', 'foe burn'], ['小驅', 'foe paralysis'],
+    ['阿塞蘿拉', 'foe atk-2,foe spa-2'], ['雷公', 'foe atk-1,foe spa-1'], ['奇巴納', 'all eva+2,sandstorm'],
+  ]) assert.strictEqual(takeHit(ID[name], opts).join(), want, `${name} ${JSON.stringify(opts)}`);
+  // 多裝那一格／開到超覺醒 5／換上專屬幸運技能之後多出來的
+  for (const [name, part, want, opts] of [
+    ['琴音', '被攻擊時下次不消耗計量槽２', 'me 消耗０'], ['鬥子', '被攻擊時對手防禦下降９', 'foe def-1'], ['鬥子', '被攻擊時對手特防下降９', 'foe spd-1'],
+    ['風露', '被攻擊時特攻提升２', 'me spa+1'], ['青綠', '被攻擊時下次不消耗計量槽４', 'me 消耗０'], ['青綠', 'sa', 'me 消耗０'],
+    ['竹蘭', '被攻擊時５種能力中提升１種Ｇ９', 'ally atk+1,me spa+1'], ['艾莉絲', '被攻擊時攻擊提升３', 'me atk+1'],
+    ['阿蜜', '被攻擊時賦予對手麻痺９', 'foe paralysis'], ['阿蜜', '被攻擊時攻擊特攻提升Ｇ４', both], ['小銀', '幸運：被攻擊時速度提升Ｇ４', 'all spe+1'],
+    ['莎娜', '被攻擊時吸收５種能力中其中１種９', 'foe spd-2,me spd+2'], ['亞堤', '被攻擊時特攻提升４', 'me spa+1'], ['朝蜜', '被攻擊時攻擊特攻提升Ｇ４', both],
+    ['阿球', '被攻擊時５種能力中提升１種Ｇ９', 'all atk+2'],
+    ['麗棗', '被攻擊時特攻提升Ｇ9', 'all spa+1'], ['麗棗', '被攻擊時攻擊提升Ｇ9', 'all atk+1'], ['麗棗', '被攻擊時特防提升９', 'me spd+1'], ['麗棗', '被攻擊時防禦提升９', 'me def+1'],
+    ['秋明', '被攻擊時攻擊特攻提升Ｇ９', both], ['奧爾迪加', '被攻擊時攻擊提升Ｇ９', 'all atk+1'], ['奧爾迪加', '被攻擊時特攻提升Ｇ９', 'all spa+1'],
+    ['奧爾迪加', 'sa', 'all 下次sync+1'], ['奧爾迪加', '幸運：被攻擊時招式計量槽增加９', '計量槽+1'],
+    ['赫普', '被拍組招式攻擊時賦予物理增強(２)９', 'me 下次phys+2', { sync: true }], ['赫普', '被拍組招式攻擊時賦予物理增強(２)９', ''],
+    ['奇樹', 'sa', 'ally 下次spec+1,me 下次spec+2'], ['奇樹', '幸運：奇樹的全神貫注', 'all 下次sync+1'], ['青木', '幸運：被攻擊時招式計量槽增加9', '計量槽+1'],
+    ['枇琶', '被攻擊時對手攻擊＆特攻下降９', 'foe atk-1,foe spa-1'],
+    ['莉莉艾', '被攻擊時速度提升２階段4', 'me spe+2'], ['莉莉艾', '被攻擊時賦予對手麻痺2', 'foe paralysis'], ['莉莉艾', '被攻擊時招式計量槽增加9', '計量槽+1'],
+    ['亞洛', '被攻擊時賦予對手麻痺２', 'foe paralysis'], ['亞洛', '被攻擊時賦予對手中毒２', 'foe poison'],
+    ['雷公', '被攻擊時特防提升３', 'me spd+1'], ['雷公', '被攻擊時防禦提升３', 'me def+1'],
+  ]) {
+    const add = part === 'sa' ? { sa: 5 } : part.startsWith('幸運：') ? { lucky: part.slice(3) } : { grid: cellsOf(ID[name], part) };
+    const base = takeHit(ID[name], opts);
+    assert.strictEqual(takeHit(ID[name], { ...opts, ...add }).filter(x => !base.includes(x)).join(), want, `${name} ${part}`);
+  }
+});
+
+t('受到招式攻擊時：有機率的效果照「有機率的追加效果」的設定', () => {
+  const run = chanceAssume => {
+    const st = fxBattle('10092800000', { grid: cellsOf('10092800000', '被攻擊時攻擊提升３'), config: { chanceAssume } }), was = st.units[0].stages.atk;
+    E.act(st, foeHit());
+    return st.units[0].stages.atk - was;
+  };
+  assert.deepStrictEqual([run('skip'), run('apply')], [0, 1]);
+});
+
+t('受到物理招式攻擊時：看對手招式是物理還是特殊', () => {
+  const st = hitTeam('blue', [{ on: 'hitByMove', foeMoveCat: 'phys', do: [upOne('phys')] }], { foeActs: false });
+  for (const cat of ['物理', '特殊']) E.act(st, foeHit({}, { cat }));
+  assert.strictEqual(st.units[0].upNext.phys, 1);
+});
+
+t('等計量槽的期間被打到，變成下次計量槽消耗０：馬上使出，不付計量槽', () => {
+  const run = freeNext => {
+    const mv = { id: 901, name: '四格', group: 'move', type: 'fighting', cat: 'phys', power: 50, acc: 100, gauge: 4, target: 'opp1' };
+    const pair = testPair(mv, { passives: [{ id: 1, name: '被攻擊', triggers: freeNext ? [{ on: 'hitByMove', do: [{ op: 'freeNext', who: 'self' }] }] : [] }] });
+    const st = battle(pair, { leader: 'blue', config: { enemyMode: 'gauge', foeActs: true, gaugeStart: 0 } });
+    return [E.act(st, { slot: 0, kind: 'move', moveId: 901, target: 'center' }), st];
+  };
+  const [plain, paid] = run(false), [free, st] = run(true);
+  assert.ok(free.foeActs.length >= 1);
+  assert.ok(free.waits < plain.waits - 1, `${free.waits} < ${plain.waits}`);
+  assert.strictEqual(st.units[0].freeNext, false);
+  assert.ok(st.gauge > paid.gauge + 1, `等到被打時累積的計量槽還在：${st.gauge}，${paid.gauge}`);
+});
+
+t('對手招式有機率的追加效果：沒有發生時寫出機率，打全體也只寫一次；擲骰時每一組各寫結果', () => {
+  const rock = G.leaders.find(l => l.key === 'brock').npcs.center.moves.find(m => m.zh === '岩崩');
+  const run = chanceAssume => {
+    const st = hitTeam('brock', [], { foeActs: false, chanceAssume });
+    st.units.forEach((u, i) => { u.name = `第 ${i + 1} 組`; });
+    return E.act(st, { kind: 'foe', foe: 'center', slot: 0, move: rock }).events.filter(x => x.includes('機率'));
+  };
+  assert.deepStrictEqual([run('skip'), run('apply')], [['畏縮機率 30%，假設沒有發生'], []]);
+  const rolled = run('roll');
+  assert.strictEqual(rolled.length, 3);
+  for (const x of rolled) assert.match(x, /畏縮機率 30%，擲骰(沒有)?發生/);
+});
+
+t('被打到會換型態：露璃娜（2021冬季）只看物理招式，使出冰雹變回來後可以再變；阿塞蘿拉（2020秋季）任何招式，變了不會回來', () => {
+  const nessa = fxBattle('10249400000'), form = st => st.units[0].form, hit = (st, over, move) => { E.act(st, foeHit(over, move)); return form(st); };
+  assert.deepStrictEqual([form(nessa), hit(nessa, {}, { cat: '特殊' }), hit(nessa, { sync: true }), hit(nessa)], ['ice', 'ice', 'ice', 'noice']);
+  useAny(nessa, 258);
+  assert.deepStrictEqual([form(nessa), hit(nessa)], ['ice', 'noice']);
+  const acerola = fxBattle('10007400000');
+  assert.deepStrictEqual([form(acerola), hit(acerola, {}, { cat: '訓練家招式', target: '我方全體' }), hit(acerola, {}, { cat: '特殊' }), hit(acerola)], ['disguised', 'disguised', 'busted', 'busted']);
+});
+
+t('等計量槽的期間換了型態：這一招照打出去時的型態算', () => {
+  const id = '10249400000', st = battle(realPair(id), { leader: 'blue', team: [null, { pairId: id, level: 150, moveLevel: 5, grid: [] }, null], pairs: { [id]: realPair(id) }, config: { enemyMode: 'gauge', foeActs: true, gaugeStart: 0 } });
+  const p = st.units[1].passives.find(x => x.name === '結凍頭');
+  p.triggers = [...p.triggers, { on: 'afterMove', moveId: 181, if: { k: 'form', form: 'noice' }, do: [upOne('spec')] }];
+  for (const e of Object.values(st.enemies)) e.moves = [{ zh: '測試', cat: '物理', target: '全體', gauge: 1 }];
+  st.units[1].upNext.spec = 0; st.foeGauge = st.foeGaugeMax;   // 一開始等，對手就先出招
+  E.act(st, { slot: 1, kind: 'move', moveId: 181, target: 'center' });
+  assert.deepStrictEqual([st.units[1].form, st.units[1].upNext.spec], ['noice', 1]);
+});
+
+t('受到招式攻擊時：提高速度、防禦或計量槽，會影響傷害的 7 組', () => {
+  for (const [id, part, want, opts] of [
+    ['10057000001', '', 'all spe+1'], ['10206000000', '', 'all def+1'],
+    ['10018100000', '被攻擊時速度提升Ｇ４', 'all spe+1'],
+    ['10019100000', '', 'me 消耗０'], ['10019100000', '被攻擊時防禦特防提升Ｇ４', 'all def+1,all spd+1,me 消耗０'],
+    ['10114400000', '被攻擊時防禦特防提升Ｇ４', 'all def+1,all spd+1'], ['10101100000', '被攻擊時招式計量槽增加４', '計量槽+1'],
+    ['10263000000', '被攻擊時速度提升２階段９', 'me spe+2'],
+    ['10057000001', '', '', { sync: true }],
+  ]) assert.strictEqual(takeHit(id, { ...(part && { grid: cellsOf(id, part) }), ...opts }).join(), want, `${id} ${part}`);
+  // 美極套裝小悠：50% 機率；超級進化後一定會
+  const run = mega => {
+    const st = fxBattle('10019100000', { grid: [] });
+    if (mega) E.megaEvolve(st, st.units[0]);
+    E.act(st, foeHit());
+    return st.units[0].freeNext;
+  };
+  assert.deepStrictEqual([run(false), run(true)], [false, true]);
+});
+
+t('青木（度假服）：首次受到拍組招式攻擊時我方全體回復 20%，石盤那格 10%，各只有一次', () => {
+  const run = grid => {
+    const st = fxBattle('10304400000', { grid }), u = st.units[0];
+    E.setAllyHp(st, u, 40);
+    const hp = over => { E.act(st, foeHit(over)); return u.hpPct; };
+    return [hp(), hp({ sync: true }), hp({ sync: true })];
+  };
+  assert.deepStrictEqual([run([]), run(cellsOf('10304400000', '首次被拍組招式攻擊時ＨＰ回復Ｇ1'))], [[40, 60, 60], [40, 70, 70]]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

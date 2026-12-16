@@ -800,7 +800,7 @@ const NESSA = '10249400000', MELOETTA = '10101900000';
 t('手動換型態：露璃娜（2021冬季）可以開場就是解凍頭，或某一筆之前才變；使出冰雹變回結凍頭', () => {
   const hail = { slot: 0, key: 'm258' }, powder = { slot: 0, key: 'm181' }, run = (acts, allies) => soloRun(NESSA, acts, { rules: [], allies });
   const plain = run([powder]), start = run([powder], [{ form: true }]), later = run([powder, { ...powder, actor: { form: true } }, powder, hail, powder]);
-  assert.deepStrictEqual([plain.base.allies[0].foeForm, start.base.allies[0].foeForm], [{ name: '解凍頭', on: false }, { name: '解凍頭', on: false }]);
+  assert.deepStrictEqual([plain.base.allies[0].foeForm, start.base.allies[0].foeForm], Array(2).fill({ name: '解凍頭', on: false, by: '物理招式' }));
   const dmg = s => s.hits.center?.min;
   assert.ok(dmg(start.steps[0]) > dmg(plain.steps[0]), '特攻 110%');
   assert.deepStrictEqual(later.steps.map(s => dmg(s) === dmg(start.steps[0]) ? '解' : dmg(s) === dmg(plain.steps[0]) ? '結' : '－').join(''), '結解解－結');
@@ -928,6 +928,104 @@ t('封印條件是「無」的同步招式：之前的行動條件成立過，�
   assert.deepStrictEqual(run('10091900000', 6076, weather('rain')), warn('天氣變成沙暴時'));   // 阿爾套裝竹蘭
   assert.deepStrictEqual(run('10091900000', 6076, weather('sandstorm'), weather('none')), opened);
   assert.deepStrictEqual(run('10008410000', 6107, spa(2), spa(0)), opened);   // 莉佳（2025春季）
+});
+
+// 隊伍第 1 格是 id，其餘照 over
+const runWith = (id, actions, over = {}) => {
+  const pairs = { ...PAIRS, [id]: require(`../data/pairs/${id}.js`), ...over.pairs };
+  return M.run(ctx({ leader: 'blue', rules: [], ...over, pairs, team: over.team || [{ pairId: id, level: 150, moveLevel: 5, ...over.slot }, null, null], actions }));
+};
+
+t('對手行動：這一筆不造成傷害，之後的招式吃得到被打到時的效果，前面的不受影響', () => {
+  const id = '10002410000', move = 'm' + require(`../data/pairs/${id}.js`).moves.find(m => m.cat === 'phys').id;   // 琴音（隊員・小小象）：我方全體攻擊 +1
+  const atk = { slot: 0, key: move, target: 'center' }, foe = { slot: 0, foe: 'left', key: '咬住' };
+  const plain = runWith(id, [atk, atk]).steps, r = runWith(id, [atk, foe, atk]), s = r.steps;
+  assert.deepStrictEqual([s[1].opt.kind, s[1].opt.name, s[1].dmg, s[1].hits, s[1].beforeFoes], ['foe', '咬住', 0, {}, {}]);
+  assert.ok(s[1].events[0].includes('使出「咬住」→琴音'), s[1].events[0]);
+  assert.ok(s[1].events.some(e => /攻擊\+1/.test(e)), s[1].events.join());
+  assert.strictEqual(s[0].dmg, plain[0].dmg);
+  assert.ok(s[2].dmg > plain[1].dmg, `${s[2].dmg} > ${plain[1].dmg}`);
+  assert.strictEqual(r.total, s[0].dmg + s[2].dmg);
+});
+
+t('對手行動：列出那隻對手的招式（重複的只列一次），中央多拍組招式；單體選打誰，全體打全部，拍組招式兩種都能選', () => {
+  const id = '10304400000', over = { team: [{ pairId: id }, { pairId: BEA }, null] };   // 青木（度假服）：受到拍組招式攻擊時
+  const step = a => runWith(id, [{ slot: 0, ...a }], over).steps[0];
+  assert.deepStrictEqual(step({ foe: 'center', key: '' }).opts.map(o => [o.name, o.aim]), [['狂舞揮打', 'all'], ['惡之波動', 'one'], ['破壞光線', 'one'], ['岩崩', 'all'], ['力量強化Ｇ', null], ['特攻強化Ｇ', null], ['拍組惡之衝擊', 'pick']]);
+  assert.deepStrictEqual(step({ foe: 'left', key: '' }).opts.map(o => o.name), ['咬住', '特防強化Ｇ', '破壞光線', '巨聲', '終極衝擊']);
+  // 沒選時是第一個攻擊招式；右側第一招是訓練家招式
+  assert.deepStrictEqual([step({ foe: 'center', key: '' }).opt.name, step({ foe: 'right', key: '' }).opt.name], ['狂舞揮打', '冰柱墜擊']);
+  const up = a => step(a).after.units.slice(0, 2).map(u => u.upNext.phys), sync = { foe: 'center', key: '拍組惡之衝擊' };
+  const was = step({ foe: 'left', key: '特防強化Ｇ' }).after.units.slice(0, 2).map(u => u.upNext.phys), plus = n => was.map(x => x + n);
+  assert.deepStrictEqual([up(sync), up({ ...sync, all: false }), up({ ...sync, all: false, slot: 1 }), up({ foe: 'left', key: '咬住' })], [plus(1), plus(1), was, was]);
+  // 換館主之後沒有這一招：照第一個攻擊招式算，並說出來
+  const lost = runWith(id, [{ slot: 0, foe: 'left', key: '咬住' }], { leader: 'misty' }).steps[0];
+  assert.deepStrictEqual([lost.opt.name, lost.warn], ['泡沫光線', ['這時沒有「咬住」可以用，先照「泡沫光線」計算']]);
+});
+
+t('對手行動：強化對手防禦、我方被降低的能力都留到後面；對手使出拍組招式後氣魄提高', () => {
+  const run = (actions, over) => runWith(BEA, actions, { leader: 'misty', ...over }).steps.at(-1).after;
+  const spd = key => ['left', 'center', 'right'].map(p => run([{ slot: 0, foe: 'left', key }]).enemies[p].stages.spd);
+  assert.deepStrictEqual(spd('特防強化Ｇ'), spd('終極衝擊').map(n => n + 2));
+  const gloria = '10243000000', hit = { slot: 0, key: 'm781', target: 'center' }, dmg = acts => runWith(gloria, acts).steps.at(-1).dmg;   // 小優的巨獸斬：對手的氣魄提高時 ×1.5
+  assert.ok(Math.abs(dmg([{ slot: 0, foe: 'center', key: '拍組惡之衝擊' }, hit]) / dmg([hit]) - 1.5) < 0.01);
+});
+
+t('對手行動：沒有招式資料的模式用「招式攻擊」「拍組招式」，可以選打誰或全體；奧爾迪加在隊上時可以選火屬性', () => {
+  const id = '10329000000', over = { mode: 'sparring', sparringStage: 'tierno', team: [{ pairId: id }, { pairId: BEA }, null] };
+  const step = (a, o = over) => runWith(id, [{ slot: 0, foe: 'left', key: '', ...a }], o).steps[0], phys = a => step(a).after.units[0].upNext.phys;
+  assert.deepStrictEqual(step({}).opts.map(o => [o.name, o.aim]), [['招式攻擊', 'pick'], ['拍組招式', 'pick']]);
+  assert.deepStrictEqual([step({}).foeMoveTypes, step({}, { team: [{ pairId: id }, null, null] }).foeMoveTypes, runWith(BEA, [{ slot: 0, foe: 'left', key: '' }], { mode: 'sparring', sparringStage: 'tierno' }).steps[0].foeMoveTypes], [['fire'], [], []]);
+  assert.deepStrictEqual([phys({}), phys({ slot: 1 }), phys({ slot: 1, all: true }), phys({ foeMoveType: 'fire' }), phys({ key: '拍組招式' }), phys({ key: '拍組招式', foeMoveType: 'fire' })].map(n => n - phys({ slot: 1 })), [1, 0, 1, 2, 0, 1]);
+  // 只有一個對手時一定是中央
+  assert.ok(step({}, { ...over, sparringStage: 'cheren' }).events[0].startsWith('酷豹使出「招式攻擊」'));
+});
+
+t('對手行動：皮拿照打到的拍組數提高；有機率的效果照設定，真的擲骰時換這一筆的種子會重抽', () => {
+  const penny = '10327000000', over = { team: [{ pairId: penny }, { pairId: BEA }, null] };
+  const sync = key => runWith(penny, [{ slot: 1, foe: 'left', key }], over).steps[0].after.units[0].upNext.sync;
+  assert.deepStrictEqual([sync('咬住'), sync('巨聲'), sync('特防強化Ｇ')].map(n => n - sync('特防強化Ｇ')), [1, 2, 0]);
+  const iris = (chanceAssume, seed) => runWith('10092800000', [{ slot: 0, foe: 'left', key: '終極衝擊', seed }], { slot: { grid: [1009280033] }, config: { chanceAssume } }).steps[0];
+  assert.deepStrictEqual(['skip', 'apply', 'roll'].map(c => iris(c).rolled), [false, false, true]);
+  assert.strictEqual(iris('apply').after.units[0].stages.atk - iris('skip').after.units[0].stages.atk, 1);
+  assert.deepStrictEqual([...new Set(Array.from({ length: 20 }, (_, seed) => iris('roll', seed).after.units[0].stages.atk - iris('skip').after.units[0].stages.atk))].sort(), [0, 1]);
+});
+
+t('對手行動：讓我方畏縮不會讓時間過去，對手身上的畏縮還在；畏縮只影響被打到的那一組', () => {
+  const id = '10004900000', over = { rules: ['B'], config: { chanceAssume: 'apply' }, team: [{ pairId: BEA, level: 200, moveLevel: 5 }, { pairId: id, level: 200, moveLevel: 5 }, null] };   // 規則 B：畏縮中的對手才打得動
+  const flinch = { slot: 1, key: 'm6163', target: 'center' }, foe = { slot: 0, foe: 'left', key: '咬住' }, atk = { slot: 0, key: 'm6244', target: 'center' };
+  const run = acts => runWith(id, acts, over).steps, plain = run([flinch, atk]), s = run([flinch, foe, atk]);
+  assert.ok(plain[1].dmg > 0);
+  assert.strictEqual(s[2].dmg, plain[1].dmg);
+  assert.ok(s[1].events[0].includes('畏縮'), s[1].events[0]);
+  assert.deepStrictEqual([s[2].warn.filter(w => w.includes('才能行動')), s[2].events.includes('彩豆的畏縮解除了')], [[], true]);
+  // 手動設的畏縮、冰凍也一樣
+  for (const k of ['flinch', 'ailment']) assert.strictEqual(run([flinch, { ...atk, actor: { [k]: k === 'flinch' || 'freeze' } }])[1].dmg, plain[1].dmg, k);
+});
+
+t('對手行動：露璃娜（2021冬季）被物理招式打到變成解凍頭，特殊招式不會；沒有招式資料的模式可以選物理招式', () => {
+  const powder = { slot: 0, key: 'm181', target: 'center' }, foe = { slot: 0, foe: 'right', key: '冰柱墜擊' }, dmg = (acts, over) => runWith(NESSA, acts, over).steps.at(-1).dmg;
+  const ice = dmg([powder]), noice = dmg([{ ...powder, actor: { form: true } }]);
+  assert.ok(noice > ice);
+  assert.deepStrictEqual([dmg([foe, powder]), dmg([{ slot: 0, foe: 'center', key: '惡之波動' }, powder])], [noice, ice]);
+  const over = { mode: 'sparring', sparringStage: 'tierno' }, step = a => runWith(NESSA, [{ slot: 0, foe: 'left', key: '', ...a }], over).steps[0];
+  assert.deepStrictEqual([step({}).foeMovePhys, step({ key: '拍組招式' }).foeMovePhys, runWith(BEA, [{ slot: 0, foe: 'left', key: '' }], over).steps[0].foeMovePhys], [true, false, false]);
+  assert.deepStrictEqual([step({}), step({ foeMovePhys: true })].map(s => s.events.some(e => e.includes('變成解凍頭'))), [false, true]);
+});
+
+t('對手行動：提高速度、防禦的效果會讓看這些能力的招式傷害提高', () => {
+  const bite = { slot: 1, foe: 'left', key: '咬住' }, dmg = (mate, key, giver, hits) => runWith(mate, [...Array(hits).fill(bite), { slot: 0, key, target: 'center' }], { team: [{ pairId: mate, level: 200, moveLevel: 5 }, { pairId: giver }, null], pairs: { [giver]: require(`../data/pairs/${giver}.js`) } }).steps.at(-1).dmg;
+  assert.ok(dmg('10225000000', 'sync', '10057000001', 3) > dmg('10225000000', 'sync', '10057000001', 0) * 1.4);   // 夥星＋希巴
+  assert.ok(dmg('10015900000', 'm6173', '10206000000', 3) > dmg('10015900000', 'm6173', '10206000000', 0) * 1.4);   // 阿爾套裝小剛＋晝珠
+  // 奧利薇：被打到自己速度 +2，垃圾射擊依速度升幅提升
+  const olivia = '10263000000', cells = require(`../data/pairs/${olivia}.js`).grid.map(c => c.cell), gunk = { slot: 0, key: 'm' + require(`../data/pairs/${olivia}.js`).moves.find(m => m.name === '垃圾射擊').id, target: 'center' };
+  const own = acts => runWith(olivia, [...acts, gunk], { slot: { grid: cells } }).steps.at(-1).dmg;
+  assert.ok(own([{ ...bite, slot: 0 }]) > own([]));
+});
+
+t('對手行動：不算時間，對手的爆擊狀態不會因為對手行動而結束', () => {
+  const foe = { slot: 0, foe: 'center', key: '惡之波動' };
+  assert.deepStrictEqual(runWith('10000400000', [{ slot: 0, key: 'm6142', target: 'center' }, foe, foe, foe]).steps.map(s => s.after.enemies.center.brk.phys), [true, true, true, true]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
