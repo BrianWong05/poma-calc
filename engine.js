@@ -2059,7 +2059,7 @@
         fire(state, u, 'afterAttackHit', { ...ctx, notFirst: u.firstAttackHitDone });
         u.firstAttackHitDone = true;
         fireAll(state, 'teamAttackHit', ctx);
-      }
+      } else if (missed && isAttack) fire(state, u, 'ownMiss', ctx);
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
       // 連續攻擊每一下、全體攻擊每隻對手都算一次（依據見 FORMAT.md）。
       // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己是在封印前使出的，不算
@@ -2173,7 +2173,8 @@
   const POS_IDX = { left: 0, center: 1, right: 2 };
   /**
    * 對手出招：照資料裡的招式順序輪流；中央的拍組招式倒數到 0 時改用拍組招式。
-   * opts.move：指定用這一招（sync＝它是拍組招式），不動順序、次數和倒數；slot＝單體時打哪一格，all＝有沒有打全體（沒寫就照招式）
+   * opts.move：指定用這一招（sync＝它是拍組招式），不動順序、次數和倒數；slot＝單體時打哪一格，all＝有沒有打全體（沒寫就照招式），
+   * miss＝沒命中（必中的招式和拍組招式不會）
    */
   function foeMove(state, pos, e, opts) {
     opts = opts || {};
@@ -2199,9 +2200,10 @@
     const one = state.units[opts.slot ?? POS_IDX[pos]];
     if (opts.all ?? (isSync || m.target === '全體')) targets = us;
     else if (m.target === '單體') targets = [alive(one) ? one : us[0]];
-    const out = [], dropped = [], odds = new Set();   // odds：有機率的追加效果有沒有發生
+    const missed = !!opts.miss && isAttack && !isSync && m.acc !== null;   // 沒命中：沒有追加效果，也不算受到攻擊
+    const out = missed ? ['沒命中'] : [], dropped = [], odds = new Set();   // odds：有機率的追加效果有沒有發生
     const gym = state.setup.gym;
-    for (const fx of (gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
+    for (const fx of (!missed && gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
       if (fx.who === 'foeTeam') {
         for (const o of Object.values(state.enemies)) if (!o.ko) o.stages[fx.stat] = clamp((o.stages[fx.stat] || 0) + fx.n, -6, 6);
         out.push(`對手全體${STAT_ZH[fx.stat]}+${fx.n}`);
@@ -2211,7 +2213,7 @@
       } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds); if (r) out.push(r); }
     }
     const round = state.setup.round;
-    for (const p of (state.mech.onUs || [])) {
+    for (const p of (!missed && state.mech.onUs || [])) {
       if (round < p.from || (p.unit === 'center' && pos !== 'center')) continue;
       if (p.on === 'attack' && !(isAttack && !isSync)) continue;
       if (p.on === 'sync' && !isSync) continue;
@@ -2228,7 +2230,8 @@
     const anim = state.anim;
     state.anim = null;
     for (const u of dropped) fire(state, u, 'ownStatDrop', { actor: u });
-    if (isAttack) takeHits(state, targets, pos, m, isSync);
+    if (missed) for (const u of targets) fire(state, u, 'foeMiss', { actor: u, hitTargets: [pos] });
+    else if (isAttack) takeHits(state, targets, pos, m, isSync);
     state.anim = anim;
   }
   function foeNext(state, pos, e) {

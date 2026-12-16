@@ -1600,8 +1600,8 @@ function actRow(R, s, idx) {
   });
   // 對手也可以行動：這一筆就是那隻對手用哪一招打我方
   const foes = POS.filter(p => p === s.foe || R.foes[p].present).map(p => ({ value: p, name: `對手${POS_ZH[p]}・${R.foes[p].mon}`, detail: () => '使出招式打我方' }));
-  const moves = s.foe ? opts.map(({ key, name, move: m, aim, sync, plain }) => ({ value: key, name, icon: sync ? () => statusIcon('sync-move') : null,
-    detail: () => plain ? '打我方一組或全體' : aim ? typeLabel(m.typeKey, `・${m.cat}・${aim === 'one' ? '單體' : aim === 'all' ? '全體' : '拍組招式'}`) : m.cat })) : opts.map(x => {
+  const moves = s.foe ? opts.map(({ key, name, move: m, aim, sync, noData }) => ({ value: key, name, icon: sync ? () => statusIcon('sync-move') : null,
+    detail: () => noData ? '打我方一組或全體' : aim ? typeLabel(m.typeKey, `・${m.cat}・${aim === 'one' ? '單體' : aim === 'all' ? '全體' : '拍組招式'}`) : m.cat })) : opts.map(x => {
     const icon = { sync: 'sync-move', max: 'dynamax' }[x.kind] || (x.move.group === 'buddy' ? 'bmove' : null);
     return { value: x.key, name: x.name,
       icon: icon ? () => statusIcon(icon) : null,
@@ -1789,7 +1789,7 @@ function render() {
       themeNote(R),
       fieldStrip(R)),
     h('section', { class: 'sec', 'aria-label': '行動' },
-      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。')),
+      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數。照順序算，前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。')),
       luckRow(R),
       legacyBoostNotice(),
       R.steps.length ? h('ol', { class: 'acts' }, R.steps.map((s, i) => actRow(R, s, i))) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),

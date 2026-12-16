@@ -827,9 +827,21 @@
         "kind": "passive",
         "name": "對手失敗時閃避率提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手使出以自己為對象的攻擊招式失敗時，會提高自己的閃避率１階段。"
       },
       {
@@ -1204,9 +1216,21 @@
         "kind": "passive",
         "name": "對手失敗時賦予物理增強(２)９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "phys",
+                  "n": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手使出以自己為對象的攻擊招式失敗時會提高自己的下次物理招式威力增強２階段。"
       },
       {
