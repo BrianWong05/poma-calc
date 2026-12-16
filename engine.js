@@ -1418,9 +1418,9 @@
         modifier *= mult;
         modParts.push(`依下次威力增強提升威力 ×${mult.toFixed(2)}`);
       }
-      if (move.powerByFoeHits) {   // 「每受到１次招式攻擊威力提升」；對手不出招時照開放條件最少要被打的次數算
+      if (move.powerByFoeHits) {   // 「每受到１次招式攻擊威力提升」；最少照開放條件要被打的次數算（還沒被打過時的試算、對手不出招時）
         const { perHit, cap } = move.powerByFoeHits;
-        const n = cfg.foeActs ? unit.foeHits || 0 : move.requires.n;
+        const n = Math.max(unit.foeHits || 0, move.requires.n);
         const mult = 1 + Math.min(cap, n * perHit);
         modifier *= mult;
         modParts.push(`受到 ${n} 次招式攻擊 ×${mult.toFixed(2)}`);

@@ -5514,12 +5514,12 @@ t('枇琶：友愛之憤怒之拳每受到 1 次招式攻擊威力 +100%，最�
   const power = (foeActs, hits) => {
     const st = fxBattle('10330000000', { config: { foeActs } });
     st.units[0].foeHits = hits;
-    return finalPower(st, moveOf(st, 6090));
+    const move = moveOf(st, 6090);
+    return finalPower(st, move) / finalPower(st, { ...move, powerByFoeHits: null });
   };
-  const base = power(true, 0);
-  assert.deepStrictEqual([1, 3, 6, 9].map(n => power(true, n)), [2, 4, 7, 7].map(n => n * base));
-  // 對手不出招（計算頁）：能使出就至少被打過 1 次
-  assert.strictEqual(power(false, 0), 2 * base);
+  assert.deepStrictEqual([1, 3, 6, 9].map(n => power(true, n)), [2, 4, 7, 7]);
+  // 還沒被打過（計算頁、模擬器的傷害試算）：能使出就至少被打過 1 次
+  assert.deepStrictEqual([power(true, 0), power(false, 0)], [2, 2]);
 });
 
 t('成也・大木：使出文柚果時，日照必定回復次數，不是日照時 50%', () => {
