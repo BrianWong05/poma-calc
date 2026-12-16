@@ -930,4 +930,53 @@ t('封印條件是「無」的同步招式：之前的行動條件成立過，�
   assert.deepStrictEqual(run('10008410000', 6107, spa(2), spa(0)), opened);   // 莉佳（2025春季）
 });
 
+// 隊伍第 1 格是 id，其餘照 over
+const hitRun = (id, actions, over = {}) => {
+  const pairs = { ...PAIRS, [id]: require(`../data/pairs/${id}.js`), ...over.pairs };
+  return M.run(ctx({ leader: 'blue', rules: [], ...over, pairs, team: over.team || [{ pairId: id, level: 150, moveLevel: 5, ...over.slot }, null, null], actions }));
+};
+
+t('行動「受到招式攻擊」：這一筆不造成傷害，之後的招式吃得到被打到時的效果，前面的不受影響', () => {
+  const id = '10002410000', move = 'm' + require(`../data/pairs/${id}.js`).moves.find(m => m.cat === 'phys').id;   // 琴音（隊員・小小象）：我方全體攻擊 +1
+  const atk = { slot: 0, key: move, target: 'center' }, hit = { slot: 0, key: 'hit', target: 'left' };
+  const plain = hitRun(id, [atk, atk]).steps, r = hitRun(id, [atk, hit, atk]), s = r.steps;
+  assert.deepStrictEqual([s[1].opt.kind, s[1].opt.name, s[1].dmg, s[1].hits, s[1].beforeFoes], ['hit', '受到招式攻擊', 0, {}, {}]);
+  assert.ok(s[1].events.some(e => /攻擊\+1/.test(e)), s[1].events.join());
+  assert.strictEqual(s[0].dmg, plain[0].dmg);
+  assert.ok(s[2].dmg > plain[1].dmg, `${s[2].dmg} > ${plain[1].dmg}`);
+  assert.strictEqual(r.total, s[0].dmg + s[2].dmg);
+});
+
+t('行動「受到招式攻擊」：選哪個對手打的，只有那一隻受影響；只有一個對手時一定是中央；沒選時當作中央', () => {
+  const id = '10004410000', grid = [1000441024];   // 鬥子（2022夏季）：降低來攻擊的對手的防禦
+  const def = (action, over) => { const { enemies } = hitRun(id, [{ slot: 0, key: 'hit', ...action }], { slot: { grid }, ...over }).steps[0].after; return ['left', 'center', 'right'].map(p => enemies[p].stages.def || 0); };
+  assert.deepStrictEqual([def({ target: 'left' }), def({ target: 'right' }), def({})], [[-1, 0, 0], [0, 0, -1], [0, -1, 0]]);
+  assert.strictEqual(def({ target: 'left' }, { mode: 'sparring', sparringStage: 'cheren' })[1], -1);
+});
+
+t('行動「受到招式攻擊」：選單只列出有作用的；選好之後沒有作用了也不會變成別的招式', () => {
+  const keys = (id, over, actions = [{ slot: 0, key: '' }]) => hitRun(id, actions, over).steps.at(-1).hitOpts.map(o => o.key);
+  assert.deepStrictEqual([keys('10002410000'), keys(BEA), keys('10304400000'), keys('10244000003'), keys('10244000003', { slot: { grid: [1800100301] } }), keys('10329000000')],
+    [['hit'], [], ['hitSync'], [], ['hitSync'], ['hit', 'hitSync']]);
+  // 皮拿看「我方受到傷害時」：隊友也能選；皮拿退場之後就沒有作用
+  const penny = '10327000000', over = { team: [{ pairId: penny }, { pairId: BEA }, null] };
+  assert.deepStrictEqual([keys(penny, over, [{ slot: 1, key: '' }]), keys(penny, over, [{ slot: 0, key: 'faint' }, { slot: 1, key: '' }])], [['hit'], []]);
+  assert.strictEqual(hitRun(penny, [{ slot: 1, key: 'hit' }, { slot: 0, key: 'hit' }], over).steps[1].after.units[0].upNext.sync, 2);
+  const none = hitRun(BEA, [{ slot: 0, key: 'hit' }, { slot: 0, key: 'hitSync' }]);
+  assert.deepStrictEqual([none.total, none.steps.map(s => s.opt.key)], [0, ['hit', 'hitSync']]);
+  // 已經瀕死的拍組不會再被打到
+  const gone = hitRun('10002410000', [{ slot: 0, key: 'faint' }, { slot: 0, key: 'hit' }]).steps[1];
+  assert.deepStrictEqual([gone.opt, gone.dmg], [null, 0]);
+  assert.match(String(gone.warn), /瀕死/);
+});
+
+t('行動「受到招式攻擊」：奧爾迪加可以選火屬性；有機率的效果照設定，真的擲骰時可以重抽', () => {
+  const up = over => hitRun('10329000000', [{ slot: 0, key: 'hit', ...over }]).steps[0];
+  assert.deepStrictEqual([up({}).foeMoveTypes, hitRun('10002410000', [{ slot: 0, key: 'hit' }]).steps[0].foeMoveTypes], [['fire'], []]);
+  assert.deepStrictEqual([{}, { foeMoveType: 'fire' }, { key: 'hitSync' }, { key: 'hitSync', foeMoveType: 'fire' }].map(o => up(o).after.units[0].upNext.phys), [1, 2, 0, 1]);
+  const iris = chanceAssume => hitRun('10092800000', [{ slot: 0, key: 'hit' }], { slot: { grid: [1009280033] }, config: { chanceAssume } }).steps[0];
+  assert.deepStrictEqual(['skip', 'apply', 'roll'].map(c => iris(c).rolled), [false, false, true]);
+  assert.strictEqual(iris('apply').after.units[0].stages.atk - iris('skip').after.units[0].stages.atk, 1);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

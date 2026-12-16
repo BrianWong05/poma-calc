@@ -979,9 +979,27 @@
         "kind": "passive",
         "name": "被攻擊時５種能力中提升１種Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "randomStat": [
+                    "atk",
+                    "def",
+                    "spa",
+                    "spd",
+                    "spe"
+                  ],
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力１階段。"
       },
       {

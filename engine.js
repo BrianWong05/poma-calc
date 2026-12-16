@@ -421,6 +421,7 @@
         if (tr.cat && (!ctx.move || ctx.move.cat !== tr.cat)) continue;
         if (tr.moveType && (!ctx.move || ctx.move.type !== tr.moveType)) continue;
         if (tr.zoneType && tr.zoneType !== ctx.zoneType) continue;
+        if (tr.foeMoveType && tr.foeMoveType !== ctx.foeMoveType) continue;   // 「受到Ｘ屬性的招式攻擊時」
         // 「下次…威力增強首次變成Ｎ階段以上時」：這次提高才跨過 N 階的才算
         if (tr.boost && !(tr.boost === ctx.boost && ctx.from < tr.reach && unit.upNext[tr.boost] >= tr.reach)) continue;
         if (tr.otherOnly && ctx.self) continue;
@@ -1847,6 +1848,16 @@
       res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state); return res;
     }
     if (!u) { res.warn.push('這個位置沒有拍組'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
+    // 計算頁的「受到招式攻擊」：對手沒有真的出招，只發動被打到時的效果，不花時間和計量槽
+    if (action.kind === 'hit') {
+      const e = state.enemies[action.target];
+      if (e.ko) res.warn.push(`${e.mon}已經倒下，不能攻擊`);
+      else {
+        note(state, `${u.name}受到${e.mon}的${action.sync ? '拍組招式' : '招式'}攻擊`);
+        takeHits(state, [u], action.target, action.sync, action.foeMoveType);
+      }
+      res.t1 = state.t; res.events = state.events; res.after = snapshot(state); return res;
+    }
     let move;
     if (action.kind === 'sync') move = u.sync;
     else if (action.kind === 'max') move = u.max;
@@ -2145,6 +2156,15 @@
     }
   }
 
+  /** targets 被位置 pos 的對手打到（sync＝對手的拍組招式）：記次數，發動「受到攻擊時」的效果 */
+  function takeHits(state, targets, pos, sync, foeMoveType) {
+    for (const u of targets) {
+      if (!sync) u.foeHits = (u.foeHits || 0) + 1;
+      fire(state, u, sync ? 'hitBySync' : 'hitByMove', { actor: u, hitTargets: [pos], foeMoveType });
+      fireAll(state, 'teamHit', { actor: u, hitTargets: [pos] });
+    }
+  }
+
   const POS_IDX = { left: 0, center: 1, right: 2 };
   /** 對手出招：照資料裡的招式順序輪流；中央的拍組招式倒數到 0 時改用拍組招式 */
   function foeMove(state, pos, e, opts) {
@@ -2170,7 +2190,6 @@
     let targets = [];
     if (isSync || m.target === '全體') targets = us;
     else if (m.target === '單體') targets = [alive(state.units[POS_IDX[pos]]) ? state.units[POS_IDX[pos]] : us[0]];
-    if (isAttack && !isSync) for (const u of targets) u.foeHits = (u.foeHits || 0) + 1;
     const out = [], dropped = [];
     const gym = state.setup.gym;
     for (const fx of (gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
@@ -2199,6 +2218,7 @@
     const anim = state.anim;
     state.anim = null;
     for (const u of dropped) fire(state, u, 'ownStatDrop', { actor: u });
+    if (isAttack) takeHits(state, targets, pos, isSync, m.typeKey);
     state.anim = anim;
   }
   function foeNext(state, pos, e) {

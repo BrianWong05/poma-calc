@@ -835,9 +835,51 @@
         "kind": "passive",
         "name": "被攻擊時攻擊特攻提升Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "randomOne",
+                  "of": [
+                    [
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "atk",
+                        "n": 1
+                      }
+                    ],
+                    [
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "spa",
+                        "n": 1
+                      }
+                    ],
+                    [
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "atk",
+                        "n": 1
+                      },
+                      {
+                        "op": "stat",
+                        "who": "allies",
+                        "stat": "spa",
+                        "n": 1
+                      }
+                    ]
+                  ],
+                  "best": 2
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "受到招式攻擊時，會提高我方全體拍組的攻擊或特攻１階段，或是兩種皆會提高１階段。"
       },
       {
