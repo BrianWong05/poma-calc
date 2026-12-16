@@ -4826,38 +4826,33 @@ t('「招式成功時」也算要扣計量槽的訓練家招式：火夏、美�
   assert.strictEqual(refund(LEAR, 8229, { lucky: 'ex12020109' }), 1);
 });
 
-t('開放條件「使出３次招式」：珠貝（表演服）算全隊，小智只算自己，都包含訓練家招式和道具；阿爾套裝阿渡算全隊，只算寶可夢招式', () => {
-  const locked = (id, buddy, uses, slot = 1) => {
-    const st = squad([id, '10015000001']);
-    for (const [kind, moveId] of uses) { st.gauge = 6; E.act(st, { slot, kind, moveId, target: 'center' }); }
-    return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
-  };
-  const CHEER = ['trainer', 8202], POTION = ['trainer', 10152], ROCK = ['move', 317];   // 小剛：關都的團結（道具）、放馬過來！（訓練家）、岩石封鎖
-  assert.deepStrictEqual([[CHEER, POTION], [CHEER, POTION, ROCK], [ROCK, ROCK, ROCK]].map(uses => locked('10285400000', 6052, uses)), [true, false, false]);
-  assert.deepStrictEqual([[CHEER, POTION, ROCK], [ROCK, ROCK, ROCK]].map(uses => locked('10111900000', 6078, uses)), [true, false]);
-  const ASH = ['10264000000', 6001], VOW = ['trainer', 12640], GO = ['trainer', 12649], THUNDER = ['move', 87];   // 小智自己：我絕不認輸！、使出全力上吧！、打雷
-  assert.strictEqual(locked(...ASH, [ROCK, ROCK, ROCK]), true);   // 隊友的不算
-  assert.deepStrictEqual([[VOW, GO], [VOW, GO, THUNDER], [THUNDER, THUNDER, THUNDER]].map(uses => locked(...ASH, uses, 0)), [true, false, false]);
-});
-
-// 水京、阿馴（英雄）的同步招式：照順序使出 uses 之後，還沒開放就是 true；uses 的每一項是 [格子, 種類, 招式]
+// 照順序使出 uses 之後，拍組招式 buddy 還沒開放就是 true；uses 的每一項是 [招式, 格子]，第 2 格是隊友小剛
 const lockedAfter = (id, buddy, uses, setup) => {
   const st = squad([id, '10015000001']);
   setup?.(st);
-  for (const [slot, kind, moveId] of uses) { st.gauge = 6; E.act(st, { slot, kind, moveId, target: 'center' }); }
+  for (const [moveId, slot] of uses) { st.gauge = 6; useAny(st, moveId, slot); }
   return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
 };
-const ROCK_TOMB = [1, 'move', 317];   // 隊友小剛的岩石封鎖
+const ROCK_TOMB = [317, 1];   // 小剛的岩石封鎖
+
+t('開放條件「使出３次招式」：珠貝（表演服）算全隊，小智只算自己，都包含訓練家招式和道具；阿爾套裝阿渡算全隊，只算寶可夢招式', () => {
+  const CHEER = [8202, 1], POTION = [10152, 1];   // 小剛：關都的團結（道具）、放馬過來！（訓練家）
+  assert.deepStrictEqual([[CHEER, POTION], [CHEER, POTION, ROCK_TOMB], [ROCK_TOMB, ROCK_TOMB, ROCK_TOMB]].map(uses => lockedAfter('10285400000', 6052, uses)), [true, false, false]);
+  assert.deepStrictEqual([[CHEER, POTION, ROCK_TOMB], [ROCK_TOMB, ROCK_TOMB, ROCK_TOMB]].map(uses => lockedAfter('10111900000', 6078, uses)), [true, false]);
+  const ASH = ['10264000000', 6001], VOW = [12640], GO = [12649], THUNDER = [87];   // 小智自己：我絕不認輸！、使出全力上吧！、打雷
+  assert.strictEqual(lockedAfter(...ASH, [ROCK_TOMB, ROCK_TOMB, ROCK_TOMB]), true);   // 隊友的不算
+  assert.deepStrictEqual([[VOW, GO], [VOW, GO, THUNDER], [THUNDER, THUNDER, THUNDER]].map(uses => lockedAfter(...ASH, uses)), [true, false, false]);
+});
 
 t('水京：清淨之衝浪要自己先使出２次招式，訓練家招式也算、隊友的不算，開放後不再封印', () => {
-  const SURF = [0, 'move', 6021], POOL = [0, 'move', 250], PURSUE = [0, 'trainer', 12160];
+  const SURF = [6021], POOL = [250], PURSUE = [12160];
   const locked = (...uses) => lockedAfter('10216000000', 6021, uses);
   assert.deepStrictEqual([locked(), locked(POOL), locked(POOL, ROCK_TOMB, ROCK_TOMB)], [true, true, true]);
   assert.deepStrictEqual([locked(POOL, POOL), locked(PURSUE, POOL), locked(POOL, POOL, SURF)], [false, false, false]);
 });
 
 t('阿馴（英雄）：螺旋超級角擊要自己的招式攻擊命中５次，連續攻擊每一下都算；使出後再次封印，重新累計', () => {
-  const HORN = [0, 'move', 6055], PIN = [0, 'move', 42], COMBAT = [0, 'move', 370], TRAINER = [0, 'trainer', 10994];
+  const HORN = [6055], PIN = [42], COMBAT = [370], TRAINER = [10994];
   const locked = (...uses) => lockedAfter('10099400000', 6055, uses), times = (n, x) => Array(n).fill(x);
   assert.deepStrictEqual([locked(...times(4, COMBAT)), locked(...times(5, COMBAT))], [true, false]);
   assert.deepStrictEqual([locked(PIN), locked(PIN, PIN)], [true, false]);   // 飛彈針一次 3 下
@@ -4865,6 +4860,7 @@ t('阿馴（英雄）：螺旋超級角擊要自己的招式攻擊命中５次�
   assert.strictEqual(locked(...times(4, COMBAT), TRAINER, ...times(5, ROCK_TOMB)), true);   // 訓練家招式、隊友的不算
   // 開放之後的命中不留到下一輪
   assert.deepStrictEqual([locked(...times(4, PIN), HORN), locked(...times(4, PIN), HORN, PIN), locked(...times(4, PIN), HORN, PIN, PIN)], [true, true, false]);
+  assert.deepStrictEqual([4, 5].map(n => locked(...times(5, COMBAT), HORN, ...times(n, COMBAT))), [true, false]);   // 螺旋超級角擊自己的命中不算
 });
 
 t('「首次招式成功時」只算那一招的第一次：水梧桐、赤焰松的次數只回復一次，竹蘭（2025夏季）只加速一次', () => {

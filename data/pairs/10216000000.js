@@ -140,7 +140,7 @@
           "k": "ownMoves",
           "n": 2
         },
-        "requiresLabel": "自己要先使出２次招式",
+        "requiresLabel": "自己使出２次招式時",
         "onHit": [
           {
             "op": "status",

@@ -2005,7 +2005,7 @@
         fireAll(state, 'teamAttackHit', ctx);
       }
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
-      // 連續攻擊每一下都算；使出需要累計的那一招就再次封印，從 0 開始，那一招自己的命中不算
+      // 使出需要累計的那一招就再次封印，從 0 開始。連續攻擊每一下都算、那一招自己的命中不算，這兩點是假設
       if (move.requires?.k === 'ownHits') u.ownHits = 0;
       else if (isAttack && landed) u.ownHits = (u.ownHits || 0) + res.hits[0].d.hits;
       fire(state, u, 'afterMove', ctx);
