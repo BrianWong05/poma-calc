@@ -3060,6 +3060,9 @@ t('隨機降全體相同能力：當作最有利時所有對手選同一種，�
   assert.deepStrictEqual([stats(one, 'spd'), stats(one, 'def')], [[-6, -1, -1], [0, 0, 0]]);
   assert.strictEqual(one.events.match(/當作抽到/g).length, 1);
   assert.match(one.events, /隨機抽選，當作抽到特防( |$)/);
+  assert.strictEqual(one.events.match(/對手特防-1/g).length, 1);   // 一次降全體，動畫只算一次
+  // 打單體的招式只降打到的那一個
+  assert.deepStrictEqual(stats(rndAct([dropAll({}, 'hitTargets')]), 'def').filter(Boolean), [-1]);
   // 大家的特防都 −6：改抽隊伍條件用得到、還有對手沒被降的速度
   const speCond = { name: '對手速度下降時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatDown', stat: 'spe' } }] };
   const full = foes => foes.forEach(e => { e.stages.spd = -6; });
