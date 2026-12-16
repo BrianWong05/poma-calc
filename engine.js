@@ -1151,6 +1151,8 @@
   }
   function whoZh(who, actor) { return who === 'self' ? actor.name : who === 'allies' ? '我方全體' : who === 'otherAllies' ? '其他隊友' : '隊友'; }
 
+  const teamMoveCount = (state, c) => (c.trainer ? state.movesUsed : state.pokemonMoves) || 0;
+
   // ───────────────────────── 條件 ─────────────────────────
   function checkCond(state, unit, cond, ctx) {
     if (!cond || cond === 'always') return true;
@@ -1208,9 +1210,9 @@
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
-      case 'ownHits': return (unit.ownHits || 0) >= c.n;   // 「封印狀態下自己使出招式攻擊命中Ｎ次時」
+      case 'ownHits': case 'teamHits': return (unit[c.k] || 0) >= c.n;   // 「封印狀態下自己／我方使出招式攻擊命中Ｎ次時」
       // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方使出Ｎ次招式時」），訓練家招式和道具也算
-      case 'teamMoves': return ((c.trainer ? state.movesUsed : state.pokemonMoves) || 0) >= c.n;
+      case 'teamMoves': return teamMoveCount(state, c) - (unit.teamMovesAtSeal || 0) >= c.n;
       case 'teamSyncUsed': return state.syncCount > 0;
       case 'syncBoost': return unit.upNext.sync > 0;
       case 'noSyncBuff': return state.syncBuff === 0;
@@ -1581,7 +1583,7 @@
     if (show.capped) L('單發傷害上限', fmt(DAMAGE_CAP));
     if (show.hits > 1) L('連續攻擊', `${show.hits} 次`);
     return {
-      zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: show.hits,
+      zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: maxHits || move.hits || move.hitCount || 1,
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
       noCrit: nc ? { min: nc.min, max: nc.max, avg: Math.round(nc.avg) } : null,
     };
@@ -1702,6 +1704,8 @@
     return '';
   }
 
+  const openLabel = m => m.lockedUntilTeamSync ? '我方隊伍使出１次拍組招式時' : m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
+
   function moveGaugeCost(unit, move) {
     if (unit.freeNext || unit.chargingMove === move.id) return 0;
     // 變化招式不減：小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格
@@ -1710,7 +1714,7 @@
   }
 
   function spendUse(state, unit, move, ctx) {
-    unit.uses[move.id] = (unit.uses[move.id] || 0) + 1;
+    unit.uses[move.id] = move.spendsAllUses ? move.uses : (unit.uses[move.id] || 0) + 1;
     if (unit.uses[move.id] === move.uses && !unit.depleted.has(move.id)) {
       unit.depleted.add(move.id);
       fire(state, unit, 'firstDepleteMove', { ...ctx, move });
@@ -1729,8 +1733,7 @@
       if (m.hideWhenUnavailable && requirement) continue;
       let why = moveReplacementBlock(u, m) || requirement || (usesLeft > 0 ? '' : '次數用完');
       let ok = !why;
-      if (ok && m.lockedUntilTeamSync && !u.open[m.id]) { ok = false; why = '尚未開放（隊伍要先使出拍組招式）'; }
-      if (ok && m.lockedUntilOwnMove && !u.open[m.id]) { ok = false; why = '尚未開放（自己要先使出招式）'; }
+      if (ok && (m.lockedUntilTeamSync || m.lockedUntilOwnMove) && !u.open[m.id]) { ok = false; why = `尚未開放（${openLabel(m)}）`; }
       const requiredStat = m.requiresRaisedStat || (u.open[m.id] ? null : m.opensOnceStatRaised);
       if (ok && requiredStat && u.stages[requiredStat] <= 0) {
         ok = false;
@@ -1853,8 +1856,7 @@
     if (kind === 'sync' && state.syncCd > 0) res.warn.push(`拍組倒數還剩 ${state.syncCd}，這時還不能使出拍組招式`);
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
     if (move.uses && (u.uses[move.id] || 0) >= move.uses) res.warn.push('這個招式的次數已經用完');
-    if (move.lockedUntilTeamSync && !u.open[move.id]) res.warn.push('這個招式還沒開放（隊伍要先使出拍組招式）');
-    if (move.lockedUntilOwnMove && !u.open[move.id]) res.warn.push('這個招式還沒開放（自己要先使出招式）');
+    if ((move.lockedUntilTeamSync || move.lockedUntilOwnMove) && !u.open[move.id]) res.warn.push(`這個招式還沒開放（${openLabel(move)}）`);
 
     const requiredStat = move.requiresRaisedStat || (u.open[move.id] ? null : move.opensOnceStatRaised);
     if (requiredStat && u.stages[requiredStat] <= 0) {
@@ -1904,7 +1906,7 @@
       if (acc < 100) res.warn.push(`命中率約 ${Math.round(acc)}%（模擬當作命中）`);
     }
     const hitTargets = [];
-    let critHappened = false, anyHit = false, kos = 0;
+    let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
     if (isAttack && n) {
       const spreadAll = move.target === 'oppAll' || (kind === 'max' && u.passives.some(p => p.maxTargetsAll));
       for (const pos of tg) {
@@ -1914,6 +1916,7 @@
         const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars });
         const e = state.enemies[pos];
         if (!d.zero) anyHit = true;
+        if (!d.zero || cfg.zeroDamageHit) landedHits += d.hits;
         if (e.ko) kos++;
         hitTargets.push(pos);
         const crit = d.pCrit >= 1 || (d.pCrit > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && d.pCrit >= 0.5)));
@@ -1951,12 +1954,12 @@
       }
     }
     u.casts = u.casts || {}; u.casts[move.id] = (u.casts[move.id] || 0) + 1;
-    if (move.lockedUntilTeamSync || move.lockedUntilOwnSync) u.open[move.id] = false;
+    if (move.lockedUntilTeamSync || move.lockedUntilOwnSync || move.lockedUntilOwnMove) u.open[move.id] = false;
     if (kind === 'move' || kind === 'trainer') {
       u.hasUsedMove = true;
       u.movesUsed = (u.movesUsed || 0) + 1;
       state.movesUsed = (state.movesUsed || 0) + 1;
-      for (const m of u.moves) if (m.lockedUntilOwnMove) u.open[m.id] = m.id !== move.id;
+      for (const m of u.moves) if (m.id !== move.id && [true, kind, move.id].includes(m.lockedUntilOwnMove)) u.open[m.id] = true;
     }
 
     // 拍組倒數
@@ -2005,9 +2008,12 @@
         fireAll(state, 'teamAttackHit', ctx);
       }
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
-      // 使出需要累計的那一招就再次封印，從 0 開始。連續攻擊每一下都算、那一招自己的命中不算，這兩點是假設
-      if (move.requires?.k === 'ownHits') u.ownHits = 0;
-      else if (isAttack && landed) u.ownHits = (u.ownHits || 0) + res.hits[0].d.hits;
+      // 連續攻擊每一下、全體攻擊每隻對手都算一次（依據見 FORMAT.md）。
+      // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己是在封印前使出的，不算
+      u.ownHits = (u.ownHits || 0) + landedHits;
+      for (const o of state.units) if (o) o.teamHits = (o.teamHits || 0) + landedHits;
+      if (['ownHits', 'teamHits'].includes(move.requires?.k)) u[move.requires.k] = 0;
+      if (move.requires?.reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
       fire(state, u, 'afterMove', ctx);
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）

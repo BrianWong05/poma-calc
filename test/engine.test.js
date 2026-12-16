@@ -4165,7 +4165,7 @@ t('美極套裝大吾：各型態的被動', () => {
 // ── 自我再生、對戰中來回切換的型態 ──
 const formBattle = (id, opts) => { const st = tough(fxBattle(id, { grid: [], ...opts })); for (const e of Object.values(st.enemies)) e.weak = 'fairy'; return st; };
 const cellsOf = (id, ...names) => names.map(n => { const c = realPair(id).grid.find(x => x.name === n); assert.ok(c, `${id} ${n}`); return c.cell; });
-const unlock6 = st => { st.pokemonMoves = 10; return st; };   // 「我方使出招式攻擊命中１０次時」
+const unlock6 = st => { st.units[0].teamHits = 10; return st; };   // 「我方使出招式攻擊命中１０次時」
 const upOf = st => [st.units[0].upNext.phys, st.units[0].upNext.spec];
 
 t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿爾套裝小銀回復最大 HP 的 50%', () => {
@@ -4861,6 +4861,107 @@ t('阿馴（英雄）：螺旋超級角擊要自己的招式攻擊命中５次�
   // 開放之後的命中不留到下一輪
   assert.deepStrictEqual([locked(...times(4, PIN), HORN), locked(...times(4, PIN), HORN, PIN), locked(...times(4, PIN), HORN, PIN, PIN)], [true, true, false]);
   assert.deepStrictEqual([4, 5].map(n => locked(...times(5, COMBAT), HORN, ...times(n, COMBAT))), [true, false]);   // 螺旋超級角擊自己的命中不算
+});
+
+t('「封印狀態下我方使出招式攻擊命中Ｎ次時」：連續攻擊每一下、全體攻擊每隻對手都算，使出後再次封印', () => {
+  const times = (n, x) => Array(n).fill(x), BRUTAL = [655], CHEER = [8202, 1];
+  const serena = (...uses) => lockedAfter('10130900000', 6005, uses), SHURIKEN = [594], QUICK = [6005];
+  assert.deepStrictEqual([serena(SHURIKEN), serena(SHURIKEN, SHURIKEN)], [true, false]);   // 飛水手裡劍一次 5 下
+  assert.deepStrictEqual([serena(...times(3, BRUTAL)), serena(...times(4, BRUTAL))], [true, false]);   // 狂舞揮打打到 3 隻
+  assert.deepStrictEqual([serena(SHURIKEN, CHEER, ...times(4, ROCK_TOMB)), serena(SHURIKEN, ...times(5, ROCK_TOMB))], [true, false]);   // 隊友的攻擊也算，訓練家招式不算
+  assert.deepStrictEqual([[], [SHURIKEN, ...times(4, ROCK_TOMB)], [SHURIKEN, SHURIKEN]].map(next => serena(...times(3, SHURIKEN), QUICK, ...next)), [true, true, false]);   // 重新累計，電光一閃・自在自己的命中不算
+  const calem = (...uses) => lockedAfter('10003900000', 6006, uses), CLONE = [6006];
+  assert.deepStrictEqual([calem(...times(3, SHURIKEN)), calem(...times(4, SHURIKEN)), calem(...times(4, SHURIKEN), CLONE), calem(...times(4, SHURIKEN), CLONE, ...times(4, BRUTAL))], [true, false, true, false]);
+  const falkner = (uses, setup) => lockedAfter('10150000002', 6048, uses, setup), AIR = [314], HYPNOSIS = [6048];
+  assert.deepStrictEqual([falkner([AIR]), falkner([AIR, AIR]), falkner([AIR, AIR, HYPNOSIS]), falkner([AIR, AIR, HYPNOSIS, AIR, AIR])], [true, false, true, false]);
+  const alone = st => { for (const pos of ['left', 'right']) st.enemies[pos].ko = true; };   // 只剩中央
+  assert.deepStrictEqual([falkner(times(4, AIR), alone), falkner(times(5, AIR), alone)], [true, false]);
+  // 沒命中的不算；0 傷害的看設定；別人使出後再次封印，不影響自己的累計
+  const air = (action, prep) => { const st = squad(['10150000002']); prep?.(st); E.act(st, { slot: 0, kind: 'move', moveId: 314, target: 'center', ...action }); return st.units[0].teamHits; };
+  const onlyCenter = zeroDamageHit => st => { st.cfg.zeroDamageHit = zeroDamageHit; st.rules.add('B'); st.enemies.center.status.confusion = { until: Infinity, acts: Infinity }; };   // 兩側因規則 B 是 0 傷害
+  assert.deepStrictEqual([air(), air({ miss: true }), air({}, onlyCenter(true)), air({}, onlyCenter(false))], [3, 0, 3, 1]);
+  const both = squad(['10130900000', '10150000002']), shut = slot => !!E.availableActions(both, slot).find(x => x.move.group === 'buddy').why;
+  for (let i = 0; i < 2; i++) { both.gauge = 6; useAny(both, 594); }
+  useAny(both, 6005);
+  assert.deepStrictEqual([shut(0), shut(1)], [true, false]);
+});
+
+t('命中次數：「連續攻擊２～５次」的招式照估算的次數算，次數最大化就算 5 次', () => {
+  const seen = {};
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const m of p.moves) if (m.hitCount) {
+      const st = squad([p.id]);
+      st.units[0].stages.atk = st.units[0].stages.spa = 1;
+      useMove(st, m.id);
+      seen[p.short] = st.units[0].teamHits;
+    }
+  }
+  assert.deepStrictEqual(seen, { '科拿': 5, '風露（2025夏季）': 3, '大吾（2020夏季）': 3, '共平（冠軍）': 3, '莎莉娜（2026週年慶）': 3, '瑪俐（學院）': 3, '彩豆（2022春季）': 3 });
+});
+
+t('使出後再次封印：珠貝（表演服）重新累計我方３次招式', () => {
+  const locked = (...next) => lockedAfter('10285400000', 6052, [ROCK_TOMB, ROCK_TOMB, ROCK_TOMB, ROCK_TOMB, [6052], ...next]);
+  assert.deepStrictEqual([locked(), locked(ROCK_TOMB, ROCK_TOMB), locked(ROCK_TOMB, ROCK_TOMB, [8202, 1])], [true, true, false]);
+  assert.strictEqual(lockedAfter('10285400000', 6052, [[8202, 1], ROCK_TOMB, ROCK_TOMB, [6052], ROCK_TOMB, ROCK_TOMB]), true);   // 封印前用過訓練家招式
+});
+
+t('開放條件限定哪一種招式：小菘（2024春季）、美極套裝格拉吉歐要寶可夢招式，哈奇酷俠要訓練家招式，美極套裝坂木（異裝）要蓄力；使出後再次封印', () => {
+  for (const [id, buddy, yes, no] of [
+    ['10025400000', 6047, [556], [[19000], [10254]]], ['10119100000', 6045, [658], [[19052], [11191]]],
+    ['10301000000', 6059, [19800], [[539]]], ['10301000000', 6059, [13010], [[539]]], ['10140110000', 6094, [254], [[11406], [6095]]],
+  ]) {
+    const locked = (...uses) => lockedAfter(id, buddy, uses);
+    assert.deepStrictEqual([locked(), locked(...no), locked(yes), locked(yes, ...no), locked(yes, [buddy]), locked(yes, [buddy], ...no)], [true, true, false, false, true, true], `${id} ${buddy}`);
+  }
+  assert.deepStrictEqual([['10301000000', 6059, 19800], ['10140110000', 6094, 254], ['10025400000', 6047, 556]].map(([id, buddy, yes]) => lockedAfter(id, buddy, [[yes], [buddy], [yes]])), [false, false, false]);
+});
+
+t('使出後再次封印：剛石（2026春季）、莉莉艾（2024冬季）、黃瓜香、亞洛要再使出１次招式，赤焰松（2026秋季）要再使出１次拍組招式', () => {
+  for (const [id, buddy, own] of [['10284410000', 6176, 416], ['10118420000', 6092, 585], ['10199000000', 6068, 331], ['10248000000', 6100, 75]]) {
+    assert.deepStrictEqual([[], [[own]], [[own], [buddy]], [[own], [buddy], [own]]].map(uses => lockedAfter(id, buddy, uses)), [true, false, true, false], id);
+  }
+  const st = squad(['10192400000', '10015000001']), locked = () => !!E.availableActions(st, 0).find(x => x.move.id === 6236).why, sync = slot => { st.syncCd = 0; st.gauge = 6; E.act(st, { slot, kind: 'sync', moveId: st.units[slot].sync.id, target: 'center' }); };
+  const seen = [locked()];
+  sync(1); seen.push(locked()); useMove(st, 6236); seen.push(locked()); sync(0); seen.push(locked());
+  assert.deepStrictEqual(seen, [true, false, true, false]);
+});
+
+t('沒有封印條件，開放後一直能用：寇恩、聶凱、美極套裝妮莫；竹蘭（花岩怪）一次用掉所有次數，回復後直接能用', () => {
+  for (const [id, buddy, own] of [['10146000000', 6157, 92], ['10358000000', 6129, 188], ['10289100000', 6075, 19170]]) {
+    assert.deepStrictEqual([[], [[own]], [[own], [buddy]]].map(uses => lockedAfter(id, buddy, uses)), [true, false, false], id);
+  }
+  const st = squad(['10091000002']), seen = [], see = () => { const a = E.availableActions(st, 0).find(x => x.move.id === 6120); seen.push([a.why, a.usesLeft]); st.gauge = 6; };
+  see(); useMove(st, 261); see(); useMove(st, 6120); see(); useMove(st, 506); see(); useMove(st, 6120); see();
+  assert.deepStrictEqual(seen, [['尚未開放（自己使出１次招式時）', 108], ['', 108], ['次數用完', 0], ['', 32], ['次數用完', 0]]);
+});
+
+t('「尚未開放」的提示用官方說明的原文', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const m of p.moves) if (m.lockedUntilOwnMove || m.lockedUntilTeamSync) {
+      const st = squad([p.id]), open = m.desc.match(/^【開放條件】(.*?)【封印條件】/)[1];
+      if (m.requires?.k === 'mega') E.megaEvolve(st, st.units[0]);
+      const why = E.availableActions(st, 0).find(x => x.move.id === m.id).why, { warn } = useMove(st, m.id);
+      if (why !== `尚未開放（${open}）` || !warn.includes(`這個招式還沒開放（${open}）`)) bad.push(`${p.short} ${m.name}：${why}／${warn}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('同步招式會不會再次封印，和官方說明的【封印條件】一致', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const m of p.moves) {
+      const [, open, seal] = (m.group === 'buddy' && m.uses !== 1 && (m.desc || '').match(/^【開放條件】(.*?)【封印條件】(無|使出此招式時)/)) || [];
+      if (!open || !/使出|命中/.test(open) || m.id === 6102) continue;   // 只能用 1 次的不比，用完就沒有了；6102：赫普（轟擂金剛猩）的「使出拍組極巨化招式」還沒有編碼
+      const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits'].includes(m.requires?.k));
+      if (!(reseals || m.requires) || reseals !== (seal !== '無')) bad.push(`${p.short} ${m.name}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
 });
 
 t('「首次招式成功時」只算那一招的第一次：水梧桐、赤焰松的次數只回復一次，竹蘭（2025夏季）只加速一次', () => {

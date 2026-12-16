@@ -166,8 +166,7 @@
             ]
           }
         ],
-        "requires": "ownMoveUsed",
-        "requiresLabel": "自己使出１次招式時"
+        "lockedUntilOwnMove": true
       },
       {
         "id": 12841,

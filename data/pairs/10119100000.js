@@ -147,7 +147,8 @@
         "uses": 1,
         "target": "oppAll",
         "noSpread": true,
-        "lockedUntilOwnMove": true,
+        "lockedUntilOwnMove": "move",
+        "requiresLabel": "自己的寶可夢使出１次招式時",
         "powerByTargetDrops": [
           "spa"
         ],
@@ -159,7 +160,7 @@
             "byTargetDrop": { "stat": "spa", "amounts": [1, 1, 1, 2, 2, 3, 3] }
           }
         ],
-        "notes": "開放條件「自己的寶可夢使出１次招式時」、封印條件「使出此招式時」以 lockedUntilOwnMove 表示；攻擊必定會命中（引擎本來就當作命中）。「目標對手的特攻降低得越多，威力就越大」遊戲資料沒有倍率數字，依引擎的 powerByTargetDrops（只算特攻降低的階數）計算。「目標對手的特攻降低得越多，自己的下次特殊招式威力增強就提高得越多（最多３階段）」依 Pasionavi（https://pasionavi.com/damage/）ペルセフルールカノン 的階數表，暫按選定目標計一次，未降也給１階，待實測。"
+        "notes": "開放條件「自己的寶可夢使出１次招式時」、封印條件「使出此招式時」以 lockedUntilOwnMove: 'move' 表示（訓練家招式和道具不算）；攻擊必定會命中（引擎本來就當作命中）。「目標對手的特攻降低得越多，威力就越大」遊戲資料沒有倍率數字，依引擎的 powerByTargetDrops（只算特攻降低的階數）計算。「目標對手的特攻降低得越多，自己的下次特殊招式威力增強就提高得越多（最多３階段）」依 Pasionavi（https://pasionavi.com/damage/）ペルセフルールカノン 的階數表，暫按選定目標計一次，未降也給１階，待實測。"
       },
       {
         "id": 11191,
