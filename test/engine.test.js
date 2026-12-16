@@ -4876,11 +4876,34 @@ t('「封印狀態下我方使出招式攻擊命中Ｎ次時」：連續攻擊�
   assert.deepStrictEqual([falkner([AIR]), falkner([AIR, AIR]), falkner([AIR, AIR, HYPNOSIS]), falkner([AIR, AIR, HYPNOSIS, AIR, AIR])], [true, false, true, false]);
   const alone = st => { for (const pos of ['left', 'right']) st.enemies[pos].ko = true; };   // 只剩中央
   assert.deepStrictEqual([falkner(times(4, AIR), alone), falkner(times(5, AIR), alone)], [true, false]);
+  // 沒命中的不算；0 傷害的看設定；別人使出後再次封印，不影響自己的累計
+  const air = (action, prep) => { const st = squad(['10150000002']); prep?.(st); E.act(st, { slot: 0, kind: 'move', moveId: 314, target: 'center', ...action }); return st.units[0].teamHits; };
+  const onlyCenter = zeroDamageHit => st => { st.cfg.zeroDamageHit = zeroDamageHit; st.rules.add('B'); st.enemies.center.status.confusion = { until: Infinity, acts: Infinity }; };   // 兩側因規則 B 是 0 傷害
+  assert.deepStrictEqual([air(), air({ miss: true }), air({}, onlyCenter(true)), air({}, onlyCenter(false))], [3, 0, 3, 1]);
+  const both = squad(['10130900000', '10150000002']), shut = slot => !!E.availableActions(both, slot).find(x => x.move.group === 'buddy').why;
+  for (let i = 0; i < 2; i++) { both.gauge = 6; useAny(both, 594); }
+  useAny(both, 6005);
+  assert.deepStrictEqual([shut(0), shut(1)], [true, false]);
+});
+
+t('命中次數：「連續攻擊２～５次」的招式照估算的次數算，次數最大化就算 5 次', () => {
+  const seen = {};
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const m of p.moves) if (m.hitCount) {
+      const st = squad([p.id]);
+      st.units[0].stages.atk = st.units[0].stages.spa = 1;
+      useMove(st, m.id);
+      seen[p.short] = st.units[0].teamHits;
+    }
+  }
+  assert.deepStrictEqual(seen, { '科拿': 5, '風露（2025夏季）': 3, '大吾（2020夏季）': 3, '共平（冠軍）': 3, '莎莉娜（2026週年慶）': 3, '瑪俐（學院）': 3, '彩豆（2022春季）': 3 });
 });
 
 t('使出後再次封印：珠貝（表演服）重新累計我方３次招式', () => {
   const locked = (...next) => lockedAfter('10285400000', 6052, [ROCK_TOMB, ROCK_TOMB, ROCK_TOMB, ROCK_TOMB, [6052], ...next]);
   assert.deepStrictEqual([locked(), locked(ROCK_TOMB, ROCK_TOMB), locked(ROCK_TOMB, ROCK_TOMB, [8202, 1])], [true, true, false]);
+  assert.strictEqual(lockedAfter('10285400000', 6052, [[8202, 1], ROCK_TOMB, ROCK_TOMB, [6052], ROCK_TOMB, ROCK_TOMB]), true);   // 封印前用過訓練家招式
 });
 
 t('開放條件限定哪一種招式：小菘（2024春季）、美極套裝格拉吉歐要寶可夢招式，哈奇酷俠要訓練家招式，美極套裝坂木（異裝）要蓄力；使出後再次封印', () => {
@@ -4913,13 +4936,27 @@ t('沒有封印條件，開放後一直能用：寇恩、聶凱、美極套裝�
   assert.deepStrictEqual(seen, [['尚未開放（自己使出１次招式時）', 108], ['', 108], ['次數用完', 0], ['', 32], ['次數用完', 0]]);
 });
 
+t('「尚未開放」的提示用官方說明的原文', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    for (const m of p.moves) if (m.lockedUntilOwnMove || m.lockedUntilTeamSync) {
+      const st = squad([p.id]), open = m.desc.match(/^【開放條件】(.*?)【封印條件】/)[1];
+      if (m.requires?.k === 'mega') E.megaEvolve(st, st.units[0]);
+      const why = E.availableActions(st, 0).find(x => x.move.id === m.id).why, { warn } = useMove(st, m.id);
+      if (why !== `尚未開放（${open}）` || !warn.includes(`這個招式還沒開放（${open}）`)) bad.push(`${p.short} ${m.name}：${why}／${warn}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
 t('同步招式會不會再次封印，和官方說明的【封印條件】一致', () => {
   const bad = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
     for (const m of p.moves) {
       const [, open, seal] = (m.group === 'buddy' && m.uses !== 1 && (m.desc || '').match(/^【開放條件】(.*?)【封印條件】(無|使出此招式時)/)) || [];
-      if (!open || !/使出|命中/.test(open) || m.id === 6102) continue;   // 6102：赫普（轟擂金剛猩）的「使出拍組極巨化招式」還沒有編碼
+      if (!open || !/使出|命中/.test(open) || m.id === 6102) continue;   // 只能用 1 次的不比，用完就沒有了；6102：赫普（轟擂金剛猩）的「使出拍組極巨化招式」還沒有編碼
       const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits'].includes(m.requires?.k));
       if (!(reseals || m.requires) || reseals !== (seal !== '無')) bad.push(`${p.short} ${m.name}`);
     }
