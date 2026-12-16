@@ -881,4 +881,20 @@ t('同步招式的開放條件：對手不出招，「受到招式攻擊」當�
   assert.deepStrictEqual(run('10097400000', other, other, other, 6106), [true, []]);
 });
 
+t('封印條件是「無」的同步招式：之前的行動條件成立過，之後手動清掉也不再提醒；沒成立過照算並提醒', () => {
+  const run = (id, move, ...states) => {
+    const last = M.run(ctx({ leader: 'brock', rules: [], pairs: { [id]: require(`../data/pairs/${id}.js`) }, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null],
+      actions: states.map(s => ({ slot: 0, key: 'm' + move, target: 'center', ally: 0, ...s })) })).steps.at(-1);
+    return [last.dmg > 0, last.warn.filter(w => w.includes('開放'))];
+  };
+  const circles = (...c) => ({ field: { circles: c } }), unova = { region: '合眾', cat: 'phys', level: 1 }, weather = w => ({ field: { weather: w } }), spa = n => ({ actor: { spa: n } });
+  const warn = open => [true, [`尚未開放（${open}），已按開放後計算傷害`]], opened = [true, []];
+  assert.deepStrictEqual(run('10145000000', 6156, circles(), circles()), warn('我方場地變成任一鬥陣時'));   // 伯特
+  assert.deepStrictEqual([run('10145000000', 6156, circles(unova)), run('10145000000', 6156, circles(unova), circles())], [opened, opened]);
+  assert.deepStrictEqual(run('10112910000', 6199, circles()), opened);   // 阿響（冠軍）：進場時有過鬥陣
+  assert.deepStrictEqual(run('10091900000', 6076, weather('rain')), warn('天氣變成沙暴時'));   // 阿爾套裝竹蘭
+  assert.deepStrictEqual(run('10091900000', 6076, weather('sandstorm'), weather('none')), opened);
+  assert.deepStrictEqual(run('10008410000', 6107, spa(2), spa(0)), opened);   // 莉佳（2025春季）
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

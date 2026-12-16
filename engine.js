@@ -550,7 +550,6 @@
       if (cur[key] === next[key] && cur.until > next.until) return `ＥＸ${label}保留較長的剩餘時間`;
     }
     state.field[field] = next;
-    if (field === 'weather') (state.weatherSeen ||= new Set()).add(next.key);
     return '';
   }
   function liveStatus(e, t) { return Object.keys(e.status).filter(k => e.status[k] && e.status[k].until > t && e.status[k].acts > 0); }
@@ -890,9 +889,6 @@
               const before = u.stages[ef.stat];
               u.stages[ef.stat] = clamp(u.stages[ef.stat] + (reversed.includes(u) ? -n : doubled(u) ? n * 2 : n), ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
               if (reversed.includes(u) || u.stages[ef.stat] < before) dropped.push(u);
-              if (u.stages[ef.stat] > 0) {
-                for (const m of u.moves) if (m.opensOnceStatRaised === ef.stat) u.open[m.id] = true;
-              }
             }
             const normal = affected.filter(u => !reversed.includes(u));
             const subject = normal.length === targets.length ? whoZh(ef.who, actor) : normal.map(u => u.name).join('、');
@@ -1127,6 +1123,7 @@
         default: note(state, `（未支援的效果 ${ef.op}）`);
       }
     }
+    keepOpen(state);
   }
   const STAT_KEYS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
   const STATS_WITH_CRIT = [...STAT_KEYS, 'crit'];
@@ -1715,15 +1712,19 @@
   function moveRequirementBlock(state, unit, move, previewWarnings) {
     if (unit.chargingMove && unit.chargingMove !== move.id) return '等待攻擊中，請再次選擇同一招式';
     if (move.lockedUntilOwnSync && !unit.open[move.id]) return '尚未開放（自己要先使出拍組招式）';
-    if (move.requires && !checkCond(state, unit, move.requires, {})) {
+    if (move.requires && !(move.opensOnce && unit.open[move.id]) && !checkCond(state, unit, move.requires, {})) {
       const reason = `尚未開放（${move.requiresLabel}）`;
       if (!previewWarnings || move.group !== 'buddy') return reason;
       previewWarnings.push(reason + '，已按開放後計算傷害');
     }
-    if (move.opensOnceWeather && !state.weatherSeen?.has(move.opensOnceWeather) && state.field.weather?.key !== move.opensOnceWeather) {
-      return '尚未開放（需要先設定指定的天氣）';
-    }
     return '';
+  }
+
+  // 封印條件是「無」的招式：開放條件成立過一次，之後就一直開放。每次效果發揮後、每次行動開始時檢查
+  function keepOpen(state) {
+    for (const u of state.units) if (u) for (const m of u.moves) {
+      if ((m.opensOnce && checkCond(state, u, m.requires, {})) || u.stages[m.opensOnceStatRaised] > 0) u.open[m.id] = true;
+    }
   }
 
   const openLabel = m => m.lockedUntilTeamSync ? `我方隊伍使出１次拍組${m.lockedUntilTeamSync === 'max' ? '極巨化' : ''}招式時` : m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
@@ -1811,6 +1812,7 @@
     state.events = [];
     state.foeActs = [];
     state.anim = null;
+    keepOpen(state);
     const u = state.units[action.slot];
     const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null };
     if (action.kind === 'faint' || (u && u.ko)) {

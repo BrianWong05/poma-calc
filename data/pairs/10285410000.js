@@ -131,7 +131,8 @@
         "requires": {
           "k": "enemyStatus"
         },
-        "requiresLabel": "對手要陷入異常",
+        "requiresLabel": "對手的場地上有陷入異常狀態的寶可夢時",
+        "opensOnce": true,
         "powerIf": [
           {
             "cond": "targetAilment",
@@ -201,7 +202,8 @@
         "requires": {
           "k": "enemyStatus"
         },
-        "requiresLabel": "對手要陷入異常",
+        "requiresLabel": "對手的場地上有陷入異常狀態的寶可夢時",
+        "opensOnce": true,
         "powerIf": [
           {
             "cond": "targetAilment",

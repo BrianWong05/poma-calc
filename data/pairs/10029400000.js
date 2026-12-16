@@ -170,7 +170,8 @@
         "requires": {
           "k": "hasSyncBuff"
         },
-        "requiresLabel": "氣魄要在１以上"
+        "requiresLabel": "當自己的氣魄為１以上時",
+        "opensOnce": true
       },
       {
         "id": 10294,
