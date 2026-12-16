@@ -2128,15 +2128,15 @@ t('烏栗：被動「依對手能力降幅拍組招式威力提升」對手所�
   assert.strictEqual(bonus(), 120);
 });
 
-t('大吾（2021週年慶）：含要害率的 45 階升幅，只增強寶可夢招式', () => {
-  const pair = require('../data/pairs/10090500000.js');
-  const st = rosterBattle('10090500000');
+for (const id of ['10090500000', '10012100000']) t(`${realPair(id).short}：含要害率的 45 階升幅，只增強寶可夢招式`, () => {
+  const pair = realPair(id);
+  const st = rosterBattle(id);
   const u = st.units[0];
   const bonus = move => {
     const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
     return Number(JSON.stringify(lines).match(/依能力升幅威力提升 \+(\d+)%/)?.[1] || 0);
   };
-  Object.assign(u.stages, { crit: 0, def: -6 });
+  Object.assign(u.stages, { atk: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0, def: -6 });
   assert.strictEqual(bonus(pair.moves[0]), 0);
   u.stages.spe = 6;
   assert.strictEqual(bonus(pair.moves[0]), 15);
@@ -2146,6 +2146,21 @@ t('大吾（2021週年慶）：含要害率的 45 階升幅，只增強寶可夢
   u.stages.crit = 3;
   assert.strictEqual(bonus(pair.moves[0]), 110);
   assert.strictEqual(bonus(pair.sync), 0);
+});
+
+t('南廈（禮服）：依能力升幅拍組招式↑ 看七項能力和要害率的升幅合計，18 階達到 +120%', () => {
+  const id = '10109400000', pair = realPair(id), st = rosterBattle(id), u = st.units[0];
+  const bonus = move => {
+    const { lines } = E.calcDamage(st, u, move, 'center', { forceCrit: false });
+    return Number(JSON.stringify(lines).match(/依能力升幅拍組招式↑ \+(\d+)%/)?.[1] || 0);
+  };
+  const raise = stages => Object.assign(u.stages, { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 }, stages);
+  for (const [stages, expected] of [[{}, 0], [{ spe: -6 }, 0], [{ atk: 6 }, 40], [{ def: 6 }, 40], [{ crit: 3 }, 20],
+    [{ atk: 6, def: 6, crit: 3, spd: -6 }, 100], [{ atk: 6, def: 6, spe: 6 }, 120], [{ atk: 6, def: 6, spe: 6, crit: 3 }, 120]]) {
+    raise(stages);
+    assert.strictEqual(bonus(pair.sync), expected, JSON.stringify(stages));
+    assert.strictEqual(bonus(pair.moves[0]), 0);
+  }
 });
 
 t('依對手能力降幅威力↑：艾莉絲（冠軍）、小光（2021春季）、鳴依（觀光大使）都看七項能力的降幅合計，只增強寶可夢招式', () => {
