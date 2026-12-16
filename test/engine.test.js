@@ -4411,8 +4411,8 @@ t('海神之守住：我方全體回復 20%，妖精領域時 30%', () => {
 });
 
 t('攻擊、拍組招式附帶的回復和隊伍使出拍組招式後的回復', () => {
-  const hit = (id, moveId) => { const st = healTeam(id); st.units[0].casts = { [moveId]: 5 }; useMove(st, moveId); return hpOf(st); };
-  assert.deepStrictEqual(hit('10134000000', 6028), [60, 10, 10]);   // Ｇ・終極衝擊
+  const hit = (id, moveId, casts = {}) => { const st = healTeam(id); st.units[0].casts = casts; useMove(st, moveId); return hpOf(st); };
+  assert.deepStrictEqual(hit('10134000000', 6028, { 462: 5 }), [60, 10, 10]);   // Ｇ・終極衝擊：自己要先行動５次
   assert.deepStrictEqual(hit('10120110000', 6249), [30, 10, 10]);   // 流星光束・浮月
   const sync = id => { const st = healTeam(id); syncNow(st); return hpOf(st); };
   assert.deepStrictEqual([sync('10090900000'), sync('10285410000')], [[30, 30, 30], [30, 30, 30]]);
@@ -4826,13 +4826,19 @@ t('「招式成功時」也算要扣計量槽的訓練家招式：火夏、美�
   assert.strictEqual(refund(LEAR, 8229, { lucky: 'ex12020109' }), 1);
 });
 
-// 照順序使出 uses 之後，拍組招式 buddy 還沒開放就是 true；uses 的每一項是 [招式, 格子]，第 2 格是隊友小剛
-const lockedAfter = (id, buddy, uses, setup) => {
-  const st = squad([id, '10015000001']);
+// 照順序使出 uses，列出一開始和每一步之後同步招式 buddy 是不是還沒開放（true）；uses 的每一項是 [招式、'sync' 或 'max', 格子]
+const lockedEach = (ids, buddy, uses, setup) => {
+  const st = squad(ids), locked = () => !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
   setup?.(st);
-  for (const [moveId, slot] of uses) { st.gauge = 6; useAny(st, moveId, slot); }
-  return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
+  return [locked(), ...uses.map(([use, slot = 0]) => {
+    st.gauge = 6; st.syncCd = 0;
+    if (use === 'sync' || use === 'max') E.act(st, { slot, kind: use, moveId: st.units[slot][use].id, target: 'center' });
+    else useAny(st, use, slot);
+    return locked();
+  })];
 };
+// 全部使出之後還沒開放就是 true；第 2 格是隊友小剛
+const lockedAfter = (id, buddy, uses, setup) => lockedEach([id, '10015000001'], buddy, uses, setup).at(-1);
 const ROCK_TOMB = [317, 1];   // 小剛的岩石封鎖
 
 t('開放條件「使出３次招式」：珠貝（表演服）算全隊，小智只算自己，都包含訓練家招式和道具；阿爾套裝阿渡算全隊，只算寶可夢招式', () => {
@@ -4954,22 +4960,12 @@ t('開放條件：蕃石郎的道具也算訓練家招式；桄榔要自己行�
   const benga = (...uses) => lockedAfter('10212000000', 6122, uses);
   assert.deepStrictEqual([benga(), benga([522], ROCK_TOMB), benga([19160]), benga([12120]), benga([19160], [6122])], [true, true, false, false, false]);
 
-  // steps 的每一項：招式，或 [格子, 'sync' | 'max']
-  const locked = (ids, buddy, steps) => {
-    const st = squad(ids);
-    return steps.map(step => {
-      st.gauge = 6; st.syncCd = 0;
-      if (Array.isArray(step)) E.act(st, { slot: step[0], kind: step[1], moveId: st.units[step[0]][step[1]].id, target: 'center' });
-      else if (step) useAny(st, step);
-      return !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
-    });
-  };
-  const palmer = steps => locked(['10134000000', '10212000000'], 6028, steps);
-  assert.deepStrictEqual(palmer([462, 19510, 11340, [0, 'sync'], [1, 'max'], [0, 'max']]), [true, true, true, true, true, false]);   // 隊友的不算
-  assert.deepStrictEqual(palmer([462, 462, 462, 462, 462]), [true, true, true, true, false]);
-  const hop = steps => locked(['10244000001', '10212000000'], 6102, steps);
-  assert.deepStrictEqual(hop([0, 778, [0, 'sync'], [1, 'max'], 6102, [0, 'max'], 6102]), [true, true, true, false, true, false, true]);
-  assert.deepStrictEqual(locked(['10192400000', '10212000000'], 6236, [[1, 'max'], [1, 'sync']]), [true, false]);   // 赤焰松（2026秋季）寫的是「拍組招式」，極巨化招式不算
+  const palmer = (...uses) => lockedEach(['10134000000', '10212000000'], 6028, uses);
+  assert.deepStrictEqual(palmer([462], [19510], [11340], ['sync'], ['max', 1], ['max']), [true, true, true, true, true, true, false]);   // 隊友的不算
+  assert.deepStrictEqual(palmer([462], [462], [462], [462], [462]), [true, true, true, true, true, false]);
+  const hop = (...uses) => lockedEach(['10244000001', '10212000000'], 6102, uses);
+  assert.deepStrictEqual(hop([778], ['sync'], ['max', 1], [6102], ['max'], [6102]), [true, true, true, false, true, false, true]);
+  assert.deepStrictEqual(lockedEach(['10192400000', '10212000000'], 6236, [['max', 1], ['sync', 1]]), [true, true, false]);   // 赤焰松（2026秋季）寫的是「拍組招式」，極巨化招式不算
 });
 
 t('封印條件：梧桐使出後不會再次封印，瑪俐（學院）的攻擊不再提高就封印', () => {
@@ -4989,10 +4985,11 @@ t('同步招式會不會再次封印，和官方說明的【封印條件】一�
     for (const m of p.moves) {
       const [, open, seal] = (m.group === 'buddy' && (m.desc || '').match(/^【開放條件】(.*?)【封印條件】(無|.*?時)/)) || [];
       if ((m.opensOnceStatRaised && seal !== '無') || (m.requiresRaisedStat && seal === '無')) bad.push(`${p.short} ${m.name}`);
-      if (!/使出|命中/.test(open)) continue;
+      if (!open || !/使出|命中/.test(open)) continue;
       const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits'].includes(m.requires?.k));
-      // 只能用 1 次的招式，用完就沒有了，不必再封印
-      if (!(reseals || m.requires) || (seal === '無' ? reseals : !reseals && m.uses !== 1)) bad.push(`${p.short} ${m.name}`);
+      // ownActions 使出後不會重新累計，只能用在只能使出 1 次的招式
+      const once = m.requires?.k === 'ownActions' && m.uses === 1;
+      if (!(reseals || m.requires) || (seal === '無' ? reseals : !reseals && !once)) bad.push(`${p.short} ${m.name}`);
     }
   }
   assert.deepStrictEqual(bad, []);
