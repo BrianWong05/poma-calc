@@ -1208,6 +1208,7 @@
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
+      case 'ownHits': return (unit.ownHits || 0) >= c.n;   // 「封印狀態下自己使出招式攻擊命中Ｎ次時」
       // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方使出Ｎ次招式時」），訓練家招式和道具也算
       case 'teamMoves': return ((c.trainer ? state.movesUsed : state.pokemonMoves) || 0) >= c.n;
       case 'teamSyncUsed': return state.syncCount > 0;
@@ -1580,7 +1581,7 @@
     if (show.capped) L('單發傷害上限', fmt(DAMAGE_CAP));
     if (show.hits > 1) L('連續攻擊', `${show.hits} 次`);
     return {
-      zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind,
+      zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: show.hits,
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
       noCrit: nc ? { min: nc.min, max: nc.max, avg: Math.round(nc.avg) } : null,
     };
@@ -2004,6 +2005,9 @@
         fireAll(state, 'teamAttackHit', ctx);
       }
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
+      // 使出需要累計的那一招就再次封印，從 0 開始。連續攻擊每一下都算、那一招自己的命中不算，這兩點是假設
+      if (move.requires?.k === 'ownHits') u.ownHits = 0;
+      else if (isAttack && landed) u.ownHits = (u.ownHits || 0) + res.hits[0].d.hits;
       fire(state, u, 'afterMove', ctx);
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）

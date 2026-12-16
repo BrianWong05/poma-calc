@@ -105,6 +105,7 @@ Open conditions (【開放條件】…【封印條件】…): the field depends 
 - A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
 - 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
 - 自己使出Ｎ次招式時 with the seal 無: `requires: { k: 'ownMoves', n: N }` (the user's Pokémon moves, trainer moves and items).
+- 封印狀態下自己使出招式攻擊命中Ｎ次時 with the seal 使出此招式時: `requires: { k: 'ownHits', n: N }`. Using the move starts the count again. Every hit of a 連續 move counts, and the move's own hits do not count towards the next time (both are assumptions, the game data does not say).
 - 我方的寶可夢使出Ｎ次招式時: `requires: { k: 'teamMoves', n: N }`. Without 「寶可夢」 (我方使出Ｎ次招式時) add `trainer: true`, so trainer moves and items count too.
 - The seal is 使出此招式時: `lockedUntilTeamSync` (我方隊伍使出１次拍組招式時), `lockedUntilOwnSync` (自己使出１次拍組招式時) or `lockedUntilOwnMove` (自己使出１次招式時).
 - What the engine cannot check (受到Ｎ次招式攻擊時) is treated as open; say so in `notes`.
