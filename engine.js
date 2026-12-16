@@ -1881,9 +1881,15 @@
       const tg = m.cat === 'status' ? [] : targetsOf(state, m, action, u);
       return tg.reduce((sum, pos) => sum + calcDamage(state, u, m, pos, { nTargets: m.target === 'oppAll' ? tg.length : 1 }).avg, 0);
     };
-    const pick = how === 'roll' ? moves[Math.floor(roll(state) * moves.length)]
-      : moves.map(m => [m, damage(m)]).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    note(state, `${move.name}隨機抽選，${how === 'roll' ? '擲骰抽到' : '當作抽到傷害最高的'}「${pick.name}」（共 ${list.length} 種）${pick.cat === 'status' ? '，傷害未模擬' : ''}`);
+    let pick, why = '擲骰抽到';
+    if (how === 'roll') pick = moves[Math.floor(roll(state) * moves.length)];
+    else {
+      const [top, most] = moves.map(m => [m, damage(m)]).reduce((a, b) => (b[1] > a[1] ? b : a));
+      // 每一招都是 0（例如道館規則擋下）：分不出哪一招有利，不要多送追加效果
+      pick = most > 0 ? top : moves.find(m => m.cat !== 'status' && !m.onHit);
+      why = most > 0 ? '當作抽到傷害最高的' : '每一招都沒有傷害，當作抽到沒有追加效果的';
+    }
+    note(state, `${move.name}隨機抽選，${why}「${pick.name}」（共 ${list.length} 種）${pick.cat === 'status' ? '，傷害未模擬' : ''}`);
     return pick.cat === 'status' ? null : pick;
   }
 

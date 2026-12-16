@@ -360,11 +360,12 @@
       // 記下被動回復後、招式扣血前的 HP，後續行動還會修改同一個 unit。
       const actingHpPct = opt ? u.hpPct : null;
       let beforeBoosts = null;
-      if (opt && opt.attack) {
+      const metronome = !!opt && !!E.METRONOME[opt.move.id];
+      if (opt && (opt.attack || metronome)) {
         const kind = opt.kind === 'move' ? opt.move.cat : opt.kind;
         const hasStages = Object.hasOwn(u.upNext, kind);
-        // 分類看兩種下次增強哪個高的招式（克拉拉的毒辣辣臂貝武器）：兩種都能改，改完再決定分類
-        const both = u.moves.some(m => 'm' + m.id === opt.key && m.overrideIf?.cond === 'physBoostHigher');
+        // 分類看兩種下次增強哪個高的招式（克拉拉的毒辣辣臂貝武器）：兩種都能改，改完再決定分類。揮指抽到物理、特殊都有可能，也兩種都能改
+        const both = metronome || u.moves.some(m => 'm' + m.id === opt.key && m.overrideIf?.cond === 'physBoostHigher');
         beforeBoosts = { kind, stages: hasStages ? u.upNext[kind] : null, seNext: u.seNext, ...(both && { both: { phys: u.upNext.phys, spec: u.upNext.spec } }) };
         const overrides = a.boosts || {};
         for (const k of both ? ['phys', 'spec'] : hasStages ? [kind] : []) if (Number.isInteger(overrides[k])) u.upNext[k] = Math.max(0, Math.min(10, overrides[k]));
