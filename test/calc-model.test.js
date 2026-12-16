@@ -430,6 +430,25 @@ t('開場超級進化：有超級進化的拍組可以手動先超級進化，�
   assert.strictEqual(calc([{}, {}, { mega: true, ko: true }]).units[2].mega, false);
 });
 
+t('每一筆記下招式打出當下是不是超級進化、太晶化', () => {
+  const forms = r => r.steps.map(s => [s.mega, s.tera]);
+  const drain = { slot: 2, key: 'm409' }, sync = { slot: 2, key: 'sync' };
+  // 超級進化在拍組招式打出去之前發生，所以那一筆就算
+  assert.deepStrictEqual(forms(M.run(ctx({ rules: [], actions: [drain, sync, drain] }))), [[false, false], [true, false], [true, false]]);
+  assert.deepStrictEqual(forms(M.run(ctx({ rules: [], actions: [{ ...drain, actor: { mega: true } }] }))), [[true, false]]);
+  const tera = id => forms(M.run({ gym: G, pairs: { [id]: require(path.join(root, 'data', 'pairs', id + '.js')) }, leader: 'brock', round: 7, tickets: 3, config: {}, rules: [],
+    team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key: 'sync' }, { slot: 0, key: 'sync' }, { slot: 0, key: 'faint' }] }));
+  assert.deepStrictEqual(tera('10286400000'), [[false, true], [false, true], [false, true]]);   // 小春（2026週年慶）：拍組招式打出去之前太晶化
+  assert.deepStrictEqual(tera('10287400000'), [[false, false], [false, true], [false, true]]);  // 小青（2026週年慶）：打完才太晶化，第二次才算
+});
+
+t('開場就超級進化、太晶化的拍組記在 startForms', () => {
+  const start = allies => M.run(ctx({ rules: [], allies, actions: [] })).startForms[2];
+  assert.deepStrictEqual(start([]), { mega: false, tera: false });
+  assert.deepStrictEqual(start([{}, {}, { mega: true }]), { mega: true, tera: false });
+  assert.deepStrictEqual(start([{}, {}, { mega: true, ko: true }]), { mega: false, tera: false });
+});
+
 t('行動中超級進化：某一筆行動前手動超級進化，之後的拍組招式不會再超級進化一次', () => {
   const drain = { slot: 2, key: 'm409' };
   const steps = M.run(ctx({ rules: [], actions: [drain, { ...drain, actor: { mega: true } }, { slot: 2, key: 'sync' }, drain] })).steps;

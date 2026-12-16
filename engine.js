@@ -1814,7 +1814,7 @@
     state.anim = null;
     keepOpen(state);
     const u = state.units[action.slot];
-    const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null };
+    const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null, mega: !!u?.mega, tera: !!u?.tera };
     if (action.kind === 'faint' || (u && u.ko)) {
       if (action.kind === 'faint') faintAllies(state, [action.slot], res);
       else res.warn.push('瀕死的拍組無法行動或成為目標');
@@ -1859,6 +1859,8 @@
     // beforeMove（「在使出水屬性的招式前，會讓自己的拍組招式和部分被動技能變化」）：這一招就照變化後的被動算
     if (kind === 'move') fire(state, u, 'beforeMove', { actor: u, kind, move });
     const form = u.form, hpPct = u.hpPct;
+    // 這一招打出去當下的樣子（拍組招式打完才太晶化的，這一招不算）
+    res.mega = !!u.mega; res.tera = !!u.tera;
     // 6★EX 場地型：第一次拍組招式之前，設定和拍組招式同屬性的場地效果（持續時間較長）
     const syncZone = kind === 'sync' && !u.firstSyncDone && hasExRole(u, 'field') && move.type
       && fieldRoleEffect(state, u, move.type);

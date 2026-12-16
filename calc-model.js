@@ -261,6 +261,7 @@
       if (!startsFainted(a) && a.form === true && foeFormKey(u)) E.changeForm(st, u, foeFormKey(u));
     });
     const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
+    const startForms = st.units.map(u => u && { mega: !!u.mega, tera: !!u.tera });
     applyField(st, fieldIn);
     if (challenge || tower) st.cheer = false;
     for (const p of POS) {
@@ -297,7 +298,7 @@
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
         steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
-          hits: readHits(res), dmg: res.dmg, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
+          hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
         continue;
       }
       // 手動太晶化、超級進化、換型態要在列出招式之前：太晶化會換招式的形態，都可能改變場上狀態
@@ -344,7 +345,7 @@
       }
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: challenge && challenge.count === 1 ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls });
     }
     st.cfg.critAssume = critDefault;
@@ -356,7 +357,7 @@
     }));
     return {
       steps, startRolls, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),
-      base, startSurvivor, profile, units: st.units, theme: st.theme, final: E.snapshot(st), syncCd: st.syncCd, syncBuff: st.syncBuff,
+      base, startSurvivor, startForms, profile, units: st.units, theme: st.theme, final: E.snapshot(st), syncCd: st.syncCd, syncBuff: st.syncBuff,
       regionCount: Object.fromEntries(REGIONS.map(([, zh]) => [zh, st.units.filter(u => u && !u.ko && (u.pair.tags || []).includes(zh)).length])),
     };
   }
