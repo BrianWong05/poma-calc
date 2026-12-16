@@ -624,7 +624,7 @@
   // 隨機提高我方一種能力 → 各自攻擊或特攻較高的那一項，寫明「相同能力」時大家都照隊伍主力，已經 +6 就不套用；
   // 隨機狀態 → 有對手陷入得了（不免疫、還沒有）、隊伍條件最常用到的那一種，沒有就依混亂、畏縮、束縛、清單順序；
   // 隨機物理或特殊增強 → 隊伍主力的那一種；
-  // 隨機追加效果清單 → 資料的 best 標的那一組。
+  // 隨機追加效果清單 → 資料的 best 標的那一組（清單時取第一個不會換掉場上領域的）。
   const ownAttackStat = u => (u.base.spa > u.base.atk ? 'spa' : 'atk');
   function mainAttacker(state) {
     return state.units.filter(alive).reduce((a, u) => (!a || Math.max(u.base.atk, u.base.spa) > Math.max(a.base.atk, a.base.spa) ? u : a), null);
@@ -665,7 +665,13 @@
   }
   function applyBestRandom(state, actor, ef, ctx, src) {
     const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
-    if (ef.op === 'randomOne') { note(state, `${src}隨機抽選，當作抽到對傷害最有利的「${groupText(of[best] || []) || `第 ${best + 1} 組`}」`); applyEffects(state, actor, of[best] || [], ctx); return; }
+    if (ef.op === 'randomOne') {
+      // best 是清單時依序選，會換掉場上別種領域的不選
+      const i = [].concat(best).find(k => !of[k].some(e => e.op === 'zone' && state.field.zone && state.field.zone.type !== e.type));
+      note(state, `${src}隨機抽選，當作抽到對傷害最有利的「${groupText(of[i]) || `第 ${i + 1} 組`}」`);
+      applyEffects(state, actor, of[i], ctx);
+      return;
+    }
     if (randomCat) {
       const cat = mainAttackStat(mainAttacker(state)) === 'atk' ? 'phys' : 'spec';
       note(state, `${src}隨機抽選，當作抽到${cat === 'phys' ? '物理' : '特殊'}`);
@@ -742,7 +748,9 @@
             : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
               : ef.op === 'freeNext' ? '下次計量槽消耗０'
                 : ef.op === 'seNext' ? `${WHO_ZH[ef.who] || ''}下次效果絕佳威力提升`
-                  : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%` : null);
+                  : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%`
+                    : ef.op === 'gaugeAccelField' ? '我方場地變成招式計量槽加速狀態'
+                      : ef.op === 'note' ? ef.text : null);
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 

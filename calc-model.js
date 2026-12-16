@@ -128,8 +128,8 @@
     }));
   }
 
-  // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁不算計量槽，只講計量槽的那幾行不列；「模擬」的說法換掉
-  const plain = list => (list || []).filter(t => !/計量槽/.test(t.replace(/^［[^］]*］/, '')))
+  // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁不算計量槽，只講計量槽的那幾行不列（隨機抽到什麼還是要列）；「模擬」的說法換掉
+  const plain = list => (list || []).filter(t => !/計量槽/.test(t.replace(/^［[^］]*］/, '')) || /隨機抽選，/.test(t))
     .map(t => t.replace(/模擬當作/g, '這裡當作').replace(/未模擬/g, '這裡不算'));
 
   function readField(st) {

@@ -6192,6 +6192,29 @@ t('阿球「加油加油啊球！」：回復自己、解除全體、擊中要�
     '我方全體下次物理招式威力增強+1、我方全體下次特殊招式威力增強+1': 10, '我方全體下次效果絕佳威力提升': 5, '我方全體回復最大 HP 的 20%': 10 });
 });
 
+t('莉莉艾（洋裝）「茶會時間！」：全體特攻 +2 一定發動，另外隨機發動一種', () => {
+  const run = (randomAssume, randomSeed = 1, zone) => {
+    const id = '10118410000', st = battle(null, { leader: 'blue', team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: 'test', level: 1, moveLevel: 1 }, null],
+      pairs: { [id]: realPair(id), test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, randomAssume, randomSeed } });
+    if (zone) st.field.zone = { type: zone, ex: false, until: st.t + 60 };
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 11189, target: 'center' });
+    return { spa: st.units.filter(Boolean).map(u => u.stages.spa), zone: st.field.zone?.type, ex: !!st.field.zone?.ex, accel: !!st.field.gaugeAccel, pick: r.events.filter(x => x.includes('隨機抽選')).join() };
+  };
+  assert.deepStrictEqual(run('skip'), { spa: [2, 2], zone: undefined, ex: false, accel: false, pick: '隨機抽選的效果，假設沒有發生' });
+  // 當作最有利：沒有別的領域時取幽靈屬性的領域，有的話不換掉，改取計量槽加速
+  const best = (zone, accel, name) => ({ spa: [2, 2], zone, ex: false, accel, pick: `隨機抽選，當作抽到對傷害最有利的「${name}」` });
+  assert.deepStrictEqual([undefined, 'ghost', 'dark'].map(zone => run('best', 1, zone)), [best('ghost', false, '幽靈領域'), best('ghost', false, '幽靈領域'), best('dark', true, '我方場地變成招式計量槽加速狀態')]);
+  // 擲骰：種類和機率照 Serebii，抽到的效果真的發動
+  const seen = {};
+  for (let seed = 1; seed <= 400; seed++) {
+    const r = run('roll', seed), [, got, pct] = /擲骰抽到「(.+)」（機率 (\d+)%）/.exec(r.pick);
+    assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '幽靈領域' ? 'ghost' : undefined, ex: false, accel: got.includes('計量槽加速'), pick: r.pick });
+    seen[got] = +pct;
+  }
+  assert.deepStrictEqual(seen, { '我方場地變成異常狀態防禦狀態（未模擬）': 19, '我方場地變成減輕特殊傷害狀態（未模擬）': 19, '我方場地變成減輕物理傷害狀態（未模擬）': 19,
+    '我方場地變成招式計量槽加速狀態': 19, '我方場地變成要害防禦狀態（未模擬）': 19, '幽靈領域': 5 });
+});
+
 t('解除自己的冰凍狀態的招式：冰凍時不用等就能使出，用完解除', () => {
   for (const [id, moveId] of [['10000000000', 394], ['10021800001', 394], ['10145000000', 6156], ['10147400000', 394], ['10196100000', 592], ['10205000000', 172], ['10205000000', 221], ['10242410001', 503], ['10243810000', 780], ['10356000000', 902]]) {
     const run = frozen => {
