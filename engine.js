@@ -826,6 +826,8 @@
       if (ef.if && !checkCond(state, actor, ef.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
       const src = ctx.source ? `［${ctx.source}］` : '';
       const fx = cat => addAnim(state, ctx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, ctx.source);
+      // 沒有狀態可以解除：跳過，不算機率
+      if (ef.op === 'cure' && !unitsFor(state, actor, ef.who, ctx).some(u => curable(u, ef, state.t).length)) continue;
       // 有機率的效果：依設定當作沒發生、發生或擲骰（status 自己處理，提示文字比較清楚）
       const chance = ef.chance != null ? chanceOf(actor, ef, ctx) : 1;
       if (ef.op !== 'status' && chance < 1) {
@@ -957,7 +959,9 @@
         }
         case 'cure': {
           for (const u of unitsFor(state, actor, ef.who, ctx)) {
-            for (const k of ef.kinds || Object.keys(u.status)) delete u.status[k];
+            const gone = curable(u, ef, state.t);
+            for (const k of gone) delete u.status[k];
+            if (gone.length) note(state, `${src}${u.name}的${gone.map(k => STATUS_ZH[k]).join('、')}解除了`);
           }
           break;
         }
@@ -1650,6 +1654,7 @@
     return sp;
   }
   function usLive(u, t) { return Object.keys(u.status || {}).filter(k => u.status[k] && u.status[k].until > t && u.status[k].acts > 0); }
+  function curable(u, ef, t) { return usLive(u, t).filter(k => !ef.kinds || ef.kinds.includes(k)); }
   function hasGaugeAccel(state) {
     const ga = state.field.gaugeAccel;
     return !!ga && (ga.until == null || ga.until > state.t);
@@ -1899,7 +1904,7 @@
       waitFor(state, () => until - state.t);
       expireUs(state);
     }
-    if (move.thawsUser && u.status.freeze) delete u.status.freeze;
+    if (move.thawsUser && u.status.freeze) { delete u.status.freeze; note(state, `${u.name}的${STATUS_ZH.freeze}解除了`); }
     if (u.status.paralysis && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
     const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
