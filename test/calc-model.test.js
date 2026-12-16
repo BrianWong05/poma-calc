@@ -881,4 +881,12 @@ t('同步招式的開放條件：對手不出招，「受到招式攻擊」當�
   assert.deepStrictEqual(run('10097400000', other, other, other, 6106), [true, []]);
 });
 
+t('封印條件是「無」的同步招式：前一筆行動時有鬥陣，之後鬥陣結束也不再提醒', () => {
+  const id = '10145000000', circles = [{ region: '合眾', cat: 'phys', level: 1 }];   // 伯特
+  const warn = (...fields) => M.run(ctx({ leader: 'brock', rules: [], pairs: { [id]: require(`../data/pairs/${id}.js`) }, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null],
+    actions: fields.map(f => ({ slot: 0, key: 'm6156', target: 'center', ally: 0, field: { circles: f } })) })).steps.at(-1).warn.filter(w => w.includes('開放'));
+  assert.deepStrictEqual(warn([], []), ['尚未開放（我方場地變成任一鬥陣時），已按開放後計算傷害']);
+  assert.deepStrictEqual([warn(circles), warn(circles, [])], [[], []]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

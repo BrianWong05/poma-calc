@@ -1715,7 +1715,7 @@
   function moveRequirementBlock(state, unit, move, previewWarnings) {
     if (unit.chargingMove && unit.chargingMove !== move.id) return '等待攻擊中，請再次選擇同一招式';
     if (move.lockedUntilOwnSync && !unit.open[move.id]) return '尚未開放（自己要先使出拍組招式）';
-    if (move.requires && !checkCond(state, unit, move.requires, {})) {
+    if (move.requires && !(move.opensOnce && unit.open[move.id]) && !checkCond(state, unit, move.requires, {})) {
       const reason = `尚未開放（${move.requiresLabel}）`;
       if (!previewWarnings || move.group !== 'buddy') return reason;
       previewWarnings.push(reason + '，已按開放後計算傷害');
@@ -1724,6 +1724,11 @@
       return '尚未開放（需要先設定指定的天氣）';
     }
     return '';
+  }
+
+  // 封印條件是「無」的招式（opensOnce）：開放條件成立過一次，之後就一直開放
+  function keepOpen(state) {
+    for (const u of state.units) if (u) for (const m of u.moves) if (m.opensOnce && checkCond(state, u, m.requires, {})) u.open[m.id] = true;
   }
 
   const openLabel = m => m.lockedUntilTeamSync ? `我方隊伍使出１次拍組${m.lockedUntilTeamSync === 'max' ? '極巨化' : ''}招式時` : m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
@@ -1811,6 +1816,7 @@
     state.events = [];
     state.foeActs = [];
     state.anim = null;
+    keepOpen(state);
     const u = state.units[action.slot];
     const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null };
     if (action.kind === 'faint' || (u && u.ko)) {
@@ -2042,6 +2048,7 @@
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）
     if (kos) fire(state, u, 'afterKO', ctx);
+    keepOpen(state);
 
     // 對手行動：我方每 enemyEvery 次行動（拍組招式、極巨化不計），對手依 中央→右→中央→左 行動一次
     if (kind !== 'sync' && kind !== 'max') {

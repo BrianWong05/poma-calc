@@ -131,7 +131,8 @@
           }
         ],
         "requires": "anyCircle",
-        "requiresLabel": "需要任一鬥陣"
+        "requiresLabel": "我方場地變成任一鬥陣時",
+        "opensOnce": true
       },
       {
         "id": 19180,

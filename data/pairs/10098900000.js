@@ -134,7 +134,8 @@
         "requires": {
           "k": "enemyRebuff"
         },
-        "requiresLabel": "對手要有屬性抵抗降低"
+        "requiresLabel": "對手的場地上有屬性抵抗降低的寶可夢時",
+        "opensOnce": true
       },
       {
         "id": 604,

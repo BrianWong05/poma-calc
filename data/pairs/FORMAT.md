@@ -104,6 +104,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
 
 Open conditions (【開放條件】…【封印條件】…): the field depends on the seal condition.
 - The seal is the exact opposite (自己沒有陷入危機時 / 自己陷入危機時): `requires`, checked each time the move is chosen. For a status on the foes use `{ k: 'enemyStatus' }`; the `target…` conditions never hold here, because no target is passed.
+- The seal is 無 and the condition can stop holding (我方場地變成任一鬥陣時, 對手的場地上有陷入異常狀態的寶可夢時, 當自己的氣魄為１以上時…): `requires` with `opensOnce: true`. Once the condition has held, whoever caused it, the move stays open. Leave it out when the condition cannot stop holding (moves used, mega evolution).
 - A raised stat: `requiresRaisedStat: 'atk'` when the seal is the opposite, `opensOnceStatRaised: 'atk'` when it is 無.
 - 自己使出１次招式時 with the seal 無: `requires: 'ownMoveUsed'`.
 - 自己使出Ｎ次招式時 with the seal 無: `requires: { k: 'ownMoves', n: N }` (the user's Pokémon moves, trainer moves and items).

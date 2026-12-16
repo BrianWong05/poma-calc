@@ -5068,6 +5068,31 @@ t('同步招式開放門檻、再次封印和提示文字', () => {
   }
 });
 
+t('封印條件是「無」的同步招式，開放條件成立過一次就不再封印', () => {
+  const reset = st => { st.field.circles = {}; st.syncBuff = 0; for (const e of Object.values(st.enemies)) Object.assign(e, { status: {}, rebuff: {} }); };
+  const rebuff = st => { st.enemies.left.rebuff = { fire: -1 }; }, ailment = st => { st.enemies.left.status = { burn: { until: Infinity, acts: Infinity } }; };
+  const circle = key => st => { st.field.circles = { [key]: { key } }; }, buff = st => { st.syncBuff = 1; };
+  for (const [id, move, happen] of [
+    ['10098900000', 6242, rebuff], ['10119900000', 6240, rebuff], ['10295900000', 6205, rebuff],
+    ['10112910000', 6199, circle('kanto_phys')], ['10145000000', 6156, circle('kanto_phys')], ['10113420000', 6160, circle('johto_spec')],
+    ['10285410000', 6145, ailment], ['10285410000', 6146, ailment], ['10029400000', 6194, buff],
+  ]) {
+    const st = squad([id]), m = realPair(id).moves.find(x => x.id === move);
+    reset(st);
+    const before = whyLocked(st, move);
+    happen(st); E.act(st, { slot: 0, kind: 'wait', seconds: 1 }); reset(st);   // 自己沒有出招，條件成立過就算
+    assert.deepStrictEqual([before, whyLocked(st, move)], [`尚未開放（${m.desc.match(/^【開放條件】(.*?)【封印條件】無/)[1]}）`, ''], `${m.name}`);
+  }
+  // 阿蜜（學院）：別的鬥陣不算；城都鬥陣在同一次行動裡出現又結束也算
+  const lyra = squad(['10113420000']);
+  circle('kanto_spec')(lyra); E.act(lyra, { slot: 0, kind: 'wait', seconds: 1 });
+  assert.notStrictEqual(whyLocked(lyra, 6160), '');
+  lyra.field.circles = {};
+  lyra.cfg.fieldSec = 1; lyra.cfg.gaugeDuringAnim = true;
+  E.act(lyra, { slot: 0, kind: 'trainer', moveId: 8204, target: 'center' });
+  assert.deepStrictEqual([lyra.field.circles, whyLocked(lyra, 6160)], [{}, '']);
+});
+
 t('瑪俐（學院）命中時計量槽增加按每一下判定，包括石盤', () => {
   const run = (used, grid, chanceAssume) => {
     const st = squad(['10245420000'], { grid });
@@ -5099,6 +5124,10 @@ t('同步招式會不會再次封印，和官方說明的【封印條件】一�
     for (const m of p.moves) {
       const [, open, seal] = (m.group === 'buddy' && (m.desc || '').match(/^【開放條件】(.*?)【封印條件】(無|.*?時)/)) || [];
       if ((m.opensOnceStatRaised && seal !== '無') || (m.requiresRaisedStat && seal === '無')) bad.push(`${p.short} ${m.name}`);
+      // 封印條件是「無」：條件之後可能不成立的要標 opensOnce；次數、使用過和超級進化成立後不會變回去
+      const stays = ['ownMoveUsed', 'ownMoves', 'ownSyncUsed', 'teamSyncUsed', 'teamMoves', 'foeHits', 'cast', 'mega', 'teamMega'];
+      const kinds = [m.requires?.of || m.requires || []].flat().map(c => c.k || c);
+      if (!!m.opensOnce !== (seal === '無' && kinds.some(k => !stays.includes(k)))) bad.push(`${p.short} ${m.name}`);
       if (!open || (seal !== '使出此招式時' && !/使出|命中|受到/.test(open))) continue;
       const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits', 'syncCuts'].includes(m.requires?.k));
       // ownActions 使出後不會重新累計，只能用在只能使出 1 次的招式
