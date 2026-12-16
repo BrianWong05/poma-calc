@@ -1175,7 +1175,7 @@
           "triggers": [
             {
               "on": "afterMove",
-              "cat": "status",
+              "moveId": 43,
               "do": [
                 {
                   "op": "stat",

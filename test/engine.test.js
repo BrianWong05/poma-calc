@@ -4435,26 +4435,42 @@ t('「以對手為對象的招式成功時」：變化招式沒命中不算；�
   }
 });
 
-t('說明寫「以對手為對象的（寶可夢）招式」而且攻擊時會觸發的，同一組打對手的變化招式也要會觸發', () => {
-  const missing = [];
+t('說明寫「以對手為對象的…招式」的：同一組打對手的變化招式要會觸發，給我方的變化招式不會', () => {
+  const missing = [], extra = [];
   let seen = 0;
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
-    const moves = [...p.moves, ...(p.learnable || [])].filter(m => ['move', 'buddy'].includes(m.group) && m.cat === 'status' && m.target.startsWith('opp'));
+    const moves = [...p.moves, ...(p.learnable || []), ...(p.formMoves || [])].filter(m => ['move', 'buddy'].includes(m.group) && m.cat === 'status');
     const walk = x => {
       if (!x || typeof x !== 'object') return;
       const on = x.triggers || x.effect?.triggers || [];
-      // 綁定某一招的（「撞擊：對手中招後…」）不看
-      if (/以對手為對象的(寶可夢)?招式/.test(x.desc) && on.some(tr => tr.on === 'afterAttackHit' && !tr.moveId)) for (const m of moves) {
+      // 只綁定某一招的（「撞擊：對手中招後…」）不看
+      if (/以對手為對象的(寶可夢(的變化)?)?招式/.test(x.desc) && on.some(tr => !tr.moveId)) for (const m of moves) {
         seen++;
-        if (!on.some(tr => tr.on === 'afterMove' && (!tr.moveId || tr.moveId === m.id) && (!tr.cat || tr.cat === 'status'))) missing.push(`${p.short} ${x.name} ${m.name}`);
+        const fires = on.some(tr => tr.on === 'afterMove' && (!tr.moveId || tr.moveId === m.id) && (!tr.cat || tr.cat === 'status'));
+        if (fires !== m.target.startsWith('opp')) (fires ? extra : missing).push(`${p.short} ${x.name} ${m.name}`);
       }
       for (const v of Object.values(x)) walk(v);
     };
     walk(p);
   }
-  assert.ok(seen > 10, `只檢查到 ${seen} 個`);
-  assert.deepStrictEqual(missing, []);
+  assert.ok(seen > 25, `只檢查到 ${seen} 個`);
+  assert.deepStrictEqual({ missing, extra }, { missing: [], extra: [] });
+});
+
+t('阿響：石盤「對手中寶可夢變化招式時防禦下降９」只有瞪眼會觸發，給我方的龍淚之求雨不會', () => {
+  const id = '10112000002', name = '對手中寶可夢變化招式時防禦下降９';
+  const use = (moveId, ...cells) => {
+    const st = squad([id], { grid: cellsOf(id, ...cells) });
+    for (const e of Object.values(st.enemies)) e.defDropImmune = false;
+    st.units[0].open[6238] = true;
+    const r = useMove(st, moveId);
+    return [st.enemies.center.stages.def, r.events.filter(e => e.includes(name)).length, r.t1 - r.t0];
+  };
+  assert.deepStrictEqual(use(43, name).slice(0, 2), [-2, 1]);   // 瞪眼自己也降１階段
+  assert.strictEqual(use(43)[0], -1);
+  assert.deepStrictEqual(use(6238, name), use(6238));
+  assert.strictEqual(use(6238, name)[1], 0);
 });
 
 t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿爾套裝小銀回復最大 HP 的 50%', () => {
