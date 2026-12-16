@@ -2165,6 +2165,46 @@ for (const [id, cell] of [['10109400000'], ['10004100000', 1000410022], ['100121
   }
 });
 
+t('對手的氣魄：對手使出拍組招式後 +1，不影響我方氣魄，一般招式不會提高', () => {
+  const st = rosterBattle('10243000000');
+  Object.assign(st.cfg, { foeActs: true, enemyEvery: 1, foeSyncCd: 1 });
+  st.foeSyncCd = 2;
+  const seen = [];
+  for (let i = 0; i < 6; i++) {
+    const mine = st.syncBuff;
+    const res = E.act(st, { slot: 0, kind: 'move', moveId: 583, target: 'center' });
+    seen.push(res.foeActs.some(a => a.sync));
+    assert.strictEqual(st.foeSyncBuff, seen.filter(Boolean).length, `第 ${i + 1} 次行動`);
+    assert.strictEqual(st.syncBuff, mine);
+  }
+  assert.ok(seen.includes(true) && seen.includes(false));
+});
+
+t('對手的氣魄提高時：巨獸斬、極巨炮 ×1.5，巨獸斬・蒼牙、小優的拍組招式 ×2，其他招式不變', () => {
+  for (const [id, moveId, mult] of [['10243000000', 781, 1.5], ['10243000000', 583, 1], ['10243000000', 'sync', 2],
+    ['10244000003', 781, 1.5], ['10244000003', 6113, 2], ['10244000003', 'sync', 1], ['10247100000', 744, 1.5], ['10247100000', 'sync', 1]]) {
+    const pair = realPair(id), st = rosterBattle(id), move = moveId === 'sync' ? pair.sync : pair.moves.find(m => m.id === moveId);
+    st.syncBuff = 3;   // 我方的氣魄不算
+    const avg = () => E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).avg;
+    const base = avg();
+    for (const n of [1, 4]) {
+      st.foeSyncBuff = n;
+      assert.ok(Math.abs(avg() / base - mult) < 0.01, `${id} ${move.name} 對手氣魄 ${n}：×${(avg() / base).toFixed(3)}`);
+    }
+  }
+});
+
+t('巨獸斬・蒼牙：對手的氣魄沒有提高時回復 1 次，提高時改成拍組倒數減少 2 次', () => {
+  const use = foeSyncBuff => {
+    const st = rosterBattle('10244000003'), u = st.units[0];
+    u.stages.atk = 1; st.foeSyncBuff = foeSyncBuff; st.syncCd = 9;
+    E.act(st, { slot: 0, kind: 'move', moveId: 6113, target: 'center' });
+    return [u.uses[6113] || 0, st.syncCd];
+  };
+  assert.deepStrictEqual(use(0), [0, 8]);
+  assert.deepStrictEqual(use(1), [1, 6]);
+});
+
 t('依對手能力降幅威力↑：艾莉絲（冠軍）、小光（2021春季）、鳴依（觀光大使）都看七項能力的降幅合計，只增強寶可夢招式', () => {
   const STATS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
   for (const id of ['10092800000', '10116400000', '10101410000']) {

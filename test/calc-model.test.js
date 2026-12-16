@@ -373,6 +373,20 @@ t('場上狀態從該筆出招前生效，後續能沿用或解除', () => {
   assert.strictEqual(r.steps[4].beforeField.cheer, false);
 });
 
+t('對手氣魄提高：開場預設關，整場或單筆打開後生效，單筆改的會沿用到後面', () => {
+  const pair = require('../data/pairs/10243000000.js');
+  const run = (field, actionFields) => M.run(ctx({ pairs: { [pair.id]: pair }, rules: [], field, team: [{ pairId: pair.id, level: 200, moveLevel: 5, grid: [] }, null, null],
+    actions: actionFields.map(f => ({ slot: 0, key: 'm781', target: 'center', ...(f && { field: f }) })) }));
+  const off = run({}, [null, { oppSyncBuff: true }, null, { oppSyncBuff: false }]);
+  assert.strictEqual(off.base.oppSyncBuff, false);
+  assert.deepStrictEqual(off.steps.map(s => s.beforeField.oppSyncBuff), [false, false, true, true]);   // 改動前的狀態
+  const avg = r => r.steps.map(s => s.hits.center.avg);
+  assert.ok(Math.abs(avg(off)[1] / avg(off)[0] - 1.5) < 0.01);
+  assert.ok(Math.abs(avg(off)[2] / avg(off)[0] - 1.5) < 0.01);
+  assert.strictEqual(avg(off)[3], avg(off)[0]);
+  assert.strictEqual(avg(run({ oppSyncBuff: true }, [null]))[0], avg(off)[1]);
+});
+
 t('逐筆我方狀態：覆寫影響傷害、依拍組沿用，也可清除', () => {
   const attack = { slot: 1, key: CROSS };
   const calc = actor => M.run(ctx({ rules: [], actions: [
