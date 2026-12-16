@@ -169,8 +169,12 @@
             "chance": 1
           }
         ],
-        "requiresRaisedStat": "spe",
-        "notes": "開放條件「自己的速度提高至最高階段時」、封印條件「自己的速度未提高至最高階段時」：引擎只能判斷速度是否有提升（requiresRaisedStat），無法判斷是否已到最高階段，開放後會比實際條件寬鬆。"
+        "requires": {
+          "k": "selfStatUp",
+          "stat": "spe",
+          "n": 6
+        },
+        "requiresLabel": "自己的速度提高至最高階段時"
       },
       {
         "id": 10469,

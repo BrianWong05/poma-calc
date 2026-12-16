@@ -4826,9 +4826,12 @@ t('「招式成功時」也算要扣計量槽的訓練家招式：火夏、美�
   assert.strictEqual(refund(LEAR, 8229, { lucky: 'ex12020109' }), 1);
 });
 
+// 同步招式 moveId 現在為什麼不能用（'' ＝ 可以用）
+const whyLocked = (st, moveId) => E.availableActions(st, 0).find(x => x.move.id === moveId).why;
+
 // 照順序使出 uses，列出一開始和每一步之後同步招式 buddy 是不是還沒開放（true）；uses 的每一項是 [招式、'sync' 或 'max', 格子]
 const lockedEach = (ids, buddy, uses, setup) => {
-  const st = squad(ids), locked = () => !!E.availableActions(st, 0).find(x => x.move.id === buddy).why;
+  const st = squad(ids), locked = () => !!whyLocked(st, buddy);
   setup?.(st);
   return [locked(), ...uses.map(([use, slot = 0]) => {
     st.gauge = 6; st.syncCd = 0;
@@ -4969,17 +4972,14 @@ t('開放條件：蕃石郎的道具也算訓練家招式；桄榔要自己行�
 });
 
 t('封印條件：梧桐使出後不會再次封印，瑪俐（學院）的攻擊不再提高就封印', () => {
-  const paulo = squad(['10064010000']), why = (st, id) => E.availableActions(st, 0).find(x => x.move.id === id).why;
-  assert.strictEqual(why(paulo, 6029), '尚未開放（自己使出１次拍組招式時）');
+  const paulo = squad(['10064010000']);
+  assert.strictEqual(whyLocked(paulo, 6029), '尚未開放（自己使出１次拍組招式時）');
   paulo.syncCd = 0; E.act(paulo, { slot: 0, kind: 'sync', moveId: paulo.units[0].sync.id, target: 'center' });
   useMove(paulo, 6029); paulo.units[0].uses[6029] = 0;
-  assert.strictEqual(why(paulo, 6029), '');
+  assert.strictEqual(whyLocked(paulo, 6029), '');
   const marnie = squad(['10245420000']);
-  assert.deepStrictEqual([0, 1, 0].map(n => { marnie.units[0].stages.atk = 0; if (n) E.act(marnie, { slot: 0, kind: 'trainer', moveId: 12452, target: 'center' }); return !!why(marnie, 6117); }), [true, false, true]);
+  assert.deepStrictEqual([0, 1, 0].map(n => { marnie.units[0].stages.atk = 0; if (n) E.act(marnie, { slot: 0, kind: 'trainer', moveId: 12452, target: 'center' }); return !!whyLocked(marnie, 6117); }), [true, false, true]);
 });
-
-// 同步招式 moveId 現在為什麼不能用（'' ＝ 可以用）
-const whyLocked = (st, moveId) => E.availableActions(st, 0).find(x => x.move.id === moveId).why;
 
 t('開放條件「受到Ｎ次招式攻擊時」：只算打到自己的攻擊招式；辛俐、美極套裝竹蘭（異裝２）使出後重新累計，枇琶開放後不再封印', () => {
   // uses 的每一項：'use'＝使出這一招，'sync'＝對手的拍組招式，[分類, 對象]＝中央的對手使出招式（「單體」打第 2 格的小剛）
@@ -5041,7 +5041,48 @@ t('瑪俐（學院）：有文柚果時連續攻擊 5 次，我方累計的命�
   assert.ok(Math.abs(dmg / less - 5 / 3) < 0.001, `${dmg} / ${less}`);
 });
 
-t('同步招式的【開放條件】都有編碼', () => {
+t('同步招式開放門檻、再次封印和提示文字', () => {
+  const check = (id, move, values, set, expected) => {
+    const st = squad([id]);
+    st.cfg.foeActs = true;
+    const label = realPair(id).moves.find(m => m.id === move).desc.match(/^【開放條件】(.*?)(?:（|【封印條件】)/)[1];
+    assert.deepStrictEqual(values.map(v => {
+      set(st, v);
+      return whyLocked(st, move);
+    }), expected.map(open => open ? '' : '尚未開放（' + label + '）'), id);
+  };
+  const edge = [false, true, false];
+  check('10046000001', 6037, [5, 6, 5], (s, n) => s.units[0].stages.spe = n, edge);
+  check('10138000000', 6130, [1, 2, 1], (s, n) => s.units[0].upNext.phys = n, edge);
+  check('10140110000', 6095, [[1,1], [6,0], [0,6], [3,3], [3,2]], (s, [def, spd]) => Object.assign(s.units[0].stages, { def, spd }), [false,true,true,true,false]);
+  check('10121000001', 6061, ['paralysis','poison','toxic','burn'], (s, k) => s.enemies.left.status = { [k]: { until: Infinity, acts: Infinity } }, [false,true,true,false]);
+  check('10129400000', 6014, ['fire','dark','ice'], (s, k) => s.enemies.left.rebuff = { [k]: -1 }, edge);
+  check('10367000000', 6217, ['kanto_spec','kalos_phys','kalos_def','kalos_spec','kanto_phys'], (s, k) => s.field.circles = { [k]: {} }, [false,true,true,true,false]);
+  for (const [id, move] of [
+    ['10302000000', 6057], ['10091100000', 6002], ['10330000000', 6090],
+    ['10244900000', 6011], ['10246900000', 6012], ['10097400000', 6106],
+    ['10128100000', 6003], ['10296000000', 6044], ['10298000000', 6054],
+    ['10108100000', 6086], ['10109100000', 6087], ['10122800000', 6073], ['10089100000', 6004],
+  ]) {
+    check(id, move, [0], () => {}, [false]);
+  }
+});
+
+t('瑪俐（學院）命中時計量槽增加按每一下判定，包括石盤', () => {
+  const run = (used, grid, chanceAssume) => {
+    const st = squad(['10245420000'], { grid });
+    st.units[0].stages.atk = 1;
+    st.units[0].uses[18500] = used;
+    st.cfg.chanceAssume = chanceAssume;
+    return useMove(st, 6117).events.filter(x => x.endsWith('計量槽+1')).length;
+  };
+  for (const grid of [[], [1800100882]]) {
+    const n = grid.length + 1;
+    assert.deepStrictEqual([run(2, grid, 'apply'), run(3, grid, 'apply'), run(2, grid, 'skip')], [5*n, 3*n, 0]);
+  }
+});
+
+t('同步招式的開放條件欄位只缺美蓉和青木（浴衣）', () => {
   const FIELDS = ['requires', 'lockedUntilOwnMove', 'lockedUntilOwnSync', 'lockedUntilTeamSync', 'opensOnceStatRaised', 'requiresRaisedStat', 'opensOnceWeather'];
   const open = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
@@ -5062,7 +5103,7 @@ t('同步招式會不會再次封印，和官方說明的【封印條件】一�
       const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits', 'syncCuts'].includes(m.requires?.k));
       // ownActions 使出後不會重新累計，只能用在只能使出 1 次的招式
       const once = m.requires?.k === 'ownActions' && m.uses === 1;
-      if (!(reseals || m.requires) || (seal === '無' ? reseals : !reseals && !once)) bad.push(`${p.short} ${m.name}`);
+      if (!(reseals || m.requires) || (reseals || once) !== (seal !== '無')) bad.push(`${p.short} ${m.name}`);
     }
   }
   assert.deepStrictEqual(bad, []);

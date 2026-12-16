@@ -809,6 +809,13 @@
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
     const statShown = new Set();
     for (let ef of effects) {
+      // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
+      if (ef.perHit) {
+        const { perHit, ...single } = ef;
+        const hits = baseCtx.move.hits || baseCtx.move.hitCount || 1;
+        for (let i = 0; i < hits; i++) applyEffects(state, actor, [single], baseCtx);
+        continue;
+      }
       let ctx = baseCtx;
       if (ef.hitTargetIf) {
         ctx = { ...baseCtx, hitTargets: matchingHits(state, actor, ef.hitTargetIf, baseCtx) };
@@ -1185,7 +1192,7 @@
       case 'multipleAllies': return state.units.filter(alive).length >= 2;
       case 'ownSyncUsed': return !!unit.firstSyncDone;
       case 'specialBoost': return unit.upNext.spec >= (c.n || 1);
-      case 'physBoost': return unit.upNext.phys > 0;
+      case 'physBoost': return unit.upNext.phys >= (c.n || 1);
       case 'physBoostHigher': return unit.upNext.phys > unit.upNext.spec;
       // 自己的型態：招式和它觸發的效果看出招當下的（ctx.form），打完才換型態的不影響這一招
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
@@ -1216,7 +1223,7 @@
       case 'targetStatusKind': return tgt && liveStatus(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
       case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
       case 'targetRebuff': return tgt && Object.values(tgt.rebuff).some(n => n < 0);
-      case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && Object.values(e.rebuff).some(n => n < 0));
+      case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && (c.type ? e.rebuff[c.type] < 0 : Object.values(e.rebuff).some(n => n < 0)));
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
@@ -1237,6 +1244,7 @@
       case 'mega': return unit.mega;
       case 'teamMega': return state.units.some(u => u?.mega);
       case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
+      case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
       case 'statUpTotal': return STAT_KEYS.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」
       case 'firstUse': return !ctx.notFirst;
       case 'usesLeft': { const m = unit.moves.find(x => x.id === c.moveId); return !!m && m.uses > 0 && m.uses - (unit.uses[c.moveId] || 0) === (c.n || 0); }
@@ -1270,7 +1278,7 @@
     }
   }
 
-  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、超級進化、下次增強的高低；只看這組拍組自己，所以不用 state）成立時換掉的欄位
+  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、超級進化、下次增強的高低、hasUse 指定招式的剩餘次數；只看這組拍組自己，所以不用 state）成立時換掉的欄位
   function moveInForm(unit, move) {
     if (unit.tera && move?.teraOverride) return { ...move, ...move.teraOverride, teraOverride: null };
     const o = move?.overrideIf;
