@@ -132,6 +132,10 @@ details.more > .in { display: grid; gap: var(--space-3xs); padding-bottom: var(-
 @media (min-width: 60rem) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); align-items: start; } }
 .unit { min-width: 0; }
 .unit-h { display: flex; align-items: center; gap: var(--space-2xs); width: 100%; min-height: 3rem; padding: var(--space-3xs) var(--space-sm); border: 0; border-radius: var(--radius-card); background: transparent; text-align: start; }
+.foe-portraits { display: inline-flex; flex: none; align-items: center; }
+.foe-portraits img { width: 2rem; height: 2rem; object-fit: contain; }
+.foe-portraits img + img { margin-inline-start: -.35rem; }
+@media (max-width: 25rem) { .foe-portraits img { width: 1.6rem; height: 1.6rem; } }
 button.unit-h { cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
 button.unit-h:hover .nm { color: var(--color-accent); }
 button.unit-h:active { background: var(--color-fill); }
@@ -364,6 +368,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="level-picker.js"></script>
 <script src="data/pasio-towers.js" charset="utf-8"></script>
 <script src="data/gym5.js" charset="utf-8"></script>
+<script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs/10250800000.js" charset="utf-8"></script>
 <script src="data/pairs/10012900000.js" charset="utf-8"></script>
 <script src="data/pairs/10242410001.js" charset="utf-8"></script>
@@ -1022,7 +1027,10 @@ function openingFlag(fk, label, overrides, key, base, icon = key) {
 const ovRow = (label, changed, baseText, control, hint) => h('div', { class: 'rowc' }, h('span', { class: 'lab' }, label, changed ? h('small', null, `開場是 ${baseText}`) : hint ? h('small', { class: 'is-hint' }, hint) : null), control);
 
 function unitHead(kind, id, pos, name, sum, open, form) {
-  const kids = [h('span', { class: 'pos' }, pos), h('span', { class: 'nm' }, name), formBadge(form), sum ? h('span', { class: 'sum num' }, sum) : null];
+  const portraits = kind === 'foe' && S.mode === 'gym' && typeof Gym5Portraits !== 'undefined' && Gym5Portraits?.[S.leader]?.[name];
+  const icons = portraits && h('span', { class: 'foe-portraits', 'aria-hidden': 'true' },
+    portraits.map(actor => h('img', { src: 'data/foes/' + actor + '.png', alt: '', onerror: e => e.currentTarget.remove() })));
+  const kids = [h('span', { class: 'pos' }, pos), icons, h('span', { class: 'nm' }, name), formBadge(form), sum ? h('span', { class: 'sum num' }, sum) : null];
   if (WIDE.matches) return h('div', { class: 'unit-h' }, kids);
   return h('button', { type: 'button', class: 'unit-h', 'aria-expanded': String(open), 'data-fk': `head:${kind}:${id}`, onclick: () => { S.open[kind] = open ? null : id; render(); } },
     kids, h('span', { class: 'chev', 'aria-hidden': 'true' }, '▾'));
