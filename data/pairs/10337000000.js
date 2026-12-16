@@ -324,6 +324,7 @@
                   "eva"
                 ],
                 "n": -1,
+                "sameStat": true,
                 "times": 2
               }
             ]

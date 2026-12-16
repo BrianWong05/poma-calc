@@ -1302,7 +1302,8 @@
             "acc",
             "eva"
           ],
-          "n": -2
+          "n": -2,
+          "sameStat": true
         },
         {
           "op": "stat",
@@ -1317,6 +1318,7 @@
             "eva"
           ],
           "n": -2,
+          "sameStat": true,
           "chance": 0.5
         }
       ]
