@@ -300,4 +300,29 @@ t('招式和拍組招式的增強各設各的：招式用招式的分類（物�
   assert.deepStrictEqual(sy.sync.before, { kind: 'sync', stages: 0, seNext: false });
 });
 
+// ── 簡單比較（不選拍組）──
+t('簡單比較：原本的攻擊照彩豆的算，差距和計算器算出來的一樣', () => {
+  const atk = Number(cmp({}).move.best.lines.find(l => l[0] === '攻擊方')[1].match(/^攻擊 (\d+)/)[1]);   // 沒裝備，含石盤和主題技能
+  for (const [a, b] of [[{ stat: 80, pct: 0 }, { stat: 40, pct: 5 }], [{ stat: 60, pct: 10 }, { stat: 100, pct: 0 }], [{ stat: 60, pct: 5 }, { stat: 60, pct: 15 }]]) {
+    const [x, y] = [a, b].map(g => direct({ extra: { atk: g.stat }, gearPct: g.pct }, PUNCH));
+    const r = GM.duel(a, b, { lo: atk, mid: atk, hi: atk });
+    assert.ok(Math.abs(r.mid - (y / x - 1)) < 0.001, `${r.mid} ≠ ${y / x - 1}`);
+    assert.strictEqual(r.win, y > x ? 1 : 0);
+  }
+});
+t('簡單比較：兩套一樣就一樣強，威力 % 一樣就比攻擊，都不會換贏家', () => {
+  const g = (stat, pct) => ({ stat, pct });
+  assert.deepStrictEqual(GM.duel(g(60, 5), g(60, 5)), { win: null, lo: 0, mid: 0, hi: 0, flip: null });
+  const r = GM.duel(g(80, 5), g(60, 5));
+  assert.strictEqual(r.win, 0);
+  assert.strictEqual(r.flip, null);
+});
+t('簡單比較：攻擊高低會換贏家時寫出分界，低於分界是攻擊多的那一套強，A、B 對調也一樣', () => {
+  // (S＋80) ＝ (S＋50)×1.05 → S＝550
+  const a = { stat: 80, pct: 0 }, b = { stat: 50, pct: 5 };
+  assert.deepStrictEqual(GM.duel(a, b).flip, { at: 550, below: 0, above: 1 });
+  assert.deepStrictEqual(GM.duel(b, a).flip, { at: 550, below: 1, above: 0 });
+  assert.strictEqual(GM.duel(a, b).win, 0);   // 525 比 550 低
+});
+
 console.log(`\n${pass} passed`);

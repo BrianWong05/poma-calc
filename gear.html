@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="pair-picker.css">
 <style>
 /* 和傷害計算（index.html）、我的隊伍（teams.html）同一套樣式。
+ * 上面切換「簡單」和「詳細」。簡單：不選拍組，填 A、B 兩套裝備的數字，直接寫哪一套強、強幾 %。詳細的
  * 版面：拍組（從哪一隊開始、哪一格、比哪一招；選中那一格可以換拍組、改培養和石盤）→ 最強組合（招式、拍組招式各一張）→ 三個部位的候選裝備，每件下面直接寫它差多少。
  * 寬螢幕三個部位並排；窄螢幕上下排 */
 * { box-sizing: border-box; }
@@ -82,6 +83,15 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .action-option:hover, .action-option[aria-pressed="true"] { background: var(--color-fill); }
 .action-option[aria-pressed="true"] { border-color: var(--color-accent); }
 .action-option:focus-visible { outline-offset: -2px; }
+
+/* ── 簡單比較：A、B 兩套 ── */
+.mode { max-width: 20rem; margin-top: var(--space-2xs); }
+.duel { display: grid; gap: var(--space-sm); max-width: 40rem; margin-top: var(--space-md); padding: var(--space-sm); }
+.duel-in { display: grid; grid-template-columns: minmax(5.5rem, 1fr) repeat(2, minmax(0, 1.4fr)); align-items: center; gap: var(--space-2xs); font-size: var(--text-md); }
+.duel-in b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); text-align: center; }
+.duel-out { display: grid; gap: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); }
+@media (min-width: 40rem) { .duel-out { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.duel-out h2 { font-weight: 500; font-size: var(--text-md); }
 
 /* ── 拍組：哪一隊、哪一組、比哪一招 ── */
 .who { display: grid; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm) var(--space-sm); }
@@ -660,7 +670,8 @@ function h(tag, attrs, ...kids) {
 // 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move,
 //   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] }, conds: [對戰時成立的條件],
 //   field: { weather, terrain, zone, circles: [{ region, cat, level }] }（場上改過的才有，沒有的照開場）,
-//   boosts: { move|sync: { up: 下次招式／拍組招式威力增強的階數, seNext: 下次效果絕佳威力提升 } }（改過的才有，沒有的照開場） }。
+//   boosts: { move|sync: { up: 下次招式／拍組招式威力增強的階數, seNext: 下次效果絕佳威力提升 } }（改過的才有，沒有的照開場）,
+//   mode: 'simple'|'full'（簡單／詳細）, duel: { cat: 'phys'|'spec', sets: [{ main: 手繩攻擊或領巾特攻, pin: 胸針, move: 招式 %, sync: 拍組招式 % } ×2] } }。
 // 截圖加入的裝備多了 tags（標籤 id）、skills（技能 id）：招式 %、拍組招式 % 不用填，照拍組、招式和 conds 從技能算（gear-model.js 的 fires）
 // 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿；在這一頁換拍組、改培養只存在 over，不寫回去
 const GEAR_KEY = 'gym5-gear-v1', SCAN_KEY = 'gym5-gear-scan-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
@@ -694,6 +705,11 @@ function loadGear() {
       const b = obj(obj(d.boosts)[k]);
       return [k, { ...(Number.isInteger(b.up) && b.up >= 0 && b.up <= 10 ? { up: b.up } : {}), ...(typeof b.seNext === 'boolean' ? { seNext: b.seNext } : {}) }];
     })),
+    mode: d.mode === 'full' ? 'full' : 'simple',
+    duel: { cat: obj(d.duel).cat === 'spec' ? 'spec' : 'phys', sets: [0, 1].map(i => {
+      const x = obj(arr(obj(d.duel).sets)[i]);
+      return { main: num(x.main ?? 60), pin: num(x.pin), move: num(x.move), sync: num(x.sync) };
+    }) },
   };
 }
 let D = loadGear(), saveFailed = false, focusNext = null;
@@ -773,6 +789,7 @@ function takeScan() {
   if (!got.length) return false;
   change('scan', 'scan', `已從截圖加入 ${got.length} 件裝備：` + GM.SLOTS.map(s => `${s.zh} ${got.filter(x => x.slot === s.key).length} 件`).join('、') + '。', () => {
     for (const { slot, gear } of got) D.gear[slot].push({ id: newId(), name: freeName(D.gear[slot]), ...gear });
+    D.mode = 'full';   // 候選清單在「詳細」那邊
   });
   return true;
 }
@@ -1087,11 +1104,49 @@ function gearCol(R, s) {
     h('div', { class: 'line' }, h('button', { type: 'button', class: 'btn', 'data-fk': `add:${s.key}`, onclick: () => addGear(s) }, `＋ 新增${s.zh}`)));
 }
 
+// ── 簡單比較：不選拍組，A、B 兩套直接比（GM.duel）──
+function duelView() {
+  const { cat, sets } = D.duel, stat = cat === 'phys' ? 'atk' : 'spa', statZh = GM.STAT_ZH[stat];
+  const main = GM.SLOTS[cat === 'phys' ? 0 : 1], AB = ['A 套', 'B 套'];
+  const row = (label, control) => [h('span', null, label), sets.map((x, i) => control(x, i, `${AB[i]}・${label}`))];
+  const statRow = (s, k) => row(s.zh + statZh, (x, i, label) => sel(`duel:${i}:${k}`, label, x[k],
+    GM.statOptions(s.key, stat, x[k]).map(v => [v, v ? `+${v}` : '沒有']), v => { x[k] = Number(v); }));
+  const pctRow = (label, k) => row(label, (x, i, l) => numIn(`duel:${i}:${k}`, l, x[k], 0, 45, v => { x[k] = v; }));
+  const pct = v => { const p = Math.abs(v) * 100; return `${p.toFixed(p < 1 ? 2 : 1)}%`; };
+  const result = (title, k) => {
+    const r = GM.duel(...sets.map(x => ({ stat: x.main + x.pin, pct: x[k] })));
+    return h('div', null, h('h2', null, title),
+      h('p', { class: 'big' }, h('b', null, r.win == null ? '一樣強' : `${AB[r.win]}強 ${pct(r.mid)}`)),
+      r.flip ? h('p', { class: 'warn' }, `要看拍組：原本的${statZh}低於 ${r.flip.at} 是 ${AB[r.flip.below]}強，高於 ${r.flip.at} 是 ${AB[r.flip.above]}強。`)
+        : r.win != null && pct(r.lo) !== pct(r.hi) ? h('p', { class: 'note' }, `原本的${statZh} ${GM.TYPICAL.lo} 的拍組強 ${pct(r.lo)}，${GM.TYPICAL.hi} 的強 ${pct(r.hi)}。`) : null);
+  };
+  return h('section', { class: 'duel card', 'aria-label': '兩套裝備比較' },
+    seg('duel:cat', '招式的分類', cat, [['phys', '物理招式'], ['spec', '特殊招式']], v => { D.duel.cat = v; }),
+    h('div', { class: 'duel-in' }, h('span'), AB.map(t => h('b', null, t)),
+      statRow(main, 'main'), statRow(GM.SLOTS[2], 'pin'), pctRow('招式 %', 'move'), pctRow('拍組招式 %', 'sync')),
+    h('div', { class: 'duel-out' }, result('招式', 'move'), result('拍組招式', 'sync')),
+    h('p', { class: 'note' }, `兩個 % 填這一套三件裝備會發動的技能加總。結果用不含裝備的${statZh} ${GM.TYPICAL.mid} 計算（Lv 200、6★EX 拍組的中間值）；碰到單發傷害上限時例外。要指定拍組或一次比很多件，請切到「詳細」。`));
+}
+
 function render() {
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   focusNext = null;
   for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];
   if (U.done && U.done.after !== snapshot()) U.done = null;
+  app.replaceChildren(h('div', { class: 'page' },
+    h('header', { class: 'top' }, h('h1', null, '裝備比較'),
+      siteNav(h, 'gear')),
+    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。') : null,
+    h('div', { class: 'mode' }, seg('mode', '比較方式', D.mode, [['simple', '簡單'], ['full', '詳細']], v => { D.mode = v; })),
+    D.mode === 'simple' ? duelView() : fullView()));
+  for (const w of app.querySelectorAll('.hexwrap')) {
+    const core = w.querySelector('.is-core');
+    HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
+    [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
+  }
+  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function fullView() {
   const teams = loadTeams();
   const src = teams.find(t => t.id === D.src);
   const base = src ? src.team : calcTeam();
@@ -1103,10 +1158,7 @@ function render() {
   if (team[cur]) {
     try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: D.conds, field: D.field, boosts: D.boosts }); } catch (e) { error = e.message; }
   }
-  app.replaceChildren(h('div', { class: 'page' },
-    h('header', { class: 'top' }, h('h1', null, '裝備比較'),
-      siteNav(h, 'gear')),
-    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。') : null,
+  return [
     who(teams, base, team, cur, R),
     error ? h('p', { class: 'notice is-warn', role: 'alert' }, '算不出來：' + error) : null,
     R ? fieldCard(R) : null,
@@ -1118,13 +1170,7 @@ function render() {
       h('div', { class: 'trio' }, GM.SLOTS.map(s => gearCol(R, s))),
       h('p', { class: 'notice' }, '手動新增的裝備，招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
         + '每件下面的差距是跟同部位最強的那件比，另外兩個部位用最強組合裡的那兩件。'),
-      h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。'))));
-  for (const w of app.querySelectorAll('.hexwrap')) {
-    const core = w.querySelector('.is-core');
-    HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
-    [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
-  }
-  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+      h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。'))];
 }
 // 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀
 window.addEventListener('storage', e => { if (e.key === GEAR_KEY || e.key === null) D = loadGear(); render(); });
