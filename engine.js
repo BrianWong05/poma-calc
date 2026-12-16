@@ -809,6 +809,13 @@
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
     const statShown = new Set();
     for (let ef of effects) {
+      // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
+      if (ef.perHit) {
+        const { perHit, ...single } = ef;
+        const hits = baseCtx.move.hits || baseCtx.move.hitCount || 1;
+        for (let i = 0; i < hits; i++) applyEffects(state, actor, [single], baseCtx);
+        continue;
+      }
       let ctx = baseCtx;
       if (ef.hitTargetIf) {
         ctx = { ...baseCtx, hitTargets: matchingHits(state, actor, ef.hitTargetIf, baseCtx) };
@@ -968,7 +975,7 @@
         case 'freeNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.freeNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次計量槽消耗０`); break;
         case 'syncCd': {
           const before = state.syncCd;
-          state.syncCd = Math.max(0, state.syncCd + effN(state, ef, actor, ctx));
+          cutSyncCd(state, -effN(state, ef, actor, ctx));
           note(state, `${src}拍組倒數 ${before}→${state.syncCd}`);
           break;
         }
@@ -1151,6 +1158,16 @@
   }
   function whoZh(who, actor) { return who === 'self' ? actor.name : who === 'allies' ? '我方全體' : who === 'otherAllies' ? '其他隊友' : '隊友'; }
 
+  // 拍組倒數減少 n。「封印狀態下…所需的行動數減少Ｎ次時」開放的招式照實際減少的數字累計：倒數已經是 0 就沒有減少，那一招剩餘次數是 0 時也不累計（彼特的說明）
+  function cutSyncCd(state, n) {
+    const before = state.syncCd;
+    state.syncCd = Math.max(0, before - n);
+    for (const u of state.units) {
+      const m = u?.moves.find(x => x.requires?.k === 'syncCuts');
+      if (m && !(m.uses && (u.uses[m.id] || 0) >= m.uses)) u.syncCuts = (u.syncCuts || 0) + before - state.syncCd;
+    }
+  }
+
   const teamMoveCount = (state, c) => (c.trainer ? state.movesUsed : state.pokemonMoves) || 0;
 
   // ───────────────────────── 條件 ─────────────────────────
@@ -1174,8 +1191,8 @@
       case 'faintedAllies': return state.units.filter(u => u && u.ko).length === c.n;
       case 'multipleAllies': return state.units.filter(alive).length >= 2;
       case 'ownSyncUsed': return !!unit.firstSyncDone;
-      case 'specialBoost': return unit.upNext.spec > 0;
-      case 'physBoost': return unit.upNext.phys > 0;
+      case 'specialBoost': return unit.upNext.spec >= (c.n || 1);
+      case 'physBoost': return unit.upNext.phys >= (c.n || 1);
       case 'physBoostHigher': return unit.upNext.phys > unit.upNext.spec;
       // 自己的型態：招式和它觸發的效果看出招當下的（ctx.form），打完才換型態的不影響這一招
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
@@ -1206,12 +1223,13 @@
       case 'targetStatusKind': return tgt && liveStatus(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
       case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
       case 'targetRebuff': return tgt && Object.values(tgt.rebuff).some(n => n < 0);
-      case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && Object.values(e.rebuff).some(n => n < 0));
+      case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && (c.type ? e.rebuff[c.type] < 0 : Object.values(e.rebuff).some(n => n < 0)));
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
       case 'ownActions': return Object.values(unit.casts || {}).reduce((a, b) => a + b, 0) >= c.n;   // 「自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時」
-      case 'ownHits': case 'teamHits': return (unit[c.k] || 0) >= c.n;   // 「封印狀態下自己／我方使出招式攻擊命中Ｎ次時」
+      case 'ownHits': case 'teamHits': case 'syncCuts': return (unit[c.k] || 0) >= c.n;   // 「封印狀態下自己／我方使出招式攻擊命中Ｎ次時」「…發動拍組招式所需的行動數減少Ｎ次時」
+      case 'foeHits': return !state.cfg.foeActs || (unit.foeHits || 0) >= c.n;   // 「受到Ｎ次招式攻擊時」；對手不出招就算不出來，當作成立
       // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方使出Ｎ次招式時」），訓練家招式和道具也算
       case 'teamMoves': return teamMoveCount(state, c) - (unit.teamMovesAtSeal || 0) >= c.n;
       case 'teamSyncUsed': return state.syncCount > 0;
@@ -1224,7 +1242,10 @@
       case 'targetBreak': return tgt && tgt.brk[c.cat || 'phys'] > 0;
       case 'unscathed': return unit.hpPct >= 100;
       case 'mega': return unit.mega;
-      case 'selfStatUp': return unit.stages[c.stat] > 0;
+      case 'teamMega': return state.units.some(u => u?.mega);
+      case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
+      case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
+      case 'statUpTotal': return STAT_KEYS.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」
       case 'firstUse': return !ctx.notFirst;
       case 'usesLeft': { const m = unit.moves.find(x => x.id === c.moveId); return !!m && m.uses > 0 && m.uses - (unit.uses[c.moveId] || 0) === (c.n || 0); }
       case 'zone': return state.field.zone && (!c.type || state.field.zone.type === c.type);
@@ -1257,7 +1278,7 @@
     }
   }
 
-  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、超級進化、下次增強的高低；只看這組拍組自己，所以不用 state）成立時換掉的欄位
+  // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、超級進化、下次增強的高低、hasUse 指定招式的剩餘次數；只看這組拍組自己，所以不用 state）成立時換掉的欄位
   function moveInForm(unit, move) {
     if (unit.tera && move?.teraOverride) return { ...move, ...move.teraOverride, teraOverride: null };
     const o = move?.overrideIf;
@@ -1966,7 +1987,7 @@
     // 拍組倒數
     const countsCd = kind === 'move' || (kind === 'trainer' && cfg.trainerMoveCountsCd) || (kind === 'max' && cfg.maxMoveCountsCd);
     if (countsCd && kind !== 'sync') {
-      state.syncCd = Math.max(0, state.syncCd - 1);
+      cutSyncCd(state, 1);
     }
 
     // 被動觸發
@@ -2014,8 +2035,9 @@
       // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己是在封印前使出的，不算
       u.ownHits = (u.ownHits || 0) + landedHits;
       for (const o of state.units) if (o) o.teamHits = (o.teamHits || 0) + landedHits;
-      if (['ownHits', 'teamHits'].includes(move.requires?.k)) u[move.requires.k] = 0;
-      if (move.requires?.reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
+      const { k, reseal } = move.requires || {};
+      if (['ownHits', 'teamHits', 'syncCuts'].includes(k) || (k === 'foeHits' && reseal)) u[k] = 0;
+      if (k === 'teamMoves' && reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
       fire(state, u, 'afterMove', ctx);
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）
@@ -2128,6 +2150,7 @@
     let targets = [];
     if (isSync || m.target === '全體') targets = us;
     else if (m.target === '單體') targets = [alive(state.units[POS_IDX[pos]]) ? state.units[POS_IDX[pos]] : us[0]];
+    if (isAttack && !isSync) for (const u of targets) u.foeHits = (u.foeHits || 0) + 1;
     const out = [], dropped = [];
     const gym = state.setup.gym;
     for (const fx of (gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
@@ -2315,7 +2338,7 @@
   function ex6Effect(state, u, role) {
     switch (role) {
       case 'support': state.syncBuff += 1; note(state, '［6★EX 輔助型］氣魄額外+1'); break;
-      case 'sprint': state.syncCd = Math.max(0, state.syncCd - 3); note(state, `［6★EX 速戰型］拍組倒數−3 → ${state.syncCd}`); break;
+      case 'sprint': cutSyncCd(state, 3); note(state, `［6★EX 速戰型］拍組倒數−3 → ${state.syncCd}`); break;
       case 'multi': if (u.pair.type) for (const e of Object.values(state.enemies)) if (!e.ko) e.rebuff[u.pair.type] = clamp((e.rebuff[u.pair.type] || 0) - 1, -3, 3); note(state, `［6★EX 複合型］對手${TYPE_ZH[u.pair.type]}屬性抵抗−1`); break;
       default: break;
     }

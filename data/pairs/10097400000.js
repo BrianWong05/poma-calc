@@ -167,6 +167,11 @@
         "gauge": 2,
         "uses": 0,
         "target": "oppAll",
+        "requires": {
+          "k": "syncCuts",
+          "n": 3
+        },
+        "requiresLabel": "封印狀態下自己的隊伍發動拍組招式所需的行動數減少３次時",
         "alwaysCrit": true,
         "noSpread": true,
         "onHit": [
@@ -183,7 +188,7 @@
             "who": "allies"
           }
         ],
-        "notes": "開放條件「封印狀態下自己的隊伍發動拍組招式所需的行動數減少３次時」引擎沒有對應機制（沒有累計減拍次數），未模擬，這個招式一直當作已開放；封印條件（使出後再度封印）也未模擬。「除了特定情況之外，只要攻擊命中就必定會擊中要害」編成 alwaysCrit；攻擊必定會命中（accuracy 100，引擎本來就假設命中）。"
+        "notes": "開放條件「封印狀態下自己的隊伍發動拍組招式所需的行動數減少３次時」、封印條件「使出此招式時」以 syncCuts 表示。「除了特定情況之外，只要攻擊命中就必定會擊中要害」編成 alwaysCrit；攻擊必定會命中（accuracy 100，引擎本來就假設命中）。"
       },
       {
         "id": 10974,
@@ -1097,7 +1102,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 衝刺型（Trainer.role 4，引擎 sprint）。這個拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 輔助型取自 PoMaTools（meta.exRole 2，v2.70 才開放）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2025-01-31 取自 PoMaTools 的 _startDate（1738303200000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null，也沒有 megaScale／teraScale。",
       "「神奧的分析」（Move 表 u3 = 2、使用次數 2、消耗計量槽 2）是道具類招式（group item）：提高我方全體下次特殊招式威力增強 1 階，並讓我方場地變成神奧鬥陣（特殊）（key sinnoh_spec，隊伍裡神奧標籤的拍組越多等級越高，最多 4 對）。「謝謝……！」是訓練家招式（不耗計量槽，使用次數 1 次），石盤上綁在它身上的被動（招式後招式次數回復２、招式後下次效果絕佳威力↑Ｇ９）依規則用 afterTrainer 加 moveId。",
-      "「祝福之種子閃光」是同步招式（buddy）：開放條件「封印狀態下自己的隊伍發動拍組招式所需的行動數減少３次時」引擎沒有對應機制，未模擬，一律當作已開放；封印條件也未模擬。「只要攻擊命中就必定會擊中要害」編成 alwaysCrit，「即使對象為複數，招式的威力也不會降低」編成 noSpread。",
+      "「祝福之種子閃光」是同步招式（buddy）：開放條件「封印狀態下自己的隊伍發動拍組招式所需的行動數減少３次時」、封印條件「使出此招式時」以 syncCuts 表示。「只要攻擊命中就必定會擊中要害」編成 alwaysCrit，「即使對象為複數，招式的威力也不會降低」編成 noSpread。",
       "被動「能確切感受的溫柔之心」的「首次將我方場地變成神奧鬥陣（特殊）時」以 selfSetCircle 加 firstForTrigger 與 setField 條件表示（拍組倒數 −3、特攻 +4 階）；神奧鬥陣（特殊）時間延長３ = 30 秒。",
       "沒有模擬的效果：鬥陣時 HP 回復（只影響我方 HP）、神奧鬥陣的減傷。被動「下降機率提升２」（22010302）依「等級＋1」約定編成 ×３（種子閃光降低特防 40% → 100%），是推測。",
       "「種子閃光」降特防（40%）、石盤「招式後招式計量槽增加２」（30%）、「招式後招式次數回復２」（30%）都是有機率的效果，依「有機率的追加效果」設定表示（預設當作沒發生）。",

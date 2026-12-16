@@ -159,12 +159,25 @@
         "target": "oppAll",
         "noSpread": true,
         "requires": {
-          "k": "circle",
-          "key": "kalos_spec"
+          "k": "or",
+          "of": [
+            {
+              "k": "circle",
+              "key": "kalos_phys"
+            },
+            {
+              "k": "circle",
+              "key": "kalos_spec"
+            },
+            {
+              "k": "circle",
+              "key": "kalos_def"
+            }
+          ]
         },
-        "requiresLabel": "需要卡洛斯鬥陣",
+        "requiresLabel": "我方場地變成任一卡洛斯鬥陣時",
         "chargeUnless": "sunny",
-        "notes": "其他卡洛斯鬥陣、超級進化後跳過蓄力及減傷場地倍率尚未模擬。"
+        "notes": "超級進化後跳過蓄力及減傷場地倍率尚未模擬。"
       },
       {
         "id": 13670,

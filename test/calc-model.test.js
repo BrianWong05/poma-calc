@@ -868,4 +868,17 @@ t('行動前把自己設成灼傷：剛石（表演服）的異常時威力提�
   assert.strictEqual(on.hits.center.lines.find(l => l[0] === '攻擊方')[1], off.hits.center.lines.find(l => l[0] === '攻擊方')[1]);
 });
 
+t('同步招式的開放條件：對手不出招，「受到招式攻擊」當作已開放；「行動數減少３次」要先行動３次才不再提醒', () => {
+  const run = (id, ...keys) => {
+    const r = M.run(ctx({ leader: 'brock', rules: [], pairs: { [id]: require(`../data/pairs/${id}.js`) }, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], actions: keys.map(k => ({ slot: 0, key: 'm' + k, target: 'center', ally: 0 })) }));
+    const last = r.steps.at(-1);
+    return [last.dmg > 0, last.warn.filter(w => w.includes('開放'))];
+  };
+  assert.deepStrictEqual(run('10302000000', 6057), [true, []]);   // 辛俐
+  const label = '尚未開放（封印狀態下自己的隊伍發動拍組招式所需的行動數減少３次時），已按開放後計算傷害';   // 米依（2025春季）
+  const other = require('../data/pairs/10097400000.js').moves.find(m => m.group === 'move').id;
+  assert.deepStrictEqual(run('10097400000', other, other, 6106), [true, [label]]);
+  assert.deepStrictEqual(run('10097400000', other, other, other, 6106), [true, []]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

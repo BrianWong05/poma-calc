@@ -174,19 +174,14 @@
         "uses": 0,
         "target": "opp1",
         "requires": {
-          "k": "and",
-          "of": [
-            {
-              "k": "selfStatUp",
-              "stat": "def"
-            },
-            {
-              "k": "selfStatUp",
-              "stat": "spd"
-            }
-          ]
+          "k": "statSum",
+          "stats": [
+            "def",
+            "spd"
+          ],
+          "n": 6
         },
-        "requiresLabel": "自己的防禦和特防都在提高狀態",
+        "requiresLabel": "自己的防禦和特防總計為６階段以上時",
         "powerByStatStage": "def",
         "onHit": [
           {
@@ -210,7 +205,7 @@
             "stat": "spd"
           }
         ],
-        "notes": "開放條件「自己的防禦和特防總計為６階段以上時」、封印條件「總計為５階段以下時」：引擎沒有能力階段總和的條件，用「防禦和特防都在提高狀態」近似（蓄力和「上場時防禦特防提升３」都是兩項同時 +3，總計 6，實際上兩者一致）；使出後兩項都被消耗，所以要再使出蓄力才能再開放。「防禦或特防提高得越多，威力就越大」遊戲資料沒有倍率數字，依引擎既有的 powerByStatStage（每階 +16.7%、最多 ×2）以防禦階數估算，防禦和特防同步提高所以結果相同。"
+        "notes": "「防禦或特防提高得越多，威力就越大」遊戲資料沒有倍率數字，依引擎既有的 powerByStatStage（每階 +16.7%、最多 ×2）以防禦階數估算，防禦和特防同步提高所以結果相同。"
       },
       {
         "id": 11406,
@@ -1280,7 +1275,7 @@
     "notes": [
       "拍組分類 master：Trainer 表 exclusivity 2；ScoutPickup 列出此拍組的 6 個 Scout（MasterFes／SuperTicket）includePairTypes 都只有 MasterFair；PoMaTools meta.exclusivity 999。體系 輔助型／EX體系 場地型（Trainer.role 2、PoMaTools meta.exRole 5；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi）。首次推出日期 2024-12-31 取自 PoMaTools 的 _startDate（1735657200000，UTC 15:00），資料版本 brybry 2.75。",
       "被動「坂木的慾望」（變化招式只提高自己的能力時改為我方全體、提高階段變成３倍）引擎沒有對應機制，改把結果直接編在「蓄力」的效果上（我方全體防禦 +3、特防 +3），並用 afterMove（cat status）編碼「使出變化招式時我方全體下次拍組招式威力增強２階段」。",
-      "咬碎・暴食的開放條件（防禦和特防總計６階段以上）用「防禦和特防都在提高狀態」近似，威力倍率沿用 powerByStatStage（每階 +16.7%、最多 ×2）的既有編碼，遊戲資料沒有給數字。使出後防禦和特防被消耗（clearPositiveStat）。",
+      "咬碎・暴食的開放條件（防禦和特防總計６階段以上）以 statSum 表示，威力倍率沿用 powerByStatStage（每階 +16.7%、最多 ×2）的既有編碼，遊戲資料沒有給數字。使出後防禦和特防被消耗（clearPositiveStat）。",
       "慾望無盡的「下次吸引全體招式狀態」、吞下・暴飲的 HP 回復量依能力階段變化、石盤「無傷上場時挺住」「拍組招式後附帶回復」都只影響我方 HP 或對手的攻擊目標，未編碼。",
       "「招式後招式計量槽增加３」是 40% 機率、「招式後招式次數回復２」是 30% 機率，依「有機率的追加效果」設定表示；「威力提升」等百分比用階級 × 10%（FORMAT.md 的規則）。",
       "石盤「上場時防禦特防提升３」「寶可夢出招後速度↑Ｇ９」「蓄力：招式後賦予拍組招式增強」等以 battleStart／afterMove 觸發編碼；「解除妨害狀態」「解除異常狀態」用 cureFirst，「灼傷無效」用 immune。",
