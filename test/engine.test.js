@@ -2893,7 +2893,7 @@ t('隨機降能力：招式看對手防禦的特殊主力（卡露妮（鎧甲�
   const run = setup => {
     const st = battle(null, { leader: 'blaine', pairs, team: [diantha, mate].map(pairId => ({ pairId, level: 200, moveLevel: 5 })).concat(null), config: { foeActs: false, gaugeStart: 6, randomAssume: 'best', chanceAssume: 'apply' } });
     const [d, m] = st.units, e = st.enemies.center, sword = () => E.calcDamage(st, d, d.moves.find(x => x.id === 548), 'center', { forceCrit: false }).avg;
-    if (setup) setup(e);
+    if (setup) Object.values(st.enemies).forEach(setup);
     const before = sword(), r = E.act(st, { slot: 1, kind: 'move', moveId: m.moves.find(x => x.name === '岩崩').id, target: 'center' });
     return { def: e.stages.def || 0, spd: e.stages.spd || 0, gain: sword() / before, events: r.events.join(' / ') };
   };
@@ -3029,6 +3029,81 @@ t('真的隨機抽：同一個種子結果相同，換種子會抽到不同能�
   assert.ok(seen.size >= 5, `40 個種子只抽到 ${seen.size} 種能力`);
   const three = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 3 })], cfg(3));
   assert.strictEqual(drops(three).reduce((a, b) => a + b, 0), -3);
+});
+
+// 說明寫「（降低全體的相同能力。）」：同一次所有對手降同一種
+const foeDrops = st => Object.values(st.enemies).map(e => SEVEN.map(k => e.stages[k] || 0));
+const dropAll = (extra, who = 'opps') => onHit({ op: 'stat', who, randomStat: SEVEN, n: -1, sameStat: true, ...extra });
+
+t('隨機降全體相同能力：擲骰時所有對手抽到同一種，發揮Ｎ次每次各自抽；沒有寫相同能力就各自抽', () => {
+  const cfg = seed => ({ config: { randomAssume: 'roll', randomSeed: seed } });
+  const seen = new Set();
+  let apart = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const r = rndAct([dropAll({ times: 2 })], cfg(seed)), [a, b, c] = foeDrops(r.st);
+    assert.deepStrictEqual([b, c], [a, a], `種子 ${seed}`);
+    assert.strictEqual(a.reduce((x, y) => x + y, 0), -2);
+    assert.strictEqual(r.events.match(/擲骰抽到/g).length, 1);
+    seen.add(String(a));
+    const [x, y, z] = foeDrops(rndAct([dropAll({ sameStat: false })], cfg(seed)).st);
+    if (String(x) !== String(y) || String(y) !== String(z)) apart++;
+  }
+  assert.ok(seen.size > 7, `只抽到 ${seen.size} 種組合`);   // 超過 7 種代表兩次有抽到不同能力
+  assert.ok(apart > 20, `${apart} 次各自不同`);
+});
+
+t('隨機降全體相同能力：當作最有利時所有對手選同一種，有一個對手還能降就算能降', () => {
+  const stats = (r, k) => Object.values(r.st.enemies).map(e => e.stages[k] || 0);
+  const spec = f => ({ setup: st => { st.units[0].base.spa = 500; f?.(Object.values(st.enemies), st); } });
+  // 有一個對手的特防已經 −6：其他對手還能降，大家照樣是特防
+  const one = rndAct([dropAll()], spec(([e]) => { e.stages.spd = -6; }));
+  assert.deepStrictEqual([stats(one, 'spd'), stats(one, 'def')], [[-6, -1, -1], [0, 0, 0]]);
+  assert.strictEqual(one.events.match(/當作抽到/g).length, 1);
+  assert.match(one.events, /隨機抽選，當作抽到特防( |$)/);
+  // 大家的特防都 −6：改抽隊伍條件用得到、還有對手沒被降的速度
+  const speCond = { name: '對手速度下降時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatDown', stat: 'spe' } }] };
+  const full = foes => foes.forEach(e => { e.stages.spd = -6; });
+  const next = rndAct([dropAll(), speCond], spec(foes => { full(foes); foes[0].stages.spe = -1; }));
+  assert.deepStrictEqual(stats(next, 'spe'), [-2, -1, -1]);
+  assert.match(next.events, /特防已經 −6，當作抽到速度（隊伍條件用得到）/);
+  // 大家都已經降過速度：沒有對傷害有利的選項
+  const none = rndAct([dropAll(), speCond], spec(foes => { full(foes); foes.forEach(e => { e.stages.spe = -1; }); }));
+  assert.deepStrictEqual(stats(none, 'spe'), [-1, -1, -1]);
+  assert.match(none.events, /特防已經 −6，隨機抽選的效果沒有對傷害有利的選項/);
+  // 發揮Ｎ次：最有餘裕的對手也到 −6 之後，剩下的次數才改抽別的
+  const times = rndAct([dropAll({ times: 3 }), speCond], spec(([a, b, c]) => { a.stages.spd = -6; b.stages.spd = -5; c.stages.spd = -4; }));
+  assert.deepStrictEqual([stats(times, 'spd'), stats(times, 'spe')], [[-6, -6, -6], [-1, -1, -1]]);
+  assert.match(times.events, /當作抽到特防×2、速度（隊伍條件用得到）/);
+  // 防禦不會降低的館主
+  assert.match(rndAct([dropAll()], { leader: 'brock' }).events, /防禦不會降低，隨機抽選的效果沒有對傷害有利的選項/);
+});
+
+t('隨機降對手能力：對手已經全部倒下時不抽，也不寫紀錄', () => {
+  for (const randomAssume of ['best', 'roll']) for (const sameStat of [true, false]) {
+    const r = rndAct([dropAll({ sameStat }, 'hitTargets')], { config: { randomAssume }, setup: st => { st.units[0].base.atk = 500; st.enemies.center.hp = 1; } });
+    assert.ok(r.e.ko);
+    assert.strictEqual(r.st.rolls || 0, 0);
+    assert.doesNotMatch(r.events, /隨機抽選|擲骰抽到/);
+  }
+});
+
+t('說明寫「相同能力」的隨機能力效果都有 sameStat，沒有寫的都沒有', () => {
+  const wrong = [], seen = new Set();
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const walk = (x, desc) => {
+      if (!x || typeof x !== 'object') return;
+      const d = typeof x.desc === 'string' ? x.desc : desc;
+      if (x.randomStat) {
+        if (x.sameStat) seen.add(f.slice(0, -3));
+        if (/相同能力/.test(d) !== !!x.sameStat) wrong.push(`${f} ${d}`);
+      }
+      for (const v of Object.values(x)) walk(v, d);
+    };
+    walk(p, '');
+  }
+  assert.deepStrictEqual(wrong, []);
+  for (const id of ['10002900000', '10335000000', '10337000000', '10357000000']) assert.ok(seen.has(id), id);
 });
 
 t('真的隨機抽：隨機狀態、物理或特殊、追加效果清單都會抽', () => {
@@ -4271,6 +4346,36 @@ const formBattle = (id, opts) => { const st = tough(fxBattle(id, { grid: [], ...
 const cellsOf = (id, ...names) => names.map(n => { const c = realPair(id).grid.find(x => x.name === n); assert.ok(c, `${id} ${n}`); return c.cell; });
 const unlock6 = st => { st.units[0].teamHits = 10; return st; };   // 「我方使出招式攻擊命中１０次時」
 const upOf = st => [st.units[0].upNext.phys, st.units[0].upNext.spec];
+
+t('琴音（冠軍）、八朔、寇沙、烏栗：打全體時所有對手降同一種能力', () => {
+  const run = (id, moveId, grid, config) => {
+    const st = tough(battle(realPair(id), {
+      team: [{ pairId: id, level: 150, moveLevel: 5, grid }, null, null], pairs: { [id]: realPair(id) },
+      // ５０％ 的追加次數設成一定發生；館主的對手不限能力
+      leader: 'blaine', config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, chanceAssume: 'apply', ...config },
+    }));
+    for (const e of Object.values(st.enemies)) e.status.burn = { until: Infinity, acts: Infinity };
+    if (moveId === 6202) trainerMove(st, 19160, 0);   // 自己使出１次招式後才開放
+    useMove(st, moveId);
+    return foeDrops(st);
+  };
+  for (const [id, moveId, total, ...cells] of [
+    ['10002900000', 6202, -2, '攻擊灼傷中的對手時同一能力２↓９'],
+    ['10335000000', 784, -2], ['10337000000', 157, -2],
+    ['10357000000', 4041, -4],   // 兩次各抽一種
+  ]) {
+    const grid = cellsOf(id, ...cells), base = run(id, moveId, grid, { randomAssume: 'skip' }), kinds = new Set();
+    const check = config => {
+      const diff = run(id, moveId, grid, config).map((d, i) => d.map((n, j) => n - base[i][j])), at = `${id} ${moveId} ${JSON.stringify(config)}`;
+      assert.deepStrictEqual(diff.slice(1), [diff[0], diff[0]], at);
+      assert.strictEqual(diff[0].reduce((a, b) => a + b, 0), total, at);
+      return String(diff[0]);
+    };
+    check({ randomAssume: 'best' });
+    for (let randomSeed = 1; randomSeed <= 12; randomSeed++) kinds.add(check({ randomAssume: 'roll', randomSeed }));
+    assert.ok(kinds.size > 3, `${id} ${moveId} 只抽到 ${kinds.size} 種`);
+  }
+});
 
 t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿爾套裝小銀回復最大 HP 的 50%', () => {
   for (const id of ['10007410000', '10119400000', '10133910000']) {

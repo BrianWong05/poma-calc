@@ -276,7 +276,8 @@
                   "acc",
                   "eva"
                 ],
-                "n": -2
+                "n": -2,
+                "sameStat": true
               }
             ]
           },
@@ -295,7 +296,8 @@
                   "acc",
                   "eva"
                 ],
-                "n": -2
+                "n": -2,
+                "sameStat": true
               }
             ]
           },
@@ -314,7 +316,8 @@
                   "acc",
                   "eva"
                 ],
-                "n": -2
+                "n": -2,
+                "sameStat": true
               }
             ]
           }

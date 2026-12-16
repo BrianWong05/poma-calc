@@ -619,7 +619,7 @@
   }
 
   // 「當作抽到對傷害最有利的」：
-  // 隨機降對手一種能力 → 每個對手、每一次各自選：隊伍主力（基礎攻擊或特攻最高的拍組）打物理就降防禦、打特殊就降特防（拍組招式有 defStat 就降那一項），
+  // 隨機降對手一種能力 → 每個對手、每一次各自選（寫明「相同能力」時所有對手選同一種）：隊伍主力（基礎攻擊或特攻最高的拍組）打物理就降防禦、打特殊就降特防（拍組招式有 defStat 就降那一項），
   //   那一項已經 −6 或不會降低時，改降隊伍條件用得到、對手還沒被降的能力，再來是隊上有人用得到的另一項防禦方能力，都沒有就不套用；
   // 隨機提高我方一種能力 → 各自攻擊或特攻較高的那一項，寫明「相同能力」時大家都照隊伍主力，已經 +6 就不套用；
   // 隨機狀態 → 有對手陷入得了（不免疫、還沒有）、隊伍條件最常用到的那一種，沒有就依混亂、畏縮、束縛、清單順序；
@@ -693,31 +693,33 @@
       const wanted = {};   // 隊伍條件「對手某能力下降時」用到的能力
       walkTeam(state, (x, inCond) => { if (inCond && x.k === 'targetStatDown') wanted[x.stat] = (wanted[x.stat] || 0) + 1; });
       const targets = enemiesFor(state, ef.who, ctx);
-      for (const e of targets) {
-        const stages = { ...e.stages };
-        const blocked = s => (stages[s] || 0) <= -6 || (s === 'def' && e.defDropImmune);
+      if (!targets.length) return;
+      // 每個對手各自選；寫明「相同能力」時所有對手選同一種，有一個對手還能降就算能降
+      for (const group of sameStat ? [targets] : targets.map(e => [e])) {
+        const stages = group.map(e => ({ ...e.stages }));
+        const blocked = s => group.every((e, j) => (stages[j][s] || 0) <= -6 || (s === 'def' && e.defDropImmune));
         const choose = () => {
           if (randomStat.includes(main) && !blocked(main)) return [main, ''];
-          const cond = randomStat.filter(s => wanted[s] && !((stages[s] || 0) < 0) && !blocked(s)).sort((a, b) => wanted[b] - wanted[a])[0];
+          const cond = randomStat.filter(s => wanted[s] && !stages.every(x => (x[s] || 0) < 0) && !blocked(s)).sort((a, b) => wanted[b] - wanted[a])[0];
           if (cond) return [cond, '隊伍條件用得到'];
           if (otherUsed && randomStat.includes(other) && !blocked(other)) return [other, '隊上有人用得到'];
           return [null];
         };
-        const why = randomStat.includes(main) && blocked(main) ? `${STAT_ZH[main]}${main === 'def' && e.defDropImmune ? '不會降低' : '已經 −6'}，` : '';
+        const why = randomStat.includes(main) && blocked(main) ? `${STAT_ZH[main]}${main === 'def' && group.every(e => e.defDropImmune) ? '不會降低' : '已經 −6'}，` : '';
         const picks = [];   // [能力, 理由, 次數]
         let left = 0;
         for (let i = 0; i < k; i++) {
           const [stat, reason] = choose();
           if (!stat) { left = k - i; break; }
-          stages[stat] = clamp((stages[stat] || 0) + per, -6, 6);
+          for (const x of stages) x[stat] = clamp((x[stat] || 0) + per, -6, 6);
           const p = picks.find(x => x[0] === stat);
           if (p) p[2]++; else picks.push([stat, reason, 1]);
         }
-        const name = targets.length > 1 ? e.mon : '';
+        const name = !sameStat && targets.length > 1 ? group[0].mon : '';
         if (!picks.length) { note(state, `${src}${name}${why}${NONE}`); continue; }
         const text = picks.map(([stat, reason, m]) => `${STAT_ZH[stat]}${m > 1 ? `×${m}` : ''}${reason ? `（${reason}）` : ''}`).join('、');
         note(state, `${src}隨機抽選，${name}${why}當作抽到${text}${left ? `，其餘 ${left} 次沒有對傷害有利的選項` : ''}`);
-        for (const [stat, , m] of picks) applyEffects(state, actor, [{ ...rest, who: 'target', stat, n: per * m }], { ...ctx, target: e.pos });
+        for (const [stat, , m] of picks) applyEffects(state, actor, [{ ...rest, who: sameStat ? ef.who : 'target', stat, n: per * m }], sameStat ? ctx : { ...ctx, target: group[0].pos });
       }
       return;
     }
@@ -776,9 +778,10 @@
     const n0 = effN(state, ef, actor, ctx);
     // 「依照降低的階段發揮相同次數」：每一次 ±1 各自抽
     const [k, n] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
-    if (!k || !n) return;
+    const foes = ENEMY_WHO.has(ef.who) && enemiesFor(state, ef.who, ctx);
+    if (!k || !n || (foes && !foes.length)) return;
     const groups = sameStat || ef.who === 'self' ? [[ef.who, ctx, '']]
-      : ENEMY_WHO.has(ef.who) ? enemiesFor(state, ef.who, ctx).map(e => ['target', { ...ctx, target: e.pos }, e.mon])
+      : foes ? foes.map(e => ['target', { ...ctx, target: e.pos }, e.mon])
         : unitsFor(state, actor, ef.who, ctx).map(u => ['allyTarget', { ...ctx, allyTarget: u.idx }, u.name]);
     for (const [who, c, name] of groups) {
       const drawn = Array.from({ length: k }, () => pick(randomStat));
