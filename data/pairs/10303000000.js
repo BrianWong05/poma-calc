@@ -121,7 +121,7 @@
         "onUse": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "paralysis"
           }
         ]

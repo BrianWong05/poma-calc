@@ -6719,6 +6719,17 @@ t('變化招式沒命中：不寫沒有發生的能力下降和屬性抵抗下�
   }
 });
 
+t('波琵「電磁波」：沒命中時對手不會麻痺', () => {
+  for (const [id, moveId, kind, hit] of [['10303000000', 86, 'paralysis', [1, 0]]]) {
+    const got = [false, true].map(miss => {
+      const st = missBattle(id, moveId), foes = FOES.map(p => st.enemies[p]).filter(Boolean);
+      E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+      return [foes.filter(e => e.status[kind]).length, foes.reduce((a, e) => a + (e.stages.acc || 0), 0)];
+    });
+    assert.deepStrictEqual(got, [hit, [0, 0]], `${id} ${moveId}`);
+  }
+});
+
 t('攻擊把對手打倒時，能力下降的紀錄照舊（遊戲裡怎麼顯示還沒確認，模擬器的時間是對照影片校正的）', () => {
   const mv = { id: 2, name: '測試攻擊', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 2, target: 'opp1', onHit: [{ op: 'stat', who: 'hitTargets', stat: 'def', n: -1 }] };
   const st = battle(testPair(mv));
