@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="pair-picker.css">
 <style>
-/* Hallmark · macrostructure: Workbench · 沒有 hero：對手三欄 → 我方三欄 → 行動清單 → 底部每隻對手的累計和血條
+/* Hallmark · macrostructure: Workbench · 沒有 hero：對手和我方設定 → 行動清單 → 底部每隻對手的累計和血條
  * theme: custom · vibe: "淺藍紙、圓體字、藍綠重點色" · paper: oklch(96% 0.014 215) · accent: oklch(50% 0.11 205)
  * display: Huninn · body: 裝置內建黑體（tokens.css） · axes: light / rounded-sans / cool
  * genre: playful · nav: 共用主導覽· footer: 無（底部是累計列）
@@ -26,7 +26,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .num { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
 
-.page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) 0 max(var(--space-sm), env(safe-area-inset-left)); }
+.page { max-width: 100rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) 0 max(var(--space-sm), env(safe-area-inset-left)); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
 h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
@@ -128,9 +128,14 @@ details.more > summary:active { color: var(--color-focus); }
 details.more > summary small { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); }
 details.more > .in { display: grid; gap: var(--space-3xs); padding-bottom: var(--space-2xs); }
 
-/* ── 對手三欄、我方三欄：窄螢幕一次展開一欄 ── */
+/* ── 對手和我方各可展開一張卡片 ── */
 .trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
-@media (min-width: 60rem) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); align-items: start; } }
+@media (min-width: 60rem) {
+  .action-column { container-type: inline-size; }
+  .calc-layout { display: grid; grid-template-columns: clamp(24rem, 34vw, 30rem) minmax(0, 1fr); gap: var(--space-md); align-items: start; margin-top: var(--space-sm); }
+  .settings { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-3xs) var(--space-md); }
+  .calc-layout .sec:first-child { margin-top: 0; }
+}
 .unit { min-width: 0; }
 .unit-h { display: flex; align-items: center; gap: var(--space-2xs); width: 100%; min-height: 3rem; padding: var(--space-3xs) var(--space-sm); border: 0; border-radius: var(--radius-card); background: transparent; text-align: start; }
 .foe-portraits {
@@ -167,7 +172,7 @@ button.unit-h:active { background: var(--color-fill); }
 .unit-h .sum { flex: none; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .unit-h .chev { flex: none; width: .58em; height: .29em; margin-inline: .03em; background: var(--color-muted); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .unit-h[aria-expanded="true"] .chev { rotate: 180deg; }
-@media (max-width: 22.49rem), (min-width: 60rem) { .unit-h .sum { display: none; } }
+@media (max-width: 22.49rem) { .unit-h .sum { display: none; } }
 .unit.is-out .unit-h .nm { color: var(--color-muted); }
 .unit-b { display: grid; gap: var(--space-2xs); padding: 0 var(--space-sm) var(--space-sm); }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-sm); }
@@ -332,7 +337,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .act > .notes { grid-area: notes; }
 .act > .sum { grid-area: sum; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); min-height: var(--ctl-h); }
 .act > .states { grid-area: states; }
-@media (min-width: 60rem) {
+@container (min-width: 48rem) {
   .act { grid-template-columns: var(--face) minmax(0, 14rem) minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "face who mv tg tools" "face sum sum sum sum" ". notes notes notes notes" ". states states states states"; padding-inline: var(--space-sm); }
 }
 /* 傷害：打一隻寫成一行，打多隻一隻一欄、最後是合計 */
@@ -427,7 +432,6 @@ const fmt = n => Math.round(n).toLocaleString('en-US');
 const wan = n => (n >= 1e8 ? (n / 1e8).toFixed(2) + ' 億' : n >= 1e4 ? (n / 1e4).toFixed(1) + ' 萬' : fmt(n));
 const sgn = v => (v > 0 ? '+' : '') + v;
 const pct = x => (x * 100).toFixed(1) + '%';
-const WIDE = window.matchMedia('(min-width: 60rem)');
 const NAV_ROW = window.matchMedia('(max-width: 46rem)');   // 導覽另起一行的寬度（tokens.css 的 .site-nav）
 const app = document.getElementById('app');
 
@@ -524,7 +528,7 @@ function initial() {
   return { ...d, fromSim };
 }
 
-// 窄螢幕上對手和我方的卡片一開始都收起來，只看一行摘要，行動清單不用滑很遠；寬螢幕上一律打開
+// 對手和我方的卡片預設收起，只顯示摘要
 const S = { open: { foe: null, ally: null }, det: {}, undo: null };
 // 沒有擲骰種子的行動（開頁預設的、舊存檔的）照它現在是第幾筆補上，之後刪除或移動別筆也不會重抽
 function adopt(d) { Object.assign(S, d); S.seq = 0; S.actions.forEach((a, i) => { a.id = ++S.seq; if (a.seed == null) a.seed = i; }); }
@@ -700,7 +704,6 @@ function foePortrait(position, name) {
 function unitHead(kind, id, pos, name, sum, open, form) {
   const icons = kind === 'foe' && foePortrait(id, name);
   const kids = [h('span', { class: 'pos' }, pos), icons, h('span', { class: 'nm' }, name), formBadge(form), sum ? h('span', { class: 'sum num' }, sum) : null];
-  if (WIDE.matches) return h('div', { class: 'unit-h' }, kids);
   return h('button', { type: 'button', class: 'unit-h', 'aria-expanded': String(open), 'data-fk': `head:${kind}:${id}`, onclick: () => { S.open[kind] = open ? null : id; render(); } },
     kids, h('span', { class: 'chev', 'aria-hidden': 'true' }));
 }
@@ -749,7 +752,7 @@ function towerRules(R) {
 }
 function foeCard(R, p) {
   const f = R.foes[p], o = currentFoes()[p], b = R.base.foes[p], { cats, defs } = R.profile;
-  const open = WIDE.matches || S.open.foe === p;
+  const open = S.open.foe === p;
   const body = [h('div', { class: 'line' }, S.mode === 'gym' && chk(`foe:${p}:present`, '在場', f.present, v => { o.present = v; }),
     h('span', { class: 'facts' }, 'HP ', h('b', null, f.maxHp === Infinity ? '∞' : fmt(f.maxHp)), '　弱點 ', h('b', null, typeLabel(f.weak))))];
   if (f.present) {
@@ -848,7 +851,7 @@ function teamPicker() {
 
 function allyCard(R, i) {
   const slot = S.team[i], pair = slot && PAIRS[slot.pairId], u = R.units[i], o = S.allies[i], b = R.base.allies[i];
-  const open = WIDE.matches || S.open.ally === i;
+  const open = S.open.ally === i;
   const fk = `ally:${i}:pair`;
   const pairSel = open ? grp('拍組', PairPicker.create(h, {
     fk, position: SLOT_ZH[i], team: S.team, slot: i, pairs: PAIRS, types: E.TYPE_ZH, roles: E.ROLE_ZH,
@@ -1519,11 +1522,12 @@ function render() {
   // 刪掉一筆之後，復原的提示放在那一筆原來的位置
   const actRows = R.steps.map((s, i) => actRow(R, s, i));
   if (S.undo?.where === 'del') actRows.splice(S.undo.at, 0, h('li', { class: 'act-gone' }, undoNote('del')));
-  app.replaceChildren(h('div', { class: 'page' },
+  const settingsScroll = app.querySelector('.settings')?.scrollTop || 0;
+  const header = [
     top(NAV_ROW.matches ? resetButton : null), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
-    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。') : null,
-    h('section', { class: 'sec', 'aria-label': '對手' },
+    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。') : null];
+  const foes = h('section', { class: 'sec', 'aria-label': '對手' },
       h('div', { class: 'sec-h' }, h('h2', null, '對手'),
         sel('battle:mode', '對戰模式', S.mode, [['gym', '道館對戰'], ['challenge', '傷害挑戰'], ['sparring', '激鬥訓練'], ['tower', '帕希歐塔']], v => { S.mode = v; }, true),
         S.mode === 'challenge' ? [
@@ -1552,14 +1556,14 @@ function render() {
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
         () => h('div', { class: 'line' }, [['def', '防禦'], ['spd', '特防']].map(([k, label]) =>
           fld(label, numIn('challenge:' + k, label, S.challenge[k], 1, 9999, v => { S.challenge[k] = v; }))))),
-      h('div', { class: 'trio' }, POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => foeCard(R, p)))),
-    h('section', { class: 'sec', 'aria-label': '我方' },
+      h('div', { class: 'trio' }, POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => foeCard(R, p))));
+  const allies = h('section', { class: 'sec', 'aria-label': '我方' },
       h('div', { class: 'sec-h' }, h('h2', null, '我方'), teamPicker()),
       undoNote('pick'),
       h('div', { class: 'trio' }, [0, 1, 2].map(i => allyCard(R, i))),
       themeNote(R),
-      fieldStrip(R)),
-    h('section', { class: 'sec', 'aria-label': '行動' },
+      fieldStrip(R));
+  const actions = h('section', { class: 'sec', 'aria-label': '行動' },
       h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       luckRow(R),
@@ -1570,8 +1574,12 @@ function render() {
         h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'acts:add', disabled: !R.units.some(u => u && !u.ko), onclick: () => { addAction(R); render(); } }, '加一筆行動'),
         h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !R.units.some(u => u && !u.ko) || !POS.some(p => R.foes[p].present), onclick: () => { addFoeAction(R); render(); } }, '加一筆對手行動'),
         h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空')),
-      undoNote('acts')),
-    tally(R)));
+      undoNote('acts'));
+  const settings = h('aside', { class: 'settings', 'aria-label': '對手和我方' }, foes, allies);
+  app.replaceChildren(h('div', { class: 'page' }, header,
+    h('div', { class: 'calc-layout' }, settings,
+      h('div', { class: 'action-column' }, actions, tally(R)))));
+  settings.scrollTop = settingsScroll;
   for (const w of app.querySelectorAll('.hexwrap')) {
     const core = w.querySelector('.is-core');
     HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
@@ -1588,7 +1596,6 @@ let teamMissing = false;
     if (!useSaved(id, 'team')) teamMissing = true;
   }
 }
-WIDE.addEventListener('change', render);
 NAV_ROW.addEventListener('change', render);
 // 從隊伍頁按上一頁回來、另一個分頁改了隊伍：重畫，我方的選單才是最新的
 window.addEventListener('pageshow', e => { if (e.persisted) render(); });
