@@ -139,7 +139,16 @@
         "gauge": 2,
         "uses": 0,
         "target": "opp1",
-        "notes": "「解除對手場地的減輕物理傷害狀態和減輕特殊傷害狀態」：引擎沒有對手場地的減傷狀態，未模擬。"
+        "onHit": [
+          {
+            "op": "clearField",
+            "fields": [
+              "oppPhysDR",
+              "oppSpecDR"
+            ]
+          }
+        ],
+        "notes": "「解除對手場地的減輕物理傷害狀態和減輕特殊傷害狀態」用 onHit 的 clearField（oppPhysDR、oppSpecDR）表示：命中後才解除，所以劈瓦自己這一下仍吃對手場地的減傷，之後的攻擊才不吃。先打再解除是推測（這個遊戲的追加效果大多在傷害之後），遊戲資料沒有寫。"
       },
       {
         "id": 394,

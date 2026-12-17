@@ -110,7 +110,16 @@
         "gauge": 2,
         "uses": 0,
         "target": "opp1",
-        "notes": "「解除對手場地的減輕物理傷害狀態和減輕特殊傷害狀態」：引擎沒有對手場地的減傷狀態，未模擬。"
+        "onHit": [
+          {
+            "op": "clearField",
+            "fields": [
+              "oppPhysDR",
+              "oppSpecDR"
+            ]
+          }
+        ],
+        "notes": "「解除對手場地的減輕物理傷害狀態和減輕特殊傷害狀態」用 onHit 的 clearField（oppPhysDR、oppSpecDR）表示：命中後才解除，所以劈瓦自己這一下仍吃對手場地的減傷，之後的攻擊才不吃。先打再解除是推測（這個遊戲的追加效果大多在傷害之後），遊戲資料沒有寫。"
       },
       {
         "id": 182,
@@ -1160,7 +1169,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。Trainer.role 2（引擎 support）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系取自 PoMaTools（meta.exRole 4 = sprint，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2022-07-02 取自 PoMaTools 的 _startDate（1656741600000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null。八爪武師是閃光（Monster 表 monsterBaseId 2108530001，isShiny），名稱取自 monsterNameId 2008530000。",
       "「氣勢與毅力！」是訓練家招式（Move 表 user Trainer，使用次數 2，不耗計量槽，目標我方全體）；石盤上掛在它身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。顛倒、守住是寶可夢招式，石盤上的「招式後招式次數回復２」「招式後招式計量槽增加３」用 afterMove。",
-      "沒有模擬的招式效果：劈瓦解除對手場地的減輕物理／特殊傷害狀態、守住的下次傷害防禦狀態、顛倒把對手提高的能力階段反轉為負值（引擎沒有對應效果）。",
+      "沒有模擬的招式效果：守住的下次傷害防禦狀態、顛倒把對手提高的能力階段反轉為負值（引擎沒有對應效果）。",
       "沒有模擬的被動：「攻擊時ＨＰ回復Ｇ３」「首次拍組招式後挺住」（只影響我方 HP 或生存）、「拍組招式後寶可夢招式次數回復至多一次９」（資料表沒有指定回復哪個招式）。",
       "「招式後招式計量槽增加３」（40％）、「招式後招式次數回復２」（30％）、「招式後計數加速４」（50％）、「攻擊時賦予畏縮２」（30％）都依「有機率的追加效果」設定表示（預設當作沒發生）。「畏縮無效」以 immune: flinch、「全種類下降無效」以 statImmune、「解除異常狀態」以 cureFirst 表示。「寶可夢出招後攻擊↑Ｇ９」沒有機率字樣，編成每次寶可夢招式後我方全體攻擊 +1 階。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）（中心六格沒有）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組沒有延伸石盤（PoMaTools 也是 48 格）。",
