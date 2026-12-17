@@ -752,7 +752,8 @@
                 : ef.op === 'seNext' ? `${WHO_ZH[ef.who] || ''}下次效果絕佳威力提升`
                   : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%`
                     : ef.op === 'gaugeAccelField' ? '我方場地變成招式計量槽加速狀態'
-                      : ef.op === 'note' ? ef.text : null);
+                      : ef.op === 'statGuardField' ? '我方場地變成能力下降防禦狀態'
+                        : ef.op === 'note' ? ef.text : null);
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 
