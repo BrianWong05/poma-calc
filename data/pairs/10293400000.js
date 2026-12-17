@@ -1108,6 +1108,7 @@
         "kind": "passive",
         "name": "首次拍組招式後招式次數回復１",
         "effect": {
+          "id": 16020101,
           "triggers": [
             {
               "on": "afterSync",
@@ -1115,22 +1116,12 @@
               "do": [
                 {
                   "op": "restoreUse",
-                  "moveId": 19170,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "moveId": 604,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "moveId": 12934,
                   "n": 1
                 }
               ]
             }
-          ]
+          ],
+          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
         },
         "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"

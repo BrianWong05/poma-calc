@@ -858,9 +858,22 @@
         "kind": "passive",
         "name": "拍組招式後快攻次數回復３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "id": 16020203,
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "restoreUse",
+                  "moveId": 340,
+                  "n": 3
+                }
+              ]
+            }
+          ],
+          "notes": "「有快攻效果的招式」只有彈跳（340，Move 表 tags 含快攻 bit 4），回復 3 次。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組招式後，會幫自己有快攻效果的招式的使用次數回復３次。"
       },
       {
