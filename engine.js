@@ -1041,12 +1041,14 @@
           break;
         }
         // 「讓對手提高的能力回到初始狀態」：提高的能力（含命中率、閃避率）回到 0，降低的不變
-        case 'resetRaises': {
+        case 'resetRaises':
+        case 'invertRaises': {
+          const invert = ef.op === 'invertRaises';
           let any = false;
           for (const e of enemiesFor(state, ef.who, ctx)) {
-            const raised = Object.keys(e.stages).filter(k => e.stages[k] > 0);
-            for (const k of raised) e.stages[k] = 0;
-            if (raised.length) { any = true; note(state, `${src}${e.mon}提高的能力回到初始狀態（${raised.map(k => STAT_ZH[k]).join('、')}）`); }
+            const raised = Object.keys(e.stages).filter(k => e.stages[k] > 0 && (!invert || k !== 'crit'));
+            for (const k of raised) e.stages[k] = invert ? -e.stages[k] : 0;
+            if (raised.length) { any = true; note(state, `${src}${e.mon}提高的能力${invert ? '轉為負值' : '回到初始狀態'}（${raised.map(k => STAT_ZH[k]).join('、')}）`); }
           }
           if (any && !statShown.has('foestatDown')) { statShown.add('foestatDown'); fx('statDown'); }
           break;
@@ -1620,7 +1622,7 @@
       let A = Math.floor(rawA * Math.round(stageMult(aStage, 0, false) * 1000) / 1000);
       if (isPhys && unit.status && unit.status.burn && !unit.passives.some(p => p.ignoreBurn)) A = Math.floor(A * 0.8);
       let dStage = e.stages[dk] || 0;
-      if (isCrit && dStage > 0) dStage = 0;
+      if ((isCrit || move.ignoreRaisedDefense) && dStage > 0) dStage = 0;
       const mit = e.mit[dk];
       const D = Math.max(1, Math.floor(e[dk] * Math.round(stageMult(dStage, mit, false) * 1000) / 1000));
       return { A, D, rawA, aStage, dStage, mit, sk, dk };

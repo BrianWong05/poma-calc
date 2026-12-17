@@ -7262,6 +7262,50 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
   const plainSt = (id, setup, slot) => { const st = pb(id, slot); setup(st); return st; };
   const ownMove = (onUse, extra) => Object.assign({ id: 940, name: '測試招式', group: 'move', type: 'normal', cat: 'phys', power: 10, acc: 100, gauge: 1, target: 'opp1', onHit: onUse }, extra || {});
 
+  t('顛倒只反轉目標的正值，保留擊中要害率、負值和零', () => {
+    const st = pb('10004410000');
+    const stages = st.enemies.center.stages;
+    Object.assign(stages, { atk: 6, def: -2, eva: 3, acc: 1, crit: 2 });
+    st.enemies.left.stages.atk = 2;
+    const expected = { ...stages, atk: -6, eva: -3, acc: -1 };
+    go(st, 576);
+    assert.deepStrictEqual(stages, expected);
+    assert.strictEqual(st.enemies.left.stages.atk, 2);
+  });
+
+  t('杜娟每次拍組招式後反轉對手全體提高的能力', () => {
+    const st = pb('10044400000');
+    for (const n of [2, 4]) {
+      for (const pos of POS3) st.enemies[pos].stages.spd = n;
+      sync(st);
+      assert.deepStrictEqual(POS3.map(pos => st.enemies[pos].stages.spd), [-n, -n, -n]);
+    }
+  });
+
+  t('杜娟本次拍組招式仍受對手防禦加成影響，傷害結算後才反轉', () => {
+    const st = pb('10044400000');
+    st.enemies.center.stages.def = 2;
+    const centerDamage = battle => sync(battle).hits.find(h => h.pos === 'center').d.avg;
+    assert.ok(centerDamage(st) < centerDamage(pb('10044400000')));
+    assert.strictEqual(st.enemies.center.stages.def, -2);
+  });
+
+  t('聖劍、白光・聖劍、超旋風ＤＤ金勾臂只忽略正防禦，實際階段不變', () => {
+    for (const [id, mid] of [['10102900000', 533], ['18000020531', 533], ['10102900000', 6063], ['10098000002', 6195]]) {
+      const st = pb(id), move = realPair(id).moves.find(m => m.id === mid);
+      const damage = (def, mv = move) => {
+        st.enemies.center.stages.def = def;
+        const d = E.calcDamage(st, st.units[0], mv, 'center', { forceCrit: false });
+        assert.strictEqual(st.enemies.center.stages.def, def);
+        return d.avg;
+      };
+      const neutral = damage(0);
+      for (let n = 1; n <= 6; n++) assert.strictEqual(damage(n), neutral, id + "/" + mid + " def +" + n);
+      assert.ok(damage(-4) > neutral, id);
+      assert.ok(damage(4, { ...move, ignoreRaisedDefense: false }) < neutral, id);
+    }
+  });
+
   t('黑霧、清除之煙：對手提高的能力回到 0，降低的不變；清除之煙打中之後才重設，只重設打到的那一隻', () => {
     const st = pb('10091000003');
     Object.assign(st.enemies.left.stages, { atk: 2, spd: -1 });
