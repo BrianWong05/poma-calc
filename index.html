@@ -239,10 +239,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-2xs) var(--space-sm); margin-top: var(--space-2xs); padding: var(--space-xs) var(--space-sm); }
 .strip h3 { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); }
 .field-flags { grid-column: 1 / -1; flex-basis: 100%; }
-.circles { grid-column: 1 / -1; display: grid; gap: var(--space-2xs); padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
+.circles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
 .circles-h { font-size: var(--text-xs); color: var(--color-muted); }
 .circles-h small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
-.circles > .btn { justify-self: start; }
+.circles > .cl { flex-basis: 100%; }
 .cl { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
 /* 手機：第一行地區＋移除，第二行種類、對數各半 */
 .crow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
@@ -259,10 +259,11 @@ button.hex:focus-visible::before { inset: 4px; }
 @media (min-width: 60rem) {
   .circles { flex: 1 0 100%; }
   .cl { grid-template-columns: repeat(auto-fill, minmax(min(100%, 33rem), 1fr)); column-gap: var(--space-sm); }
-  .strip { display: flex; flex-wrap: wrap; align-items: end; column-gap: var(--space-xs); margin-top: var(--space-sm); }
-  .strip h3 { align-self: center; margin-inline-end: var(--space-2xs); }
+  /* 每一組按鈕排在同一行、不折行，標題都對齊上緣 */
+  .strip { display: flex; flex-wrap: wrap; align-items: start; column-gap: var(--space-xs); margin-top: var(--space-sm); }
+  .strip h3 { align-self: start; padding-top: var(--space-3xs); margin-inline-end: var(--space-2xs); }
   .strip > .fld { flex: 0 0 8.5rem; }
-  .strip > .field-picker { flex: 1 1 15rem; }
+  .strip > .field-picker { flex: 0 1 auto; }
 }
 
 /* ── 行動清單 ── */
@@ -318,6 +319,11 @@ button.hex:focus-visible::before { inset: 4px; }
 .action-option:disabled { color: var(--color-muted); cursor: not-allowed; }
 .flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); }
 .locked { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.chk .odds { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+/* 手機：標記排成一行，滿血只寫「滿血」，要害的小圖示不放 */
+@media (max-width: 39.99rem) { .act .flags .hp-val, .act .flags .chk > .status-icon { display: none; } }
+/* 刪掉的那一筆：原來的位置放復原的提示 */
+.act-gone .notice { margin: 0; padding: var(--space-2xs) var(--space-sm); border: 1px dashed var(--color-rule); border-radius: var(--radius-card); }
 .luck { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-bottom: var(--space-2xs); }
 .act-boosts { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); }
 .act-boosts .fld { flex: 0 1 10rem; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2xs); }
@@ -353,6 +359,8 @@ button.hex:focus-visible::before { inset: 4px; }
 .toggle small { font-size: var(--text-xs); font-weight: 400; color: var(--color-accent); }
 .states { border-top: 1px solid var(--color-rule); }
 .toggles { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); }
+/* 手機：只寫短名，四個排成一行 */
+@media (max-width: 39.99rem) { .toggles { column-gap: var(--space-sm); } .toggle .tl-tail { display: none; } }
 .panel { display: grid; gap: var(--space-3xs); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); }
 .panel h3 { font-size: var(--text-sm); font-weight: 600; }
 .res { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--space-2xs); }
@@ -922,10 +930,10 @@ let savedSnap = null, saveFailed = false, focusNext = null;
 }
 
 // 一次清掉很多東西的動作（全部重設、清空行動、套用隊伍）可以復原，直到下一次改動為止
-function undoable(where, text, change) {
+function undoable(where, text, change, at) {
   const before = pack();
   change();
-  S.undo = { where, text: typeof text === 'function' ? text() : text, before, after: pack() };
+  S.undo = { where, text: typeof text === 'function' ? text() : text, before, after: pack(), at };
   focusNext = 'undo';
   render();
 }
@@ -933,7 +941,8 @@ function undo() {
   const u = S.undo;
   S.undo = null;
   adopt(shape(JSON.parse(u.before)));
-  focusNext = u.where === 'top' ? 'reset' : u.where === 'team' ? 'teams' : u.where === 'pick' ? 'team:pick' : 'acts:clear';
+  // adopt() 照順序重新編號，放回來的那一筆是第 at + 1 號
+  focusNext = u.where === 'top' ? 'reset' : u.where === 'team' ? 'teams' : u.where === 'pick' ? 'team:pick' : u.where === 'del' ? `act:${u.at + 1}:del` : 'acts:clear';
   render();
 }
 const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, S.undo.text),
@@ -946,7 +955,7 @@ const grp = (label, control, note) => h('div', { class: 'fld' }, h('span', null,
 function hpBadge(pct, showValue = true) {
   const [tone, label] = pct === 0 ? ['faint', '瀕死'] : pct <= E.PINCH_HP_PCT ? ['pinch', '危機'] : pct <= 50 ? ['low', '半血以下']
     : pct < 100 ? ['reduced', '非滿血'] : ['full', '滿血'];
-  return h('span', { class: 'hp-badge hp-' + tone }, showValue ? `HP ${+pct.toFixed(2)}% · ${label}` : label);
+  return h('span', { class: 'hp-badge hp-' + tone }, showValue ? [h('span', { class: tone === 'full' ? 'hp-val' : null }, `HP ${+pct.toFixed(2)}% · `), label] : label);
 }
 function hpField(fk, name, label, value, on) {
   const title = `${name}・${label}`;
@@ -1040,11 +1049,13 @@ function more(key, title, hint, build, defOpen) {
     h('summary', { 'data-fk': 'det:' + key }, h('span', null, title), hint ? h('small', null, hint) : null), open ? h('div', { class: 'in' }, build()) : null);
 }
 // 標題位置固定的收合鈕：開關和 more() 共用 S.det，內容由呼叫的地方放在下面
-const toggle = (key, title, hint) => h('button', { type: 'button', class: 'toggle', 'aria-expanded': String(!!S.det[key]), 'data-fk': 'det:' + key,
-  onclick: () => { S.det[key] = !S.det[key]; render(); } }, title, hint ? h('small', null, hint) : null);
-// 一列收合鈕加上打開的內容。items：{ key, title 按鈕上的短名, full 內容的標題, hint, build }
+// short：手機上只寫前面這幾個字（例如「場上狀態」寫「場上」），讀出來的名稱仍是完整的
+const toggle = (key, title, hint, short) => h('button', { type: 'button', class: 'toggle', 'aria-expanded': String(!!S.det[key]), 'data-fk': 'det:' + key,
+  'aria-label': short ? [title, hint].filter(Boolean).join(' ') : null,
+  onclick: () => { S.det[key] = !S.det[key]; render(); } }, short ? h('span', null, short, h('span', { class: 'tl-tail' }, title.slice(short.length))) : title, hint ? h('small', null, hint) : null);
+// 一列收合鈕加上打開的內容。items：{ key, title 按鈕上的短名, short 手機上更短的名稱, full 內容的標題, hint, build }
 const toggles = items => h('div', { class: 'states' },
-  h('div', { class: 'toggles' }, items.map(x => toggle(x.key, x.title, x.hint))),
+  h('div', { class: 'toggles' }, items.map(x => toggle(x.key, x.title, x.hint, x.short))),
   items.filter(x => S.det[x.key]).map(x => h('section', { class: 'panel' }, h('h3', null, x.full || x.title), x.build())));
 // 開場狀態的欄位：沒改過就照開場（含首次上場時的被動），改過的在名稱下面寫原本的值
 const ovSet = (o, key, v, base) => { if (String(v) === String(base)) delete o[key]; else o[key] = v; };
@@ -1168,7 +1179,7 @@ function foeCard(R, p) {
           return statusButton(`foe:${p}:${k}`, E.STATUS_ZH[k], active, () => ovSet(o, k, !active, base), k);
         }))));
       return rows;
-    }, true));
+    }));
   }
   return h('article', { class: 'unit card' + (f.present ? '' : ' is-out'), 'aria-label': `${POS_ZH[p]}的對手` },
     unitHead('foe', p, POS_ZH[p], f.mon, f.present ? `HP ${f.maxHp === Infinity ? '∞' : wan(f.maxHp)}` : '不在場', open), open ? h('div', { class: 'unit-b' }, body) : null);
@@ -1269,7 +1280,7 @@ function allyCard(R, i) {
     canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（寫「首次上場時」的不會）。') : null,
     foeForm ? h('div', { class: 'line' }, statusButton(`ally:${i}:form`, `開場就是${foeForm.name}`, !!o.form, () => { if (o.form) delete o.form; else o.form = true; })) : null,
     foeForm ? h('p', { class: 'note' }, `遊戲裡要被對手的${foeForm.by}打到才會變成${foeForm.name}。可以加一筆打這一組的對手行動，也可以按這裡，當作一開始就變了。`) : null,
-  ], true));
+  ]));
   const moveLevel = slot.moveLevel || 1;
   body.push(more(`ally:${i}:build`, '培養', [
     `Lv ${slot.level}・`,
@@ -1488,7 +1499,7 @@ function actionActorStatus(s, idx) {
           onclick: () => { setOverride('hpPct', null); focusNext = hpKey; render(); } }, `恢復沿用（${inheritedHp}%）`),
       s.actingHpPct > hp ? h('small', null, '被動回復後 ', hpBadge(s.actingHpPct)) : null),
   ];
-  const item = { key: prefix, title: '我方狀態', full: '我方出招前狀態', hint: changed ? `已改 ${changed} 項` : null };
+  const item = { key: prefix, title: '我方狀態', short: '我方', full: '我方出招前狀態', hint: changed ? `已改 ${changed} 項` : null };
   if (s.actingHpPct === 0) return { ...item, build: hpControls };
   return { ...item, build: () => [
     ...hpControls(),
@@ -1530,7 +1541,7 @@ function actionFoes(R, s, idx) {
   const shown = POS.filter(p => s.beforeFoes[p]);
   if (!shown.length) return null;
   const changed = shown.reduce((n, p) => n + foeChanged(s.action.foes?.[p]), 0);
-  return { key: `act:${s.action.id}:foes`, title: '對手狀態', full: '出招前的對手狀態', hint: changed ? `已改 ${changed} 項` : null,
+  return { key: `act:${s.action.id}:foes`, title: '對手狀態', short: '對手', full: '出招前的對手狀態', hint: changed ? `已改 ${changed} 項` : null,
     build: () => h('div', { class: 'res' }, shown.map(p => actionFoeStatus(R, s, idx, p))) };
 }
 function actionFoeStatus(R, s, idx, p) {
@@ -1636,7 +1647,7 @@ function actionField(R, s, idx) {
     return h('div', { class: 'line' }, control, reset(key, label));
   }
   const count = Object.keys(o).length;
-  return { key: prefix, title: '場上狀態', full: '出招前的場上狀態', hint: count ? `已改 ${count} 項` : null, build: () => [
+  return { key: prefix, title: '場上狀態', short: '場上', full: '出招前的場上狀態', hint: count ? `已改 ${count} 項` : null, build: () => [
     h('div', { class: 'foe-fields' },
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
@@ -1729,10 +1740,14 @@ function actRow(R, s, idx) {
   // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」
   const attacks = o && (o.attack || hitPos.length > 0);
   const fixed = pc.length > 0 && (pc.every(p => p >= 1) || pc.every(p => p <= 0));
+  // 勾選框旁邊寫發生的機率：要害只看勾不勾會不一樣的目標（全體招式各目標不同時寫範圍），沒命中＝100% − 命中率
+  const odds = t => h('small', { class: 'odds' }, t);
+  const critPct = [...new Set(pc.filter(p => p > 0 && p < 1).map(p => Math.round(p * 100)))].sort((x, y) => x - y);
+  const critOdds = critPct.length ? odds(critPct.length > 1 ? `${critPct[0]}–${critPct.at(-1)}%` : `${critPct[0]}%`) : null;
   const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
-    : chk(`act:${a.id}:crit`, '擊中要害', a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
+    : chk(`act:${a.id}:crit`, ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
   // 必中的招式、拍組招式、極巨化招式不會沒命中，不給勾
-  const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, '沒命中', a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
+  const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
   const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
   if (s.foeMovePhys) foeTypes.push(chk(`act:${a.id}:foePhys`, '物理招式', a.foeMovePhys === true, v => { if (v) a.foeMovePhys = true; else delete a.foeMovePhys; }));
@@ -1755,7 +1770,10 @@ function actRow(R, s, idx) {
     h('div', { class: 'tools' },
       h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往上移`, disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: swap(idx - 1) }, '↑'),
       h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往下移`, disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: swap(idx + 1) }, '↓'),
-      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => { S.actions.splice(idx, 1); render(); } }, '✕')),
+      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => {
+        const who = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || `${SLOT_ZH[a.slot]}（空位）`;
+        undoable('del', `已刪除第 ${idx + 1} 筆：${who}${o ? '・' + o.name : ''}`, () => { S.actions.splice(idx, 1); }, idx);
+      } }, '✕')),
     attacks || flags.length ? h('div', { class: 'sum' },
       attacks ? h('div', { class: 'hits' + (hitPos.length > 1 ? ' is-all' : '') },
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
@@ -1859,6 +1877,9 @@ function render() {
     savedSnap = snap;
     try { if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap); saveFailed = false; } catch (e) { saveFailed = true; }
   }
+  // 刪掉一筆之後，復原的提示放在那一筆原來的位置
+  const actRows = R.steps.map((s, i) => actRow(R, s, i));
+  if (S.undo?.where === 'del') actRows.splice(S.undo.at, 0, h('li', { class: 'act-gone' }, undoNote('del')));
   app.replaceChildren(h('div', { class: 'page' },
     top, undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
@@ -1904,7 +1925,7 @@ function render() {
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       luckRow(R),
       legacyBoostNotice(),
-      R.steps.length ? h('ol', { class: 'acts' }, R.steps.map((s, i) => actRow(R, s, i))) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),
+      actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
       h('div', { class: 'addrow' },
         h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'acts:add', disabled: !R.units.some(u => u && !u.ko), onclick: () => { addAction(R); render(); } }, '加一筆行動'),

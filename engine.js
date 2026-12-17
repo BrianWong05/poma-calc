@@ -2060,10 +2060,14 @@
     // 指定沒命中（action.miss）：只有不是必中的寶可夢招式會沒命中，拍組招式和極巨化招式一定命中
     const sureHit = u.passives.some(p => p.sureHit) || (move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
     const missed = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
-    if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !missed && !sureHit) {
+    // 指定沒命中時也記下命中率（res.acc），計算頁要寫在「沒命中」旁邊
+    if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !sureHit) {
       const s = clamp(u.stages.acc, -6, 6);
       const acc = Math.min(100, move.acc * (s >= 0 ? (6 + s) / 6 : 6 / (6 - s)));
-      if (acc < 100) res.warn.push(`命中率約 ${Math.round(acc)}%（模擬當作命中）`);
+      if (acc < 100) {
+        res.acc = Math.round(acc);
+        if (!missed) res.warn.push(`命中率約 ${res.acc}%（模擬當作命中）`);
+      }
     }
     const hitTargets = [];
     let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
