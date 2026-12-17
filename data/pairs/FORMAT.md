@@ -82,6 +82,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   alwaysCrit: true,                 // only if the text says it always lands a critical hit
   thawsUser: true,                  // 「解除自己的冰凍狀態」: usable while frozen, and thaws the user
   noSpread: true,                   // only if the text says power is not lowered with multiple targets
+  ignoreRaisedDefense: true,        // Treat positive defensive stages as zero for this attack only.
   ignoreFoePassiveDR: true,         // 「無視對手可減輕傷害的被動技能進行攻擊」: this move only; same meaning as the passive field of that name. Sync and max moves take it too for consistency, but Blaine's passive only lowers Pokémon moves, so there it changes nothing
   hitCount: 3,                      // estimated number for a variable-length attack. Use hits instead for a fixed number.
   hits: 3,                          // only for multi-hit moves (連續攻擊ｎ次)
@@ -136,6 +137,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%); `randomStat`, `sameStat`, `times`, `gain` for 「…中的一種能力」 (see Random effects) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
 | `doubleStages` | `who` | 「當能力處於降低／提高狀態時，還會再讓該能力降低／提高的幅度變成２倍」: enemies' lowered stats or our raised stats × 2 (−6..6); the 7 stats, not `crit` |
 | `clearDrops` | `who` (default self), `chance` (0..1, omit if 100%) | 「讓自己被降低的能力回到初始狀態」: lowered stats (the 7 stats) go back to 0; raised stats stay |
+| `invertRaises` | `who` (target/opps) | Flip positive stages except critical-hit rate to their negative values |
 | `resetRaises` | `who` (target/opps/hitTargets) | 「讓對手提高的能力回到初始狀態」: the foes' raised stats go back to 0; lowered stats stay |
 | `stealRaises` | `who` (target/opps/hitTargets) | 「當對手的能力處於提高狀態時，會讓自己的能力也同等提高，並讓對手的能力回到初始狀態」: each foe's raised stages are added to the user (capped at +6), then go back to 0 on the foe; with several foes the stages add up. As in PasioNavi it is not an ordinary raise: `doublesOwnRaises` does not double it. With 「…後攻擊」 put it in `beforeHit` with `who: 'hitTargets'` |
 | `doubleUpNext` | `who`, `cat` | 「下次…威力增強的階段數變成２倍」 (cap 10) |

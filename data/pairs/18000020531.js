@@ -144,7 +144,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "opp1",
-        "notes": "「就算對手的能力處於提高狀態，也不影響此攻擊的威力」尚未模擬（引擎沒有無視對手能力提升的機制，沿用 10102900000 的作法）。"
+        "ignoreRaisedDefense": true
       },
       {
         "id": 17013,
@@ -1007,7 +1007,7 @@
       "訓練家名稱：這是 trainerId 18000020xxx 的「主角」通用拍組（Trainer.trainerBaseId 10700000，PoMaTools 的 actor 為 ch8000／hero）。brybry 的 trainer_name、trainer_verbose_name 沒有 ch8000 的字串，沿用 PoMaTools（SyncPairsTracker 資料）的 cnName「訓練家」，PoMaTools 顯示為「訓練家&勾帕路翁」；寶可夢名勾帕路翁取自 monster_name。選單把 ＆ 前後分成兩行，所以不同的主角拍組靠寶可夢名區分；short 加上寶可夢名，隊伍裡才分得出來。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null，也沒有 megaScale／teraScale；也沒有專屬幸運技能（PotentialItem 沒有這組拍組的列）。",
       "「要害攻擊Ｇ＋」在 Move 表是 user=Pokemon、u3=2、不耗計量槽、使用次數 2，編成 group \"item\"（引擎當訓練家招式，觸發 afterTrainer）；「鐵紺色正義」是訓練家招式（user=Trainer，使用次數 2），石盤上綁在這兩招的被動都用 afterTrainer。",
-      "「聖劍」無視對手能力提升的效果、「碎岩」之外的招式沒有追加效果；被動「寶可夢出招後速度↑Ｇ４」（50%）、石盤「招式後招式計量槽增加」（20%／40%）、「招式後招式次數回復３」（40%）都依「有機率的追加效果」設定表示（預設當作沒發生）。",
+      "「聖劍」計算傷害時忽略對手提高的防禦；被動「寶可夢出招後速度↑Ｇ４」（50%）、石盤「招式後招式計量槽增加」（20%／40%）、「招式後招式次數回復３」（40%）都依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "沒有模擬的效果（只影響我方 HP 或狀態，或引擎沒有對應效果）：無傷上場時挺住／附帶回復、碎岩的「寶可夢招式下降Ｇ４」（降能力擴及對手全體）。拍組招式後解除異常狀態用引擎的 cure 表示。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組拍組的 AbilityPanel 沒有延伸石盤。"
     ]

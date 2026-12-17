@@ -109614,6 +109614,7 @@
         "id": 6195,
         "name": "超旋風ＤＤ金勾臂",
         "desc": "【開放條件】自己使出１次招式時【封印條件】無就算對手的能力處於提高狀態，也不影響此攻擊的威力。降低對手的防禦和速度１階段。即使對象為複數，招式的威力也不會降低。使出此招式攻擊且自己的「惡顏祈願」的剩餘次數為１以上時，會減少該使用次數１次並發揮下列所有效果。將領域變成惡顏領域。（惡顏領域會提高惡屬性的攻擊的威力。）自己發動拍組招式所需的行動數會減少２次。",
+        "ignoreRaisedDefense": true,
         "group": "buddy",
         "type": "dark",
         "cat": "phys",
@@ -179355,7 +179356,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "opp1",
-        "notes": "「就算對手的能力處於提高狀態，也不影響此攻擊的威力」尚未模擬（引擎沒有無視對手能力提升的機制）。"
+        "ignoreRaisedDefense": true
       },
       {
         "id": 8214,
@@ -179396,6 +179397,7 @@
         "id": 6063,
         "name": "白光・聖劍",
         "desc": "【開放條件】我方場地變成合眾鬥陣（防禦）時【封印條件】我方場地的合眾鬥陣（防禦）被解除時攻擊必定會命中。就算對手的能力處於提高狀態，也不影響此攻擊的威力。降低對手的攻擊和特攻３階段。降低對手的格鬥屬性抵抗２階段。",
+        "ignoreRaisedDefense": true,
         "group": "buddy",
         "type": "fighting",
         "cat": "phys",
@@ -179429,7 +179431,7 @@
           "key": "unova_def"
         },
         "requiresLabel": "需要合眾鬥陣（防禦）",
-        "notes": "開放條件「我方場地變成合眾鬥陣（防禦）時」、封印條件「我方場地的合眾鬥陣（防禦）被解除時」以「需要合眾鬥陣（防禦）」表示：場上有這個鬥陣才能使出。「就算對手的能力處於提高狀態，也不影響此攻擊的威力」尚未模擬。"
+        "notes": "開放條件「我方場地變成合眾鬥陣（防禦）時」、封印條件「我方場地的合眾鬥陣（防禦）被解除時」以「需要合眾鬥陣（防禦）」表示：場上有這個鬥陣才能使出。"
       },
       {
         "id": 11029,
@@ -180543,7 +180545,7 @@
       "體系 攻擊型（物理）／EX體系 輔助型（Trainer.role 0、PoMaTools meta.exRole 2）。拍組分類 master（Trainer 表 exclusivity 2，出現在 MasterFair 精選搜尋；PoMaTools meta.exclusivity 999）。首次推出日期 2024-06-02 取自 PoMaTools 的 _startDate（1717308000000），資料版本 brybry 遊戲資料表。",
       "合眾的團結／合眾的先驅：「減輕我方全體拍組受到攻擊時的傷害」不影響輸出，未模擬。",
       "保護夥伴的決心：「當我方場地為合眾鬥陣（防禦）時，提高我方全體拍組的招式和拍組招式的威力」遊戲資料沒有數字，+20% 取自 PoMaTools 的數值，是這組拍組唯一不是來自遊戲表的數字。",
-      "聖劍、白光・聖劍的「就算對手的能力處於提高狀態，也不影響此攻擊的威力」尚未模擬。「傷害貫通攻擊」用 ignoreFoePassiveDR：不受道館夏伯「晴天時攻擊招式威力↓５」影響；無視對手避免要害的被動和挺住的部分，引擎沒有對手的這兩種，未編碼。",
+      "「傷害貫通攻擊」用 ignoreFoePassiveDR：不受道館夏伯「晴天時攻擊招式威力↓５」影響；無視對手避免要害的被動和挺住的部分，引擎沒有對手的這兩種，未編碼。",
       "「在訓練家使出招式時」類石盤依自己的訓練家招式（afterTrainer）解讀，和同名被動技能的既有拍組一致。",
       "鬥陣時ＨＰ回復不影響輸出，石盤保留原始說明但未編碼。",
       "拍組招式「朝新的道路踏出第一步之聖劍」沒有追加效果；這組拍組沒有超覺醒被動技能（TrainerSpecialAwaking 沒有資料）。"
@@ -427635,7 +427637,7 @@
         "gauge": 2,
         "uses": 2,
         "target": "opp1",
-        "notes": "「讓對手處於提高狀態的能力之正值（擊中要害率除外）轉為負值」：引擎沒有反轉能力階段的效果，未模擬。"
+        "onHit": [{ "op": "invertRaises", "who": "target" }]
       },
       {
         "id": 10049,
@@ -428657,7 +428659,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。Trainer.role 2（引擎 support）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系取自 PoMaTools（meta.exRole 4 = sprint，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2022-07-02 取自 PoMaTools 的 _startDate（1656741600000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null。八爪武師是閃光（Monster 表 monsterBaseId 2108530001，isShiny），名稱取自 monsterNameId 2008530000。",
       "「氣勢與毅力！」是訓練家招式（Move 表 user Trainer，使用次數 2，不耗計量槽，目標我方全體）；石盤上掛在它身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。顛倒、守住是寶可夢招式，石盤上的「招式後招式次數回復２」「招式後招式計量槽增加３」用 afterMove。",
-      "沒有模擬的招式效果：守住的下次傷害防禦狀態、顛倒把對手提高的能力階段反轉為負值（引擎沒有對應效果）。",
+      "沒有模擬的招式效果：守住的下次傷害防禦狀態。",
       "沒有模擬的被動：「攻擊時ＨＰ回復Ｇ３」「首次拍組招式後挺住」（只影響我方 HP 或生存）、「拍組招式後寶可夢招式次數回復至多一次９」（資料表沒有指定回復哪個招式）。",
       "「招式後招式計量槽增加３」（40％）、「招式後招式次數回復２」（30％）、「招式後計數加速４」（50％）、「攻擊時賦予畏縮２」（30％）都依「有機率的追加效果」設定表示（預設當作沒發生）。「畏縮無效」以 immune: flinch、「全種類下降無效」以 statImmune、「解除異常狀態」以 cureFirst 表示。「寶可夢出招後攻擊↑Ｇ９」沒有機率字樣，編成每次寶可夢招式後我方全體攻擊 +1 階。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）（中心六格沒有）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組沒有延伸石盤（PoMaTools 也是 48 格）。",
@@ -441719,7 +441721,9 @@
         "id": 18080501,
         "name": "拍組招式後能力提升反轉Ｇ",
         "desc": "使出拍組招式後，會讓對手全體拍組處於提高狀態的能力之正值（擊中要害率除外）轉為負值。",
-        "notes": "「使出拍組招式後，讓對手全體拍組處於提高狀態的能力之正值轉為負值」：引擎沒有把能力階段反轉的效果，未編碼。"
+        "triggers": [
+          { "on": "afterSync", "do": [{ "op": "invertRaises", "who": "opps" }] }
+        ]
       },
       {
         "id": 13019702,
@@ -442516,7 +442520,7 @@
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 技術型（Trainer.role 3，引擎 tech）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 物理攻擊型（引擎 strikeP，exRole 值 0，0 是有效值）取自 PoMaTools（meta.exRole 0，v2.70 才開放）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2023-10-14 取自 PoMaTools 的 _startDate（1697263200000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools 的 variationTypes 也是空的），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（地面）、弱點（幽靈）一致。拍組招式「讓你看到恐怖記憶之地面衝擊」威力 200，對手陷入束縛時威力提高（無倍率數字，依通用規則 ×2）。",
-      "沒有模擬的效果：拍組招式後把對手能力的正值轉成負值（引擎沒有反轉能力階段的效果）、束縛傷害增加、沙暴無效、擊中要害無效。",
+      "沒有模擬的效果：束縛傷害增加、沙暴無效、擊中要害無效。",
       "「力量強化Ｇ」是道具招式（group item），「被我識破了！」是訓練家招式（group trainer）；兩者都不耗計量槽，石盤上掛在它們身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。「怨念之重踏」是同步招式（buddy），Move.tags QuickMove，開放條件以 requires 表示。",
       "「流沙地獄：招式後招式計量槽增加３」40%、「招式後招式次數回復２」30% 依「有機率的追加效果」設定表示（預設當作沒發生）。「對手非能力上昇時威力提升５」+50%（條件 targetNotRaised）、「對手束縛時威力提升Ｇ２」+20%、「對手速度下降時拍組招式威力提升５」+50%、「沙暴時招式計量槽加速２」的加速值 2 都沿用等級 × 10% 與既有拍組檔的寫法，遊戲表沒有直接給倍率。",
       "石盤上「流沙地獄：命中率+5／+10」是 AbilityPanel 的命中率格（Ability 類型 10），以 kind accuracy 表示。每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000451，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"
@@ -483189,7 +483193,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "opp1",
-        "notes": "「就算對手的能力處於提高狀態，也不影響此攻擊的威力」尚未模擬（引擎沒有無視對手能力提升的機制，沿用 10102900000 的作法）。"
+        "ignoreRaisedDefense": true
       },
       {
         "id": 17013,
@@ -484052,7 +484056,7 @@
       "訓練家名稱：這是 trainerId 18000020xxx 的「主角」通用拍組（Trainer.trainerBaseId 10700000，PoMaTools 的 actor 為 ch8000／hero）。brybry 的 trainer_name、trainer_verbose_name 沒有 ch8000 的字串，沿用 PoMaTools（SyncPairsTracker 資料）的 cnName「訓練家」，PoMaTools 顯示為「訓練家&勾帕路翁」；寶可夢名勾帕路翁取自 monster_name。選單把 ＆ 前後分成兩行，所以不同的主角拍組靠寶可夢名區分；short 加上寶可夢名，隊伍裡才分得出來。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null，也沒有 megaScale／teraScale；也沒有專屬幸運技能（PotentialItem 沒有這組拍組的列）。",
       "「要害攻擊Ｇ＋」在 Move 表是 user=Pokemon、u3=2、不耗計量槽、使用次數 2，編成 group \"item\"（引擎當訓練家招式，觸發 afterTrainer）；「鐵紺色正義」是訓練家招式（user=Trainer，使用次數 2），石盤上綁在這兩招的被動都用 afterTrainer。",
-      "「聖劍」無視對手能力提升的效果、「碎岩」之外的招式沒有追加效果；被動「寶可夢出招後速度↑Ｇ４」（50%）、石盤「招式後招式計量槽增加」（20%／40%）、「招式後招式次數回復３」（40%）都依「有機率的追加效果」設定表示（預設當作沒發生）。",
+      "「聖劍」計算傷害時忽略對手提高的防禦；被動「寶可夢出招後速度↑Ｇ４」（50%）、石盤「招式後招式計量槽增加」（20%／40%）、「招式後招式次數回復３」（40%）都依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "沒有模擬的效果（只影響我方 HP 或狀態，或引擎沒有對應效果）：無傷上場時挺住／附帶回復、碎岩的「寶可夢招式下降Ｇ４」（降能力擴及對手全體）。拍組招式後解除異常狀態用引擎的 cure 表示。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。這組拍組的 AbilityPanel 沒有延伸石盤。"
     ]
