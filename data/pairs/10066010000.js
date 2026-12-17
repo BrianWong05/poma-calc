@@ -112,7 +112,7 @@
         "onUse": [
           {
             "op": "stealRaises",
-            "who": "target"
+            "who": "hitTargets"
           }
         ]
       },

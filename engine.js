@@ -1048,12 +1048,12 @@
             for (const k of raised) e.stages[k] = 0;
             if (raised.length) { any = true; note(state, `${src}${e.mon}提高的能力回到初始狀態（${raised.map(k => STAT_ZH[k]).join('、')}）`); }
           }
-          if (any) fx('statDown');
+          if (any && !statShown.has('foestatDown')) { statShown.add('foestatDown'); fx('statDown'); }
           break;
         }
         // 「當對手的能力處於提高狀態時，會讓自己的能力也同等提高，並讓對手的能力回到初始狀態」：
-        // 每個對象提高的階段加到自己身上（超過 +6 的部分沒有），對手的回到 0（照 PasioNavi）。
-        // 自己這邊照一般的能力提高算，所以「提高的階段變成２倍」的被動也會加倍（推測，和 gain 相同）
+        // 每個對象提高的階段直接加到自己身上（超過 +6 的部分沒有），對手的回到 0。照 PasioNavi：
+        // 奪來的不算一般的能力提高，「提高的階段變成２倍」不加倍
         case 'stealRaises': {
           const gained = {};
           for (const e of enemiesFor(state, ef.who, ctx)) {
@@ -1062,8 +1062,12 @@
             note(state, `${src}${actor.name}奪走${e.mon}提高的能力（${raised.map(k => `${STAT_ZH[k]}+${e.stages[k]}`).join('、')}）`);
             for (const k of raised) { gained[k] = (gained[k] || 0) + e.stages[k]; e.stages[k] = 0; }
           }
-          if (Object.keys(gained).length) fx('statDown');
-          for (const [stat, n] of Object.entries(gained)) applyEffects(state, actor, [{ op: 'stat', who: 'self', stat, n }], ctx);
+          const stats = Object.keys(gained);
+          if (!stats.length) break;
+          for (const k of stats) actor.stages[k] = clamp((actor.stages[k] || 0) + gained[k], k === 'crit' ? 0 : -6, k === 'crit' ? 3 : 6);
+          note(state, `${src}${actor.name}${stats.map(k => `${STAT_ZH[k]}+${gained[k]}`).join('、')}`);
+          // 動畫：和 stat 一樣，同一串效果裡對手能力下降、我方能力上升各算一次
+          for (const key of ['foestatDown', 'usstatUp']) if (!statShown.has(key)) { statShown.add(key); fx(key.replace(/^(foe|us)/, '')); }
           break;
         }
         case 'syncBuff': state.syncBuff += ef.n; note(state, `${src}氣魄+${ef.n}`); break;

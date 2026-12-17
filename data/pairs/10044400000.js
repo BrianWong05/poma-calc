@@ -254,7 +254,7 @@
         "id": 18080501,
         "name": "拍組招式後能力提升反轉Ｇ",
         "desc": "使出拍組招式後，會讓對手全體拍組處於提高狀態的能力之正值（擊中要害率除外）轉為負值。",
-        "notes": "「使出拍組招式後，讓對手全體拍組處於提高狀態的能力之正值轉為負值」：引擎不會讓對手的能力提高，沒有可反轉的正值，未編碼。"
+        "notes": "「使出拍組招式後，讓對手全體拍組處於提高狀態的能力之正值轉為負值」：引擎沒有把能力階段反轉的效果，未編碼。"
       },
       {
         "id": 13019702,
@@ -1051,7 +1051,7 @@
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 技術型（Trainer.role 3，引擎 tech）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 物理攻擊型（引擎 strikeP，exRole 值 0，0 是有效值）取自 PoMaTools（meta.exRole 0，v2.70 才開放）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2023-10-14 取自 PoMaTools 的 _startDate（1697263200000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools 的 variationTypes 也是空的），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（地面）、弱點（幽靈）一致。拍組招式「讓你看到恐怖記憶之地面衝擊」威力 200，對手陷入束縛時威力提高（無倍率數字，依通用規則 ×2）。",
-      "沒有模擬的效果：拍組招式後把對手能力的正值轉成負值（引擎不會讓對手提高能力）、束縛傷害增加、首次拍組招式後對手場地能力無法提升、沙暴無效、擊中要害無效。",
+      "沒有模擬的效果：拍組招式後把對手能力的正值轉成負值（引擎沒有反轉能力階段的效果）、束縛傷害增加、沙暴無效、擊中要害無效。",
       "「力量強化Ｇ」是道具招式（group item），「被我識破了！」是訓練家招式（group trainer）；兩者都不耗計量槽，石盤上掛在它們身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。「怨念之重踏」是同步招式（buddy），Move.tags QuickMove，開放條件以 requires 表示。",
       "「流沙地獄：招式後招式計量槽增加３」40%、「招式後招式次數回復２」30% 依「有機率的追加效果」設定表示（預設當作沒發生）。「對手非能力上昇時威力提升５」+50%（條件 targetNotRaised）、「對手束縛時威力提升Ｇ２」+20%、「對手速度下降時拍組招式威力提升５」+50%、「沙暴時招式計量槽加速２」的加速值 2 都沿用等級 × 10% 與既有拍組檔的寫法，遊戲表沒有直接給倍率。",
       "石盤上「流沙地獄：命中率+5／+10」是 AbilityPanel 的命中率格（Ability 類型 10），以 kind accuracy 表示。每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000451，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"
