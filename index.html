@@ -298,9 +298,9 @@ button.hex:focus-visible::before { inset: 4px; }
 .tools .btn { border-color: transparent; background: transparent; }
 .tools .btn:hover:not(:disabled) { background: var(--color-fill); }
 @media (max-width: 39.99rem) { .tools .btn { width: 2rem; } }
-/* 很窄的手機：按鈕移到最下面，拍組名稱才放得下 */
-@media (max-width: 23.99rem) {
-  .act { grid-template-areas: "face who who" "face mv mv" "tg tg tg" "sum sum sum" "notes notes notes" "states states states" "tools tools tools"; }
+/* 手機將工具列獨立成一行 */
+@media (max-width: 32rem) {
+  .act { grid-template-areas: "face who who" "face mv mv" "tg tg tg" "sum sum sum" "tools tools tools" "notes notes notes" "states states states"; }
   .tools .btn { width: var(--ctl-h); }
 }
 .action-trigger { display: flex; align-items: center; gap: var(--space-2xs); padding-inline-end: var(--space-lg); text-align: start; cursor: pointer; }
@@ -406,6 +406,26 @@ button.hex:focus-visible::before { inset: 4px; }
 }
 .tally-sum { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); margin-top: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); }
 .tally-sum b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
+
+.act.is-folded { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
+.act-summary { border: 0; background: transparent; cursor: pointer; padding: 0; flex: 1 1 17rem; display: flex; align-items: center; gap: var(--space-xs); min-width: 0; text-align: start; min-height: var(--ctl-h); }
+.act-summary span { flex: 1; overflow-wrap: anywhere; }
+.act-summary b { color: var(--color-accent); }
+.is-folded .tools { margin-left: auto; }
+.tools .btn.copy, .tools .btn.fold { width: auto; padding-inline: .375rem; font-size: var(--text-sm); }
+.act.highlight { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+@media (orientation: landscape) and (max-height: 30rem) {
+  .action-dock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .addrow { margin: 0; }
+  .addrow .btn { padding-inline: .375rem; font-size: var(--text-sm); }
+  .tally { flex: 1 1 15rem; }
+  .tf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .25rem; }
+  .tf-mon, .tf-r { display: none; }
+  .tf .bar { flex-basis: 100%; }
+  .tally-foes { gap: .375rem; }
+  .tally-sum { gap: 0 .375rem; }
+  .tally-sum b, .tf-d { font-size: var(--text-base); }
+}
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
 </style>
@@ -1340,6 +1360,22 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
   return h('div', { class: 'sel' }, trigger, menu);
 }
 
+const foldedActions = new WeakSet();
+function revealAction(index, highlight = false) {
+  const card = app.querySelectorAll('.act')[index];
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  const bottom = app.querySelector('.action-dock').getBoundingClientRect().top - 8;
+  // 卡片過高時，移動和複製優先保留工具列，新增和展開則顯示頂端。
+  const anchor = highlight && box.height > bottom - 8 ? card.querySelector('.tools').getBoundingClientRect() : box;
+  const offset = Math.min(anchor.top - 8, Math.max(0, anchor.bottom - bottom));
+  if (offset) window.scrollBy(0, offset);
+  if (highlight) {
+    card.classList.add('highlight');
+    setTimeout(() => card.classList.remove('highlight'), 1100);
+  }
+}
+
 function actRow(R, s, idx) {
   const a = s.action, u = s.unit, opts = s.opts, o = s.opt;
   const allies = R.units.map((unit, i) => {
@@ -1406,19 +1442,49 @@ function actRow(R, s, idx) {
   const form = o && formOf(s);
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
-  const swap = to => () => { S.actions.splice(to, 0, S.actions.splice(idx, 1)[0]); render(); };
-  return h('li', { class: 'act card' + (form ? ` is-${form}` : '') },
-    h('div', { class: 'face' }, face, formBadge(form), h('span', { class: 'n num', 'aria-hidden': 'true' }, idx + 1)),
-    h('div', { class: 'who' }, who),
-    h('div', { class: 'mv' }, mv),
-    tg ? h('div', { class: 'tg' }, tg) : null,
-    h('div', { class: 'tools' },
+  const action = S.actions[idx];
+  const folded = foldedActions.has(action);
+  const fold = () => {
+    if (folded) foldedActions.delete(action);
+    else foldedActions.add(action);
+    focusNext = `act:${a.id}:fold`;
+    render();
+    revealAction(idx);
+  };
+  const swap = to => () => {
+    S.actions.splice(to, 0, S.actions.splice(idx, 1)[0]);
+    render();
+    revealAction(to, true);
+  };
+  const copy = () => {
+    const duplicate = { ...structuredClone(action), id: ++S.seq, seed: newSeed() };
+    S.actions.splice(idx + 1, 0, duplicate);
+    focusNext = `act:${duplicate.id}:copy`;
+    render();
+    revealAction(idx + 1, true);
+  };
+  const tools = h('div', { class: 'tools' },
+      h('button', { type: 'button', class: 'btn fold', 'aria-expanded': String(!folded), 'aria-label': `${folded ? '展開' : '收合'}第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:fold`, onclick: fold }, folded ? '展開' : '收合'),
+      h('button', { type: 'button', class: 'btn copy', 'aria-label': `複製第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:copy`, onclick: copy }, '複製'),
       h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往上移`, disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: swap(idx - 1) }, '↑'),
       h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往下移`, disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: swap(idx + 1) }, '↓'),
       h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => {
         const who = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || `${SLOT_ZH[a.slot]}（空位）`;
         undoable('del', `已刪除第 ${idx + 1} 筆：${who}${o ? '・' + o.name : ''}`, () => { S.actions.splice(idx, 1); }, idx);
-      } }, '✕')),
+      } }, '✕'));
+  if (folded) {
+    const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
+    return h('li', { class: 'act card is-folded' },
+      h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
+        h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', s.warn.length ? '（注意）' : ''),
+        attacks ? h('b', null, fmt(sum)) : null), tools);
+  }
+  return h('li', { class: 'act card' + (form ? ` is-${form}` : '') },
+    h('div', { class: 'face' }, face, formBadge(form), h('span', { class: 'n num', 'aria-hidden': 'true' }, idx + 1)),
+    h('div', { class: 'who' }, who),
+    h('div', { class: 'mv' }, mv),
+    tg ? h('div', { class: 'tg' }, tg) : null,
+    tools,
     attacks || flags.length ? h('div', { class: 'sum' },
       attacks ? h('div', { class: 'hits' + (hitPos.length > 1 ? ' is-all' : '') },
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
@@ -1531,12 +1597,7 @@ function render() {
   function appendAction(add) {
     add(R);
     render();
-    const card = app.querySelector('.act:last-child');
-    if (!card) return;
-    const box = card.getBoundingClientRect();
-    const available = app.querySelector('.action-dock').getBoundingClientRect().top;
-    // 一般卡片露出底部，超過可用高度時從卡片頂端開始看。
-    window.scrollBy(0, Math.min(box.top - 8, box.bottom - available + 8));
+    revealAction(S.actions.length - 1);
   }
   function jump(label, selector) {
     return h('button', { type: 'button', class: 'btn jump', onclick: () => {
