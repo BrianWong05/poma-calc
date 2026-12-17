@@ -1079,4 +1079,12 @@ t('對手行動可以勾沒命中：發動「對手攻擊失敗時」的效果�
   assert.deepStrictEqual(run([foe], { mode: 'sparring', sparringStage: 'tierno' }).steps[0].opts.map(o => [o.name, o.canMiss]), [['招式攻擊', true], ['拍組招式', false]]);
 });
 
+t('命中率和要害機率交給勾選框旁邊寫，不列成注意事項', () => {
+  const ROCK = 'm223';   // 彩豆的爆裂拳，命中 50
+  const [hit, missed, sure] = M.run(ctx({ actions: [{ slot: 1, key: ROCK, target: 'center' }, { slot: 1, key: ROCK, target: 'center', miss: true }, { slot: 2, key: 'm409', target: 'center' }] })).steps;
+  assert.deepStrictEqual([hit.acc, missed.acc, sure.acc], [50, 50, null]);   // 勾了沒命中也照樣給命中率；命中 100 的招式不給
+  assert.ok(hit.hits.center.pCrit > 0 && hit.hits.center.pCrit < 1);
+  assert.ok([hit, missed, sure].every(s => s.warn.every(w => !/命中率|要害機率/.test(w))));
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
