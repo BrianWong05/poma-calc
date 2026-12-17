@@ -303,11 +303,11 @@ t('劈瓦（clearField oppPhysDR／oppSpecDR）：命中後解除對手場地的
   const bb = { id: 280, name: '劈瓦', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 1, target: 'opp1',
     onHit: [{ op: 'clearField', fields: ['oppPhysDR', 'oppSpecDR'] }] };
   const spec = { ...bb, id: 16, name: 's', cat: 'spec', onHit: undefined };
-  const run = (leader, moveIds) => {
+  const run = (leader, moveIds, round = 3) => {
     const pair = testPair(bb), s = Array(7).fill(500);
     pair.moves = [bb, spec];
     pair.stats = { hp: s, atk: s, def: s, spa: s, spd: s, spe: s };
-    return E.simulate({ gym: G, leader, round: 3, tickets: 3, team: [{ pairId: 'test', level: 200, moveLevel: 1 }, null, null], pairs: { test: pair }, config: { foeActs: false } },
+    return E.simulate({ gym: G, leader, round, tickets: 3, team: [{ pairId: 'test', level: 200, moveLevel: 1 }, null, null], pairs: { test: pair }, config: { foeActs: false } },
       moveIds.map(moveId => ({ slot: 0, kind: 'move', moveId, target: 'center' }))).steps;
   };
   const max = step => step.hits[0].d.noCrit.max;
@@ -318,8 +318,21 @@ t('劈瓦（clearField oppPhysDR／oppSpecDR）：命中後解除對手場地的
   assert.ok(Math.abs(max(second) / max(first) - 1.5) < 0.02, `${max(second)}/${max(first)}`);
   assert.ok(Math.abs(max(third) / max(specOnly) - 1.5) < 0.02, `${max(third)}/${max(specOnly)}`);
   assert.ok(first.events.some(x => x.includes('解除對手場地的減輕物理傷害狀態')) && first.events.some(x => x.includes('解除對手場地的減輕特殊傷害狀態')), first.events.join('；'));
+  // 清掉後是 false，不是 null（計算頁讀的是 true／false）
+  assert.deepStrictEqual([first.after.field.oppPhysDR, first.after.field.oppSpecDR], [false, false]);
+  // 娜姿第 2 輪只有物理減傷：只寫物理那一句
+  const cleared = steps => steps[0].events.filter(x => x.includes('解除對手場地'));
+  const round2 = cleared(run('sabrina', [280], 2));
+  assert.ok(round2.length === 1 && round2[0].includes('減輕物理傷害狀態'), round2.join('；'));
   // 沒有減傷可解除時不寫紀錄
-  assert.ok(!run('blaine', [280])[0].events.some(x => x.includes('解除對手場地')));
+  assert.deepStrictEqual(cleared(run('blaine', [280])), []);
+  // 同一個 clearField 裡的其他欄位（天氣）照舊設成 null，也不多寫減傷的紀錄
+  const pair = testPair({ ...bb, onHit: [{ op: 'clearField', fields: ['weather', 'oppPhysDR', 'oppSpecDR'] }] });
+  const st = battle(pair, { leader: 'sabrina', round: 3 });
+  st.field.weather = { key: 'rain', ex: false, until: Infinity };
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 280, target: 'center' });
+  assert.deepStrictEqual([st.field.weather, st.field.oppPhysDR, st.field.oppSpecDR], [null, false, false]);
+  assert.strictEqual(r.events.filter(x => x.includes('解除對手場地')).length, 2, r.events.join('；'));
 });
 
 // ───── 審查修正的回歸測試 ─────
