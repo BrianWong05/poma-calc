@@ -6708,8 +6708,8 @@ const missBattle = (id, moveId) => {
 };
 const FOES = ['left', 'center', 'right'];
 
-t('變化招式沒命中：不寫沒有發生的能力下降、屬性抵抗下降和爆擊狀態', () => {
-  for (const [id, moveId, text] of [['10002410001', 204, '對手攻擊-2'], ['10251400000', 567, '對手幽靈屬性抵抗-1'], ['10360000000', 86, '對手特殊招式爆擊狀態']]) {
+t('變化招式沒命中：不寫沒有發生的能力下降和屬性抵抗下降', () => {
+  for (const [id, moveId, text] of [['10002410001', 204, '對手攻擊-2'], ['10251400000', 567, '對手幽靈屬性抵抗-1']]) {
     const got = [false, true].map(miss => {
       const st = missBattle(id, moveId), foes = () => JSON.stringify(FOES.map(p => st.enemies[p] && [st.enemies[p].stages, st.enemies[p].rebuff, st.enemies[p].brk]));
       const before = foes(), r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
@@ -6756,6 +6756,14 @@ t('對手全倒後再出招：紀錄和時間照舊（不是指定沒命中）',
   assert.ok(dt > dt0, `能力下降的提示時間照算（${dt0} → ${dt}）`);
 });
 
+t('沒命中且效果只對命中的對手：能力下降、屬性抵抗下降和爆擊狀態都不寫也不發生', () => {
+  const fx = NO_FOE_FX.map(e => (e.stat ? { ...e, stat: 'spd' } : e));   // 小剛的對手防禦不會降低，改用特防
+  const mv = { id: 3, name: '測試變化', group: 'move', type: 'normal', cat: 'status', acc: 100, gauge: 1, target: 'opp1', onUse: fx };
+  const st = battle(testPair(mv)), r = E.act(st, { slot: 0, kind: 'move', moveId: 3, target: 'center', miss: true });
+  assert.deepStrictEqual(['對手特防-1', ...NO_FOE_LOG.slice(1)].filter(x => r.events.includes(x)), [], r.events.join('／'));
+  assert.deepStrictEqual([st.enemies.center.stages.spd, st.enemies.center.rebuff.fighting || 0, st.enemies.center.brk.phys], [0, 0, 0]);
+});
+
 t('沒命中但效果寫的是對手全體（使出時就發動）：能力下降、屬性抵抗下降和爆擊狀態照常', () => {
   const fx = NO_FOE_FX.map(e => ({ ...e, who: 'opps', ...(e.stat && { stat: 'spd' }) }));   // 小剛的對手防禦不會降低，改用特防
   const mv = { id: 3, name: '測試變化', group: 'move', type: 'normal', cat: 'status', acc: 100, gauge: 1, target: 'opp1', onUse: fx };
@@ -6768,6 +6776,25 @@ t('鎮星「帶有劇毒的爪子」：寫的是使出變化招式時，劇毒�
   const st = missBattle('10227000000', 92), r = E.act(st, { slot: 0, kind: 'move', moveId: 92, target: 'center', miss: true });
   assert.deepStrictEqual(FOES.map(p => st.enemies[p] && [st.enemies[p].stages.spd, !!st.enemies[p].status.toxic]).filter(Boolean), FOES.filter(p => st.enemies[p]).map(() => [-3, false]));
   assert.ok(r.events.includes('［帶有劇毒的爪子］對手特防-3'), r.events.join('／'));
+});
+
+t('杜若、阿渡（哈克龍）、葉子（冠軍）：寫的是首次使出變化招式時（不是成功時），沒命中也對招式的對象發動，首次照樣用掉', () => {
+  const para = e => !!e.status.paralysis;
+  for (const [id, moveId, text, done, aimed, own] of [
+    ['10360000000', 86, '對手特殊招式爆擊狀態', e => e.brk.spec > 0, ['center'], para],   // 電磁波：選定的對手
+    ['10111000001', 86, '對手龍屬性抵抗-1', e => e.rebuff.dragon === -1, ['center'], para],
+    ['10017900000', 43, '對手火屬性抵抗-1', e => e.rebuff.fire === -1, FOES, e => e.stages.def < 0],   // 瞪眼：對手全體
+  ]) {
+    const st = missBattle(id, moveId), act = miss => E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+    for (const e of Object.values(st.enemies)) if (e) e.defDropImmune = false;   // 小剛的對手防禦不會降低：拿掉才看得出瞪眼本身有沒有命中
+    const r = act(true), live = FOES.filter(p => st.enemies[p]);
+    assert.ok(!own(st.enemies.center), `${id} 招式本身沒命中`);
+    assert.deepStrictEqual(live.filter(p => done(st.enemies[p])), aimed.filter(p => st.enemies[p]), `${id} 沒命中也發動`);
+    assert.ok(r.events.some(e => e.endsWith(text)), r.events.join('／'));
+    const again = act(false);
+    assert.ok(own(st.enemies.center), `${id} 第二次命中`);
+    assert.ok(!again.events.some(e => e.endsWith(text)), `${id} 只有首次：${again.events.join('／')}`);
+  }
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
