@@ -143,6 +143,9 @@
   // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁不算計量槽，只講計量槽的那幾行不列（隨機抽到什麼還是要列）；「模擬」的說法換掉
   const plain = list => (list || []).filter(t => !/計量槽/.test(t.replace(/^［[^］]*］/, '')) || /隨機抽選，/.test(t))
     .map(t => t.replace(/模擬當作/g, '這裡當作').replace(/未模擬/g, '這裡不算'));
+  // 命中率、要害機率寫在「沒命中」「擊中要害」旁邊（step.acc、hits[pos].pCrit），不另外列成注意事項；文字照 engine.js 的 res.warn
+  const ODDS = /^命中率約 \d+%|^對.+的要害機率 \d+%/;
+  const notes = list => plain((list || []).filter(t => !ODDS.test(t)));
 
   function readField(st) {
     const fieldValue = (effect, key) => effect ? effect[key] + (effect.ex ? '+ex' : '') : 'none';
@@ -336,7 +339,7 @@
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
         steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
-          hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: plain(res.warn), events: plain(res.events), after: res.after, rolled: false });
+          hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: notes(res.warn), events: plain(res.events), after: res.after, rolled: false });
         continue;
       }
       // 手動太晶化、超級進化、換型態要在列出招式之前：太晶化會換招式的形態，都可能改變場上狀態
@@ -387,7 +390,7 @@
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls });
+        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls, acc: res.acc ?? null });
     }
     st.cfg.critAssume = critDefault;
 
