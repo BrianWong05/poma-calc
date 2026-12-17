@@ -217,7 +217,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
   statusChanceMultiplier: 2,        // 「異常／妨害／異常狀態妨害機率提升Ｎ」: chance of a move's own status effects × this (see below)
   statusFamily: 'abnormal',         // with statusChanceMultiplier: 'abnormal' (異常) or 'interference' (妨害); omit for 異常狀態妨害 (both)
-  spreadMoveDrop: { chance: 0.5 }, // 寶可夢招式下降Ｇ: after a single-target Pokémon move's own drop procs, roll once to apply it to all live foes instead. Optional statusOnly: true for 變化招式. Honors moveId.
+  spreadMoveDrop: { chance: 0.5 }, // 寶可夢招式下降Ｇ: on hit, roll once per single-target Pokémon move before its own drop chance. Spread drops to all live foes even if the hit KO'd the original target. Optional statusOnly: true for 變化招式. Honors moveId.
   statDropChanceMultiplier: 2,      // 「下降機率提升Ｎ」: chance of a move's own enemy stat drops × this
   statUpChanceMultiplier: 2,        // 「提升機率提升Ｎ」: chance of a move's own stat raises on its side × this
   doublesOwnRaises: true,           // 「當自己的能力提高時，會讓該能力提高的階段變成２倍」: every raise this pair gets, also from allies (not crit)

@@ -616,7 +616,7 @@
   // 被動沒有 moveId 時套用到這組的所有寶可夢招式；有 moveId 時只套用那一招。
   // 多個來源時倍率的增加量相加（×2 和 ×3 → ×4）：遊戲資料沒有寫，這是推測。
   const ENEMY_WHO = new Set(['target', 'opps', 'hitTargets']);
-  // 寶可夢招式下降Ｇ：招式本身的降能力已通過機率判定，另判定是否擴及全體。
+  // 寶可夢招式下降Ｇ：先決定降能力的對象，再判定招式本身的降能力機率。
   function spreadMoveDrop(state, actor, ctx) {
     const move = ctx.move;
     if (ctx.source || !move || kindOf(move) !== 'move' || move.target !== 'opp1') return false;
@@ -625,7 +625,7 @@
       if (!spread || (p.moveId && p.moveId !== move.id) || (spread.statusOnly && move.cat !== 'status')) continue;
       const ok = spread.chance === 1 || chanceHappens(state, spread.chance);
       const rolled = spread.chance < 1 && state.cfg.chanceAssume === 'roll';
-      note(state, `［${p.name}］${spread.chance * 100}%${rolled ? ' 擲骰' : ''}：能力下降${ok ? '擴及對手全體' : '只作用於原目標'}`);
+      note(state, `［${p.name}］${spread.chance * 100}%${rolled ? ' 擲骰' : ''}：降能力判定範圍${ok ? '擴及對手全體' : '只作用於原目標'}`);
       if (ok) return true;
     }
     return false;
@@ -874,6 +874,12 @@
       const fx = cat => addAnim(state, ctx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, ctx.source);
       // 沒有狀態可以解除：跳過，不算機率
       if (ef.op === 'cure' && !unitsFor(state, actor, ef.who, ctx).some(u => curable(u, ef, state.t).length)) continue;
+      // 命中後即使原目標已倒下，仍可擴及其餘對手。只改這次效果的對象，不改傷害目標。
+      if (ef.op === 'stat' && ef.n < 0 && (ef.who === 'hitTargets' || ef.who === 'target')
+          && ctx.hit && !ctx.source && ctx.hitTargets?.length) {
+        baseCtx.spreadDrops ??= spreadMoveDrop(state, actor, ctx);
+        if (baseCtx.spreadDrops) ef = { ...ef, who: 'opps' };
+      }
       // 有機率的效果：依設定當作沒發生、發生或擲骰（status 自己處理，提示文字比較清楚）
       const chance = ef.chance != null ? chanceOf(actor, ef, ctx) : 1;
       if (ef.op !== 'status' && chance < 1) {
@@ -950,10 +956,7 @@
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
             for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
           } else {
-            let foes = enemiesFor(state, ef.who, ctx);
-            if (n < 0 && foes.length && ef.who !== 'opps' && spreadMoveDrop(state, actor, ctx)) {
-              foes = enemiesFor(state, 'opps', ctx);
-            }
+            const foes = enemiesFor(state, ef.who, ctx);
             if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
             if (n > 0 && foes.length && foeRaiseBlocked(state)) { note(state, `${src}對手場地處於能力無法提升狀態，對手${STAT_ZH[ef.stat]}沒有提高`); break; }
             let absorbed = 0;
