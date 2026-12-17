@@ -767,12 +767,12 @@ function gridBoard(x, t, pair, i) {
 }
 
 // ── 選中的那一隊 ──
+// 窄螢幕一次只看一組：上面這一排用來切換。寬螢幕三組並排，這一排和下面的卡片重複，不畫
 function strip(x) {
-  return h('div', { class: 'strip', role: WIDE.matches ? null : 'group', 'aria-label': WIDE.matches ? null : '要看哪一組' }, [0, 1, 2].map(i => {
+  return h('div', { class: 'strip', role: 'group', 'aria-label': '要看哪一組' }, [0, 1, 2].map(i => {
     const t = x.team[i], pair = t && PAIRS[t.pairId];
     const kids = [h('span', { class: 'pos' }, SLOT_ZH[i]), h('b', null, pair ? pairShort(pair.id) : '空位'),
       pair ? h('small', { class: 'num' }, `Lv ${t.level}・${t.ex6 ? '6★EX' : `★${pair.rarity || 5}`}`) : null, pair ? h('small', null, moveLevelSummary(t)) : null];
-    if (WIDE.matches) return h('div', { class: 'sc' + (pair ? '' : ' is-empty') }, kids);
     return h('button', { type: 'button', class: 'sc' + (pair ? '' : ' is-empty'), 'aria-pressed': String(U.col === i), 'data-fk': `col:${i}`, onclick: () => { U.col = i; render(); } }, kids);
   }));
 }
@@ -795,7 +795,7 @@ function editor(x, cur) {
           h('button', { type: 'button', class: 'btn', 'data-fk': 'ed:copy', onclick: () => copyCode(code) }, U.copied === true ? '已複製' : '複製'),
           h('span', { class: 'note' }, U.copied === false ? '沒辦法自動複製，請選取上面的代碼自己複製。' : '到另一台裝置的「匯入」貼上。'))) : null),
     doneNote('edit'),
-    strip(x),
+    WIDE.matches ? null : strip(x),
     h('div', { class: 'trio' }, (WIDE.matches ? [0, 1, 2] : [U.col]).map(i => column(x, i))),
     h('p', { class: 'notice' }, '改了就會存起來。「套用到計算器」只換計算器三格的拍組和培養，對手、場上、行動清單不動。'));
 }
