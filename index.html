@@ -37,6 +37,9 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .sec { margin-top: var(--space-md); }
 .sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
 .sec-h .reset-all { margin-inline-start: auto; }
+.top-acts { display: flex; gap: var(--space-2xs); }
+/* 手機：「行動」的說明文字放第二行，「清空」才不會自己佔一行 */
+@media (max-width: 39.99rem) { .acts-h > .sec-note { order: 1; flex-basis: 100%; } .acts-h > [data-fk="acts:clear"] { margin-inline-start: auto; } }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .sec-note { font-size: var(--text-sm); color: var(--color-muted); }
 .rules { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-bottom: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
@@ -298,9 +301,18 @@ button.hex:focus-visible::before { inset: 4px; }
 .tools .btn { border-color: transparent; background: transparent; }
 .tools .btn:hover:not(:disabled) { background: var(--color-fill); }
 @media (max-width: 39.99rem) { .tools .btn { width: 2rem; } }
-/* 手機將工具列獨立成一行 */
-@media (max-width: 32rem) {
-  .act { grid-template-areas: "face who who" "face mv mv" "tg tg tg" "sum sum sum" "tools tools tools" "notes notes notes" "states states states"; }
+.tools svg { width: 1.125rem; height: 1.125rem; }
+/* 窄卡片：收合、複製、刪除收進「⋯」；一行排得下的寬卡片五個都直接放 */
+.tools > .t-wide { display: none; }
+@container (min-width: 48rem) {
+  .tools > .t-wide { display: inline-flex; }
+  .tools > .t-more { display: none; }
+  .tools .btn { width: 2rem; }
+}
+.tool-menu .action-option svg { flex: none; width: 1.125rem; height: 1.125rem; }
+/* 很窄的手機：按鈕移到最下面，拍組名稱才放得下 */
+@media (max-width: 23.99rem) {
+  .act { grid-template-areas: "face who who" "face mv mv" "tg tg tg" "sum sum sum" "notes notes notes" "states states states" "tools tools tools"; }
   .tools .btn { width: var(--ctl-h); }
 }
 .action-trigger { display: flex; align-items: center; gap: var(--space-2xs); padding-inline-end: var(--space-lg); text-align: start; cursor: pointer; }
@@ -338,7 +350,9 @@ button.hex:focus-visible::before { inset: 4px; }
 .act > .sum { grid-area: sum; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); min-height: var(--ctl-h); }
 .act > .states { grid-area: states; }
 @container (min-width: 48rem) {
-  .act { grid-template-columns: var(--face) minmax(0, 14rem) minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "face who mv tg tools" "face sum sum sum sum" ". notes notes notes notes" ". states states states states"; padding-inline: var(--space-sm); }
+  /* 跟窄卡片一樣把目標放在自己一行，只是拍組和招式並排 */
+  .act { grid-template-columns: var(--face) minmax(0, 14rem) minmax(0, 1fr) auto; grid-template-areas: "face who mv tools" "face sum sum sum" ". notes notes notes" ". states states states"; padding-inline: var(--space-sm); }
+  .act:has(> .tg) { grid-template-areas: "face who mv tools" "face tg tg tg" ". sum sum sum" ". notes notes notes" ". states states states"; }
 }
 /* 傷害：打一隻寫成一行，打多隻一隻一欄、最後是合計 */
 .hit { display: flex; align-items: baseline; gap: var(--space-2xs); min-width: 0; white-space: nowrap; }
@@ -408,11 +422,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .tally-sum b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
 
 .act.is-folded { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
-.act-summary { border: 0; background: transparent; cursor: pointer; padding: 0; flex: 1 1 17rem; display: flex; align-items: center; gap: var(--space-xs); min-width: 0; text-align: start; min-height: var(--ctl-h); }
+.act-summary { border: 0; background: transparent; cursor: pointer; padding: 0; flex: 1 1 10rem; display: flex; align-items: center; gap: var(--space-xs); min-width: 0; text-align: start; min-height: var(--ctl-h); }
 .act-summary span { flex: 1; overflow-wrap: anywhere; }
 .act-summary b { color: var(--color-accent); }
 .is-folded .tools { margin-left: auto; }
-.tools .btn.copy, .tools .btn.fold { width: auto; padding-inline: .375rem; font-size: var(--text-sm); }
 .act.highlight { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 @media (orientation: landscape) and (max-height: 30rem) {
   .action-dock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
@@ -1360,7 +1373,10 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
   return h('div', { class: 'sel' }, trigger, menu);
 }
 
-const foldedActions = new WeakSet();
+// 行動卡工具列的圖示，線條跟導覽列一樣
+const TOOL_ICONS = { fold: 'm7 20 5-5 5 5M7 4l5 5 5-5', unfold: 'm7 15 5 5 5-5M7 9l5-5 5 5', copy: 'M8 8h13v13H8zM5 16H3V3h13v2',
+  up: 'M12 19V5m-6 6 6-6 6 6', down: 'M12 5v14m-6-6 6 6 6-6', del: 'M6 6l12 12M18 6 6 18', more: 'M5 12h.01M12 12h.01M19 12h.01' };
+const withIcon = (el, name) => { el.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"><path d="${TOOL_ICONS[name]}"/></svg>`); return el; };
 function revealAction(index, highlight = false) {
   const card = app.querySelectorAll('.act')[index];
   if (!card) return;
@@ -1443,10 +1459,10 @@ function actRow(R, s, idx) {
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
   const action = S.actions[idx];
-  const folded = foldedActions.has(action);
+  const folded = !!action.fold;
   const fold = () => {
-    if (folded) foldedActions.delete(action);
-    else foldedActions.add(action);
+    if (folded) delete action.fold;
+    else action.fold = true;
     focusNext = `act:${a.id}:fold`;
     render();
     revealAction(idx);
@@ -1458,20 +1474,36 @@ function actRow(R, s, idx) {
   };
   const copy = () => {
     const duplicate = { ...structuredClone(action), id: ++S.seq, seed: newSeed() };
+    delete duplicate.fold;
     S.actions.splice(idx + 1, 0, duplicate);
     focusNext = `act:${duplicate.id}:copy`;
     render();
     revealAction(idx + 1, true);
   };
+  const del = () => {
+    const who = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || `${SLOT_ZH[a.slot]}（空位）`;
+    undoable('del', `已刪除第 ${idx + 1} 筆：${who}${o ? '・' + o.name : ''}`, () => { S.actions.splice(idx, 1); }, idx);
+  };
+  const tool = (icon, label, attrs) => withIcon(h('button', { type: 'button', class: 'btn is-icon', 'aria-label': label, title: label.replace(`第 ${idx + 1} 筆`, ''), ...attrs }), icon);
+  const foldWord = folded ? '展開' : '收合';
+  const menuId = `act-menu-${a.id}`;
+  const more = h('button', { type: 'button', class: 'btn is-icon t-more', 'aria-label': `第 ${idx + 1} 筆的更多動作`, title: '更多', popovertarget: menuId, 'data-fk': `act:${a.id}:more` });
+  const item = (icon, label, run) => withIcon(h('button', { type: 'button', class: 'action-option', onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
+  const menu = h('div', { id: menuId, class: 'action-menu tool-menu', popover: 'auto', role: 'group', 'aria-label': `第 ${idx + 1} 筆的更多動作`,
+    onbeforetoggle: e => {
+      if (e.newState !== 'open') return;
+      const r = more.getBoundingClientRect(), width = 176, below = innerHeight - r.bottom, above = below < 170 && r.top > below;
+      Object.assign(menu.style, { width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
+        top: above ? 'auto' : `${r.bottom + 4}px`, bottom: above ? `${innerHeight - r.top + 4}px` : 'auto' });
+    } },
+    item(folded ? 'unfold' : 'fold', foldWord, fold), item('copy', '複製', copy), item('del', '刪除', del));
   const tools = h('div', { class: 'tools' },
-      h('button', { type: 'button', class: 'btn fold', 'aria-expanded': String(!folded), 'aria-label': `${folded ? '展開' : '收合'}第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:fold`, onclick: fold }, folded ? '展開' : '收合'),
-      h('button', { type: 'button', class: 'btn copy', 'aria-label': `複製第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:copy`, onclick: copy }, '複製'),
-      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往上移`, disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: swap(idx - 1) }, '↑'),
-      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `第 ${idx + 1} 筆往下移`, disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: swap(idx + 1) }, '↓'),
-      h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除第 ${idx + 1} 筆`, 'data-fk': `act:${a.id}:del`, onclick: () => {
-        const who = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || `${SLOT_ZH[a.slot]}（空位）`;
-        undoable('del', `已刪除第 ${idx + 1} 筆：${who}${o ? '・' + o.name : ''}`, () => { S.actions.splice(idx, 1); }, idx);
-      } }, '✕'));
+      tool(folded ? 'unfold' : 'fold', `${foldWord}第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'aria-expanded': String(!folded), 'data-fk': `act:${a.id}:fold`, onclick: fold }),
+      tool('copy', `複製第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'data-fk': `act:${a.id}:copy`, onclick: copy }),
+      tool('up', `第 ${idx + 1} 筆往上移`, { disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: swap(idx - 1) }),
+      tool('down', `第 ${idx + 1} 筆往下移`, { disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: swap(idx + 1) }),
+      tool('del', `刪除第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'data-fk': `act:${a.id}:del`, onclick: del }),
+      withIcon(more, 'more'), menu);
   if (folded) {
     const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
     return h('li', { class: 'act card is-folded' },
@@ -1607,11 +1639,11 @@ function render() {
     } }, label);
   }
   const header = [
-    top(NAV_ROW.matches ? resetButton : null), undoNote('top'), undoNote('team'),
+    top(h('div', { class: 'top-acts' }, jump('跳至行動', '.action-column'), NAV_ROW.matches ? resetButton : null)), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。') : null];
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
-      h('div', { class: 'sec-h' }, h('h2', null, '對手'), jump('跳至行動', '.action-column'),
+      h('div', { class: 'sec-h' }, h('h2', null, '對手'),
         sel('battle:mode', '對戰模式', S.mode, [['gym', '道館對戰'], ['challenge', '傷害挑戰'], ['sparring', '激鬥訓練'], ['tower', '帕希歐塔']], v => { S.mode = v; }, true),
         S.mode === 'challenge' ? [
           actionPicker('challenge:weak', '關卡弱點', S.challenge.weak,
@@ -1647,7 +1679,7 @@ function render() {
       themeNote(R),
       fieldStrip(R));
   const actions = h('section', { class: 'sec', 'aria-label': '行動' },
-      h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
+      h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
         h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       luckRow(R),
@@ -1671,7 +1703,12 @@ function render() {
     HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
     [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
   }
-  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+  if (fk) {
+    // 窄卡片的收合、複製、刪除在「⋯」裡：看不到的按鈕改把焦點放回「⋯」
+    let el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+    if (el && !el.getClientRects().length) el = app.querySelector(`[data-fk="${CSS.escape(fk.replace(/:(fold|copy|del)$/, ':more'))}"]`) || el;
+    if (el) el.focus({ preventScroll: true });
+  }
 }
 // 從「我的隊伍」按「套用到計算器」過來：index.html?team=<id>。套用完把網址改回來，重新整理不會再套一次
 let teamMissing = false;
