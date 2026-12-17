@@ -7282,6 +7282,14 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     }
   });
 
+  t('杜娟本次拍組招式仍受對手防禦加成影響，傷害結算後才反轉', () => {
+    const st = pb('10044400000');
+    st.enemies.center.stages.def = 2;
+    const centerDamage = battle => sync(battle).hits.find(h => h.pos === 'center').d.avg;
+    assert.ok(centerDamage(st) < centerDamage(pb('10044400000')));
+    assert.strictEqual(st.enemies.center.stages.def, -2);
+  });
+
   t('聖劍、白光・聖劍、超旋風ＤＤ金勾臂只忽略正防禦，實際階段不變', () => {
     for (const [id, mid] of [['10102900000', 533], ['18000020531', 533], ['10102900000', 6063], ['10098000002', 6195]]) {
       const st = pb(id), move = realPair(id).moves.find(m => m.id === mid);
@@ -7292,7 +7300,7 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
         return d.avg;
       };
       const neutral = damage(0);
-      assert.strictEqual(damage(4), neutral, id);
+      for (let n = 1; n <= 6; n++) assert.strictEqual(damage(n), neutral, id + "/" + mid + " def +" + n);
       assert.ok(damage(-4) > neutral, id);
       assert.ok(damage(4, { ...move, ignoreRaisedDefense: false }) < neutral, id);
     }
