@@ -299,6 +299,29 @@ t('場地貫通攻擊（ignoreFoeFieldDR）：只有綁定的招式不吃對手�
   assert.deepStrictEqual(ratios(pierceHits(pairOf(), { grid: [3] }, 'sabrina', 22), pierceHits(pairOf(), {}, 'sabrina', 22)), [1.5, 1.5, 1.5]);
 });
 
+t('劈瓦（clearField oppPhysDR／oppSpecDR）：命中後解除對手場地的減輕物理／特殊傷害，劈瓦自己那一下仍吃減傷', () => {
+  const bb = { id: 280, name: '劈瓦', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 1, target: 'opp1',
+    onHit: [{ op: 'clearField', fields: ['oppPhysDR', 'oppSpecDR'] }] };
+  const spec = { ...bb, id: 16, name: 's', cat: 'spec', onHit: undefined };
+  const run = (leader, moveIds) => {
+    const pair = testPair(bb), s = Array(7).fill(500);
+    pair.moves = [bb, spec];
+    pair.stats = { hp: s, atk: s, def: s, spa: s, spd: s, spe: s };
+    return E.simulate({ gym: G, leader, round: 3, tickets: 3, team: [{ pairId: 'test', level: 200, moveLevel: 1 }, null, null], pairs: { test: pair }, config: { foeActs: false } },
+      moveIds.map(moveId => ({ slot: 0, kind: 'move', moveId, target: 'center' }))).steps;
+  };
+  const max = step => step.hits[0].d.noCrit.max;
+  const reduced = step => step.hits[0].d.lines.some(([, v]) => v.includes('對手場地減輕'));
+  // 娜姿第 3 輪：物理、特殊都有減傷
+  const [first, second, third] = run('sabrina', [280, 280, 16]), specOnly = run('sabrina', [16])[0];
+  assert.ok(reduced(first) && !reduced(second) && !reduced(third) && reduced(specOnly));
+  assert.ok(Math.abs(max(second) / max(first) - 1.5) < 0.02, `${max(second)}/${max(first)}`);
+  assert.ok(Math.abs(max(third) / max(specOnly) - 1.5) < 0.02, `${max(third)}/${max(specOnly)}`);
+  assert.ok(first.events.some(x => x.includes('解除對手場地的減輕物理傷害狀態')) && first.events.some(x => x.includes('解除對手場地的減輕特殊傷害狀態')), first.events.join('；'));
+  // 沒有減傷可解除時不寫紀錄
+  assert.ok(!run('blaine', [280])[0].events.some(x => x.includes('解除對手場地')));
+});
+
 // ───── 審查修正的回歸測試 ─────
 const sim1 = (pair, actions, over) => E.simulate(Object.assign({ gym: G, leader: 'brock', round: 1, tickets: 3, team: [{ pairId: 'test', level: 200, moveLevel: 1 }, null, null], pairs: { test: pair } }, over || {}), actions);
 const atk = { id: 20, name: 'a', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 1, target: 'opp1' };
@@ -6932,6 +6955,38 @@ t('傷害貫通攻擊、場地貫通攻擊：每個拍組都有編碼，場地�
   };
   const on = moon(cellsOf(id, '月亮之力：場地貫通攻擊')), off = moon([]);
   assert.ok(Math.abs(on / off - 1.5) < 0.02, `${on}/${off}`);
+});
+
+t('劈瓦解除對手場地減傷、妨害機率提升石盤：資料都有編碼', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  let clears = 0, chance = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.desc === 'string' && o.desc.includes('解除對手場地的減輕物理傷害狀態和減輕特殊傷害狀態')) {
+        clears++;
+        const fields = (o.onHit || []).filter(e => e.op === 'clearField').flatMap(e => e.fields);
+        if (!fields.includes('oppPhysDR') || !fields.includes('oppSpecDR')) bad.push(`${pair.short} ${o.name}：onHit 沒有 clearField oppPhysDR／oppSpecDR`);
+      }
+      // 引擎會套用 statusChanceMultiplier，石盤不能標成「不影響傷害」（encoded: false）
+      if (o.cell && o.effect?.statusChanceMultiplier) {
+        chance++;
+        if (o.encoded === false) bad.push(`${pair.short} ${o.name}：encoded 是 false`);
+      }
+      Object.values(o).forEach(walk);
+    };
+    walk(pair);
+  }
+  assert.deepStrictEqual(bad, []);
+  // 2026-12：劈瓦 2 個（鬥子（2022夏季）、阿修（學院））；妨害機率提升類石盤 118 格
+  assert.ok(clears >= 2 && chance >= 118, `${clears} ${chance}`);
+  // 鬥子（2022夏季）：娜姿第 3 輪，第二次劈瓦不再 ×2/3
+  const id = '10004410000';
+  const steps = E.simulate({ gym: G, leader: 'sabrina', round: 3, tickets: 3, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], pairs: { [id]: realPair(id) }, config: { foeActs: false } },
+    [280, 280].map(moveId => ({ slot: 0, kind: 'move', moveId, target: 'center' }))).steps;
+  const [a, b] = steps.map(s => s.hits[0].d.noCrit.max);
+  assert.ok(Math.abs(b / a - 1.5) < 0.02, `${b}/${a}`);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

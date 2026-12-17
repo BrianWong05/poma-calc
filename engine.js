@@ -1107,7 +1107,15 @@
         case 'clearPositiveStat': actor.stages[ef.stat] = Math.min(actor.stages[ef.stat], 0); break;
         case 'clearSyncBoost': actor.upNext.sync = 0; break;
         case 'clearBoost': actor.upNext[ef.cat] = 0; break;
-        case 'clearField': for (const key of ef.fields) state.field[key] = null; break;
+        case 'clearField':
+          for (const key of ef.fields) {
+            // 劈瓦：解除對手場地的減輕物理／特殊傷害狀態（這兩個是 true／false）
+            if (key === 'oppPhysDR' || key === 'oppSpecDR') {
+              if (state.field[key]) note(state, `${src}解除對手場地的減輕${key === 'oppPhysDR' ? '物理' : '特殊'}傷害狀態`);
+              state.field[key] = false;
+            } else state.field[key] = null;
+          }
+          break;
         // 對手場地的傷害場地（隱形岩等）：只記種類，持續傷害和持續時間不模擬
         case 'hazard': state.field.hazard = ef.type; note(state, `${src}對手場地變成${TYPE_ZH[ef.type]}傷害場地`); fx('field'); break;
         case 'resistance': {
