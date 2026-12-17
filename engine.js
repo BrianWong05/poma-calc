@@ -919,8 +919,10 @@
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
             for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
           } else {
+            const foes = enemiesFor(state, ef.who, ctx);
+            if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
             let absorbed = 0;
-            for (const e of enemiesFor(state, ef.who, ctx)) {
+            for (const e of foes) {
               if (ef.stat === 'def' && n < 0 && e.defDropImmune) { note(state, `${src}${e.mon}防禦不會降低`); continue; }
               const before = e.stages[ef.stat] || 0;
               e.stages[ef.stat] = clamp(before + n, -6, 6);
@@ -1050,7 +1052,9 @@
           break;
         }
         case 'break': {
-          for (const e of enemiesFor(state, ef.who, ctx)) e.brk[ef.cat] = Math.max(e.brk[ef.cat], state.cfg.breakActs);
+          const foes = enemiesFor(state, ef.who, ctx);
+          if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄
+          for (const e of foes) e.brk[ef.cat] = Math.max(e.brk[ef.cat], state.cfg.breakActs);
           note(state, `${src}對手${ef.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
           break;
         }
@@ -1086,6 +1090,7 @@
         }
         case 'rebuff': {
           const foes = enemiesFor(state, ef.who, ctx), typeOf = e => (ef.type === 'weak' ? e.weak : ef.type);   // weak：各個對手自己的弱點屬性
+          if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄
           for (const e of foes) e.rebuff[typeOf(e)] = clamp((e.rebuff[typeOf(e)] || 0) + effN(state, ef, actor, ctx), -3, 3);
           const types = ef.type === 'weak' ? [...new Set(foes.map(typeOf))] : [ef.type];
           if (types.length) note(state, `${src}對手${types.map(type => TYPE_ZH[type]).join('、')}屬性抵抗${ef.n}`);
@@ -2075,7 +2080,7 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);

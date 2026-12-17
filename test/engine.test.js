@@ -6700,4 +6700,74 @@ t('說明寫了解除我方的異常狀態或冰凍：都有編碼，對象、�
   assert.deepStrictEqual(bad, []);
 });
 
+// 以對手為對象的變化招式在計算頁勾「沒命中」
+const missBattle = (id, moveId) => {
+  const st = tough(E.createBattle({ gym: G, leader: 'brock', round: 1, tickets: 3, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], pairs: { [id]: realPair(id) } }));
+  st.units[0].open[moveId] = true;
+  return st;
+};
+const FOES = ['left', 'center', 'right'];
+
+t('變化招式沒命中：不寫沒有發生的能力下降、屬性抵抗下降和爆擊狀態', () => {
+  for (const [id, moveId, text] of [['10002410001', 204, '對手攻擊-2'], ['10251400000', 567, '對手幽靈屬性抵抗-1'], ['10360000000', 86, '對手特殊招式爆擊狀態']]) {
+    const got = [false, true].map(miss => {
+      const st = missBattle(id, moveId), foes = () => JSON.stringify(FOES.map(p => st.enemies[p] && [st.enemies[p].stages, st.enemies[p].rebuff, st.enemies[p].brk]));
+      const before = foes(), r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+      return [r.events.some(e => e.endsWith(text)), foes() !== before];
+    });
+    assert.deepStrictEqual(got, [[true, true], [false, false]], `${id} ${moveId}：命中時寫紀錄並且真的降低，沒命中時兩者都沒有`);
+  }
+});
+
+t('波琵「電磁波」：沒命中時對手不會麻痺', () => {
+  for (const [id, moveId, kind, hit] of [['10303000000', 86, 'paralysis', 1]]) {
+    const got = [false, true].map(miss => {
+      const st = missBattle(id, moveId), foes = FOES.map(p => st.enemies[p]).filter(Boolean);
+      E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+      return foes.filter(e => e.status[kind]).length;
+    });
+    assert.deepStrictEqual(got, [hit, 0], `${id} ${moveId}`);
+  }
+});
+
+// 對象不在的情況（打倒對手、對手全倒）紀錄和時間照舊：遊戲裡怎麼顯示還沒確認，模擬器的時間是對照影片校正的
+const NO_FOE_FX = [{ op: 'stat', who: 'hitTargets', stat: 'def', n: -1 }, { op: 'rebuff', who: 'hitTargets', type: 'fighting', n: -1 }, { op: 'break', who: 'hitTargets', cat: 'phys' }];
+const NO_FOE_LOG = ['對手防禦-1', '對手格鬥屬性抵抗-1', '對手物理招式爆擊狀態'];
+
+t('攻擊把對手打倒時，能力下降、屬性抵抗下降和爆擊狀態的紀錄照舊', () => {
+  const mv = { id: 2, name: '測試攻擊', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 2, target: 'opp1', onHit: NO_FOE_FX };
+  const st = battle(testPair(mv));
+  st.enemies.center.hp = 1;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 2, target: 'center' });
+  assert.ok(st.enemies.center.ko, '對手被打倒');
+  assert.deepStrictEqual(NO_FOE_LOG.filter(x => !r.events.includes(x)), [], r.events.join('／'));
+});
+
+t('對手全倒後再出招：紀錄和時間照舊（不是指定沒命中）', () => {
+  const mv = { id: 2, name: '測試攻擊', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 2, target: 'opp1', onUse: NO_FOE_FX };
+  const go = withFx => {
+    const st = battle(testPair({ ...mv, onUse: withFx ? NO_FOE_FX : [] }));
+    for (const e of Object.values(st.enemies)) if (e) Object.assign(e, { hp: 0, ko: true });
+    const t0 = st.t, r = E.act(st, { slot: 0, kind: 'move', moveId: 2, target: 'center' });
+    return [r.events, st.t - t0];
+  };
+  const [events, dt] = go(true), [, dt0] = go(false);
+  assert.deepStrictEqual(NO_FOE_LOG.filter(x => !events.includes(x)), [], events.join('／'));
+  assert.ok(dt > dt0, `能力下降的提示時間照算（${dt0} → ${dt}）`);
+});
+
+t('沒命中但效果寫的是對手全體（使出時就發動）：能力下降、屬性抵抗下降和爆擊狀態照常', () => {
+  const fx = NO_FOE_FX.map(e => ({ ...e, who: 'opps', ...(e.stat && { stat: 'spd' }) }));   // 小剛的對手防禦不會降低，改用特防
+  const mv = { id: 3, name: '測試變化', group: 'move', type: 'normal', cat: 'status', acc: 100, gauge: 1, target: 'opp1', onUse: fx };
+  const st = battle(testPair(mv)), r = E.act(st, { slot: 0, kind: 'move', moveId: 3, target: 'center', miss: true });
+  assert.deepStrictEqual(['對手特防-1', ...NO_FOE_LOG.slice(1)].filter(x => !r.events.includes(x)), [], r.events.join('／'));
+  assert.deepStrictEqual([st.enemies.center.stages.spd, st.enemies.center.rebuff.fighting, st.enemies.center.brk.phys > 0], [-1, -1, true]);
+});
+
+t('鎮星「帶有劇毒的爪子」：寫的是使出變化招式時，劇毒沒命中也降低對手全體特防', () => {
+  const st = missBattle('10227000000', 92), r = E.act(st, { slot: 0, kind: 'move', moveId: 92, target: 'center', miss: true });
+  assert.deepStrictEqual(FOES.map(p => st.enemies[p] && [st.enemies[p].stages.spd, !!st.enemies[p].status.toxic]).filter(Boolean), FOES.filter(p => st.enemies[p]).map(() => [-3, false]));
+  assert.ok(r.events.includes('［帶有劇毒的爪子］對手特防-3'), r.events.join('／'));
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
