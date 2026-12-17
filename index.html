@@ -382,11 +382,15 @@ button.hex:focus-visible::before { inset: 4px; }
 .bd-t { font-size: var(--text-sm); }
 .after { margin-top: var(--space-2xs); padding-inline: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
 .after b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-base); color: var(--color-ink); }
-.addrow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-2xs); }
+.addrow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-bottom: var(--space-2xs); }
+@media (min-width: 60rem) { .btn.jump { display: none; } }
+@media (max-width: 30rem) {
+  .addrow .btn { flex: auto; padding-inline: .375rem; font-size: var(--text-sm); }
+}
 .empty { padding: var(--space-sm); font-size: var(--text-md); color: var(--color-muted); }
 
 /* ── 底部：每隻對手的累計傷害和剩餘 HP ── */
-.tally { position: sticky; bottom: 0; z-index: 3; margin: var(--space-md) calc(-1 * var(--space-2xs)) 0; padding: var(--space-2xs) var(--space-2xs) calc(var(--space-2xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: var(--color-paper); }
+.action-dock { position: sticky; bottom: 0; z-index: 3; margin: var(--space-md) calc(-1 * var(--space-2xs)) 0; padding: var(--space-2xs) var(--space-2xs) calc(var(--space-2xs) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-rule); background: var(--color-paper); }
 .tally-foes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs) var(--space-sm); }
 .tf { min-width: 0; }
 .tf-n { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
@@ -1523,12 +1527,30 @@ function render() {
   const actRows = R.steps.map((s, i) => actRow(R, s, i));
   if (S.undo?.where === 'del') actRows.splice(S.undo.at, 0, h('li', { class: 'act-gone' }, undoNote('del')));
   const settingsScroll = app.querySelector('.settings')?.scrollTop || 0;
+  const canAct = R.units.some(u => u && !u.ko);
+  function appendAction(add) {
+    add(R);
+    render();
+    const card = app.querySelector('.act:last-child');
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    const available = app.querySelector('.action-dock').getBoundingClientRect().top;
+    // 一般卡片露出底部，超過可用高度時從卡片頂端開始看。
+    window.scrollBy(0, Math.min(box.top - 8, box.bottom - available + 8));
+  }
+  function jump(label, selector) {
+    return h('button', { type: 'button', class: 'btn jump', onclick: () => {
+      const target = app.querySelector(selector);
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    } }, label);
+  }
   const header = [
     top(NAV_ROW.matches ? resetButton : null), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。') : null];
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
-      h('div', { class: 'sec-h' }, h('h2', null, '對手'),
+      h('div', { class: 'sec-h' }, h('h2', null, '對手'), jump('跳至行動', '.action-column'),
         sel('battle:mode', '對戰模式', S.mode, [['gym', '道館對戰'], ['challenge', '傷害挑戰'], ['sparring', '激鬥訓練'], ['tower', '帕希歐塔']], v => { S.mode = v; }, true),
         S.mode === 'challenge' ? [
           actionPicker('challenge:weak', '關卡弱點', S.challenge.weak,
@@ -1565,20 +1587,23 @@ function render() {
       fieldStrip(R));
   const actions = h('section', { class: 'sec', 'aria-label': '行動' },
       h('div', { class: 'sec-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
+        h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       luckRow(R),
       legacyBoostNotice(),
       actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
-      h('div', { class: 'addrow' },
-        h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'acts:add', disabled: !R.units.some(u => u && !u.ko), onclick: () => { addAction(R); render(); } }, '加一筆行動'),
-        h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !R.units.some(u => u && !u.ko) || !POS.some(p => R.foes[p].present), onclick: () => { addFoeAction(R); render(); } }, '加一筆對手行動'),
-        h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空')),
       undoNote('acts'));
-  const settings = h('aside', { class: 'settings', 'aria-label': '對手和我方' }, foes, allies);
+  const dock = h('div', { class: 'action-dock' },
+    h('div', { class: 'addrow' },
+      h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'acts:add', disabled: !canAct, onclick: () => appendAction(addAction) }, '＋我方行動'),
+      h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !canAct || !POS.some(p => R.foes[p].present), onclick: () => appendAction(addFoeAction) }, '＋對手行動'),
+      jump('返回設定', '.settings')),
+    tally(R));
+  const settings = h('aside', { class: 'settings', tabindex: '-1', 'aria-label': '對手和我方' }, foes, allies);
   app.replaceChildren(h('div', { class: 'page' }, header,
     h('div', { class: 'calc-layout' }, settings,
-      h('div', { class: 'action-column' }, actions, tally(R)))));
+      h('div', { class: 'action-column', tabindex: '-1' }, actions, dock))));
   settings.scrollTop = settingsScroll;
   for (const w of app.querySelectorAll('.hexwrap')) {
     const core = w.querySelector('.is-core');
