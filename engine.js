@@ -30,6 +30,9 @@
     sprint: { hp: 60, atk: 20, spa: 20, spe: 40 }, field: { hp: 60, def: 20, spd: 20, spe: 40 }, multi: {},
   };
   const STATUS_ZH = { confusion: '混亂', flinch: '畏縮', trap: '束縛', poison: '中毒', toxic: '劇毒', burn: '灼傷', paralysis: '麻痺', sleep: '睡眠', freeze: '冰凍' };
+  // 禁止替換、無法閃避：不是異常也不是妨害狀態，另外放在 states。只有指名這兩種的條件會看（targetStatusKind 等），
+  // 規則 I（異常／妨害無效）和異常／妨害解除後的無效時間都擋不住
+  const OTHER_STATES = { restrained: '禁止替換', noEvade: '無法閃避' };
   const RULE_ZH = {
     A: '特殊攻擊傷害０', B: '未陷入異常／妨害時傷害０', C: '我方計量槽上限－2',
     N: '只受一般屬性或效果絕佳的傷害', S: '效果絕佳的傷害＋50%', E: '非效果絕佳的傷害０',
@@ -98,6 +101,8 @@
     { key: 'flinchSec', group: '狀態', label: '畏縮秒數（畏縮中的對手不會行動）', def: 16, conf: '中', number: true, min: 1, max: 60 },
     { key: 'foeActs', group: '狀態', label: '模擬對手出招（照資料裡的招式順序輪流使出；對我方的效果會影響計量槽和行動）', def: true, conf: '低', bool: true },
     { key: 'foeSyncCd', group: '狀態', label: '對手拍組招式倒數（中央）', def: 6, conf: '高', number: true, min: 1, max: 12 },
+    { key: 'restrainedActs', group: '狀態', label: '禁止替換維持到陷入的那一方行動幾次（遊戲資料沒寫，用 PasioNavi 的 5 次）', def: 5, conf: '低', number: true, min: 1, max: 10 },
+    { key: 'noEvadeSec', group: '狀態', label: '無法閃避秒數（攻擊這個對手必定命中；遊戲資料沒寫，用 PasioNavi 的 48 秒）', def: 48, conf: '低', number: true, min: 1, max: 120 },
     { key: 'nullSec', group: '狀態', label: '異常／妨害解除後，對手無法再陷入的秒數', def: 48, conf: '中', number: true, min: 0, max: 120 },
   ];
   const DEFAULT_CONFIG = Object.assign(Object.fromEntries(CONFIG_META.map(m => [m.key, m.def])), { animOverrides: {} });
@@ -189,6 +194,7 @@
             : k === 'confusion' ? { until: Infinity, acts: cfg.confusionActs }
               : k === 'trap' ? { until: Infinity, acts: cfg.trapActs }
                 : { until: Infinity, acts: Infinity }])),
+        states: {},
         nullUntil: 0,
         moves: npc.moves || [], sync: npc.sync || null, moveIdx: 0, moveUses: {},
         statusImmune: new Set(mech.statusImmune || []),
@@ -267,7 +273,7 @@
       upNext: { phys: 0, spec: 0, sync: 0 },
       critNext: false, seNext: false, freeNext: false,
       mega: false, maxUsed: false, uses: {}, depleted: new Set(), open: {}, firstSyncDone: false, firstAttackHitDone: false, firstHitDone: {},
-      status: {}, cureUsed: {}, resistance: {},
+      status: {}, states: {}, cureUsed: {}, resistance: {},
       cureFirst: cureFirstOf(passives),
     };
   }
@@ -556,6 +562,8 @@
     return '';
   }
   function liveStatus(e, t) { return Object.keys(e.status).filter(k => e.status[k] && e.status[k].until > t && e.status[k].acts > 0); }
+  function liveStates(x, t) { return Object.keys(x.states || {}).filter(k => x.states[k].until > t && x.states[k].acts > 0); }
+  const statusOrState = (x, t) => liveStatus(x, t).concat(liveStates(x, t));
   // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、null 可以
   function statusBlock(state, e, kind) {
     if (e.statusImmune.has(kind) || (state.rules.has('I') && [...ABNORMAL, ...INTERFERENCE].includes(kind))) return 'immune';
@@ -563,6 +571,12 @@
     const live = liveStatus(e, state.t);
     if (live.includes(kind) || (ABNORMAL.includes(kind) && live.some(k => ABNORMAL.includes(k)))) return 'has';
     return null;
+  }
+  // 禁止替換：陷入的那一方每行動一次扣一次；before 是行動前的那一份，這次行動重新陷入的不扣
+  function endRestrained(state, x, before) {
+    if (!before || x.states.restrained !== before || --before.acts > 0) return;
+    delete x.states.restrained;
+    note(state, `${x.mon || x.name}的禁止替換解除`);
   }
   function endStatus(state, e, k, at) {
     delete e.status[k];
@@ -1059,6 +1073,12 @@
           break;
         }
         case 'status': {
+          if (OTHER_STATES[ef.kind]) {   // 禁止替換、無法閃避（不支援 chance）；再陷入一次就重新計算
+            const list = ef.who === 'self' ? [actor] : enemiesFor(state, ef.who, ctx).filter(e => !e.statusImmune.has(ef.kind));
+            for (const x of list) x.states[ef.kind] = ef.kind === 'noEvade' ? { until: state.t + state.cfg.noEvadeSec, acts: Infinity } : { until: Infinity, acts: state.cfg.restrainedActs };
+            if (list.length) { note(state, `${src}${ef.who === 'self' ? actor.name : '對手'}陷入${OTHER_STATES[ef.kind]}狀態`); fx('status'); }
+            break;
+          }
           if (ef.who === 'self') {   // 「讓自己陷入…狀態」：和對手的效果一樣看免疫
             const text = hitUs(state, actor, { status: ef.kind });
             if (text) note(state, `${src}${text}`);
@@ -1251,12 +1271,12 @@
       case 'targetStatus': return tgt && liveStatus(tgt, state.t).length > 0;
       case 'inflictedOnTarget': return !!ctx.inflictedOnTarget?.has(c.kind);
       case 'selfAilment': return liveStatus(unit, state.t).some(k => ABNORMAL.includes(k));
-      case 'selfStatusKind': return liveStatus(unit, state.t).includes(c.kind);
-      case 'targetStatusKind': return tgt && liveStatus(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
+      case 'selfStatusKind': return statusOrState(unit, state.t).includes(c.kind);
+      case 'targetStatusKind': return tgt && statusOrState(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
       case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
       case 'targetRebuff': return tgt && Object.values(tgt.rebuff).some(n => n < 0);
       case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && (c.type ? e.rebuff[c.type] < 0 : Object.values(e.rebuff).some(n => n < 0)));
-      case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && liveStatus(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
+      case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && statusOrState(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
       case 'ownActions': return Object.values(unit.casts || {}).reduce((a, b) => a + b, 0) >= c.n;   // 「自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時」
@@ -2009,6 +2029,7 @@
     if (u.status.paralysis && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
     const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
+    const restrained = u.states.restrained;   // 自己的禁止替換：這一次行動結束時扣（這一招才讓自己陷入的不扣）
     // 可用性
     if (kind === 'sync' && state.syncCd > 0) res.warn.push(`拍組倒數還剩 ${state.syncCd}，這時還不能使出拍組招式`);
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
@@ -2039,6 +2060,7 @@
       u.chargingMove = move.id;
       note(state, `${u.name}進入等待攻擊狀態`);
       if (confused) confused.acts--;
+      endRestrained(state, u, restrained);
       advanceTime(state, animFor(state, u, move).sec, true);
       res.foeActs = state.foeActs.slice();
       res.t1 = state.t;
@@ -2058,7 +2080,8 @@
     const n = tg.length;
     const isAttack = move.cat === 'phys' || move.cat === 'spec';
     // 指定沒命中（action.miss）：只有不是必中的寶可夢招式會沒命中，拍組招式和極巨化招式一定命中
-    const sureHit = u.passives.some(p => p.sureHit) || (move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
+    const sureHit = u.passives.some(p => p.sureHit) || (move.sureHitIf && checkCond(state, u, move.sureHitIf, {}))
+      || (tg.length > 0 && tg.every(p => liveStates(state.enemies[p], state.t).includes('noEvade')));   // 攻擊無法閃避的對手必定命中
     const missed = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
     if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !missed && !sureHit) {
       const s = clamp(u.stages.acc, -6, 6);
@@ -2104,6 +2127,7 @@
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
     if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
+    endRestrained(state, u, restrained);
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
@@ -2419,7 +2443,9 @@
       const e = state.enemies[pos];
       if (e.ko) continue;
       if (liveStatus(e, state.t).includes('flinch') || (flinchedAtHit && flinchedAtHit.has(pos))) { note(state, `${e.mon}畏縮中，沒有行動`); return false; }
+      const restrained = e.states.restrained;
       foeMove(state, pos, e);
+      endRestrained(state, e, restrained);
       for (const c of ['phys', 'spec']) if (e.brk[c] > 0) { e.brk[c]--; if (!e.brk[c]) note(state, `${e.mon}的${c === 'phys' ? '物理' : '特殊'}招式爆擊狀態解除`); }
       for (const k of ['confusion', 'trap']) {
         const s = e.status[k];
@@ -2433,6 +2459,8 @@
     for (const e of Object.values(state.enemies)) {
       const f = e.status.flinch;
       if (f && f.until <= state.t) endStatus(state, e, 'flinch', f.until);
+      const ne = e.states.noEvade;
+      if (ne && ne.until <= state.t) { delete e.states.noEvade; note(state, `${e.mon}的無法閃避解除`); }
     }
   }
 
@@ -2516,7 +2544,7 @@
         status: usLive(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })) }),
       enemies: Object.fromEntries(Object.entries(state.enemies).map(([k, e]) => [k, {
         hp: e.hp, ko: e.ko, stages: { ...e.stages }, rebuff: { ...e.rebuff },
-        status: liveStatus(e, state.t),
+        status: liveStatus(e, state.t), states: liveStates(e, state.t),
         brk: { phys: e.brk.phys > 0, spec: e.brk.spec > 0 },
         nullified: e.nullUntil > state.t,
         next: state.cfg.foeActs && !e.ko ? foeNext(state, k, e) : '',
@@ -2555,7 +2583,7 @@
   }
 
   return {
-    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
+    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, makeRng, createBattle, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };

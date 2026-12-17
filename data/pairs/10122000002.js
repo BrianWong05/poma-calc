@@ -158,6 +158,11 @@
             "chance": 1
           },
           {
+            "op": "status",
+            "who": "hitTargets",
+            "kind": "restrained"
+          },
+          {
             "op": "spendUse",
             "moveId": 19640,
             "effects": [
@@ -274,6 +279,10 @@
         "triggers": [
           {
             "on": "afterAttackHit",
+            "hitTargetIf": {
+              "k": "targetStatusKind",
+              "kind": "restrained"
+            },
             "do": [
               {
                 "op": "stat",
@@ -292,7 +301,7 @@
             ]
           }
         ],
-        "notes": "引擎沒有「禁止替換」的對手狀態，這個條件沒有判斷，視為成立。"
+        "notes": "「當對手陷入禁止替換狀態」看每個被打中的對手（hitTargetIf targetStatusKind restrained）。"
       }
     ],
     "saPassive": null,
@@ -1093,6 +1102,10 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": {
+                "k": "targetStatusKind",
+                "kind": "restrained"
+              },
               "do": [
                 {
                   "op": "freeNext",
@@ -1102,7 +1115,7 @@
               ]
             }
           ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。引擎沒有「禁止替換」的對手狀態，這個條件沒有判斷，視為成立。"
+          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「當對手陷入禁止替換狀態」看攻擊的目標（targetStatusKind restrained）。"
         },
         "encoded": true,
         "desc": "當對手陷入禁止替換狀態且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
@@ -1147,9 +1160,19 @@
         "kind": "passive",
         "name": "對手禁止替換時威力提升３",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "power": [
+            {
+              "scope": "move",
+              "value": 0.3,
+              "cond": {
+                "k": "targetStatusKind",
+                "kind": "restrained"
+              }
+            }
+          ],
+          "notes": "等級 3 → 招式威力 +30%（通用規則：等級 × 10%，和 PoMaTools 相同），條件看攻擊的目標。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入禁止替換狀態時，會提高自己的招式的威力。"
       },
       {
@@ -1215,7 +1238,7 @@
     ],
     "notes": [
       "道館模擬使用預設招式時間。",
-      "引擎沒有「禁止替換」的對手狀態（「幽境之縫影」會讓對手陷入這個狀態，未模擬）：被動「攻擊禁止替換中的對手時攻擊特攻下降９」和石盤「攻擊禁止替換中的對手時下次不消耗計量槽４」（50% 機率）的條件視為成立，對手還沒陷入時會高估；石盤「對手禁止替換時威力提升３」未編碼。"
+      "幽境之縫影讓命中的對手陷入禁止替換狀態（到該對手行動 5 次；PasioNavi 的值，遊戲資料沒寫，對戰設定可以改）。被動「攻擊禁止替換中的對手時攻擊特攻下降９」、石盤「攻擊禁止替換中的對手時下次不消耗計量槽４」（50% 機率）和「對手禁止替換時威力提升３」都看對手是否禁止替換。"
     ],
     "category": "mix"
   };

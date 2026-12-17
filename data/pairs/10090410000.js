@@ -170,9 +170,19 @@
             "who": "opps",
             "stat": "spe",
             "n": -2
+          },
+          {
+            "op": "status",
+            "who": "opps",
+            "kind": "noEvade"
+          },
+          {
+            "op": "status",
+            "who": "opps",
+            "kind": "restrained"
           }
         ],
-        "notes": "「讓對手陷入無法閃避狀態」「讓對手陷入禁止替換狀態」：引擎沒有這兩個對手狀態，未模擬。Move 標籤 SureHit：必定會命中（變化招式，不影響輸出）。開放條件「對手的場地上有屬性抵抗降低的寶可夢時」用引擎的 enemyRebuff（對手任一屬性抵抗降低）表示。"
+        "notes": "「讓對手陷入無法閃避狀態」「讓對手陷入禁止替換狀態」用 status noEvade／restrained（對手全體）表示。Move 標籤 SureHit：必定會命中（變化招式，不影響輸出）。開放條件「對手的場地上有屬性抵抗降低的寶可夢時」用引擎的 enemyRebuff（對手任一屬性抵抗降低）表示。"
       },
       {
         "id": 10906,
@@ -250,7 +260,24 @@
         "id": 18107209,
         "name": "攻擊無法閃避中的對手時速度提升Ｇ９",
         "desc": "當對手陷入無法閃避狀態且使出招式攻擊成功時，會提高我方全體拍組的速度１階段。",
-        "notes": "對手陷入「無法閃避」狀態時才發動：引擎沒有「無法閃避」的對手狀態，條件無法判斷，未模擬。"
+        "triggers": [
+          {
+            "on": "afterAttackHit",
+            "if": {
+              "k": "targetStatusKind",
+              "kind": "noEvade"
+            },
+            "do": [
+              {
+                "op": "stat",
+                "who": "allies",
+                "stat": "spe",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "notes": "「當對手陷入無法閃避狀態」看攻擊的目標（targetStatusKind noEvade）。"
       }
     ],
     "saPassive": null,
@@ -628,9 +655,24 @@
         "kind": "passive",
         "effect": {
           "id": 12022109,
-          "notes": "對手陷入「無法閃避」狀態時才發動：引擎沒有「無法閃避」的對手狀態，條件無法判斷，未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "if": {
+                "k": "targetStatusKind",
+                "kind": "noEvade"
+              },
+              "do": [
+                {
+                  "op": "gauge",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "「當對手陷入無法閃避狀態」看攻擊的目標（targetStatusKind noEvade）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入無法閃避狀態且使出招式攻擊成功時，會幫自己增加１條招式計量槽。"
       },
       {
@@ -677,9 +719,26 @@
         "kind": "passive",
         "effect": {
           "id": 17064204,
-          "notes": "對手陷入「無法閃避」狀態時才發動：引擎沒有「無法閃避」的對手狀態，條件無法判斷，未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "hitTargetIf": {
+                "k": "targetStatusKind",
+                "kind": "noEvade"
+              },
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "kind": "flinch",
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "「當對手陷入無法閃避狀態」看每個被打中的對手（hitTargetIf targetStatusKind noEvade）。50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入無法閃避狀態且使出招式攻擊成功時，有５０％的機率會讓對手陷入畏縮狀態。"
       },
       {
@@ -1042,9 +1101,26 @@
         "kind": "passive",
         "effect": {
           "id": 18107609,
-          "notes": "對手陷入「禁止替換」狀態時才發動：引擎沒有「禁止替換」的對手狀態，條件無法判斷，未模擬。"
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "hitTargetIf": {
+                "k": "targetStatusKind",
+                "kind": "restrained"
+              },
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "acc",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "「當對手陷入禁止替換狀態」看每個被打中的對手（hitTargetIf targetStatusKind restrained）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入禁止替換狀態且使出招式攻擊成功時，會降低對手的命中率１階段。"
       },
       {
@@ -1059,9 +1135,19 @@
         "kind": "passive",
         "effect": {
           "id": 16013009,
-          "notes": "對手陷入「禁止替換」狀態時才發動：引擎沒有「禁止替換」的對手狀態，條件無法判斷，未模擬。"
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.9,
+              "cond": {
+                "k": "targetStatusKind",
+                "kind": "restrained"
+              }
+            }
+          ],
+          "notes": "等級 9 → 拍組招式威力 +90%（通用規則：等級 × 10%，和 PoMaTools 相同），條件看攻擊的目標。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當對手陷入禁止替換狀態時，會提高自己的拍組招式的威力。"
       },
       {
@@ -1162,7 +1248,7 @@
     "notes": [
       "分類 special（Trainer 表 exclusivity 4、scoutMethod 1；PoMaTools meta.exclusivity 4）。體系 技術型（Trainer.role 3，引擎 tech）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；PoMaTools meta.exRole 為 −1（還沒有 EX 體系），所以 exRole 是 null；PoMaTools 的 hasEX 為 true（有 EX 立繪）。引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2023-03-31 取自 PoMaTools 的 _startDate（1680242400000，UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools features 的 specialAwakening／megaEvolution／dynamax／tera 都是 false），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（一般）、弱點（格鬥）一致。",
-      "沒有模擬的效果：制縛之瞪眼的「無法閃避狀態」「禁止替換狀態」，以及依這兩個狀態發動的被動與石盤（攻擊無法閃避中的對手時速度提升Ｇ９、招式計量槽↑９、賦予畏縮４，攻擊禁止替換中的對手時命中率↓９，對手禁止替換時拍組招式威力↑９）：引擎沒有對應的對手狀態，條件無法判斷。",
+      "制縛之瞪眼讓對手全體陷入無法閃避狀態（48 秒，攻擊這些對手必定命中）和禁止替換狀態（到該對手行動 5 次）；持續時間是 PasioNavi 的值，遊戲資料沒寫，對戰設定可以改。依這兩個狀態發動的被動與石盤（攻擊無法閃避中的對手時速度提升Ｇ９、招式計量槽↑９、賦予畏縮４，攻擊禁止替換中的對手時命中率↓９，對手禁止替換時拍組招式威力↑９）都看對手的狀態。",
       "制縛之瞪眼的開放條件「對手的場地上有屬性抵抗降低的寶可夢時」用 enemyRebuff（任一屬性抵抗降低）表示；這組自己的被動「首次攻擊時弱點屬性抵抗↓」就能開放。",
       "絕佳強化是寶可夢的道具類招式（Move.user 為寶可夢、u3=2）、破解謎團！是訓練家招式，綁在它們身上的石盤效果用 afterTrainer 加 moveId；首次拍組招式後訓練家招式次數回復１回復的是破解謎團！（10906）。",
       "揭發事件真相之一般衝擊「對手的防禦降低得越多，威力就越大」依 powerByTargetDrops 估算（降低階數 ÷ 6，最多 ×2），遊戲資料沒有倍率數字，是推測。",
