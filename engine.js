@@ -342,7 +342,7 @@
       foeSyncPending: 0,
       foeSyncBuff: 0,   // 對手的氣魄：對手每使出 1 次拍組招式 +1
       foeActs: [],
-      field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false },
+      field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false, oppNoRaise: null },
       units: [],
       enemies,
       log: [],
@@ -886,7 +886,7 @@
         if (!n) continue;
         ef = { ...ef, n };
       }
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -937,6 +937,7 @@
           } else {
             const foes = enemiesFor(state, ef.who, ctx);
             if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
+            if (n > 0 && foes.length && foeRaiseBlocked(state)) { note(state, `${src}對手場地處於能力無法提升狀態，對手${STAT_ZH[ef.stat]}沒有提高`); break; }
             let absorbed = 0;
             for (const e of foes) {
               if (ef.stat === 'def' && n < 0 && e.defDropImmune) { note(state, `${src}${e.mon}防禦不會降低`); continue; }
@@ -1029,6 +1030,40 @@
         case 'statGuardField': {
           state.field.statGuard = { until: state.t + state.cfg.fieldSec };
           note(state, `${src}我方場地變成能力下降防禦狀態`);
+          break;
+        }
+        // 對手場地變成能力無法提升狀態：已經是這個狀態時，留下剩餘時間較長的那一個（照 PasioNavi）
+        case 'noRaiseField': {
+          const sec = state.cfg.fieldSec + fieldExt(state, 'oppNoRaise');
+          const cur = state.field.oppNoRaise;
+          if (!(cur?.until >= state.t + sec)) state.field.oppNoRaise = { until: state.t + sec };
+          note(state, `${src}對手場地變成能力無法提升狀態（${secText(state.field.oppNoRaise.until - state.t)}）`);
+          break;
+        }
+        // 「讓對手提高的能力回到初始狀態」：提高的能力（含命中率、閃避率）回到 0，降低的不變
+        case 'resetRaises': {
+          let any = false;
+          for (const e of enemiesFor(state, ef.who, ctx)) {
+            const raised = Object.keys(e.stages).filter(k => e.stages[k] > 0);
+            for (const k of raised) e.stages[k] = 0;
+            if (raised.length) { any = true; note(state, `${src}${e.mon}提高的能力回到初始狀態（${raised.map(k => STAT_ZH[k]).join('、')}）`); }
+          }
+          if (any) fx('statDown');
+          break;
+        }
+        // 「當對手的能力處於提高狀態時，會讓自己的能力也同等提高，並讓對手的能力回到初始狀態」：
+        // 每個對象提高的階段加到自己身上（超過 +6 的部分沒有），對手的回到 0（照 PasioNavi）。
+        // 自己這邊照一般的能力提高算，所以「提高的階段變成２倍」的被動也會加倍（推測，和 gain 相同）
+        case 'stealRaises': {
+          const gained = {};
+          for (const e of enemiesFor(state, ef.who, ctx)) {
+            const raised = Object.keys(e.stages).filter(k => e.stages[k] > 0);
+            if (!raised.length) continue;
+            note(state, `${src}${actor.name}奪走${e.mon}提高的能力（${raised.map(k => `${STAT_ZH[k]}+${e.stages[k]}`).join('、')}）`);
+            for (const k of raised) { gained[k] = (gained[k] || 0) + e.stages[k]; e.stages[k] = 0; }
+          }
+          if (Object.keys(gained).length) fx('statDown');
+          for (const [stat, n] of Object.entries(gained)) applyEffects(state, actor, [{ op: 'stat', who: 'self', stat, n }], ctx);
           break;
         }
         case 'syncBuff': state.syncBuff += ef.n; note(state, `${src}氣魄+${ef.n}`); break;
@@ -2097,6 +2132,8 @@
         if (!missed) res.warn.push(`命中率約 ${res.acc}%（模擬當作命中）`);
       }
     }
+    // 「…後攻擊」：這些效果在傷害之前發揮（奪走對手提高的能力後攻擊），沒命中的對手不算
+    if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: tg.filter(p => !missedAt(p)), hit: !missed, missed });
     const hitTargets = [];
     let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
     if (isAttack && n) {
@@ -2257,6 +2294,8 @@
   /** u 不會陷入異常／妨害狀態 k。中毒無效也擋劇毒 */
   const usImmune = (state, u, k) => guarded(state, u, 'immune', 'teamImmune', ...(k === 'toxic' ? ['toxic', 'poison'] : [k]));
   const reversesDrop = u => u.passives.some(p => p.reverseStatDrop);
+  /** 對手場地的能力無法提升狀態：對手的能力都不會提高（照 PasioNavi：能力提高前看對象的場地） */
+  const foeRaiseBlocked = state => state.field.oppNoRaise?.until > state.t;
   /**
    * u 的能力 stat 不會降低。自己有「能力下降反轉」的先反轉，不會被擋（順序沒有資料，是推測）。
    * 「能力下降防禦狀態」只擋對手造成的降低（byFoe；照本傳的白霧，是推測）
@@ -2348,6 +2387,7 @@
     const gym = state.setup.gym;
     for (const fx of (!missed && gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
       if (fx.who === 'foeTeam') {
+        if (foeRaiseBlocked(state)) { out.push(`對手場地處於能力無法提升狀態，${STAT_ZH[fx.stat]}沒有提高`); continue; }
         for (const o of Object.values(state.enemies)) if (!o.ko) o.stages[fx.stat] = clamp((o.stages[fx.stat] || 0) + fx.n, -6, 6);
         out.push(`對手全體${STAT_ZH[fx.stat]}+${fx.n}`);
       } else if (fx.who === 'field') {
@@ -2478,6 +2518,7 @@
     for (const [key, c] of Object.entries(f.circles)) if (state.t >= c.until) { note(state, `${c.name}結束了`); delete f.circles[key]; }
     if (f.gaugeAccel && f.gaugeAccel.until != null && state.t >= f.gaugeAccel.until) { note(state, '招式計量槽加速狀態結束了'); f.gaugeAccel = null; }
     if (f.statGuard && state.t >= f.statGuard.until) { note(state, '能力下降防禦狀態結束了'); f.statGuard = null; }
+    if (f.oppNoRaise && state.t >= f.oppNoRaise.until) { note(state, '對手場地的能力無法提升狀態結束了'); f.oppNoRaise = null; }
     for (const k of ['zone', 'weather', 'terrain']) {
       if (f[k] && f[k].until != null && !f[k].permanent && state.t >= f[k].until) {
         note(state, `${k === 'zone' ? (f[k].ex ? 'ＥＸ' : '') + TYPE_ZH[f[k].type] + '領域' : '天氣／場地'}結束了`);

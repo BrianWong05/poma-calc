@@ -640,9 +640,19 @@
         "kind": "passive",
         "effect": {
           "id": 19026201,
-          "notes": "首次使出拍組招式時讓對手場地變成能力無法提升狀態：引擎沒有對手場地的能力無法提升，且對手不會提升能力，未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "noRaiseField"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會讓對手場地變成能力無法提升狀態。"
       },
       {

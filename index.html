@@ -1390,7 +1390,8 @@ function fieldStrip(R) {
       openingFlag('field:gaugeAccel', '我方招式計量槽加速', o, 'gaugeAccel', b.gaugeAccel),
       openingFlag('field:oppPhysDR', '對手物理減傷', o, 'oppPhysDR', b.oppPhysDR),
       openingFlag('field:oppSpecDR', '對手特殊減傷', o, 'oppSpecDR', b.oppSpecDR),
-      openingFlag('field:oppSyncBuff', '對手氣魄提高', o, 'oppSyncBuff', b.oppSyncBuff, null)),
+      openingFlag('field:oppSyncBuff', '對手氣魄提高', o, 'oppSyncBuff', b.oppSyncBuff, null),
+      openingFlag('field:oppNoRaise', '對手能力無法提升', o, 'oppNoRaise', b.oppNoRaise, null)),
     circleList(R));
 }
 
@@ -1682,7 +1683,7 @@ function actionField(R, s, idx) {
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
       choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
-    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null)),
+    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null), flag('oppNoRaise', '對手能力無法提升', null)),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
 }
 

@@ -157,6 +157,7 @@
       terrain: fieldValue(st.field.terrain, 'type'),
       gaugeAccel: E.hasGaugeAccel(st),
       oppPhysDR: st.field.oppPhysDR, oppSpecDR: st.field.oppSpecDR, oppSyncBuff: st.foeSyncBuff > 0,
+      oppNoRaise: st.field.oppNoRaise?.until > st.t,
       circles: Object.values(st.field.circles).map(c => ({ region: c.tag, cat: c.cat, level: Math.min(3, c.level || 1) })),
     };
   }
@@ -175,6 +176,7 @@
     for (const key of ['oppPhysDR', 'oppSpecDR']) {
       if (typeof fieldIn[key] === 'boolean') st.field[key] = fieldIn[key];
     }
+    if (typeof fieldIn.oppNoRaise === 'boolean') st.field.oppNoRaise = fieldIn.oppNoRaise ? { until: Infinity } : null;
     // 對手的氣魄：手動設，或加一筆對手的拍組招式；現有的效果都只看有沒有提高
     if (typeof fieldIn.oppSyncBuff === 'boolean') st.foeSyncBuff = fieldIn.oppSyncBuff ? 1 : 0;
     if (Array.isArray(fieldIn.circles)) {
@@ -194,7 +196,7 @@
    *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, pinchUsed, hpDropUsed, teamPinchOff, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化）, form?:true（開場就是被對手打過才會變的型態） } ×3 ],
-   *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
+   *   field:  { syncBuff, weather, terrain, gaugeAccel, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, oppNoRaise（對手場地的能力無法提升狀態）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
    *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）, form?:true（這一筆之前被對手打到換了型態）}, boosts?:{phys, spec, sync, seNext} } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
    *   對手行動：{ foe:'left'|'center'|'right', key:對手招式的名稱, slot:打我方哪一格, all?:true|false（打不打全體，只有拍組招式和沒有招式資料的對手看這個）, foeMoveType?:沒有招式資料時那一招的屬性, foeMovePhys?:true（沒有招式資料時，那一招是物理招式）, miss?:true（沒命中）, seed? }。

@@ -108,7 +108,13 @@
         "acc": 0,
         "gauge": 2,
         "uses": 2,
-        "target": "opp1"
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "stealRaises",
+            "who": "target"
+          }
+        ]
       },
       {
         "id": 19030,
@@ -1183,9 +1189,20 @@
         "kind": "passive",
         "name": "搶奪：招式後場地能力無法提升９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "requireHit": true,
+              "moveId": 289,
+              "do": [
+                {
+                  "op": "noRaiseField"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，會讓對手場地變成能力無法提升狀態。"
       },
       {

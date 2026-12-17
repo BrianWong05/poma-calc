@@ -3315,11 +3315,13 @@ t('對手沒有提高的能力：威力加成只看目標現在有沒有正的�
 });
 
 t('對手沒有提高的能力：攻擊成功時的效果在對手能力提高時不發動', () => {
+  // 暗影偷盜（打之前奪走）、清除之煙（打中後重設）會先讓對手提高的能力回到初始狀態，條件一定成立：這裡用別的攻擊
+  const plainAttack = st => st.units[0].moves.find(m => m.group === 'move' && m.power > 0 && !m.requires && !m.beforeHit && !m.onHit?.some(e => e.op === 'resetRaises'));
   const run = (id, cells, spd, config) => {
     const st = notRaisedBattle(id, cells, 0, config);
     st.enemies.center.stages.spd = spd;
     st.enemies.center.statusImmune.clear();
-    useMove(st, attackOf(st).id);
+    useMove(st, plainAttack(st).id);
     return st;
   };
   const apply = { chanceAssume: 'apply' };
@@ -3469,13 +3471,16 @@ t('全體招式的條件看選定的目標，不是第一個存活的對手：�
     st.enemies[poisoned].status.toxic = { until: Infinity, acts: Infinity };
   }).upNext.spec;
   assert.deepStrictEqual([xinli('left', 'left'), xinli('left', 'center'), xinli('center', 'center'), xinli('center', 'left')], [2, 1, 2, 1]);
-  // 希嘉娜（怪盜）強奪之暗襲要害：選定的目標沒有提高的能力時，下次不消耗計量槽
+  // 希嘉娜（怪盜）強奪之暗襲要害：選定的目標沒有提高的能力時，下次不消耗計量槽。
+  // 這一招打之前會奪走每個對象提高的能力，條件一定成立；先拿掉傷害前的效果，只看條件選哪一個目標
   const sneak = realPair('10129400000').moves.find(m => m.name === '強奪之暗襲要害');
-  const free = (target, raised) => at('10129400000', sneak.id, target, st => {
+  const free = (target, raised, steal) => at('10129400000', sneak.id, target, (st, u) => {
+    if (!steal) u.moves = u.moves.map(m => m.id === sneak.id ? { ...m, beforeHit: undefined } : m);
     for (const e of Object.values(st.enemies)) e.rebuff.dark = -1;   // 開放條件
     st.enemies[raised].stages.spd = 2;
   }).freeNext;
   assert.deepStrictEqual([free('left', 'left'), free('left', 'center'), free('center', 'center'), free('center', 'left')], [false, true, false, true]);
+  assert.deepStrictEqual([free('left', 'left', true), free('center', 'center', true)], [true, true]);
 });
 
 // ───── 漏寫的拍組效果 ─────
@@ -7239,6 +7244,172 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     const plain = eat(false, false), selfOnly = eat(true, false), foeOnly = eat(false, true);
     assert.deepStrictEqual([selfOnly.atk - plain.atk, selfOnly.def - plain.def], [2, 2]);
     assert.deepStrictEqual([foeOnly.atk - plain.atk, foeOnly.def - plain.def], [0, 0]);
+  });
+}
+
+// ───── 對手提高的能力：重設、奪取；對手場地的能力無法提升狀態 ─────
+{
+  const pb = (id, slot, config) => E.createBattle({ gym: G, leader: 'blaine', round: 1, tickets: 3, team: [{ pairId: id, level: 150, moveLevel: 5, ...slot }, null, null],
+    pairs: { [id]: realPair(id) }, config: { foeActs: false, gaugeStart: 6, ...config } });
+  const go = (st, moveId, extra) => { st.gauge = 6; return E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', ...extra }); };
+  const sync = st => { st.syncCd = 0; st.gauge = 6; return E.act(st, { slot: 0, kind: 'sync', target: 'center' }); };
+  const POS3 = ['left', 'center', 'right'];
+  const raised = st => POS3.map(p => Object.entries(st.enemies[p].stages).filter(([, n]) => n > 0).map(([k, n]) => k + n).join(' '));
+  const gain = (a, b) => Object.fromEntries(Object.keys(a.units[0].stages).map(k => [k, a.units[0].stages[k] - b.units[0].stages[k]]).filter(([, n]) => n));
+  const noRaise = st => !!(st.field.oppNoRaise?.until > st.t);
+  const plainSt = (id, setup, slot) => { const st = pb(id, slot); setup(st); return st; };
+  const ownMove = (onUse, extra) => Object.assign({ id: 940, name: '測試招式', group: 'move', type: 'normal', cat: 'phys', power: 10, acc: 100, gauge: 1, target: 'opp1', onHit: onUse }, extra || {});
+
+  t('黑霧、清除之煙：對手提高的能力回到 0，降低的不變；清除之煙打中之後才重設，只重設打到的那一隻', () => {
+    const st = pb('10091000003');
+    Object.assign(st.enemies.left.stages, { atk: 2, spd: -1 });
+    Object.assign(st.enemies.center.stages, { def: 3, eva: 1 });
+    Object.assign(st.enemies.right.stages, { spa: 1 });
+    const r = go(st, 114);
+    assert.deepStrictEqual(raised(st), ['', '', '']);
+    assert.deepStrictEqual([st.enemies.left.stages.spd, st.enemies.center.stages.def], [-1, 0]);
+    assert.ok(r.events.some(x => /提高的能力回到初始狀態（防禦、閃避率）/.test(x)), r.events.join('\n'));
+    for (const id of ['10143000000', '10282000000']) {
+      const smog = spd => { const s = pb(id); s.enemies.center.stages.spd = spd; s.enemies.left.stages.spd = spd; return [s, go(s, 499).hits[0].d.avg]; };
+      const [s, up] = smog(2), [, flat] = smog(0);
+      assert.ok(up < flat, `${id} 這一招還吃得到特防 +2：${up} / ${flat}`);
+      assert.deepStrictEqual([s.enemies.center.stages.spd, s.enemies.left.stages.spd], [0, 2], id);
+    }
+  });
+
+  t('暗影偷盜：打之前奪走目標提高的能力（加到自己身上，最多 +6），這一招就算得到；沒命中時不奪', () => {
+    const id = '10012100000';
+    const steal = (stages, extra) => { const s = pb(id); Object.assign(s.enemies.center.stages, stages); s.enemies.left.stages.atk = 2; return [s, go(s, 672, extra)]; };
+    const [s, r] = steal({ atk: 2, def: 1, spe: 1 }), [p, rp] = steal({});
+    assert.deepStrictEqual(gain(s, p), { atk: 2, def: 1, spe: 1 });
+    assert.deepStrictEqual(raised(s), ['atk2', '', '']);
+    assert.ok(r.hits[0].d.avg > rp.hits[0].d.avg * 1.3, `${r.hits[0].d.avg} / ${rp.hits[0].d.avg}`);   // 攻擊 +2、對手防禦 +1 已經回到 0
+    assert.ok(r.events.some(x => /奪走烈焰馬提高的能力（.*攻擊\+2/.test(x)), r.events.join('\n'));
+    const [low] = steal({ atk: 2, spe: -2 });
+    assert.deepStrictEqual([gain(low, p), low.enemies.center.stages.spe], [{ atk: 2 }, -2]);   // 降低的能力不奪、也不回到 0
+    const [m] = steal({ atk: 2 }, { miss: true }), [mp] = steal({}, { miss: true });
+    assert.deepStrictEqual([gain(m, mp), m.enemies.center.stages.atk], [{}, 2]);
+    const cap = pb(id);
+    cap.units[0].stages.atk = 5; cap.enemies.center.stages.atk = 3;
+    go(cap, 672);
+    assert.deepStrictEqual([cap.units[0].stages.atk, cap.enemies.center.stages.atk], [6, 0]);
+  });
+
+  t('搶奪、天星吸取之吻：奪走目標提高的能力；天星吸取之吻打中之後才奪，這一招還吃得到對手的特防', () => {
+    for (const id of ['10048800001', '10066010000']) {
+      const s = plainSt(id, x => Object.assign(x.enemies.center.stages, { spa: 2, spd: 1 })), p = pb(id);
+      go(s, 289); go(p, 289);
+      assert.deepStrictEqual([gain(s, p), raised(s)], [{ spa: 2, spd: 1 }, ['', '', '']], id);
+    }
+    // 開放條件：先使出一次招式
+    const kiss = spd => { const s = pb('10293000000'); go(s, realPair('10293000000').moves[0].id); s.enemies.center.stages.spd = spd; return [s, go(s, 6034)]; };
+    const [s, r] = kiss(2), [p, rp] = kiss(0);
+    assert.ok(r.hits[0].d.avg < rp.hits[0].d.avg, `${r.hits[0].d.avg} / ${rp.hits[0].d.avg}`);
+    assert.deepStrictEqual([gain(s, p), s.enemies.center.stages.spd], [{ spd: 2 }, p.enemies.center.stages.spd]);
+  });
+
+  t('強奪之暗襲要害：打之前奪走每個對手提高的能力（加總），再讓對手場地能力無法提升；石盤延長 30 秒', () => {
+    const id = '10129400000';
+    const run = (stages, grid) => {
+      const s = pb(id, { grid });
+      for (const e of Object.values(s.enemies)) e.rebuff.dark = -1;   // 開放條件
+      for (const [pos, o] of Object.entries(stages)) Object.assign(s.enemies[pos].stages, o);
+      return [s, go(s, 6014)];
+    };
+    const [s, r] = run({ left: { atk: 2 }, center: { atk: 1, def: 2 }, right: { spa: 2 } }), [p] = run({});
+    assert.deepStrictEqual(gain(s, p), { atk: 3, def: 2, spa: 2 });
+    assert.deepStrictEqual(raised(s), ['', '', '']);
+    assert.ok(noRaise(s));
+    assert.ok(r.events.some(x => x.includes('對手場地變成能力無法提升狀態（50 秒）')), r.events.join('\n'));
+    const [, longer] = run({}, [1012940032]);
+    assert.ok(longer.events.some(x => x.includes('對手場地變成能力無法提升狀態（80 秒）')), longer.events.join('\n'));
+    // 持續時間照設定「領域／天氣／場地／鬥陣的持續秒數」
+    const short = pb(id, { grid: [] }, { fieldSec: 20 });
+    for (const e of Object.values(short.enemies)) e.rebuff.dark = -1;
+    assert.ok(go(short, 6014).events.some(x => x.includes('對手場地變成能力無法提升狀態（20 秒）')));
+  });
+
+  t('能力無法提升：對手的能力不會提高（對手的強化Ｇ、我方給對手的提高），降低照常；時間到就結束', () => {
+    const st = hitTeam('brock', [], { foeActs: false });
+    const of = zh => G.leaders.find(l => l.key === 'brock').npcs.left.moves.find(m => m.zh === zh);
+    st.field.oppNoRaise = { until: st.t + 5 };
+    const r = E.act(st, { kind: 'foe', foe: 'left', slot: 0, move: of('防禦強化Ｇ') });
+    assert.deepStrictEqual(POS3.map(p => st.enemies[p].stages.def), [0, 0, 0]);
+    assert.ok(r.events.concat(r.warn).join('\n').includes('能力無法提升'), r.events.join('\n'));
+    const mine = n => { const s = battle(testPair(ownMove([{ op: 'stat', who: 'target', stat: 'atk', n }])), { config: { foeActs: false } }); s.field.oppNoRaise = { until: Infinity }; const x = E.act(s, { slot: 0, kind: 'move', moveId: 940, target: 'center' }); return [s.enemies.center.stages.atk || 0, x.events.join('\n')]; };
+    const [up, upLog] = mine(1);
+    assert.deepStrictEqual([up, mine(-1)[0]], [0, -1]);
+    assert.match(upLog, /對手場地處於能力無法提升狀態，對手攻擊沒有提高/);
+    st.t += 5;   // 時間到了：對手馬上就能提高，我方下一次行動時寫「結束了」
+    E.act(st, { kind: 'foe', foe: 'left', slot: 0, move: of('防禦強化Ｇ') });
+    assert.deepStrictEqual(POS3.map(p => st.enemies[p].stages.def), [2, 2, 2]);
+    const end = E.act(st, { slot: 0, kind: 'move', moveId: 900, target: 'center' });
+    assert.ok(end.events.includes('對手場地的能力無法提升狀態結束了'), end.events.join('\n'));
+    assert.strictEqual(st.field.oppNoRaise, null);
+  });
+
+  t('能力無法提升：再設定一次時留下剩餘時間較長的那一個', () => {
+    const run = left => {
+      const s = battle(testPair(ownMove(undefined, { cat: 'status', power: 0, acc: 0, onHit: undefined, onUse: [{ op: 'noRaiseField' }] })), { config: { foeActs: false } });
+      if (left != null) s.field.oppNoRaise = { until: s.t + left };
+      const t0 = s.t;
+      E.act(s, { slot: 0, kind: 'move', moveId: 940, target: 'center' });
+      return s.field.oppNoRaise.until - t0;
+    };
+    assert.ok(run(500) === 500, run(500));
+    assert.ok(Math.abs(run(1) - 50) < 30, run(1));
+    assert.ok(Math.abs(run(null) - 50) < 30, run(null));
+  });
+
+  t('能力無法提升：上場時（阿爾套裝N）、首次拍組招式（杜娟、阿爾套裝N 石盤、可爾妮超覺醒）、首次攻擊成功（可爾妮石盤）、搶奪（鎯琊石盤）、訓練家招式（哈奇酷俠石盤）', () => {
+    assert.ok(noRaise(pb('10089900000')));
+    const bySync = (id, slot) => { const s = pb(id, slot); s.field.oppNoRaise = null; const before = noRaise(s); sync(s); return [before, noRaise(s)]; };
+    for (const [id, slot] of [['10044400000', { grid: [1004440025] }], ['10089900000', { grid: [1800100178] }], ['10012100000', { sa: 5 }]]) {
+      assert.deepStrictEqual(bySync(id, slot), [false, true], id);
+    }
+    assert.deepStrictEqual(bySync('10044400000', { grid: [] }), [false, false]);
+    assert.deepStrictEqual(bySync('10012100000', { sa: 0 }), [false, false]);
+    const byMove = (id, grid, moveId, kind = 'move') => { const s = pb(id, { grid }); s.gauge = 6; E.act(s, { slot: 0, kind, moveId, target: 'center' }); return noRaise(s); };
+    assert.deepStrictEqual([byMove('10012100000', [1001210049], 325), byMove('10012100000', [], 325)], [true, false]);
+    assert.deepStrictEqual([byMove('10066010000', [1006601049], 289), byMove('10066010000', [1006601049], 593), byMove('10066010000', [], 289)], [true, false, false]);
+    assert.deepStrictEqual([byMove('10301000000', [1030100024], 13010, 'trainer'), byMove('10301000000', [], 13010, 'trainer')], [true, false]);
+  });
+
+  t('銀白白霧、高雅的冷笑話：對手場地能力無法提升；銀白白霧也讓對手全體提高的能力回到初始狀態', () => {
+    const fog = pb('10255000001');
+    for (const p of POS3) fog.enemies[p].stages.def = 2;
+    go(fog, 6137);
+    assert.deepStrictEqual([raised(fog), noRaise(fog)], [['', '', ''], true]);
+    const joke = pb('10273000000');
+    joke.field.circles.galar_phys = { key: 'galar_phys', name: '伽勒爾鬥陣（物理）', cat: 'phys', tag: '伽勒爾', level: 1, until: Infinity };   // 開放條件
+    joke.enemies.center.stages.atk = 2;
+    go(joke, 6067);
+    assert.deepStrictEqual([raised(joke), noRaise(joke)], [['', 'atk2', ''], true]);
+  });
+
+  t('對手提高的能力、能力無法提升：說明寫到的招式、被動和石盤都有編碼', () => {
+    const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
+    const RULES = [
+      [/讓對手場地變成能力無法提升狀態/, o => o.op === 'noRaiseField'],
+      [/讓對手(全體拍組)?提高的能力回到初始狀態/, o => o.op === 'resetRaises'],
+      [/並讓對手的能力回到初始狀態/, o => o.op === 'stealRaises'],
+      [/能力無法提升狀態的持續時間/, o => o.field === 'oppNoRaise' && o.sec > 0],
+    ];
+    const seen = RULES.map(() => 0), miss = [];
+    for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
+      const pair = require(path.join(dir, f));
+      for (const x of [...pair.moves, ...(pair.formMoves || []), ...pair.passives, pair.saPassive, ...(pair.grid || [])].filter(Boolean)) {
+        RULES.forEach(([re, has], i) => {
+          if (!re.test(x.desc || '')) return;
+          seen[i]++;
+          if (!deepHas(x, has)) miss.push(`${pair.short} ${x.name}`);
+        });
+        // 「…後攻擊」：傷害之前就奪走
+        if (/並讓對手的能力回到初始狀態後攻擊/.test(x.desc || '') && !deepHas(x.beforeHit, o => o.op === 'stealRaises')) miss.push(`${pair.short} ${x.name}（beforeHit）`);
+      }
+    }
+    assert.deepStrictEqual(miss, []);
+    assert.deepStrictEqual(seen, [10, 4, 5, 1]);
   });
 }
 

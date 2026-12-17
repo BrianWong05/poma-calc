@@ -1101,4 +1101,21 @@ t('命中率和要害機率交給勾選框旁邊寫，不列成注意事項', ()
   assert.ok([hit, missed, sure].every(s => s.warn.every(w => !/命中率|要害機率/.test(w))));
 });
 
+t('對手提高的能力：對手行動的強化Ｇ會被暗影偷盜奪走；「對手能力無法提升」開場照被動，整場或單筆都能切換', () => {
+  const KORRINA = '10012100000', steal = { slot: 0, key: 'm672', target: 'center' }, up = { slot: 0, foe: 'center', key: '力量強化Ｇ' };
+  const last = (actions, over) => runWith(KORRINA, actions, over).steps.at(-1);
+  const plain = last([steal]).dmg;
+  assert.ok(last([up, steal]).dmg > plain * 1.3, `${last([up, steal]).dmg} / ${plain}`);   // 中央的攻擊 +2 變成自己的
+  assert.strictEqual(last([up, steal], { field: { oppNoRaise: true } }).dmg, plain);   // 擋下來了，沒東西可以奪
+  const first = { slot: 0, key: 'm325', target: 'center' };
+  const r = runWith(KORRINA, [{ ...first, field: { oppNoRaise: true } }, up, steal]);
+  assert.deepStrictEqual([r.base.oppNoRaise, r.steps[0].beforeField.oppNoRaise, r.steps[2].beforeField.oppNoRaise], [false, false, true]);
+  assert.strictEqual(r.steps[2].dmg, runWith(KORRINA, [first, steal]).steps[1].dmg);
+  // 阿爾套裝N：上場時就是能力無法提升，關掉後對手的特防強化Ｇ才會生效
+  const N = '10089900000', nMove = { slot: 0, key: 'm' + require(`../data/pairs/${N}.js`).moves[0].id, target: 'center' };
+  const spdUp = field => runWith(N, [{ slot: 0, foe: 'left', key: '特防強化Ｇ' }, nMove], { field }).steps[1].beforeFoes.center.spd;
+  assert.strictEqual(runWith(N, []).base.oppNoRaise, true);
+  assert.deepStrictEqual([spdUp({}), spdUp({ oppNoRaise: false })], [0, 2]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
