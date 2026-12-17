@@ -1326,6 +1326,9 @@
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
       case 'physDR': case 'specDR': return state.field[c.k]?.until > state.t;
+      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這四種，
+      // 要害防禦、異常狀態防禦等狀態沒有記錄，只靠它們的時候算不到
+      case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
       case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
