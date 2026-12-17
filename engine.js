@@ -1593,11 +1593,21 @@
       // 多目標
       if (kind === 'move' && !move.noSpread && nTargets > 1) mul(nTargets === 2 ? 2 / 3 : 0.5, `${nTargets} 個目標`);
       if (kind === 'max' && !opts.maxNoSpread && nTargets > 1) mul(nTargets === 2 ? 2 / 3 : 0.5, `${nTargets} 個目標`);
+      // 「場地貫通攻擊」（ignoreFoeFieldDR）無視對手場地的減傷、「傷害貫通攻擊」（ignoreFoePassiveDR）無視對手的減傷被動：
+      // 寫在招式上的只對那一招，寫在被動上的有 moveId 時也只對那一招
+      const pierces = flag => !!move[flag] || unit.passives.some(p => p[flag] && (!p.moveId || p.moveId === move.id));
       // 對手的減輕傷害場地（要害可以無視）
-      if (!isCrit && ((move.cat === 'phys' && f.oppPhysDR) || (move.cat === 'spec' && f.oppSpecDR))) mul(2 / 3, `對手場地減輕${move.cat === 'phys' ? '物理' : '特殊'}傷害`);
-      // 晴天時攻擊招式威力↓５（只對寶可夢招式）
+      if (!isCrit && ((move.cat === 'phys' && f.oppPhysDR) || (move.cat === 'spec' && f.oppSpecDR))) {
+        const label = `對手場地減輕${move.cat === 'phys' ? '物理' : '特殊'}傷害`;
+        if (pierces('ignoreFoeFieldDR')) parts.push(`${label} ×1（場地貫通攻擊）`);
+        else mul(2 / 3, label);
+      }
+      // 晴天時攻擊招式威力↓５（只對寶可夢招式）：對手的被動
       const ms = state.mech || {};
-      if (kind === 'move' && ms.sunscreen && state.setup.round >= ms.sunscreen && f.weather && f.weather.key === 'sunny') mul(0.5, '對手：晴天時攻擊招式威力↓５');
+      if (kind === 'move' && ms.sunscreen && state.setup.round >= ms.sunscreen && f.weather && f.weather.key === 'sunny') {
+        if (pierces('ignoreFoePassiveDR')) parts.push('對手：晴天時攻擊招式威力↓５ ×1（傷害貫通攻擊）');
+        else mul(0.5, '對手：晴天時攻擊招式威力↓５');
+      }
       if (state.cheer && cfg.cheerMode === 'multiply') mul(1.5, '聲援');
       if (state.rules.has('S') && se && cfg.seRuleMode === 'multiply') mul(1.5, '規則：效果絕佳＋50%');
       for (const [code, hit] of [['P80', move.cat === 'phys'], ['A80', move.cat === 'spec'], ['M80', kind === 'move'], ['Y80', kind === 'sync' || kind === 'max'],

@@ -232,6 +232,47 @@ t('娜姿：第2輪起物理傷害 ×2/3，擊中要害時無視', () => {
   assert.ok(!c.lines.some(([, v]) => v.includes('減輕物理')));
 });
 
+t('傷害貫通攻擊（ignoreFoePassiveDR）：夏伯的晴天時攻擊招式威力↓５不算，對手場地的減傷照算', () => {
+  const mv = { id: 15, name: 'x', group: 'move', type: 'rock', cat: 'spec', power: 100, acc: 100, gauge: 1, target: 'opp1' };
+  const dmg = (leader, passives) => {
+    const st = battle(testPair(mv, { passives }), { leader, round: 3 });
+    st.syncBuff = 0;
+    st.units[0].base.spa = 400;
+    return E.calcDamage(st, st.units[0], mv, 'center', { forceCrit: false });
+  };
+  const pierce = [{ id: 99010501, name: '傷害貫通攻擊', ignoreFoePassiveDR: true }];
+  const plain = dmg('blaine', []), pierced = dmg('blaine', pierce);
+  assert.ok(Math.abs(pierced.max / plain.max - 2) < 0.02, `${pierced.max}/${plain.max}`);
+  assert.ok(pierced.lines.some(([, v]) => v.includes('晴天時攻擊招式威力↓５ ×1（傷害貫通攻擊）')));
+  // 娜姿第 3 輪的減輕特殊傷害是場地效果，不是被動
+  assert.strictEqual(dmg('sabrina', pierce).max, dmg('sabrina', []).max);
+  // 寫在招式上的（暗影之光等）只對那一招
+  const own = { ...mv, id: 18, ignoreFoePassiveDR: true };
+  const st = battle(testPair(own, { moves: [own, mv] }), { leader: 'blaine', round: 3 });
+  st.syncBuff = 0;
+  st.units[0].base.spa = 400;
+  assert.strictEqual(E.calcDamage(st, st.units[0], own, 'center', { forceCrit: false }).max, pierced.max);
+  assert.strictEqual(E.calcDamage(st, st.units[0], mv, 'center', { forceCrit: false }).max, plain.max);
+});
+
+t('場地貫通攻擊（ignoreFoeFieldDR）：只有綁定的招式不吃對手場地的減輕特殊傷害，晴天↓５ 照算', () => {
+  const bound = { id: 16, name: 'b', group: 'move', type: 'fairy', cat: 'spec', power: 100, acc: 100, gauge: 1, target: 'opp1' };
+  const other = { ...bound, id: 17, name: 'o' };
+  const grid = [{ cell: 1, kind: 'passive', moveId: 16, name: 'b：場地貫通攻擊', effect: { ignoreFoeFieldDR: true }, encoded: true }];
+  const dmg = (leader, cells, mv) => {
+    const pair = testPair(bound, { grid }); pair.moves = [bound, other];
+    const st = battle(pair, { leader, round: 3, team: [{ pairId: 'test', level: 1, moveLevel: 1, grid: cells }, null, null] });
+    st.syncBuff = 0;
+    st.units[0].base.spa = 400;
+    return E.calcDamage(st, st.units[0], mv, 'center', { forceCrit: false });
+  };
+  const plain = dmg('sabrina', [], bound), pierced = dmg('sabrina', [1], bound);
+  assert.ok(Math.abs(pierced.max / plain.max - 1.5) < 0.02, `${pierced.max}/${plain.max}`);
+  assert.ok(pierced.lines.some(([, v]) => v.includes('對手場地減輕特殊傷害 ×1（場地貫通攻擊）')));
+  assert.strictEqual(dmg('sabrina', [1], other).max, dmg('sabrina', [], other).max);
+  assert.strictEqual(dmg('blaine', [1], bound).max, dmg('blaine', [], bound).max);
+});
+
 // ───── 審查修正的回歸測試 ─────
 const sim1 = (pair, actions, over) => E.simulate(Object.assign({ gym: G, leader: 'brock', round: 1, tickets: 3, team: [{ pairId: 'test', level: 200, moveLevel: 1 }, null, null], pairs: { test: pair } }, over || {}), actions);
 const atk = { id: 20, name: 'a', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 1, target: 'opp1' };
@@ -6829,6 +6870,40 @@ t('「招式成功時…計量槽」的攻擊招式：0 傷害又設定不算命
   // 小剛的額外對戰（round 7）有「特殊攻擊傷害０」的規則
   assert.deepStrictEqual([go(1, {}), go(7, { zeroDamageHit: true }), go(7, { zeroDamageHit: false })], [[false, true], [true, true], [true, false]]);
   assert.deepStrictEqual(go(1, {}, true)[1], false, '對手已經全倒');
+});
+
+t('傷害貫通攻擊、場地貫通攻擊：每個拍組都有編碼，場地貫通只綁那一招', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  let passive = 0, field = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    const moveIds = new Set([...pair.moves, ...(pair.formMoves || []), ...(pair.learnable || [])].map(m => m.id));
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.desc === 'string' && o.desc.includes('無視對手可減輕傷害的被動技能')) {
+        passive++;
+        if (!(o.ignoreFoePassiveDR || o.effect?.ignoreFoePassiveDR)) bad.push(`${pair.short} ${o.name}：沒有 ignoreFoePassiveDR`);
+      }
+      if (typeof o.desc === 'string' && o.desc.includes('攻擊時不會因對手場地的效果而減輕傷害')) {
+        field++;
+        if (!o.effect?.ignoreFoeFieldDR || o.encoded !== true) bad.push(`${pair.short} ${o.name}：沒有 ignoreFoeFieldDR`);
+        if (o.name.includes('：') && !moveIds.has(o.moveId)) bad.push(`${pair.short} ${o.name}：moveId ${o.moveId} 不是這組的招式`);
+      }
+      Object.values(o).forEach(walk);
+    };
+    walk(pair);
+  }
+  assert.deepStrictEqual(bad, []);
+  // 被動「傷害貫通攻擊」9 個、複合被動 3 個（鬥也（冠軍）、剛石（2026春季）、青木）、招式 17 個
+  assert.deepStrictEqual([passive, field], [29, 2]);
+  // 莎莉娜（2021春季）：娜姿第 3 輪，勾了石盤的月亮之力不再 ×2/3
+  const id = '10130400000';
+  const moon = grid => {
+    const st = E.createBattle({ gym: G, leader: 'sabrina', round: 3, tickets: 3, team: [{ pairId: id, level: 150, moveLevel: 5, grid }, null, null], pairs: { [id]: realPair(id) } });
+    return E.calcDamage(st, st.units[0], realPair(id).moves.find(m => m.id === 585), 'center', { forceCrit: false }).max;
+  };
+  const on = moon(cellsOf(id, '月亮之力：場地貫通攻擊')), off = moon([]);
+  assert.ok(Math.abs(on / off - 1.5) < 0.02, `${on}/${off}`);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
