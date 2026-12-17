@@ -2,7 +2,7 @@
 
 The engine is `/Users/brianwong/Documents/PoMa/gym-sim/engine.js`. Read it: it is the ground truth for what each field means. This file summarises it.
 
-Source data: pokemon.brybry.ch `/masters/data/proto/<Table>.json` and `/masters/data/lsd/<table>_zh-TW.json` (official zh-TW strings). Add the new file to the `<script>` list in `index.html` and in `calc.html`.
+Source data: pokemon.brybry.ch `/masters/data/proto/<Table>.json` and `/masters/data/lsd/<table>_zh-TW.json` (official zh-TW strings). Add the new id at the end of `data/pairs/order.json` and run `node scripts/build-pairs.cjs`: the pages load `data/pairs-all.js`, built from these files in that order. Rebuild after every change to a pair file (`node --test` fails when the bundle is stale).
 
 Each pair is one file `/Users/brianwong/Documents/PoMa/gym-sim/data/pairs/<trainerId>.js`:
 

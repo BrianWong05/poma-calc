@@ -1,6 +1,6 @@
 # 新增拍組
 
-在 `damage-calculator` 內作業。每組拍組有一個資料檔，傷害計算器、隊伍編輯器、裝備比較和道館模擬器各自用 HTML 的 script 清單載入。
+在 `damage-calculator` 內作業。每組拍組有一個資料檔；傷害計算器、隊伍編輯器、裝備比較和道館模擬器不逐一載入這些檔，而是載入由它們接成的 `data/pairs-all.js`。
 
 ## 1. 確認拍組和資料版本
 
@@ -68,13 +68,15 @@ themeSkills: [
 ],
 ```
 
-## 3. 登錄四個頁面
+## 3. 加進合併檔
 
-在 [index.html](../../index.html)、[teams.html](../../teams.html)、[gear.html](../../gear.html) 和 [simulator.html](../../simulator.html) 的拍組 script 清單各加一行，將 ID 換成實際值。
+把 ID 加在 [order.json](order.json) 的最後面，然後執行：
 
-```html
-<script src="data/pairs/TRAINER_ID.js" charset="utf-8"></script>
+```sh
+node scripts/build-pairs.cjs
 ```
+
+它照 `order.json` 的順序把所有拍組檔接成 `data/pairs-all.js`，四個頁面都只載入這一個檔。之後改了任何一個拍組檔也要重跑一次；忘了的話 `node --test` 會失敗。
 
 要在傷害計算器和隊伍編輯器顯示頭像時，將基礎星數版 PNG 放進 `data/pokemon/`，並在 [pair-picker.js](../../pair-picker.js) 的 `pairIcons` 填入 ID 和不含副檔名的檔名。
 
