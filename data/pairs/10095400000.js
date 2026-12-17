@@ -263,7 +263,22 @@
         "id": 19021401,
         "name": "首次上場時減輕場地物理＆特殊傷害",
         "desc": "首次上場時，會讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態。",
-        "notes": "MonsterVariation form 1 的型態被動（passive1Id），超級進化後才有；首次上場時讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態：只減少我方受傷，引擎不計我方受到的傷害，未編碼。"
+        "notes": "MonsterVariation form 1 的型態被動（passive1Id），超級進化後才有；超級進化時重新觸發的「上場時」不含「首次上場時」，所以實際上不會發動。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "reductionField",
+                "cat": "phys"
+              },
+              {
+                "op": "reductionField",
+                "cat": "spec"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,
@@ -1241,7 +1256,7 @@
     ],
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 輔助型（Trainer.role 2）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 場地型取自 PoMaTools（meta.exRole 5，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2021-10-16 取自 PoMaTools 的 _startDate（1634364000000，UTC 06:00），資料版本 brybry 2.75。",
-      "超級進化：拍組招式「在黑夜發出詭異光芒之惡之衝擊」讓勾魂眼超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：防禦、特防 ×1.2，其餘 ×1）；超級進化後「上場時」類的石盤會再觸發一次，「首次上場時」類不會。型態的招式、屬性和弱點欄都是 -1（不變），只多一個型態被動（首次上場時減輕場地物理＆特殊傷害，只減少我方受傷，未模擬）。",
+      "超級進化：拍組招式「在黑夜發出詭異光芒之惡之衝擊」讓勾魂眼超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：防禦、特防 ×1.2，其餘 ×1）；超級進化後「上場時」類的石盤會再觸發一次，「首次上場時」類不會。型態的招式、屬性和弱點欄都是 -1（不變），只多一個型態被動（首次上場時減輕場地物理＆特殊傷害；已編碼，但超級進化後「首次上場時」不會再觸發）。",
       "沒有極巨化、超覺醒（TrainerSpecialAwaking 沒有這組拍組）、太晶化資料，所以 max、saPassive 為 null。",
       "「我要惡作劇了呢」是訓練家招式（gauge 0，使用 2 次）；「防禦強化Ｇ」「特防強化Ｇ」是道具類招式（Move.user Pokemon、u3=2，group item）。掛在它們身上的石盤「招式後…」依規則用 afterTrainer 加 moveId。「我要惡作劇了呢」超級進化後附加的異常狀態妨害賦予無效狀態引擎沒有對應狀態，只記在紀錄裡。",
       "沒有模擬的被動／石盤：無傷上場時附帶回復和挺住、擊中要害無效、首次拍組招式後場地要害防禦，都只影響我方受傷或沒有對應機制，未編碼。拍組招式後解除異常狀態用引擎的 cure 表示。畏縮無效、防禦／特防下降無效以免疫表示。",

@@ -1131,4 +1131,16 @@ t('對手提高的能力：對手行動的強化Ｇ會被暗影偷盜奪走；�
   assert.deepStrictEqual([spdUp({}), spdUp({ oppNoRaise: false })], [0, 2]);
 });
 
+t('我方場地的減輕物理／特殊傷害狀態：開場讀得到、可以開關，看它的招式跟著變', () => {
+  const MEI = '10255000001', GUY = '10367000000';
+  const mei = runWith(MEI, []).base;   // 美蓉上場時減輕特殊傷害；開場關掉，第一步就看不到
+  const off = runWith(MEI, [{ slot: 0, key: 'm' + require(`../data/pairs/${MEI}.js`).moves[0].id, target: 'center' }], { field: { specDR: false } });
+  assert.deepStrictEqual([mei.physDR, mei.specDR, off.base.specDR, off.steps[0].beforeField.specDR], [false, true, true, false]);
+  // 蓋伊：卡洛斯的分析開鬥陣，互助精神再減輕物理＆特殊，日光束・四式威力 ×2；這一步關掉就回到 ×1（晴天才不用蓄力）
+  const beam = field => runWith(GUY, [{ slot: 0, key: 'm8216' }, { slot: 0, key: 'm6217', target: 'center', field }], { field: { weather: 'sunny' } }).steps[1];
+  const both = beam(), none = beam({ physDR: false, specDR: false });
+  assert.deepStrictEqual([both.beforeField.physDR, both.beforeField.specDR], [true, true]);   // 這一步的開關之前，由技能設定
+  assert.ok(none.dmg > 0 && Math.abs(both.dmg - none.dmg * 2) <= 4, `${both.dmg} ${none.dmg}`);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -182,14 +182,14 @@
               ],
               [
                 {
-                  "op": "note",
-                  "text": "我方場地變成減輕特殊傷害狀態（未模擬）"
+                  "op": "reductionField",
+                  "cat": "spec"
                 }
               ],
               [
                 {
-                  "op": "note",
-                  "text": "我方場地變成減輕物理傷害狀態（未模擬）"
+                  "op": "reductionField",
+                  "cat": "phys"
                 }
               ],
               [

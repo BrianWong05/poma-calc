@@ -112,10 +112,23 @@
             "who": "hitTargets",
             "stat": "spd",
             "n": -2
+          },
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "stat": "atk",
+            "n": -1,
+            "if": "physDR"
+          },
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "stat": "spa",
+            "n": -1,
+            "if": "specDR"
           }
         ],
-        "opensOnceStatRaised": "spa",
-        "notes": "減傷場地的額外降階尚未模擬。"
+        "opensOnceStatRaised": "spa"
       },
       {
         "id": 8216,
@@ -177,7 +190,48 @@
         },
         "requiresLabel": "我方場地變成任一卡洛斯鬥陣時",
         "chargeUnless": "sunny",
-        "notes": "超級進化後跳過蓄力及減傷場地倍率尚未模擬。"
+        "notes": "超級進化後跳過蓄力尚未模擬。",
+        "powerIf": [
+          {
+            "cond": {
+              "k": "and",
+              "of": [
+                "physDR",
+                {
+                  "k": "not",
+                  "of": "specDR"
+                }
+              ]
+            },
+            "mult": 1.5,
+            "label": "我方場地減輕物理傷害"
+          },
+          {
+            "cond": {
+              "k": "and",
+              "of": [
+                "specDR",
+                {
+                  "k": "not",
+                  "of": "physDR"
+                }
+              ]
+            },
+            "mult": 1.5,
+            "label": "我方場地減輕特殊傷害"
+          },
+          {
+            "cond": {
+              "k": "and",
+              "of": [
+                "physDR",
+                "specDR"
+              ]
+            },
+            "mult": 2,
+            "label": "我方場地減輕物理＆特殊傷害"
+          }
+        ]
       },
       {
         "id": 13670,
@@ -295,13 +349,42 @@
         "id": 99045401,
         "name": "互助精神",
         "desc": "當自己將我方場地變成卡洛斯鬥陣（特殊）時，會讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態。",
-        "notes": "物理與特殊減傷場地尚未模擬。"
+        "triggers": [
+          {
+            "on": "selfSetCircle",
+            "if": {
+              "k": "setField",
+              "key": "kalos_spec"
+            },
+            "do": [
+              {
+                "op": "reductionField",
+                "cat": "phys"
+              },
+              {
+                "op": "reductionField",
+                "cat": "spec"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 12012605,
         "name": "場地減輕物理或特殊傷害時計量槽加速５",
         "desc": "當我方場地為減輕物理傷害狀態或減輕特殊傷害狀態時，招式計量槽會累積得較快。",
-        "notes": "減傷場地的計量槽加速尚未模擬。"
+        "gaugeAccel": [
+          {
+            "n": 5,
+            "cond": {
+              "k": "or",
+              "of": [
+                "physDR",
+                "specDR"
+              ]
+            }
+          }
+        ]
       }
     ],
     "saPassive": {
@@ -1276,9 +1359,18 @@
         "kind": "passive",
         "name": "減輕物理＆特殊傷害時間延長５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "extends": [
+            {
+              "field": "physDR",
+              "sec": 50
+            },
+            {
+              "field": "specDR",
+              "sec": 50
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "我方場地變成減輕物理傷害狀態的瞬間在場上時，會延長減輕物理傷害狀態的持續時間。我方場地變成減輕特殊傷害狀態的瞬間在場上時，會延長減輕特殊傷害狀態的持續時間。"
       },
       {

@@ -4767,7 +4767,7 @@ t('望羅「妙技・揮指」：另外隨機發動一種追加效果，種類�
     seen[got] = (seen[got] || 0) + 1;
     both.add(r.move + got);
   }
-  assert.deepStrictEqual(Object.keys(seen).sort(), ['招式計量槽加速狀態', '減輕物理傷害狀態（未模擬）', '減輕特殊傷害狀態（未模擬）', '要害防禦狀態（未模擬）', '能力下降防禦狀態', '異常狀態防禦狀態（未模擬）'].map(x => '我方場地變成' + x).sort());
+  assert.deepStrictEqual(Object.keys(seen).sort(), ['招式計量槽加速狀態', '減輕物理傷害狀態', '減輕特殊傷害狀態', '要害防禦狀態（未模擬）', '能力下降防禦狀態', '異常狀態防禦狀態（未模擬）'].map(x => '我方場地變成' + x).sort());
   for (const [k, n] of Object.entries(seen)) assert.ok(n > 60 && n < 145, `${k} ${n}`);
   assert.ok(both.size > 50, '招式和追加效果各抽各的');
 });
@@ -5749,14 +5749,14 @@ t('瑪俐（學院）命中時計量槽增加按每一下判定，包括石盤',
   }
 });
 
-t('同步招式的開放條件欄位只缺美蓉和青木（浴衣）', () => {
+t('同步招式的開放條件欄位只缺青木（浴衣）', () => {
   const FIELDS = ['requires', 'lockedUntilOwnMove', 'lockedUntilOwnSync', 'lockedUntilTeamSync', 'opensOnceStatRaised', 'requiresRaisedStat'];
   const open = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
     for (const m of p.moves) if (/^【開放條件】/.test(m.desc || '') && !FIELDS.some(k => m[k])) open.push(m.id);
   }
-  assert.deepStrictEqual(open.sort(), [6137, 6193]);   // 美蓉：還沒有「我方場地減輕特殊傷害」；青木（浴衣）：一直處於睡眠狀態
+  assert.deepStrictEqual(open.sort(), [6193]);   // 青木（浴衣）：一直處於睡眠狀態
 });
 
 t('同步招式會不會再次封印，和官方說明的【封印條件】一致', () => {
@@ -6742,7 +6742,7 @@ t('莉莉艾（洋裝）「茶會時間！」：全體特攻 +2 一定發動，�
     assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '幽靈領域' ? 'ghost' : undefined, ex: false, accel: got.includes('計量槽加速'), pick: r.pick });
     seen[got] = +pct;
   }
-  assert.deepStrictEqual(seen, { '我方場地變成異常狀態防禦狀態（未模擬）': 19, '我方場地變成減輕特殊傷害狀態（未模擬）': 19, '我方場地變成減輕物理傷害狀態（未模擬）': 19,
+  assert.deepStrictEqual(seen, { '我方場地變成異常狀態防禦狀態（未模擬）': 19, '我方場地變成減輕特殊傷害狀態': 19, '我方場地變成減輕物理傷害狀態': 19,
     '我方場地變成招式計量槽加速狀態': 19, '我方場地變成要害防禦狀態（未模擬）': 19, '幽靈領域': 5 });
 });
 
@@ -7749,6 +7749,101 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     }
     assert.deepStrictEqual(bad, []);
     assert.strictEqual(seen, 50);
+  });
+}
+
+// 我方場地的減輕物理／特殊傷害狀態：引擎不算我方受到的傷害，只給設定它的技能和看它的條件用
+{
+  const dr = st => [st.field.physDR?.until > st.t, st.field.specDR?.until > st.t].map(Boolean);
+  const fresh = (id, slot) => { const st = tough(fxBattle(id, slot)); st.field.physDR = st.field.specDR = null; return st; };
+
+  t('減輕傷害狀態：50 秒加延長、再設定一次留下較長的、時間到就結束', () => {
+    const mei = fxBattle('10255000001');   // 美蓉：開戰時（t = 0）減輕特殊，自己的被動延長 5（＋50 秒）
+    assert.deepStrictEqual([mei.field.specDR.until, mei.field.physDR], [100, null]);
+    const st = fresh('10106800000'), at = st.t;   // 小菊兒（合眾）的光牆
+    const r = useMove(st, 113);
+    assert.ok(r.events.includes('我方場地變成減輕特殊傷害狀態（50 秒）'), r.events.join('\n'));
+    assert.strictEqual(st.field.specDR.until, at + 50);
+    st.field.specDR = { until: st.t + 200 };
+    const longer = st.field.specDR.until;
+    useMove(st, 113);
+    assert.strictEqual(st.field.specDR.until, longer);
+    st.t = longer;
+    const end = useMove(st, st.units[0].moves.find(m => m.id !== 113 && m.group === 'move').id);
+    assert.ok(end.events.includes('我方場地的減輕特殊傷害狀態結束了'), end.events.join('\n'));
+    assert.strictEqual(st.field.specDR, null);
+  });
+
+  t('減輕傷害狀態：上場時、首次危機、訓練家招式、道具、招式成功時、拍組招式後、鬥陣', () => {
+    assert.deepStrictEqual(dr(fxBattle('10018400000', { grid: cellsOf('10018400000', '首次上場時減輕場地物理＆特殊傷害') })), [true, true]);   // 克麗絲（學院）
+    assert.deepStrictEqual(dr(fxBattle('10018400000')), [false, false]);
+    const korrina = fresh('10005000001', { grid: cellsOf('10005000001', '首次危機時減輕場地物理傷害') });
+    E.setAllyHp(korrina, korrina.units[0], 20);
+    assert.deepStrictEqual(dr(korrina), [true, false]);
+    const once = (id, slot, go) => { const st = fresh(id, slot), before = dr(st); go(st); return [before, dr(st)]; };
+    const no = [false, false];
+    assert.deepStrictEqual(once('10139400000', { grid: cellsOf('10139400000', '好像解開了耶？：招式後減輕場地物理傷害９') }, st => trainerMove(st, 11399)), [no, [true, false]]);   // 莎娜（偵探）
+    assert.deepStrictEqual(once('10300000000', {}, st => trainerMove(st, 19860)), [no, [true, true]]);   // 麗棗：道具 要害防守
+    assert.deepStrictEqual(once('10367000000', {}, st => trainerMove(st, 8216)), [no, [true, true]]);    // 蓋伊：卡洛斯鬥陣（特殊）
+    assert.deepStrictEqual(once('10255000001', { grid: cellsOf('10255000001', '拍組招式後減輕場地特殊傷害') }, syncNow), [no, [false, true]]);   // 美蓉
+    // 攻擊招式附帶的（onUse）：沒打中也會設定，因為是我方場地的狀態（判斷，沒有出處）。
+    // 鬥也的鳴雷風暴・盛夏要自己的特攻提高才開放
+    const miss = fresh('10020000001'), hp = miss.enemies.center.hp;
+    miss.units[0].stages.spa = 1;
+    assert.deepStrictEqual(E.act(miss, { slot: 0, kind: 'move', moveId: 6149, target: 'center', miss: true }).warn, []);
+    assert.deepStrictEqual([miss.enemies.center.hp, dr(miss)], [hp, [false, true]]);
+    // 阿爾套裝娜姿：精神強念・神識要先使出拍組招式才開放（必定命中，所以不測沒命中）
+    assert.deepStrictEqual(once('10114900000', { grid: cellsOf('10114900000', '精神強念・神識：招式後場地減輕物理＆特殊傷害９') }, st => {
+      syncNow(st);
+      st.field.physDR = st.field.specDR = null;
+      assert.deepStrictEqual(useMove(st, 6188).warn, []);
+    }), [no, [true, true]]);
+  });
+
+  t('減輕傷害狀態：說明寫「讓我方場地變成」「延長持續時間」「我方場地為…時」的地方都有編碼', () => {
+    const seen = { set: 0, ext: 0, cond: 0 }, bad = [], done = new Set();
+    const CAT = { 物理: 'phys', 特殊: 'spec' };
+    const walk = (o, acc) => { if (!o || typeof o !== 'object') return acc; if (typeof o.desc === 'string') acc.push(o); for (const v of Object.values(o)) walk(v, acc); return acc; };
+    for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(n => /^\d+\.js$/.test(n))) {
+      const p = require('../data/pairs/' + f);
+      for (const o of walk(p, [])) for (const line of o.desc.split('。').filter(x => /減輕(物理|特殊)傷害狀態/.test(x) && !/對手場地/.test(x))) {
+        const where = `${p.id} ${o.name || o.id}：${line}`;
+        if (done.has(where)) continue;   // 石盤格和它的 effect 寫同一段說明
+        done.add(where);
+        const cats = [...line.matchAll(/減輕(物理|特殊)傷害狀態/g)].map(m => CAT[m[1]]);
+        if (/讓我方場地變成/.test(line)) {
+          seen.set++;
+          for (const cat of cats) if (!deepHas(o, x => x.op === 'reductionField' && x.cat === cat)) bad.push(`${where}（少了 ${cat}）`);
+        } else if (/延長.*持續時間/.test(line)) {
+          seen.ext++;
+          for (const cat of new Set(cats)) if (!deepHas(o, x => x.field === `${cat}DR` && x.sec > 0)) bad.push(`${where}（少了延長 ${cat}）`);
+        } else if (/我方場地(為|變成)/.test(line)) {
+          seen.cond++;
+          for (const cat of cats) if (!deepHas(o, x => Object.values(x).includes(`${cat}DR`))) bad.push(`${where}（少了條件 ${cat}DR）`);
+        } else bad.push(`${where}（這個測試還不認得的寫法）`);
+      }
+    }
+    assert.deepStrictEqual(bad, []);
+    assert.deepStrictEqual(seen, { set: 26, ext: 7, cond: 9 });
+  });
+
+  t('減輕傷害狀態：日光束・四式的威力、飛葉風暴・爛漫和幻象光線・神通的追加效果、蓋伊的計量槽加速、銀白白霧的開放條件', () => {
+    const set = (st, p, s) => { st.field.physDR = p ? { until: Infinity } : null; st.field.specDR = s ? { until: Infinity } : null; return st; };
+    const FOUR = [[0, 0], [1, 0], [0, 1], [1, 1]];
+    const guy = fresh('10367000000'), beam = moveOf(guy, 6217);
+    const power = FOUR.map(([p, s]) => finalPower(set(guy, p, s), beam));
+    assert.deepStrictEqual(power.map(x => x / power[0]), [1, 1.5, 1.5, 2]);
+    const g0 = E.gaugeRate(set(guy, 0, 0));
+    assert.deepStrictEqual(FOUR.map(([p, s]) => E.gaugeRate(set(guy, p, s)) / g0), [1, 2.25, 2.25, 2.25]);
+    const storm = FOUR.map(([p, s]) => { const st = set(fresh('10367000000'), p, s); useMove(st, 6216); const { atk = 0, spa = 0 } = st.enemies.center.stages; return [atk, spa]; });
+    const base = storm[0];
+    assert.deepStrictEqual(storm.map(([a, s]) => [a - base[0], s - base[1]]), [[0, 0], [-1, 0], [0, -1], [-1, -1]]);
+    const drops = FOUR.map(([p, s]) => { const st = set(fresh('10114900000', { config: { randomAssume: 'roll', randomSeed: 3 } }), p, s); useMove(st, 6187); return Object.values(st.enemies.center.stages).reduce((a, b) => a + Math.min(0, b), 0); });
+    assert.deepStrictEqual(drops, [-2, -6, -6, -10]);   // 每次降低 1 階段：原本 2 次，物理／特殊各再 4 次
+    const mist = fresh('10255000001');
+    assert.ok(whyLocked(mist, 6137));
+    set(mist, 0, 1);
+    assert.ok(!whyLocked(mist, 6137));
   });
 }
 
