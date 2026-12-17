@@ -825,7 +825,7 @@
             {
               "on": "afterMove",
               "moveId": 43,
-              "firstMoveUse": true,
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "syncCd",

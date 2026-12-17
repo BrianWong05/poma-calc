@@ -1301,7 +1301,7 @@
               "on": "afterMove",
               "cat": "status",
               "moveId": 261,
-              "firstMoveUse": true,
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "syncCd",

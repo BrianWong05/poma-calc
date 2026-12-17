@@ -6770,4 +6770,65 @@ t('鎮星「帶有劇毒的爪子」：寫的是使出變化招式時，劇毒�
   assert.ok(r.events.includes('［帶有劇毒的爪子］對手特防-3'), r.events.join('／'));
 });
 
+// 只開一格石盤，看計算頁指定沒命中時的行為
+const cellBattle = (id, cell, moveId, extra = {}) => {
+  const learnt = (realPair(id).learnable || []).some(m => m.id === moveId) ? { moves: [moveId] } : {};   // 學得的招式要指定
+  const st = tough(E.createBattle({ gym: G, leader: 'brock', round: 1, tickets: 3, config: { chanceAssume: 'apply' }, team: [{ pairId: id, level: 150, moveLevel: 5, grid: cell ? [cell] : [], ...learnt, ...extra }, null, null], pairs: { [id]: realPair(id) } }));
+  st.units[0].open[moveId] = true;
+  for (const e of Object.values(st.enemies)) e.defDropImmune = false;   // 小剛的對手防禦不會降低：拿掉才看得出瞪眼有沒有命中
+  return st;
+};
+const foeState = st => JSON.stringify(FOES.map(p => [st.enemies[p].hp, st.enemies[p].stages, st.enemies[p].status]));   // 招式本身有沒有命中：對手的 HP、能力、異常狀態
+
+t('「首次使出…時」：第一次沒命中也算首次，之後命中不再發動（不會發動兩次）', () => {
+  for (const [id, cell, moveId, mark] of [
+    ['10017900000', 1001790032, 43, '［瞪眼：寶可夢首次使出變化招式時計數加速１］'],
+    ['10091000002', 1800100997, 261, '［鬼火：首次使出招式時特殊增強Ｇ1］'],
+    ['10147400000', 1014740053, 261, '［鬼火：寶可夢首次使出變化招式時計數加速２］'],
+    ['10287000002', 1028700228, 204, '［撒嬌：寶可夢首次使出變化招式時防禦提升Ｇ２］'],
+    ['10287000002', 1028700263, 313, '［假哭：寶可夢首次使出變化招式時特防提升Ｇ２］'],
+    ['10112900000', null, 86, '［漩渦捲湧的暴風雨］阿爾套裝阿響特攻'],   // 被動：特攻＋6、要害＋3
+  ]) {
+    const st = cellBattle(id, cell, moveId), act = miss => E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss }).events;
+    const s0 = foeState(st), missed = act(true), s1 = foeState(st), hits = [act(false), act(false)], s2 = foeState(st);
+    assert.deepStrictEqual([s1 === s0, s2 === s1], [true, false], `${id} 第一次真的沒命中、之後命中`);
+    assert.deepStrictEqual([missed, ...hits].map(ev => ev.filter(e => e.startsWith(mark)).length), [1, 0, 0], `${id} ${mark}：${[missed, ...hits].map(ev => ev.join('／')).join(' ｜ ')}`);
+  }
+  // 小青（學院）：我方防禦只提高一次
+  const st = cellBattle('10287000002', 1028700228, 204);
+  for (const miss of [true, false]) E.act(st, { slot: 0, kind: 'move', moveId: 204, target: 'center', miss });
+  assert.strictEqual(st.units[0].stages.def, 2);
+});
+
+t('「招式成功時，有４０％的機率…計量槽」：沒命中時不加', () => {
+  for (const [id, cell, moveId] of [['10335000000', 1033500017, 43], ['10348000000', 1034800027, 92], ['10012900000', 1001290046, 409], ['10012900000', 1001290026, 6186]]) {
+    const mark = `［${realPair(id).grid.find(c => c.cell === cell).name}］`;
+    const got = [true, false].map(miss => {
+      const st = cellBattle(id, cell, moveId), s0 = foeState(st), ev = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss }).events;
+      return [ev.some(e => e.startsWith(mark)), foeState(st) !== s0];
+    });
+    assert.deepStrictEqual(got, [[false, false], [true, true]], `${id} ${mark}`);
+  }
+  // 阿爾套裝可爾妮的專屬幸運技能（同一段文字，100%）
+  const lucky = [true, false].map(miss => {
+    const st = cellBattle('10012900000', null, 409, { lucky: 'arcKorrina_moveGaugeRefresh9' }), s0 = foeState(st), ev = E.act(st, { slot: 0, kind: 'move', moveId: 409, target: 'center', miss }).events;
+    return [ev.some(e => e.startsWith('［招式後招式計量槽增加9］')), foeState(st) !== s0];
+  });
+  assert.deepStrictEqual(lucky, [[false, false], [true, true]], '阿爾套裝可爾妮 專屬幸運技能');
+});
+
+t('「招式成功時…計量槽」的攻擊招式：0 傷害又設定不算命中、或對手已經全倒時不加', () => {
+  const id = '10012900000', mark = '［波導彈・神氣：招式後招式計量槽增加3］';
+  const go = (round, config, allDown) => {
+    const st = tough(E.createBattle({ gym: G, leader: 'brock', round, tickets: 3, config: { chanceAssume: 'apply', ...config }, team: [{ pairId: id, level: 150, moveLevel: 5, grid: [1001290036] }, null, null], pairs: { [id]: realPair(id) } }));
+    st.units[0].open[6185] = true;
+    if (allDown) for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 0, ko: true });
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 6185, target: 'center' });
+    return [r.hits.length > 0 && r.hits.every(h => h.dealt === 0), r.events.some(e => e.startsWith(mark))];
+  };
+  // 小剛的額外對戰（round 7）有「特殊攻擊傷害０」的規則
+  assert.deepStrictEqual([go(1, {}), go(7, { zeroDamageHit: true }), go(7, { zeroDamageHit: false })], [[false, true], [true, true], [true, false]]);
+  assert.deepStrictEqual(go(1, {}, true)[1], false, '對手已經全倒');
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

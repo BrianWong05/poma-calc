@@ -731,6 +731,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 43,
               "do": [
                 {

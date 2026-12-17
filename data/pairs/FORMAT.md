@@ -245,7 +245,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - 「以對手為對象的招式成功時」 counts status moves aimed at a foe too: next to `afterAttackHit` (and `afterSync` / `afterMax`), add `{ on: 'afterMove', cat: 'status', requireHit: true }` with the same `do` when the pair has such a move. If the pair also has a Pokémon status move aimed at its own side, give the trigger the `moveId` of the move aimed at a foe instead of `cat`.
 - `oncePerTarget: true` (此效果針對各個對手僅會發揮１次): each enemy gets this trigger once; use with `who: 'hitTargets'`.
-- `firstMoveUse: true` (首次招式成功時): only the first successful use of that move.
+- `firstMoveUse: true` (首次招式成功時): only the first successful use of that move. 「首次使出…時」 (the first use, even one marked as missed) is `firstForTrigger` instead: `firstMoveUse` without `requireHit` fires on a missed first use and again on the next hit.
 - `firstDepleteMove` with `moveId` (當「X」的使用次數首次變成０時): fires once, when that move's uses first run out.
 - `afterKO` (使出招式打倒對手時): this pair's action knocked out at least one foe. Fires once per action, even if a spread move knocks out several. Not for 「對手失敗時」, which means a foe's attack on this pair missed: use `foeMiss`.
 - `boostReached` with `boost` (phys spec sync) and `reach` (在自己的下次物理招式威力增強首次變成６階段以上時): one raise took that 下次…威力增強 from below `reach` to `reach` or more, whoever raised it. Add `firstForTrigger: true` for 首次. Boosts typed in by hand on the calculator page do not fire it.

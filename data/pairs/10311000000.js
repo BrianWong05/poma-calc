@@ -820,6 +820,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 6154,
               "do": [
                 {
