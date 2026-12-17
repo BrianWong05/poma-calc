@@ -101,7 +101,7 @@
     { key: 'flinchSec', group: '狀態', label: '畏縮秒數（畏縮中的對手不會行動）', def: 16, conf: '中', number: true, min: 1, max: 60 },
     { key: 'foeActs', group: '狀態', label: '模擬對手出招（照資料裡的招式順序輪流使出；對我方的效果會影響計量槽和行動）', def: true, conf: '低', bool: true },
     { key: 'foeSyncCd', group: '狀態', label: '對手拍組招式倒數（中央）', def: 6, conf: '高', number: true, min: 1, max: 12 },
-    { key: 'restrainedActs', group: '狀態', label: '禁止替換維持到陷入的那一方行動幾次（遊戲資料沒寫，用 PasioNavi 的 5 次）', def: 5, conf: '低', number: true, min: 1, max: 10 },
+    { key: 'restrainedActs', group: '狀態', label: '禁止替換維持到陷入的那一方使出寶可夢招式幾次（遊戲資料沒寫，用 PasioNavi 的 5 次）', def: 5, conf: '低', number: true, min: 1, max: 10 },
     { key: 'noEvadeSec', group: '狀態', label: '無法閃避秒數（攻擊這個對手必定命中；遊戲資料沒寫，用 PasioNavi 的 48 秒）', def: 48, conf: '低', number: true, min: 1, max: 120 },
     { key: 'nullSec', group: '狀態', label: '異常／妨害解除後，對手無法再陷入的秒數', def: 48, conf: '中', number: true, min: 0, max: 120 },
   ];
@@ -572,9 +572,11 @@
     if (live.includes(kind) || (ABNORMAL.includes(kind) && live.some(k => ABNORMAL.includes(k)))) return 'has';
     return null;
   }
-  // 禁止替換：陷入的那一方每行動一次扣一次；before 是行動前的那一份，這次行動重新陷入的不扣
-  function endRestrained(state, x, before) {
-    if (!before || x.states.restrained !== before || --before.acts > 0) return;
+  // 禁止替換：陷入的那一方使出寶可夢招式，那一招的效果都處理完才扣一次，照 PasioNavi（讓自己陷入的那一招也算第 1 次；
+  // 拍組招式、極巨化、訓練家招式和道具不算）
+  function countRestrained(state, x) {
+    const r = x.states.restrained;
+    if (!r || --r.acts > 0) return;
     delete x.states.restrained;
     note(state, `${x.mon || x.name}的禁止替換解除`);
   }
@@ -2029,7 +2031,6 @@
     if (u.status.paralysis && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
     const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
-    const restrained = u.states.restrained;   // 自己的禁止替換：這一次行動結束時扣（這一招才讓自己陷入的不扣）
     // 可用性
     if (kind === 'sync' && state.syncCd > 0) res.warn.push(`拍組倒數還剩 ${state.syncCd}，這時還不能使出拍組招式`);
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
@@ -2060,7 +2061,7 @@
       u.chargingMove = move.id;
       note(state, `${u.name}進入等待攻擊狀態`);
       if (confused) confused.acts--;
-      endRestrained(state, u, restrained);
+      countRestrained(state, u);   // 等待攻擊的那一次也是使出寶可夢招式
       advanceTime(state, animFor(state, u, move).sec, true);
       res.foeActs = state.foeActs.slice();
       res.t1 = state.t;
@@ -2080,11 +2081,15 @@
     const n = tg.length;
     const isAttack = move.cat === 'phys' || move.cat === 'spec';
     // 指定沒命中（action.miss）：只有不是必中的寶可夢招式會沒命中，拍組招式和極巨化招式一定命中
-    const sureHit = u.passives.some(p => p.sureHit) || (move.sureHitIf && checkCond(state, u, move.sureHitIf, {}))
-      || (tg.length > 0 && tg.every(p => liveStates(state.enemies[p], state.t).includes('noEvade')));   // 攻擊無法閃避的對手必定命中
-    const missed = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
+    const sureHit = u.passives.some(p => p.sureHit) || (move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
+    // 無法閃避的對手必定命中：每個對象分開看（全體招式只有其他對手沒命中），照 PasioNavi
+    const noEvade = p => liveStates(state.enemies[p], state.t).includes('noEvade');
+    const canMiss = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
+    const missedAt = p => canMiss && !noEvade(p);
+    const missed = canMiss && tg.every(missedAt);   // 整招都沒命中
+    if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 指定沒命中時也記下命中率（res.acc），計算頁要寫在「沒命中」旁邊
-    if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !sureHit) {
+    if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !sureHit && !(tg.length > 0 && tg.every(noEvade))) {
       const s = clamp(u.stages.acc, -6, 6);
       const acc = Math.min(100, move.acc * (s >= 0 ? (6 + s) / 6 : 6 / (6 - s)));
       if (acc < 100) {
@@ -2097,7 +2102,7 @@
     if (isAttack && n) {
       const spreadAll = move.target === 'oppAll' || (kind === 'max' && u.passives.some(p => p.maxTargetsAll));
       for (const pos of tg) {
-        if (missed) { res.hits.push({ pos, mon: state.enemies[pos].mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
+        if (missedAt(pos)) { res.hits.push({ pos, mon: state.enemies[pos].mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
         const nT = spreadAll ? n : 1;
         const maxNoSpread = kind === 'max' && u.passives.some(p => p.maxHitsAllNoSpread);
         const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars });
@@ -2126,12 +2131,11 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : (missed ? [] : tg), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
     if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
-    endRestrained(state, u, restrained);
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
@@ -2208,6 +2212,7 @@
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）
     if (kos) fire(state, u, 'afterKO', ctx);
+    if (kind === 'move') countRestrained(state, u);
 
     // 對手行動：我方每 enemyEvery 次行動（拍組招式、極巨化不計），對手依 中央→右→中央→左 行動一次
     if (kind !== 'sync' && kind !== 'max') {
@@ -2371,6 +2376,7 @@
     if (missed) for (const u of targets) fire(state, u, 'foeMiss', { actor: u, hitTargets: [pos] });
     else if (isAttack) takeHits(state, targets, pos, m, isSync);
     state.anim = anim;
+    return m;
   }
   function foeNext(state, pos, e) {
     if (pos === 'center' && e.sync && state.foeSyncPending) return e.sync.zh + '（拍組招式）';
@@ -2447,9 +2453,8 @@
       const e = state.enemies[pos];
       if (e.ko) continue;
       if (liveStatus(e, state.t).includes('flinch') || (flinchedAtHit && flinchedAtHit.has(pos))) { note(state, `${e.mon}畏縮中，沒有行動`); return false; }
-      const restrained = e.states.restrained;
-      foeMove(state, pos, e);
-      endRestrained(state, e, restrained);
+      const used = foeMove(state, pos, e);
+      if (used?.cat !== '訓練家招式') countRestrained(state, e);   // 道具不算；沒有模擬對手出招時照樣扣，和混亂、束縛一樣
       for (const c of ['phys', 'spec']) if (e.brk[c] > 0) { e.brk[c]--; if (!e.brk[c]) note(state, `${e.mon}的${c === 'phys' ? '物理' : '特殊'}招式爆擊狀態解除`); }
       for (const k of ['confusion', 'trap']) {
         const s = e.status[k];

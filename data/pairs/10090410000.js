@@ -1248,7 +1248,7 @@
     "notes": [
       "分類 special（Trainer 表 exclusivity 4、scoutMethod 1；PoMaTools meta.exclusivity 4）。體系 技術型（Trainer.role 3，引擎 tech）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；PoMaTools meta.exRole 為 −1（還沒有 EX 體系），所以 exRole 是 null；PoMaTools 的 hasEX 為 true（有 EX 立繪）。引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2023-03-31 取自 PoMaTools 的 _startDate（1680242400000，UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools features 的 specialAwakening／megaEvolution／dynamax／tera 都是 false），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（一般）、弱點（格鬥）一致。",
-      "制縛之瞪眼讓對手全體陷入無法閃避狀態（48 秒，攻擊這些對手必定命中）和禁止替換狀態（到該對手行動 5 次）；持續時間是 PasioNavi 的值，遊戲資料沒寫，對戰設定可以改。依這兩個狀態發動的被動與石盤（攻擊無法閃避中的對手時速度提升Ｇ９、招式計量槽↑９、賦予畏縮４，攻擊禁止替換中的對手時命中率↓９，對手禁止替換時拍組招式威力↑９）都看對手的狀態。",
+      "制縛之瞪眼讓對手全體陷入無法閃避狀態（48 秒，攻擊這些對手必定命中）和禁止替換狀態（到該對手使出寶可夢招式 5 次）；持續時間是 PasioNavi 的值，遊戲資料沒寫，對戰設定可以改。依這兩個狀態發動的被動與石盤（攻擊無法閃避中的對手時速度提升Ｇ９、招式計量槽↑９、賦予畏縮４，攻擊禁止替換中的對手時命中率↓９，對手禁止替換時拍組招式威力↑９）都看對手的狀態。",
       "制縛之瞪眼的開放條件「對手的場地上有屬性抵抗降低的寶可夢時」用 enemyRebuff（任一屬性抵抗降低）表示；這組自己的被動「首次攻擊時弱點屬性抵抗↓」就能開放。",
       "絕佳強化是寶可夢的道具類招式（Move.user 為寶可夢、u3=2）、破解謎團！是訓練家招式，綁在它們身上的石盤效果用 afterTrainer 加 moveId；首次拍組招式後訓練家招式次數回復１回復的是破解謎團！（10906）。",
       "揭發事件真相之一般衝擊「對手的防禦降低得越多，威力就越大」依 powerByTargetDrops 估算（降低階數 ÷ 6，最多 ×2），遊戲資料沒有倍率數字，是推測。",
