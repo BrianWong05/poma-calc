@@ -350,7 +350,9 @@ button.hex:focus-visible::before { inset: 4px; }
 .act > .sum { grid-area: sum; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); min-height: var(--ctl-h); }
 .act > .states { grid-area: states; }
 @container (min-width: 48rem) {
-  .act { grid-template-columns: var(--face) minmax(0, 14rem) minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "face who mv tg tools" "face sum sum sum sum" ". notes notes notes notes" ". states states states states"; padding-inline: var(--space-sm); }
+  /* 跟窄卡片一樣把目標放在自己一行，只是拍組和招式並排 */
+  .act { grid-template-columns: var(--face) minmax(0, 14rem) minmax(0, 1fr) auto; grid-template-areas: "face who mv tools" "face sum sum sum" ". notes notes notes" ". states states states"; padding-inline: var(--space-sm); }
+  .act:has(> .tg) { grid-template-areas: "face who mv tools" "face tg tg tg" ". sum sum sum" ". notes notes notes" ". states states states"; }
 }
 /* 傷害：打一隻寫成一行，打多隻一隻一欄、最後是合計 */
 .hit { display: flex; align-items: baseline; gap: var(--space-2xs); min-width: 0; white-space: nowrap; }
