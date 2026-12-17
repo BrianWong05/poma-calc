@@ -180,7 +180,12 @@
           "k": "weather",
           "key": "rain"
         },
-        "notes": "我方減輕特殊傷害狀態尚未模擬。"
+        "onUse": [
+          {
+            "op": "reductionField",
+            "cat": "spec"
+          }
+        ]
       },
       {
         "id": 10209,

@@ -137,10 +137,42 @@
             ],
             "n": -1,
             "times": 2
+          },
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "randomStat": [
+              "atk",
+              "def",
+              "spa",
+              "spd",
+              "spe",
+              "acc",
+              "eva"
+            ],
+            "n": -1,
+            "times": 4,
+            "if": "physDR"
+          },
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "randomStat": [
+              "atk",
+              "def",
+              "spa",
+              "spd",
+              "spe",
+              "acc",
+              "eva"
+            ],
+            "n": -1,
+            "times": 4,
+            "if": "specDR"
           }
         ],
         "opensOnceStatRaised": "spa",
-        "notes": "「降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；固定的 2 次已編碼，「我方場地為減輕物理／特殊傷害狀態時還會再發揮４次」引擎沒有我方減輕傷害狀態的條件，未編碼。"
+        "notes": "「降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）：一定有的 2 次，加上我方場地為減輕物理／特殊傷害狀態時各再 4 次。"
       },
       {
         "id": 19000,
@@ -307,6 +339,14 @@
             "on": "battleStart",
             "do": [
               {
+                "op": "reductionField",
+                "cat": "phys"
+              },
+              {
+                "op": "reductionField",
+                "cat": "spec"
+              },
+              {
                 "op": "stat",
                 "who": "self",
                 "stat": "spa",
@@ -314,8 +354,7 @@
               }
             ]
           }
-        ],
-        "notes": "雙牆的減傷及隨機降能力尚未模擬。"
+        ]
       },
       {
         "id": 99040401,
@@ -637,9 +676,25 @@
         "kind": "passive",
         "name": "精神強念・神識：招式後場地減輕物理＆特殊傷害９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterMove",
+              "moveId": 6188,
+              "requireHit": true,
+              "do": [
+                {
+                  "op": "reductionField",
+                  "cat": "phys"
+                },
+                {
+                  "op": "reductionField",
+                  "cat": "spec"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，會讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態。"
       },
       {
@@ -1013,9 +1068,18 @@
         "kind": "passive",
         "name": "減輕物理＆特殊傷害時間延長５",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "extends": [
+            {
+              "field": "physDR",
+              "sec": 50
+            },
+            {
+              "field": "specDR",
+              "sec": 50
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "我方場地變成減輕物理傷害狀態的瞬間在場上時，會延長減輕物理傷害狀態的持續時間。我方場地變成減輕特殊傷害狀態的瞬間在場上時，會延長減輕特殊傷害狀態的持續時間。"
       },
       {

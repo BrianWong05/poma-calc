@@ -173,7 +173,12 @@
         ],
         "sureHitIf": "rain",
         "requiresRaisedStat": "spa",
-        "notes": "我方減輕物理傷害尚未模擬。"
+        "onUse": [
+          {
+            "op": "reductionField",
+            "cat": "phys"
+          }
+        ]
       },
       {
         "id": 10895,

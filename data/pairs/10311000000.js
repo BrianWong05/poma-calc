@@ -1312,8 +1312,18 @@
         "id": 19024001,
         "name": "首次上場時減輕場地物理傷害",
         "desc": "首次上場時，會讓我方場地變成減輕物理傷害狀態。",
-        "notes": "此效果尚未模擬。",
-        "key": "arcLucky19024001"
+        "key": "arcLucky19024001",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "reductionField",
+                "cat": "phys"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": 11011109,

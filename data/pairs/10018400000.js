@@ -1762,9 +1762,23 @@
         "kind": "passive",
         "effect": {
           "id": 19021401,
-          "notes": "首次上場時讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態：只減少我方受傷，引擎不計我方受到的傷害，未編碼。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "reductionField",
+                  "cat": "phys"
+                },
+                {
+                  "op": "reductionField",
+                  "cat": "spec"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次上場時，會讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態。"
       },
       {

@@ -342,7 +342,7 @@
       foeSyncPending: 0,
       foeSyncBuff: 0,   // 對手的氣魄：對手每使出 1 次拍組招式 +1
       foeActs: [],
-      field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false, oppNoRaise: null },
+      field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false, oppNoRaise: null, physDR: null, specDR: null },
       units: [],
       enemies,
       log: [],
@@ -784,7 +784,8 @@
                   : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%`
                     : ef.op === 'gaugeAccelField' ? '我方場地變成招式計量槽加速狀態'
                       : ef.op === 'statGuardField' ? '我方場地變成能力下降防禦狀態'
-                        : ef.op === 'note' ? ef.text : null);
+                        : ef.op === 'reductionField' ? `我方場地變成減輕${UP_ZH[ef.cat]}傷害狀態`
+                          : ef.op === 'note' ? ef.text : null);
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 
@@ -907,7 +908,7 @@
         if (!n) continue;
         ef = { ...ef, n };
       }
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', reductionField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -1051,6 +1052,15 @@
         case 'statGuardField': {
           state.field.statGuard = { until: state.t + state.cfg.fieldSec };
           note(state, `${src}我方場地變成能力下降防禦狀態`);
+          break;
+        }
+        // 我方場地變成減輕物理／特殊傷害狀態：引擎不算我方受到的傷害，只給條件用（physDR／specDR）。
+        // 已經是這個狀態時留下剩餘時間較長的那一個（照 PasioNavi）
+        case 'reductionField': {
+          const key = ef.cat === 'phys' ? 'physDR' : 'specDR';
+          const sec = state.cfg.fieldSec + fieldExt(state, key);
+          if (!(state.field[key]?.until >= state.t + sec)) state.field[key] = { until: state.t + sec };
+          note(state, `${src}我方場地變成減輕${UP_ZH[ef.cat]}傷害狀態（${secText(state.field[key].until - state.t)}）`);
           break;
         }
         // 對手場地變成能力無法提升狀態：已經是這個狀態時，留下剩餘時間較長的那一個（照 PasioNavi）
@@ -1315,6 +1325,7 @@
       // 自己的型態：招式和它觸發的效果看出招當下的（ctx.form），打完才換型態的不影響這一招
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
+      case 'physDR': case 'specDR': return state.field[c.k]?.until > state.t;
       case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
@@ -2548,6 +2559,10 @@
     if (f.gaugeAccel && f.gaugeAccel.until != null && state.t >= f.gaugeAccel.until) { note(state, '招式計量槽加速狀態結束了'); f.gaugeAccel = null; }
     if (f.statGuard && state.t >= f.statGuard.until) { note(state, '能力下降防禦狀態結束了'); f.statGuard = null; }
     if (f.oppNoRaise && state.t >= f.oppNoRaise.until) { note(state, '對手場地的能力無法提升狀態結束了'); f.oppNoRaise = null; }
+    for (const cat of ['phys', 'spec']) {
+      const key = cat === 'phys' ? 'physDR' : 'specDR';
+      if (f[key] && state.t >= f[key].until) { note(state, `我方場地的減輕${UP_ZH[cat]}傷害狀態結束了`); f[key] = null; }
+    }
     for (const k of ['zone', 'weather', 'terrain']) {
       if (f[k] && f[k].until != null && !f[k].permanent && state.t >= f[k].until) {
         note(state, `${k === 'zone' ? (f[k].ex ? 'ＥＸ' : '') + TYPE_ZH[f[k].type] + '領域' : '天氣／場地'}結束了`);

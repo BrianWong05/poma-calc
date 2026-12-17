@@ -2094,9 +2094,19 @@
           "id": 19024001,
           "name": "首次上場時減輕場地物理傷害",
           "desc": "首次上場時，會讓我方場地變成減輕物理傷害狀態。",
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "reductionField",
+                  "cat": "phys"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次上場時，會讓我方場地變成減輕物理傷害狀態。"
       },
       {
@@ -2226,9 +2236,19 @@
           "id": 19025601,
           "name": "首次上場時減輕場地特殊傷害",
           "desc": "首次上場時，會讓我方場地變成減輕特殊傷害狀態。",
-          "notes": "首次上場時，我方場地變成「減輕特殊傷害」狀態：此效果尚未模擬（和 19024001 減輕場地物理傷害相同處理）。"
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "reductionField",
+                  "cat": "spec"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次上場時，會讓我方場地變成減輕特殊傷害狀態。"
       },
       {
@@ -2576,7 +2596,7 @@
       "名稱：trainer_verbose_name 沒有這組（10286000001）的列，name 用 trainer_name 的「小春」，short 加上「（學院）」以和 10286000000（小春＆密勒頓）的 short 區分。",
       "拍組分類 academy（Trainer exclusivity 1、scoutMethod 5；PoMaTools meta.exclusivity 997），體系 輔助型（role 3 → tech）。Trainer 表沒有 EX 欄位；EX 體系 exRole 取 PoMaTools 的 meta.exRole 2（support，hasEX true）。首次推出日期 2025-04-15 取自 PoMaTools 的 _startDate（2025-04-15T06:00:00Z）。",
       "複習輔助學科（17503）的說明在 lsd 是模板，數值取自 MoveAndPassiveSkillDigit：防禦 +2、速度 +1（提高我方全體拍組），已編碼。",
-      "傷藥：我方中招後特防提升２ 用 allyTarget（傷藥選定的隊友）編碼；回復量增加、減輕傷害、挺住、HP 回復、減輕場地傷害等不影響輸出的格子只寫 notes，encoded 為 false。我方中招後解除異常狀態用引擎的 cure 表示。",
+      "傷藥：我方中招後特防提升２ 用 allyTarget（傷藥選定的隊友）編碼；回復量增加、減輕傷害、挺住、HP 回復等不影響輸出的格子只寫 notes，encoded 為 false。我方中招後解除異常狀態用引擎的 cure 表示。",
       "帕底亞鬥陣（防禦）時拍組招式↑Ｇ４：遊戲資料沒有倍率數字，依通用規則等級 × 10% 取 +40%（我方全體的拍組招式，場地為帕底亞鬥陣（防禦）時）。超自然研究社的社長（99029101）由 PassiveSkillChild 拆成 19057801（首次上場時場地變成帕底亞鬥陣（防禦））和 19051105（時間延長５＝50 秒）。",
       "首次攻擊時一般屬性抵抗↓（17082901）：撞擊本身是一般屬性，降低的是對手的一般屬性抵抗，以 rebuff n −1 編碼並限定撞擊首次使出。",
       "嬉鬧的「下降機率提升９」依「等級＋1」約定編成 ×１０（嬉鬧降攻擊 10% → 100%），是推測；意念頭錘的「妨害機率提升１」有兩格同名，兩格都拿時倍率的增加量相加（×３），遊戲內是否疊加沒有資料，是推測。"
