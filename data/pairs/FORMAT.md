@@ -94,7 +94,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   powerByFoeHits: { perHit: 1, cap: 6 },   // 「每受到１次攻擊威力提升＋１００％，最多可提升６００％」: × (1 + hits taken × perHit, at most cap). Needs `requires: { k: 'foeHits', n }`: it counts at least n hits, because the move cannot be used before that (also when foes do not act: the simulator setting, or the calculator page until the user adds a foe action)
   onUse: [Effect],                  // applied every time the move is used (status/trainer moves: put their effects here)
   onHit: [Effect],                  // applied after an attack move hits; a status move applies it unless marked as missed (same rule as requireHit)
-  beforeHit: [Effect],              // 「…後攻擊」: applied before the damage, so this hit already counts the result (暗影偷盜 steals the target's raised stats, then attacks). `hitTargets` = the targets not marked as missed
+  beforeHit: [Effect],              // 「…後攻擊」: applied before the damage, so this hit already counts the result (暗影偷盜 steals the target's raised stats, then attacks). It runs even when the move is marked as missed, so aim foe effects at `hitTargets` (the targets not marked as missed), not `target`
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   restoreUseIf: Cond,               // gives this limited move 1 use back when Cond holds (會幫此招式／自己的同步招式的使用次數回復１次). Checked after the use is spent, only when the move hits; a `restoreUse` in onHit would run before the use is spent
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
@@ -137,7 +137,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `doubleStages` | `who` | 「當能力處於降低／提高狀態時，還會再讓該能力降低／提高的幅度變成２倍」: enemies' lowered stats or our raised stats × 2 (−6..6); the 7 stats, not `crit` |
 | `clearDrops` | `who` (default self), `chance` (0..1, omit if 100%) | 「讓自己被降低的能力回到初始狀態」: lowered stats (the 7 stats) go back to 0; raised stats stay |
 | `resetRaises` | `who` (target/opps/hitTargets) | 「讓對手提高的能力回到初始狀態」: the foes' raised stats go back to 0; lowered stats stay |
-| `stealRaises` | `who` (target/opps/hitTargets) | 「當對手的能力處於提高狀態時，會讓自己的能力也同等提高，並讓對手的能力回到初始狀態」: each foe's raised stages are added to the user (capped at +6), then go back to 0 on the foe; with several foes the stages add up (PasioNavi). The user's raise counts as a normal raise, so `doublesOwnRaises` doubles it (a guess, as with `gain`). With 「…後攻擊」 put it in `beforeHit` |
+| `stealRaises` | `who` (target/opps/hitTargets) | 「當對手的能力處於提高狀態時，會讓自己的能力也同等提高，並讓對手的能力回到初始狀態」: each foe's raised stages are added to the user (capped at +6), then go back to 0 on the foe; with several foes the stages add up. As in PasioNavi it is not an ordinary raise: `doublesOwnRaises` does not double it. With 「…後攻擊」 put it in `beforeHit` with `who: 'hitTargets'` |
 | `doubleUpNext` | `who`, `cat` | 「下次…威力增強的階段數變成２倍」 (cap 10) |
 | `upNext` | `who`, `cat` (phys spec sync), `n`; `randomCat` for 「物理…或特殊…」 (see Random effects) | 下次物理／特殊／拍組招式威力增強 ranks |
 | `critNext` | `who` | 下次必中要害狀態 |
@@ -192,7 +192,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   id: 99051001, name: '震撼心靈的拳頭', desc: '<official zh-TW>',
   power: [PowerUp],                 // additive move-power bonuses (the +N×10% bucket)
   triggers: [Trigger],
-  extends: [{ field: 'circle' | 'zone' | 'weather' | 'oppNoRaise', key: 'galar_phys' | 'fighting' | 'sunny', sec: 30 }],   // "延長…的持續時間" while this pair is on the field; extension N = N×10 s (use the PassiveSkillChild rank)
+  extends: [{ field: 'circle' | 'zone' | 'weather' | 'oppNoRaise', key: 'galar_phys' | 'fighting' | 'sunny', sec: 30 }],   // "延長…的持續時間" while this pair is on the field; extension N = N×10 s (use the PassiveSkillChild rank); 'oppNoRaise' (能力無法提升時間延長) takes no key
   teamOnce: 'galarRush',            // same-name passives on several team members do not stack
   gaugeAccel: [{ n: 2, cond: { k: 'zone', type: 'fighting' } }],   // "…時招式計量槽加速Ｎ": gauge × [1 + ΣN×25% / team size] while cond holds
   critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond)
