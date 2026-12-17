@@ -82,6 +82,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   alwaysCrit: true,                 // only if the text says it always lands a critical hit
   thawsUser: true,                  // 「解除自己的冰凍狀態」: usable while frozen, and thaws the user
   noSpread: true,                   // only if the text says power is not lowered with multiple targets
+  ignoreFoePassiveDR: true,         // 「無視對手可減輕傷害的被動技能進行攻擊」: this move only; same meaning as the passive field of that name. Sync and max moves take it too for consistency, but Blaine's passive only lowers Pokémon moves, so there it changes nothing
   hitCount: 3,                      // estimated number for a variable-length attack. Use hits instead for a fixed number.
   hits: 3,                          // only for multi-hit moves (連續攻擊ｎ次)
   defStat: 'def',                   // 「不根據對手的特防，而根據對手的防禦給予傷害」: the target's stat used for the damage; omit when it follows `cat` (phys → def, spec → spd)
@@ -192,6 +193,8 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that 「連續攻擊對手２～５次」 move always hits n times (optional cond, e.g. 'mega')
   reverseStatDrop: true,            // 「當自己的能力降低時，不但不會降低反而等量提高該能力」: drops from foes and from this pair's own moves. It comes before any `statImmune` / `teamStatImmune` (a guess: no pair has both itself)
   ignoreBurn: true,                 // 「無視灼傷狀態所造成的攻擊下降」: this pair's own burn does not lower its physical attack
+  ignoreFoePassiveDR: true,         // 「傷害貫通攻擊」（無視對手可減輕傷害的被動技能）: this pair's attacks ignore the foes' damage-reducing passives. The only one the engine has is gym 5 Blaine's 「晴天時攻擊招式威力↓５」 (`sunscreen`). The foe field's 減輕物理／特殊傷害 is a field effect, not a passive, so it still applies. The other two parts (foe crit-immunity passives, endure) are not modelled for foes. Any passive, compound passive or move whose desc has 「無視對手可減輕傷害的被動技能」 needs it (a data test in test/engine.test.js checks this). With a `moveId` on the passive it applies to that move only. The 倍率 line shows the skipped part as ×1 with the source's name
+  ignoreFoeFieldDR: true,           // 「場地貫通攻擊」（攻擊時不會因對手場地的效果而減輕傷害）: ignores the foe field's 減輕物理／特殊傷害 (`oppPhysDR` / `oppSpecDR`). On a grid tile bound to a move (`moveId`), only that move. Every tile whose desc has 「攻擊時不會因對手場地的效果而減輕傷害」 needs it in `effect` with `encoded: true`, and the move at its `moveId` must have the name before 「：」 in the tile name (the same data test checks this)
   immune: ['poison', 'toxic'],      // 「不會陷入中毒狀態和劇毒狀態」: this pair never gets these statuses, from foes or from its own moves. 異常狀態 = paralysis poison toxic burn sleep freeze; 畏縮、混亂、束縛 = flinch confusion trap
   teamImmune: ['burn'],             // 「我方全體拍組不會陷入灼傷狀態」: the same for every pair on the team (this one too) while this pair is on the field
   statImmune: ['def', 'spd'],       // 「防禦和特防都不會降低」: drops from foes and from this pair's own moves. 所有的能力 = atk def spa spd spe acc eva crit
