@@ -310,7 +310,7 @@
           {
             "on": "afterMove",
             "moveId": 86,
-            "firstMoveUse": true,
+            "firstForTrigger": true,
             "do": [
               {
                 "op": "stat",

@@ -866,7 +866,7 @@
             {
               "on": "afterMove",
               "moveId": 204,
-              "firstMoveUse": true,
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "stat",
@@ -1589,7 +1589,7 @@
             {
               "on": "afterMove",
               "moveId": 313,
-              "firstMoveUse": true,
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "stat",

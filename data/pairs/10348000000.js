@@ -852,6 +852,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 92,
               "do": [
                 {
@@ -1254,6 +1255,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 6203,
               "do": [
                 {
