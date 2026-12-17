@@ -3400,13 +3400,14 @@ t('說明寫了機率的計數加速、下次不消耗計量槽、特殊增強�
   // [拍組, 石盤格（null 是主被動）, 使出的招式, 看哪個值, 發生時多多少, 開打前的準備]
   const cd = st => -st.syncCd, free = st => +st.units[0].freeNext, spec = st => st.units[0].upNext.spec;
   const paralysed = st => { st.enemies.center.status.paralysis = { until: Infinity, acts: Infinity }; };
+  const restrained = st => { st.enemies.center.states.restrained = { until: Infinity, acts: Infinity }; };   // 小陽：對手要禁止替換
   for (const [id, cell, moveId, read, gain, setup] of [
     ['10000000000', null, null, cd, 1],
     ['10066010000', null, null, cd, 1],
     ['10090100000', 1009010017, 354, free, 1],   // 精神突進是型態招式，資料還沒收，下面補一個假的
     ['10106110000', 1800101512, 847, spec, 1, paralysed],
     ['10118500000', 1011850015, null, cd, 1],
-    ['10122000002', 1012200243, 421, free, 1],
+    ['10122000002', 1012200243, 421, free, 1, restrained],
   ]) {
     const run = (chanceAssume, on) => {
       const real = realPair(id);
@@ -7001,5 +7002,244 @@ t('劈瓦解除對手場地減傷、妨害機率提升石盤：資料都有編�
   const [a, b] = steps.map(s => s.hits[0].d.noCrit.max);
   assert.ok(Math.abs(b / a - 1.5) < 0.02, `${b}/${a}`);
 });
+
+// ───── 禁止替換、無法閃避 ─────
+const pinMove = (id, kinds, who = 'opps', extra) => Object.assign({ id, name: `招式${id}`, group: 'move', type: 'fighting', cat: 'phys', power: 10, acc: 100, gauge: 1, target: 'opp1',
+  onHit: kinds.map(kind => ({ op: 'status', who, kind })) }, extra || {});
+const pinBattle = (moves, passives = [], config) => battle(testPair(scaleMove, { moves: [scaleMove, ...moves], passives, sync: scaleSync }), { config: { foeActs: false, ...config } });
+const use = (st, moveId, extra) => E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', ...extra });
+const condPower = c => ({ name: '條件威力', power: [{ scope: 'move', value: 0.5, cond: c }] });
+const landed = r => r.hits.filter(x => x.d.zero !== '沒命中').length;   // 標了沒命中的攻擊：沒打中的對象記一筆「沒命中」
+const FOREVER = () => ({ until: Infinity, acts: Infinity });
+
+t('禁止替換、無法閃避：另外記在 states，不算異常／妨害（規則「異常／妨害無效」和解除後的無效時間擋不住，規則 B／B80、targetStatus、不指名的 enemyStatus 都看不到）', () => {
+  const PIN = pinMove(61, ['restrained', 'noEvade']);
+  const ratio = c => {
+    const st = pinBattle([PIN], [condPower(c)]);
+    const before = scalePower(st);
+    st.rules = new Set(['I']);
+    for (const e of Object.values(st.enemies)) e.nullUntil = Infinity;
+    use(st, 61);
+    assert.deepStrictEqual(st.enemies.center.status, {});
+    assert.deepStrictEqual(Object.keys(st.enemies.left.states).sort(), ['noEvade', 'restrained']);
+    return scalePower(st) / before;
+  };
+  assert.deepStrictEqual([
+    { k: 'targetStatusKind', kind: 'restrained' }, { k: 'targetStatusKind', kind: 'noEvade' }, { k: 'enemyStatus', kind: 'restrained' },
+    'targetStatus', { k: 'enemyStatus' }, { k: 'targetStatusKind', kind: 'trap' },
+  ].map(ratio), [1.5, 1.5, 1.5, 1, 1, 1]);
+  // 規則 B：只有禁止替換和無法閃避的對手還是「未陷入異常／妨害狀態」
+  const st = pinBattle([PIN]);
+  st.rules = new Set(['B']);
+  use(st, 61);
+  assert.ok(st.enemies.center.states.restrained && st.enemies.center.states.noEvade);
+  assert.strictEqual(use(st, 41).hits[0].d.zero, '規則：對手未陷入異常／妨害狀態');
+  // 規則 B80：一樣照 −80% 算，陷入麻痺之後才不減
+  const b80 = pinBattle([PIN]);
+  b80.rules = new Set(['B80']);
+  const max = () => E.calcDamage(b80, b80.units[0], scaleMove, 'center', { forceCrit: false }).max;
+  const before = max();
+  use(b80, 61);
+  assert.strictEqual(max(), before);
+  b80.enemies.center.status.paralysis = FOREVER();
+  assert.ok(max() > before * 4);
+});
+
+t('讓自己禁止替換：使出寶可夢招式 5 次後解除（讓自己陷入的那一招算第 1 次，蓄力也算；拍組招式、訓練家招式不算），再陷入一次重新計算；selfStatusKind 看得到，selfAilment 看不到', () => {
+  const SELF = pinMove(62, ['restrained'], 'self'), CHARGE = pinMove(67, [], 'opps', { chargeUnless: 'rain' });
+  const TRAINER = { id: 69, name: '訓練家招式', group: 'trainer', type: null, cat: 'status', power: 0, acc: 0, gauge: 0, target: 'allyAll' };
+  const st = pinBattle([SELF, CHARGE, TRAINER], [condPower({ k: 'selfStatusKind', kind: 'restrained' }), { name: '異常', power: [{ scope: 'move', value: 0.3, cond: 'selfAilment' }] }]);
+  const plain = scalePower(st);
+  const left = () => st.units[0].states.restrained?.acts ?? 0;
+  use(st, 62);
+  assert.strictEqual(left(), 4);
+  assert.strictEqual(scalePower(st) / plain, 1.5);
+  assert.ok(use(st, 67).events.some(x => x.endsWith('進入等待攻擊狀態')));
+  assert.strictEqual(left(), 3);
+  use(st, 67);
+  assert.strictEqual(left(), 2);
+  st.syncCd = 0;
+  E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+  use(st, 69);
+  assert.strictEqual(left(), 2);
+  use(st, 41);
+  assert.strictEqual(left(), 1);
+  use(st, 62);
+  assert.strictEqual(left(), 4);
+  const ends = [];
+  for (let i = 0; i < 4; i++) ends.push(use(st, 41).events.filter(x => x.endsWith('的禁止替換解除')).length);
+  assert.deepStrictEqual(ends, [0, 0, 0, 1]);
+  assert.deepStrictEqual(st.units[0].states, {});
+  assert.strictEqual(scalePower(st), plain);
+  // 次數可以在對戰設定改
+  const short = pinBattle([SELF], [], { restrainedActs: 2 });
+  use(short, 62);
+  assert.ok(short.units[0].states.restrained);
+  use(short, 41);
+  assert.deepStrictEqual(short.units[0].states, {});
+});
+
+t('對手的禁止替換：對手使出寶可夢招式 5 次後解除（道具、拍組招式、畏縮沒行動、計算頁的對手行動都不算；設定可改）', () => {
+  const PIN = pinMove(63, ['restrained']);
+  const count = config => {
+    const st = pinBattle([PIN], [], config), c = st.enemies.center;
+    use(st, 63);
+    st.cfg.foeActs = true;
+    let moves = 0, items = 0, notes = 0;
+    for (let i = 0; i < 80 && c.states.restrained; i++) {
+      const r = use(st, 41);
+      for (const f of r.foeActs.filter(x => x.pos === 'center' && !x.sync)) c.moves.find(m => m.zh === f.move).cat === '訓練家招式' ? items++ : moves++;
+      notes += r.events.filter(x => x === `${c.mon}的禁止替換解除`).length;
+    }
+    assert.strictEqual(notes, 1);
+    return [moves, items > 0];
+  };
+  assert.deepStrictEqual(count(), [5, true]);   // 小剛的大岩蛇會用力量強化Ｇ
+  assert.deepStrictEqual(count({ restrainedActs: 2 }), [2, false]);
+  // 畏縮中沒有行動、計算頁加的對手行動：都不扣
+  const st = pinBattle([PIN]), c = st.enemies.center;
+  use(st, 63);
+  for (let i = 0; i < 6; i++) E.act(st, { kind: 'foe', foe: 'center', move: c.moves[0], slot: 0 });
+  c.status.flinch = FOREVER();
+  st.cfg.foeActs = true;
+  let skipped = 0;
+  for (let i = 0; i < 10; i++) skipped += use(st, 41).events.filter(x => x === `${c.mon}畏縮中，沒有行動`).length;
+  assert.ok(skipped > 0);
+  assert.strictEqual(c.states.restrained.acts, 5);
+});
+
+t('無法閃避：攻擊必定命中（標了沒命中也照樣命中，全體招式每個對象分開看），變化招式也一樣；48 秒後解除，再陷入一次重新計時（設定可改）', () => {
+  const ACC = pinMove(64, [], 'opps', { acc: 80 }), ALL = pinMove(65, [], 'opps', { acc: 80, target: 'oppAll' }), EYE = pinMove(66, ['noEvade'], 'target');
+  const accWarn = r => r.warn.some(w => w.startsWith('命中率約'));
+  const ignored = r => r.warn.filter(w => w.includes('無法閃避：「沒命中」對它不算'));
+  const st = pinBattle([ACC, ALL, EYE]), c = st.enemies.center;
+  assert.strictEqual(landed(use(st, 64, { miss: true })), 0);
+  assert.ok(accWarn(use(st, 64)));
+  const t0 = st.t;
+  use(st, 66);
+  const until = c.states.noEvade.until;
+  assert.ok(until >= t0 + 48 && until <= st.t + 48, `${t0} ${until} ${st.t}`);
+  const hit = use(st, 64, { miss: true });
+  assert.strictEqual(landed(hit), 1);
+  assert.ok(!accWarn(hit) && hit.acc == null);
+  assert.deepStrictEqual(ignored(hit), [`${c.mon}無法閃避：「沒命中」對它不算，照樣命中`]);
+  assert.deepStrictEqual(ignored(use(st, 64)), []);
+  // 全體招式：只有中央無法閃避，左右照樣沒命中
+  const spread = use(st, 65, { miss: true });
+  assert.deepStrictEqual(spread.hits.map(x => [x.pos, x.d.zero === '沒命中']).sort(), [['center', false], ['left', true], ['right', true]]);
+  assert.strictEqual(spread.acc, 80);
+  use(st, 66, { target: 'left' }); use(st, 66, { target: 'right' });
+  // 中央再陷入一次重新計時（不然這時已經過了 48 秒）
+  const t1 = st.t;
+  use(st, 66);
+  assert.ok(c.states.noEvade.until >= t1 + 48 && c.states.noEvade.until > until, `${until} ${c.states.noEvade.until}`);
+  assert.strictEqual(landed(use(st, 65, { miss: true })), 3);
+  st.t = c.states.noEvade.until;
+  assert.ok(use(st, 64).events.includes(`${c.mon}的無法閃避解除`));
+  assert.strictEqual(landed(use(st, 64, { miss: true })), 0);
+  // 變化招式：標了沒命中，對無法閃避的對手照樣有效（全體的也是每個對象分開看）
+  const DROP = pinMove(68, [], 'opps', { cat: 'status', power: 0, acc: 80, onHit: [{ op: 'stat', who: 'target', stat: 'spd', n: -1 }] });
+  const DROP_ALL = pinMove(70, [], 'opps', { cat: 'status', power: 0, acc: 80, target: 'oppAll', onHit: [{ op: 'stat', who: 'hitTargets', stat: 'spd', n: -1 }] });
+  const sm = pinBattle([DROP, DROP_ALL]), spd = () => ['left', 'center', 'right'].map(p => sm.enemies[p].stages.spd || 0);
+  use(sm, 68, { miss: true });
+  use(sm, 70, { miss: true });
+  assert.deepStrictEqual(spd(), [0, 0, 0]);
+  sm.enemies.center.states.noEvade = FOREVER();
+  use(sm, 68, { miss: true });
+  assert.deepStrictEqual(spd(), [0, -1, 0]);
+  use(sm, 70, { miss: true });
+  assert.deepStrictEqual(spd(), [0, -2, 0]);
+  // 秒數可以在對戰設定改
+  const short = pinBattle([EYE], [], { noEvadeSec: 5 });
+  const s0 = short.t;
+  use(short, 66);
+  assert.ok(short.enemies.center.states.noEvade.until <= short.t + 5 && short.enemies.center.states.noEvade.until >= s0 + 5);
+});
+
+t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有編碼', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    const walk = o => {
+      if (!o || typeof o !== 'object') return;
+      // 不支援 chance、randomKind；讓自己陷入只有禁止替換
+      if (o.op === 'status' && (E.OTHER_STATES[o.kind] || (o.randomKind || []).some(k => E.OTHER_STATES[k]))
+        && (o.chance != null || o.randomKind || (o.who === 'self' && o.kind !== 'restrained'))) bad.push(`${pair.short}：${JSON.stringify(o)}`);
+      if (typeof o.desc === 'string') {
+        const json = JSON.stringify(o);
+        for (const [kind, zh] of Object.entries(E.OTHER_STATES)) if (o.desc.includes(zh)) {
+          n++;
+          if (!json.includes(`"${kind}"`)) bad.push(`${pair.short} ${o.name}：沒有 ${kind}`);
+          if (o.cell && o.encoded !== true) bad.push(`${pair.short} ${o.name}：石盤沒有 encoded: true`);
+        }
+      }
+      Object.values(o).forEach(walk);
+    };
+    walk(pair);
+  }
+  assert.deepStrictEqual(bad, []);
+  // 2026-12：捩木（自爆磁怪）、大吾（偵探）、小陽、派帕，共 22 段說明。以後新增拍組只會更多
+  assert.ok(n >= 22, String(n));
+});
+
+{
+  const pairBattle = (id, slot, config) => E.createBattle({ gym: G, leader: 'blaine', round: 1, tickets: 3, team: [{ pairId: id, level: 150, moveLevel: 5, ...slot }, null, null],
+    pairs: { [id]: realPair(id) }, config: { foeActs: false, gaugeStart: 6, ...config } });
+  const go = (st, moveId, extra) => { st.gauge = 6; return E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', ...extra }); };
+  const powerUps = r => Object.fromEntries(r.hits[0].d.lines)['威力加算區'];
+  const restrainedAt = st => ['left', 'center', 'right'].map(p => !!st.enemies[p].states.restrained);
+  const cellOf = (id, name) => realPair(id).grid.find(c => c.name === name).cell;
+  const withRestrained = (st, on) => { if (on) st.enemies.center.states.restrained = FOREVER(); return st; };
+
+  t('捩木（自爆磁怪）工廠頭目的知識：只讓打中的對手禁止替換，之後攻擊禁止替換的對手才有全隊 +20%', () => {
+    const id = '10041000001', st = pairBattle(id), m = realPair(id).moves[0].id;
+    assert.ok(!powerUps(go(st, m)).includes('工廠頭目的知識'));
+    assert.deepStrictEqual(restrainedAt(st), [false, true, false]);
+    assert.ok(powerUps(go(st, m)).includes('工廠頭目的知識 +20%'));
+    assert.ok(!powerUps(go(st, m, { target: 'left' })).includes('工廠頭目的知識'));
+  });
+
+  t('大吾（偵探）制縛之瞪眼：對手全體無法閃避和禁止替換，之後勾了沒命中的攻擊照樣命中', () => {
+    const id = '10090410000', st = pairBattle(id), m = realPair(id).moves.find(x => x.cat !== 'status').id;
+    assert.strictEqual(landed(go(st, m, { miss: true })), 0);
+    for (const e of Object.values(st.enemies)) e.rebuff.fire = -1;   // 開放條件：對手有屬性抵抗降低的寶可夢
+    go(st, 6013);
+    assert.ok(['left', 'center', 'right'].every(p => st.enemies[p].states.noEvade && st.enemies[p].states.restrained));
+    assert.strictEqual(landed(go(st, m, { miss: true })), 1);
+  });
+
+  t('小陽：幽境之縫影讓打中的三隻都禁止替換；攻擊特攻下降９、威力提升３、下次不消耗計量槽４ 都要對手禁止替換', () => {
+    const id = '10122000002';
+    const st = pairBattle(id);
+    go(st, 6170);
+    assert.deepStrictEqual(restrainedAt(st), [true, true, true]);
+    const drops = on => { const s = withRestrained(pairBattle(id), on); go(s, 421); return [s.enemies.center.stages.atk || 0, s.enemies.center.stages.spa || 0]; };
+    assert.deepStrictEqual([drops(false), drops(true)], [[0, 0], [-1, -1]]);
+    const up = on => powerUps(go(withRestrained(pairBattle(id, { grid: [cellOf(id, '對手禁止替換時威力提升３')] }), on), 421));
+    assert.ok(!up(false).includes('威力提升３'), up(false));
+    assert.ok(up(true).includes('威力提升３ +30%'), up(true));
+    const free = on => { const s = withRestrained(pairBattle(id, { grid: [1012200243] }, { chanceAssume: 'apply' }), on); s.units[0].freeNext = false; go(s, 421); return s.units[0].freeNext; };
+    assert.deepStrictEqual([free(false), free(true)], [false, true]);
+  });
+
+  t('派帕：緊咬不放讓打中的對手和自己禁止替換；可以開動囉！看自己的禁止替換，多加攻擊和防禦 +2', () => {
+    const id = '10317000000', first = realPair(id).moves[0].id;
+    const st = pairBattle(id);
+    go(st, first); go(st, 6072);
+    assert.deepStrictEqual(restrainedAt(st), [false, true, false]);
+    assert.ok(st.units[0].states.restrained);
+    const eat = (self, foe) => {
+      const s = withRestrained(pairBattle(id), foe);
+      go(s, first);
+      if (self) s.units[0].states.restrained = { until: Infinity, acts: 5 };
+      go(s, 13170);
+      return s.units[0].stages;
+    };
+    const plain = eat(false, false), selfOnly = eat(true, false), foeOnly = eat(false, true);
+    assert.deepStrictEqual([selfOnly.atk - plain.atk, selfOnly.def - plain.def], [2, 2]);
+    assert.deepStrictEqual([foeOnly.atk - plain.atk, foeOnly.def - plain.def], [0, 0]);
+  });
+}
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

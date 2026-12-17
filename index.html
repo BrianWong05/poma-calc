@@ -1007,6 +1007,7 @@ function seg(fk, label, cur, options, on) {
     h('button', { type: 'button', 'aria-pressed': String(String(cur) === String(v)), disabled: off, 'data-fk': `${fk}:${v}`, onclick: () => { on(v); render(); } }, t)));
 }
 // Status icons from https://pomatools.site/assets/images/filter/
+const STATE_ICONS = { restrained: 'restrained', noEvade: null };   // 無法閃避沒有圖示，按鈕直接寫字（要寫 null，undefined 會變成預設的圖示名稱）
 const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key === 'gaugeAccel' ? 'gauge-acceleration' : key}.png`, alt: '' });
 // Mega and Tera icons from https://github.com/pomasters/SyncPairsTracker/tree/main/images
 const formOf = s => s.mega ? 'mega' : s.tera ? 'tera' : null;
@@ -1151,7 +1152,7 @@ function foeCard(R, p) {
     if (S.mode === 'tower' || S.mode === 'sparring') body.push(h('div', { class: 'facts' }, '防禦 ' + f.def + '　特防 ' + f.spd));
     if (Number.isFinite(f.maxHp)) body.push(h('div', { class: 'rowc' }, h('span', { class: 'lab' }, '開場時的 HP %'), numIn(`foe:${p}:hp`, `${POS_ZH[p]}開場時的 HP %`, o.hpPct == null ? 100 : o.hpPct, 1, 100, v => { o.hpPct = v; }, 0.1)));
     const reb = o.rebuff;
-    const changed = ['def', 'spd', 'brkPhys', 'brkSpec', 'ailment', ...E.INTERFERENCE].filter(k => o[k] != null).length + Object.keys(reb).length;
+    const changed = ['def', 'spd', 'brkPhys', 'brkSpec', 'ailment', ...E.INTERFERENCE, ...M.STATES].filter(k => o[k] != null).length + Object.keys(reb).length;
     body.push(more(`foe:${p}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
       const rows = [];
       const stage = (key, label, min, hint) => {
@@ -1173,7 +1174,13 @@ function foeCard(R, p) {
           stepper(`foe:${p}:reb:${t}`, `${POS_ZH[p]}・${E.TYPE_ZH[t]}抵抗`, current, -3, 3, v => ovSet(reb, t, v, bv), { signed: true })));
       }
       rows.push(h('div', { class: 'line' }, cats.includes('phys') ? flag('brkPhys', '物理爆擊狀態') : null, cats.includes('spec') ? flag('brkSpec', '特殊爆擊狀態') : null));
-      if (R.base.rules.includes('I')) return rows;
+      // 禁止替換、無法閃避不是異常／妨害狀態：規則「異常／妨害無效」時也能設
+      const others = () => grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・其他狀態` }, M.STATES.map(k => {
+        const base = b.states.includes(k);
+        const active = o[k] ?? base;
+        return statusButton(`foe:${p}:${k}`, E.OTHER_STATES[k], active, () => ovSet(o, k, !active, base), STATE_ICONS[k]);
+      })));
+      if (R.base.rules.includes('I')) return [...rows, others()];
       const ailment = b.status.find(k => M.AILMENTS.includes(k)) || '';
       rows.push(grp('異常狀態',
         ailmentPicker(`foe:${p}:ailment`, `${POS_ZH[p]}・異常狀態`, o.ailment ?? ailment, [['', '無']], v => ovSet(o, 'ailment', v, ailment)),
@@ -1183,6 +1190,7 @@ function foeCard(R, p) {
           const active = o[k] ?? base;
           return statusButton(`foe:${p}:${k}`, E.STATUS_ZH[k], active, () => ovSet(o, k, !active, base), k);
         }))));
+      rows.push(others());
       return rows;
     }));
   }
@@ -1537,6 +1545,17 @@ function actionActorStatus(s, idx) {
             'aria-label': `${name}・沿用${label}`,
             onclick: () => { setOverride(k, null); focusNext = fk; render(); } }, '沿用') : null);
       })))),
+    // 我方只看得到禁止替換（派帕的可以開動囉！要自己禁止替換）；沒有拍組看自己無法閃避
+    grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${name}・其他狀態` },
+      ['restrained'].map(k => {
+        const fk = `${prefix}:${k}`, label = E.OTHER_STATES[k];
+        const active = overrides[k] ?? before.states.includes(k);
+        return h('div', { class: 'line' },
+          statusButton(fk, label, active, () => setOverride(k, !active), STATE_ICONS[k]),
+          overrides[k] != null ? h('button', { type: 'button', class: 'btn',
+            'aria-label': `${name}・沿用${label}`,
+            onclick: () => { setOverride(k, null); focusNext = fk; render(); } }, '沿用') : null);
+      }))),
     beforeBoosts ? actionBoosts(a, beforeBoosts, idx) : null,
   ] };
 }
@@ -1575,11 +1594,11 @@ function actionFoeStatus(R, s, idx, p) {
     return statField(label, icon, sel(`act:${a.id}:${p}:${key}`, `第 ${idx + 1} 筆・${name}・${label}`, value ?? 'inherit',
       [['inherit', `沿用（${sgn(current)}）`], ...choices], v => setOverride(key, v === 'inherit' ? null : choices.find(([option]) => String(option) === v)[0], group)));
   }
-  function flag(key, label, inherited) {
+  function flag(key, label, inherited, icon = key) {
     const fk = `act:${a.id}:${p}:${key}`;
     const active = overrides[key] ?? inherited;
     return h('div', { class: 'line' },
-      statusButton(fk, label, active, () => setOverride(key, !active), key),
+      statusButton(fk, label, active, () => setOverride(key, !active), icon),
       active !== inherited ? h('button', { type: 'button', class: 'btn',
         'aria-label': `第 ${idx + 1} 筆・${name}・沿用${label}`,
         onclick: () => { setOverride(key, null); focusNext = fk; render(); } }, '沿用') : null);
@@ -1597,15 +1616,19 @@ function actionFoeStatus(R, s, idx, p) {
     fields = [h('div', { class: 'status-options crit-options', role: 'group', 'aria-label': `${name}・爆擊狀態` },
       flag('brkPhys', '物理爆擊狀態', before.brkPhys),
       flag('brkSpec', '特殊爆擊狀態', before.brkSpec))];
-  } else if (R.base.rules.includes('I')) {
-    fields = [E.RULE_ZH.I];
   } else {
-    const inherited = before.status.find(k => M.AILMENTS.includes(k));
-    fields = [
-      grp('異常狀態', actionAilmentPicker(`act:${a.id}:${p}:ailment`, `第 ${idx + 1} 筆・${name}・異常狀態`,
-        overrides.ailment, inherited, v => setOverride('ailment', v))),
-      grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・妨害狀態` },
-        E.INTERFERENCE.map(k => flag(k, E.STATUS_ZH[k], before.status.includes(k)))))];
+    const others = grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・其他狀態` },
+      M.STATES.map(k => flag(k, E.OTHER_STATES[k], before.states.includes(k), STATE_ICONS[k]))));
+    if (R.base.rules.includes('I')) fields = [E.RULE_ZH.I, others];
+    else {
+      const inherited = before.status.find(k => M.AILMENTS.includes(k));
+      fields = [
+        grp('異常狀態', actionAilmentPicker(`act:${a.id}:${p}:ailment`, `第 ${idx + 1} 筆・${name}・異常狀態`,
+          overrides.ailment, inherited, v => setOverride('ailment', v))),
+        grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・妨害狀態` },
+          E.INTERFERENCE.map(k => flag(k, E.STATUS_ZH[k], before.status.includes(k))))),
+        others];
+    }
   }
   return h('div', { class: 'cell' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`, changed ? `・已改 ${changed} 項` : null),
     seg(fk, `${name}・設定類別`, group, [['status', '狀態'], ['defense', '防禦／抵抗'], ['break', '爆擊']], v => { S.det[fk] = v; }),

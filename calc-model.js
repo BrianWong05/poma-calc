@@ -88,6 +88,7 @@
 
   const set = (v, apply) => { if (v != null && v !== '') apply(v); };
   const AILMENTS = Object.keys(E.STATUS_ZH).filter(k => !E.INTERFERENCE.includes(k));
+  const STATES = Object.keys(E.OTHER_STATES);   // 禁止替換、無法閃避：規則「異常／妨害無效」擋不住
   function migrateFoeStatus(foe) {
     if (foe.status !== '' && !Object.hasOwn(E.STATUS_ZH, foe.status)) return foe;
     const { status, ...rest } = foe;
@@ -103,6 +104,14 @@
     if (typeof overrides.brkPhys === 'boolean') e.brk.phys = overrides.brkPhys ? Infinity : 0;
     if (typeof overrides.brkSpec === 'boolean') e.brk.spec = overrides.brkSpec ? Infinity : 0;
     if (!rules.has('I')) applyStatus(e, overrides);
+    applyStates(e, overrides);
+  }
+
+  function applyStates(unit, overrides, lasting = () => ({ until: Infinity, acts: Infinity })) {
+    for (const k of STATES) {
+      if (overrides[k] === true) unit.states[k] = lasting(k);
+      if (overrides[k] === false) delete unit.states[k];
+    }
   }
 
   function applyStatus(unit, overrides, lasting = () => ({ until: Infinity, acts: Infinity })) {
@@ -128,6 +137,7 @@
       until: k === 'flinch' || k === 'freeze' ? st.t + st.cfg.flinchSec : Infinity,
       acts: k === 'confusion' ? st.cfg.confusionActs : Infinity,
     }));
+    applyStates(u, overrides, () => ({ until: Infinity, acts: st.cfg.restrainedActs }));
   }
 
   // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁不算計量槽，只講計量槽的那幾行不列（隨機抽到什麼還是要列）；「模擬」的說法換掉
@@ -241,7 +251,7 @@
         tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u), foeForm: foeForm(u) }),
       foes: Object.fromEntries(POS.map(p => {
         const e = st.enemies[p];
-        return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status) }];
+        return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
       })),
     };
 
@@ -352,12 +362,12 @@
         const e = st.enemies[p];
         if (!opt || e.ko || e.hp <= 0) continue;
         beforeFoes[p] = { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff },
-          status: Object.keys(e.status), brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0 };
+          status: Object.keys(e.status), states: Object.keys(e.states), brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0 };
         if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
       }
       const beforeActor = opt ? {
         hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u), mega: megaBefore, canMega: canMega(u), foeForm: foeFormBefore,
-        status: Object.keys(u.status).filter(k => u.status[k].until > st.t && u.status[k].acts > 0),
+        status: Object.keys(u.status).filter(k => u.status[k].until > st.t && u.status[k].acts > 0), states: Object.keys(u.states),
       } : null;
       if (opt && a.actor) applyActorStatus(st, u, a.actor);
       // 記下被動回復後、招式扣血前的 HP，後續行動還會修改同一個 unit。
@@ -396,5 +406,5 @@
     };
   }
 
-  return { SPARRING, AILMENTS, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, actionsOf, profileOf, run };
+  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, actionsOf, profileOf, run };
 });

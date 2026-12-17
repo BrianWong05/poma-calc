@@ -352,6 +352,20 @@ t('清除異常或單項妨害時保留其他效果', () => {
   assert.deepStrictEqual(r.final.enemies.center.status.sort(), ['poison', 'trap']);
 });
 
+t('禁止替換、無法閃避：開場和逐筆都能設，規則「異常／妨害無效」也能設；無法閃避讓沒命中的攻擊照樣命中；我方的禁止替換扣 5 次寶可夢招式', () => {
+  const punch = { slot: 1, key: 'm223', target: 'center' };   // 彩豆的爆裂拳：命中率 50
+  const opening = one({ rules: ['I'], foes: { center: { restrained: true, noEvade: true, trap: true } } });
+  assert.deepStrictEqual(opening.steps[0].beforeFoes.center.states.sort(), ['noEvade', 'restrained']);
+  assert.deepStrictEqual(opening.steps[0].beforeFoes.center.status, []);
+  const r = one({ rules: ['I'], actions: [{ ...punch, miss: true }, { ...punch, miss: true, foes: { center: { noEvade: true } } },
+    { ...punch, miss: true, foes: { center: { noEvade: false } } }, punch] });
+  assert.deepStrictEqual(r.steps.map(s => s.beforeFoes.center.states), [[], [], ['noEvade'], []]);
+  assert.deepStrictEqual(r.steps.slice(0, 3).map(s => s.hits.center.zero), ['沒命中', null, '沒命中']);
+  assert.ok(r.steps[1].warn.includes('大岩蛇無法閃避：「沒命中」對它不算，照樣命中'), r.steps[1].warn.join('｜'));
+  const actor = one({ rules: [], actions: [{ ...punch, actor: { restrained: true } }, punch, punch, punch, punch, punch] });
+  assert.deepStrictEqual(actor.steps.map(s => s.beforeActor.states), [[], ['restrained'], ['restrained'], ['restrained'], ['restrained'], []]);
+});
+
 t('計量槽加速可在開場設定、逐招解除或重新開啟', () => {
   const attack = { slot: 1, key: 'm223' };
   const toggle = gaugeAccel => ({ ...attack, field: { gaugeAccel } });
