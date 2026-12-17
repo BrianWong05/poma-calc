@@ -7847,4 +7847,67 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
   });
 }
 
+// 僅影響我方場地的效果發揮時（allyFieldEffect）：我方場地的計量槽加速、能力下降防禦、減輕物理／特殊傷害才算，
+// 鬥陣、天氣、領域不算（PasioNavi 的「味方の場効果対象」）
+{
+  const FIELDS = {
+    none: () => {},
+    gaugeAccel: st => { st.field.gaugeAccel = { until: Infinity }; },
+    statGuard: st => { st.field.statGuard = { until: Infinity }; },
+    physDR: st => { st.field.physDR = { until: Infinity }; },
+    specDR: st => { st.field.specDR = { until: Infinity }; },
+    ended: st => { st.field.physDR = { until: st.t }; },
+    circle: st => { st.field.circles.kalos_spec = { key: 'kalos_spec', name: '卡洛斯鬥陣（特殊）', cat: 'spec', tag: '卡洛斯', level: 1, until: Infinity }; },
+    weather: st => { st.field.weather = { key: 'sunny', until: Infinity }; },
+    zone: st => { st.field.zone = { type: 'normal', until: Infinity }; },
+  };
+  const WANT = { none: false, gaugeAccel: true, statGuard: true, physDR: true, specDR: true, ended: false, circle: false, weather: false, zone: false };
+  const under = (id, slot, set) => { const st = tough(fxBattle(id, slot)); for (const k of ['gaugeAccel', 'statGuard', 'physDR', 'specDR']) st.field[k] = null; set(st); return st; };
+  const each = f => Object.fromEntries(Object.entries(FIELDS).map(([k, set]) => [k, f(set)]));
+
+  t('僅影響我方場地的效果：莉拉的攻擊 ×1.2', () => {
+    const rila = set => { const st = under('10178000000', {}, set); return [fxLines(st, moveOf(st, 29))['我方為場地效果對象時５種能力提升２'], fxAvg(st, moveOf(st, 29))]; };
+    const got = each(rila), base = got.none[1];
+    assert.deepStrictEqual(each(set => !!rila(set)[0]), WANT);
+    assert.strictEqual(got.physDR[0], '僅影響我方場地的效果發揮時攻擊 ×1.2');
+    assert.ok(Math.abs(got.physDR[1] / base - 1.2) < 0.01, `${got.physDR[1]} ${base}`);
+  });
+
+  t('僅影響我方場地的效果：莉拉的石盤計量槽加速 3', () => {
+    const cell = { grid: cellsOf('10178000000', '我方為場地效果對象時招式計量槽加速３') };
+    assert.deepStrictEqual(each(set => E.gaugeRate(under('10178000000', cell, set)) > E.gaugeRate(under('10178000000', {}, set))), WANT);
+  });
+
+  t('僅影響我方場地的效果：麗棗攻擊成功後下次計量槽消耗０（鬥陣不算）', () => {
+    assert.deepStrictEqual(each(set => { const st = under('10300000000', {}, set); useMove(st, 428); return !!st.units[0].freeNext; }), WANT);
+    // 麗棗自己用道具要害防守：被動設定減輕物理＆特殊傷害，下一次攻擊就算得到
+    const own = under('10300000000', {}, FIELDS.none);
+    trainerMove(own, 19860);
+    useMove(own, 428);
+    assert.ok(own.units[0].freeNext);
+  });
+
+  t('僅影響我方場地的效果：說明寫到的技能，影響輸出的都用 allyFieldEffect，只影響我方受傷的不編', () => {
+    const got = [], done = new Set();
+    const walk = (o, acc) => { if (!o || typeof o !== 'object') return acc; if (typeof o.desc === 'string') acc.push(o); for (const v of Object.values(o)) walk(v, acc); return acc; };
+    for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(n => /^\d+\.js$/.test(n))) {
+      const p = require('../data/pairs/' + f);
+      for (const o of walk(p, [])) for (const line of o.desc.split('。').filter(x => /僅影響我方場地的效果/.test(x))) {
+        const where = `${p.short} ${o.name}`;
+        if (done.has(where + line)) continue;
+        done.add(where + line);
+        got.push([where, deepHas(o, x => Object.values(x).includes('allyFieldEffect')), deepHas(o, x => Object.values(x).includes('anyCircle'))]);
+      }
+    }
+    assert.deepStrictEqual(got.sort(), [
+      ['美蓉 我方為場地效果對象時攻擊招式↓Ｇ2', false, false],   // 減輕我方受到的傷害
+      ['莉拉 國際警察中的精英', false, false],                    // 減輕我方受到的傷害
+      ['莉拉 我方為場地效果對象時５種能力提升２', true, false],
+      ['莉拉 我方為場地效果對象時招式計量槽加速３', true, false],
+      ['麗棗 我方為場地效果對象時攻擊時下次不消耗計量槽9', true, false],
+      ['麗棗 魔法國度的規矩', false, false],                      // 防禦和特防：只影響我方受到的傷害
+    ].sort());
+  });
+}
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
