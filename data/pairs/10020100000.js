@@ -915,9 +915,9 @@
         "kind": "passive",
         "name": "金屬音：寶可夢招式下降Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "spreadMoveDrop": { "chance": 1 }
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "在寶可夢使出招式降低對手的能力時，會讓降低能力的對象變成對手全體拍組。"
       },
       {

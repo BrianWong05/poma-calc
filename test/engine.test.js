@@ -7262,6 +7262,94 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
   const plainSt = (id, setup, slot) => { const st = pb(id, slot); setup(st); return st; };
   const ownMove = (onUse, extra) => Object.assign({ id: 940, name: '測試招式', group: 'move', type: 'normal', cat: 'phys', power: 10, acc: 100, gauge: 1, target: 'opp1', onHit: onUse }, extra || {});
 
+  t('寶可夢招式下降Ｇ：七組拍組的招式、石盤及機率限制', () => {
+    for (const [id, cell, move, stat, n, chance] of [
+      ['10020100000', 1002010031, 319, 'spd', -2, 1],
+      ['10027400000', null, 319, 'spd', -2, 1],
+      ['10108000000', 1010800016, 189, 'acc', -1, 0.3],
+      ['10116400000', null, 204, 'atk', -2, 0.5],
+      ['10116400000', null, 313, 'spd', -2, 0.5],
+      ['10245400000', 1024540013, 789, 'spa', -1, 0.5],
+      ['18000020521', 1800090016, 317, 'spe', -1, 0.5],
+      ['18000020531', 1800091036, 249, 'def', -1, 0.5],
+    ]) {
+      const enabled = pb(id, { grid: cell ? [cell] : [] });
+      assert.strictEqual(enabled.units[0].passives.find(p => p.spreadMoveDrop).spreadMoveDrop.chance, chance, id);
+      const run = (chanceAssume, grid) => {
+        const st = pb(id, { grid }, { chanceAssume });
+        go(st, move);
+        return POS3.map(pos => st.enemies[pos].stages[stat] ?? 0);
+      };
+      const grid = cell ? [cell] : [];
+      assert.deepStrictEqual(run('apply', grid), [n, n, n], id);
+      assert.deepStrictEqual(run('skip', grid), chance === 1 ? [n, n, n] : [0, n, 0], id);
+      if (cell) assert.deepStrictEqual(run('apply', []), [0, n, 0], id);
+    }
+  });
+
+  t('鬥也的金屬音必定擴及全體，不消耗擲骰，也不影響已倒下的對手', () => {
+    const st = pb('10020100000', { grid: [1002010031] }, { chanceAssume: 'roll' });
+    st.enemies.left.ko = true;
+    const before = st.rolls;
+    go(st, 319);
+    assert.strictEqual(st.rolls, before);
+    assert.deepStrictEqual(POS3.map(pos => st.enemies[pos].stages.spd), [0, -2, -2]);
+  });
+
+  t('下降Ｇ不擴大攻擊傷害、其他招式或不符條件的能力下降', () => {
+    for (const [id, grid, move, stat] of [['10027400000', [], 430, 'spd'], ['10245400000', [1024540013], 242, 'def']]) {
+      const st = pb(id, { grid }, { chanceAssume: 'apply' });
+      assert.strictEqual(go(st, move).hits.length, 1);
+      assert.deepStrictEqual(POS3.map(pos => st.enemies[pos].stages[stat]), [0, -1, 0]);
+    }
+  });
+
+  t('北尚的下降Ｇ２只擲一次，擲泥落空及被動追加的降能力不擴及全體', () => {
+    const pair = realPair('10108000000');
+    const passive = { name: '測試降攻擊', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'target', stat: 'atk', n: -1 }] }] };
+    const run = (roll, miss) => {
+      const st = pbPair({ ...pair, passives: [passive] }, { grid: [1010800016] }, { chanceAssume: 'roll' });
+      st.rng = () => roll;
+      const before = st.rolls;
+      go(st, 189, { miss });
+      assert.strictEqual(st.rolls - before, miss ? 0 : 1);
+      assert.deepStrictEqual(POS3.map(p => st.enemies[p].stages.atk ?? 0), [0, miss ? 0 : -1, 0]);
+      return POS3.map(p => st.enemies[p].stages.acc ?? 0);
+    };
+    assert.deepStrictEqual(run(0.29, false), [-1, -1, -1]);
+    assert.deepStrictEqual(run(0.30, false), [0, -1, 0]);
+    assert.deepStrictEqual(run(0.29, true), [0, 0, 0]);
+  });
+
+  t('碎岩先判定下降Ｇ，再獨立判定降防禦，逐一處理防禦下降無效', () => {
+    const run = (boost, ...rolls) => {
+      const pair = realPair('18000020531');
+      // 隔離出招後速度提升等無關的擲骰。
+      const passives = pair.passives.filter(p => boost && p.statDropChanceMultiplier);
+      const st = pbPair({ ...pair, passives }, { grid: [1800091036] }, { chanceAssume: 'roll' });
+      st.rng = () => { assert.ok(rolls.length); return rolls.shift(); };
+      st.enemies.left.defDropImmune = true;
+      assert.strictEqual(go(st, 249).hits.length, 1);
+      assert.deepStrictEqual(rolls, []);
+      return POS3.map(pos => st.enemies[pos].stages.def);
+    };
+    assert.deepStrictEqual(run(false, 0.1, 0.5), [0, 0, 0]);
+    assert.deepStrictEqual(run(false, 0.5, 0.1), [0, -1, 0]);
+    assert.deepStrictEqual(run(true, 0.5), [0, -1, 0]);
+    assert.deepStrictEqual(run(true, 0.49), [0, -1, -1]);
+  });
+
+  t('碎岩打倒原目標後，下降Ｇ仍能降低其餘在場對手的防禦', () => {
+    for (const mode of ['apply', 'skip']) {
+      const st = pb('18000020531', { grid: [1800091036] }, { chanceAssume: mode });
+      st.enemies.center.hp = 1;
+      go(st, 249);
+      assert.ok(st.enemies.center.ko);
+      assert.deepStrictEqual(POS3.map(p => st.enemies[p].stages.def),
+        mode === 'apply' ? [-1, 0, -1] : [0, 0, 0]);
+    }
+  });
+
   t('顛倒只反轉目標的正值，保留擊中要害率、負值和零', () => {
     const st = pb('10004410000');
     const stages = st.enemies.center.stages;
