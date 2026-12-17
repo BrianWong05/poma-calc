@@ -1057,7 +1057,7 @@
         // 我方場地變成減輕物理／特殊傷害狀態：引擎不算我方受到的傷害，只給條件用（physDR／specDR）。
         // 已經是這個狀態時留下剩餘時間較長的那一個（照 PasioNavi）
         case 'reductionField': {
-          const key = ef.cat === 'phys' ? 'physDR' : 'specDR';
+          const key = ef.cat + 'DR';
           const sec = state.cfg.fieldSec + fieldExt(state, key);
           if (!(state.field[key]?.until >= state.t + sec)) state.field[key] = { until: state.t + sec };
           note(state, `${src}我方場地變成減輕${UP_ZH[ef.cat]}傷害狀態（${secText(state.field[key].until - state.t)}）`);
@@ -2560,7 +2560,7 @@
     if (f.statGuard && state.t >= f.statGuard.until) { note(state, '能力下降防禦狀態結束了'); f.statGuard = null; }
     if (f.oppNoRaise && state.t >= f.oppNoRaise.until) { note(state, '對手場地的能力無法提升狀態結束了'); f.oppNoRaise = null; }
     for (const cat of ['phys', 'spec']) {
-      const key = cat === 'phys' ? 'physDR' : 'specDR';
+      const key = cat + 'DR';
       if (f[key] && state.t >= f[key].until) { note(state, `我方場地的減輕${UP_ZH[cat]}傷害狀態結束了`); f[key] = null; }
     }
     for (const k of ['zone', 'weather', 'terrain']) {

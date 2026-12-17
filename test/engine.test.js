@@ -7786,6 +7786,10 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     assert.deepStrictEqual(once('10300000000', {}, st => trainerMove(st, 19860)), [no, [true, true]]);   // 麗棗：道具 要害防守
     assert.deepStrictEqual(once('10367000000', {}, st => trainerMove(st, 8216)), [no, [true, true]]);    // 蓋伊：卡洛斯鬥陣（特殊）
     assert.deepStrictEqual(once('10255000001', { grid: cellsOf('10255000001', '拍組招式後減輕場地特殊傷害') }, syncNow), [no, [false, true]]);   // 美蓉
+    // 攻擊招式附帶的（onUse）：沒打中也會設定，因為是我方場地的狀態（鬥也）
+    const miss = fresh('10020000001'), hp = miss.enemies.center.hp;
+    E.act(miss, { slot: 0, kind: 'move', moveId: 6149, target: 'center', miss: true });
+    assert.deepStrictEqual([miss.enemies.center.hp, dr(miss)], [hp, [false, true]]);
     // 阿爾套裝娜姿：精神強念・神識要先使出拍組招式才開放（必定命中，所以不測沒命中）
     assert.deepStrictEqual(once('10114900000', { grid: cellsOf('10114900000', '精神強念・神識：招式後場地減輕物理＆特殊傷害９') }, st => {
       syncNow(st);

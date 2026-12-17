@@ -124,7 +124,7 @@ Open conditions (【開放條件】…【封印條件】…): the field depends 
 - 封印狀態下自己的隊伍發動拍組招式所需的行動數減少Ｎ次時 with the seal 使出此招式時: `requires: { k: 'syncCuts', n: N }`. It adds up what the countdown really lost: one per action of any pair, plus 計數加速 (counting entry acceleration is an unconfirmed assumption), nothing once it is 0. Using the move starts the count again and its own action does not count. While the move has no uses left nothing is added (彼特).
 - 受到Ｎ次招式攻擊時: `requires: { k: 'foeHits', n: N }`, with `reseal: true` when the seal is 使出此招式時. The engine counts attacks targeting this pair (on the calculator page: the foe actions the user adds). Excluding enemy sync moves is an unconfirmed assumption. When the foes do not act by themselves (the calculator page, or the simulator setting) the engine cannot check it, so it counts as open.
 - 變成等待攻擊狀態時: `lockedUntilOwnMove` with the id of the 等待攻擊 move, because nothing else can be used while waiting.
-- What the engine cannot check (我方場地變成減輕特殊傷害狀態時) is treated as open; say so in `notes`.
+- What the engine cannot check is treated as open; say so in `notes`.
 
 While a pair is terastallized the engine multiplies its Pokémon moves and buddy moves of the pair's `type` (the Tera Type) by 1.5 on its own; the tera move and sync moves are not boosted. Do not put this ×1.5 on the moves. A Stellar form's ×2 is the move's own `teraOverride.powerMultiplier`. The engine applies this form multiplier to the move's own power before the grid's 「威力+N」 is added (220×2＋2, checked against in-game damage).
 
