@@ -616,6 +616,20 @@
   // 被動沒有 moveId 時套用到這組的所有寶可夢招式；有 moveId 時只套用那一招。
   // 多個來源時倍率的增加量相加（×2 和 ×3 → ×4）：遊戲資料沒有寫，這是推測。
   const ENEMY_WHO = new Set(['target', 'opps', 'hitTargets']);
+  // 寶可夢招式下降Ｇ：招式本身的降能力已通過機率判定，另判定是否擴及全體。
+  function spreadMoveDrop(state, actor, ctx) {
+    const move = ctx.move;
+    if (ctx.source || !move || kindOf(move) !== 'move' || move.target !== 'opp1') return false;
+    for (const p of actor.passives) {
+      const spread = p.spreadMoveDrop;
+      if (!spread || (p.moveId && p.moveId !== move.id) || (spread.statusOnly && move.cat !== 'status')) continue;
+      const ok = spread.chance === 1 || chanceHappens(state, spread.chance);
+      note(state, `［${p.name}］${spread.chance * 100}%：能力下降${ok ? '擴及對手全體' : '只作用於原目標'}`);
+      if (ok) return true;
+    }
+    return false;
+  }
+
   function chanceOf(actor, ef, ctx) {
     const base = ef.chance ?? 1;
     if (base >= 1 || ctx.source || !ctx.move || kindOf(ctx.move) !== 'move') return base;
@@ -935,7 +949,10 @@
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
             for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
           } else {
-            const foes = enemiesFor(state, ef.who, ctx);
+            let foes = enemiesFor(state, ef.who, ctx);
+            if (n < 0 && foes.length && ef.who !== 'opps' && spreadMoveDrop(state, actor, ctx)) {
+              foes = enemiesFor(state, 'opps', ctx);
+            }
             if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
             if (n > 0 && foes.length && foeRaiseBlocked(state)) { note(state, `${src}對手場地處於能力無法提升狀態，對手${STAT_ZH[ef.stat]}沒有提高`); break; }
             let absorbed = 0;
