@@ -777,13 +777,13 @@
           "triggers": [
             {
               "on": "afterSync",
-              "first": true,
               "do": [
                 {
                   "op": "restoreUse",
                   "n": 1
                 }
-              ]
+              ],
+              "first": true
             }
           ],
           "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"

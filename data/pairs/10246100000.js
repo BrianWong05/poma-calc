@@ -530,7 +530,6 @@
         "kind": "passive",
         "name": "首次拍組招式後招式次數回復１",
         "effect": {
-          "id": 16020101,
           "triggers": [
             {
               "on": "afterSync",

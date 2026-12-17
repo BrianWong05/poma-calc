@@ -883,7 +883,6 @@
         "kind": "passive",
         "name": "阿羅拉的光～！：首次訓練家招式後招式次數回復１",
         "effect": {
-          "id": 13063501,
           "triggers": [
             {
               "on": "afterTrainer",
@@ -892,7 +891,8 @@
               "do": [
                 {
                   "op": "restoreUse",
-                  "n": 1
+                  "n": 1,
+                  "chance": 1
                 }
               ]
             }
