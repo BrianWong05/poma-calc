@@ -607,9 +607,19 @@
         "moveId": 13010,
         "effect": {
           "id": 19028309,
-          "notes": "讓對手場地變成能力無法提升狀態：引擎沒有對手場地的能力狀態，未模擬。"
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 13010,
+              "do": [
+                {
+                  "op": "noRaiseField"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "招式成功時，會讓對手場地變成能力無法提升狀態。"
       },
       {

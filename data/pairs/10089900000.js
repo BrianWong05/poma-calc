@@ -334,7 +334,16 @@
         "id": 19054701,
         "name": "登場時場地能力無法提升",
         "desc": "上場時，會讓對手場地變成能力無法提升狀態。",
-        "notes": "此效果尚未模擬。"
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "noRaiseField"
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": null,
@@ -788,9 +797,19 @@
         "kind": "passive",
         "name": "首次拍組招式後場地能力無法提升",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "noRaiseField"
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次使出拍組招式時，會讓對手場地變成能力無法提升狀態。"
       },
       {
