@@ -388,7 +388,12 @@ button.hex:focus-visible::before { inset: 4px; }
 .bar { height: .5rem; margin-block: var(--space-4xs); border-radius: var(--radius-pill); background: var(--color-fill); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); }
 .tf-r { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--color-muted); white-space: nowrap; }
-@media (max-width: 29.99rem) { .tf-r .cut { display: none; } }
+/* 窄螢幕：每隻對手只留位置、傷害和血條（剩餘 % 在血條的說明裡），對手名字看上面的卡片 */
+@media (max-width: 39.99rem) {
+  .tf { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3xs); }
+  .tf .bar { flex-basis: 100%; }
+  .tf-mon, .tf-r { display: none; }
+}
 .tally-sum { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); margin-top: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); }
 .tally-sum b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
 
@@ -915,7 +920,8 @@ function initial() {
   return { ...d, fromSim };
 }
 
-const S = { open: { foe: 'center', ally: 1 }, det: {}, undo: null };
+// 窄螢幕上對手和我方的卡片一開始都收起來，只看一行摘要，行動清單不用滑很遠；寬螢幕上一律打開
+const S = { open: { foe: null, ally: null }, det: {}, undo: null };
 // 沒有擲骰種子的行動（開頁預設的、舊存檔的）照它現在是第幾筆補上，之後刪除或移動別筆也不會重抽
 function adopt(d) { Object.assign(S, d); S.seq = 0; S.actions.forEach((a, i) => { a.id = ++S.seq; if (a.seed == null) a.seed = i; }); }
 const pack = () => JSON.stringify(Object.fromEntries(DATA.map(k => [k, S[k]])));
@@ -926,7 +932,6 @@ let savedSnap = null, saveFailed = false, focusNext = null;
   if (stored && Array.isArray(stored.team)) adopt(shape(stored));
   else { adopt(initial()); freshSnap = pack(); }
   savedSnap = pack();
-  if (!S.team[1]) S.open.ally = S.team.findIndex(Boolean);
 }
 
 // 一次清掉很多東西的動作（全部重設、清空行動、套用隊伍）可以復原，直到下一次改動為止
@@ -1757,6 +1762,11 @@ function actRow(R, s, idx) {
   // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列
   const told = s.events.filter(t => !rollNotes.includes(t)), shown = s.foe ? told : told.slice(0, 2);
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
+  // 傷害是 0 的原因（規則、目標已被打倒…）寫在數字下面，不用打開算式才知道；勾了沒命中的不用再寫一次
+  const zeroWhy = [...new Set(hitPos.map(p => s.hits[p].zero).filter(z => z && z !== '沒命中'))].map(z => {
+    const at = hitPos.filter(p => s.hits[p].zero === z);
+    return (at.length === hitPos.length ? '' : at.map(p => `${POS_ZH[p]} ${R.foes[p].mon}`).join('、') + ' ') + `傷害是 0（${z}）`;
+  });
   const lead = hitPos.includes(a.target) ? a.target : hitPos[0];
   const form = o && formOf(s);
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
@@ -1779,7 +1789,8 @@ function actRow(R, s, idx) {
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
         hitPos.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null,
       h('div', { class: 'flags' }, flags)) : null,
-    s.warn.length || rollNotes.length || (!o || !o.attack) && s.events.length ? h('div', { class: 'notes' },
+    s.warn.length || rollNotes.length || zeroWhy.length || (!o || !o.attack) && s.events.length ? h('div', { class: 'notes' },
+      zeroWhy.map(t => h('p', null, t)),
       rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
       (!o || !o.attack) && shown.length ? h('p', null, shown.join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
     toggles([
@@ -1807,9 +1818,9 @@ function tally(R) {
     h('div', { class: 'tally-foes' }, present.map(p => {
       const f = R.foes[p];
       if (f.maxHp === Infinity) return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p]), h('div', { class: 'tf-d' }, fmt(f.dealt)));
-      return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, `${POS_ZH[p]} ${f.mon}`), h('div', { class: 'tf-d' }, fmt(f.dealt)),
+      return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p], h('span', { class: 'tf-mon' }, ' ' + f.mon)), h('div', { class: 'tf-d' }, fmt(f.dealt)),
         h('div', { class: 'bar', role: 'img', 'aria-label': `剩餘 HP ${pct(f.hp / f.maxHp)}` }, h('i', { style: `width:${(f.hp / f.maxHp * 100).toFixed(2)}%` })),
-        h('div', { class: 'tf-r' }, h('span', { class: 'cut' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`));
+        h('div', { class: 'tf-r' }, `打掉 ${pct(f.dealt / f.maxHp)}・剩 ${pct(f.hp / f.maxHp)}`));
     })),
     present.length > 1 || S.mode === 'gym' ? h('div', { class: 'tally-sum' }, h('span', null, '合計 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))) : null);
 }
@@ -1886,7 +1897,7 @@ function render() {
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。') : null,
     h('section', { class: 'sec', 'aria-label': '對手' },
       h('div', { class: 'sec-h' }, h('h2', null, '對手'),
-        sel('battle:mode', '對戰模式', S.mode, [['gym', '道館對戰'], ['challenge', '傷害挑戰'], ['sparring', '激鬥訓練'], ['tower', '帕希歐塔']], v => { S.mode = v; S.open.foe = 'center'; }, true),
+        sel('battle:mode', '對戰模式', S.mode, [['gym', '道館對戰'], ['challenge', '傷害挑戰'], ['sparring', '激鬥訓練'], ['tower', '帕希歐塔']], v => { S.mode = v; }, true),
         S.mode === 'challenge' ? [
           actionPicker('challenge:weak', '關卡弱點', S.challenge.weak,
             E.TYPE_KEYS.slice(2).map(t => ({ value: t, name: E.TYPE_ZH[t] + '弱點', icon: () => typeIcon(t) })),
@@ -1895,10 +1906,10 @@ function render() {
           sel('challenge:rule', '傷害激鬥規則', S.challenge.rule, [['', '無特殊規則'], ...CHALLENGE_RULES.map(c => [c, E.RULE_ZH[c]])], v => { S.challenge.rule = v; }, true),
         ] : S.mode === 'sparring' ? [
           sel('sparring:period', '激鬥訓練期數', period, Object.entries(SPARRING_PERIODS).map(([date, { number }]) => [date, `第 ${number} 次（${date}）`]),
-            date => { S.sparring.stage = SPARRING_PERIODS[date].stages[0]; S.sparring.foes = blankFoes(); S.open.foe = 'center'; }, true),
+            date => { S.sparring.stage = SPARRING_PERIODS[date].stages[0]; S.sparring.foes = blankFoes(); }, true),
           sel('sparring:stage', '激鬥訓練關卡', S.sparring.stage,
             SPARRING_PERIODS[period].stages.map(key => [key, M.SPARRING[key].trainer + '＆' + M.SPARRING[key].mon]),
-            v => { S.sparring.stage = v; S.sparring.foes = blankFoes(); S.open.foe = 'center'; }, true),
+            v => { S.sparring.stage = v; S.sparring.foes = blankFoes(); }, true),
         ] : S.mode === 'tower' ? [
           actionPicker('tower:type', '屬性塔', S.tower.type,
             E.TYPE_KEYS.filter(t => Object.hasOwn(PasioTowers.types, t)).map(t => ({
