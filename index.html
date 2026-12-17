@@ -825,6 +825,7 @@ const wan = n => (n >= 1e8 ? (n / 1e8).toFixed(2) + ' 億' : n >= 1e4 ? (n / 1e4
 const sgn = v => (v > 0 ? '+' : '') + v;
 const pct = x => (x * 100).toFixed(1) + '%';
 const WIDE = window.matchMedia('(min-width: 60rem)');
+const NAV_ROW = window.matchMedia('(max-width: 46rem)');   // 導覽另起一行的寬度（tokens.css 的 .site-nav）
 const app = document.getElementById('app');
 
 function h(tag, attrs, ...kids) {
@@ -1871,8 +1872,8 @@ function render() {
   for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];
   const snap = pack();
   if (S.undo && S.undo.after !== snap) S.undo = null;
-  const top = h('header', { class: 'top' }, h('h1', null, '傷害計算'),
-    siteNav(h, 'calc'));
+  // 導覽另起一行時，標題右邊是空的：「全部重設」放這裡，不在「對手」那幾行底下自己占一行；其他寬度照舊放在「對手」那一行最右邊
+  const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
   const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   let R;
@@ -1881,7 +1882,7 @@ function render() {
       foes: currentFoes(), allies: S.allies, field: S.field, actions: S.actions });
   } catch (err) {
     // 算不出來的狀態不存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設
-    app.replaceChildren(h('div', { class: 'page' }, top, undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
+    app.replaceChildren(h('div', { class: 'page' }, top(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
   }
   if (snap !== savedSnap) {
@@ -1892,7 +1893,7 @@ function render() {
   const actRows = R.steps.map((s, i) => actRow(R, s, i));
   if (S.undo?.where === 'del') actRows.splice(S.undo.at, 0, h('li', { class: 'act-gone' }, undoNote('del')));
   app.replaceChildren(h('div', { class: 'page' },
-    top, undoNote('top'), undoNote('team'),
+    top(NAV_ROW.matches ? resetButton : null), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。') : null,
     h('section', { class: 'sec', 'aria-label': '對手' },
@@ -1918,7 +1919,7 @@ function render() {
           sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
         ] : [sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), v => { S.leader = v; S.ruleSet = 0; S.rules = null; S.foes = blankFoes(); }, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
-        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], resetButton),
+        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], NAV_ROW.matches ? null : resetButton),
       S.mode === 'challenge' ? h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。') : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : rulesLine(R),
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
@@ -1961,6 +1962,7 @@ let teamMissing = false;
   }
 }
 WIDE.addEventListener('change', render);
+NAV_ROW.addEventListener('change', render);
 // 從隊伍頁按上一頁回來、另一個分頁改了隊伍：重畫，我方的選單才是最新的
 window.addEventListener('pageshow', e => { if (e.persisted) render(); });
 window.addEventListener('storage', e => { if (e.key === TEAMS_KEY) render(); });
