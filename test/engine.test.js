@@ -7910,4 +7910,53 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
   });
 }
 
+// 「…時，攻擊、防禦、特攻、特防和速度會變成Ｎ倍」的速度：statMultiplier 的 stat 寫成一串，速度乘在加總後、能力階段之前，影響計量槽
+{
+  const speedOf = (id, set) => { const st = tough(fxBattle(id)); for (const k of ['gaugeAccel', 'statGuard', 'physDR', 'specDR', 'weather']) st.field[k] = null; set(st); return [E.teamSpeed(st)[0], E.gaugeRate(st)]; };
+  const none = () => {};
+
+  t('有條件的速度倍率：莉拉 ×1.2（僅影響我方場地的效果）、奇巴納（2022週年慶）×1.3（天氣變化時），條件不成立就不乘', () => {
+    for (const [id, n, on, off] of [
+      ['10178000000', 1.2, st => { st.field.physDR = { until: Infinity }; }, st => { st.field.circles.kalos_spec = { key: 'kalos_spec', cat: 'spec', tag: '卡洛斯', level: 1, until: Infinity }; }],
+      ['10257400000', 1.3, st => { st.field.weather = { key: 'sandstorm', until: Infinity }; }, st => { st.field.zone = { type: 'dragon', until: Infinity }; }],
+    ]) {
+      const [base, rate] = speedOf(id, none), [up, upRate] = speedOf(id, on), [still] = speedOf(id, off);
+      assert.deepStrictEqual([up, still], [Math.floor(base * n), base], id);
+      assert.ok(upRate > rate, id);
+    }
+  });
+
+  t('有條件的速度倍率：乘在能力階段之前', () => {
+    const [base] = speedOf('10178000000', st => { st.units[0].stages.spe = 2; });
+    const [up] = speedOf('10178000000', st => { st.units[0].stages.spe = 2; st.field.physDR = { until: Infinity }; });
+    const [raw] = speedOf('10178000000', none);
+    // 速度 +2 階段 ×1.8：236 → 424；先乘 1.2 再乘階段是 509，階段之後才乘會是 floor(424 × 1.2) = 508
+    assert.deepStrictEqual([raw, base, up], [236, Math.floor(raw * 1.8), Math.floor(raw * 1.2 * 1.8)]);
+    assert.notStrictEqual(up, Math.floor(base * 1.2));
+  });
+
+  t('有條件的速度倍率：說明寫到速度變成Ｎ倍的，都有乘到速度', () => {
+    const got = [], done = new Set();
+    const walk = (o, acc) => { if (!o || typeof o !== 'object') return acc; if (typeof o.desc === 'string') acc.push(o); for (const v of Object.values(o)) walk(v, acc); return acc; };
+    for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(n => /^\d+\.js$/.test(n))) {
+      const p = require('../data/pairs/' + f);
+      for (const o of walk(p, [])) for (const line of o.desc.split('。').filter(x => /速度[^。]*變成[０-９．]+倍/.test(x))) {
+        const where = `${p.short} ${o.name}`;
+        if (done.has(where + line)) continue;
+        done.add(where + line);
+        const how = [].concat(o.statMultiplier?.stat ?? []).includes('spe') ? 'statMultiplier'
+          : /^拍組太晶化時/.test(line) && p.teraScale ? 'teraScale'
+            : o.lastSurvivorStatScale ? 'lastSurvivorStatScale' : null;
+        got.push([where, how]);
+      }
+    }
+    assert.deepStrictEqual(got.sort(), [
+      ['奇巴納（2022週年慶） 天氣變化時５種能力提升', 'statMultiplier'],
+      ['小春（2026週年慶） 拍組太晶化中５種能力↑１', 'teraScale'],
+      ['火夏 靈魂纏繞其身的怒氣', 'lastSurvivorStatScale'],
+      ['莉拉 我方為場地效果對象時５種能力提升２', 'statMultiplier'],
+    ].sort());
+  });
+}
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
