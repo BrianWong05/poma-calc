@@ -624,7 +624,8 @@
       const spread = p.spreadMoveDrop;
       if (!spread || (p.moveId && p.moveId !== move.id) || (spread.statusOnly && move.cat !== 'status')) continue;
       const ok = spread.chance === 1 || chanceHappens(state, spread.chance);
-      note(state, `［${p.name}］${spread.chance * 100}%：能力下降${ok ? '擴及對手全體' : '只作用於原目標'}`);
+      const rolled = spread.chance < 1 && state.cfg.chanceAssume === 'roll';
+      note(state, `［${p.name}］${spread.chance * 100}%${rolled ? ' 擲骰' : ''}：能力下降${ok ? '擴及對手全體' : '只作用於原目標'}`);
       if (ok) return true;
     }
     return false;

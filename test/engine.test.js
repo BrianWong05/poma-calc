@@ -7273,6 +7273,8 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
       ['18000020521', 1800090016, 317, 'spe', -1, 0.5],
       ['18000020531', 1800091036, 249, 'def', -1, 0.5],
     ]) {
+      const enabled = pb(id, { grid: cell ? [cell] : [] });
+      assert.strictEqual(enabled.units[0].passives.find(p => p.spreadMoveDrop).spreadMoveDrop.chance, chance, id);
       const run = (chanceAssume, grid) => {
         const st = pb(id, { grid }, { chanceAssume });
         go(st, move);
@@ -7283,6 +7285,15 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
       assert.deepStrictEqual(run('skip', grid), chance === 1 ? [n, n, n] : [0, n, 0], id);
       if (cell) assert.deepStrictEqual(run('apply', []), [0, n, 0], id);
     }
+  });
+
+  t('鬥也的金屬音必定擴及全體，不消耗擲骰，也不影響已倒下的對手', () => {
+    const st = pb('10020100000', { grid: [1002010031] }, { chanceAssume: 'roll' });
+    st.enemies.left.ko = true;
+    const before = st.rolls;
+    go(st, 319);
+    assert.strictEqual(st.rolls, before);
+    assert.deepStrictEqual(POS3.map(pos => st.enemies[pos].stages.spd), [0, -2, -2]);
   });
 
   t('下降Ｇ不擴大攻擊傷害、其他招式或不符條件的能力下降', () => {

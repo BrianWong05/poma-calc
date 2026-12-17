@@ -707,6 +707,19 @@ t('行動 HP 0% 等同瀕死退場，保留原設定以便恢復', () => {
   assert.strictEqual(run().steps[1].alive[1], true);
 });
 
+t('北尚擲泥的下降Ｇ擲骰提示同時涵蓋成功和失敗，指定結果時不顯示擲骰', () => {
+  const pair = require('../data/pairs/10108000000.js');
+  const run = (seed, chanceAssume = 'roll') => M.run(ctx({
+    pairs: { [pair.id]: pair }, team: [{ pairId: pair.id, level: 200, moveLevel: 5, grid: [1010800016] }, null, null],
+    leader: 'blaine', config: { chanceAssume, randomSeed: 1 }, actions: [{ slot: 0, key: 'm189', seed }],
+  })).steps[0].events.filter(x => x.includes('擲骰') && x.includes('下降Ｇ'));
+  const notes = Array.from({ length: 20 }, (_, i) => run(i));
+  assert.ok(notes.every(list => list.length === 1));
+  assert.ok(notes.some(([x]) => x.includes('擴及對手全體')));
+  assert.ok(notes.some(([x]) => x.includes('只作用於原目標')));
+  for (const mode of ['skip', 'apply']) assert.deepStrictEqual(run(1, mode), []);
+});
+
 t('真的擲骰：同一個種子算出來一樣，換這一筆的種子會重抽，rolled 標出有擲骰的那一筆', () => {
   const RED = '10000800001', red = require(path.join(root, 'data', 'pairs', RED + '.js'));
   const run = (actSeed, luck) => M.run(ctx({
