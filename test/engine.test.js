@@ -7912,7 +7912,14 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
 
 // 「…時，攻擊、防禦、特攻、特防和速度會變成Ｎ倍」的速度：statMultiplier 的 stat 寫成一串，速度乘在加總後、能力階段之前，影響計量槽
 {
-  const speedOf = (id, set) => { const st = tough(fxBattle(id)); for (const k of ['gaugeAccel', 'statGuard', 'physDR', 'specDR', 'weather']) st.field[k] = null; set(st); return [E.teamSpeed(st)[0], E.gaugeRate(st)]; };
+  // 拿掉「…時招式計量槽加速Ｎ」被動（奇巴納天氣變化時也會加速），計量槽速率才只反映速度
+  const speedOf = (id, set) => {
+    const st = tough(fxBattle(id));
+    for (const k of ['gaugeAccel', 'statGuard', 'physDR', 'specDR', 'weather']) st.field[k] = null;
+    for (const u of st.units) if (u) u.passives = u.passives.filter(p => !p.gaugeAccel);
+    set(st);
+    return [E.teamSpeed(st)[0], E.gaugeRate(st)];
+  };
   const none = () => {};
 
   t('有條件的速度倍率：莉拉 ×1.2（僅影響我方場地的效果）、奇巴納（2022週年慶）×1.3（天氣變化時），條件不成立就不乘', () => {
