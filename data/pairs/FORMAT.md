@@ -213,7 +213,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
   teamStatImmune: ['def'],          // 「我方全體拍組的防禦不會降低」: the same for every pair on the team (this one too) while this pair is on the field
   cureFirst: 'abnormal',            // 「當自己首次陷入異常狀態時，會解除自己的異常狀態」: cancels the first one. 'interference' = 畏縮、混亂、束縛
   immuneIf: 'sunny',                // 「當天氣為日照強烈時，…不會陷入…／…不會降低」: Cond for this passive's `immune` / `teamImmune` / `statImmune` / `teamStatImmune`, checked when the status or drop would land; a status the pair already has and stages already lost stay
-  statMultiplier: { stat: 'atk' | 'spa', cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻會變成Ｎ倍」: multiplies the summed attack stat while cond holds; label shows in the damage breakdown (without it the line shows the remaining HP)
+  statMultiplier: { stat: 'atk' | 'spa' | 'spe' | [stat, …], cond: 'sunny', value: 1.3, label: '日照強烈時攻擊' },   // 「…時，攻擊／特攻／速度會變成Ｎ倍」: multiplies the summed stat while cond holds, before stages (a list gives every stat in it the same value). Attack and Sp. Atk feed the damage; speed feeds how fast the move gauge fills. label shows in the damage breakdown (without it the line shows the remaining HP); with a list, name the attack stat in it
   maxTargetsAll: true,              // makes this pair's Max move hit all opponents
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
   statusChanceMultiplier: 2,        // 「異常／妨害／異常狀態妨害機率提升Ｎ」: chance of a move's own status effects × this (see below)

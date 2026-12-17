@@ -1636,7 +1636,7 @@
     }
 
     const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
-    const statBoosts = unit.passives.filter(p => p.statMultiplier?.stat === attackStat &&
+    const statBoosts = unit.passives.filter(p => multipliedStats(p).includes(attackStat) &&
       checkCond(state, unit, p.statMultiplier.cond, {}));
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
@@ -1785,10 +1785,17 @@
     const passive = u.passives.find(p => p.lastSurvivorStatScale);
     return passive ? value * passive.lastSurvivorStatScale : value;
   }
-  function unitSpeed(u, t) {
+  // statMultiplier 的 stat 可以是一項或一串（「攻擊、…和速度會變成Ｎ倍」）
+  const multipliedStats = p => [].concat(p.statMultiplier?.stat ?? []);
+  function unitSpeed(state, u) {
     let total = formStat(u, 'spe') + u.flat.spe;
     if (u.tera && u.pair.teraScale) total = total * u.pair.teraScale / 100;
-    let sp = Math.floor(survivorStat(u, 'spe', total) * stageMult(u.stages.spe, 0, true));
+    total = survivorStat(u, 'spe', total);
+    // 「…時，速度會變成Ｎ倍」：和攻擊一樣乘在加總後的數值上、能力階段之前；速度只影響計量槽累積的速度
+    for (const p of u.passives) {
+      if (multipliedStats(p).includes('spe') && checkCond(state, u, p.statMultiplier.cond, {})) total = total * Math.round(p.statMultiplier.value * 100) / 100;
+    }
+    let sp = Math.floor(total * stageMult(u.stages.spe, 0, true));
     if (u.status && u.status.paralysis) sp = Math.floor(sp / 2);
     return sp;
   }
@@ -1799,7 +1806,7 @@
     return !!ga && (ga.until == null || ga.until > state.t);
   }
   function gaugeRate(state) {
-    const sp = state.units.filter(alive).map(unitSpeed).sort((a, b) => b - a);
+    const sp = state.units.filter(alive).map(u => unitSpeed(state, u)).sort((a, b) => b - a);
     const w = [3, 2, 1];
     let rate = 0.1 + sp.reduce((a, s, i) => a + w[i] * s, 0) / 22500;
     if (hasGaugeAccel(state)) rate *= 1.5;
@@ -1813,7 +1820,7 @@
     if (stuck) rate *= 1 - 0.9 * stuck / us.length;
     return rate;
   }
-  function teamSpeed(state) { return state.units.filter(alive).map(unitSpeed); }
+  function teamSpeed(state) { return state.units.filter(alive).map(u => unitSpeed(state, u)); }
   function secPerBar(state) {
     if (state.cfg.secPerBar) return state.cfg.secPerBar;
     return 1 / gaugeRate(state);
