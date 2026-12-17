@@ -4663,6 +4663,22 @@ t('望羅「妙技・揮指」：另外隨機發動一種追加效果，種類�
   assert.ok(both.size > 50, '招式和追加效果各抽各的');
 });
 
+t('望羅「妙技・揮指」：追加效果在攻擊之後才抽，同一個種子抽到的招式和傷害不變', () => {
+  const use = (seed, bare) => {
+    const st = metronome(VOLO, { randomAssume: 'roll', randomSeed: seed });
+    if (bare) st.units[0].moves = st.units[0].moves.map(m => ({ ...m, onUse: m.onUse?.filter(e => e.op !== 'randomOne') }));
+    const r = useMove(st, 6053);
+    return [drawn(r)?.[2], sumDealt(r)];
+  };
+  const moves = new Set();
+  for (let seed = 1; seed <= 60; seed++) {
+    const got = use(seed);
+    assert.deepStrictEqual(got, use(seed, true), `種子 ${seed}`);
+    moves.add(got[0]);
+  }
+  assert.ok(moves.size > 5, '抽到的招式不只幾種');
+});
+
 t('阿響：石盤「對手中寶可夢變化招式時防禦下降９」只有瞪眼會觸發，給我方的龍淚之求雨不會', () => {
   const id = '10112000002', name = '對手中寶可夢變化招式時防禦下降９';
   const use = (moveId, ...cells) => {
