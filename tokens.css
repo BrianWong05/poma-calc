@@ -24,9 +24,10 @@
   --hex-max: oklch(64% 0.16 350);           /* 極巨招式威力 */
   --hex-learn: oklch(66% 0.14 60);          /* 學習招式 */
 
-  /* 字體：標題和數字用圓體，內文用黑體 */
+  /* 字體：標題和數字用圓體（網路字型 Huninn），內文用裝置內建的黑體，不另外下載（Noto Sans TC 要約 1 MB）：
+     Android 是 Noto Sans CJK、iPhone／Mac 是蘋方、Windows 是微軟正黑體；自己裝了 Noto Sans TC 的照樣用它 */
   --font-display: "Huninn", "Noto Sans TC", "PingFang TC", sans-serif;
-  --font-body: "Noto Sans TC", "PingFang TC", sans-serif;
+  --font-body: "Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
 
   /* 字級 */
   --text-2xs: .6875rem;                     /* 石盤格子裡的字 */
