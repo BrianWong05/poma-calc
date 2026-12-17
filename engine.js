@@ -919,8 +919,10 @@
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
             for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
           } else {
+            const foes = enemiesFor(state, ef.who, ctx);
+            if (!foes.length && ctx.hit === false) break;   // 招式沒命中，沒有打中任何對手：不寫紀錄（對手被打倒時照舊）
             let absorbed = 0;
-            for (const e of enemiesFor(state, ef.who, ctx)) {
+            for (const e of foes) {
               if (ef.stat === 'def' && n < 0 && e.defDropImmune) { note(state, `${src}${e.mon}防禦不會降低`); continue; }
               const before = e.stages[ef.stat] || 0;
               e.stages[ef.stat] = clamp(before + n, -6, 6);
@@ -1086,6 +1088,7 @@
         }
         case 'rebuff': {
           const foes = enemiesFor(state, ef.who, ctx), typeOf = e => (ef.type === 'weak' ? e.weak : ef.type);   // weak：各個對手自己的弱點屬性
+          if (!foes.length && ctx.hit === false) break;   // 招式沒命中，沒有打中任何對手：不寫紀錄
           for (const e of foes) e.rebuff[typeOf(e)] = clamp((e.rebuff[typeOf(e)] || 0) + effN(state, ef, actor, ctx), -3, 3);
           const types = ef.type === 'weak' ? [...new Set(foes.map(typeOf))] : [ef.type];
           if (types.length) note(state, `${src}對手${types.map(type => TYPE_ZH[type]).join('、')}屬性抵抗${ef.n}`);

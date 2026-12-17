@@ -6700,4 +6700,32 @@ t('說明寫了解除我方的異常狀態或冰凍：都有編碼，對象、�
   assert.deepStrictEqual(bad, []);
 });
 
+// 以對手為對象的變化招式在計算頁勾「沒命中」
+const missBattle = (id, moveId) => {
+  const st = tough(E.createBattle({ gym: G, leader: 'brock', round: 1, tickets: 3, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], pairs: { [id]: realPair(id) } }));
+  st.units[0].open[moveId] = true;
+  return st;
+};
+const FOES = ['left', 'center', 'right'];
+
+t('變化招式沒命中：不寫沒有發生的能力下降和屬性抵抗下降', () => {
+  for (const [id, moveId, text] of [['10002410001', 204, '對手攻擊-2'], ['10251400000', 567, '對手幽靈屬性抵抗-1']]) {
+    const got = [false, true].map(miss => {
+      const st = missBattle(id, moveId), foes = () => JSON.stringify(FOES.map(p => st.enemies[p] && [st.enemies[p].stages, st.enemies[p].rebuff]));
+      const before = foes(), r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+      return [r.events.some(e => e.endsWith(text)), foes() !== before];
+    });
+    assert.deepStrictEqual(got, [[true, true], [false, false]], `${id} ${moveId}：命中時寫紀錄並且真的降低，沒命中時兩者都沒有`);
+  }
+});
+
+t('攻擊把對手打倒時，能力下降的紀錄照舊（遊戲裡怎麼顯示還沒確認，模擬器的時間是對照影片校正的）', () => {
+  const mv = { id: 2, name: '測試攻擊', group: 'move', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 2, target: 'opp1', onHit: [{ op: 'stat', who: 'hitTargets', stat: 'def', n: -1 }] };
+  const st = battle(testPair(mv));
+  st.enemies.center.hp = 1;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 2, target: 'center' });
+  assert.ok(st.enemies.center.ko, '對手被打倒');
+  assert.ok(r.events.includes('對手防禦-1'), r.events.join('／'));
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
