@@ -6,7 +6,7 @@
 <title>我的隊伍</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="pair-picker.css">
 <style>
@@ -47,7 +47,8 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 textarea.inp { min-height: 5.5rem; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-row); resize: vertical; font-size: var(--text-sm); line-height: 1.4; }
 textarea.inp.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
 .sel { position: relative; display: block; min-width: 0; }
-.sel::after { content: "▾"; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; color: var(--color-muted); font-size: .8em; pointer-events: none; }
+/* 箭頭用 CSS 畫，不用「▾▸」字元：內文是裝置內建字型，各家字型裡的這兩個字大小差很多 */
+.sel::after { content: ""; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; width: .58em; height: .29em; background: var(--color-muted); clip-path: polygon(0 0, 100% 0, 50% 100%); font-size: .8em; pointer-events: none; }
 .sel select { appearance: none; padding-inline: var(--space-sm) var(--space-lg); text-overflow: ellipsis; cursor: pointer; }
 .fld { display: grid; gap: var(--space-4xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
 .fld > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -65,8 +66,8 @@ textarea.inp.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospa
 details.more { border-top: 1px solid var(--color-rule); }
 details.more > summary { display: flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); white-space: nowrap; list-style: none; cursor: pointer; }
 details.more > summary::-webkit-details-marker { display: none; }
-details.more > summary::before { content: "▸"; color: var(--color-muted); font-size: .8em; }
-details.more[open] > summary::before { content: "▾"; }
+details.more > summary::before { content: ""; flex: none; width: .29em; height: .58em; margin-inline: .12em; background: var(--color-muted); clip-path: polygon(0 0, 100% 50%, 0 100%); font-size: .8em; }
+details.more[open] > summary::before { rotate: 90deg; }
 details.more > summary:hover { color: var(--color-accent); }
 details.more > summary small { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); }
 details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-2xs); }

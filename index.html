@@ -6,13 +6,13 @@
 <title>傷害計算</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="pair-picker.css">
 <style>
 /* Hallmark · macrostructure: Workbench · 沒有 hero：對手三欄 → 我方三欄 → 行動清單 → 底部每隻對手的累計和血條
  * theme: custom · vibe: "淺藍紙、圓體字、藍綠重點色" · paper: oklch(96% 0.014 215) · accent: oklch(50% 0.11 205)
- * display: Huninn · body: Noto Sans TC · axes: light / rounded-sans / cool
+ * display: Huninn · body: 裝置內建黑體（tokens.css） · axes: light / rounded-sans / cool
  * genre: playful · nav: 共用主導覽· footer: 無（底部是累計列）
  * studied: no · context: user-provided · pre-emit critique: P4 H4 E4 S5 R4 V4
  * contrast: pass (40–41) · tokens: pass (48) · honest: pass (46) · mobile: pass (34, 49, 50–57)
@@ -62,7 +62,8 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 input.inp { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
 .sel { position: relative; display: block; min-width: 0; }
-.sel::after { content: "▾"; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; color: var(--color-muted); font-size: .8em; pointer-events: none; }
+/* 箭頭用 CSS 畫，不用「▾▸」字元：內文是裝置內建字型，各家字型裡的這兩個字大小差很多 */
+.sel::after { content: ""; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; width: .58em; height: .29em; background: var(--color-muted); clip-path: polygon(0 0, 100% 0, 50% 100%); font-size: .8em; pointer-events: none; }
 .sel select { appearance: none; padding-inline-end: var(--space-lg); text-overflow: ellipsis; cursor: pointer; }
 .sel.is-fit { display: inline-block; max-width: 100%; }
 .sel.is-fit select { field-sizing: content; width: auto; max-width: 100%; background: var(--color-card); }
@@ -120,8 +121,8 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 details.more { border-top: 1px solid var(--color-rule); }
 details.more > summary { display: flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); white-space: nowrap; list-style: none; cursor: pointer; }
 details.more > summary::-webkit-details-marker { display: none; }
-details.more > summary::before { content: "▸"; color: var(--color-muted); font-size: .8em; }
-details.more[open] > summary::before { content: "▾"; }
+details.more > summary::before { content: ""; flex: none; width: .29em; height: .58em; margin-inline: .12em; background: var(--color-muted); clip-path: polygon(0 0, 100% 50%, 0 100%); font-size: .8em; }
+details.more[open] > summary::before { rotate: 90deg; }
 details.more > summary:hover { color: var(--color-accent); }
 details.more > summary:active { color: var(--color-focus); }
 details.more > summary small { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); }
@@ -164,7 +165,7 @@ button.unit-h:active { background: var(--color-fill); }
 .pos { flex: none; display: inline-grid; place-items: center; min-width: 2.5rem; height: 1.5rem; padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-fill); font-size: var(--text-xs); white-space: nowrap; }
 .unit-h .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); font-size: var(--text-lg); white-space: nowrap; }
 .unit-h .sum { flex: none; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
-.unit-h .chev { flex: none; color: var(--color-muted); }
+.unit-h .chev { flex: none; width: .58em; height: .29em; margin-inline: .03em; background: var(--color-muted); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .unit-h[aria-expanded="true"] .chev { rotate: 180deg; }
 @media (max-width: 22.49rem), (min-width: 60rem) { .unit-h .sum { display: none; } }
 .unit.is-out .unit-h .nm { color: var(--color-muted); }
@@ -351,9 +352,9 @@ button.hex:focus-visible::before { inset: 4px; }
 }
 /* 標題位置固定的收合鈕：一列排開，內容依序放在下面 */
 .toggle { display: inline-flex; align-items: center; gap: var(--space-3xs); min-height: var(--ctl-h); padding: 0; border: 0; background: none; color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; cursor: pointer; }
-.toggle::before { content: "▸"; font-size: .8em; }
+.toggle::before { content: ""; flex: none; width: .29em; height: .58em; margin-inline: .12em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); font-size: .8em; }
 .toggle[aria-expanded="true"] { color: var(--color-accent); font-weight: 600; }
-.toggle[aria-expanded="true"]::before { content: "▾"; }
+.toggle[aria-expanded="true"]::before { rotate: 90deg; }
 .toggle:hover { color: var(--color-accent); }
 .toggle:active { color: var(--color-focus); }
 .toggle small { font-size: var(--text-xs); font-weight: 400; color: var(--color-accent); }
@@ -1099,7 +1100,7 @@ function unitHead(kind, id, pos, name, sum, open, form) {
   const kids = [h('span', { class: 'pos' }, pos), icons, h('span', { class: 'nm' }, name), formBadge(form), sum ? h('span', { class: 'sum num' }, sum) : null];
   if (WIDE.matches) return h('div', { class: 'unit-h' }, kids);
   return h('button', { type: 'button', class: 'unit-h', 'aria-expanded': String(open), 'data-fk': `head:${kind}:${id}`, onclick: () => { S.open[kind] = open ? null : id; render(); } },
-    kids, h('span', { class: 'chev', 'aria-hidden': 'true' }, '▾'));
+    kids, h('span', { class: 'chev', 'aria-hidden': 'true' }));
 }
 
 // ── 特殊規則 ──
