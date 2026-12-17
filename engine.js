@@ -1222,9 +1222,11 @@
           break;
         }
         case 'restoreUse': {
+          // 沒有 moveId（「自己的招式」沒指定哪一招）：每個有使用次數限制的招式各回復 n 次，和 PasioNavi 一樣
           for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
-            const m = u.moves.find(x => x.id === ef.moveId);
-            if (m && u.uses[ef.moveId]) { u.uses[ef.moveId] = Math.max(0, u.uses[ef.moveId] - (ef.n || 1)); note(state, `${src}${m.name}的使用次數回復 ${ef.n || 1}`); }
+            for (const m of u.moves.filter(x => ef.moveId != null ? x.id === ef.moveId : x.uses > 0)) {
+              if (u.uses[m.id]) { u.uses[m.id] = Math.max(0, u.uses[m.id] - (ef.n || 1)); note(state, `${src}${m.name}的使用次數回復 ${ef.n || 1}`); }
+            }
           }
           break;
         }

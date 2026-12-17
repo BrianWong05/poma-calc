@@ -147,7 +147,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `freeNext` | `who` | 下次計量槽消耗０狀態 |
 | `syncCd` | `n` (negative = reduce) | 發動拍組招式所需的行動數 |
 | `gauge` | `n` | add move-gauge bars |
-| `restoreUse` | `moveId`, `n`, `who` | give back uses of a limited move (招式次數回復) |
+| `restoreUse` | `moveId`, `n`, `who` | give back uses of a limited move (招式次數回復). Without `moveId` (「會幫自己的招式的使用次數回復」, no move named): every move of the pair that has a use limit gets `n` back, trainer moves and items included, as in PasioNavi (Japanese 「自分の技」, apart from 「自分のポケモンの技」 and 「自分のトレーナーの技」). For 「寶可夢的招式」 (group `move` only: no items, no 同步招式, which Japanese writes apart as 「シンクロわざ」), 「訓練家招式」 and 「有快攻效果的招式」 list the matching moves by `moveId` (快攻 = tag bit 4 in the Move table) |
 | `gaugeAccelField` | — | 我方場地變成招式計量槽加速狀態 (gauge refill ×1.5 for the field duration) |
 | `noRaiseField` | — | 讓對手場地變成能力無法提升狀態: for the field duration (`fieldSec`, 50 s like PasioNavi; plus `extends` with `field: 'oppNoRaise'`), the foes' stats cannot go up: their 強化Ｇ items and raises from our side are blocked, drops still land. Setting it again keeps the longer remaining time (PasioNavi). On the calculator page it is the 場上 toggle 「對手能力無法提升」 |
 | `statGuardField` | — | 我方場地變成能力下降防禦狀態: for the field duration, foes cannot lower our side's stats. Drops from our own moves still land (a guess, from 白霧 in the main games); `reverseStatDrop` comes first |

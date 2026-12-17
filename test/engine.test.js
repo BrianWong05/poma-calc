@@ -7602,4 +7602,154 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
   });
 }
 
+// ───── 沒指定哪一招的招式次數回復：有次數限制的招式全部各回復 n 次（PasioNavi 的做法） ─────
+{
+  const spent = (st, uses) => Object.assign(st.units[0].uses, uses);
+  const usesOf = (st, ids) => ids.map(id => st.units[0].uses[id] || 0);
+  const sync = (st, slot = 0) => { st.syncCd = 0; return E.act(st, { slot, kind: 'sync', target: 'center' }); };
+  const withCell = (id, name, config) => tough(fxBattle(id, { grid: cellsOf(id, name), config }));
+
+  t('招式次數回復沒寫哪一招：寶可夢招式、道具、同步招式、訓練家招式各回復 1 次，沒用過的不變，「首次」只有一次', () => {
+    // 牡丹：特防強化Ｇ（道具 2 次）、天星吸取之吻（同步招式 2 次）、打得你布布叫！（訓練家招式 1 次）
+    const st = withCell('10293000000', '首次拍組招式後招式次數回復１');
+    spent(st, { 19041: 2, 6034: 1 });
+    const r = sync(st);
+    assert.deepStrictEqual(usesOf(st, [19041, 6034, 12930]), [1, 0, 0]);
+    assert.ok(!r.events.some(x => x.includes('打得你布布叫！的使用次數回復')), r.events.join('；'));
+    spent(st, { 19041: 2 });
+    sync(st);
+    assert.deepStrictEqual(usesOf(st, [19041]), [2]);
+    const winona = withCell('10016420000', '首次拍組招式後招式次數回復１');   // 風露（2025夏季）：大晴天（寶可夢招式 2 次）
+    spent(winona, { 241: 2 });
+    sync(winona);
+    assert.deepStrictEqual(usesOf(winona, [241]), [1]);
+  });
+
+  t('招式次數回復沒寫哪一招：極巨化、隊友的拍組招式、首次訓練家招式、ＨＰ減半、擊中要害、寶可夢出招也會觸發', () => {
+    const red = tough(fxBattle('10000800000'));   // 超極巨資源再生
+    spent(red, { 19001: 2, 10008: 1 });
+    maxMove(red);
+    assert.deepStrictEqual(usesOf(red, [19001, 10008]), [1, 0]);
+    const piers = squad(['10246900000', '10090000000']);   // 舞姿的教誨：隊友的拍組招式也算，冰冷視線・脅也回復
+    spent(piers, { 6012: 1, 12469: 2 });
+    sync(piers, 1);
+    assert.deepStrictEqual(usesOf(piers, [6012, 12469]), [0, 1]);
+    const arven = withCell('10357100000', '首次訓練家招式後招式次數回復１');   // 道具也算訓練家使出的招式，只有第一次
+    spent(arven, { 6215: 1 });
+    trainerMove(arven, 8225);
+    trainerMove(arven, 13571);
+    assert.deepStrictEqual(usesOf(arven, [6215, 8225, 13571]), [0, 0, 1]);
+    const lisia = withCell('10028400000', 'ＨＰ減半時招式次數回復至多一次９');
+    spent(lisia, { 19021: 2, 10284: 1 });
+    E.setAllyHp(lisia, lisia.units[0], 50);
+    E.setAllyHp(lisia, lisia.units[0], 100);
+    spent(lisia, { 10284: 1 });
+    E.setAllyHp(lisia, lisia.units[0], 40);
+    assert.deepStrictEqual(usesOf(lisia, [19021, 10284]), [1, 1]);
+    const crit = on => { const st = tough(fxBattle('10243400000', { config: { critAssume: on ? 'hit' : 'miss' } })); spent(st, { 12434: 1 }); useMove(st, 399); return usesOf(st, [12434])[0]; };
+    assert.deepStrictEqual([crit(true), crit(false)], [0, 1]);   // 小優（2021夏季）：擊中要害時
+    const marnie = assume => { const st = withCell('10245000000', '寶可夢出招後招式次數回復２', { chanceAssume: assume }); spent(st, { 12450: 2 }); useMove(st, 84); return usesOf(st, [12450])[0]; };
+    assert.deepStrictEqual([marnie('apply'), marnie('skip')], [1, 2]);   // 30%
+  });
+
+  t('寶可夢的招式次數回復（鬥子）：守住、顛倒各回復，訓練家招式不回復，對戰中只有一次', () => {
+    const st = withCell('10004410000', '拍組招式後寶可夢招式次數回復至多一次９');
+    spent(st, { 182: 1, 576: 2, 10049: 1 });
+    sync(st);
+    assert.deepStrictEqual(usesOf(st, [182, 576, 10049]), [0, 1, 1]);
+    spent(st, { 576: 2 });
+    sync(st);
+    assert.deepStrictEqual(usesOf(st, [576]), [2]);
+  });
+
+  t('有快攻效果的招式次數回復：飛翔、彈跳、暗影潛襲、潛靈奇襲（Move 表 tags 含 bit 4）', () => {
+    const left = (id, name, quick, act, config) => { const st = withCell(id, name, config); spent(st, { [quick]: 3 }); act(st); return usesOf(st, [quick])[0]; };
+    assert.deepStrictEqual([left('10106400000', '拍組招式後快攻次數回復３', 19, sync), left('10243810000', '拍組招式後快攻次數回復３', 340, sync)], [0, 0]);
+    const once = withCell('10106400000', '拍組招式後快攻次數回復３');   // 只用過 1 次：回復 3 次也只回到 0，不會變成多出次數
+    spent(once, { 19: 1 });
+    sync(once);
+    assert.deepStrictEqual(usesOf(once, [19]), [0]);
+    assert.deepStrictEqual([['10204000000', 19], ['10091200000', 467], ['10111400000', 340]].map(([id, q]) => left(id, '拍組招式後快攻次數回復１', q, sync)), [2, 2, 2]);
+    assert.strictEqual(left('10049400000', '危機時快攻次數回復至多一次９', 566, st => E.setAllyHp(st, st.units[0], 30)), 2);
+    // 夜妮的被動「攻擊時快攻次數回復３」：使出招式攻擊成功時 40%
+    const yeni = assume => { const st = tough(fxBattle('10204000000', { config: { chanceAssume: assume } })); spent(st, { 19: 3 }); useMove(st, 523); return usesOf(st, [19])[0]; };
+    assert.deepStrictEqual([yeni('apply'), yeni('skip')], [2, 3]);
+  });
+
+  t('招式次數回復：說明沒寫哪一招的全部回復；寶可夢的招式只回復有次數的寶可夢招式（不含道具、同步招式）', () => {
+    const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+    let all = 0, poke = 0;
+    for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
+      const pair = require(path.join(dir, f));
+      for (const x of [...pair.moves, ...pair.passives, pair.saPassive, pair.max, ...(pair.grid || [])].filter(Boolean)) {
+        const restores = [];
+        deepHas(x, o => { if (o.op === 'restoreUse') restores.push(o); return false; });
+        if (/幫自己的招式的使用次數回復/.test(x.desc || '')) {
+          all++;
+          if (!restores.some(o => o.moveId == null)) bad.push(`${pair.short} ${x.name}`);
+        }
+        if (/幫自己的寶可夢的招式的使用次數回復/.test(x.desc || '')) {
+          poke++;
+          const want = pair.moves.filter(m => m.uses > 0 && m.group === 'move').map(m => m.id).sort().join();
+          const got = [...new Set(restores.map(o => o.moveId))].sort().join();
+          if (got !== want) bad.push(`${pair.short} ${x.name}：${got} ≠ ${want}`);
+        }
+      }
+    }
+    assert.deepStrictEqual(bad, []);
+    assert.deepStrictEqual([all, poke], [36, 3]);
+  });
+
+  t('招式次數回復：說明寫的時機、機率、次數和編碼一致', () => {
+    const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+    const num = s => Number(s.replace(/[０-９]/g, c => c.charCodeAt(0) - 0xFF10));
+    // 說明的時機 → 要有的觸發（first／firstForTrigger 沒寫就必須沒有）；用第一個符合的
+    const WHEN = [
+      [/^首次使出拍組招式時/, [{ on: 'afterSync', first: true }]],
+      [/^使出拍組招式後.*僅會發揮１次/, [{ on: 'afterSync', first: true }]],
+      [/^使出拍組招式後/, [{ on: 'afterSync' }]],
+      [/^我方隊伍使出拍組招式後/, [{ on: 'teamSync' }]],
+      [/^(在寶可夢使出招式|招式成功)時/, [{ on: 'afterMove' }]],
+      [/使出招式攻擊成功時/, [{ on: 'afterAttackHit' }]],
+      [/^擊中對手要害時/, [{ on: 'afterAttackHit', if: 'crit' }, { on: 'afterSync', if: 'crit' }]],
+      [/^在訓練家首次使出招式時/, [{ on: 'afterTrainer', firstForTrigger: true }]],
+      [/^在自己的ＨＰ剩下一半以下時.*僅會發揮１次/, [{ on: 'firstHalfHp' }]],
+      [/^陷入危機時.*僅會發揮１次/, [{ on: 'firstPinch' }]],
+      [/^當自己使出「驅勁能量」或我方將天氣變成日照強烈時/, [{ on: 'afterTrainer' }, { on: 'teamSetWeather' }]],
+      [/^幫自己/, [{ on: 'onHit' }]],   // 極巨招式
+    ];
+    let seen = 0;
+    for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
+      const pair = require(path.join(dir, f));
+      for (const x of [...pair.moves, ...pair.passives, pair.saPassive, pair.max, ...(pair.grid || [])].filter(Boolean)) {
+        const lines = (x.desc || '').split('。').reduce((a, s) => (s.startsWith('此效果') ? (a[a.length - 1] += s) : a.push(s), a), [])
+          .filter(s => /幫自己(的|的寶可夢的|有快攻效果的)招式的使用次數回復/.test(s));
+        if (!lines.length) continue;
+        const restoring = t => deepHas(t.do, o => o.op === 'restoreUse');
+        const triggers = [];
+        deepHas(x, o => { if (o.on && o.do && restoring(o)) triggers.push(o); return false; });
+        if (x.onHit && deepHas(x.onHit, o => o.op === 'restoreUse')) triggers.push({ on: 'onHit', do: x.onHit });
+        let want = 0;
+        for (const s of lines) {
+          seen++;
+          const rule = WHEN.find(([re]) => re.test(s));
+          if (!rule) { bad.push(`${pair.short} ${x.name}：沒有對應的時機「${s}」`); continue; }
+          const n = num(s.match(/回復([０-９\d]+)次/)[1]), pct = s.match(/有([０-９\d]+)％的機率/);
+          for (const w of rule[1]) {
+            want++;
+            const tr = triggers.find(t => t.on === w.on && !!t.first === !!w.first && !!t.firstForTrigger === !!w.firstForTrigger && (!w.if || t.if === w.if));
+            if (!tr) { bad.push(`${pair.short} ${x.name}：少了 ${JSON.stringify(w)}`); continue; }
+            for (const o of tr.do.filter(o => o.op === 'restoreUse')) {
+              if ((o.n || 1) !== n || (o.chance ?? tr.chance ?? 1) !== (pct ? num(pct[1]) / 100 : 1)) bad.push(`${pair.short} ${x.name}：${w.on} 的次數或機率不對`);
+            }
+          }
+        }
+        if (triggers.length !== want) bad.push(`${pair.short} ${x.name}：觸發 ${triggers.length} 個，說明要 ${want} 個`);
+      }
+    }
+    assert.deepStrictEqual(bad, []);
+    assert.strictEqual(seen, 50);
+  });
+}
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

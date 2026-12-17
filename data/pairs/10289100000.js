@@ -1024,18 +1024,12 @@
               "do": [
                 {
                   "op": "restoreUse",
-                  "moveId": 19170,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "moveId": 241,
                   "n": 1
                 }
               ]
             }
           ],
-          "notes": "回復使用次數有限的兩個招式：驅勁能量、大晴天。"
+          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
         },
         "encoded": true,
         "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
