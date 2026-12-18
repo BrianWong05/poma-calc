@@ -1421,6 +1421,7 @@
       case 'unscathed': return unit.hpPct >= 100;
       case 'mega': return unit.mega;
       case 'lastMoveFailed': return !!unit.lastMove?.failed;   // 「當自己上次使出的招式失敗時」：上一次寶可夢招式沒命中
+      case 'foeMoveCat': return ctx.foeMoveCat === c.cat;   // 「若受到物理招式攻擊」：受到的對手招式是物理／特殊（onGuard、受到攻擊時的觸發）
       case 'teamMega': return state.units.some(u => u?.mega);
       case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
       case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
@@ -1944,6 +1945,7 @@
 
   function moveRequirementBlock(state, unit, move, previewWarnings) {
     if (unit.chargingMove && unit.chargingMove !== move.id) return '等待攻擊中，請再次選擇同一招式';
+    if (unit.protecting && unit.protecting !== move.id) return '防禦狀態中，無法做出其他行動（再次選擇同一招式解除）';
     if (move.lockedUntilOwnSync && !unit.open[move.id]) return '尚未開放（自己要先使出拍組招式）';
     if (move.requires && !(move.opensOnce && unit.open[move.id]) && !checkCond(state, unit, move.requires, {})) {
       const reason = `尚未開放（${move.requiresLabel}）`;
@@ -1965,7 +1967,7 @@
   // 「當場地為青草場地時，不會消耗招式計量槽」：freeIf 成立時這一招不耗計量槽
   function freeByCond(state, unit, move) { return !!move.freeIf && checkCond(state, unit, move.freeIf, {}); }
   function moveGaugeCost(state, unit, move) {
-    if (unit.freeNext || unit.chargingMove === move.id || freeByCond(state, unit, move)) return 0;
+    if (unit.freeNext || unit.chargingMove === move.id || unit.protecting === move.id || freeByCond(state, unit, move)) return 0;
     // 變化招式不減：小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格
     const passiveCut = move.cat === 'status' ? 0 : unit.passives.reduce((n, p) => n + (p.gaugeCostDown || 0), 0);
     return Math.max(0, (move.gauge || 0) - (unit.mega ? move.megaGaugeReduction || 0 : 0) - passiveCut);
@@ -1989,7 +1991,7 @@
       const usesLeft = m.uses ? m.uses - (u.uses[m.id] || 0) : Infinity;
       const requirement = moveRequirementBlock(state, u, m);
       if (m.hideWhenUnavailable && requirement) continue;
-      let why = moveReplacementBlock(u, m) || requirement || (usesLeft > 0 ? '' : '次數用完');
+      let why = moveReplacementBlock(u, m) || requirement || (usesLeft > 0 || u.protecting === m.id ? '' : '次數用完');
       let ok = !why;
       if (ok && (m.lockedUntilTeamSync || m.lockedUntilOwnMove) && !u.open[m.id]) { ok = false; why = `尚未開放（${openLabel(m)}）`; }
       const requiredStat = m.requiresRaisedStat || (u.open[m.id] ? null : m.opensOnceStatRaised);
@@ -2155,6 +2157,7 @@
     const kind = kindOf(move);
     const charging = (move.charges || move.chargeUnless) && !u.chargingMove && !(move.chargeUnless && checkCond(state, u, move.chargeUnless, {}));
     const releasingCharge = u.chargingMove === move.id;
+    const releasingProtect = u.protecting === move.id;
     res.move = move; res.kind = kind;
     const cfg = state.cfg;
     // 超級進化：在第一次拍組招式之前自動發生，這次拍組招式就吃得到超級進化的能力值
@@ -2189,7 +2192,7 @@
     // 可用性
     if (kind === 'sync' && state.syncCd > 0) res.warn.push(`拍組倒數還剩 ${state.syncCd}，這時還不能使出拍組招式`);
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
-    if (move.uses && (u.uses[move.id] || 0) >= move.uses) res.warn.push('這個招式的次數已經用完');
+    if (move.uses && (u.uses[move.id] || 0) >= move.uses && !releasingProtect) res.warn.push('這個招式的次數已經用完');
     if ((move.lockedUntilTeamSync || move.lockedUntilOwnMove) && !u.open[move.id]) res.warn.push(`這個招式還沒開放（${openLabel(move)}）`);
 
     const requiredStat = move.requiresRaisedStat || (u.open[move.id] ? null : move.opensOnceStatRaised);
@@ -2230,6 +2233,19 @@
       return res;
     }
     if (releasingCharge) u.chargingMove = null;
+    // 防禦狀態（碉堡、廣域防守）：再次使用同一招只解除，不耗計量槽和次數，也沒有其他效果（次數照 PasioNavi 在進入時算）
+    if (releasingProtect) {
+      u.protecting = null;
+      note(state, `${u.name}解除了防禦狀態`);
+      advanceTime(state, animFor(state, u, move).sec, true);
+      res.protectReleased = true;
+      res.foeActs = state.foeActs.slice();
+      res.t1 = state.t;
+      res.events = state.events.slice();
+      res.after = snapshot(state);
+      return res;
+    }
+    if (move.protect) { u.protecting = move.id; note(state, `${u.name}進入防禦狀態`); }
 
     // 傷害
     const used = move, drawn = drawMove(state, u, move, action);
@@ -2510,12 +2526,22 @@
     const isAttack = m.cat === '物理' || m.cat === '特殊';
     let targets = [];
     const one = state.units[opts.slot ?? POS_IDX[pos]];
-    if (opts.all ?? (isSync || m.target === '全體')) targets = us;
+    const aimedAll = opts.all ?? (isSync || m.target === '全體');
+    if (aimedAll) targets = us;
     else if (m.target === '單體') targets = [alive(one) ? one : us[0]];
-    const missed = !!opts.miss && foeCanMiss(state, m, isSync);   // 沒命中：沒有追加效果，也不算受到攻擊
+    const aimed = targets;
+    // 防禦狀態：對手的物理／特殊寶可夢招式打到防禦中的拍組就無效（拍組招式、變化招式擋不下）。
+    // 廣域防守（protect: 'spread'）只擋以我方全體為對象的招式，擋下時我方全體都不受這一招影響（照 PasioNavi）
+    const guardOf = u => u.protecting && u.moves.find(x => x.id === u.protecting);
+    const guards = !isSync && isAttack ? targets.filter(u => guardOf(u) && (guardOf(u).protect !== 'spread' || aimedAll)) : [];
+    const blocked = guards.some(u => guardOf(u).protect === 'spread') ? targets : guards;
+    targets = targets.filter(u => !blocked.includes(u));
+    const nullified = blocked.length > 0 && !targets.length;   // 整招都被擋下：連對手自己的效果也沒有
+    const missed = !nullified && !!opts.miss && foeCanMiss(state, m, isSync);   // 沒命中：沒有追加效果，也不算受到攻擊
     const out = missed ? ['沒命中'] : [], dropped = [], odds = new Set();   // odds：有機率的追加效果有沒有發生
+    if (blocked.length) out.push(`${guards.map(u => u.name).join('、')}的防禦狀態擋下了${nullified ? '這一招' : `對${blocked.map(u => u.name).join('、')}的攻擊`}`);
     const gym = state.setup.gym;
-    for (const fx of (!missed && gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
+    for (const fx of (!missed && !nullified && gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
       if (fx.who === 'foeTeam') {
         if (foeRaiseBlocked(state)) { out.push(`對手場地處於能力無法提升狀態，${STAT_ZH[fx.stat]}沒有提高`); continue; }
         for (const o of Object.values(state.enemies)) if (!o.ko) o.stages[fx.stat] = clamp((o.stages[fx.stat] || 0) + fx.n, -6, 6);
@@ -2532,7 +2558,7 @@
       if (p.on === 'sync' && !isSync) continue;
       for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx, dropped, odds); if (r) out.push(`［${p.name}］${r}`); }
     }
-    const tgtTxt = targets.length === us.length && targets.length > 1 ? '我方全體' : targets.map(u => u.name).join('、');
+    const tgtTxt = aimed.length === us.length && aimed.length > 1 ? '我方全體' : aimed.map(u => u.name).join('、');
     // 錄影實測：對手道具類招式約 4.1 秒；對手拍組招式只有「要認真了！」橫幅算時間，約 1.5 秒
     state.lastFoeAnim = isSync ? state.cfg.foeSyncAnim : foeAnim(state, m.zh);
     state.foeActs.push({ pos, mon: e.mon, move: m.zh, sync: isSync, target: tgtTxt, fx: out, sec: state.lastFoeAnim });
@@ -2543,6 +2569,15 @@
     const anim = state.anim;
     state.anim = null;
     for (const u of dropped) fire(state, u, 'ownStatDrop', { actor: u });
+    // 「藉由防禦狀態使對手的招式無效時」：擋下的那對拍組防禦狀態解除，發揮招式自己的 onGuard 和被動的 protectGuard
+    for (const u of guards) {
+      const guard = guardOf(u);
+      u.protecting = null;
+      note(state, `${u.name}的防禦狀態解除了`);
+      const ctx = { actor: u, hitTargets: [pos], foeMoveType: m.typeKey, foeMoveCat: m.cat === '物理' ? 'phys' : 'spec' };
+      if (guard.onGuard) applyEffects(state, u, guard.onGuard, { ...ctx, source: guard.name });
+      fire(state, u, 'protectGuard', ctx);
+    }
     if (missed) for (const u of targets) fire(state, u, 'foeMiss', { actor: u, hitTargets: [pos] });
     else if (isAttack) takeHits(state, targets, pos, m, isSync);
     state.anim = anim;

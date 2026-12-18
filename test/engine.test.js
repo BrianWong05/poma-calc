@@ -8582,4 +8582,94 @@ t('瑪俐（2021夏季）怎麼能輸吶！：防禦提高時特防同等提高�
   assert.deepStrictEqual([after(2, 3), after(0, 0), after(-1, -2)], [[3, 2], [0, 0], [0, 0]]);
 });
 
+// ── 盤點第一大項之 6：防禦狀態（米莫莎的碉堡、廣域防守）──
+const MIMOSA = '10336000000';
+const GUARD_CELLS = ['防禦成功時防禦４↓Ｇ９', '防禦成功時特防４↓Ｇ９', '防禦成功時賦予物理增強(１)Ｇ９', '防禦成功時ＨＰ回復９', '防禦成功時賦予特殊增強(１)Ｇ９', '防禦成功時計數加速９'];
+const guardUp = (st, moveId) => { st.gauge = 99; return E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' }); };
+
+t('米莫莎 碉堡：防禦中只能再選碉堡解除；擋下對手的物理招式後解除，對手中毒，石盤和被動的「防禦成功時」發動', () => {
+  const st = duo(MIMOSA, { grid: cellsOf(MIMOSA, ...GUARD_CELLS) });
+  guardUp(st, 623);
+  const u = st.units[0];
+  assert.deepStrictEqual([u.protecting, u.uses[623]], [623, 1]);
+  const acts = E.availableActions(st, 0);
+  assert.deepStrictEqual(acts.filter(a => a.ok).map(a => a.move.id), [623]);   // 毒針、廣域防守、訓練家招式、太晶爆發、拍組招式都不行
+  assert.strictEqual(acts.find(a => a.move.id === 623).cost, 0);
+  for (const k of Object.keys(u.stages)) u.stages[k] = 0;
+  const team = st.units.filter(Boolean);
+  for (const x of team) Object.assign(x.upNext, { phys: 0, spec: 0 });
+  Object.assign(st, { syncCd: 5 });
+  u.uses[4047] = 1;
+  E.setAllyHp(st, u, 50);
+  const r = E.act(st, foeHit({ slot: 0 }));
+  assert.ok(r.events[0].includes('防禦狀態擋下了這一招'));
+  assert.deepStrictEqual([u.protecting, u.foeHits || 0, !!st.enemies.left.status.poison], [null, 0, true]);
+  assert.deepStrictEqual(Object.values(st.enemies).map(e => e.stages.spd), [-4, -4, -4]);
+  assert.ok(r.events.some(x => x.startsWith('［防禦成功時防禦４↓Ｇ９］')));   // 小剛的對手防禦不會降低
+  assert.deepStrictEqual(team.map(x => [x.upNext.phys, x.upNext.spec]), [[1, 1], [1, 1]]);
+  assert.deepStrictEqual([st.syncCd, u.uses[4047], u.hpPct], [4, 0, 70]);
+  // 擋下特殊招式：不會讓對手中毒
+  guardUp(st, 623);
+  E.act(st, foeHit({ slot: 0, foe: 'right' }, { cat: '特殊' }));
+  assert.deepStrictEqual([u.protecting, !!st.enemies.right.status.poison], [null, false]);
+});
+
+t('防禦狀態擋不下對手的拍組招式和變化招式；碉堡被全體招式打到時只擋自己', () => {
+  const st = duo(MIMOSA);
+  const u = st.units[0], mate = st.units[1];
+  guardUp(st, 623);
+  E.act(st, foeHit({ slot: 0, sync: true }));
+  E.act(st, foeHit({ slot: 0 }, { cat: '變化' }));
+  assert.strictEqual(u.protecting, 623);
+  E.act(st, foeHit({ slot: 0, all: undefined }, { target: '全體' }));
+  assert.deepStrictEqual([u.protecting, u.foeHits || 0, mate.foeHits || 0], [null, 0, 1]);
+});
+
+t('米莫莎 廣域防守：只擋以我方全體為對象的招式，擋下時我方全體都不受影響', () => {
+  const st = duo(MIMOSA);
+  const u = st.units[0], mate = st.units[1];
+  guardUp(st, 469);
+  E.act(st, foeHit({ slot: 0 }));   // 單體招式照樣打到
+  assert.deepStrictEqual([u.protecting, u.foeHits || 0], [469, 1]);
+  E.act(st, foeHit({ slot: 0, all: undefined }, { target: '全體' }));
+  assert.deepStrictEqual([u.protecting, u.foeHits, mate.foeHits || 0], [null, 1, 0]);
+});
+
+t('防禦狀態：擋下的拍組不受招式和館主被動的追加效果影響；廣域防守擋下時整招都沒有效果', () => {
+  const rockSlide = { kind: 'foe', foe: 'center', slot: 0, move: G.leaders.find(l => l.key === 'brock').npcs.center.moves.find(m => m.zh === '岩崩') };   // 全體、30% 畏縮；中央的被動讓速度 −1
+  const effects = guard => {
+    const st = duo(MIMOSA);
+    st.cfg.chanceAssume = 'apply';
+    st.setup.round = 2;
+    guardUp(st, guard);
+    E.act(st, rockSlide);
+    return [st.units[0].stages.spe, ...st.units.filter(Boolean).map(u => !!u.status.flinch)];   // 大吾的速度不會降低，只看畏縮
+  };
+  assert.deepStrictEqual(effects(623), [0, false, true]);
+  assert.deepStrictEqual(effects(469), [0, false, false]);
+  // 對手自己的追加效果：還打到其他拍組就照樣發揮，整招被擋下就沒有
+  const selfBuff = guard => {
+    const st = duo(MIMOSA);
+    st.setup.gym = { ...st.setup.gym, enemyMoveFx: { ...st.setup.gym.enemyMoveFx, 測試: [{ who: 'foeTeam', stat: 'atk', n: 1 }] } };
+    guardUp(st, guard);
+    E.act(st, foeHit({ slot: 0, all: undefined }, { target: '全體' }));
+    return st.enemies.left.stages.atk || 0;
+  };
+  assert.deepStrictEqual([selfBuff(623), selfBuff(469)], [1, 0]);
+});
+
+t('防禦狀態：再次使用同一招只解除，不耗計量槽和次數；次數用完時仍可解除', () => {
+  const st = duo(MIMOSA);
+  const u = st.units[0];
+  guardUp(st, 623);
+  st.gauge = 0;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 623, target: 'center' });
+  assert.deepStrictEqual([r.protectReleased, u.protecting, u.uses[623], r.waits || 0], [true, null, 1, 0]);
+  guardUp(st, 623);
+  assert.strictEqual(u.uses[623], 2);
+  assert.ok(E.availableActions(st, 0).find(a => a.move.id === 623).ok);
+  assert.deepStrictEqual(guardUp(st, 623).warn, []);
+  assert.strictEqual(u.protecting, null);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
