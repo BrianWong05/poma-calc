@@ -496,6 +496,10 @@ button.hex:focus-visible::before { inset: 4px; }
   .calc-tabs { position: static; }
   .tally-sum span:first-child b { font-size: 1.25rem; }
 }
+.stage-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; flex-basis: 100%; font-size: var(--text-sm); color: var(--color-muted); }
+.stage-summary span { padding: .125rem .5rem; border-radius: var(--radius-pill); background: var(--color-fill); }
+.up { color: var(--color-accent); }
+.down { color: var(--color-warn); }
 </style>
 </head>
 <body>
@@ -882,7 +886,8 @@ function rulesLine(R) {
   const set = list => { S.rules = list.length === b.length && list.every(c => b.includes(c)) ? null : RULE_ORDER.filter(c => list.includes(c)); };
   const baseMode = S.config.seRuleMode || E.DEFAULT_CONFIG.seRuleMode;
   const rest = RULE_ORDER.filter(c => !cur.includes(c));
-  return h('div', { class: 'rules' }, h('span', null, '特殊規則'),
+  return more('gym:rules', '特殊規則', (S.rules ? '自訂・' : '') + '已套用 ' + cur.length + ' 項', () =>
+    h('div', { class: 'rules' },
     sets.length > 1 ? sel('battle:ruleSet', '這一輪的規則是哪一組', Math.min(S.ruleSet, sets.length - 1), sets.map((s, i) => [i, `第 ${i + 1} 組`]), v => { S.ruleSet = Number(v); S.rules = null; }, true) : null,
     cur.length ? cur.map(c => {
       const del = h('button', { type: 'button', class: 'btn', 'aria-label': `移除規則：${zh(c)}`, 'data-fk': `rules:del:${c}`,
@@ -893,14 +898,14 @@ function rulesLine(R) {
     }) : h('span', null, '無'),
     rest.length ? sel('rules:add', '加一條特殊規則', '', [['', '加一條規則'], ...rest.map(c => [c, zh(c)])], v => { if (v) set([...cur, v]); }, true) : null,
     S.rules ? h('small', null, `這一輪原本是 ${b.length ? b.map(zh).join('、') : '無'}`) : null,
-    cur.includes('C') ? h('span', null, '計量槽上限不影響這一頁的傷害。') : null);
+    cur.includes('C') ? h('span', null, '計量槽上限不影響這一頁的傷害。') : null));
 }
 
 // ── 對手一欄 ──
 function stageRules(label, notes, ...details) {
   return h('section', { class: 'tower-rules', 'aria-label': label },
-    h('h3', null, notes.length ? '特殊規則' : '無特殊規則'),
-    notes.length ? h('ul', null, notes.map(note => h('li', null, note))) : null,
+    notes.length ? more(S.mode + ':rules', '特殊規則', '已套用 ' + notes.length + ' 項',
+      () => h('ul', null, notes.map(note => h('li', null, note)))) : h('h3', null, '無特殊規則'),
     details);
 }
 
@@ -1245,6 +1250,21 @@ function legacyBoostNotice() {
     }) }, '清除舊開場增強'));
 }
 
+const stageLabels = { atk: '攻擊', spa: '特攻', def: '防禦', spd: '特防', spe: '速度', acc: '命中率', eva: '閃避率', crit: '要害等級' };
+function stageSummary(stages) {
+  if (!stages) return null;
+  const chips = [];
+  function add(who, label, n) {
+    if (n) chips.push(h('span', { class: n < 0 ? 'down' : 'up' }, who + ' ' + label + (n < 0 ? ' ↓' : ' ↑') + Math.abs(n)));
+  }
+  for (const [key, label] of Object.entries(stageLabels)) add('我方', label, stages.actor[key]);
+  for (const [p, foe] of Object.entries(stages.foes)) {
+    for (const key of ['def', 'spd']) add(POS_ZH[p], stageLabels[key], foe[key]);
+    for (const [type, n] of Object.entries(foe.rebuff)) add(POS_ZH[p], E.TYPE_ZH[type] + '抵抗', n);
+  }
+  return chips.length ? h('div', { class: 'stage-summary' }, '出招前', chips) : null;
+}
+
 function actionActorStatus(s, idx) {
   const { action: a, beforeActor: before, beforeBoosts } = s;
   const prefix = `act:${a.id}:actor`, name = `第 ${idx + 1} 筆・${s.unit.name}`;
@@ -1263,7 +1283,7 @@ function actionActorStatus(s, idx) {
       [['inherit', `沿用（${inherited ? '有' : '無'}）`], ['true', '有'], ['false', '無']],
       v => setOverride(key, v === 'inherit' ? null : v === 'true')));
   }
-  const labels = { atk: '攻擊', spa: '特攻', def: '防禦', spd: '特防', spe: '速度', acc: '命中率', eva: '閃避率', crit: '要害等級' };
+
   const inherited = before.status.find(k => M.AILMENTS.includes(k));
   // 拍組招式後才太晶化的拍組：還沒太晶化時可以在這一筆之前手動太晶化（之後的行動都維持太晶化）
   const teraKey = `${prefix}:tera`;
@@ -1295,7 +1315,7 @@ function actionActorStatus(s, idx) {
     tera,
     mega,
     form,
-    h('div', { class: 'foe-fields' }, Object.entries(labels).map(([key, label]) => {
+    h('div', { class: 'foe-fields' }, Object.entries(stageLabels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
       const base = before.stages[key], override = overrides[key];
       const choices = Array.from({ length: max - min + 1 }, (_, i) => min + i)
@@ -1652,6 +1672,7 @@ function actRow(R, s, idx) {
     tg ? h('div', { class: 'tg' }, tg) : null,
     tools,
     attacks || flags.length ? h('div', { class: 'sum' },
+      stageSummary(s.activeStages),
       flags.length ? h('div', { class: 'flags' }, flags) : null,
       attacks ? h('div', { class: 'hits' + (hitPos.length > 1 ? ' is-all' : '') },
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),

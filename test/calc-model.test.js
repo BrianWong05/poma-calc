@@ -337,6 +337,10 @@ t('行動可調整防禦、特防與個別屬性抵抗，下一筆可指定零�
   const actions = [attack, change({ def: 3, spd: -2, rebuff: { fighting: 2 } }), change({ def: 0, rebuff: { fighting: 0 } })];
   const { steps, final } = M.run(ctx({ actions }));
   assert.ok(steps[1].hits.center.min < M.run(ctx({ actions: [attack, attack] })).steps[1].hits.center.min);
+  assert.strictEqual(steps[1].activeStages.foes.center.def, 3);
+  assert.strictEqual(steps[1].activeStages.foes.center.rebuff.fighting, 2);
+  assert.strictEqual(steps[2].activeStages.foes.center.def, 0);
+  assert.strictEqual(steps[2].activeStages.foes.center.spd, -2);
   assert.strictEqual(steps[2].beforeFoes.center.def, 3);
   assert.strictEqual(steps[2].beforeFoes.center.rebuff.fighting, 2);
   assert.strictEqual(final.enemies.center.stages.def, 0);
@@ -410,6 +414,7 @@ t('逐筆我方狀態：覆寫影響傷害、依拍組沿用，也可清除', ()
   assert.ok(burned[0].dmg < normal[0].dmg);
   assert.ok(!burned[0].beforeActor.status.includes('burn'));
   assert.ok(!burned[1].beforeActor.status.includes('burn'));
+  assert.strictEqual(burned[0].activeStages.actor.atk, 6);
   assert.strictEqual(burned[2].beforeActor.stages.atk, 6);
   assert.ok(burned[2].beforeActor.status.includes('burn'));
   assert.ok(burned[2].dmg < normal[2].dmg);

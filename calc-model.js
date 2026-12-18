@@ -392,11 +392,19 @@
         if (both) opt = actionsOf(u).find(o => o.key === opt.key);
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }
+      // 套用手動設定後、招式改變能力前，保留這一筆的實際階段。
+      const activeStages = opt && {
+        actor: { ...u.stages },
+        foes: Object.fromEntries(Object.keys(beforeFoes).map(p => {
+          const e = st.enemies[p];
+          return [p, { def: e.stages.def, spd: e.stages.spd, rebuff: { ...e.rebuff } }];
+        })),
+      };
       // 時間不走：畏縮、冰凍不用等，輪到自己行動就解除。讓引擎等的話，對手身上的畏縮會先過期
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages, hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging });
     }
     st.cfg.critAssume = critDefault;
