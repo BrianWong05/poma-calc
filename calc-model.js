@@ -311,14 +311,14 @@
     const dealt = { left: 0, center: 0, right: 0 };
     const steps = [];
     // 這次行動打到每隻對手的結果，順便加進累計
-    const readHits = res => {
-      const hits = {};
-      for (const hh of res.hits) {
-        hits[hh.pos] = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
-        dealt[hh.pos] += hits[hh.pos].dealt;
-      }
-      return hits;
+    const readHit = hh => {
+      const hit = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
+      dealt[hh.pos] += hit.dealt;
+      return hit;
     };
+    const readHits = res => Object.fromEntries(res.hits.map(hh => [hh.pos, readHit(hh)]));
+    // 被動的追加傷害（破滅之願等）：同一隻可能也被招式打到，另外列
+    const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name }));
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
       st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
@@ -396,7 +396,7 @@
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging });
     }
     st.cfg.critAssume = critDefault;

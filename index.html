@@ -1516,10 +1516,12 @@ function actRow(R, s, idx) {
         ...(o.aim === 'pick' ? [{ value: 'all', name: '打我方全體' }] : [])],
       v => { a.all = v === 'all'; if (!a.all) a.slot = v; }, '選擇目標') : null;
   // 要害機率是 0% 或 100% 時勾不勾都一樣，不給勾，直接寫結果
-  const pc = Object.values(s.hits).map(x => x.pCrit);
+  // 被動的追加傷害（破滅之願等）另外列在招式打到的對手後面，要害勾選也管它
+  const extras = s.extra || [];
+  const pc = [...Object.values(s.hits), ...extras].map(x => x.pCrit);
   const hitPos = POS.filter(p => s.hits[p]);
-  // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」。只進入等待攻擊的那一次不算
-  const attacks = o && (o.attack && !s.charging || hitPos.length > 0);
+  // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」、帶出追加傷害的變化招式。只進入等待攻擊的那一次不算
+  const attacks = o && (o.attack && !s.charging || hitPos.length > 0 || extras.length > 0);
   const fixed = pc.length > 0 && (pc.every(p => p >= 1) || pc.every(p => p <= 0));
   // 勾選框旁邊寫發生的機率：要害只看勾不勾會不一樣的目標（全體招式各目標不同時寫範圍），沒命中＝100% − 命中率
   const odds = t => h('small', { class: 'odds' }, t);
@@ -1538,7 +1540,7 @@ function actRow(R, s, idx) {
   // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列。只進入等待攻擊的那一筆，等待寫在下面的提示裡，不佔兩個名額
   const waiting = s.charging ? `進入等待攻擊狀態，再次選擇「${o.name}」才會攻擊` : null;
   const told = s.events.filter(t => !rollNotes.includes(t) && !(waiting && t.endsWith('進入等待攻擊狀態'))), shown = s.foe ? told : told.slice(0, 2);
-  const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
+  const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0) + extras.reduce((t, x) => t + (x.zero ? 0 : x.min), 0);
   // 傷害是 0 的原因（規則、目標已被打倒…）寫在數字下面，不用打開算式才知道；勾了沒命中的不用再寫一次
   const zeroWhy = [...new Set(hitPos.map(p => s.hits[p].zero).filter(z => z && z !== '沒命中'))].map(z => {
     const at = hitPos.filter(p => s.hits[p].zero === z);
@@ -1609,9 +1611,10 @@ function actRow(R, s, idx) {
     tg ? h('div', { class: 'tg' }, tg) : null,
     tools,
     attacks || flags.length ? h('div', { class: 'sum' },
-      attacks ? h('div', { class: 'hits' + (hitPos.length > 1 ? ' is-all' : '') },
+      attacks ? h('div', { class: 'hits' + (hitPos.length + extras.length > 1 ? ' is-all' : '') },
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
-        hitPos.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null,
+        extras.map(x => h('div', { class: 'hit' }, h('small', null, `${x.name}・${POS_ZH[x.pos]} ${R.foes[x.pos].mon}`), h('b', null, fmt(x.zero ? 0 : x.min)))),
+        hitPos.length + extras.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null,
       h('div', { class: 'flags' }, flags)) : null,
     s.warn.length || rollNotes.length || zeroWhy.length || waiting || !o?.attack && s.events.length ? h('div', { class: 'notes' },
       zeroWhy.map(t => h('p', null, t)),
@@ -1629,9 +1632,14 @@ function actRow(R, s, idx) {
           return h('p', { class: 'bd-t' }, `打${POS_ZH[p]}的${R.foes[p].mon}：`,
             h('span', { class: 'num' }, hit.zero || `${fmt(hit.min)}–${fmt(hit.max)}`));
         }),
-        hitPos.length > 1 ? h('p', { class: 'bd-t' }, `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式`) : null,
+        hitPos.length > 1 || lead && extras.length ? h('p', { class: 'bd-t' }, `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式`) : null,
         lead ? h('dl', { class: 'bd', 'aria-label': `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式` },
           s.hits[lead].lines.map(([k, t]) => [h('dt', null, k), h('dd', null, t)])) : null,
+        extras.map(x => h('p', { class: 'bd-t' }, `${x.name}打${POS_ZH[x.pos]}的${R.foes[x.pos].mon}：`,
+          h('span', { class: 'num' }, x.zero || `${fmt(x.min)}–${fmt(x.max)}`))),
+        extras.length ? h('p', { class: 'bd-t' }, `${extras[0].name}打${POS_ZH[extras[0].pos]} ${R.foes[extras[0].pos].mon}的傷害算式`) : null,
+        extras.length ? h('dl', { class: 'bd', 'aria-label': `${extras[0].name}打${POS_ZH[extras[0].pos]} ${R.foes[extras[0].pos].mon}的傷害算式` },
+          extras[0].lines.map(([k, t]) => [h('dt', null, k), h('dd', null, t)])) : null,
       ] },
     ].filter(Boolean)));
 }
