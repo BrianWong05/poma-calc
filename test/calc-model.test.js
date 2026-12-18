@@ -1160,4 +1160,9 @@ t('多個極巨化招式：每一招都排得進清單；舊的 key「max」照 
   assert.deepStrictEqual([first.after.field.weather, second.after.field.weather?.key], [null, 'sunny']);   // 極巨火爆讓天氣變成日照強烈
 });
 
+t('換型態後清單裡的拍組招式跟著換（小優（競技服）極巨飛衝後是飛行型態的拍組招式）', () => {
+  const ids = first => runWith('10243810000', [{ slot: 0, key: first, target: 'center' }, { slot: 0, key: 'sync', target: 'center' }]).steps.map(x => x.opt.move.id);
+  assert.deepStrictEqual([ids('max'), ids('max7007'), ids('max7005')], [[7050, 98800], [7007, 98900], [7005, 99000]]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
