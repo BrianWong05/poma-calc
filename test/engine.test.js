@@ -8109,4 +8109,25 @@ t('極巨化後的被動：有對我方用的極巨化招式時，「以對手�
   assert.deepStrictEqual(missing, []);
 });
 
+t('小優（競技服）：極巨飛衝後換成飛行型態、極巨拳鬥後換成格鬥型態，拍組招式和兩個被動跟著換', () => {
+  const GLORIA = '10243810000';
+  const after = (maxId, opts) => { const st = formBattle(GLORIA, opts); const r = maxId && maxBy(st, maxId); return [st, r]; };
+  const look = maxId => { const u = after(maxId)[0].units[0]; return [u.form, u.sync.id, u.sync.type, u.passives.map(p => p.id).join()]; };
+  const fire = [null, 98800, 'fire', '99012401,13015902,16014805'];
+  assert.deepStrictEqual([look(), look(7050)], [fire, fire]);
+  assert.deepStrictEqual(look(7007), ['flying', 98900, 'flying', '99012401,99010501,15013009']);
+  assert.deepStrictEqual(look(7005), ['fighting', 99000, 'fighting', '99012401,13030101,11013609']);
+  const events = after(7007)[1].events;
+  assert.ok(events.includes('［帕希歐的王牌］小優（競技服）拍組招式換成用華麗招式進攻之飛行衝擊'), events.join('；'));
+  // 飛行型態「快攻招式後計數加速２次９」：彈跳（快攻）後計數多減 2
+  const cut = maxId => { const [st] = after(maxId); st.syncCd = 10; useMove(st, 340); return 10 - st.syncCd; };
+  assert.strictEqual(cut(7007) - cut(7050), 2);
+  // 格鬥型態「必中化」：設定成會失手也命中
+  const lands = maxId => { const [st] = after(maxId); return E.act(st, { slot: 0, kind: 'move', moveId: 340, target: 'center', miss: true }).hits.some(h => h.d.avg > 0); };
+  assert.deepStrictEqual([lands(7050), lands(7005)], [false, true]);
+  // 綁在型態拍組招式上的石盤「威力+50」：換了型態才套用
+  const tile = (maxId, name) => { const [st] = after(maxId, { grid: cellsOf(GLORIA, name) }); return /石盤 50/.test(fxLines(st, st.units[0].sync)['基本威力']); };
+  assert.deepStrictEqual([tile(7050, '用華麗招式進攻之飛行衝擊：威力+50'), tile(7007, '用華麗招式進攻之飛行衝擊：威力+50'), tile(7005, '奪下勝利之格鬥衝擊：威力+50')], [false, true, true]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
