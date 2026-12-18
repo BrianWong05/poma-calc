@@ -409,7 +409,6 @@ button.hex:focus-visible::before { inset: 4px; }
 .after { margin-top: var(--space-2xs); padding-inline: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
 .after b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-base); color: var(--color-ink); }
 .addrow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-bottom: var(--space-2xs); }
-@media (min-width: 60rem) { .btn.jump { display: none; } }
 @media (max-width: 30rem) {
   .addrow .btn { flex: auto; padding-inline: .375rem; font-size: var(--text-sm); }
 }
@@ -453,6 +452,50 @@ button.hex:focus-visible::before { inset: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
+
+.page, .action-column { display: flex; flex-direction: column; }
+.page { min-height: 100dvh; }
+.calc-layout, .action-column { flex: 1; }
+.action-column { align-self: stretch; min-width: 0; }
+.action-dock { margin: auto 0 0; padding: .625rem .875rem calc(.625rem + env(safe-area-inset-bottom)); background: var(--color-card); border-radius: 1rem 1rem 0 0; box-shadow: 0 -4px 16px color-mix(in srgb, var(--color-shadow) 50%, transparent); }
+.action-column > .sec { padding-bottom: 1rem; }
+.tally { display: flex; flex-direction: column-reverse; gap: .375rem; }
+.tally-sum { align-items: baseline; justify-content: space-between; margin: 0; }
+.tally-sum, .hits { border-inline-start: 4px solid #46b4a1; padding-inline-start: 9px; }
+.tally-sum span:first-child b { font-size: 1.875rem; line-height: 1.1; }
+.bar i.mid { background: color-mix(in oklch, var(--color-accent), var(--color-muted) 55%); }
+.bar i.low { background: var(--color-warn); }
+.act > .face .n { min-width: 1.65rem; height: 1.65rem; font-size: 1rem; }
+.act > .mv .action-trigger { font-weight: 700; }
+.hits { margin-inline-start: auto; min-width: 0; }
+.hits:not(.is-all) .hit { align-items: center; gap: .875rem; }
+.hits:not(.is-all) small { font-size: .875rem; }
+.hits:not(.is-all) b { color: var(--color-ink); font-size: 1.6875rem; }
+.flags .chk { min-height: 44px; }
+.flags .chk:has(:checked) { color: var(--color-accent); }
+.calc-layout :is(.sec, .settings, .addrow)[hidden] { display: none; }
+@media (width < 60rem) {
+  .calc-layout { display: flex; flex-direction: column; }
+  .calc-tabs { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--color-paper); padding-block: .5rem; }
+  .calc-tabs button { min-height: 44px; border: 0; border-bottom: 3px solid var(--color-rule); background: transparent; color: var(--color-muted); font-weight: 600; cursor: pointer; }
+  .calc-tabs [aria-pressed=true] { color: var(--color-accent); border-color: currentColor; }
+  .calc-layout .sec { margin-top: .5rem; }
+  .settings { padding-bottom: 1rem; }
+  .action-dock { padding: .5rem .625rem calc(.5rem + env(safe-area-inset-bottom)); }
+  .tf-r { display: block; }
+  .tf-d { font-size: clamp(.8rem, 3.6vw, 1rem); overflow-wrap: anywhere; white-space: normal; }
+  .tally-foes { gap: .5rem; }
+  .act .flags { width: 100%; justify-content: space-between; column-gap: .375rem; }
+  .hits { width: 100%; }
+  .hits:not(.is-all) .hit { justify-content: space-between; }
+  .act .flags .chk { gap: .25rem; }
+  .addrow .btn { min-height: 44px; }
+  html { scroll-padding-block: 4rem 13rem; }
+}
+@media (max-height: 30rem) {
+  .calc-tabs { position: static; }
+  .tally-sum span:first-child b { font-size: 1.25rem; }
+}
 </style>
 </head>
 <body>
@@ -1609,10 +1652,10 @@ function actRow(R, s, idx) {
     tg ? h('div', { class: 'tg' }, tg) : null,
     tools,
     attacks || flags.length ? h('div', { class: 'sum' },
+      flags.length ? h('div', { class: 'flags' }, flags) : null,
       attacks ? h('div', { class: 'hits' + (hitPos.length > 1 ? ' is-all' : '') },
-        hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
-        hitPos.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null,
-      h('div', { class: 'flags' }, flags)) : null,
+        hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
+        hitPos.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null) : null,
     s.warn.length || rollNotes.length || zeroWhy.length || waiting || !o?.attack && s.events.length ? h('div', { class: 'notes' },
       zeroWhy.map(t => h('p', null, t)),
       rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
@@ -1644,10 +1687,10 @@ function tally(R) {
       const f = R.foes[p];
       if (f.maxHp === Infinity) return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p]), h('div', { class: 'tf-d' }, fmt(f.dealt)));
       return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p], h('span', { class: 'tf-mon' }, ' ' + f.mon)), h('div', { class: 'tf-d' }, fmt(f.dealt)),
-        h('div', { class: 'bar', role: 'img', 'aria-label': `剩餘 HP ${pct(f.hp / f.maxHp)}` }, h('i', { style: `width:${(f.hp / f.maxHp * 100).toFixed(2)}%` })),
-        h('div', { class: 'tf-r' }, `打掉 ${pct(f.dealt / f.maxHp)}・剩 ${pct(f.hp / f.maxHp)}`));
+        h('div', { class: 'bar', role: 'img', 'aria-label': `剩餘 HP ${pct(f.hp / f.maxHp)}` }, h('i', { class: f.hp <= f.maxHp * .2 ? "low" : f.hp <= f.maxHp * .5 ? "mid" : "", style: `width:${(f.hp / f.maxHp * 100).toFixed(2)}%` })),
+        h('div', { class: 'tf-r' }, h('span', { class: 'tf-mon' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`));
     })),
-    present.length > 1 || S.mode === 'gym' ? h('div', { class: 'tally-sum' }, h('span', null, '合計 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))) : null);
+    h('div', { class: 'tally-sum' }, h('span', null, '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
 }
 
 // 機率和隨機效果：計算頁只給三種組合，引擎的「有機率的追加效果」和「隨機抽選的效果」一起切
@@ -1690,6 +1733,9 @@ function addAction(R) {
 }
 
 // 畫不出來（例如分享連結帶來的資料這一頁不認得）也和算不出來一樣停在錯誤頁，可以復原或全部重設
+const compact = matchMedia('(width < 60rem)');
+let panel = 'foes';
+compact.addEventListener('change', render);
 function render() {
   try { draw(); } catch (err) { draw(err); }
 }
@@ -1726,16 +1772,9 @@ function draw(failed) {
     render();
     revealAction(S.actions.length - 1);
   }
-  function jump(label, selector) {
-    return h('button', { type: 'button', class: 'btn jump', onclick: () => {
-      const target = app.querySelector(selector);
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ block: 'start' });
-    } }, label);
-  }
   const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
   const header = [
-    top(h('div', { class: 'top-acts' }, jump('跳至行動', '.action-column'), NAV_ROW.matches ? resetButton : null)), shareAsk(), undoNote('top'), undoNote('team'),
+    top(h('div', { class: 'top-acts' }, NAV_ROW.matches ? resetButton : null)), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveNote];
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
@@ -1791,11 +1830,25 @@ function draw(failed) {
   const dock = h('div', { class: 'action-dock' },
     h('div', { class: 'addrow' },
       h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'acts:add', disabled: !canAct, onclick: () => appendAction(addAction) }, '＋我方行動'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !canAct || !POS.some(p => R.foes[p].present), onclick: () => appendAction(addFoeAction) }, '＋對手行動'),
-      jump('返回設定', '.settings')),
+      h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !canAct || !POS.some(p => R.foes[p].present), onclick: () => appendAction(addFoeAction) }, '＋對手行動')),
     tally(R));
   const settings = h('aside', { class: 'settings', tabindex: '-1', 'aria-label': '對手和我方' }, foes, allies);
-  app.replaceChildren(h('div', { class: 'page' }, header,
+  const tabs = compact.matches && h('div', { class: 'calc-tabs', role: 'group', 'aria-label': '計算步驟' },
+    [['foes', '對手設定'], ['allies', '我方隊伍'], ['actions', '行動計算']].map(([key, label]) =>
+      h('button', { type: 'button', 'data-fk': 'panel:' + key, 'aria-pressed': String(panel === key),
+        onclick: () => {
+          panel = key;
+          render();
+          window.scrollTo(0, 0);
+        } }, label)));
+  if (compact.matches) {
+    settings.hidden = panel === 'actions';
+    foes.hidden = panel !== 'foes';
+    allies.hidden = panel !== 'allies';
+    actions.hidden = panel !== 'actions';
+    dock.querySelector('.addrow').hidden = actions.hidden;
+  }
+  app.replaceChildren(h('div', { class: 'page' }, header, tabs,
     h('div', { class: 'calc-layout' }, settings,
       h('div', { class: 'action-column', tabindex: '-1' }, actions, dock))));
   settings.scrollTop = settingsScroll;
