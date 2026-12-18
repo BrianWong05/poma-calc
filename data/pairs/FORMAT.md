@@ -100,6 +100,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   onFirstHit: [Effect],             // only the first successful use of this move in the battle (首次使出此招式攻擊成功時)
   charges: true,                    // 「變成等待攻擊狀態。再次使用此招式時，將會解除等待攻擊狀態並且攻擊對手」: the first use only enters 等待攻擊 and pays the gauge; using it again attacks and costs no gauge. Nothing else can be used while waiting. The waiting use does not cut the sync countdown or set off 「招式後」 effects, but it does count toward 禁止替換 and 混亂 like any Pokémon move (untested in game)
   chargeUnless: 'sunny',            // the same, but while this Cond holds the move skips the waiting and attacks at once (「當天氣為日照強烈時，會跳過等待攻擊狀態直接使出攻擊」); needs no `charges`
+  freeIf: { k: 'terrain', type: 'grass' },   // 「當場地為青草場地時，不會消耗招式計量槽」: costs no gauge while this Cond holds, checked when the move is used. It then leaves 下次計量槽消耗０狀態 in place (a guess)
   onCharge: [Effect],               // 「變成等待攻擊狀態時，會…」: applied when the move enters 等待攻擊, not when it skips the waiting
   restoreUseIf: Cond,               // gives this limited move 1 use back when Cond holds (會幫此招式／自己的同步招式的使用次數回復１次). Checked after the use is spent, only when the move hits; a `restoreUse` in onHit would run before the use is spent
   onCrit: [Effect],                 // when the attack lands a critical hit (擊中對手要害時)
