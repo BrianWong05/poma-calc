@@ -1431,8 +1431,8 @@ function actRow(R, s, idx) {
   // 要害機率是 0% 或 100% 時勾不勾都一樣，不給勾，直接寫結果
   const pc = Object.values(s.hits).map(x => x.pCrit);
   const hitPos = POS.filter(p => s.hits[p]);
-  // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」
-  const attacks = o && (o.attack || hitPos.length > 0);
+  // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」。只進入等待攻擊的那一次不算
+  const attacks = o && (o.attack && !s.charging || hitPos.length > 0);
   const fixed = pc.length > 0 && (pc.every(p => p >= 1) || pc.every(p => p <= 0));
   // 勾選框旁邊寫發生的機率：要害只看勾不勾會不一樣的目標（全體招式各目標不同時寫範圍），沒命中＝100% − 命中率
   const odds = t => h('small', { class: 'odds' }, t);
@@ -1441,7 +1441,7 @@ function actRow(R, s, idx) {
   const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
     : chk(`act:${a.id}:crit`, ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
   // 必中的招式、拍組招式、極巨化招式不會沒命中，不給勾
-  const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
+  const miss = o && o.canMiss && !s.charging ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
   const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
   if (s.foeMovePhys) foeTypes.push(chk(`act:${a.id}:foePhys`, '物理招式', a.foeMovePhys === true, v => { if (v) a.foeMovePhys = true; else delete a.foeMovePhys; }));
@@ -1524,10 +1524,11 @@ function actRow(R, s, idx) {
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
         hitPos.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null,
       h('div', { class: 'flags' }, flags)) : null,
-    s.warn.length || rollNotes.length || zeroWhy.length || (!o || !o.attack) && s.events.length ? h('div', { class: 'notes' },
+    s.warn.length || rollNotes.length || zeroWhy.length || (!o || !o.attack || s.charging) && s.events.length ? h('div', { class: 'notes' },
       zeroWhy.map(t => h('p', null, t)),
       rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
-      (!o || !o.attack) && shown.length ? h('p', null, shown.join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
+      (!o || !o.attack || s.charging) && shown.length ? h('p', null, shown.join('；')) : null,
+      s.charging ? h('p', null, `再次選擇「${o.name}」才會攻擊`) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
     toggles([
       o && s.beforeField ? actionField(R, s, idx) : null,
       s.beforeActor ? actionActorStatus(s, idx) : null,

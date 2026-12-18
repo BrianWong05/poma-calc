@@ -1143,4 +1143,11 @@ t('我方場地的減輕物理／特殊傷害狀態：開場讀得到、可以�
   assert.ok(none.dmg > 0 && Math.abs(both.dmg - none.dmg * 2) <= 4, `${both.dmg} ${none.dmg}`);
 });
 
+t('等待攻擊：只進入等待的那一筆標成 charging、沒有傷害；再選一次才攻擊（美極套裝N 冰凍伏特）', () => {
+  const ice = { slot: 0, key: 'm553', target: 'center' };
+  const s = runWith('10089100000', [ice, ice]).steps;
+  assert.deepStrictEqual(s.map(x => [x.charging, Object.keys(x.hits).length > 0]), [[true, false], [false, true]]);
+  assert.ok(s[0].events.some(x => x.endsWith('進入等待攻擊狀態')));
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

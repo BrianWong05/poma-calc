@@ -2152,6 +2152,7 @@
       if (confused) confused.acts--;
       countRestrained(state, u);   // 等待攻擊的那一次也是使出寶可夢招式
       advanceTime(state, animFor(state, u, move).sec, true);
+      res.charging = true;
       res.foeActs = state.foeActs.slice();
       res.t1 = state.t;
       res.events = state.events.slice();

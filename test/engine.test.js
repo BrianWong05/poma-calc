@@ -7971,50 +7971,61 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
 t('變成等待攻擊狀態時：美極套裝N 冰凍伏特第一次只進入等待，石盤「等待時賦予物理增強」下次物理 +1，再次使用時攻擊並用掉', () => {
   // 第三場不裝石盤，等待時手動給一階：攻擊的傷害要和石盤給的完全一樣（只加一次）
   const sts = [...gridPair('10089100000', 1008910007), gridBattle('10089100000', [])].map(tough);
-  const state = () => sts.slice(0, 2).map(b => [b.units[0].chargingMove, b.units[0].upNext.phys || 0]);
+  const chargeAndBoost = () => sts.slice(0, 2).map(b => [b.units[0].chargingMove, b.units[0].upNext.phys || 0]);
   assert.deepStrictEqual(sts.map(b => useMove(b, 553).hits.length), [0, 0, 0]);
-  assert.deepStrictEqual(state(), [[553, 1], [553, 0]]);
+  assert.deepStrictEqual(chargeAndBoost(), [[553, 1], [553, 0]]);
   sts[2].units[0].upNext.phys = 1;
   const [up, plain, manual] = sts.map(b => useMove(b, 553).hits[0].d.avg);
-  assert.deepStrictEqual(state(), [[null, 0], [null, 0]]);
+  assert.deepStrictEqual(chargeAndBoost(), [[null, 0], [null, 0]]);
   assert(up > plain);
   assert.strictEqual(up, manual);
 });
 
-t('變成等待攻擊狀態時：美月（阿羅拉）幽魂流星光束特攻 +1（onCharge）、石盤下次特殊 +1；有鬥陣跳過等待時都不發生', () => {
-  const run = (cells, circle) => {
+t('變成等待攻擊狀態時：美月（阿羅拉）幽魂流星光束特攻 +1（onCharge）、石盤下次特殊 +1，再次使用時攻擊並用掉；有鬥陣跳過等待時都不發生', () => {
+  // manual：不裝石盤，等待時手動給一階；攻擊的傷害要和石盤給的完全一樣（只加一次）
+  const run = (cells, circle, manual) => {
     const st = tough(gridBattle('10123800000', cells));
     st.units[0].stages.spa = 1;   // 開放條件：自己的特攻處於提高狀態時
     if (circle) st.field.circles.kanto_phys = { key: 'kanto_phys' };
     const hit = useMove(st, 6074).hits.length > 0;
     const got = [hit, st.units[0].stages.spa, st.units[0].upNext.spec || 0];
-    if (!hit) got.push(useMove(st, 6074).hits.length > 0, st.units[0].stages.spa);   // 再次使用：攻擊，特攻不再提高
-    return got;
+    if (manual) st.units[0].upNext.spec = 1;
+    if (hit) return got;
+    const res = useMove(st, 6074);   // 再次使用：攻擊，特攻不再提高，下次特殊增強用掉
+    return [...got, res.hits.length > 0, st.units[0].stages.spa, st.units[0].upNext.spec || 0, res.hits[0].d.avg];
   };
-  assert.deepStrictEqual([run([1012380051], false), run([], false), run([1012380051], true)], [[false, 2, 1, true, 2], [false, 2, 0, true, 2], [true, 1, 0]]);
+  const tile = run([1012380051]), plain = run([]), manual = run([], false, true);
+  assert.deepStrictEqual([tile.slice(0, 6), plain.slice(0, 6), run([1012380051], true)], [[false, 2, 1, true, 2, 0], [false, 2, 0, true, 2, 0], [true, 1, 0]]);
+  assert(tile[6] > plain[6]);
+  assert.strictEqual(tile[6], manual[6]);
 });
 
-t('說明寫到「變成等待攻擊狀態」的招式和「變成等待…時」的石盤都有編碼', () => {
+t('說明寫到「等待攻擊狀態」「等待出招狀態」的招式、被動和石盤都有編碼（只影響受到傷害的除外）', () => {
   const got = [], done = new Set();
   const walk = (o, acc) => { if (!o || typeof o !== 'object') return acc; if (typeof o.desc === 'string') acc.push(o); for (const v of Object.values(o)) walk(v, acc); return acc; };
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(n => /^\d+\.js$/.test(n))) {
     const p = require('../data/pairs/' + f);
     for (const o of walk(p, [])) {
-      if (!/變成等待攻擊狀態。|變成等待出招狀態或等待攻擊狀態時/.test(o.desc)) continue;
+      if (!/等待(攻擊|出招)狀態/.test(o.desc)) continue;
       const where = `${p.short} ${o.name}`;
       if (done.has(where)) continue;
       done.add(where);
       const triggers = (o.effect || o).triggers || [];
-      got.push([where, [o.charges && 'charges', o.chargeUnless && 'chargeUnless', o.onCharge && 'onCharge', triggers.some(tr => tr.on === 'charge') && 'on charge'].filter(Boolean).join('+') || '無']);
+      got.push([where, [o.charges && 'charges', o.chargeUnless && 'chargeUnless', o.onCharge && 'onCharge', o.lockedUntilOwnMove && 'lockedUntilOwnMove',
+        ...triggers.map(tr => 'on ' + tr.on)].filter(Boolean).join('+') || '無']);
     }
   }
   assert.deepStrictEqual(got.sort(), [
     ['風露（2025夏季） 晴陽日光束', 'chargeUnless'],
     ['鬥也（冠軍） 極寒冷焰・零', 'chargeUnless'],
     ['美極套裝N 冰凍伏特', 'charges'],
+    ['美極套裝N 共鳴戰吼', 'lockedUntilOwnMove'],   // 開放條件「變成等待攻擊狀態時」：冰凍伏特打完才開放，等待中不能做其他行動，結果相同
+    ['美極套裝N 等待攻擊時計數加速２次９', 'on afterAttackHit'],
     ['美極套裝N 等待時賦予物理增強(１)９', 'on charge'],
+    ['美極套裝N 等待中寶可夢招式及拍組招式傷害↓５', '無'],   // 只影響我方受到的傷害
     ['美極套裝露莎米奈（異裝） 流星光束・浮月', '無'],   // 引擎當作一直挺住：一直跳過等待（見招式 notes）
     ['美月（阿羅拉） 幽魂流星光束', 'chargeUnless+onCharge'],
+    ['美月（阿羅拉） 等待中寶可夢招式及拍組招式傷害↓５', '無'],   // 只影響我方受到的傷害
     ['美月（阿羅拉） 等待時賦予特殊增強(１)９', 'on charge'],
     ['赤焰松 日光束', 'chargeUnless'],
     ['蓋伊 日光束・四式', 'chargeUnless'],
