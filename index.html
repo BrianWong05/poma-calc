@@ -498,6 +498,7 @@ button.hex:focus-visible::before { inset: 4px; }
 }
 .stage-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; flex-basis: 100%; font-size: var(--text-sm); color: var(--color-muted); }
 .stage-summary span { padding: .125rem .5rem; border-radius: var(--radius-pill); background: var(--color-fill); }
+.stage-summary .ignored { color: var(--color-muted); }
 .up { color: var(--color-accent); }
 .down { color: var(--color-warn); }
 .grip { display: grid; place-items: center; width: 2rem; min-height: var(--ctl-h); font-size: 1.4rem; color: var(--color-muted); cursor: grab; touch-action: none; user-select: none; }
@@ -1270,12 +1271,13 @@ const stageLabels = { atk: '攻擊', spa: '特攻', def: '防禦', spd: '特防'
 function stageSummary(stages) {
   if (!stages) return null;
   const chips = [];
-  function add(who, label, n) {
-    if (n) chips.push(h('span', { class: n < 0 ? 'down' : 'up' }, who + ' ' + label + (n < 0 ? ' ↓' : ' ↑') + Math.abs(n)));
+  // why：要害或招式效果讓公式沒算這個階段，照列但改成灰色並註明
+  function add(who, label, n, why) {
+    if (n) chips.push(h('span', { class: why ? 'ignored' : n < 0 ? 'down' : 'up' }, who + ' ' + label + (n < 0 ? ' ↓' : ' ↑') + Math.abs(n) + (why ? ` ${why}不計` : '')));
   }
-  for (const [key, label] of Object.entries(stageLabels)) add('我方', label, stages.actor[key]);
+  for (const [key, label] of Object.entries(stageLabels)) add('我方', label, stages.actor[key], stages.ignored.actor[key]);
   for (const [p, foe] of Object.entries(stages.foes)) {
-    for (const key of ['def', 'spd']) add(POS_ZH[p], stageLabels[key], foe[key]);
+    for (const key of ['def', 'spd']) add(POS_ZH[p], stageLabels[key], foe[key], stages.ignored.foes[p]?.[key]);
     for (const [type, n] of Object.entries(foe.rebuff)) add(POS_ZH[p], E.TYPE_ZH[type] + '抵抗', n);
   }
   return chips.length ? h('div', { class: 'stage-summary' }, '出招前', chips) : null;

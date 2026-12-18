@@ -1789,6 +1789,8 @@
       zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: maxHits || move.hits || move.hitCount || 1,
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
       noCrit: nc ? { min: nc.min, max: nc.max, avg: Math.round(nc.avg) } : null,
+      // 公式實際用的階段（和上面「攻擊方／防禦方」同一種情形）：要害或招式效果可能讓某些階段不算
+      usedStages: { crit: show === cr, sk: show.st.sk, aStage: show.st.aStage, dk: show.st.dk, dStage: show.st.dStage },
     };
   }
 
@@ -2214,6 +2216,8 @@
     }
     // 「…後攻擊」：這些效果在傷害之前發揮（奪走對手提高的能力後攻擊），沒命中的對手不算
     if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: tg.filter(p => !missedAt(p)), hit: !missed, missed });
+    // 傷害當下的能力階段（等計量槽時對手出招、beforeHit 都可能改過），計算頁的「出招前」照這個列
+    res.stagesAtHit = { actor: { ...u.stages }, foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { def: e.stages.def, spd: e.stages.spd, rebuff: { ...e.rebuff } }])) };
     const hitTargets = [];
     let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
     if (isAttack && n) {

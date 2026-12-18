@@ -348,6 +348,30 @@ t('行動可調整防禦、特防與個別屬性抵抗，下一筆可指定零�
   assert.strictEqual(final.enemies.center.rebuff.fighting, 0);
 });
 
+t('出招前階段：照傷害當下的階段，奪走能力後攻擊的招式顯示奪走後的階段', () => {
+  const MK = '10012100000';   // 美極套裝可爾妮＆瑪夏多，暗影偷盜（m672）奪走對手提高的能力後攻擊
+  const pairs = { ...PAIRS, [MK]: require(path.join(root, 'data', 'pairs', MK + '.js')) };
+  const steal = { slot: 1, key: 'm672', target: 'center', foes: { center: { def: 3 } } };
+  const run = acts => M.run(ctx({ pairs, team: [null, { pairId: MK, level: 200, moveLevel: 5 }, null], actions: acts })).steps[0];
+  const step = run([steal]);
+  assert.strictEqual(step.activeStages.foes.center.def, 0);
+  assert.strictEqual(step.activeStages.actor.def, 3);
+  assert.strictEqual(step.dmg, run([{ ...steal, foes: { center: { def: 0 } } }]).dmg);
+});
+
+t('出招前階段：要害不計對手防禦提升和自己的攻擊下降，招式無視防禦提升也標出來', () => {
+  const punch = over => M.run(ctx({ actions: [{ slot: 1, key: 'm223', target: 'center', foes: { center: { def: 3 } }, actor: { atk: -2 }, ...over }] })).steps[0].activeStages;
+  const crit = punch({ crit: '1' });
+  assert.strictEqual(crit.foes.center.def, 3);
+  assert.deepStrictEqual(crit.ignored, { actor: { atk: '要害' }, foes: { center: { def: '要害' } } });
+  assert.deepStrictEqual(punch({ crit: '0' }).ignored, { actor: {}, foes: {} });
+  const BW = '10102900000';   // 白露（冠軍）＆畢力吉翁，聖劍（m533）無視對手提高的防禦
+  const pairs = { ...PAIRS, [BW]: require(path.join(root, 'data', 'pairs', BW + '.js')) };
+  const sword = M.run(ctx({ pairs, team: [null, { pairId: BW, level: 200, moveLevel: 5 }, null],
+    actions: [{ slot: 1, key: 'm533', target: 'center', crit: '0', foes: { center: { def: 3 } } }] })).steps[0].activeStages;
+  assert.deepStrictEqual(sword.ignored, { actor: {}, foes: { center: { def: '招式' } } });
+});
+
 t('清除異常或單項妨害時保留其他效果', () => {
   const step = center => ({ slot: 1, key: 'm8221', foes: { center } });
   const r = one({ foes: { center: { ailment: 'burn', trap: true, confusion: true } },
