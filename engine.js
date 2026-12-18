@@ -2083,7 +2083,7 @@
       return res;
     }
     const kind = kindOf(move);
-    const charging = move.chargeUnless && !u.chargingMove && !checkCond(state, u, move.chargeUnless, {});
+    const charging = (move.charges || move.chargeUnless) && !u.chargingMove && !(move.chargeUnless && checkCond(state, u, move.chargeUnless, {}));
     const releasingCharge = u.chargingMove === move.id;
     res.move = move; res.kind = kind;
     const cfg = state.cfg;
@@ -2145,6 +2145,10 @@
     if (charging) {
       u.chargingMove = move.id;
       note(state, `${u.name}進入等待攻擊狀態`);
+      // 「變成等待攻擊狀態時…」：招式自己的效果（onCharge），和「變成等待出招狀態或等待攻擊狀態時」的被動（charge）
+      const chargeCtx = { actor: u, kind, move, form, hpPct, target: action.target, hitTargets: [], hit: false };
+      if (move.onCharge) applyEffects(state, u, move.onCharge, chargeCtx);
+      fire(state, u, 'charge', chargeCtx);
       if (confused) confused.acts--;
       countRestrained(state, u);   // 等待攻擊的那一次也是使出寶可夢招式
       advanceTime(state, animFor(state, u, move).sec, true);

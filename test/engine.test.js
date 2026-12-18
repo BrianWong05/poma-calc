@@ -2588,7 +2588,7 @@ t('主被動：北尚招式後特攻+2、擊中要害率+1；雅典娜的威懾�
   for (const e of Object.values(ariana.enemies)) assert.deepStrictEqual([e.stages.atk, e.stages.spa], [-2, -2], e.mon);
   for (const e of Object.values(ariana0.enemies)) assert.deepStrictEqual([e.stages.atk || 0, e.stages.spa || 0], [0, 0], e.mon);
   const n = passivePair('10089100000', 15012309);
-  for (const b of n) useMove(b, 553);
+  for (const b of n) { useMove(b, 553); useMove(b, 553); }   // 第一次進入等待攻擊，再次使用才攻擊
   assert.strictEqual(n[1].syncCd - n[0].syncCd, 2);
 });
 
@@ -5665,8 +5665,9 @@ t('開放條件看自己、隊友或對手的狀態：北尚、南廈、小陽�
   const JACQ = stages => locked('10298000000', 6054, st => { setStages(st.units[0], 0); Object.assign(st.units[0].stages, stages); });
   assert.deepStrictEqual([{ atk: 6, spa: 3, crit: 3 }, { atk: 6, spa: 3, eva: 1 }, { atk: 6, spa: 4, def: -6 }].map(JACQ), [true, false, false]);
   assert.deepStrictEqual([null, st => E.megaEvolve(st, st.units[0]), st => E.megaEvolve(st, st.units[1]), st => { E.megaEvolve(st, st.units[1]); E.faintAllies(st, [1]); }].map(set => locked('10128100000', 6003, set)), [true, false, false, false]);
-  const n = (...uses) => lockedAfter('10089100000', 6004, uses);   // 冰凍伏特：變成等待攻擊狀態
-  assert.deepStrictEqual([n(), n([58]), n([553]), n([553], [6004])], [true, true, false, true]);
+  // 冰凍伏特：變成等待攻擊狀態。引擎在再次使用、攻擊之後才開放；等待中不能使出其他招式，結果相同
+  const n = (...uses) => lockedAfter('10089100000', 6004, uses);
+  assert.deepStrictEqual([n(), n([58]), n([553]), n([553], [553]), n([553], [553], [6004])], [true, true, true, false, true]);
 });
 
 t('瑪俐（學院）：有文柚果時連續攻擊 5 次，我方累計的命中次數也加 5 次', () => {
@@ -7965,5 +7966,59 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     ].sort());
   });
 }
+
+// 「變成等待攻擊狀態時…」：招式自己的 onCharge，和「變成等待出招狀態或等待攻擊狀態時」的被動（on: 'charge'）
+t('變成等待攻擊狀態時：美極套裝N 冰凍伏特第一次只進入等待，石盤「等待時賦予物理增強」下次物理 +1，再次使用時攻擊並用掉', () => {
+  // 第三場不裝石盤，等待時手動給一階：攻擊的傷害要和石盤給的完全一樣（只加一次）
+  const sts = [...gridPair('10089100000', 1008910007), gridBattle('10089100000', [])].map(tough);
+  const state = () => sts.slice(0, 2).map(b => [b.units[0].chargingMove, b.units[0].upNext.phys || 0]);
+  assert.deepStrictEqual(sts.map(b => useMove(b, 553).hits.length), [0, 0, 0]);
+  assert.deepStrictEqual(state(), [[553, 1], [553, 0]]);
+  sts[2].units[0].upNext.phys = 1;
+  const [up, plain, manual] = sts.map(b => useMove(b, 553).hits[0].d.avg);
+  assert.deepStrictEqual(state(), [[null, 0], [null, 0]]);
+  assert(up > plain);
+  assert.strictEqual(up, manual);
+});
+
+t('變成等待攻擊狀態時：美月（阿羅拉）幽魂流星光束特攻 +1（onCharge）、石盤下次特殊 +1；有鬥陣跳過等待時都不發生', () => {
+  const run = (cells, circle) => {
+    const st = tough(gridBattle('10123800000', cells));
+    st.units[0].stages.spa = 1;   // 開放條件：自己的特攻處於提高狀態時
+    if (circle) st.field.circles.kanto_phys = { key: 'kanto_phys' };
+    const hit = useMove(st, 6074).hits.length > 0;
+    const got = [hit, st.units[0].stages.spa, st.units[0].upNext.spec || 0];
+    if (!hit) got.push(useMove(st, 6074).hits.length > 0, st.units[0].stages.spa);   // 再次使用：攻擊，特攻不再提高
+    return got;
+  };
+  assert.deepStrictEqual([run([1012380051], false), run([], false), run([1012380051], true)], [[false, 2, 1, true, 2], [false, 2, 0, true, 2], [true, 1, 0]]);
+});
+
+t('說明寫到「變成等待攻擊狀態」的招式和「變成等待…時」的石盤都有編碼', () => {
+  const got = [], done = new Set();
+  const walk = (o, acc) => { if (!o || typeof o !== 'object') return acc; if (typeof o.desc === 'string') acc.push(o); for (const v of Object.values(o)) walk(v, acc); return acc; };
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(n => /^\d+\.js$/.test(n))) {
+    const p = require('../data/pairs/' + f);
+    for (const o of walk(p, [])) {
+      if (!/變成等待攻擊狀態。|變成等待出招狀態或等待攻擊狀態時/.test(o.desc)) continue;
+      const where = `${p.short} ${o.name}`;
+      if (done.has(where)) continue;
+      done.add(where);
+      const triggers = (o.effect || o).triggers || [];
+      got.push([where, [o.charges && 'charges', o.chargeUnless && 'chargeUnless', o.onCharge && 'onCharge', triggers.some(tr => tr.on === 'charge') && 'on charge'].filter(Boolean).join('+') || '無']);
+    }
+  }
+  assert.deepStrictEqual(got.sort(), [
+    ['風露（2025夏季） 晴陽日光束', 'chargeUnless'],
+    ['鬥也（冠軍） 極寒冷焰・零', 'chargeUnless'],
+    ['美極套裝N 冰凍伏特', 'charges'],
+    ['美極套裝N 等待時賦予物理增強(１)９', 'on charge'],
+    ['美極套裝露莎米奈（異裝） 流星光束・浮月', '無'],   // 引擎當作一直挺住：一直跳過等待（見招式 notes）
+    ['美月（阿羅拉） 幽魂流星光束', 'chargeUnless+onCharge'],
+    ['美月（阿羅拉） 等待時賦予特殊增強(１)９', 'on charge'],
+    ['赤焰松 日光束', 'chargeUnless'],
+    ['蓋伊 日光束・四式', 'chargeUnless'],
+  ].sort());
+});
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
