@@ -1165,4 +1165,15 @@ t('換型態後清單裡的拍組招式跟著換（小優（競技服）極巨�
   assert.deepStrictEqual([ids('max'), ids('max7007'), ids('max7005')], [[7050, 98800], [7007, 98900], [7005, 99000]]);
 });
 
+t('被動的追加傷害另外列在 step.extra，加進累計，不蓋掉招式本身打同一隻的傷害', () => {
+  const DAWN = '10116410000';   // 小光（2023新春）：以對手為對象的寶可夢招式後打目標
+  const pairs = { ...PAIRS, [DAWN]: require(path.join(root, 'data', 'pairs', DAWN + '.js')) };
+  const r = M.run(ctx({ pairs, round: 1, team: [{ pairId: DAWN, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key: 'm8044', target: 'left' }] }));
+  const [s] = r.steps;
+  assert.deepStrictEqual([Object.keys(s.hits), s.extra.map(x => [x.name, x.pos])], [['left'], [['追加傷害', 'left']]]);
+  assert.ok(s.extra[0].dealt > 0 && s.extra[0].lines.length > 0);
+  assert.strictEqual(r.foes.left.dealt, s.hits.left.dealt + s.extra[0].dealt);
+  assert.strictEqual(r.total, s.dmg);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
