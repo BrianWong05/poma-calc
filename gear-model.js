@@ -128,7 +128,8 @@
    * base／field＝開場的、實際拿來算的場上 { weather, terrain, zone, circles }；regionCount＝隊伍裡每個地區有幾對（鬥陣的強度）；profile＝隊伍會打的屬性和分類。
    * boosts＝{ move: { up, seNext }, sync: { up, seNext } }：出招前的下次物理／特殊招式↑（照招式的分類）或下次拍組招式↑的階數、下次效果絕佳威力提升；沒填的照開場。
    * move／sync 的 before＝{ kind: 'phys'|'spec'|'sync', stages, seNext }：這一招開場本來的階數和下次效果絕佳。
-   * 傷害（dmg）是開場第一個行動、沒擊中要害、亂數最低，跟計算器格子裡的數字一樣；max 是亂數最高。rel＝跟最強那件比差多少（0＝最強，−0.05＝少 5%）。 */
+   * 傷害（dmg）是開場第一個行動、沒擊中要害、亂數最低，跟計算器格子裡的數字一樣；max 是亂數最高。rel＝跟最強那件比差多少（0＝最強，−0.05＝少 5%）。
+   * 等待攻擊的招式第一次只進入等待：算再次使用、攻擊的那一次（等待時的效果也算進去）。 */
   function compare(ctx) {
     const info = attacksOf(ctx);
     if (!info) return null;
@@ -144,8 +145,12 @@
       const key = `${act.key}|${t.atk}|${t.spa}|${t.move}|${t.sync}`;
       if (!memo.has(key)) {
         const team = ctx.team.map((s, i) => (i === ctx.slot ? withGear(s, t) : s));
-        const step = M.run(setup(ctx, act.type === 'stellar' ? null : act.type, team, [{ slot: ctx.slot, key: act.key, target: 'center', boosts: boostsOf(act) }])).steps[0], h = step.hits.center;
-        memo.set(key, { ...(h ? { dmg: h.min, max: h.max, lines: h.lines } : { dmg: 0, max: 0, lines: [] }), before: step.beforeBoosts });
+        const use = { slot: ctx.slot, key: act.key, target: 'center' }, first = { ...use, boosts: boostsOf(act) };
+        const run = actions => M.run(setup(ctx, act.type === 'stellar' ? null : act.type, team, actions)).steps;
+        let steps = run([first]);
+        if (steps[0].charging) steps = run([first, use]);   // 增強照開場設定，在進入等待之前
+        const h = steps.at(-1).hits.center;
+        memo.set(key, { ...(h ? { dmg: h.min, max: h.max, lines: h.lines } : { dmg: 0, max: 0, lines: [] }), before: steps[0].beforeBoosts });
       }
       return memo.get(key);
     }

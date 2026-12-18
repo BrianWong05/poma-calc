@@ -8000,7 +8000,7 @@ t('變成等待攻擊狀態時：美月（阿羅拉）幽魂流星光束特攻 +
   assert.strictEqual(tile[6], manual[6]);
 });
 
-t('說明寫到「等待攻擊狀態」「等待出招狀態」的招式、被動和石盤都有編碼（只影響受到傷害的除外）', () => {
+t('說明寫到「等待攻擊狀態」「等待出招狀態」的招式、被動和石盤：逐一列出編碼方式', () => {
   const got = [], done = new Set();
   const walk = (o, acc) => { if (!o || typeof o !== 'object') return acc; if (typeof o.desc === 'string') acc.push(o); for (const v of Object.values(o)) walk(v, acc); return acc; };
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(n => /^\d+\.js$/.test(n))) {

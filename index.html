@@ -1440,7 +1440,7 @@ function actRow(R, s, idx) {
   const critOdds = critPct.length ? odds(critPct.length > 1 ? `${critPct[0]}–${critPct.at(-1)}%` : `${critPct[0]}%`) : null;
   const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
     : chk(`act:${a.id}:crit`, ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
-  // 必中的招式、拍組招式、極巨化招式不會沒命中，不給勾
+  // 必中的招式、拍組招式、極巨化招式不會沒命中，只進入等待攻擊的那一筆不會攻擊，都不給勾
   const miss = o && o.canMiss && !s.charging ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
   const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
@@ -1448,8 +1448,9 @@ function actRow(R, s, idx) {
   // 真的擲骰時：這一筆有擲骰才給「重抽」，只換這一筆的種子
   const reroll = rolling() && s.rolled ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆重新抽`, 'data-fk': `act:${a.id}:reroll`, onclick: () => { a.seed = newSeed(); render(); } }, '重抽') : null;
   const rollNotes = rolling() ? s.events.filter(t => t.includes('擲骰')) : [];
-  // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列
-  const told = s.events.filter(t => !rollNotes.includes(t)), shown = s.foe ? told : told.slice(0, 2);
+  // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列。只進入等待攻擊的那一筆，等待寫在下面的提示裡，不佔兩個名額
+  const waiting = s.charging ? `進入等待攻擊狀態，再次選擇「${o.name}」才會攻擊` : null;
+  const told = s.events.filter(t => !rollNotes.includes(t) && !(waiting && t.endsWith('進入等待攻擊狀態'))), shown = s.foe ? told : told.slice(0, 2);
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0);
   // 傷害是 0 的原因（規則、目標已被打倒…）寫在數字下面，不用打開算式才知道；勾了沒命中的不用再寫一次
   const zeroWhy = [...new Set(hitPos.map(p => s.hits[p].zero).filter(z => z && z !== '沒命中'))].map(z => {
@@ -1510,7 +1511,7 @@ function actRow(R, s, idx) {
     const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
     return h('li', { class: 'act card is-folded' },
       h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
-        h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', s.warn.length ? '（注意）' : ''),
+        h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? '（等待攻擊）' : '', s.warn.length ? '（注意）' : ''),
         attacks ? h('b', null, fmt(sum)) : null), tools);
   }
   return h('li', { class: 'act card' + (form ? ` is-${form}` : '') },
@@ -1524,11 +1525,11 @@ function actRow(R, s, idx) {
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
         hitPos.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null,
       h('div', { class: 'flags' }, flags)) : null,
-    s.warn.length || rollNotes.length || zeroWhy.length || (!o || !o.attack || s.charging) && s.events.length ? h('div', { class: 'notes' },
+    s.warn.length || rollNotes.length || zeroWhy.length || waiting || !o?.attack && s.events.length ? h('div', { class: 'notes' },
       zeroWhy.map(t => h('p', null, t)),
       rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
-      (!o || !o.attack || s.charging) && shown.length ? h('p', null, shown.join('；')) : null,
-      s.charging ? h('p', null, `再次選擇「${o.name}」才會攻擊`) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
+      waiting ? h('p', null, waiting) : null,
+      (!o?.attack || waiting) && shown.length ? h('p', null, shown.join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
     toggles([
       o && s.beforeField ? actionField(R, s, idx) : null,
       s.beforeActor ? actionActorStatus(s, idx) : null,
