@@ -1331,6 +1331,16 @@ function actionField(R, s, idx) {
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
 }
 
+// 選單裡用方向鍵移動，到底就繞回另一頭；兩欄的選單左右鍵也能移動
+const menuKeys = (columns = 1) => e => {
+  const offset = { ArrowDown: columns, ArrowUp: -columns,
+    ...(columns === 2 ? { ArrowRight: 1, ArrowLeft: -1 } : {}) }[e.key];
+  if (!offset) return;
+  e.preventDefault();
+  const buttons = [...e.currentTarget.querySelectorAll('button:enabled')];
+  const next = buttons.indexOf(document.activeElement) + offset;
+  buttons[(next + buttons.length) % buttons.length]?.focus();
+};
 function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
   const id = `picker-${fk}`;
   const selected = options.find(option => option.value === value);
@@ -1351,16 +1361,7 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
         maxHeight: `${Math.min(320, (above ? rect.top : below) - 12)}px`,
       });
     },
-    onkeydown: e => {
-      const offset = { ArrowDown: columns, ArrowUp: -columns,
-        ...(columns === 2 ? { ArrowRight: 1, ArrowLeft: -1 } : {}) }[e.key];
-      if (!offset) return;
-      e.preventDefault();
-      const buttons = [...menu.querySelectorAll('button:enabled')];
-      const current = buttons.indexOf(document.activeElement);
-      const next = current + offset;
-      buttons[(next + buttons.length) % buttons.length]?.focus();
-    },
+    onkeydown: menuKeys(columns),
   }, options.map(option => h('button', {
     type: 'button', class: 'action-option', disabled: option.disabled,
     autofocus: option === selected, 'aria-pressed': String(option === selected),
@@ -1491,15 +1492,16 @@ function actRow(R, s, idx) {
   const foldWord = folded ? '展開' : '收合';
   const menuId = `act-menu-${a.id}`;
   const more = h('button', { type: 'button', class: 'btn is-icon t-more', 'aria-label': `第 ${idx + 1} 筆的更多動作`, title: '更多', popovertarget: menuId, 'data-fk': `act:${a.id}:more` });
-  const item = (icon, label, run) => withIcon(h('button', { type: 'button', class: 'action-option', onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
+  // 打開時焦點放在第一項，上下鍵在三項之間移動
+  const item = (icon, label, run, first) => withIcon(h('button', { type: 'button', class: 'action-option', autofocus: !!first, onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
   const menu = h('div', { id: menuId, class: 'action-menu tool-menu', popover: 'auto', role: 'group', 'aria-label': `第 ${idx + 1} 筆的更多動作`,
     onbeforetoggle: e => {
       if (e.newState !== 'open') return;
       const r = more.getBoundingClientRect(), width = 176, below = innerHeight - r.bottom, above = below < 170 && r.top > below;
       Object.assign(menu.style, { width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
         top: above ? 'auto' : `${r.bottom + 4}px`, bottom: above ? `${innerHeight - r.top + 4}px` : 'auto' });
-    } },
-    item(folded ? 'unfold' : 'fold', foldWord, fold), item('copy', '複製', copy), item('del', '刪除', del));
+    }, onkeydown: menuKeys() },
+    item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy), item('del', '刪除', del));
   const tools = h('div', { class: 'tools' },
       tool(folded ? 'unfold' : 'fold', `${foldWord}第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'aria-expanded': String(!folded), 'data-fk': `act:${a.id}:fold`, onclick: fold }),
       tool('copy', `複製第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'data-fk': `act:${a.id}:copy`, onclick: copy }),

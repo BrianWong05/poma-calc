@@ -158,6 +158,9 @@ button.hex:focus-visible::before { inset: 4px; }
 .bc h3 small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 /* 標題旁邊：出招前的增強（和傷害計算行動清單裡的一樣：圖示＋階數、下次效果絕佳按鈕） */
 .bc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
+/* 招式名稱長的時候在標題裡換行，增強留在右邊；兩張卡並排時才對得齊。真的太窄（320px）增強才到下一行 */
+.bc-h h3 { flex: 1 1 5rem; min-width: 0; }
+.bc-h h3 small { white-space: normal; }
 .act-boosts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); }
 .act-boosts .fld { grid-template-columns: auto 6.5rem; align-items: center; gap: var(--space-2xs); }
 .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); }
