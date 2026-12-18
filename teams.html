@@ -295,7 +295,7 @@ function more(key, title, hint, build) {
 // ── 一欄：拍組、幸運技能、滴晶和力量、培養、石盤 ──
 // 石盤格子的顏色照遊戲（和 index.html 一樣）
 const HEX_KINDS = [['stat', '能力值'], ['power', '招式威力'], ['move', '招式效果'], ['passive', '被動技能'], ['sync', '拍組招式威力'], ['max', '極巨招式威力'], ['learn', '學習招式']];
-const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && c.moveId === pair.max.id ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
+const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && [pair.max, ...(pair.otherMax || [])].some(m => m.id === c.moveId) ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
 function moveLevelSummary(t) {
   const level = t.moveLevel || 1;
   return [

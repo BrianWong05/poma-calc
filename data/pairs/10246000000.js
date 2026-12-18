@@ -211,8 +211,50 @@
           "kind": "confusion"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨天譴雷誅」（妖精、特殊，7040，讓對手全體拍組陷入混亂狀態）、moveDynamax2Id 是「極巨火爆」（火、特殊，7022，會將天氣變成日照強烈的狀態）、moveDynamax3Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地），威力同為 400。引擎只有一個極巨化招式，取第 1 招位置、和拍組同屬性的超極巨天譴雷誅；其他兩招的效果（日照強烈、精神場地）未模擬（石盤「極巨火爆／極巨超能：威力+100」保留在格子裡但不會套用到這個極巨化招式）。「讓對手全體拍組陷入混亂狀態」用 who: opps。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨天譴雷誅」（妖精、特殊，7040，讓對手全體拍組陷入混亂狀態）、moveDynamax2Id 是「極巨火爆」（火、特殊，7022，會將天氣變成日照強烈的狀態）、moveDynamax3Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地），威力同為 400。max 取第 1 招位置、和拍組同屬性的超極巨天譴雷誅，其他兩招在 otherMax；石盤「極巨火爆／極巨超能：威力+100」套用在各自的招式上。「讓對手全體拍組陷入混亂狀態」用 who: opps。"
     },
+    "otherMax": [
+      {
+        "id": 7022,
+        "name": "極巨火爆",
+        "desc": "會將天氣變成日照強烈的狀態。",
+        "group": "max",
+        "type": "fire",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "weather",
+            "key": "sunny",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7030,
+        "name": "極巨超能",
+        "desc": "將場地變成精神場地。",
+        "group": "max",
+        "type": "psychic",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "terrain",
+            "type": "psychic",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 13017009,
@@ -1340,7 +1382,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2022-06-16 核對 PoMaTools 的 _startDate（2022-06-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 field（2024-05-07 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。",
       "訓練家名稱：lsd 的 trainer_verbose_name 沒有這組，名稱取 trainer_name 的「彼特」（與「彼特（冠軍）＆急凍鳥」「彼特（競技服）＆烈焰馬（伽勒爾的樣子）」「美極套裝彼特＆鐵武者」是不同拍組）。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨天譴雷誅」（moveDynamax1Id 7040）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），max 是第 1 招「超極巨天譴雷誅」（moveDynamax1Id 7040），極巨火爆、極巨超能在 otherMax；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「粉紅精英的執著」（TrainerSpecialAwaking 32015101，超覺醒 5 解鎖）：攻擊對象混亂時我方全體招式威力 +20%（估算）、使出超極巨天譴雷誅後變成妖精領域、使出招式攻擊命中時自己下次特殊招式威力增強 +1。",
       "精英中的精英之妖精光線「當對手陷入混亂狀態時，威力會提高」：遊戲資料沒有倍率數字，依通用規則（是／否條件 ×2）編碼。",
       "我了解了：自己特攻 +2、擊中要害率 +2、防禦 −1；「讓我方場地變成異常狀態反彈狀態」引擎沒有對應機制，未編碼。幻象光線「有１０％的機率會讓對手陷入混亂狀態」依「有機率的追加效果」設定（預設當作沒發生）。",

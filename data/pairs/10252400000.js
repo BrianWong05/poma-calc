@@ -218,8 +218,24 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（物理，7011）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「極巨大地」（7011）。引擎只有一個極巨化招式，取第 1 招；極巨防壁（下次傷害防禦）未模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（物理，7011）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「極巨大地」（7011）。max 取第 1 招，極巨防壁在 otherMax；極巨防壁（下次傷害防禦）效果未模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99035401,

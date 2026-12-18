@@ -232,8 +232,31 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨幽魂」（幽靈，7018，降低對手全體拍組的防禦２階段）、moveDynamax3Id 是「極巨火爆」（火，7022，把天氣變成日照強烈）。引擎只有一個極巨化招式，取與拍組屬性相同、也是 3 號位置（怪炎驚爆大頭）的「極巨火爆」（沿用 10247000000 對這類情形的取法）；極巨幽魂的威力（400）相同，但降低對手防禦的效果未編碼。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨幽魂」（幽靈，7018，降低對手全體拍組的防禦２階段）、moveDynamax3Id 是「極巨火爆」（火，7022，把天氣變成日照強烈）。max 取與拍組屬性相同、也是 3 號位置（怪炎驚爆大頭）的「極巨火爆」（沿用 10247000000 對這類情形的取法），極巨幽魂在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7018,
+        "name": "極巨幽魂",
+        "desc": "降低對手全體拍組的防禦２階段。",
+        "group": "max",
+        "type": "ghost",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "stat",
+            "who": "opps",
+            "stat": "def",
+            "n": -2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99015101,
@@ -1060,7 +1083,7 @@
     ],
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 領域型（Trainer.role 5）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 物理型（strikeS，編號 1）取自 PoMaTools（meta.exRole 1，v2.70 起）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2024-01-01 取自 PoMaTools 的 _startDate（1704088800000，UTC 06:00），資料版本 brybry 2.75。",
-      "極巨化（MonsterVariation form 4）：第 1 招位置是「極巨幽魂」（7018）、第 3 招位置是「極巨火爆」（7022），引擎把極巨化當成每場一次的單一行動，只收「極巨火爆」（與拍組屬性相同）；極巨幽魂降低對手全體拍組防禦２階段的效果未編碼。石盤上「極巨幽魂：威力+100」「極巨火爆：威力+100」兩格都收錄。沒有超級進化、太晶化、超覺醒資料（TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null。",
+      "極巨化（MonsterVariation form 4）：第 1 招位置是「極巨幽魂」（7018）、第 3 招位置是「極巨火爆」（7022），引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是「極巨火爆」（與拍組屬性相同），極巨幽魂在 otherMax。石盤上「極巨幽魂：威力+100」「極巨火爆：威力+100」兩格都收錄。沒有超級進化、太晶化、超覺醒資料（TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null。",
       "「豐緣的分析」依既有檔（10223000000 阿潮）的寫法：下次特殊招式威力增強 +1（我方全體），並把場地變成豐緣鬥陣（特殊）。",
       "「怪炎驚爆大頭」是 buddy 招式（開放條件「自己使出１次招式時」、封印條件「無」），以 requires ownMoveUsed 表示；它「使自己的下次特殊招式威力增強從０～１０提高任一階段（增強階段越高，提高機率就越低）」是隨機效果，資料表沒有機率分佈，未編碼。「開始表演吧！」是訓練家招式，不耗計量槽，使用次數 1 次，對象是我方一隻（allyTarget）。",
       "被動「驚爆幻影！」（拍組極巨化招式後隨機發動一種追加效果）資料表沒有列出可能的效果，未編碼。「拍組極巨化招式後計數加速２」以 afterMax 減少拍組倒數 2。",

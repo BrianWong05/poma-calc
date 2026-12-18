@@ -211,8 +211,24 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨鋼鐵」（鋼、物理，7019，提高我方全體拍組的防禦２階段）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨鋼鐵；極巨防壁未編碼。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨鋼鐵」（鋼、物理，7019，提高我方全體拍組的防禦２階段）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨鋼鐵，極巨防壁在 otherMax；極巨防壁的效果未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 23011209,
@@ -1250,7 +1266,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-09-18 核對 PoMaTools 的 _startDate（2023-09-18T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 tech（2023-09-18 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "盔甲鳥的 MonsterBase.monsterBaseId 是 2002270001，名稱依 monsterNameId 20022700 取 lsd monster_name。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「極巨鋼鐵」（moveDynamax1Id 7019）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招位置的「極巨防壁」（7039，下次傷害防禦）未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「極巨鋼鐵」（moveDynamax1Id 7019）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招位置的「極巨防壁」（7039）在 otherMax，下次傷害防禦未編碼。",
       "超覺醒被動「舞台名伶的考驗」（TrainerSpecialAwaking 32017901，2025-01-01 開放，超覺醒 5 解鎖）：拍組招式後場地招式計量槽加速、寶可夢使出變化招式時自己防禦和特防 +1、拍組極巨化招式後回復我方全體 40% HP。",
       "被動「寶可夢使出變化招式時能力提升全體化９」常駐：劍舞的「提高自己的攻擊２階段」已直接編成我方全體攻擊 +2。要害攻擊Ｇ＋（19083）和不著痕跡地貫徹到底（12030）在引擎裡是 group item／trainer，只會觸發 afterTrainer，所以被動「寶可夢使出變化招式時…」只有劍舞會觸發；掛在它們上面的石盤依規則用 afterTrainer 加 moveId。",
       "不著痕跡地貫徹到底「讓我方全體拍組變成挺住狀態」未編碼（引擎沒有追蹤挺住狀態）。",

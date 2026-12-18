@@ -222,8 +222,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax2Id 和 moveDynamax3Id 都是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨草原；極巨防壁未編碼（只影響我方生存）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax2Id 和 moveDynamax3Id 都是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨草原，極巨防壁在 otherMax；極巨防壁的效果未編碼（只影響我方生存）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 17066501,
@@ -1350,7 +1366,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-07-16 核對 PoMaTools 的 _startDate（2024-07-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 sprint、EX 體系 field（2024-07-16 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "斗笠菇的 MonsterBase.monsterBaseId 是 20028601，名稱依 monsterNameId 20028600 取 lsd monster_name。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）在 otherMax，效果未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "種子機關槍連續攻擊 2～5 次，引擎只有固定的 hits，以 3 次計算；「有連續效果時每次命中都擲」的石盤與幸運技能（命中時招式計量槽增加４、命中時防禦下降２、命中時攻擊下降２）對 hits 3 重複擲 3 次，其餘招式擲 1 次。",
       "超覺醒被動「競技場主將的裁定」（TrainerSpecialAwaking 32018601，2025-01-01 開放，超覺醒 5 解鎖）：攻擊對象睡眠時我方全體拍組的招式威力提高（+20% 為估算值）、青草場地時減輕我方受到的傷害（未編碼）、訓練家首次使出招式時變成青草場地。",
       "蘑菇孢子、昏睡蘑菇孢子的睡眠編成 100%（說明沒有機率）；昏睡蘑菇孢子的開放條件「自己使出１次招式時」以 lockedUntilOwnMove 表示。",

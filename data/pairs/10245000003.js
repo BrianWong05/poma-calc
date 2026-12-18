@@ -252,8 +252,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦），在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021301,
@@ -1187,7 +1203,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 場地型、EX體系 輔助型（PoMaTools trainer.role 5、exRole 2）。首次推出日期 2024-12-10 取自 PoMaTools 的 _startDate（1733810400000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨火爆」（物理，7021）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，只收極巨火爆，極巨防壁未模擬。",
+      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨火爆」（物理，7021）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是極巨火爆，極巨防壁在 otherMax，它的效果未模擬。",
       "石盤「極巨火爆：威力+100」（cell 1024500345）在遊戲資料裡的 moveId 是 7022（特殊版極巨火爆，PoMaTools 同為 7022），但這組拍組的極巨化招式是 7021（物理版）。引擎以 moveId 對應，所以這格加成不會套在 7021 上；原樣保留資料，不擅自改 ID。",
       "PoMaTools 另列了 MonsterBase 2008150005（formId 90012「太晶屬性：岩石」）這一筆，但 MonsterVariation 只有極巨化（form 4）、沒有太晶化招式資料，PoMaTools features.tera 也是 false，所以不編碼太晶化。",
       "「得到聲援而更有衝勁之火之衝擊」沒有追加效果；爆烈火焰球與火焰球的「解除自己的冰凍狀態」以 thawsUser 表示。",

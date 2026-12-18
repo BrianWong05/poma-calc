@@ -229,8 +229,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式；第 2 招位置是「極巨防壁」（7039，讓我方變成下次傷害防禦狀態，不影響輸出，未編碼）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式；第 2 招位置是「極巨防壁」（7039，在 otherMax；讓我方變成下次傷害防禦狀態，不影響輸出，效果未編碼）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021101,
@@ -1147,7 +1163,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 輔助型（Trainer.role 5＝場地型）、EX體系 物理攻擊型（PoMaTools meta.role 5、exRole 0）。首次推出日期 2024-12-10 取自 PoMaTools 的 _startDate（1733810400000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "極巨化：MonsterVariation form 4（moveDynamax1Id 與 moveDynamax3Id 為「極巨草原」7025，第 2 招為「極巨防壁」7039）；引擎把極巨化當成每場一次的單一行動，只編碼極巨草原（把場地變成青草場地）；極巨防壁（讓我方變成下次傷害防禦狀態）不影響輸出，未編碼。",
+      "極巨化：MonsterVariation form 4（moveDynamax1Id 與 moveDynamax3Id 為「極巨草原」7025，第 2 招為「極巨防壁」7039）；引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是極巨草原（把場地變成青草場地），極巨防壁在 otherMax；極巨防壁（讓我方變成下次傷害防禦狀態）不影響輸出，效果未編碼。",
       "「亂擂鼓擊」（同步招式）開放條件「我方隊伍使出１次拍組極巨化招式時」、封印條件「使出此招式時」以 lockedUntilTeamSync: 'max' 表示。威力 300 為資料表原始值，說明的「即使對象為複數，威力也不會降低」編成 noSpread。",
       "「展現知識給你看！」的各效果依官方文本字面對象：我方＝被選為對象的拍組（效果絕佳威力提升狀態、下次物理招式威力增強 +3），發動拍組招式所需行動數 −1 套用於我方隊伍。石盤「我方中招後賦予拍組招式增強４」編成使用此招後，被選為對象的拍組下次拍組招式威力增強 +4。",
       "「自身引發青草場地時場地變成伽勒爾鬥陣（物理）」編成 selfSetTerrain 觸發 galar_phys 鬥陣；鬥陣的持續時間沒有延長。「青草場地」招式與極巨草原都會把場地變成青草場地並觸發此被動。",

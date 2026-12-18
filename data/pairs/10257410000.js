@@ -241,8 +241,44 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（地面，7012，提高我方全體特防２階段）、moveDynamax2Id 是「極巨岩石」（岩石，7013，物理，把天氣變成沙暴）、moveDynamax3Id 是「極巨防壁」（一般，7039，讓我方變成下次傷害防禦狀態）。引擎只有一個極巨化招式，取與拍組屬性相同的「極巨大地」（沿用其他拍組的取法）；極巨岩石的威力（400）相同但是物理招式，把天氣變成沙暴的效果、極巨防壁的防禦狀態都未編碼。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（地面，7012，提高我方全體特防２階段）、moveDynamax2Id 是「極巨岩石」（岩石，7013，物理，把天氣變成沙暴）、moveDynamax3Id 是「極巨防壁」（一般，7039，讓我方變成下次傷害防禦狀態）。max 取與拍組屬性相同的「極巨大地」（沿用其他拍組的取法），極巨岩石（物理）和極巨防壁在 otherMax；極巨防壁的防禦狀態未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7013,
+        "name": "極巨岩石",
+        "desc": "會將天氣變成沙暴。",
+        "group": "max",
+        "type": "rock",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "weather",
+            "key": "sandstorm",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99020701,

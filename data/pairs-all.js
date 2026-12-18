@@ -52928,6 +52928,22 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 29010401,
@@ -53883,6 +53899,7 @@
           "triggers": [
             {
               "on": "afterMax",
+              "moveId": 7047,
               "requireHit": true,
               "do": [
                 {
@@ -53893,7 +53910,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "notes": "「以對手為對象」：afterMax 加 moveId 7047（超極巨地獄滅焰），極巨防壁（7039）是對我方用的，不發動。"
         },
         "encoded": true,
         "desc": "當以對手為對象的拍組極巨化招式成功時，會讓對手陷入灼傷狀態。"
@@ -54015,7 +54033,7 @@
     ],
     "notes": [
       "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "極巨化使用超極巨地獄滅焰；極巨防壁與火傷害場地的持續傷害尚未模擬。"
+      "極巨化：max 是超極巨地獄滅焰，極巨防壁在 otherMax（效果未編碼）；火傷害場地的持續傷害尚未模擬。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -79170,6 +79188,22 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99019501,
@@ -79178,6 +79212,7 @@
         "triggers": [
           {
             "on": "afterMax",
+            "moveId": 7018,
             "if": {
               "k": "targetAilment"
             },
@@ -79190,6 +79225,7 @@
           },
           {
             "on": "afterMax",
+            "moveId": 7018,
             "if": {
               "k": "targetInterference"
             },
@@ -79202,7 +79238,8 @@
               }
             ]
           }
-        ]
+        ],
+        "notes": "兩項都是「以對手為對象」：afterMax 加 moveId 7018（極巨幽魂），極巨防壁（7039）是對我方用的，不發動。"
       },
       {
         "id": 17049809,
@@ -79390,6 +79427,7 @@
           "triggers": [
             {
               "on": "afterMax",
+              "moveId": 7018,
               "do": [
                 {
                   "op": "status",
@@ -79409,7 +79447,7 @@
               ]
             }
           ],
-          "notes": "說明沒有寫機率，編成 100%：使出拍組極巨化招式後讓對手全體陷入畏縮、混亂和束縛。"
+          "notes": "說明沒有寫機率，編成 100%：極巨幽魂（7018）後讓對手全體陷入畏縮、混亂和束縛；afterMax 加 moveId 7018，極巨防壁（7039）是對我方用的，不發動。"
         },
         "encoded": true,
         "desc": "當以對手為對象的拍組極巨化招式成功時，會讓對手全體拍組陷入畏縮、混亂和束縛狀態。"
@@ -90519,6 +90557,50 @@
       "uses": 0,
       "target": "opp1"
     },
+    "otherMax": [
+      {
+        "id": 7007,
+        "name": "極巨飛衝",
+        "desc": "提高我方全體拍組的速度２階段。",
+        "group": "max",
+        "type": "flying",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spe",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": 7005,
+        "name": "極巨拳鬥",
+        "desc": "提高我方全體拍組的攻擊２階段。",
+        "group": "max",
+        "type": "fighting",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "atk",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99012401,
@@ -90527,6 +90609,7 @@
         "triggers": [
           {
             "on": "afterMax",
+            "moveId": 7050,
             "do": [
               {
                 "op": "rebuff",
@@ -90535,9 +90618,33 @@
                 "n": -2
               }
             ]
+          },
+          {
+            "on": "afterMax",
+            "moveId": 7007,
+            "do": [
+              {
+                "op": "rebuff",
+                "who": "hitTargets",
+                "type": "flying",
+                "n": -2
+              }
+            ]
+          },
+          {
+            "on": "afterMax",
+            "moveId": 7005,
+            "do": [
+              {
+                "op": "rebuff",
+                "who": "hitTargets",
+                "type": "fighting",
+                "n": -2
+              }
+            ]
           }
         ],
-        "notes": "「使出拍組極巨化招式後，降低對手和該招式同屬性的屬性抵抗２階段」：引擎只收超極巨破陣火球（火），所以降低被打中的對手火屬性抵抗。「使出極巨飛衝／極巨拳鬥後拍組招式和部分被動變化」引擎沒有，未模擬。"
+        "notes": "「使出拍組極巨化招式後，降低對手和該招式同屬性的屬性抵抗２階段」：三個極巨化招式各一個 trigger（超極巨破陣火球火、極巨飛衝飛行、極巨拳鬥格鬥），降低被打中的對手該屬性的抵抗。「使出極巨飛衝／極巨拳鬥後拍組招式和部分被動變化」引擎沒有，未模擬。"
       },
       {
         "id": 13015902,
@@ -90587,9 +90694,31 @@
               "ex": false
             }
           ]
+        },
+        {
+          "on": "afterMax",
+          "moveId": 7007,
+          "do": [
+            {
+              "op": "zone",
+              "type": "flying",
+              "ex": false
+            }
+          ]
+        },
+        {
+          "on": "afterMax",
+          "moveId": 7005,
+          "do": [
+            {
+              "op": "zone",
+              "type": "fighting",
+              "ex": false
+            }
+          ]
         }
       ],
-      "notes": "PassiveSkillChild：16015405 攻擊提升時拍組極巨化招式威力提升５（等級 × 10% = +50%）、19050201 超極巨破陣火球後變成晴天。19050401 極巨飛衝後變成藍天領域、19050301 極巨拳鬥後變成拳頭領域：引擎只有超極巨破陣火球一個極巨化招式，未模擬。"
+      "notes": "PassiveSkillChild：16015405 攻擊提升時拍組極巨化招式威力提升５（等級 × 10% = +50%）、19050201 超極巨破陣火球後變成晴天。19050401 極巨飛衝後變成藍天領域、19050301 極巨拳鬥後變成拳頭領域：各用 afterMax 加 moveId。"
     },
     "grid": [
       {
@@ -91602,7 +91731,7 @@
     ],
     "notes": [
       "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "極巨化採用超極巨破陣火球；其他極巨招式及其型態變化尚未模擬。"
+      "極巨化：max 是超極巨破陣火球，極巨飛衝、極巨拳鬥在 otherMax。使出極巨飛衝／極巨拳鬥後拍組招式和部分被動變化成其他內容，尚未模擬。"
     ],
     "category": "pokefair"
   };
@@ -95952,6 +96081,22 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99025401,
@@ -101474,6 +101619,28 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7026,
+        "name": "極巨草原",
+        "desc": "將場地變成青草場地。",
+        "group": "max",
+        "type": "grass",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "terrain",
+            "type": "grass",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99014201,
@@ -102790,6 +102957,28 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7021,
+        "name": "極巨火爆",
+        "desc": "會將天氣變成日照強烈的狀態。",
+        "group": "max",
+        "type": "fire",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "weather",
+            "key": "sunny",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99014201,
@@ -133806,6 +133995,22 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 29030801,
@@ -187180,8 +187385,44 @@
           "kind": "paralysis"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨萬雷轟頂」（特殊，7046）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「超極巨萬雷轟頂」（物理，7042）。引擎只有一個極巨化招式，取第 1 招位置的特殊版；物理版威力（400）和效果相同。「讓對手全體拍組陷入麻痺狀態」用 who: opps。極巨防壁（下次傷害防禦）未模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨萬雷轟頂」（特殊，7046）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「超極巨萬雷轟頂」（物理，7042）。max 取第 1 招位置的特殊版，物理版（威力、效果相同）和極巨防壁在 otherMax。「讓對手全體拍組陷入麻痺狀態」用 who: opps。極巨防壁（下次傷害防禦）未模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7042,
+        "name": "超極巨萬雷轟頂",
+        "desc": "讓對手全體拍組陷入麻痺狀態。",
+        "group": "max",
+        "type": "electric",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "opps",
+            "kind": "paralysis"
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 28011201,
@@ -188099,7 +188340,7 @@
     "notes": [
       "Trainer 表 role 3、PoMaTools exRole 5：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role tech、exRole field。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（8 個 scoutId）的 includePairTypes 都是只有 MasterFair 一種。",
-      "極巨化：遊戲裡極巨化後第 1 招位置是「超極巨萬雷轟頂」（特殊）、第 2 招「極巨防壁」、第 3 招「超極巨萬雷轟頂」（物理），引擎把極巨化當成每場一次的單一行動，只收第 1 招的特殊版；物理版威力和效果相同，極巨防壁（下次傷害防禦）未模擬。",
+      "極巨化：遊戲裡極巨化後第 1 招位置是「超極巨萬雷轟頂」（特殊）、第 2 招「極巨防壁」、第 3 招「超極巨萬雷轟頂」（物理），引擎把極巨化當成每場一次的單一行動，三招都可以選：max 是第 1 招的特殊版，物理版和極巨防壁在 otherMax；極巨防壁的下次傷害防禦未模擬。",
       "起源伏特攻擊的開放條件「場地變成電氣場地時」以 requires 表示（場上有電氣場地才能使出）；「對手麻痺時降低防禦和特防」的條件逐個對手判斷。",
       "一擊致勝最速之伏特攻擊「場地為電氣場地時威力提高」資料表沒有倍率，依通用規則 ×2（同 10293400000）。",
       "被動「赤紅的鬥焰」的電氣場地時間延長、計量槽加速在資料表沒有階級數字，未編碼，也不編造數值；若日後取得階級，可改成 extends 加 gaugeAccel。",
@@ -197885,8 +198126,52 @@
           "type": "fire"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨飛衝」（飛行、特殊，7008，提高我方全體速度２階段）、moveDynamax2Id 是「極巨大地」（地面、物理，7011，提高我方全體特防２階段）、moveDynamax3Id 是「超極巨地獄滅焰」（火、特殊，7047）。引擎只有一個極巨化招式，取噴火龍的超極巨招式、也是和拍組同屬性的超極巨地獄滅焰；其他兩招的威力同為 400，效果（我方全體速度／特防提升）未模擬。「讓對手場地變成火傷害場地」用 hazard: fire，只記種類，持續傷害不模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨飛衝」（飛行、特殊，7008，提高我方全體速度２階段）、moveDynamax2Id 是「極巨大地」（地面、物理，7011，提高我方全體特防２階段）、moveDynamax3Id 是「超極巨地獄滅焰」（火、特殊，7047）。max 取噴火龍的超極巨招式、也是和拍組同屬性的超極巨地獄滅焰，其他兩招（威力同為 400）在 otherMax。「讓對手場地變成火傷害場地」用 hazard: fire，只記種類，持續傷害不模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7008,
+        "name": "極巨飛衝",
+        "desc": "提高我方全體拍組的速度２階段。",
+        "group": "max",
+        "type": "flying",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spe",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": 7011,
+        "name": "極巨大地",
+        "desc": "提高我方全體拍組的特防２階段。",
+        "group": "max",
+        "type": "ground",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spd",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 28010101,
@@ -198799,7 +199084,7 @@
       "Trainer 表 role 1、PoMaTools exRole 2：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeS、exRole support。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（7 個 scoutId）的 includePairTypes 都是只有 MasterFair 一種。首次推出日期 2021-02-26 取自 PoMaTools 的 _startDate（UTC）。",
       "資料表沒有超覺醒（TrainerSpecialAwaking）資料，saPassive 為 null。",
-      "極巨化：遊戲裡極巨化後有三招（極巨飛衝、極巨大地、超極巨地獄滅焰），引擎把極巨化當成每場一次的單一行動，只收超極巨地獄滅焰（見該招的 notes）；極巨防壁類效果與火傷害場地的持續傷害未模擬。",
+      "極巨化：遊戲裡極巨化後有三招（極巨飛衝、極巨大地、超極巨地獄滅焰），引擎把極巨化當成每場一次的單一行動，三招都可以選：max 是超極巨地獄滅焰（見該招的 notes），極巨飛衝、極巨大地在 otherMax；火傷害場地的持續傷害未模擬。",
       "「伽勒爾的先驅」減輕我方全體受到招式攻擊時的傷害（含伽勒爾標籤加成）只影響我方受傷，未模擬。",
       "暴風「當天氣為下雨時必定命中」用 sureHitIf: rain；這組另有必中化被動，所有招式必中。暴風的３０％混亂、煉獄的灼傷依既有編碼（灼傷 100%）。",
       "見識我們的實力！：「發動拍組招式所需的行動數減少１次」「提高自己的擊中要害率１階段」「降低自己的防禦和特防１階段」皆以對應效果編碼；使用次數 1。",
@@ -231695,8 +231980,31 @@
           "n": 1
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨資源再生」（一般、物理，7000）、moveDynamax3Id 是「極巨拳鬥」（格鬥、物理，7005，提高我方全體攻擊２階段，威力同為 400）。引擎只有一個極巨化招式，取第 1 招位置、和拍組同屬性的超極巨招式；極巨拳鬥的效果未模擬（石盤「極巨拳鬥：威力+100」保留在格子裡但不會套用到這個極巨化招式）。「幫自己的招式的使用次數回復１次」沒有指定哪一招：打中後有使用次數限制的招式各回復 1 次（restoreUse 不寫 moveId），和 PasioNavi 一樣。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨資源再生」（一般、物理，7000）、moveDynamax3Id 是「極巨拳鬥」（格鬥、物理，7005，提高我方全體攻擊２階段，威力同為 400）。max 取第 1 招位置、和拍組同屬性的超極巨招式；極巨拳鬥在 otherMax，石盤「極巨拳鬥：威力+100」套用在它上面。「幫自己的招式的使用次數回復１次」沒有指定哪一招：打中後有使用次數限制的招式各回復 1 次（restoreUse 不寫 moveId），和 PasioNavi 一樣。"
     },
+    "otherMax": [
+      {
+        "id": 7005,
+        "name": "極巨拳鬥",
+        "desc": "提高我方全體拍組的攻擊２階段。",
+        "group": "max",
+        "type": "fighting",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "atk",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 17044701,
@@ -232647,7 +232955,7 @@
     "notes": [
       "role／exRole／rarity 以 PoMaTools 為準（體系 support、EX 體系 sprint、★5）；Trainer 表 role 2，舊拍組的 Trainer 表沒有 EX 體系欄位。PoMaTools 標示有 EX 立繪（EX 與首次推出同日），立繪不影響計算。",
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2021-09-16 取自 PoMaTools 的 _startDate（UTC，2021-09-16T06:00:00Z）。",
-      "極巨化：引擎只有一個極巨化招式，採用「超極巨資源再生」（7000）；「極巨拳鬥」（7005，我方全體攻擊 +2）未模擬。超極巨資源再生打中後，有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）。極巨化形態（MonsterVariation form 4）能力倍率皆為 100%，沒有 megaScale。",
+      "極巨化：max 是「超極巨資源再生」（7000），「極巨拳鬥」（7005，我方全體攻擊 +2）在 otherMax，兩招都可以選。超極巨資源再生打中後，有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）。極巨化形態（MonsterVariation form 4）能力倍率皆為 100%，沒有 megaScale。",
       "「迷你傷藥Ｇ」讓我方全體回復約 20% HP；「泰山壓頂」30% 麻痺、「碎岩」50% 降低防禦都是有機率的效果，依「有機率的追加效果」設定（預設當作沒發生）。",
       "「邁向勝利的戰略」：我方發動拍組招式所需行動數 −1、擊中要害率 +2、下次效果絕佳威力提升，對象是選定的一位隊友（ally1，效果用 allyTarget）。",
       "石盤「異常機率提升１」依「等級＋1」約定編成 ×2（泰山壓頂麻痺 30% → 60%），是推測；「碎岩：下降機率提升1」同樣依約定編成 ×2（碎岩降防禦 50% → 100%），是推測。",
@@ -234190,8 +234498,44 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨閃電」（電、特殊，7028）、moveDynamax2Id 是「極巨閃電」（電、物理，7027）、moveDynamax3Id 是「極巨防壁」（7039，讓我方變成下次傷害防禦狀態）。引擎只有一個極巨化招式，取第 1 招位置的特殊版；物理版威力（400）和效果（將場地變成電氣場地）相同。極巨防壁（下次傷害防禦）未模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨閃電」（電、特殊，7028）、moveDynamax2Id 是「極巨閃電」（電、物理，7027）、moveDynamax3Id 是「極巨防壁」（7039，讓我方變成下次傷害防禦狀態）。max 取第 1 招位置的特殊版，物理版（威力 400、將場地變成電氣場地）和極巨防壁在 otherMax；極巨防壁的下次傷害防禦未模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7027,
+        "name": "極巨閃電",
+        "desc": "將場地變成電氣場地。",
+        "group": "max",
+        "type": "electric",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "terrain",
+            "type": "electric",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 18097109,
@@ -234887,7 +235231,7 @@
               ]
             }
           ],
-          "notes": "這格掛在「極巨防壁」（7039）上，只有使出極巨防壁當拍組極巨化招式時才會發動；引擎的極巨化招式採用極巨閃電（7028），所以不會觸發。"
+          "notes": "這格掛在「極巨防壁」（7039）上，只有使出極巨防壁當拍組極巨化招式時才會發動。"
         },
         "encoded": true,
         "desc": "使出拍組極巨化招式後，會提高我方全體拍組的特防２階段。"
@@ -235324,7 +235668,7 @@
     "notes": [
       "role／exRole／rarity 以 PoMaTools 為準（體系 tech、EX 體系 sprint、★5）；Trainer 表 role 3，舊拍組的 Trainer 表沒有 EX 體系欄位。PoMaTools 標示有 EX 立繪（EX 與首次推出同日），立繪不影響計算。",
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2021-12-09 取自 PoMaTools 的 _startDate（UTC，2021-12-09T06:00:00Z）。",
-      "極巨化：引擎只有一個極巨化招式，採用第 1 招位置的「極巨閃電」（7028，特殊，將場地變成電氣場地）；物理版極巨閃電（7027）威力與效果相同，極巨防壁（7039，下次傷害防禦）未模擬。極巨化形態（MonsterVariation form 4）能力倍率皆為 100%，沒有 megaScale。石盤「極巨防壁：拍組極巨化招式後特防提升Ｇ２」掛在極巨防壁上，編成 moveId 7039，所以採用極巨閃電時不會觸發。",
+      "極巨化：max 是第 1 招位置的「極巨閃電」（7028，特殊，將場地變成電氣場地），物理版極巨閃電（7027，威力與效果相同）和極巨防壁（7039）在 otherMax；極巨防壁的下次傷害防禦未模擬。極巨化形態（MonsterVariation form 4）能力倍率皆為 100%，沒有 megaScale。石盤「極巨防壁：拍組極巨化招式後特防提升Ｇ２」掛在極巨防壁上，編成 moveId 7039，只有選極巨防壁時發動。",
       "「光牆」讓我方場地變成減輕特殊傷害狀態（引擎不計我方受到的傷害，只給條件用）；「綻放耀眼光輝！」Move 表對象為 AllyAll，說明的第一、二句是「自己」，編成自己減少拍組招式所需行動數 1 次、特攻 +4，我方全體特防 +2。",
       "電擊 10% 麻痺、蹭蹭臉頰必定麻痺。被動「攻擊時賦予異常狀態Ｇ９」編成這兩招命中時對手全體麻痺（電擊依「有機率的追加效果」設定）；「對手麻痺時…」類威力加成以 targetStatusKind paralysis 判斷，招式本身的威力計算在麻痺追加效果之前，所以蹭蹭臉頰要先有一次麻痺才吃到加成。",
       "「攻擊麻痺中的對手時５種能力下降」（被動 100%、石盤 20%）只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式；條件在招式本身的追加效果之後判斷，所以蹭蹭臉頰把對手麻痺後同一次攻擊也會觸發。",
@@ -241957,8 +242301,44 @@
           "n": -2
         }
       ],
-      "notes": "MonsterVariation form 4（moveDynamax1Id）：極巨龍騎（龍、特殊，7034，降低對手全體拍組的攻擊２階段）；moveDynamax2Id 是極巨火爆（火、特殊，7022，將天氣變成日照強烈）、moveDynamax3Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）。引擎只有一個極巨化招式，取和拍組同屬性的極巨龍騎；極巨火爆的天氣效果、極巨防壁的下次傷害防禦未編碼（石盤「極巨火爆：威力+100」因此不會生效）。"
+      "notes": "MonsterVariation form 4（moveDynamax1Id）：極巨龍騎（龍、特殊，7034，降低對手全體拍組的攻擊２階段）；moveDynamax2Id 是極巨火爆（火、特殊，7022，將天氣變成日照強烈）、moveDynamax3Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）。max 取和拍組同屬性的極巨龍騎，極巨火爆和極巨防壁在 otherMax；極巨防壁的下次傷害防禦未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7022,
+        "name": "極巨火爆",
+        "desc": "會將天氣變成日照強烈的狀態。",
+        "group": "max",
+        "type": "fire",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "weather",
+            "key": "sunny",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 23011101,
@@ -243009,7 +243389,7 @@
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 support（2024-09-10 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。",
       "「天氣變化時」類效果（被動「天氣變化時５種能力提升」「天氣變化時招式計量槽加速２」、拍組招式、訓練家招式、超覺醒被動、石盤「天氣變化時拍組招式威力↑５」）：引擎沒有「天氣變化」專用條件，沿用既有拍組（鋁鋼龍的奇巴納）的讀法，視為有任一天氣生效（cond weather，不限種類）。",
       "被動「天氣變化時５種能力提升」（攻擊、防禦、特攻、特防、速度 ×1.3）編特攻和速度（statMultiplier）：沙漠蜻蜓的攻擊招式全是特殊招式，所以不編攻擊；防禦、特防只影響受到的傷害，未編碼。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取和拍組同屬性的「極巨龍騎」（moveDynamax1Id 7034，降低對手全體拍組的攻擊 2 階段）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。其他兩招（極巨火爆 7022、極巨防壁 7039）未編碼，石盤「極巨火爆：威力+100」因此不會生效。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取和拍組同屬性的「極巨龍騎」（moveDynamax1Id 7034，降低對手全體拍組的攻擊 2 階段）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。其他兩招（極巨火爆 7022、極巨防壁 7039）在 otherMax，石盤「極巨火爆：威力+100」套用在極巨火爆上；極巨防壁的效果未編碼。",
       "龍捲風 20% 畏縮、火焰旋渦束縛（100%）照說明編碼；火焰旋渦命中率 85%、龍捲風 100%（Move 表）。沙暴編成 weather sandstorm。",
       "「讓你知道我的厲害！」：自己特攻 +4、擊中要害率 +2，並在天氣變化時讓我方全體下次效果絕佳威力提升。",
       "機率類石盤依「有機率的追加效果」設定（預設當作沒發生）：招式後招式計量槽增加３（40%）、招式後招式次數回復３（40%）。石盤「妨害機率提升２」沿用「階級＋1」約定（×3，龍捲風的畏縮 20% → 60%），這是推測。",
@@ -244556,8 +244936,52 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（地面、物理，7011，提高我方全體特防２階段）、moveDynamax2Id 是「極巨鋼鐵」（鋼、物理，7019，提高我方全體防禦２階段）、moveDynamax3Id 是「極巨酸毒」（毒、物理，7009，提高我方全體特攻２階段），威力同為 400。引擎只有一個極巨化招式，取第 1 招位置、和拍組同屬性的極巨大地；其他兩招的效果（防禦／特攻提升）未模擬（石盤「極巨鋼鐵／極巨酸毒：威力+100」保留在格子裡但不會套用到這個極巨化招式）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（地面、物理，7011，提高我方全體特防２階段）、moveDynamax2Id 是「極巨鋼鐵」（鋼、物理，7019，提高我方全體防禦２階段）、moveDynamax3Id 是「極巨酸毒」（毒、物理，7009，提高我方全體特攻２階段），威力同為 400。max 取第 1 招位置、和拍組同屬性的極巨大地，其他兩招在 otherMax；石盤「極巨鋼鐵／極巨酸毒：威力+100」套用在各自的招式上。"
     },
+    "otherMax": [
+      {
+        "id": 7019,
+        "name": "極巨鋼鐵",
+        "desc": "提高我方全體拍組的防禦２階段。",
+        "group": "max",
+        "type": "steel",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "def",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": 7009,
+        "name": "極巨酸毒",
+        "desc": "提高我方全體拍組的特攻２階段。",
+        "group": "max",
+        "type": "poison",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spa",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99011001,
@@ -245599,7 +246023,7 @@
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeP、EX 體系 support（2024-04-27 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。",
       "與「美極套裝坂木（異裝）＆惡食大王」（10140110000）是不同拍組；short 用「美極套裝坂木」。",
       "被動「坂木的本領」：一般屬性的招式變成地面屬性（百萬噸重踢的遊戲資料屬性是一般，已直接編成地面）、招式必定會命中（sureHit）。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨大地」（moveDynamax1Id 7011）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），max 是第 1 招「極巨大地」（moveDynamax1Id 7011），極巨鋼鐵、極巨酸毒在 otherMax；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「神秘道館館主的真實身分」（TrainerSpecialAwaking 32016901，超覺醒 5 解鎖）：首次上場時拍組倒數 −1、首次使出拍組招式時拍組倒數 −1、使出極巨大地後變成大地領域（afterMax 限定 moveId 7011）。",
       "等著痛不欲生吧：自己攻擊 +6、下次必中要害、下次效果絕佳威力提升。鐵尾「有３０％的機率會降低對手的防禦１階段」、毒擊「有３０％的機率會讓對手陷入中毒狀態」依「有機率的追加效果」設定（預設當作沒發生）。",
       "被動「拍組極巨化招式效果絕佳時威力提升５」、石盤「效果絕佳時威力提升２」「毒擊：效果絕佳時威力提升３」「拍組招式效果絕佳時威力↑３」「沙暴時威力提升２」的百分比依通用規則等級 × 10%，遊戲資料沒有直接寫數字。",
@@ -245826,8 +246250,50 @@
           "kind": "confusion"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨天譴雷誅」（妖精、特殊，7040，讓對手全體拍組陷入混亂狀態）、moveDynamax2Id 是「極巨火爆」（火、特殊，7022，會將天氣變成日照強烈的狀態）、moveDynamax3Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地），威力同為 400。引擎只有一個極巨化招式，取第 1 招位置、和拍組同屬性的超極巨天譴雷誅；其他兩招的效果（日照強烈、精神場地）未模擬（石盤「極巨火爆／極巨超能：威力+100」保留在格子裡但不會套用到這個極巨化招式）。「讓對手全體拍組陷入混亂狀態」用 who: opps。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨天譴雷誅」（妖精、特殊，7040，讓對手全體拍組陷入混亂狀態）、moveDynamax2Id 是「極巨火爆」（火、特殊，7022，會將天氣變成日照強烈的狀態）、moveDynamax3Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地），威力同為 400。max 取第 1 招位置、和拍組同屬性的超極巨天譴雷誅，其他兩招在 otherMax；石盤「極巨火爆／極巨超能：威力+100」套用在各自的招式上。「讓對手全體拍組陷入混亂狀態」用 who: opps。"
     },
+    "otherMax": [
+      {
+        "id": 7022,
+        "name": "極巨火爆",
+        "desc": "會將天氣變成日照強烈的狀態。",
+        "group": "max",
+        "type": "fire",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "weather",
+            "key": "sunny",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7030,
+        "name": "極巨超能",
+        "desc": "將場地變成精神場地。",
+        "group": "max",
+        "type": "psychic",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "terrain",
+            "type": "psychic",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 13017009,
@@ -246955,7 +247421,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2022-06-16 核對 PoMaTools 的 _startDate（2022-06-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 field（2024-05-07 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。",
       "訓練家名稱：lsd 的 trainer_verbose_name 沒有這組，名稱取 trainer_name 的「彼特」（與「彼特（冠軍）＆急凍鳥」「彼特（競技服）＆烈焰馬（伽勒爾的樣子）」「美極套裝彼特＆鐵武者」是不同拍組）。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨天譴雷誅」（moveDynamax1Id 7040）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），max 是第 1 招「超極巨天譴雷誅」（moveDynamax1Id 7040），極巨火爆、極巨超能在 otherMax；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「粉紅精英的執著」（TrainerSpecialAwaking 32015101，超覺醒 5 解鎖）：攻擊對象混亂時我方全體招式威力 +20%（估算）、使出超極巨天譴雷誅後變成妖精領域、使出招式攻擊命中時自己下次特殊招式威力增強 +1。",
       "精英中的精英之妖精光線「當對手陷入混亂狀態時，威力會提高」：遊戲資料沒有倍率數字，依通用規則（是／否條件 ×2）編碼。",
       "我了解了：自己特攻 +2、擊中要害率 +2、防禦 −1；「讓我方場地變成異常狀態反彈狀態」引擎沒有對應機制，未編碼。幻象光線「有１０％的機率會讓對手陷入混亂狀態」依「有機率的追加效果」設定（預設當作沒發生）。",
@@ -247173,8 +247639,52 @@
       "uses": 0,
       "target": "opp1",
       "alwaysCrit": true,
-      "notes": "MonsterVariation form 4（moveDynamax1Id）。引擎一個拍組只有一招極巨化招式，採用第 1 招水流連打對應的「超極巨流水連擊」；第 2 招鐵頭的「極巨鋼鐵」（7019，提高我方全體拍組的防禦２階段）和第 3 招近身戰的「極巨拳鬥」（7005，提高我方全體拍組的攻擊２階段）未編碼。「無視對手可減輕傷害的被動技能」用 ignoreFoePassiveDR；可避免要害的被動技能、挺住狀態、下次傷害防禦狀態引擎沒有，未模擬。"
+      "notes": "MonsterVariation form 4（moveDynamax1Id）。max 是第 1 招水流連打對應的「超極巨流水連擊」；第 2 招鐵頭的「極巨鋼鐵」（7019，提高我方全體拍組的防禦２階段）和第 3 招近身戰的「極巨拳鬥」（7005，提高我方全體拍組的攻擊２階段）在 otherMax。「無視對手可減輕傷害的被動技能」用 ignoreFoePassiveDR；可避免要害的被動技能、挺住狀態、下次傷害防禦狀態引擎沒有，未模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7019,
+        "name": "極巨鋼鐵",
+        "desc": "提高我方全體拍組的防禦２階段。",
+        "group": "max",
+        "type": "steel",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "def",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": 7005,
+        "name": "極巨拳鬥",
+        "desc": "提高我方全體拍組的攻擊２階段。",
+        "group": "max",
+        "type": "fighting",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "atk",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 18044209,
@@ -247265,7 +247775,13 @@
               "who": "self",
               "cat": "phys",
               "n": 3
-            },
+            }
+          ]
+        },
+        {
+          "on": "afterMax",
+          "moveId": 7041,
+          "do": [
             {
               "op": "rebuff",
               "who": "hitTargets",
@@ -247273,9 +247789,33 @@
               "n": -1
             }
           ]
+        },
+        {
+          "on": "afterMax",
+          "moveId": 7019,
+          "do": [
+            {
+              "op": "rebuff",
+              "who": "hitTargets",
+              "type": "steel",
+              "n": -1
+            }
+          ]
+        },
+        {
+          "on": "afterMax",
+          "moveId": 7005,
+          "do": [
+            {
+              "op": "rebuff",
+              "who": "hitTargets",
+              "type": "fighting",
+              "n": -1
+            }
+          ]
         }
       ],
-      "notes": "PassiveSkillChild：15011701 拍組極巨化招式後計數加速１、17074703 拍組極巨化招式後賦予物理增強３、17077601 拍組極巨化招式成功時降低對手同屬性的抵抗１階段。引擎只編碼一招極巨化招式（超極巨流水連擊，水屬性），所以抵抗降低編成水屬性；使出極巨鋼鐵／極巨拳鬥時降低的是鋼／格鬥屬性抵抗，未編碼。"
+      "notes": "PassiveSkillChild：15011701 拍組極巨化招式後計數加速１、17074703 拍組極巨化招式後賦予物理增強３、17077601 拍組極巨化招式成功時降低對手同屬性的抵抗１階段。前兩項是任何極巨化招式後；抵抗降低照使出的那一招，各一個 trigger 加 moveId：超極巨流水連擊（7041）水、極巨鋼鐵（7019）鋼、極巨拳鬥（7005）格鬥。"
     },
     "grid": [
       {
@@ -248240,7 +248780,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2022-07-14 取自 PoMaTools 的 _startDate（UTC，2022-07-14T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準（體系 tech、EX 體系 support、★5）；PoMaTools 標示有 EX 立繪，立繪不影響計算。石盤 54 格，座標、能量、寶數與 PoMaTools 的 grid 一致。",
       "寶可夢形態：MonsterBase formId 70027（連擊流），所以名稱寫成「武道熊師（連擊流）」。",
-      "極巨化：MonsterVariation form 4（極巨化形態，能力倍率全部 100，不需 megaScale）。引擎一個拍組只有一招極巨化招式，編成「超極巨流水連擊」（第 1 招水流連打對應，水屬性、必定擊中要害）；鐵頭對應的「極巨鋼鐵」（提高我方全體拍組的防禦２階段）和近身戰對應的「極巨拳鬥」（提高我方全體拍組的攻擊２階段）未編碼，引擎也不模擬極巨化期間每個招式欄位換成極巨招式。",
+      "極巨化：MonsterVariation form 4（極巨化形態，能力倍率全部 100，不需 megaScale）。max 是「超極巨流水連擊」（第 1 招水流連打對應，水屬性、必定擊中要害），鐵頭對應的「極巨鋼鐵」（提高我方全體拍組的防禦２階段）和近身戰對應的「極巨拳鬥」（提高我方全體拍組的攻擊２階段）在 otherMax；引擎把極巨化當成每場一次的單一行動，不模擬極巨化期間每個招式欄位換成極巨招式。",
       "水流連打連續攻擊３次：被動、石盤、專屬幸運技能裡「使出招式攻擊命中時…，若使出有連續效果的招式，則在每次攻擊命中時」的效果，另外加一組限定水流連打的觸發補上多出來的 2 次命中（防禦下降共 −3 階、速度下降共 −3 階、擊中要害率共 +3 階）。「命中時招式計量槽增加４」是 50% 機率，水流連打每次命中各擲一次。",
       "近身戰「降低自己的防禦和特防１階段」依同系列既有寫法編在 onHit（命中後才降低）。",
       "依對手防禦降幅拍組招式↑、依對手防禦降幅威力↑、依對手速度降幅威力提升的遊戲資料沒有倍率數字，沿用引擎既有估算：招式每階 +5%（最多 +30%）、拍組招式每階 +16.7%（最多 +100%）。",
@@ -252335,8 +252875,31 @@
       "gauge": 0,
       "uses": 0,
       "target": "opp1",
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨狂擂亂打」（草、物理，7045，威力 450）、moveDynamax3Id 是「極巨大地」（地面、物理，7011，威力 400，提高我方全體特防２階段）。引擎只有一個極巨化招式，取第 1 招位置、和拍組同屬性的超極巨招式；極巨大地的效果未模擬（石盤「極巨大地：威力+100」保留在格子裡但不會套用到這個極巨化招式）。「無視對手可減輕傷害的被動技能」用 ignoreFoePassiveDR（極巨化招式本來就不受道館夏伯「晴天時攻擊招式威力↓５」影響，目前沒有作用，只為資料一致）；無視對手避免要害的被動和挺住的部分，引擎沒有對手的這兩種，未編碼。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨狂擂亂打」（草、物理，7045，威力 450）、moveDynamax3Id 是「極巨大地」（地面、物理，7011，威力 400，提高我方全體特防２階段）。max 取第 1 招位置、和拍組同屬性的超極巨招式，極巨大地在 otherMax，石盤「極巨大地：威力+100」套用在它上面。「無視對手可減輕傷害的被動技能」用 ignoreFoePassiveDR（極巨化招式本來就不受道館夏伯「晴天時攻擊招式威力↓５」影響，目前沒有作用，只為資料一致）；無視對手避免要害的被動和挺住的部分，引擎沒有對手的這兩種，未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7011,
+        "name": "極巨大地",
+        "desc": "提高我方全體拍組的特防２階段。",
+        "group": "max",
+        "type": "ground",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spd",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99010501,
@@ -252396,6 +252959,7 @@
         },
         {
           "on": "afterMax",
+          "moveId": 7045,
           "do": [
             {
               "op": "terrain",
@@ -252405,7 +252969,7 @@
           ]
         }
       ],
-      "notes": "PassiveSkillChild：16015405 攻擊提升時拍組極巨化招式威力提升５（攻擊提高時拍組極巨化招式威力 +50%，等級 5 × 10%，通用規則；遊戲資料沒有倍率數字）、19029801 首次上場時變成青草場地、19029901 超極巨狂擂亂打後變成青草場地（引擎的極巨化招式就是超極巨狂擂亂打，用 afterMax 表示）。"
+      "notes": "PassiveSkillChild：16015405 攻擊提升時拍組極巨化招式威力提升５（攻擊提高時拍組極巨化招式威力 +50%，等級 5 × 10%，通用規則；遊戲資料沒有倍率數字）、19029801 首次上場時變成青草場地、19029901 超極巨狂擂亂打後變成青草場地（afterMax 加 moveId 7045，選極巨大地時不發動）。"
     },
     "grid": [
       {
@@ -253381,7 +253945,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2022-10-07 核對 PoMaTools 的 _startDate（2022-10-07T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeP、EX 體系 sprint（2025-05-12 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取「超極巨狂擂亂打」（moveDynamax1Id 7045，威力 450）；另一招「極巨大地」（moveDynamax3Id 7011，我方全體特防 +2）引擎沒有第二個極巨化招式，未模擬。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取「超極巨狂擂亂打」（moveDynamax1Id 7045，威力 450）；另一招「極巨大地」（moveDynamax3Id 7011，我方全體特防 +2）在 otherMax。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「敲響林間的平靜」（TrainerSpecialAwaking 32010101，超覺醒 5 解鎖）：攻擊提高時拍組極巨化招式威力 +50%（估算，等級 5 × 10%）、首次上場時變成青草場地、使出超極巨狂擂亂打後變成青草場地。",
       "被動「拍組極巨化招式全體化」編成 maxTargetsAll、maxHitsAllNoSpread（極巨化招式打對手全體且不降威力）；「傷害貫通攻擊」用 ignoreFoePassiveDR：不受道館夏伯「晴天時攻擊招式威力↓５」影響；無視對手避免要害的被動和挺住的部分，引擎沒有對手的這兩種，未編碼。",
       "「依對手速度降幅威力提升」「依對手速度降幅拍組招式↑」「對手速度下降時威力提升３」遊戲資料沒有倍率數字，沿用引擎既有的估算：招式每階 +5%（最多 +30%）、拍組招式每階 +16.7%（最多 +100%）、對手速度下降時 +30%（等級 3 × 10%）。",
@@ -257503,8 +258067,24 @@
           "n": 1
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「超極巨資源再生」（一般、物理，7000），moveDynamax2Id、moveDynamax3Id 是「極巨防壁」（7039，讓我方變成下次傷害防禦狀態）。引擎只有一個極巨化招式，取第 1 招位置、和拍組同屬性的超極巨資源再生；極巨防壁只影響受到的傷害，未模擬。「幫自己的招式的使用次數回復１次」沒有指定哪一招：打中後有使用次數限制的招式各回復 1 次（restoreUse 不寫 moveId），和 PasioNavi 一樣。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「超極巨資源再生」（一般、物理，7000），moveDynamax2Id、moveDynamax3Id 是「極巨防壁」（7039，讓我方變成下次傷害防禦狀態）。max 取第 1 招位置、和拍組同屬性的超極巨資源再生，極巨防壁在 otherMax；極巨防壁只影響受到的傷害，效果未模擬。「幫自己的招式的使用次數回復１次」沒有指定哪一招：打中後有使用次數限制的招式各回復 1 次（restoreUse 不寫 moveId），和 PasioNavi 一樣。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 18103809,
@@ -258551,7 +259131,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-02-15 核對 PoMaTools 的 _startDate（2023-02-15T06:00:00Z）。lsd 沒有這組的 trainer_verbose_name，訓練家名取 trainer_name 的 ch0178（莉拉）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 field（2024-06-19 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式採「超極巨資源再生」（moveDynamax1Id 7000）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。「幫自己的招式的使用次數回復１次」沒有指定哪一招，打中後有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）；「極巨防壁」（7039）只影響受到的傷害，未模擬。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式採「超極巨資源再生」（moveDynamax1Id 7000）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。「幫自己的招式的使用次數回復１次」沒有指定哪一招，打中後有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）；「極巨防壁」（7039）在 otherMax，它的效果只影響受到的傷害，未模擬。",
       "防守類招式（反射壁、守住）和訓練家招式「有你在我放心！」的要害防禦、下次傷害防禦只影響我方受到的傷害，異常狀態防禦引擎沒有這個狀態，都未模擬（要害防禦、異常狀態防禦也算「僅影響我方場地的效果」，引擎沒有記錄；同一招會設定減輕特殊傷害，所以條件照樣成立）；減輕物理／特殊傷害狀態照編（引擎不計我方受到的傷害，只給條件用）；有你在我放心！提高我方全體攻擊 +2 照編。",
       "被動「使出次數限定招式時特防提升Ｇ９」逐一列出有次數限制的招式（反射壁、守住、有你在我放心！）；「我方為場地效果對象時５種能力提升２」（只編攻擊）「我方為場地效果對象時招式計量槽加速３」用條件 allyFieldEffect，只看引擎有記錄的我方場地狀態（計量槽加速、能力下降防禦、減輕物理／特殊傷害）。",
       "超覺醒被動「國際警察中的精英」（TrainerSpecialAwaking 32017401，超覺醒 5 解鎖）：拍組極巨化招式後計數 −3 已編碼；「僅影響我方場地的效果發揮時減輕受到招式攻擊的傷害」未編碼。",
@@ -267915,8 +268495,51 @@
           "type": "steel"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨鋼鐵陣法」（鋼、物理，7049，讓對手場地變成鋼傷害場地）、moveDynamax2Id 是「極巨岩石」（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是「極巨大地」（地面、物理，7011，提高我方全體拍組的特防２階段），威力同為 400。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的超極巨鋼鐵陣法；「讓對手場地變成鋼傷害場地」用 hazard: steel，只記種類，持續傷害不模擬。其他兩招的效果（沙暴、特防提升）未模擬，石盤「極巨岩石／極巨大地：威力+100」保留在格子裡但不會套用到這個極巨化招式。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨鋼鐵陣法」（鋼、物理，7049，讓對手場地變成鋼傷害場地）、moveDynamax2Id 是「極巨岩石」（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是「極巨大地」（地面、物理，7011，提高我方全體拍組的特防２階段），威力同為 400。max 取第 1 招、和拍組同屬性的超極巨鋼鐵陣法；「讓對手場地變成鋼傷害場地」用 hazard: steel，只記種類，持續傷害不模擬。其他兩招在 otherMax，石盤「極巨岩石／極巨大地：威力+100」套用在各自的招式上。"
     },
+    "otherMax": [
+      {
+        "id": 7013,
+        "name": "極巨岩石",
+        "desc": "會將天氣變成沙暴。",
+        "group": "max",
+        "type": "rock",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "weather",
+            "key": "sandstorm",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7011,
+        "name": "極巨大地",
+        "desc": "提高我方全體拍組的特防２階段。",
+        "group": "max",
+        "type": "ground",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spd",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 23011701,
@@ -268893,7 +269516,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-07-14 核對 PoMaTools 的 _startDate（2023-07-14T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeP、EX 體系 tech（2024-03-19 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢名稱：Monster 表的 monsterBaseId 是 2008790001，名稱表要用 MonsterBase 的 monsterNameId 2008790000（大王銅象）查。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨鋼鐵陣法」（moveDynamax1Id 7049）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），max 是第 1 招「超極巨鋼鐵陣法」（moveDynamax1Id 7049），極巨岩石、極巨大地在 otherMax；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "被動「寶可夢招式及拍組極巨化招式全體化」：用 targetsAllScope: move 讓鐵頭、尖石攻擊、十萬馬力改打對手全體，maxTargetsAll、maxHitsAllNoSpread 讓極巨化招式打全體，威力和追加效果成功率不減。",
       "被動「洛茲的成就」：招式必定會命中（sureHit）；「提高自己的鋼屬性招式威力」遊戲資料沒有數字，未編碼。被動「計量槽消耗增加威力提升５」：威力 +50%、攻擊招式多用 1 條計量槽（gaugeCostDown −1）；倍率和 PoMaTools 一致，遊戲資料沒有數字。",
       "超覺醒被動「致力發展伽勒爾的風雲人物」（TrainerSpecialAwaking 32010501，超覺醒 5 解鎖）：首次上場時拍組倒數 −1、使出拍組極巨化招式後倒數 −2、下次物理招式威力增強 +2。",
@@ -269152,8 +269775,24 @@
           "kind": "toxic"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨臭氣沖天」（毒、物理，7048，讓對手全體拍組陷入中毒狀態）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2 招沒有招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的超極巨臭氣沖天；極巨防壁未編碼。被動「賦予對手中毒時賦予劇毒」（17064601，常駐）：我方讓對手陷入中毒時變成劇毒，所以直接編成劇毒（toxic）；引擎的「對手中毒」條件也包含劇毒。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨臭氣沖天」（毒、物理，7048，讓對手全體拍組陷入中毒狀態）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2 招沒有招式。max 取第 1 招、和拍組同屬性的超極巨臭氣沖天，極巨防壁在 otherMax；極巨防壁的效果未編碼。被動「賦予對手中毒時賦予劇毒」（17064601，常駐）：我方讓對手陷入中毒時變成劇毒，所以直接編成劇毒（toxic）；引擎的「對手中毒」條件也包含劇毒。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 18108102,
@@ -269168,6 +269807,7 @@
         "triggers": [
           {
             "on": "afterMax",
+            "moveId": 7048,
             "do": [
               {
                 "op": "rebuff",
@@ -269178,7 +269818,7 @@
             ]
           }
         ],
-        "notes": "以對手為對象的拍組極巨化招式成功時，降低對手全體拍組的毒屬性抵抗１階段。"
+        "notes": "以對手為對象的拍組極巨化招式成功時，降低對手全體拍組的毒屬性抵抗１階段：afterMax 加 moveId 7048（超極巨臭氣沖天），極巨防壁（7039）是對我方用的，不發動。"
       },
       {
         "id": 17064601,
@@ -269917,9 +270557,23 @@
         "moveId": 7039,
         "effect": {
           "id": 18106502,
-          "notes": "這格掛在極巨防壁（7039）上，本檔的極巨化招式取第 1 招超極巨臭氣沖天，極巨防壁未編碼，所以這格的效果（使出拍組極巨化招式後我方全體防禦 +2）未模擬。"
+          "triggers": [
+            {
+              "on": "afterMax",
+              "moveId": 7039,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "def",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "這格掛在極巨防壁（7039）上，只有使出極巨防壁當拍組極巨化招式時才會發動（我方全體防禦 +2）。"
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "使出拍組極巨化招式後，會提高我方全體拍組的防禦２階段。"
       },
       {
@@ -270188,15 +270842,15 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-07-16 核對 PoMaTools 的 _startDate（2023-07-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 support（2024-03-19 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢名稱：Monster 表的 monsterBaseId 是 20056901，名稱表要用 MonsterBase 的 monsterNameId 20056900（灰塵山）查。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨臭氣沖天」（moveDynamax1Id 7048）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招「極巨防壁」（7039）未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨臭氣沖天」（moveDynamax1Id 7048）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招「極巨防壁」（7039）在 otherMax，效果未編碼。",
       "被動「賦予對手中毒時賦予劇毒」：垃圾射擊（30%）與超極巨臭氣沖天的中毒都直接編成劇毒（toxic）；「對手中毒」類條件（targetStatusKind: poison）也包含劇毒。劇毒的持續傷害與「對手中毒傷害增加２」不模擬。",
       "毒液陷阱：只有對手中毒或劇毒時才有效，條件用 targetStatusKind: poison 逐個對手判斷；中毒中的對手攻擊、特攻、速度各 −3（被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」把 1 階變成 3 階）。",
-      "被動「對手中拍組極巨化招式後毒屬性抵抗↓Ｇ１」編成拍組極巨化招式後降低對手全體毒屬性抵抗１階段（rebuff）。",
+      "被動「對手中拍組極巨化招式後毒屬性抵抗↓Ｇ１」編成超極巨臭氣沖天後降低對手全體毒屬性抵抗１階段（rebuff，afterMax 加 moveId 7048；極巨防壁不發動）。",
       "超覺醒被動「馬洛科蒙的優秀秘書」（TrainerSpecialAwaking 32010601，超覺醒 5 解鎖）：首次上場時拍組倒數 −1、使出拍組極巨化招式後倒數 −2、下次物理招式威力增強 +2。",
       "請離開！：拍組倒數 −1、自己攻擊 +4、命中率 +2、擊中要害率 +3。招式計量槽填充：增加 3 條計量槽。",
       "「對手中毒時威力↑」「對手中毒時拍組招式↑」依通用規則等級 × 10%（遊戲資料沒有倍率數字）；「依速度升幅威力提升」每階 +5%（最多 +30%）、「依對手能力降幅拍組招式威力提升」每階 +6.67%（上限 +120%）沿用引擎既有的估算；從改頭換面之前就很拿手之毒之衝擊的對手能力降幅用 syncByTotalStages。",
       "石盤有機率的效果（招式後招式計量槽增加２／３／４ 30%／40%／50%、招式後招式次數回復２ 30%、垃圾射擊攻擊時賦予畏縮１ 20%）依「有機率的追加效果」設定（預設當作沒發生）；訓練家招式的石盤依規則用 afterTrainer 加 moveId。",
-      "石盤「垃圾射擊：攻擊中毒中的對手時能力下降２階段９」為隨機降低七項能力之一，依「隨機抽選的效果」設定（預設當作沒發生）。未編碼：石盤「請離開！：招式後附帶回復９」「對手中毒傷害增加２」不影響輸出或引擎沒有對應機制。「極巨防壁：拍組極巨化招式後防禦提升Ｇ２」編成不綁招式的 afterMax 我方全體防禦 +2。",
+      "石盤「垃圾射擊：攻擊中毒中的對手時能力下降２階段９」為隨機降低七項能力之一，依「隨機抽選的效果」設定（預設當作沒發生）。未編碼：石盤「請離開！：招式後附帶回復９」「對手中毒傷害增加２」不影響輸出或引擎沒有對應機制。「極巨防壁：拍組極巨化招式後防禦提升Ｇ２」編成 afterMax 加 moveId 7039，選極巨防壁時我方全體防禦 +2。",
       "專屬幸運技能：塔專用潛能餅乾１三選一（擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５，itemId 540000000428，PotentialLot 707006）；數值依通用規則（等級 × 10%）估算。"
     ]
   };
@@ -270430,8 +271084,24 @@
           "n": -2
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨龍騎（龍、物理，7033，降低對手全體拍組的攻擊２階段）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 同樣是極巨龍騎（7033）。引擎只有一個極巨化招式，取和拍組同屬性的極巨龍騎；極巨防壁的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨龍騎：威力+100」會生效。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨龍騎（龍、物理，7033，降低對手全體拍組的攻擊２階段）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 同樣是極巨龍騎（7033）。max 取和拍組同屬性的極巨龍騎，極巨防壁在 otherMax；它的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨龍騎：威力+100」會生效。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99010501,
@@ -271519,7 +272189,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-07-31 核對 PoMaTools 的 _startDate（2023-07-31T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 sprint（2024-09-10 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "極巨化：拍組極巨化招式取極巨龍騎（MonsterVariation form 4 的 moveDynamax1Id／3Id，7033，降低對手全體攻擊２階段）；moveDynamax2Id 的極巨防壁（7039，下次傷害防禦）未編碼。引擎沒有極巨化形態切換的能力倍率（atkScale 等皆 100），不影響。",
+      "極巨化：拍組極巨化招式取極巨龍騎（MonsterVariation form 4 的 moveDynamax1Id／3Id，7033，降低對手全體攻擊２階段）；moveDynamax2Id 的極巨防壁（7039）在 otherMax，下次傷害防禦未編碼。引擎沒有極巨化形態切換的能力倍率（atkScale 等皆 100），不影響。",
       "「廣域破壞・斬」開放條件「自己使出１次招式時」用 requires: ownMoveUsed 表示，封印條件為無；說明中的降低效果沒有寫機率，編成 100%。",
       "「對手的能力降低得越多，威力就越大」（拍組招式）遊戲資料沒有倍率數字，用 syncByTotalStages 表示（每階 +6.67%，最多 ×2.2）。",
       "被動「命中時能力下降９」隨機降低對手一種能力，依「隨機抽選的效果」設定（預設當作沒發生）。被動「傷害貫通攻擊」用 ignoreFoePassiveDR：不受道館夏伯「晴天時攻擊招式威力↓５」影響；無視對手避免要害的被動和挺住的部分，引擎沒有對手的這兩種，未編碼。「全種類下降無效」編成自己的 statImmune。",
@@ -273028,8 +273698,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 與 moveDynamax2Id 是極巨岩石（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）。引擎只有一個極巨化招式，取極巨岩石；極巨防壁只影響受到的傷害，未編碼。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 與 moveDynamax2Id 是極巨岩石（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）。max 取極巨岩石，極巨防壁在 otherMax；極巨防壁只影響受到的傷害，效果未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99012501,
@@ -274076,7 +274762,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-09-04 核對 PoMaTools 的 _startDate（2023-09-04T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 sprint、EX 體系 support（與首次推出同日 2023-09-04 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。寶可夢形態：MonsterBase formId 70029 ＝ monster_form_zh-TW「黃昏的樣子」（鬃岩狼人）。",
-      "極巨化：拍組極巨化招式取極巨岩石（MonsterVariation form 4 的 moveDynamax1Id／2Id，7013，會將天氣變成沙暴）；moveDynamax3Id 的極巨防壁（7039，下次傷害防禦）未編碼。極巨化沒有能力倍率（scale 皆 100）。石盤「極巨岩石：威力+100」會生效。",
+      "極巨化：拍組極巨化招式取極巨岩石（MonsterVariation form 4 的 moveDynamax1Id／2Id，7013，會將天氣變成沙暴）；moveDynamax3Id 的極巨防壁（7039）在 otherMax，下次傷害防禦未編碼。極巨化沒有能力倍率（scale 皆 100）。石盤「極巨岩石：威力+100」會生效。",
       "「決心之長嚎」開放條件「自己使出１次拍組招式時」用 requires: ownSyncUsed 表示，封印條件為無；使用計量槽越多能力提高越多（最多 ４ 階段）沿用「光的引導！」的 1＋使用條數（上限 4）估算。",
       "拍組招式「當天氣為沙暴時，威力會提高」沒有倍率資料，依先例 ×２（估算）。「梧桐的決心」的沙暴延長時間沒有給秒數，沿用同樣說明的既有拍組檔估成 30 秒（估算）。",
       "快攻：被動「快攻招式後計數加速９」「快攻招式後賦予物理增強(１)９」和石盤「衝岩：招式後下次不消耗計量槽９」「首次拍組招式後快攻次數回復１」都以衝岩（662，Move 標籤 QuickMove，這組唯一的快攻招式）的 moveId 限定。",
@@ -276650,8 +277336,24 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨鋼鐵」（鋼、物理，7019，提高我方全體拍組的防禦２階段）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨鋼鐵；極巨防壁未編碼。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨鋼鐵」（鋼、物理，7019，提高我方全體拍組的防禦２階段）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨鋼鐵，極巨防壁在 otherMax；極巨防壁的效果未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 23011209,
@@ -277689,7 +278391,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-09-18 核對 PoMaTools 的 _startDate（2023-09-18T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 tech（2023-09-18 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "盔甲鳥的 MonsterBase.monsterBaseId 是 2002270001，名稱依 monsterNameId 20022700 取 lsd monster_name。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「極巨鋼鐵」（moveDynamax1Id 7019）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招位置的「極巨防壁」（7039，下次傷害防禦）未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「極巨鋼鐵」（moveDynamax1Id 7019）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招位置的「極巨防壁」（7039）在 otherMax，下次傷害防禦未編碼。",
       "超覺醒被動「舞台名伶的考驗」（TrainerSpecialAwaking 32017901，2025-01-01 開放，超覺醒 5 解鎖）：拍組招式後場地招式計量槽加速、寶可夢使出變化招式時自己防禦和特防 +1、拍組極巨化招式後回復我方全體 40% HP。",
       "被動「寶可夢使出變化招式時能力提升全體化９」常駐：劍舞的「提高自己的攻擊２階段」已直接編成我方全體攻擊 +2。要害攻擊Ｇ＋（19083）和不著痕跡地貫徹到底（12030）在引擎裡是 group item／trainer，只會觸發 afterTrainer，所以被動「寶可夢使出變化招式時…」只有劍舞會觸發；掛在它們上面的石盤依規則用 afterTrainer 加 moveId。",
       "不著痕跡地貫徹到底「讓我方全體拍組變成挺住狀態」未編碼（引擎沒有追蹤挺住狀態）。",
@@ -279168,8 +279870,47 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「極巨酸毒」（毒、特殊，7010，提高我方全體特攻２階段）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨異毒電場」（電、特殊，7051，讓對手全體拍組陷入中毒狀態或麻痺狀態），攻擊招式威力同為 400。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨酸毒；其他兩招的效果（下次傷害防禦、中毒或麻痺）未模擬，石盤「超極巨異毒電場：威力+100」保留在格子裡但不會套用到這個極巨化招式。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「極巨酸毒」（毒、特殊，7010，提高我方全體特攻２階段）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨異毒電場」（電、特殊，7051，讓對手全體拍組陷入中毒狀態或麻痺狀態），攻擊招式威力同為 400。max 取第 1 招、和拍組同屬性的極巨酸毒，其他兩招在 otherMax；石盤「超極巨異毒電場：威力+100」套用在超極巨異毒電場上。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7051,
+        "name": "超極巨異毒電場",
+        "desc": "讓對手全體拍組陷入中毒狀態或麻痺狀態。",
+        "group": "max",
+        "type": "electric",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "opps",
+            "randomKind": [
+              "poison",
+              "paralysis"
+            ]
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99014001,
@@ -280266,7 +281007,7 @@
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS（2023-10-31 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢名稱：Monster 表的 monsterBaseId 是 2008491101，MonsterBase 的 formId 80012（monster_form：高調的樣子），名稱用 monsterNameId 2008491100（顫弦蠑螈）查。訓練家名稱用 trainer_verbose_name（美極套裝霍米加）。",
       "主題技能：「毒」是毒屬性攻擊主題（40020008，最大 HP 24 加毒屬性攻擊的攻擊／特攻 24），其餘四個主題是最大 HP 加攻擊／特攻（40010001＋40030001）；等級 4 的數值與 PoMaTools 的 themes 相同。",
-      "極巨化：MonsterVariation form 4（極巨化形態，能力倍率 scale 全部 100，不需 megaScale），拍組極巨化招式取第 1 招「極巨酸毒」（moveDynamax1Id 7010，毒、特殊，威力 400）；其他兩招（極巨防壁 7039、超極巨異毒電場 7051）效果未模擬。",
+      "極巨化：MonsterVariation form 4（極巨化形態，能力倍率 scale 全部 100，不需 megaScale），max 是第 1 招「極巨酸毒」（moveDynamax1Id 7010，毒、特殊，威力 400），其他兩招（極巨防壁 7039、超極巨異毒電場 7051）在 otherMax；極巨防壁的下次傷害防禦未模擬。",
       "狂熱污泥波：開放條件「對手的場地上有陷入異常狀態的寶可夢時」以 requires: enemyStatus 表示；「當場地為電氣場地時，威力會變成１．５倍」以 powerIf terrain electric ×1.5 表示；特防 −２（100%）、中毒 10%（依「有機率的追加效果」設定）。",
       "毒奏舞台！：我方場地變成招式計量槽加速狀態（gaugeAccelField）、自己特攻＋４、擊中要害率＋３。",
       "被動「痛快高調的歌聲」：首次使出拍組極巨化招式時把領域變成劇毒領域，以 afterMax 觸發的 zone poison 表示；「延長劇毒領域的持續時間」資料表沒有秒數，不編造，未編碼。",
@@ -287940,8 +288681,44 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨水流（水、特殊，7024，會將天氣變成下雨）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是極巨草原（草、物理，7025，將場地變成青草場地）。引擎只有一個極巨化招式，取和拍組同屬性的極巨水流；極巨草原不可使用，石盤「極巨草原：威力+100」不會生效；極巨防壁的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨水流：威力+100」會生效。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨水流（水、特殊，7024，會將天氣變成下雨）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是極巨草原（草、物理，7025，將場地變成青草場地）。max 取和拍組同屬性的極巨水流，極巨防壁和極巨草原在 otherMax，石盤「極巨草原：威力+100」套用在極巨草原上；極巨防壁的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨水流：威力+100」會生效。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7025,
+        "name": "極巨草原",
+        "desc": "將場地變成青草場地。",
+        "group": "max",
+        "type": "grass",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "terrain",
+            "type": "grass",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 17068901,
@@ -287950,6 +288727,7 @@
         "triggers": [
           {
             "on": "afterMax",
+            "moveId": 7024,
             "do": [
               {
                 "op": "rebuff",
@@ -287958,9 +288736,21 @@
                 "n": -1
               }
             ]
+          },
+          {
+            "on": "afterMax",
+            "moveId": 7025,
+            "do": [
+              {
+                "op": "rebuff",
+                "who": "opps",
+                "type": "grass",
+                "n": -1
+              }
+            ]
           }
         ],
-        "notes": "以對手為對象的拍組極巨化招式成功時，降低對手全體拍組與該招式同屬性的屬性抵抗１階段；本檔的極巨化招式是水屬性的極巨水流，所以是水屬性抵抗。"
+        "notes": "以對手為對象的拍組極巨化招式成功時，降低對手全體拍組與該招式同屬性的屬性抵抗１階段：極巨水流（7024）降低水屬性抵抗、極巨草原（7025）降低草屬性抵抗，各一個 trigger 加 moveId；極巨防壁（7039）是對我方用的，不發動。"
       },
       {
         "id": 18113209,
@@ -288976,10 +289766,10 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-03-22 核對 PoMaTools 的 _startDate（2024-03-22T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS（與首次推出同日開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "訓練家名稱：lsd trainer_name 以 PoMaTools 的 trainerName ch0202 查得「大麗」；寶可夢名稱 MonsterBase monsterNameId 20027201 查得「樂天河童」。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取極巨水流（moveDynamax1Id 7024，會將天氣變成下雨）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招極巨草原（7025）不可使用，石盤「極巨草原：威力+100」不會生效；第 2 招極巨防壁（7039）未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取極巨水流（moveDynamax1Id 7024，會將天氣變成下雨）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 2 招極巨防壁（7039）、第 3 招極巨草原（7025）在 otherMax，石盤「極巨草原：威力+100」套用在極巨草原上；極巨防壁的效果未編碼。",
       "拍組招式「輪盤女神展露微笑之水之光線」：「只有在天氣、場地或領域變化時，會提高威力」遊戲資料沒有倍率數字，依先例（未指定的條件式拍組威力 ×２）用 powerIf anyField ×２，是估算值。",
       "超覺醒被動「輪盤女神的笑容」（TrainerSpecialAwaking 32018201，超覺醒 5 解鎖）：特攻提高時拍組極巨化招式威力 +50%（估算）、首次使出拍組招式時天氣變成下雨並將場地變成青草場地。",
-      "被動「物理攻擊時防禦下降２階段９」「特殊攻擊時特防下降２階段９」編成寶可夢招式（不含拍組招式）命中後降低命中對象的防禦／特防 2 階段（trigger cat phys／spec）；「對手中拍組極巨化招式後同屬性抵抗↓Ｇ１」編成拍組極巨化招式後降低對手全體水屬性抵抗 1 階段（rebuff）。",
+      "被動「物理攻擊時防禦下降２階段９」「特殊攻擊時特防下降２階段９」編成寶可夢招式（不含拍組招式）命中後降低命中對象的防禦／特防 2 階段（trigger cat phys／spec）；「對手中拍組極巨化招式後同屬性抵抗↓Ｇ１」編成極巨水流後降低對手全體水屬性抵抗、極巨草原後降低草屬性抵抗 1 階段（rebuff，afterMax 加 moveId）。",
       "順其自然就好啦♪（12020，訓練家招式）：自己攻擊和特攻 +2、命中率和擊中要害率 +1。搖晃舞的混亂沒有寫機率，編成 100%（命中率 100%）。",
       "「對手混亂時威力提升９」「對手妨害狀態時拍組招式提升９」（+90%）、「青草場地時威力提升５」「下雨時威力提升５」（+50%）依通用規則（等級 × 10%，遊戲資料沒有倍率數字）估算；「下雨時／青草場地時招式計量槽加速２」依既有算法（等級 N × 25% ÷ 拍組數）；「下雨時間延長５」「青草場地時間延長５」編成 extends 50 秒（N × 10 秒）。",
       "石盤有機率的效果（濁流降低命中率 30%、招式後招式計量槽增加３ 40%、招式後招式次數回復２ 30%）依「有機率的追加效果」設定（預設當作沒發生）；訓練家招式的石盤依規則用 afterTrainer 加 moveId。",
@@ -294597,8 +295387,44 @@
           "kind": "trap"
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「超極巨百火焚野」（火、特殊，7053，讓對手全體拍組陷入束縛狀態）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨百火焚野」（火、物理，7052，效果相同）。引擎只有一個極巨化招式，取第 1 招；第 2 招只影響我方生存、第 3 招是同名物理版，未編碼。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「超極巨百火焚野」（火、特殊，7053，讓對手全體拍組陷入束縛狀態）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨百火焚野」（火、物理，7052，效果相同）。max 取第 1 招，第 2、3 招在 otherMax；第 2 招只影響我方生存，效果未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7052,
+        "name": "超極巨百火焚野",
+        "desc": "讓對手全體拍組陷入束縛狀態。",
+        "group": "max",
+        "type": "fire",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "opps",
+            "kind": "trap"
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 18115104,
@@ -295635,7 +296461,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-06-16 核對 PoMaTools 的 _startDate（2024-06-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 strikeP（2024-06-16 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "名稱依 monsterNameId 2008510000 取 lsd monster_name「焚焰蚣」，formId 0 沒有形態名。主題技能數值逐組從 TeamSkillEffect／TeamSkillGrowth 查：火 HP +60、其餘主題 HP +13／+15（沒有攻擊或速度加成），與 PoMaTools 一致。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「超極巨百火焚野」（moveDynamax1Id 7053，讓對手全體拍組陷入束縛狀態）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 2 招「極巨防壁」（7039，下次傷害防禦）、第 3 招同名物理版（7052）未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「超極巨百火焚野」（moveDynamax1Id 7053，讓對手全體拍組陷入束縛狀態）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 2 招「極巨防壁」（7039）、第 3 招同名物理版（7052）在 otherMax；極巨防壁的下次傷害防禦未編碼。",
       "烈火之火焰輪（6065）開放條件「對手的場地上有陷入束縛狀態的寶可夢時」以 requires（enemyStatus trap）表示；解除自己的冰凍狀態以 thawsUser 表示；回復我方全體 HP 的效果只影響我方 HP，未編碼。守住的下次傷害防禦未編碼。",
       "點燃腦細胞！的「提高自己的火屬性抵抗１階段」以 resistance 效果表示（引擎只拿它算「依屬性抵抗」類威力，本組沒有這種招式，不影響傷害）。",
       "超覺醒被動「烈焰不熄的男子漢」（TrainerSpecialAwaking 32011501，2024-10-31 開放，超覺醒 5 解鎖）：對手束縛時我方全體拍組招式威力 +30%（估算值）、拍組極巨化招式後天氣變成晴天並延長 30 秒。",
@@ -295914,8 +296740,31 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 7010「極巨酸毒」（毒、特殊）、moveDynamax2Id 7009「極巨酸毒」（毒、物理）、moveDynamax3Id 7010，威力同為 400，效果都是提高我方全體拍組的特攻２階段。引擎只有一個極巨化招式，取第 1 招的特殊版（和 6066 的拍組極巨化招式分類維持特殊的說明一致）；物理版 7009 未編碼。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 7010「極巨酸毒」（毒、特殊）、moveDynamax2Id 7009「極巨酸毒」（毒、物理）、moveDynamax3Id 7010，威力同為 400，效果都是提高我方全體拍組的特攻２階段。max 取第 1 招的特殊版（和 6066 的拍組極巨化招式分類維持特殊的說明一致），物理版 7009 在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7009,
+        "name": "極巨酸毒",
+        "desc": "提高我方全體拍組的特攻２階段。",
+        "group": "max",
+        "type": "poison",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spa",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99017501,
@@ -295966,7 +296815,7 @@
             ]
           }
         ],
-        "notes": "只有物理的拍組極巨化招式會觸發（afterMax + cat phys）；這個檔案收的極巨化招式是特殊版（極巨酸毒 7010），所以這個被動編了但不會觸發，物理版（7009）未編碼。"
+        "notes": "只有物理的拍組極巨化招式會觸發（afterMax + cat phys），也就是選物理版極巨酸毒（7009）時。"
       },
       {
         "id": 17071103,
@@ -295986,7 +296835,7 @@
             ]
           }
         ],
-        "notes": "只有特殊的拍組極巨化招式會觸發（afterMax + cat spec）；這個檔案收的極巨化招式是特殊版（極巨酸毒 7010），所以會觸發。"
+        "notes": "只有特殊的拍組極巨化招式會觸發（afterMax + cat spec）：max 是特殊版極巨酸毒（7010），選它時會觸發；otherMax 的物理版（7009）不會。"
       }
     ],
     "saPassive": {
@@ -296947,7 +297796,7 @@
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS（2024-07-12 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢形態：MonsterBase formId 80008「伽勒爾的樣子」（lsd monster_form），名稱依 monsterNameId 2000800031 取 lsd monster_name「呆殼獸」（Monster 表的 monsterBaseId 是 2000800032，monsterNameId 相同）。MonsterBase 2000800032 另有 formPassiveId 99017601，lsd 沒有這個被動的名稱和說明，內容不明，未編碼。",
       "毒辣辣臂貝武器（6066）：出招前看自己的下次物理和特殊招式威力增強，物理比較高就變成物理分類，一樣高或特殊比較高就是特殊分類；兩種都沒有提高時不能用。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「極巨酸毒」取第 1 招的特殊版（7010，提高我方全體拍組的特攻２階段）；物理版（7009）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。被動「物理拍組極巨化招式後物理增強３」因此不會觸發，「特殊拍組極巨化招式後特殊增強３」會觸發。",
+      "極巨化：MonsterVariation form 4（極巨化形態），max 是第 1 招的特殊版「極巨酸毒」（7010，提高我方全體拍組的特攻２階段），物理版（7009）在 otherMax。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。被動「物理拍組極巨化招式後物理增強３」選物理版時觸發，「特殊拍組極巨化招式後特殊增強３」選特殊版時觸發。",
       "被動「毒毒全餐」：使出毒擊攻擊成功後提高自己的下次物理招式威力增強１階段、使出污泥炸彈攻擊成功後提高自己的下次特殊招式威力增強１階段。",
       "拍組招式「超級完美無敵可愛之毒之光線」的「自己的特攻提高得越多，威力就越大」依引擎既有的 powerByStatStage（每階 +16.7%、上限 +100%，沿用其他拍組檔的估算值）編碼。",
       "超覺醒被動「被克拉拉毒得像個傻瓜」（TrainerSpecialAwaking 32013801，2024-12-01 開放，超覺醒 5 解鎖）：拍組極巨化招式後領域變成劇毒領域（毒屬性領域）並延長 30 秒；劇毒領域時我方全體不會陷入異常狀態。",
@@ -297198,8 +298047,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨超能；極巨防壁未編碼（只影響我方生存）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨超能，極巨防壁在 otherMax；極巨防壁的效果未編碼（只影響我方生存）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 17070609,
@@ -297424,6 +298289,7 @@
           "triggers": [
             {
               "on": "afterMax",
+              "moveId": 7030,
               "do": [
                 {
                   "op": "stat",
@@ -297434,7 +298300,7 @@
               ]
             }
           ],
-          "notes": "極巨化招式的對象是對手單體，符合「以對手為對象」；對手全體拍組的特防都 −2。"
+          "notes": "極巨超能（7030）的對象是對手單體，符合「以對手為對象」，afterMax 加 moveId 7030；極巨防壁（7039）是對我方用的，不發動。對手全體拍組的特防都 −2。"
         },
         "encoded": true,
         "desc": "當以對手為對象的拍組極巨化招式成功時，會降低對手全體拍組的特防２階段。"
@@ -298277,7 +299143,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-07-14 核對 PoMaTools 的 _startDate（2024-07-14T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 field、EX 體系 tech（2024-07-14 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "呆呆王的 MonsterBase.formId 是 80008，lsd monster_form 為「伽勒爾的樣子」，所以名稱寫成「呆呆王（伽勒爾的樣子）」；Monster 的屬性是超能力、弱點是惡。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨超能」（moveDynamax1Id 7030）；極巨防壁（7039）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨超能」（moveDynamax1Id 7030）；極巨防壁（7039）在 otherMax，效果未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「優雅的超能力」（TrainerSpecialAwaking 32013901，2024-12-01 開放，超覺醒 5 解鎖）：冰雹時我方全體拍組的拍組招式威力提高（+30% 為估算值）、寶可夢首次使出招式時變成精神場地、精神場地時間延長 30 秒。",
       "被動「自身引發全體或我方場地時下次不消耗計量槽９」和石盤「自身引發全體或我方場地時賦予特殊增強(１)９」：「全場地或我方場地」解讀為自己使天氣、場地、領域或鬥陣生效，用 selfSetWeather／selfSetTerrain／selfSetZone／selfSetCircle 四個觸發表示；伽勒爾的分析（鬥陣）、高雅的冷笑話（冰雹）、極巨超能（精神場地）、首次 HP 減半的冰雹和超覺醒的精神場地都會觸發。高雅的冷笑話的能力下降防禦狀態不會另外觸發：冰雹被其他ＥＸ天氣擋下時會少算一次；兩者同時生效時遊戲算一次還是兩次，沒有資料。這是文字解讀，不是實測。",
       "超、能、力！「讓我方變成附帶回復狀態」未編碼。",
@@ -298513,8 +299379,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax2Id 和 moveDynamax3Id 都是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨草原；極巨防壁未編碼（只影響我方生存）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax2Id 和 moveDynamax3Id 都是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨草原，極巨防壁在 otherMax；極巨防壁的效果未編碼（只影響我方生存）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 17066501,
@@ -299641,7 +300523,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-07-16 核對 PoMaTools 的 _startDate（2024-07-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 sprint、EX 體系 field（2024-07-16 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "斗笠菇的 MonsterBase.monsterBaseId 是 20028601，名稱依 monsterNameId 20028600 取 lsd monster_name。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）在 otherMax，效果未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "種子機關槍連續攻擊 2～5 次，引擎只有固定的 hits，以 3 次計算；「有連續效果時每次命中都擲」的石盤與幸運技能（命中時招式計量槽增加４、命中時防禦下降２、命中時攻擊下降２）對 hits 3 重複擲 3 次，其餘招式擲 1 次。",
       "超覺醒被動「競技場主將的裁定」（TrainerSpecialAwaking 32018601，2025-01-01 開放，超覺醒 5 解鎖）：攻擊對象睡眠時我方全體拍組的招式威力提高（+20% 為估算值）、青草場地時減輕我方受到的傷害（未編碼）、訓練家首次使出招式時變成青草場地。",
       "蘑菇孢子、昏睡蘑菇孢子的睡眠編成 100%（說明沒有機率）；昏睡蘑菇孢子的開放條件「自己使出１次招式時」以 lockedUntilOwnMove 表示。",
@@ -306271,7 +307153,7 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是「極巨閃電」（電、物理，7027），moveDynamax2Id、4 為 -1。引擎只有一個極巨化招式，取 7027；沒有極巨防壁。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是「極巨閃電」（電、物理，7027），moveDynamax2Id、4 為 -1。兩個位置是同一招，所以沒有 otherMax；沒有極巨防壁。"
     },
     "passives": [
       {
@@ -311214,8 +312096,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨草原；極巨防壁未編碼（只影響我方生存）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨草原，極巨防壁在 otherMax；極巨防壁的效果未編碼（只影響我方生存）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021201,
@@ -312229,7 +313127,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-12-05 核對 PoMaTools 的 _startDate（2024-12-05T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 sprint（2024-12-05 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "訓練家名稱依 lsd trainer_name「亞洛」（ch0248）、寶可夢依 monster_name「白蓬蓬」（monsterNameId 2008300000）。主題技能全是 40010001（我方全體拍組最大 HP 提升），所以 themeSkills 只有 hp。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）在 otherMax，效果未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「農家鬥士」（TrainerSpecialAwaking 32018901，超覺醒 5 解鎖）與被動「毅力對決」：「我方隊伍使出拍組極巨化招式後」引擎只有自己極巨化的觸發（afterMax），隊友極巨化時的效果未模擬；首次上場時變成青草場地已編碼。",
       "豐饒之棉孢子（拍組同步招式）：開放條件「自己使出１次招式時」、封印條件「使出此招式時」以 lockedUntilOwnMove 表示；效果編成 onUse（變化招式引擎不觸發 onHit）。迷你傷藥Ｇ、斬草除根！是道具／訓練家招式，石盤依規則用 afterTrainer 加 moveId。",
       "估算值：「對手速度↓時寶可夢／拍組／拍組極巨化招式↑Ｇ２」依家族規則（等級 × 10%）+20%，條件為對手速度階段 < 0（遊戲資料沒有倍率數字）；被動「毅力對決」的階段數、計數數字皆為資料明寫。「首次拍組招式後招式次數回復１」沒有指明是哪一招，有使用次數限制的招式（迷你傷藥Ｇ、豐饒之棉孢子、斬草除根！）各回復 1 次（和 PasioNavi 一樣）。",
@@ -345077,8 +345975,24 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（物理，7011）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「極巨大地」（7011）。引擎只有一個極巨化招式，取第 1 招；極巨防壁（下次傷害防禦）未模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（物理，7011）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「極巨大地」（7011）。max 取第 1 招，極巨防壁在 otherMax；極巨防壁（下次傷害防禦）效果未模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99035401,
@@ -380364,8 +381278,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式；第 2 招位置是「極巨防壁」（7039，讓我方變成下次傷害防禦狀態，不影響輸出，未編碼）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式；第 2 招位置是「極巨防壁」（7039，在 otherMax；讓我方變成下次傷害防禦狀態，不影響輸出，效果未編碼）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021101,
@@ -381282,7 +382212,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 輔助型（Trainer.role 5＝場地型）、EX體系 物理攻擊型（PoMaTools meta.role 5、exRole 0）。首次推出日期 2024-12-10 取自 PoMaTools 的 _startDate（1733810400000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "極巨化：MonsterVariation form 4（moveDynamax1Id 與 moveDynamax3Id 為「極巨草原」7025，第 2 招為「極巨防壁」7039）；引擎把極巨化當成每場一次的單一行動，只編碼極巨草原（把場地變成青草場地）；極巨防壁（讓我方變成下次傷害防禦狀態）不影響輸出，未編碼。",
+      "極巨化：MonsterVariation form 4（moveDynamax1Id 與 moveDynamax3Id 為「極巨草原」7025，第 2 招為「極巨防壁」7039）；引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是極巨草原（把場地變成青草場地），極巨防壁在 otherMax；極巨防壁（讓我方變成下次傷害防禦狀態）不影響輸出，效果未編碼。",
       "「亂擂鼓擊」（同步招式）開放條件「我方隊伍使出１次拍組極巨化招式時」、封印條件「使出此招式時」以 lockedUntilTeamSync: 'max' 表示。威力 300 為資料表原始值，說明的「即使對象為複數，威力也不會降低」編成 noSpread。",
       "「展現知識給你看！」的各效果依官方文本字面對象：我方＝被選為對象的拍組（效果絕佳威力提升狀態、下次物理招式威力增強 +3），發動拍組招式所需行動數 −1 套用於我方隊伍。石盤「我方中招後賦予拍組招式增強４」編成使用此招後，被選為對象的拍組下次拍組招式威力增強 +4。",
       "「自身引發青草場地時場地變成伽勒爾鬥陣（物理）」編成 selfSetTerrain 觸發 galar_phys 鬥陣；鬥陣的持續時間沒有延長。「青草場地」招式與極巨草原都會把場地變成青草場地並觸發此被動。",
@@ -381553,8 +382483,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦），在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021301,
@@ -382488,7 +383434,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 場地型、EX體系 輔助型（PoMaTools trainer.role 5、exRole 2）。首次推出日期 2024-12-10 取自 PoMaTools 的 _startDate（1733810400000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨火爆」（物理，7021）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，只收極巨火爆，極巨防壁未模擬。",
+      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨火爆」（物理，7021）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是極巨火爆，極巨防壁在 otherMax，它的效果未模擬。",
       "石盤「極巨火爆：威力+100」（cell 1024500345）在遊戲資料裡的 moveId 是 7022（特殊版極巨火爆，PoMaTools 同為 7022），但這組拍組的極巨化招式是 7021（物理版）。引擎以 moveId 對應，所以這格加成不會套在 7021 上；原樣保留資料，不擅自改 ID。",
       "PoMaTools 另列了 MonsterBase 2008150005（formId 90012「太晶屬性：岩石」）這一筆，但 MonsterVariation 只有極巨化（form 4）、沒有太晶化招式資料，PoMaTools features.tera 也是 false，所以不編碼太晶化。",
       "「得到聲援而更有衝勁之火之衝擊」沒有追加效果；爆烈火焰球與火焰球的「解除自己的冰凍狀態」以 thawsUser 表示。",
@@ -382721,8 +383667,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦），在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021001,
@@ -383234,6 +384196,7 @@
           "triggers": [
             {
               "on": "afterMax",
+              "moveId": 7024,
               "do": [
                 {
                   "op": "stat",
@@ -383243,7 +384206,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "notes": "「以對手為對象」：afterMax 加 moveId 7024（極巨水流），極巨防壁（7039）是對我方用的，不發動。"
         },
         "encoded": true,
         "desc": "當以對手為對象的拍組極巨化招式成功時，會降低對手的特防３階段。"
@@ -383679,7 +384643,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 場地型、EX體系 技術型（PoMaTools trainer.role 5、exRole 3）。首次推出日期 2024-12-10 取自 PoMaTools 的 _startDate（1733810400000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨水流」（特殊，7024）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，只收極巨水流，極巨防壁未模擬。",
+      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨水流」（特殊，7024）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是極巨水流，極巨防壁在 otherMax，它的效果未模擬。",
       "「了解實力射穿對手之水之光線」沒有追加效果；狙擊與高壓狙擊的「容易擊中要害」以 critStage 1 表示。",
       "高壓狙擊的開放條件「我方隊伍使出１次拍組招式時」、封印條件「使出此招式時」由引擎的 lockedUntilTeamSync 處理。",
       "被動「自身引發下雨時場地變成伽勒爾鬥陣（特殊）」：以 selfSetWeather 加 setField rain 觸發；伽勒爾鬥陣（特殊）的 key 是 galar_spec（引擎以 region_cat 命名），鬥陣等級依隊伍裡伽勒爾標籤的拍組數（引擎上限 4）。",
@@ -388947,8 +389911,30 @@
           "n": -2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（7025）、moveDynamax3Id 是「極巨龍騎」（7033），第 2、4 招沒有極巨化招式。引擎只有一個極巨化招式，取和拍組同屬性的極巨龍騎；極巨草原（威力同為 400，將場地變成青草場地）未模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（7025）、moveDynamax3Id 是「極巨龍騎」（7033），第 2、4 招沒有極巨化招式。max 取和拍組同屬性的極巨龍騎，極巨草原（威力同為 400，將場地變成青草場地）在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7025,
+        "name": "極巨草原",
+        "desc": "將場地變成青草場地。",
+        "group": "max",
+        "type": "grass",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "terrain",
+            "type": "grass",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99027101,
@@ -389957,7 +390943,7 @@
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 輔助型、EX體系 場地型（PoMaTools meta.role 2、exRole 5）。首次推出日期 2025-06-17 取自 PoMaTools 的 _startDate（1750140000000，UTC）。EX 立繪只有圖片，不影響計算。",
       "形態：Monster 表形態 70001（阿羅拉的樣子）；short「大木」沒有同訓練家的既有慣例可循，取官方名稱「成也・大木」的姓。",
-      "極巨化：Monster 的極巨化形態（MonsterVariation form 4）第 1 招位置是「極巨草原」（草、物理，7025，將場地變成青草場地）、第 3 招是「極巨龍騎」（龍、物理，7033，降低對手全體拍組的攻擊２階段）。引擎把極巨化當成每場一次的單一行動，只收和拍組同屬性的極巨龍騎（威力同為 400）；極巨草原的青草場地未模擬，其石盤「極巨草原：威力+100」因此不會生效（引擎依 moveId 對應）。",
+      "極巨化：Monster 的極巨化形態（MonsterVariation form 4）第 1 招位置是「極巨草原」（草、物理，7025，將場地變成青草場地）、第 3 招是「極巨龍騎」（龍、物理，7033，降低對手全體拍組的攻擊２階段）。引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是和拍組同屬性的極巨龍騎，極巨草原（威力同為 400）在 otherMax，石盤「極巨草原：威力+100」套用在它上面。",
       "被動「拍組極巨化招式後變成龍之領域」編為 afterMax 設定龍之領域（龍屬性威力 ×1.5，持續時間由引擎設定決定）；石盤的龍之領域類被動（時間延長、計量槽加速、拍組招式威力提升、我方全體招式威力提升）已編碼，威力數值依段位 ×10% 估算，遊戲資料沒有直接寫百分比。",
       "種子機關槍是連續攻擊２～５次，以 hits: 3 計算；石盤「命中時防禦下降2」依 FORMAT 對該招式再重複 2 筆，每筆 30%。",
       "石盤「拍組極巨化招式後下次傷害防禦」等只影響我方受到的傷害的格子未編碼，石盤保留原始說明；「解除妨害狀態」用引擎的 cureFirst 表示。",
@@ -446578,8 +447564,31 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨幽魂」（幽靈，7018，降低對手全體拍組的防禦２階段）、moveDynamax3Id 是「極巨火爆」（火，7022，把天氣變成日照強烈）。引擎只有一個極巨化招式，取與拍組屬性相同、也是 3 號位置（怪炎驚爆大頭）的「極巨火爆」（沿用 10247000000 對這類情形的取法）；極巨幽魂的威力（400）相同，但降低對手防禦的效果未編碼。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨幽魂」（幽靈，7018，降低對手全體拍組的防禦２階段）、moveDynamax3Id 是「極巨火爆」（火，7022，把天氣變成日照強烈）。max 取與拍組屬性相同、也是 3 號位置（怪炎驚爆大頭）的「極巨火爆」（沿用 10247000000 對這類情形的取法），極巨幽魂在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7018,
+        "name": "極巨幽魂",
+        "desc": "降低對手全體拍組的防禦２階段。",
+        "group": "max",
+        "type": "ghost",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "stat",
+            "who": "opps",
+            "stat": "def",
+            "n": -2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99015101,
@@ -447406,7 +448415,7 @@
     ],
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 領域型（Trainer.role 5）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 物理型（strikeS，編號 1）取自 PoMaTools（meta.exRole 1，v2.70 起）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2024-01-01 取自 PoMaTools 的 _startDate（1704088800000，UTC 06:00），資料版本 brybry 2.75。",
-      "極巨化（MonsterVariation form 4）：第 1 招位置是「極巨幽魂」（7018）、第 3 招位置是「極巨火爆」（7022），引擎把極巨化當成每場一次的單一行動，只收「極巨火爆」（與拍組屬性相同）；極巨幽魂降低對手全體拍組防禦２階段的效果未編碼。石盤上「極巨幽魂：威力+100」「極巨火爆：威力+100」兩格都收錄。沒有超級進化、太晶化、超覺醒資料（TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null。",
+      "極巨化（MonsterVariation form 4）：第 1 招位置是「極巨幽魂」（7018）、第 3 招位置是「極巨火爆」（7022），引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是「極巨火爆」（與拍組屬性相同），極巨幽魂在 otherMax。石盤上「極巨幽魂：威力+100」「極巨火爆：威力+100」兩格都收錄。沒有超級進化、太晶化、超覺醒資料（TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null。",
       "「豐緣的分析」依既有檔（10223000000 阿潮）的寫法：下次特殊招式威力增強 +1（我方全體），並把場地變成豐緣鬥陣（特殊）。",
       "「怪炎驚爆大頭」是 buddy 招式（開放條件「自己使出１次招式時」、封印條件「無」），以 requires ownMoveUsed 表示；它「使自己的下次特殊招式威力增強從０～１０提高任一階段（增強階段越高，提高機率就越低）」是隨機效果，資料表沒有機率分佈，未編碼。「開始表演吧！」是訓練家招式，不耗計量槽，使用次數 1 次，對象是我方一隻（allyTarget）。",
       "被動「驚爆幻影！」（拍組極巨化招式後隨機發動一種追加效果）資料表沒有列出可能的效果，未編碼。「拍組極巨化招式後計數加速２」以 afterMax 減少拍組倒數 2。",
@@ -455512,8 +456521,44 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（地面，7012，提高我方全體特防２階段）、moveDynamax2Id 是「極巨岩石」（岩石，7013，物理，把天氣變成沙暴）、moveDynamax3Id 是「極巨防壁」（一般，7039，讓我方變成下次傷害防禦狀態）。引擎只有一個極巨化招式，取與拍組屬性相同的「極巨大地」（沿用其他拍組的取法）；極巨岩石的威力（400）相同但是物理招式，把天氣變成沙暴的效果、極巨防壁的防禦狀態都未編碼。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨大地」（地面，7012，提高我方全體特防２階段）、moveDynamax2Id 是「極巨岩石」（岩石，7013，物理，把天氣變成沙暴）、moveDynamax3Id 是「極巨防壁」（一般，7039，讓我方變成下次傷害防禦狀態）。max 取與拍組屬性相同的「極巨大地」（沿用其他拍組的取法），極巨岩石（物理）和極巨防壁在 otherMax；極巨防壁的防禦狀態未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7013,
+        "name": "極巨岩石",
+        "desc": "會將天氣變成沙暴。",
+        "group": "max",
+        "type": "rock",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "weather",
+            "key": "sandstorm",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99020701,

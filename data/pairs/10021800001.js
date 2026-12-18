@@ -240,6 +240,28 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7021,
+        "name": "極巨火爆",
+        "desc": "會將天氣變成日照強烈的狀態。",
+        "group": "max",
+        "type": "fire",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "weather",
+            "key": "sunny",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99014201,

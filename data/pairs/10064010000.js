@@ -245,8 +245,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 與 moveDynamax2Id 是極巨岩石（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）。引擎只有一個極巨化招式，取極巨岩石；極巨防壁只影響受到的傷害，未編碼。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 與 moveDynamax2Id 是極巨岩石（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）。max 取極巨岩石，極巨防壁在 otherMax；極巨防壁只影響受到的傷害，效果未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99012501,
@@ -1293,7 +1309,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-09-04 核對 PoMaTools 的 _startDate（2023-09-04T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 sprint、EX 體系 support（與首次推出同日 2023-09-04 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。寶可夢形態：MonsterBase formId 70029 ＝ monster_form_zh-TW「黃昏的樣子」（鬃岩狼人）。",
-      "極巨化：拍組極巨化招式取極巨岩石（MonsterVariation form 4 的 moveDynamax1Id／2Id，7013，會將天氣變成沙暴）；moveDynamax3Id 的極巨防壁（7039，下次傷害防禦）未編碼。極巨化沒有能力倍率（scale 皆 100）。石盤「極巨岩石：威力+100」會生效。",
+      "極巨化：拍組極巨化招式取極巨岩石（MonsterVariation form 4 的 moveDynamax1Id／2Id，7013，會將天氣變成沙暴）；moveDynamax3Id 的極巨防壁（7039）在 otherMax，下次傷害防禦未編碼。極巨化沒有能力倍率（scale 皆 100）。石盤「極巨岩石：威力+100」會生效。",
       "「決心之長嚎」開放條件「自己使出１次拍組招式時」用 requires: ownSyncUsed 表示，封印條件為無；使用計量槽越多能力提高越多（最多 ４ 階段）沿用「光的引導！」的 1＋使用條數（上限 4）估算。",
       "拍組招式「當天氣為沙暴時，威力會提高」沒有倍率資料，依先例 ×２（估算）。「梧桐的決心」的沙暴延長時間沒有給秒數，沿用同樣說明的既有拍組檔估成 30 秒（估算）。",
       "快攻：被動「快攻招式後計數加速９」「快攻招式後賦予物理增強(１)９」和石盤「衝岩：招式後下次不消耗計量槽９」「首次拍組招式後快攻次數回復１」都以衝岩（662，Move 標籤 QuickMove，這組唯一的快攻招式）的 moveId 限定。",

@@ -207,8 +207,31 @@
           "n": 1
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨資源再生」（一般、物理，7000）、moveDynamax3Id 是「極巨拳鬥」（格鬥、物理，7005，提高我方全體攻擊２階段，威力同為 400）。引擎只有一個極巨化招式，取第 1 招位置、和拍組同屬性的超極巨招式；極巨拳鬥的效果未模擬（石盤「極巨拳鬥：威力+100」保留在格子裡但不會套用到這個極巨化招式）。「幫自己的招式的使用次數回復１次」沒有指定哪一招：打中後有使用次數限制的招式各回復 1 次（restoreUse 不寫 moveId），和 PasioNavi 一樣。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨資源再生」（一般、物理，7000）、moveDynamax3Id 是「極巨拳鬥」（格鬥、物理，7005，提高我方全體攻擊２階段，威力同為 400）。max 取第 1 招位置、和拍組同屬性的超極巨招式；極巨拳鬥在 otherMax，石盤「極巨拳鬥：威力+100」套用在它上面。「幫自己的招式的使用次數回復１次」沒有指定哪一招：打中後有使用次數限制的招式各回復 1 次（restoreUse 不寫 moveId），和 PasioNavi 一樣。"
     },
+    "otherMax": [
+      {
+        "id": 7005,
+        "name": "極巨拳鬥",
+        "desc": "提高我方全體拍組的攻擊２階段。",
+        "group": "max",
+        "type": "fighting",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "atk",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 17044701,
@@ -1159,7 +1182,7 @@
     "notes": [
       "role／exRole／rarity 以 PoMaTools 為準（體系 support、EX 體系 sprint、★5）；Trainer 表 role 2，舊拍組的 Trainer 表沒有 EX 體系欄位。PoMaTools 標示有 EX 立繪（EX 與首次推出同日），立繪不影響計算。",
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2021-09-16 取自 PoMaTools 的 _startDate（UTC，2021-09-16T06:00:00Z）。",
-      "極巨化：引擎只有一個極巨化招式，採用「超極巨資源再生」（7000）；「極巨拳鬥」（7005，我方全體攻擊 +2）未模擬。超極巨資源再生打中後，有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）。極巨化形態（MonsterVariation form 4）能力倍率皆為 100%，沒有 megaScale。",
+      "極巨化：max 是「超極巨資源再生」（7000），「極巨拳鬥」（7005，我方全體攻擊 +2）在 otherMax，兩招都可以選。超極巨資源再生打中後，有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）。極巨化形態（MonsterVariation form 4）能力倍率皆為 100%，沒有 megaScale。",
       "「迷你傷藥Ｇ」讓我方全體回復約 20% HP；「泰山壓頂」30% 麻痺、「碎岩」50% 降低防禦都是有機率的效果，依「有機率的追加效果」設定（預設當作沒發生）。",
       "「邁向勝利的戰略」：我方發動拍組招式所需行動數 −1、擊中要害率 +2、下次效果絕佳威力提升，對象是選定的一位隊友（ally1，效果用 allyTarget）。",
       "石盤「異常機率提升１」依「等級＋1」約定編成 ×2（泰山壓頂麻痺 30% → 60%），是推測；「碎岩：下降機率提升1」同樣依約定編成 ×2（碎岩降防禦 50% → 100%），是推測。",

@@ -201,8 +201,51 @@
           "type": "steel"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨鋼鐵陣法」（鋼、物理，7049，讓對手場地變成鋼傷害場地）、moveDynamax2Id 是「極巨岩石」（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是「極巨大地」（地面、物理，7011，提高我方全體拍組的特防２階段），威力同為 400。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的超極巨鋼鐵陣法；「讓對手場地變成鋼傷害場地」用 hazard: steel，只記種類，持續傷害不模擬。其他兩招的效果（沙暴、特防提升）未模擬，石盤「極巨岩石／極巨大地：威力+100」保留在格子裡但不會套用到這個極巨化招式。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨鋼鐵陣法」（鋼、物理，7049，讓對手場地變成鋼傷害場地）、moveDynamax2Id 是「極巨岩石」（岩石、物理，7013，會將天氣變成沙暴）、moveDynamax3Id 是「極巨大地」（地面、物理，7011，提高我方全體拍組的特防２階段），威力同為 400。max 取第 1 招、和拍組同屬性的超極巨鋼鐵陣法；「讓對手場地變成鋼傷害場地」用 hazard: steel，只記種類，持續傷害不模擬。其他兩招在 otherMax，石盤「極巨岩石／極巨大地：威力+100」套用在各自的招式上。"
     },
+    "otherMax": [
+      {
+        "id": 7013,
+        "name": "極巨岩石",
+        "desc": "會將天氣變成沙暴。",
+        "group": "max",
+        "type": "rock",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "weather",
+            "key": "sandstorm",
+            "ex": false
+          }
+        ]
+      },
+      {
+        "id": 7011,
+        "name": "極巨大地",
+        "desc": "提高我方全體拍組的特防２階段。",
+        "group": "max",
+        "type": "ground",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spd",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 23011701,
@@ -1179,7 +1222,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-07-14 核對 PoMaTools 的 _startDate（2023-07-14T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeP、EX 體系 tech（2024-03-19 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢名稱：Monster 表的 monsterBaseId 是 2008790001，名稱表要用 MonsterBase 的 monsterNameId 2008790000（大王銅象）查。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨鋼鐵陣法」（moveDynamax1Id 7049）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），max 是第 1 招「超極巨鋼鐵陣法」（moveDynamax1Id 7049），極巨岩石、極巨大地在 otherMax；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "被動「寶可夢招式及拍組極巨化招式全體化」：用 targetsAllScope: move 讓鐵頭、尖石攻擊、十萬馬力改打對手全體，maxTargetsAll、maxHitsAllNoSpread 讓極巨化招式打全體，威力和追加效果成功率不減。",
       "被動「洛茲的成就」：招式必定會命中（sureHit）；「提高自己的鋼屬性招式威力」遊戲資料沒有數字，未編碼。被動「計量槽消耗增加威力提升５」：威力 +50%、攻擊招式多用 1 條計量槽（gaugeCostDown −1）；倍率和 PoMaTools 一致，遊戲資料沒有數字。",
       "超覺醒被動「致力發展伽勒爾的風雲人物」（TrainerSpecialAwaking 32010501，超覺醒 5 解鎖）：首次上場時拍組倒數 −1、使出拍組極巨化招式後倒數 −2、下次物理招式威力增強 +2。",

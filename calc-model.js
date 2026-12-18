@@ -42,7 +42,8 @@
   function actionsOf(u) {
     const out = u.moves.map(m => ({ key: 'm' + m.id, kind: 'move', moveId: m.id, move: E.moveInForm(u, m) }));
     if (u.sync) out.push({ key: 'sync', kind: 'sync', move: E.moveInForm(u, u.sync) });
-    if (u.max) out.push({ key: 'max', kind: 'max', move: u.max });
+    // 極巨化招式：max 的 key 是 'max'（舊的行動清單照用），其他的是 'max' + 編號
+    if (u.max) out.push({ key: 'max', kind: 'max', move: u.max }, ...u.otherMax.map(m => ({ key: 'max' + m.id, kind: 'max', moveId: m.id, move: m })));
     const strike = (u.slot.ex6 && /^strike/.test(u.role)) || (u.slot.exRole && /^strike/.test(u.exRole || ''));
     return out.map(o => {
       const attack = o.move.cat === 'phys' || o.move.cat === 'spec';

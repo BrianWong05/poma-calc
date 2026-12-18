@@ -8032,4 +8032,81 @@ t('說明寫到「等待攻擊狀態」「等待出招狀態」的招式、被�
   ].sort());
 });
 
+// ── 多個極巨化招式：max 以外的在 otherMax，每一招都能選，一場仍然只能極巨化一次 ──
+const maxBy = (st, moveId) => E.act(st, { slot: 0, kind: 'max', moveId, target: 'center' });
+t('多個極巨化招式：每一招都能選、選一招後全部不能再用；沒指定照 max；綁在其他極巨化招式上的石盤會套用（奇巴納（2022週年慶））', () => {
+  const st = tough(gridBattle('10257400000', []));
+  assert.deepStrictEqual(E.availableActions(st, 0).filter(a => a.kind === 'max').map(a => [a.move.id, a.ok]), [[7034, true], [7022, true], [7039, true]]);
+  maxBy(st, 7022);
+  assert.strictEqual(st.field.weather.key, 'sunny');
+  assert.deepStrictEqual(E.availableActions(st, 0).filter(a => a.kind === 'max').map(a => a.ok), [false, false, false]);
+  const plain = tough(gridBattle('10257400000', []));
+  assert.strictEqual(maxMove(plain).hits.length > 0 && plain.field.weather, null);   // 極巨龍騎不改天氣
+  // 石盤「極巨火爆：威力+100」：招式等級 5 的 480 → 580
+  const [tile, none] = gridPair('10257400000', 1025740016).map(b => maxBy(tough(b), 7022).hits[0].d.avg);
+  assert(Math.abs(tile / none - 580 / 480) < 0.01, `${tile} / ${none}`);
+});
+
+t('使出「某個極巨化招式」後的效果：只在用那一招時發動（小優（競技服）、克拉拉）', () => {
+  // 天氣和領域在超覺醒被動「滿溢迸發的火辣熱情」裡，要超覺醒 5
+  const gloria = id => {
+    const pair = require('../data/pairs/10243810000.js');
+    const st = tough(battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, sa: 5 }, null, null], pairs: { [pair.id]: pair }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } }));
+    maxBy(st, id);
+    return [st.field.weather?.key || null, st.field.zone?.type || null, st.enemies.center.rebuff];
+  };
+  assert.deepStrictEqual(gloria(7050), ['sunny', null, { fire: -2 }]);
+  assert.deepStrictEqual(gloria(7007), [null, 'flying', { flying: -2 }]);
+  assert.deepStrictEqual(gloria(7005), [null, 'fighting', { fighting: -2 }]);
+  // 克拉拉「物理拍組極巨化招式後物理增強３」：物理版極巨酸毒才發動
+  const clair = id => { const st = tough(gridBattle('10272000000', [])); maxBy(st, id); return st.units[0].upNext.phys || 0; };
+  assert.deepStrictEqual([clair(7010), clair(7009)], [0, 3]);
+});
+
+t('極巨化招式的資料：同一招在每組拍組都一樣；綁極巨化招式的石盤和被動，都是這組拍組自己的極巨化招式', () => {
+  const pairs = require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(n => /^\d+\.js$/.test(n)).map(f => require('../data/pairs/' + f));
+  const byId = {}, maxIds = new Set();
+  for (const p of pairs) for (const m of [p.max, ...(p.otherMax || [])].filter(Boolean)) {
+    const k = JSON.stringify([m.name, m.desc, m.type, m.cat, m.power]);   // 不比 target：美極套裝小菊兒（異裝）的被動讓極巨化招式打全體
+    assert(!byId[m.id] || byId[m.id] === k, `${p.short} ${m.name} ${m.id}`);
+    byId[m.id] = k; maxIds.add(m.id);
+  }
+  const wrong = [];
+  for (const p of pairs) {
+    const own = new Set([p.max, ...(p.otherMax || [])].filter(Boolean).map(m => m.id));
+    const walk = (o, where) => { if (!o || typeof o !== 'object') return; const here = o.name || where; if (maxIds.has(o.moveId) && !own.has(o.moveId)) wrong.push(`${p.short} ${here}`); for (const v of Object.values(o)) walk(v, here); };
+    walk(p, '');
+  }
+  // 瑪俐：石盤「極巨火爆：威力+100」在遊戲資料裡是特殊版 7022，她的極巨火爆是物理版 7021（見 notes）
+  assert.deepStrictEqual(wrong, ['瑪俐 極巨火爆：威力+100']);
+});
+
+t('極巨防壁不算「以對手為對象」的極巨化招式；「同屬性」的抵抗降低照使出的那一招（阿爾套裝丹帝、賽寶利、大麗、小優（修行套裝））', () => {
+  const used = (id, moveId, cells, slot) => {
+    const pair = require(`../data/pairs/${id}.js`);
+    const st = tough(battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, grid: cells, ...slot }, null, null], pairs: { [pair.id]: pair }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } }));
+    E.act(st, { slot: 0, kind: 'max', moveId, target: 'center', allyTarget: 0 });
+    return st.enemies.center;
+  };
+  // 石盤「對手中拍組極巨化招式後賦予灼傷９」「對手中拍組極巨化招式後特防下降Ｇ２」
+  assert.deepStrictEqual([7047, 7039].map(m => !!used('10247900000', m, [1024790048]).status.burn), [true, false]);
+  assert.deepStrictEqual([7030, 7039].map(m => used('10273000000', m, [1027300008]).stages.spd), [-2, 0]);
+  assert.deepStrictEqual([7024, 7025, 7039].map(m => used('10202000000', m, []).rebuff), [{ water: -1 }, { grass: -1 }, {}]);
+  assert.deepStrictEqual([7041, 7019, 7005].map(m => used('10243800000', m, [], { sa: 5 }).rebuff), [{ water: -1 }, { steel: -1 }, { fighting: -1 }]);
+});
+
+t('極巨化後的被動：有對我方用的極巨化招式時，「以對手為對象」要指定 moveId；有多個極巨化招式時，「屬性相同」的抵抗降低要指定 moveId', () => {
+  const missing = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require('../data/pairs/' + f), maxes = [p.max, ...(p.otherMax || [])].filter(Boolean);
+    const allyMax = maxes.some(m => !/^opp/.test(m.target));
+    const skills = [...p.passives, p.saPassive, ...(p.grid || []).map(c => ({ ...c.effect, name: c.name, desc: c.desc }))].filter(Boolean);
+    for (const x of skills) for (const tr of x.triggers || []) {
+      if (tr.on !== 'afterMax' || tr.moveId) continue;
+      if ((allyMax && /以對手為對象/.test(x.desc)) || (maxes.length > 1 && /屬性相同/.test(x.desc) && tr.do.some(d => d.op === 'rebuff'))) missing.push(`${p.short} ${x.name}`);
+    }
+  }
+  assert.deepStrictEqual(missing, []);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
