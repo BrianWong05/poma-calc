@@ -845,7 +845,7 @@ function foeCard(R, p) {
 // ── 我方一欄 ──
 // 石盤格子的顏色照遊戲：能力值藍、招式威力綠、招式附加效果紅、被動技能黃、拍組招式威力紫、極巨招式威力粉紅
 const HEX_KINDS = [['stat', '能力值'], ['power', '招式威力'], ['move', '招式效果'], ['passive', '被動技能'], ['sync', '拍組招式威力'], ['max', '極巨招式威力'], ['learn', '學習招式']];
-const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && c.moveId === pair.max.id ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
+const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && [pair.max, ...(pair.otherMax || [])].some(m => m.id === c.moveId) ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
 // 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
 const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key },
   h('button', { type: 'button', 'aria-label': '縮小', 'data-dir': '-1', 'data-fk': `zoom:${key}:-`, onclick: () => HexZoom.step(key, -1) }, '−'),

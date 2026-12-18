@@ -212,8 +212,44 @@
           "kind": "trap"
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「超極巨百火焚野」（火、特殊，7053，讓對手全體拍組陷入束縛狀態）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨百火焚野」（火、物理，7052，效果相同）。引擎只有一個極巨化招式，取第 1 招；第 2 招只影響我方生存、第 3 招是同名物理版，未編碼。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「超極巨百火焚野」（火、特殊，7053，讓對手全體拍組陷入束縛狀態）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨百火焚野」（火、物理，7052，效果相同）。max 取第 1 招，第 2、3 招在 otherMax；第 2 招只影響我方生存，效果未編碼。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7052,
+        "name": "超極巨百火焚野",
+        "desc": "讓對手全體拍組陷入束縛狀態。",
+        "group": "max",
+        "type": "fire",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "opps",
+            "kind": "trap"
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 18115104,
@@ -1250,7 +1286,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-06-16 核對 PoMaTools 的 _startDate（2024-06-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 strikeP（2024-06-16 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "名稱依 monsterNameId 2008510000 取 lsd monster_name「焚焰蚣」，formId 0 沒有形態名。主題技能數值逐組從 TeamSkillEffect／TeamSkillGrowth 查：火 HP +60、其餘主題 HP +13／+15（沒有攻擊或速度加成），與 PoMaTools 一致。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「超極巨百火焚野」（moveDynamax1Id 7053，讓對手全體拍組陷入束縛狀態）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 2 招「極巨防壁」（7039，下次傷害防禦）、第 3 招同名物理版（7052）未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「超極巨百火焚野」（moveDynamax1Id 7053，讓對手全體拍組陷入束縛狀態）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 2 招「極巨防壁」（7039）、第 3 招同名物理版（7052）在 otherMax；極巨防壁的下次傷害防禦未編碼。",
       "烈火之火焰輪（6065）開放條件「對手的場地上有陷入束縛狀態的寶可夢時」以 requires（enemyStatus trap）表示；解除自己的冰凍狀態以 thawsUser 表示；回復我方全體 HP 的效果只影響我方 HP，未編碼。守住的下次傷害防禦未編碼。",
       "點燃腦細胞！的「提高自己的火屬性抵抗１階段」以 resistance 效果表示（引擎只拿它算「依屬性抵抗」類威力，本組沒有這種招式，不影響傷害）。",
       "超覺醒被動「烈焰不熄的男子漢」（TrainerSpecialAwaking 32011501，2024-10-31 開放，超覺醒 5 解鎖）：對手束縛時我方全體拍組招式威力 +30%（估算值）、拍組極巨化招式後天氣變成晴天並延長 30 秒。",

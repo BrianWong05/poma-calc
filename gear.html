@@ -470,7 +470,7 @@ function more(key, title, build, hint) {
 // ── 選中那一格的培養和石盤（和 teams.html 一樣，少了裝備欄位：裝備在下面比）──
 const shortName = name => name.replace(/（[^（]*[A-Za-z][^（]*）$/, '');   // 幸運技能的名稱去掉後面的英文
 const HEX_KINDS = [['stat', '能力值'], ['power', '招式威力'], ['move', '招式效果'], ['passive', '被動技能'], ['sync', '拍組招式威力'], ['max', '極巨招式威力'], ['learn', '學習招式']];
-const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && c.moveId === pair.max.id ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
+const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && [pair.max, ...(pair.otherMax || [])].some(m => m.id === c.moveId) ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
 function buildFields(base, i, t, pair) {
   const set = (k, v) => { slotForEdit(base, i)[k] = v; };
   const pick = (k, v) => { set(k, v); edit(); };

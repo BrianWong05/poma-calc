@@ -292,7 +292,7 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是「極巨閃電」（電、物理，7027），moveDynamax2Id、4 為 -1。引擎只有一個極巨化招式，取 7027；沒有極巨防壁。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是「極巨閃電」（電、物理，7027），moveDynamax2Id、4 為 -1。兩個位置是同一招，所以沒有 otherMax；沒有極巨防壁。"
     },
     "passives": [
       {

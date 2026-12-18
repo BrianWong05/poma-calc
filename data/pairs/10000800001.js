@@ -225,6 +225,28 @@
         }
       ]
     },
+    "otherMax": [
+      {
+        "id": 7026,
+        "name": "極巨草原",
+        "desc": "將場地變成青草場地。",
+        "group": "max",
+        "type": "grass",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "terrain",
+            "type": "grass",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99014201,

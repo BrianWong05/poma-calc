@@ -1150,4 +1150,14 @@ t('等待攻擊：只進入等待的那一筆標成 charging、沒有傷害；�
   assert.ok(s[0].events.some(x => x.endsWith('進入等待攻擊狀態')));
 });
 
+t('多個極巨化招式：每一招都排得進清單；舊的 key「max」照 max（奇巴納（2022週年慶））', () => {
+  const RAIHAN = '10257400000';
+  const u = runWith(RAIHAN, []).units[0];
+  assert.deepStrictEqual(M.actionsOf(u).filter(o => o.kind === 'max').map(o => [o.key, o.move.id, o.attack]), [['max', 7034, true], ['max7022', 7022, true], ['max7039', 7039, false]]);
+  const used = key => runWith(RAIHAN, [{ slot: 0, key, target: 'center' }]).steps[0];
+  const [first, second] = [used('max'), used('max7022')];
+  assert.deepStrictEqual([first.opt.move.id, second.opt.move.id], [7034, 7022]);
+  assert.deepStrictEqual([first.after.field.weather, second.after.field.weather?.key], [null, 'sunny']);   // 極巨火爆讓天氣變成日照強烈
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

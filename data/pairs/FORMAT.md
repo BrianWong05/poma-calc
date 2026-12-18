@@ -55,7 +55,8 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   learnable: [Move, ...],             // ONLY for pairs that learn moves from the grid (Academy pairs): every learnable move
   defaultMoves: [moveId x4],          // ONLY with learnable: the 4 moves to equip by default
   sync: Move,                         // group 'sync'
-  max: Move | null,                   // Dynamax move (MonsterVariation form 4 moveDynamax*), group 'max'
+  max: Move | null,                   // Dynamax move (MonsterVariation form 4 moveDynamax*), group 'max'; the one the calculator uses for an action list saved with the key 'max'
+  otherMax: [Move, ...],              // ONLY when form 4 has more Dynamax moves: the rest, in slot order, without repeats (極巨防壁 included). Any one of them can be the pair's Dynamax of the battle; a passive or grid cell for one of them names its `moveId` (使出「極巨岩石」後: `on: 'afterMax', moveId: 7013`)
   passives: [Passive, ...],           // passive1..5 in order (plus MonsterBase.formPassiveId if any)
   saPassive: Passive | null,          // TrainerSpecialAwaking passive (unlocked at superawakening 5)
   grid: [GridCell, ...],              // every sync-grid cell (AbilityPanel rows for this trainerId, highest version per cellId)

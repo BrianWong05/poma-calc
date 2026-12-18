@@ -254,8 +254,44 @@
           "kind": "paralysis"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨萬雷轟頂」（特殊，7046）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「超極巨萬雷轟頂」（物理，7042）。引擎只有一個極巨化招式，取第 1 招位置的特殊版；物理版威力（400）和效果相同。「讓對手全體拍組陷入麻痺狀態」用 who: opps。極巨防壁（下次傷害防禦）未模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「超極巨萬雷轟頂」（特殊，7046）、moveDynamax2Id 是「極巨防壁」（7039）、moveDynamax3Id 是「超極巨萬雷轟頂」（物理，7042）。max 取第 1 招位置的特殊版，物理版（威力、效果相同）和極巨防壁在 otherMax。「讓對手全體拍組陷入麻痺狀態」用 who: opps。極巨防壁（下次傷害防禦）未模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7042,
+        "name": "超極巨萬雷轟頂",
+        "desc": "讓對手全體拍組陷入麻痺狀態。",
+        "group": "max",
+        "type": "electric",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "opps",
+            "kind": "paralysis"
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 28011201,
@@ -1173,7 +1209,7 @@
     "notes": [
       "Trainer 表 role 3、PoMaTools exRole 5：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role tech、exRole field。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（8 個 scoutId）的 includePairTypes 都是只有 MasterFair 一種。",
-      "極巨化：遊戲裡極巨化後第 1 招位置是「超極巨萬雷轟頂」（特殊）、第 2 招「極巨防壁」、第 3 招「超極巨萬雷轟頂」（物理），引擎把極巨化當成每場一次的單一行動，只收第 1 招的特殊版；物理版威力和效果相同，極巨防壁（下次傷害防禦）未模擬。",
+      "極巨化：遊戲裡極巨化後第 1 招位置是「超極巨萬雷轟頂」（特殊）、第 2 招「極巨防壁」、第 3 招「超極巨萬雷轟頂」（物理），引擎把極巨化當成每場一次的單一行動，三招都可以選：max 是第 1 招的特殊版，物理版和極巨防壁在 otherMax；極巨防壁的下次傷害防禦未模擬。",
       "起源伏特攻擊的開放條件「場地變成電氣場地時」以 requires 表示（場上有電氣場地才能使出）；「對手麻痺時降低防禦和特防」的條件逐個對手判斷。",
       "一擊致勝最速之伏特攻擊「場地為電氣場地時威力提高」資料表沒有倍率，依通用規則 ×2（同 10293400000）。",
       "被動「赤紅的鬥焰」的電氣場地時間延長、計量槽加速在資料表沒有階級數字，未編碼，也不編造數值；若日後取得階級，可改成 extends 加 gaugeAccel。",

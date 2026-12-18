@@ -216,8 +216,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 與 moveDynamax3Id 都是此招式，第 2 招是極巨防壁（7039，變化招式，下次傷害防禦），在 otherMax。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021001,
@@ -1174,7 +1190,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 場地型、EX體系 技術型（PoMaTools trainer.role 5、exRole 3）。首次推出日期 2024-12-10 取自 PoMaTools 的 _startDate（1733810400000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨水流」（特殊，7024）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，只收極巨水流，極巨防壁未模擬。",
+      "極巨化：遊戲裡極巨化後第 1、3 招位置是「極巨水流」（特殊，7024）、第 2 招是極巨防壁；引擎把極巨化當成每場一次的單一行動，兩招都可以選：max 是極巨水流，極巨防壁在 otherMax，它的效果未模擬。",
       "「了解實力射穿對手之水之光線」沒有追加效果；狙擊與高壓狙擊的「容易擊中要害」以 critStage 1 表示。",
       "高壓狙擊的開放條件「我方隊伍使出１次拍組招式時」、封印條件「使出此招式時」由引擎的 lockedUntilTeamSync 處理。",
       "被動「自身引發下雨時場地變成伽勒爾鬥陣（特殊）」：以 selfSetWeather 加 setField rain 觸發；伽勒爾鬥陣（特殊）的 key 是 galar_spec（引擎以 region_cat 命名），鬥陣等級依隊伍裡伽勒爾標籤的拍組數（引擎上限 4）。",

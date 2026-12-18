@@ -237,8 +237,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨超能；極巨防壁未編碼（只影響我方生存）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨超能」（超能力、特殊，7030，將場地變成精神場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨超能，極巨防壁在 otherMax；極巨防壁的效果未編碼（只影響我方生存）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 17070609,
@@ -1316,7 +1332,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-07-14 核對 PoMaTools 的 _startDate（2024-07-14T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 field、EX 體系 tech（2024-07-14 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "呆呆王的 MonsterBase.formId 是 80008，lsd monster_form 為「伽勒爾的樣子」，所以名稱寫成「呆呆王（伽勒爾的樣子）」；Monster 的屬性是超能力、弱點是惡。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨超能」（moveDynamax1Id 7030）；極巨防壁（7039）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨超能」（moveDynamax1Id 7030）；極巨防壁（7039）在 otherMax，效果未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「優雅的超能力」（TrainerSpecialAwaking 32013901，2024-12-01 開放，超覺醒 5 解鎖）：冰雹時我方全體拍組的拍組招式威力提高（+30% 為估算值）、寶可夢首次使出招式時變成精神場地、精神場地時間延長 30 秒。",
       "被動「自身引發全體或我方場地時下次不消耗計量槽９」和石盤「自身引發全體或我方場地時賦予特殊增強(１)９」：「全場地或我方場地」解讀為自己使天氣、場地、領域或鬥陣生效，用 selfSetWeather／selfSetTerrain／selfSetZone／selfSetCircle 四個觸發表示；伽勒爾的分析（鬥陣）、高雅的冷笑話（冰雹）、極巨超能（精神場地）、首次 HP 減半的冰雹和超覺醒的精神場地都會觸發。高雅的冷笑話的能力下降防禦狀態不會另外觸發：冰雹被其他ＥＸ天氣擋下時會少算一次；兩者同時生效時遊戲算一次還是兩次，沒有資料。這是文字解讀，不是實測。",
       "超、能、力！「讓我方變成附帶回復狀態」未編碼。",

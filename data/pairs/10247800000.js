@@ -225,8 +225,24 @@
           "n": -2
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨龍騎（龍、物理，7033，降低對手全體拍組的攻擊２階段）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 同樣是極巨龍騎（7033）。引擎只有一個極巨化招式，取和拍組同屬性的極巨龍騎；極巨防壁的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨龍騎：威力+100」會生效。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨龍騎（龍、物理，7033，降低對手全體拍組的攻擊２階段）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 同樣是極巨龍騎（7033）。max 取和拍組同屬性的極巨龍騎，極巨防壁在 otherMax；它的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨龍騎：威力+100」會生效。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99010501,
@@ -1314,7 +1330,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-07-31 核對 PoMaTools 的 _startDate（2023-07-31T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 sprint（2024-09-10 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "極巨化：拍組極巨化招式取極巨龍騎（MonsterVariation form 4 的 moveDynamax1Id／3Id，7033，降低對手全體攻擊２階段）；moveDynamax2Id 的極巨防壁（7039，下次傷害防禦）未編碼。引擎沒有極巨化形態切換的能力倍率（atkScale 等皆 100），不影響。",
+      "極巨化：拍組極巨化招式取極巨龍騎（MonsterVariation form 4 的 moveDynamax1Id／3Id，7033，降低對手全體攻擊２階段）；moveDynamax2Id 的極巨防壁（7039）在 otherMax，下次傷害防禦未編碼。引擎沒有極巨化形態切換的能力倍率（atkScale 等皆 100），不影響。",
       "「廣域破壞・斬」開放條件「自己使出１次招式時」用 requires: ownMoveUsed 表示，封印條件為無；說明中的降低效果沒有寫機率，編成 100%。",
       "「對手的能力降低得越多，威力就越大」（拍組招式）遊戲資料沒有倍率數字，用 syncByTotalStages 表示（每階 +6.67%，最多 ×2.2）。",
       "被動「命中時能力下降９」隨機降低對手一種能力，依「隨機抽選的效果」設定（預設當作沒發生）。被動「傷害貫通攻擊」用 ignoreFoePassiveDR：不受道館夏伯「晴天時攻擊招式威力↓５」影響；無視對手避免要害的被動和挺住的部分，引擎沒有對手的這兩種，未編碼。「全種類下降無效」編成自己的 statImmune。",

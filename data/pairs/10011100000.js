@@ -226,8 +226,47 @@
           "n": 2
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「極巨酸毒」（毒、特殊，7010，提高我方全體特攻２階段）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨異毒電場」（電、特殊，7051，讓對手全體拍組陷入中毒狀態或麻痺狀態），攻擊招式威力同為 400。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨酸毒；其他兩招的效果（下次傷害防禦、中毒或麻痺）未模擬，石盤「超極巨異毒電場：威力+100」保留在格子裡但不會套用到這個極巨化招式。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是「極巨酸毒」（毒、特殊，7010，提高我方全體特攻２階段）、moveDynamax2Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是「超極巨異毒電場」（電、特殊，7051，讓對手全體拍組陷入中毒狀態或麻痺狀態），攻擊招式威力同為 400。max 取第 1 招、和拍組同屬性的極巨酸毒，其他兩招在 otherMax；石盤「超極巨異毒電場：威力+100」套用在超極巨異毒電場上。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7051,
+        "name": "超極巨異毒電場",
+        "desc": "讓對手全體拍組陷入中毒狀態或麻痺狀態。",
+        "group": "max",
+        "type": "electric",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "status",
+            "who": "opps",
+            "randomKind": [
+              "poison",
+              "paralysis"
+            ]
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 99014001,
@@ -1324,7 +1363,7 @@
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS（2023-10-31 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢名稱：Monster 表的 monsterBaseId 是 2008491101，MonsterBase 的 formId 80012（monster_form：高調的樣子），名稱用 monsterNameId 2008491100（顫弦蠑螈）查。訓練家名稱用 trainer_verbose_name（美極套裝霍米加）。",
       "主題技能：「毒」是毒屬性攻擊主題（40020008，最大 HP 24 加毒屬性攻擊的攻擊／特攻 24），其餘四個主題是最大 HP 加攻擊／特攻（40010001＋40030001）；等級 4 的數值與 PoMaTools 的 themes 相同。",
-      "極巨化：MonsterVariation form 4（極巨化形態，能力倍率 scale 全部 100，不需 megaScale），拍組極巨化招式取第 1 招「極巨酸毒」（moveDynamax1Id 7010，毒、特殊，威力 400）；其他兩招（極巨防壁 7039、超極巨異毒電場 7051）效果未模擬。",
+      "極巨化：MonsterVariation form 4（極巨化形態，能力倍率 scale 全部 100，不需 megaScale），max 是第 1 招「極巨酸毒」（moveDynamax1Id 7010，毒、特殊，威力 400），其他兩招（極巨防壁 7039、超極巨異毒電場 7051）在 otherMax；極巨防壁的下次傷害防禦未模擬。",
       "狂熱污泥波：開放條件「對手的場地上有陷入異常狀態的寶可夢時」以 requires: enemyStatus 表示；「當場地為電氣場地時，威力會變成１．５倍」以 powerIf terrain electric ×1.5 表示；特防 −２（100%）、中毒 10%（依「有機率的追加效果」設定）。",
       "毒奏舞台！：我方場地變成招式計量槽加速狀態（gaugeAccelField）、自己特攻＋４、擊中要害率＋３。",
       "被動「痛快高調的歌聲」：首次使出拍組極巨化招式時把領域變成劇毒領域，以 afterMax 觸發的 zone poison 表示；「延長劇毒領域的持續時間」資料表沒有秒數，不編造，未編碼。",

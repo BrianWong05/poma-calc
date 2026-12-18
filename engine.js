@@ -266,7 +266,7 @@
       idx, pair, slot, role, exRole, hpPct: 100, ko: false, lastSurvivor: false, name: pair.short || pair.name,
       base, flat, formFlat, gridPower, gridLearn,
       moveLevel: slot.moveLevel || 1, sa, gearPct: slot.gearPct || 0, gearSyncPct: slot.gearSyncPct || 0,
-      moves, sync: pair.sync, max: pair.max || null, passives,
+      moves, sync: pair.sync, max: pair.max || null, otherMax: pair.otherMax || [], passives,
       form: pair.startForm || null, formMoves: (pair.formMoves || []).map(withGridAcc), formScale: null,
       opening: { moves, sync: pair.sync, passives },   // 開場的樣子：換型態時沒寫到的照這個
       stages: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 },
@@ -1938,7 +1938,7 @@
       const why = moveRequirementBlock(state, u, move) || (state.syncCd > 0 ? `拍組倒數還剩 ${state.syncCd}` : '');
       out.push({ kind: 'sync', move, ok: !why, why, cost: 0 });
     }
-    if (u.max) out.push({ kind: 'max', move: u.max, ok: !u.maxUsed, why: u.maxUsed ? '這對拍組本場已極巨化' : '', cost: 0 });
+    if (u.max) for (const move of [u.max, ...u.otherMax]) out.push({ kind: 'max', move, ok: !u.maxUsed, why: u.maxUsed ? '這對拍組本場已極巨化' : '', cost: 0 });
     return out;
   }
 
@@ -2071,7 +2071,7 @@
     if (!u) { res.warn.push('這個位置沒有拍組'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
     let move;
     if (action.kind === 'sync') move = u.sync;
-    else if (action.kind === 'max') move = u.max;
+    else if (action.kind === 'max') move = u.otherMax.find(m => m.id === action.moveId) || u.max;   // 沒指定或不是其他極巨化招式：用 max
     else move = u.moves.find(m => m.id === action.moveId || m.overrideIf?.set.id === action.moveId);   // 會換招的欄位，用哪一招的編號都可以；實際使出的看當下的樣子
     move = moveInForm(u, move);
     if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }

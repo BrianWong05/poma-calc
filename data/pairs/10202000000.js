@@ -220,8 +220,44 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨水流（水、特殊，7024，會將天氣變成下雨）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是極巨草原（草、物理，7025，將場地變成青草場地）。引擎只有一個極巨化招式，取和拍組同屬性的極巨水流；極巨草原不可使用，石盤「極巨草原：威力+100」不會生效；極巨防壁的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨水流：威力+100」會生效。"
+      "notes": "MonsterVariation form 4（極巨化）：moveDynamax1Id 是極巨水流（水、特殊，7024，會將天氣變成下雨）、moveDynamax2Id 是極巨防壁（7039，讓我方變成下次傷害防禦狀態）、moveDynamax3Id 是極巨草原（草、物理，7025，將場地變成青草場地）。max 取和拍組同屬性的極巨水流，極巨防壁和極巨草原在 otherMax，石盤「極巨草原：威力+100」套用在極巨草原上；極巨防壁的下次傷害防禦只影響受到的傷害，未編碼。石盤「極巨水流：威力+100」會生效。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      },
+      {
+        "id": 7025,
+        "name": "極巨草原",
+        "desc": "將場地變成青草場地。",
+        "group": "max",
+        "type": "grass",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onUse": [
+          {
+            "op": "terrain",
+            "type": "grass",
+            "ex": false
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 17068901,
@@ -1256,7 +1292,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-03-22 核對 PoMaTools 的 _startDate（2024-03-22T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS（與首次推出同日開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "訓練家名稱：lsd trainer_name 以 PoMaTools 的 trainerName ch0202 查得「大麗」；寶可夢名稱 MonsterBase monsterNameId 20027201 查得「樂天河童」。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取極巨水流（moveDynamax1Id 7024，會將天氣變成下雨）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招極巨草原（7025）不可使用，石盤「極巨草原：威力+100」不會生效；第 2 招極巨防壁（7039）未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取極巨水流（moveDynamax1Id 7024，會將天氣變成下雨）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 2 招極巨防壁（7039）、第 3 招極巨草原（7025）在 otherMax，石盤「極巨草原：威力+100」套用在極巨草原上；極巨防壁的效果未編碼。",
       "拍組招式「輪盤女神展露微笑之水之光線」：「只有在天氣、場地或領域變化時，會提高威力」遊戲資料沒有倍率數字，依先例（未指定的條件式拍組威力 ×２）用 powerIf anyField ×２，是估算值。",
       "超覺醒被動「輪盤女神的笑容」（TrainerSpecialAwaking 32018201，超覺醒 5 解鎖）：特攻提高時拍組極巨化招式威力 +50%（估算）、首次使出拍組招式時天氣變成下雨並將場地變成青草場地。",
       "被動「物理攻擊時防禦下降２階段９」「特殊攻擊時特防下降２階段９」編成寶可夢招式（不含拍組招式）命中後降低命中對象的防禦／特防 2 階段（trigger cat phys／spec）；「對手中拍組極巨化招式後同屬性抵抗↓Ｇ１」編成拍組極巨化招式後降低對手全體水屬性抵抗 1 階段（rebuff）。",

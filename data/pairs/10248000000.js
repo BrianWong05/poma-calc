@@ -218,8 +218,24 @@
           "ex": false
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。引擎只有一個極巨化招式，取第 1 招、和拍組同屬性的極巨草原；極巨防壁未編碼（只影響我方生存）。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨草原」（草、物理，7025，將場地變成青草場地）、moveDynamax3Id 是「極巨防壁」（一般、變化，7039，讓我方變成下次傷害防禦狀態），第 2、4 招沒有對應的極巨化招式。max 取第 1 招、和拍組同屬性的極巨草原，極巨防壁在 otherMax；極巨防壁的效果未編碼（只影響我方生存）。"
     },
+    "otherMax": [
+      {
+        "id": 7039,
+        "name": "極巨防壁",
+        "desc": "讓我方變成下次傷害防禦狀態。",
+        "group": "max",
+        "type": "normal",
+        "cat": "status",
+        "power": 0,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "ally1",
+        "notes": "「讓我方變成下次傷害防禦狀態」只影響我方受到的傷害，未編碼。"
+      }
+    ],
     "passives": [
       {
         "id": 99021201,
@@ -1233,7 +1249,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-12-05 核對 PoMaTools 的 _startDate（2024-12-05T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 sprint（2024-12-05 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "訓練家名稱依 lsd trainer_name「亞洛」（ch0248）、寶可夢依 monster_name「白蓬蓬」（monsterNameId 2008300000）。主題技能全是 40010001（我方全體拍組最大 HP 提升），所以 themeSkills 只有 hp。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「極巨草原」（moveDynamax1Id 7025，將場地變成青草場地）；極巨防壁（7039）在 otherMax，效果未編碼。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。",
       "超覺醒被動「農家鬥士」（TrainerSpecialAwaking 32018901，超覺醒 5 解鎖）與被動「毅力對決」：「我方隊伍使出拍組極巨化招式後」引擎只有自己極巨化的觸發（afterMax），隊友極巨化時的效果未模擬；首次上場時變成青草場地已編碼。",
       "豐饒之棉孢子（拍組同步招式）：開放條件「自己使出１次招式時」、封印條件「使出此招式時」以 lockedUntilOwnMove 表示；效果編成 onUse（變化招式引擎不觸發 onHit）。迷你傷藥Ｇ、斬草除根！是道具／訓練家招式，石盤依規則用 afterTrainer 加 moveId。",
       "估算值：「對手速度↓時寶可夢／拍組／拍組極巨化招式↑Ｇ２」依家族規則（等級 × 10%）+20%，條件為對手速度階段 < 0（遊戲資料沒有倍率數字）；被動「毅力對決」的階段數、計數數字皆為資料明寫。「首次拍組招式後招式次數回復１」沒有指明是哪一招，有使用次數限制的招式（迷你傷藥Ｇ、豐饒之棉孢子、斬草除根！）各回復 1 次（和 PasioNavi 一樣）。",

@@ -225,8 +225,52 @@
           "type": "fire"
         }
       ],
-      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨飛衝」（飛行、特殊，7008，提高我方全體速度２階段）、moveDynamax2Id 是「極巨大地」（地面、物理，7011，提高我方全體特防２階段）、moveDynamax3Id 是「超極巨地獄滅焰」（火、特殊，7047）。引擎只有一個極巨化招式，取噴火龍的超極巨招式、也是和拍組同屬性的超極巨地獄滅焰；其他兩招的威力同為 400，效果（我方全體速度／特防提升）未模擬。「讓對手場地變成火傷害場地」用 hazard: fire，只記種類，持續傷害不模擬。"
+      "notes": "MonsterVariation form 4：moveDynamax1Id 是「極巨飛衝」（飛行、特殊，7008，提高我方全體速度２階段）、moveDynamax2Id 是「極巨大地」（地面、物理，7011，提高我方全體特防２階段）、moveDynamax3Id 是「超極巨地獄滅焰」（火、特殊，7047）。max 取噴火龍的超極巨招式、也是和拍組同屬性的超極巨地獄滅焰，其他兩招（威力同為 400）在 otherMax。「讓對手場地變成火傷害場地」用 hazard: fire，只記種類，持續傷害不模擬。"
     },
+    "otherMax": [
+      {
+        "id": 7008,
+        "name": "極巨飛衝",
+        "desc": "提高我方全體拍組的速度２階段。",
+        "group": "max",
+        "type": "flying",
+        "cat": "spec",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spe",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": 7011,
+        "name": "極巨大地",
+        "desc": "提高我方全體拍組的特防２階段。",
+        "group": "max",
+        "type": "ground",
+        "cat": "phys",
+        "power": 400,
+        "acc": 0,
+        "gauge": 0,
+        "uses": 0,
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "allies",
+            "stat": "spd",
+            "n": 2
+          }
+        ]
+      }
+    ],
     "passives": [
       {
         "id": 28010101,
@@ -1139,7 +1183,7 @@
       "Trainer 表 role 1、PoMaTools exRole 2：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeS、exRole support。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（7 個 scoutId）的 includePairTypes 都是只有 MasterFair 一種。首次推出日期 2021-02-26 取自 PoMaTools 的 _startDate（UTC）。",
       "資料表沒有超覺醒（TrainerSpecialAwaking）資料，saPassive 為 null。",
-      "極巨化：遊戲裡極巨化後有三招（極巨飛衝、極巨大地、超極巨地獄滅焰），引擎把極巨化當成每場一次的單一行動，只收超極巨地獄滅焰（見該招的 notes）；極巨防壁類效果與火傷害場地的持續傷害未模擬。",
+      "極巨化：遊戲裡極巨化後有三招（極巨飛衝、極巨大地、超極巨地獄滅焰），引擎把極巨化當成每場一次的單一行動，三招都可以選：max 是超極巨地獄滅焰（見該招的 notes），極巨飛衝、極巨大地在 otherMax；火傷害場地的持續傷害未模擬。",
       "「伽勒爾的先驅」減輕我方全體受到招式攻擊時的傷害（含伽勒爾標籤加成）只影響我方受傷，未模擬。",
       "暴風「當天氣為下雨時必定命中」用 sureHitIf: rain；這組另有必中化被動，所有招式必中。暴風的３０％混亂、煉獄的灼傷依既有編碼（灼傷 100%）。",
       "見識我們的實力！：「發動拍組招式所需的行動數減少１次」「提高自己的擊中要害率１階段」「降低自己的防禦和特防１階段」皆以對應效果編碼；使用次數 1。",

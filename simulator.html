@@ -623,7 +623,7 @@ function renderRotation(P) {
       const cls = 'mv' + (a.kind === 'sync' ? ' sync' : a.kind === 'max' ? ' max' : a.kind === 'trainer' ? ' trainer' : '') + (a.ok ? '' : ' no');
       const sub = a.kind === 'sync' ? (a.ok ? '可使出' : a.why) : a.kind === 'max' ? (a.ok ? '一場一次' : a.why) : a.kind === 'trainer' ? `訓練家${a.cost ? `・計量槽 ${a.cost}` : ''}${a.usesLeft !== Infinity ? `・剩 ${a.usesLeft}` : ''}` : `計量槽 ${a.cost}${a.usesLeft !== Infinity ? `・剩 ${a.usesLeft}` : ''}${a.ok ? '' : '・' + a.why}`;
       col.append(h('button', { class: cls, type: 'button', title: a.move.desc || '', onclick: () => {
-        const act = { slot: i, kind: a.kind === 'trainer' ? 'move' : a.kind, moveId: a.kind === 'sync' || a.kind === 'max' ? null : a.move.id };
+        const act = { slot: i, kind: a.kind === 'trainer' ? 'move' : a.kind, moveId: a.kind === 'sync' ? null : a.move.id };
         if (a.move.target === 'opp1') act.target = S.target;
         if (a.move.target === 'ally1') act.allyTarget = S.allyTarget;
         S.actions.push(act); S.isSample = false; update();
@@ -787,11 +787,11 @@ function renderPlay(P) {
       const cls = 'mv' + (kind === 'sync' ? ' sync' + (a.ok ? ' ready' : '') : kind === 'max' ? ' max' : kind === 'trainer' ? ' trainer' : '');
       box.append(h('button', { class: cls, type: 'button', disabled: !a.ok || locked, title: m.desc || '', onclick: () => {
         if (m.target === 'ally1') { S.pending = { slot: i, moveId: m.id }; render(); return; }
-        doAction({ slot: i, kind: kind === 'trainer' ? 'move' : kind, moveId: kind === 'sync' || kind === 'max' ? null : m.id, target: S.target });
+        doAction({ slot: i, kind: kind === 'trainer' ? 'move' : kind, moveId: kind === 'sync' ? null : m.id, target: S.target });
       } }, h('span', { class: 'n' }, kind === 'sync' ? '拍組招式：' + m.name : kind === 'max' ? '極巨化：' + m.name : m.name), h('small', null, sub)));
       if (S.pending && S.pending.slot === i && S.pending.moveId === m.id) {
         box.append(h('div', { class: 'pick' }, `${m.name} 要對誰用？`,
-          h('div', { class: 'row' }, st.units.map((o, j) => o && !o.ko ? h('button', { class: 'btn small', type: 'button', onclick: () => doAction({ slot: i, kind: 'move', moveId: m.id, allyTarget: j }) }, o.name) : null),
+          h('div', { class: 'row' }, st.units.map((o, j) => o && !o.ko ? h('button', { class: 'btn small', type: 'button', onclick: () => doAction({ slot: i, kind: kind === 'max' ? 'max' : 'move', moveId: m.id, allyTarget: j }) }, o.name) : null),
             h('button', { class: 'btn small', type: 'button', onclick: () => { S.pending = null; render(); } }, '取消'))));
       }
     }
