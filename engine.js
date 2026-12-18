@@ -438,6 +438,12 @@
           hitTargets = matchingHits(state, unit, tr.hitTargetIf, ctx);
           if (!hitTargets.length) continue;
         }
+        if (tr.every) {   // 「每使出２次招式時」：符合的第 every、2×every…次才發揮
+          unit.triggerCounts ||= new Map();
+          const n = (unit.triggerCounts.get(tr) || 0) + 1;
+          unit.triggerCounts.set(tr, n);
+          if (n % tr.every) continue;
+        }
         if (p.teamOnce) {
           if (seenTeamOnce.has(p.teamOnce + ':' + on)) continue;
           seenTeamOnce.add(p.teamOnce + ':' + on);
@@ -1248,6 +1254,19 @@
           for (const pos of tg) strikeFoe(state, ctx.res, actor, EXPLOSION, pos, { nTargets: tg.length });
           break;
         }
+        case 'extraDamage': {
+          // 被動的追加傷害：用這對拍組的能力算一下（不是招式，威力依招式等級），記在這次行動的 res.extra
+          if (!ctx.res) break;
+          const move = { id: 'extraDamage', name: ef.name || '追加傷害', group: 'extra', type: ef.type, cat: ef.cat, power: ef.power };
+          const at = (ef.who === 'target' ? [ctx.target] : ef.who === 'opps' ? ['center', 'left', 'right'] : [])
+            .filter(p => p && !state.enemies[p].ko
+              && (!ef.foeIf || checkCond(state, actor, ef.foeIf, { ...ctx, target: p, targetEnemy: state.enemies[p] })));
+          for (const pos of at) {
+            note(state, `${src}${move.name}打${state.enemies[pos].mon}`);
+            strikeFoe(state, ctx.res, actor, move, pos, { nTargets: at.length, extraDamage: true });
+          }
+          break;
+        }
         case 'mega': if (!actor.mega) { actor.mega = true; note(state, `${src}${actor.name}超級進化`); } break;
         case 'open': for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) u.open[ef.moveId] = true; break;
         case 'note': note(state, `${src}${ef.text}`); break;
@@ -1437,7 +1456,11 @@
     const L = (label, value) => br.lines.push([label, value]);
     if (unit.ko) return { zero: '拍組已瀕死', min: 0, max: 0, avg: 0, lines: [] };
     if (!e || e.ko) return { zero: '目標已被打倒', min: 0, max: 0, avg: 0, lines: [] };
-    move = moveAgainst(unit, moveInForm(unit, move), e);
+    // 被動的追加傷害（extraDamage）「不受一部分狀態變化的效果影響」：被動的威力加成照算（條件符合的才算，和其他加成加總），
+    // 綁定某一招的（moveId）和石盤的「威力+N」對不上它的 id 所以不算，下次招式威力增強不算（PoMaTools 實測）；
+    // 照 PasioNavi 不吃被動的能力倍率、下次必中要害和必中要害的被動、超覺醒的威力；裝備、能力階段、效果絕佳、氣魄、場地、鬥陣、屬性抵抗照算
+    const bare = !!opts.extraDamage;
+    if (!bare) move = moveAgainst(unit, moveInForm(unit, move), e);
     const type = opts.typeOverride || move.type;
     const fieldType = type === 'stellar' ? 'normal' : type;
     const se = type === e.weak;
@@ -1451,7 +1474,7 @@
     // 要害
     let pCrit;
     if (opts.forceCrit != null) pCrit = opts.forceCrit ? 1 : 0;
-    else if (unit.critNext || move.alwaysCrit || unit.passives.some(p => p.alwaysCritScope && scopeMatches(p.alwaysCritScope, kind))) pCrit = 1;
+    else if (!bare && (unit.critNext || move.alwaysCrit || unit.passives.some(p => p.alwaysCritScope && scopeMatches(p.alwaysCritScope, kind)))) pCrit = 1;
     else {
       // 被動「使出拍組招式攻擊時，容易擊中要害」之類：critStage: [{ scope, n }]
       let extra = 0;
@@ -1462,11 +1485,11 @@
     }
     // 威力
     const lvl = unit.moveLevel;
-    let basePow = powerAtLevel(move.power, lvl, unit.sa, unit.role, kind);
+    let basePow = powerAtLevel(move.power, lvl, bare ? 0 : unit.sa, unit.role, kind);
     if (kind === 'sync' && hasExRole(unit, 'tech')) basePow = Math.floor(basePow * 1.5);
     const gridPow = unit.gridPower[move.id] || 0;
     if (move.typeFrom) L('招式屬性', `${TYPE_ZH[type]}（${move.typeFrom}）`);
-    L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa ? `、超覺醒 ${unit.sa}` : ''}：${basePow}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
+    L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa && !bare ? `、超覺醒 ${unit.sa}` : ''}：${basePow}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
 
     const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);
     function bucketFor(isCrit) {
@@ -1513,7 +1536,7 @@
           }
         }
       }
-      if (cfg.upNextMode !== 'multiply') {
+      if (cfg.upNextMode !== 'multiply' && !bare) {
         if (kind === 'move' && move.cat === 'phys') push(unit.upNext.phys * 0.4, `下次物理招式威力增強 ${unit.upNext.phys} 階`);
         if (kind === 'move' && move.cat === 'spec') push(unit.upNext.spec * 0.4, `下次特殊招式威力增強 ${unit.upNext.spec} 階`);
       }
@@ -1624,7 +1647,7 @@
         modifier *= mult;
         modParts.push(`消耗 ${spent} 格計量槽 ×${mult.toFixed(3)}`);
       }
-      if (cfg.upNextMode === 'multiply' && kind === 'move' && move.cat !== 'status') {
+      if (cfg.upNextMode === 'multiply' && kind === 'move' && move.cat !== 'status' && !bare) {
         const r = move.cat === 'phys' ? unit.upNext.phys : unit.upNext.spec;
         if (r) { modifier *= 1 + 0.4 * r; modParts.push(`下次${move.cat === 'phys' ? '物理' : '特殊'}招式威力增強 ${r} 階 ×${(1 + 0.4 * r).toFixed(1)}`); }
       }
@@ -1636,7 +1659,7 @@
     }
 
     const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
-    const statBoosts = unit.passives.filter(p => multipliedStats(p).includes(attackStat) &&
+    const statBoosts = bare ? [] : unit.passives.filter(p => multipliedStats(p).includes(attackStat) &&
       checkCond(state, unit, p.statMultiplier.cond, {}));
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
@@ -1652,7 +1675,7 @@
       rawA += themeType;
       // teraScale 是被動技能「拍組太晶化中５種能力↑」的倍率：太晶化不改基礎能力值，乘在加總後的數值上（pasionavi：376 → 413.6）
       if (unit.tera && unit.pair.teraScale) rawA = rawA * unit.pair.teraScale / 100;
-      rawA = survivorStat(unit, sk, rawA);
+      if (!bare) rawA = survivorStat(unit, sk, rawA);
       for (const p of statBoosts) rawA = rawA * Math.round(p.statMultiplier.value * 100) / 100;
       let aStage = unit.stages[sk];
       if (isCrit && aStage < 0) aStage = 0;
@@ -2031,7 +2054,9 @@
     const e = state.enemies[pos];
     const damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
     const dealt = Math.min(e.hp, damage);
-    res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
+    // 被動的追加傷害另外記，計算頁才不會蓋掉招式本身打同一隻的結果
+    if (opts.extraDamage) (res.extra ||= []).push({ pos, mon: e.mon, name: move.name, d, dealt, overkill: damage - dealt });
+    else res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
       if (e.hp <= 0) { e.hp = 0; e.ko = true; note(state, `${e.mon}倒下了`); }
@@ -2223,7 +2248,7 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
