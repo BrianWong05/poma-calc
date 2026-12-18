@@ -203,7 +203,7 @@
         "desc": "招式成功時，會提高我方全體拍組的攻擊和速度１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {

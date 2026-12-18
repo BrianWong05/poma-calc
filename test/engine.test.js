@@ -5464,6 +5464,41 @@ t('「招式成功時」也算要扣計量槽的訓練家招式：火夏、美�
   assert.strictEqual(refund(LEAR, 8229, { lucky: 'ex12020109' }), 1);
 });
 
+// PasioNavi 的「技後」＝寶可夢招式＋訓練家招式（move_slot p、t），拍組招式不算
+t('沒指定招式的「招式成功時」（含「當…且招式成功時」）不能只寫 afterMove：訓練家招式和道具也要觸發', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const all = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || []).filter(c => !c.moveId).map(c => ({ ...c.effect, name: c.name, desc: c.desc }))].filter(Boolean);
+    for (const x of all) {
+      const d = x.desc || '';
+      if ((d.match(/招式成功時/g) || []).length !== 1 || !/(^|。)(當[^。，]*且)?招式成功時/.test(d)) continue;
+      if ((x.triggers || []).some(tr => tr.on === 'afterTrainer' && !tr.moveId)) continue;   // 美極套裝阿球：另外寫了 afterTrainer
+      for (const tr of x.triggers || []) if (tr.on === 'afterMove' && !tr.moveId && !tr.cat && !tr.group) bad.push(`${p.short} ${x.name}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('沒指定招式的「招式成功時」在訓練家招式和道具後發動：小椿（2024新春）、赤焰松、亞莎（工作服）、明耀、派帕（2025冬季）', () => {
+  const diff = (id, opts, use, look, setup) => {
+    const make = o => { const st = duo(id, o); st.cfg.chanceAssume = 'apply'; st.gauge = 2; setup?.(st); use(st); return look(st); };
+    const a = [].concat(make({})), b = [].concat(make(opts));
+    return b.map((x, i) => Math.round(x - a[i]));
+  };
+  const KAHILI = '10028400000', MAGMA = '10192000000', FLANNERY = '10029400000', ADAMAN = '10290000000';
+  const stages = st => [st.units[0].stages.atk, st.units[0].stages.spa];
+  assert.deepStrictEqual(diff(KAHILI, { grid: cellsOf(KAHILI, '招式後攻擊提升Ｇ１', '招式後特攻提升Ｇ１') }, st => trainerMove(st, 19021), stages), [1, 1]);
+  const sunny = st => { st.field.weather = { key: 'sunny', ex: false, until: Infinity }; };
+  assert.deepStrictEqual(diff(MAGMA, { grid: cellsOf(MAGMA, '晴天時招式後計數加速１') }, st => trainerMove(st, 19082), st => st.syncCd, sunny), [-1]);
+  assert.deepStrictEqual(diff(MAGMA, { grid: cellsOf(MAGMA, '晴天時招式後計數加速１') }, st => trainerMove(st, 19082), st => st.syncCd, st => { st.field.weather = null; }), [0]);   // 赤焰松上場時就讓天氣變成晴天
+  assert.deepStrictEqual(diff(FLANNERY, { grid: cellsOf(FLANNERY, '氣魄為０時招式後賦予特殊增強(２)９') }, st => trainerMove(st, 10294), upOf, st => { st.syncBuff = 0; }), [0, 2]);   // 道館挑戰券給了氣魄
+  assert.deepStrictEqual(diff(ADAMAN, { lucky: '10290000000:12020109' }, st => trainerMove(st, 12900), st => st.gauge), [1]);
+  const PEPPER = duo('10317400000');
+  trainerMove(PEPPER, 18501);   // 木子果（道具）
+  assert.strictEqual(PEPPER.units[0].freeNext, true);
+});
+
 // 同步招式 moveId 現在為什麼不能用（'' ＝ 可以用）
 const whyLocked = (st, moveId) => E.availableActions(st, 0).find(x => x.move.id === moveId).why;
 

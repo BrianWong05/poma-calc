@@ -1196,7 +1196,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {

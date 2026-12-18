@@ -1105,7 +1105,7 @@
         "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
