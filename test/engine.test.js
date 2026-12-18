@@ -2573,8 +2573,11 @@ t('主被動：紫竽（2025秋季）太晶化時計數−1並變成惡顏領域
 });
 
 t('主被動：蕃石郎、小優（競技服）的寶可夢招式計量槽消耗減少', () => {
-  for (const [id, pid, moveId, n] of [['10212000000', 13015901, 522, 1], ['10243810000', 13015902, 780, 2]]) {
-    const [st, plain] = passivePair(id, pid, { gaugeStart: 3 });
+  // 招式的 gauge 是資料表的消耗量（Move.gaugeDrain，沒套被動），減少由被動來扣
+  for (const [id, pid, moveId, n, table] of [['10212000000', 13015901, 522, 1, 2], ['10243810000', 13015902, 780, 2, 4]]) {
+    const [st, plain] = passivePair(id, pid, { gaugeStart: 6 });
+    const cost = b => E.availableActions(b, 0).find(a => a.move.id === moveId).cost;
+    assert.deepStrictEqual([cost(st), cost(plain)], [table - n, table], id);
     for (const b of [st, plain]) useMove(b, moveId);
     assert.strictEqual(Math.round((st.gauge - plain.gauge) * 1000) / 1000, n, id);
   }
@@ -8119,9 +8122,12 @@ t('小優（競技服）：極巨飛衝後換成飛行型態、極巨拳鬥後�
   assert.deepStrictEqual(look(7005), ['fighting', 99000, 'fighting', '99012401,13030101,11013609']);
   const events = after(7007)[1].events;
   assert.ok(events.includes('［帕希歐的王牌］小優（競技服）拍組招式換成用華麗招式進攻之飛行衝擊'), events.join('；'));
-  // 飛行型態「快攻招式後計數加速２次９」：彈跳（快攻）後計數多減 2
-  const cut = maxId => { const [st] = after(maxId); st.syncCd = 10; useMove(st, 340); return 10 - st.syncCd; };
-  assert.strictEqual(cut(7007) - cut(7050), 2);
+  // 飛行型態「快攻招式後計數加速２次９」：彈跳（快攻）後計數多減 2，「使出…時」所以沒命中也算
+  const cut = (maxId, miss) => { const [st] = after(maxId); st.syncCd = 10; E.act(st, { slot: 0, kind: 'move', moveId: 340, target: 'center', miss }); return 10 - st.syncCd; };
+  assert.deepStrictEqual([cut(7007) - cut(7050), cut(7007, true) - cut(7050, true)], [2, 2]);
+  // 「寶可夢招式計量槽消耗量減少２」換掉之後，火焰球、飛膝踢照資料表的 4、3 條
+  const costs = maxId => E.availableActions(after(maxId)[0], 0).filter(a => a.move.id === 780 || a.move.id === 136).map(a => a.cost);
+  assert.deepStrictEqual([costs(), costs(7007), costs(7005)], [[2, 1], [4, 3], [4, 3]]);
   // 格鬥型態「必中化」：設定成會失手也命中
   const lands = maxId => { const [st] = after(maxId); return E.act(st, { slot: 0, kind: 'move', moveId: 340, target: 'center', miss: true }).hits.some(h => h.d.avg > 0); };
   assert.deepStrictEqual([lands(7050), lands(7005)], [false, true]);

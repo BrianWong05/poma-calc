@@ -111,7 +111,7 @@
         "cat": "spec",
         "power": 30,
         "acc": 100,
-        "gauge": 1,
+        "gauge": 2,
         "uses": 0,
         "target": "oppAll",
         "onHit": [
@@ -152,7 +152,7 @@
         "cat": "spec",
         "power": 120,
         "acc": 100,
-        "gauge": 1,
+        "gauge": 2,
         "uses": 2,
         "target": "oppAll",
         "noSpread": true,
