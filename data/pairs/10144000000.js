@@ -213,7 +213,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。受到招式攻擊時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -233,7 +233,7 @@
             ]
           }
         ],
-        "notes": "「招式成功時幫自己增加１條招式計量槽」以寶可夢招式成功後 +1 條編碼。"
+        "notes": "「招式成功時幫自己增加１條招式計量槽」：寶可夢招式、訓練家招式和道具成功後 +1 條（afterMoveOrTrainer）。"
       },
       {
         "id": 18048601,
@@ -241,7 +241,7 @@
         "desc": "招式成功時，會提高我方全體拍組的特攻１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {

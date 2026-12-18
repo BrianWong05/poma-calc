@@ -227,7 +227,7 @@
         "desc": "招式成功時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {

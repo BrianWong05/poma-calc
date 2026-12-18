@@ -1253,7 +1253,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {

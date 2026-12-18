@@ -4442,7 +4442,7 @@ t('美極套裝大吾：各型態的被動', () => {
   // 攻擊：30% 機率下次物理、特殊各+1
   const lucky = steven(10907, { config: { chanceAssume: 'apply' } });
   useMove(lucky, 428);
-  assert.deepStrictEqual([lucky.units[0].upNext.phys, lucky.units[0].upNext.spec], [1, 1]);
+  assert.deepStrictEqual([lucky.units[0].upNext.phys, lucky.units[0].upNext.spec], [1, 2]);
   // 速度：第一次變化招式計數−2、計量槽加速
   const spe = steven(10908);
   spe.syncCd = 9; useMove(spe, 104);
@@ -5462,6 +5462,53 @@ t('「招式成功時」也算要扣計量槽的訓練家招式：火夏、美�
   const AREZU = '10312400000', LEAR = '10066100000';
   assert.strictEqual(refund(AREZU, 13124, { grid: cellsOf(AREZU, '招式後招式計量槽２↑９') }), 2);
   assert.strictEqual(refund(LEAR, 8229, { lucky: 'ex12020109' }), 1);
+});
+
+// PasioNavi 的「技後」＝寶可夢招式＋訓練家招式（move_slot p、t），拍組招式不算
+t('沒指定招式的「招式成功時」（含「當…且招式成功時」）不能只寫 afterMove 或 afterAttackHit：訓練家招式和道具也要觸發', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const formPassives = Object.values(p.forms || {}).flatMap(x => Object.values(x.passives || {}));
+    const all = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...formPassives, ...(p.grid || []).filter(c => !c.moveId).map(c => ({ ...c.effect, name: c.name, desc: c.desc }))].filter(Boolean);
+    for (const x of all) {
+      const d = x.desc || '';
+      if ((d.match(/招式成功時/g) || []).length !== 1 || !/(^|。)(當[^。，]*且)?招式成功時/.test(d)) continue;
+      if ((x.triggers || []).some(tr => tr.on === 'afterTrainer' && !tr.moveId)) continue;   // 美極套裝阿球：另外寫了 afterTrainer
+      for (const tr of x.triggers || []) if (['afterMove', 'afterAttackHit'].includes(tr.on) && !tr.moveId && !tr.cat && !tr.group) bad.push(`${p.short} ${x.name}：${tr.on}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+t('沒指定招式的「招式成功時」在訓練家招式和道具後發動：小椿（2024新春）、赤焰松、亞莎（工作服）、明耀、派帕（2025冬季）', () => {
+  // 有沒有那一格（或幸運技能）的差；機率效果當作發生。計量槽先降到 2，加 1 條才不會被上限吃掉；
+  // 動畫時間會多累積一點計量槽，所以取整數
+  const diff = (id, opts, use, look, setup) => {
+    const make = o => { const st = duo(id, o); st.cfg.chanceAssume = 'apply'; st.gauge = 2; setup?.(st); use(st); return look(st); };
+    const a = [].concat(make({})), b = [].concat(make(opts));
+    return b.map((x, i) => Math.round(x - a[i]));
+  };
+  const CLAIR = '10028400000', MAXIE = '10192000000', FLANNERY = '10029400000', REI = '10290000000';
+  const stages = st => [st.units[0].stages.atk, st.units[0].stages.spa];
+  assert.deepStrictEqual(diff(CLAIR, { grid: cellsOf(CLAIR, '招式後攻擊提升Ｇ１', '招式後特攻提升Ｇ１') }, st => trainerMove(st, 19021), stages), [1, 1]);
+  const sunny = st => { st.field.weather = { key: 'sunny', ex: false, until: Infinity }; };
+  assert.deepStrictEqual(diff(MAXIE, { grid: cellsOf(MAXIE, '晴天時招式後計數加速１') }, st => trainerMove(st, 19082), st => st.syncCd, sunny), [-1]);
+  assert.deepStrictEqual(diff(MAXIE, { grid: cellsOf(MAXIE, '晴天時招式後計數加速１') }, st => trainerMove(st, 19082), st => st.syncCd, st => { st.field.weather = null; }), [0]);   // 赤焰松上場時就讓天氣變成晴天
+  assert.deepStrictEqual(diff(FLANNERY, { grid: cellsOf(FLANNERY, '氣魄為０時招式後賦予特殊增強(２)９') }, st => trainerMove(st, 10294), upOf, st => { st.syncBuff = 0; }), [0, 2]);   // 道館挑戰券給了氣魄
+  assert.deepStrictEqual(diff(REI, { lucky: '10290000000:12020109' }, st => trainerMove(st, 12900), st => st.gauge), [1]);
+  const arven = duo('10317400000');
+  trainerMove(arven, 18501);   // 木子果（道具）
+  assert.strictEqual(arven.units[0].freeNext, true);
+});
+
+t('美極套裝大吾：攻擊形態的「招式後賦予物理／特殊增強(１)２」在「著重攻擊！」變形當下就能發動', () => {
+  const st = duo('10090100000');
+  st.cfg.chanceAssume = 'apply';
+  trainerMove(st, 10907);
+  assert.deepStrictEqual([st.units[0].form, ...upOf(st)], ['attack', 1, 1]);
+  useMove(st, 354);
+  assert.deepStrictEqual(upOf(st), [2, 1]);
 });
 
 // 同步招式 moveId 現在為什麼不能用（'' ＝ 可以用）
@@ -7713,7 +7760,8 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
       [/^使出拍組招式後.*僅會發揮１次/, [{ on: 'afterSync', first: true }]],
       [/^使出拍組招式後/, [{ on: 'afterSync' }]],
       [/^我方隊伍使出拍組招式後/, [{ on: 'teamSync' }]],
-      [/^(在寶可夢使出招式|招式成功)時/, [{ on: 'afterMove' }]],
+      [/^在寶可夢使出招式時/, [{ on: 'afterMove' }]],
+      [/^招式成功時/, [{ on: 'afterMoveOrTrainer' }]],   // 訓練家招式和道具也算
       [/使出招式攻擊成功時/, [{ on: 'afterAttackHit' }]],
       [/^擊中對手要害時/, [{ on: 'afterAttackHit', if: 'crit' }, { on: 'afterSync', if: 'crit' }]],
       [/^在訓練家首次使出招式時/, [{ on: 'afterTrainer', firstForTrigger: true }]],
@@ -7741,7 +7789,9 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
           const n = num(s.match(/回復([０-９\d]+)次/)[1]), pct = s.match(/有([０-９\d]+)％的機率/);
           for (const w of rule[1]) {
             want++;
-            const tr = triggers.find(t => t.on === w.on && !!t.first === !!w.first && !!t.firstForTrigger === !!w.firstForTrigger && (!w.if || t.if === w.if));
+            const bound = x.moveId && movesOf(pair).find(m => m.id === x.moveId);   // 綁定一招的石盤：只看那一招是訓練家招式還是寶可夢招式
+            const on = bound && w.on === 'afterMoveOrTrainer' ? (['trainer', 'item'].includes(bound.group) ? 'afterTrainer' : 'afterMove') : w.on;
+            const tr = triggers.find(t => t.on === on && !!t.first === !!w.first && !!t.firstForTrigger === !!w.firstForTrigger && (!w.if || t.if === w.if));
             if (!tr) { bad.push(`${pair.short} ${x.name}：少了 ${JSON.stringify(w)}`); continue; }
             for (const o of tr.do.filter(o => o.op === 'restoreUse')) {
               if ((o.n || 1) !== n || (o.chance ?? tr.chance ?? 1) !== (pct ? num(pct[1]) / 100 : 1)) bad.push(`${pair.short} ${x.name}：${w.on} 的次數或機率不對`);

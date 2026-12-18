@@ -198,7 +198,7 @@
         "desc": "招式成功時，將會發揮下列所有效果。提高自己的攻擊２階段。提高自己的擊中要害率１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -216,7 +216,7 @@
             ]
           }
         ],
-        "notes": "「招式成功時」編成寶可夢招式（含同步招式）命中後；訓練家招式不算（引擎的 afterMove 不含訓練家招式）。"
+        "notes": "「招式成功時」編成寶可夢招式（含同步招式）、訓練家招式和道具成功後（afterMoveOrTrainer）；拍組招式不算。"
       },
       {
         "id": 18050901,
@@ -1161,7 +1161,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {

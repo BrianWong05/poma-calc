@@ -450,7 +450,7 @@
             "desc": "招式成功時，有３０％的機率會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。",
             "triggers": [
               {
-                "on": "afterMove",
+                "on": "afterMoveOrTrainer",
                 "requireHit": true,
                 "do": [
                   {
@@ -470,7 +470,7 @@
                 ]
               }
             ],
-            "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+            "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。依 PasioNavi，「著重攻擊！」變成攻擊形態當下就能觸發（遊戲未實測）。"
           },
           "18090101": {
             "id": 23011301,
@@ -1032,7 +1032,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {

@@ -2570,7 +2570,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -6447,7 +6447,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -6457,7 +6457,7 @@
             ]
           }
         ],
-        "notes": "「招式成功時」當作寶可夢的任何招式（含變化招式），不含訓練家招式和拍組招式。"
+        "notes": "「招式成功時」當作寶可夢的任何招式（含變化招式）、訓練家招式和道具（afterMoveOrTrainer），不含拍組招式。"
       },
       {
         "key": "10290000000:13010603",
@@ -9842,7 +9842,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -23113,7 +23113,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -31225,7 +31225,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -36617,7 +36617,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -39319,7 +39319,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -40780,7 +40780,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -42124,7 +42124,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -43379,7 +43379,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -44755,7 +44755,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -46018,7 +46018,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -47398,7 +47398,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -48733,7 +48733,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -51360,7 +51360,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -52645,7 +52645,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -53963,7 +53963,7 @@
         "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -53998,7 +53998,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -56744,7 +56744,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -62054,7 +62054,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -70860,7 +70860,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -79247,7 +79247,7 @@
         "desc": "招式成功時，會提高我方全體拍組的下次特殊招式威力增強１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -79266,7 +79266,7 @@
         "desc": "招式成功時，將會發揮下列所有效果。提高自己的特攻２階段。提高自己的擊中要害率１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -86318,7 +86318,7 @@
             "desc": "招式成功時，有３０％的機率會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。",
             "triggers": [
               {
-                "on": "afterMove",
+                "on": "afterMoveOrTrainer",
                 "requireHit": true,
                 "do": [
                   {
@@ -86338,7 +86338,7 @@
                 ]
               }
             ],
-            "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+            "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。依 PasioNavi，「著重攻擊！」變成攻擊形態當下就能觸發（遊戲未實測）。"
           },
           "18090101": {
             "id": 23011301,
@@ -86900,7 +86900,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -116014,7 +116014,7 @@
         "desc": "招式成功時，會提高我方全體拍組的速度２階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -144624,7 +144624,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "if": {
                 "k": "noSyncBuff"
@@ -144895,7 +144895,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -161998,7 +161998,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -167351,7 +167351,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -198332,7 +198332,7 @@
         "desc": "招式成功時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -203819,7 +203819,7 @@
           "id": 15011501,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "if": "sunny",
               "do": [
@@ -204985,7 +204985,7 @@
           "id": 15011601,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "if": "rain",
               "do": [
@@ -205427,7 +205427,7 @@
         "desc": "招式成功時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -207736,7 +207736,7 @@
         "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -209811,7 +209811,7 @@
           "id": 18094401,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -209907,7 +209907,7 @@
       "未編碼：石盤「無傷上場時附帶回復」（只影響我方 HP）。",
       "石盤「解除異常狀態」「解除妨害狀態」依引擎的 cureFirst 編碼；「首次危機時特攻提升３」以 firstPinch（HP 不超過最大值的三分之一）觸發。",
       "石盤「招式後招式計量槽增加」（40%、50%）、「攻擊時攻擊提升２」（30%）、「招式後招式次數回復」（30%、40%）都是有機率的效果，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具的石盤依規則用 afterTrainer 加 moveId。",
-      "石盤「招式後要害率提升１」（18094401）沒有綁定招式，編成任何寶可夢招式成功時觸發（afterMove），不含訓練家招式。",
+      "石盤「招式後要害率提升１」（18094401）沒有綁定招式，寶可夢招式、訓練家招式和道具成功時都觸發（afterMoveOrTrainer）。",
       "石盤「依特攻升幅威力提升」「依攻擊升幅拍組招式↑」遊戲資料沒有倍率數字，沿用引擎既有的估算：招式每階 +5%（最多 +30%）、拍組招式每階 +16.7%（最多 +100%）。",
       "超覺醒被動「冠絕天下的剛正不阿之心」的威力加成「特攻提升時拍組招式威力提升５」依通用規則等級 × 10% 估為 +50%。",
       "專屬幸運技能：「ＨＰ減少時威力提升3」（阿渡專用潛能餅乾，itemId 540000000028）條件是自己的ＨＰ非全滿，用 hpReduced 編碼；「效果絕佳時威力提升５」「擊中要害時威力提升３」「首次上場時賦予物理／特殊增強２」為塔專用潛能餅乾（itemId 540000000242，PotentialLot 707004 三選一）。",
@@ -246034,7 +246034,7 @@
           "id": 12020109,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -272516,7 +272516,7 @@
         "desc": "招式成功時，將會發揮下列所有效果。提高自己的攻擊２階段。提高自己的擊中要害率１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -272534,7 +272534,7 @@
             ]
           }
         ],
-        "notes": "「招式成功時」編成寶可夢招式（含同步招式）命中後；訓練家招式不算（引擎的 afterMove 不含訓練家招式）。"
+        "notes": "「招式成功時」編成寶可夢招式（含同步招式）、訓練家招式和道具成功後（afterMoveOrTrainer）；拍組招式不算。"
       },
       {
         "id": 18050901,
@@ -273479,7 +273479,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -274817,7 +274817,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -295213,7 +295213,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -300577,7 +300577,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -306900,7 +306900,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -310705,7 +310705,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -314483,7 +314483,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -337956,7 +337956,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -340262,7 +340262,7 @@
         "key": "ex12020109",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -358588,7 +358588,7 @@
           "id": 17048702,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -359678,7 +359678,7 @@
           "id": 12020109,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -360123,7 +360123,7 @@
       "一起徹夜跳舞之超強極限爆焰彈「當對手陷入灼傷狀態時，威力會提高」：遊戲資料沒有倍率數字，依通用規則（是／否條件 ×2）估算。",
       "石盤「依對手能力降幅拍組招式威力提升」資料表沒有數字，用 perTotalStage 的既有估算值編碼；「對手妨害狀態時拍組招式提升５」依既有拍組的寫法編碼為拍組招式 +50%。",
       "石盤「對手灼傷傷害提升２」「對手束縛傷害增加５」為持續傷害，「拍組招式後附帶回復Ｇ」為回復 HP，不影響輸出，未編碼；「灼傷無效」「束縛無效」用引擎的 immune 表示。",
-      "石盤「招式後招式計量槽增加９」不限招式，依既有寫法編碼為任一寶可夢招式成功後計量槽 +1（９階為 100％）。",
+      "石盤「招式後招式計量槽增加９」不限招式：寶可夢招式、訓練家招式和道具成功後計量槽 +1（afterMoveOrTrainer，９階為 100％）。",
       "有機率的效果（火花的灼傷 10％、石盤的計量槽增加與次數回復）依「有機率的追加效果」設定。"
     ]
   };
@@ -363582,7 +363582,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -365033,7 +365033,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。受到招式攻擊時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -365053,7 +365053,7 @@
             ]
           }
         ],
-        "notes": "「招式成功時幫自己增加１條招式計量槽」以寶可夢招式成功後 +1 條編碼。"
+        "notes": "「招式成功時幫自己增加１條招式計量槽」：寶可夢招式、訓練家招式和道具成功後 +1 條（afterMoveOrTrainer）。"
       },
       {
         "id": 18048601,
@@ -365061,7 +365061,7 @@
         "desc": "招式成功時，會提高我方全體拍組的特攻１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -374608,7 +374608,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -385919,7 +385919,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -387062,7 +387062,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -388249,7 +388249,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -389419,7 +389419,7 @@
           "id": 12020103,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -389736,7 +389736,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -390974,7 +390974,7 @@
         "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -395835,7 +395835,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -446989,7 +446989,7 @@
           "id": 18048601,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -447001,7 +447001,7 @@
               ]
             }
           ],
-          "notes": "招式成功時提高我方全體特攻 1 階（階級 1 = 必定發動）。沿用既有拍組檔對沒掛在特定招式上的「招式後…」格子的寫法（afterMove），不含訓練家招式和道具。"
+          "notes": "招式成功時提高我方全體特攻 1 階（階級 1 = 必定發動）。沒有指定招式的「招式成功時」以 afterMoveOrTrainer 表示：寶可夢招式、訓練家招式和道具都算，拍組招式不算。"
         },
         "encoded": true,
         "desc": "招式成功時，會提高我方全體拍組的特攻１階段。"
@@ -447322,7 +447322,7 @@
           "id": 18045701,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "do": [
                 {
@@ -447334,7 +447334,7 @@
               ]
             }
           ],
-          "notes": "招式成功時提高我方全體攻擊 1 階（階級 1 = 必定發動）。沿用既有拍組檔對沒掛在特定招式上的「招式後…」格子的寫法（afterMove），不含訓練家招式和道具。"
+          "notes": "招式成功時提高我方全體攻擊 1 階（階級 1 = 必定發動）。沒有指定招式的「招式成功時」以 afterMoveOrTrainer 表示：寶可夢招式、訓練家招式和道具都算，拍組招式不算。"
         },
         "encoded": true,
         "desc": "招式成功時，會提高我方全體拍組的攻擊１階段。"
@@ -451868,7 +451868,7 @@
         "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -462437,7 +462437,7 @@
         "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -462786,7 +462786,7 @@
         "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -462796,7 +462796,7 @@
             ]
           }
         ],
-        "notes": "階級 9 = 必定發動。「招式成功時」編為寶可夢招式（含同步招式）成功後；道具招式（木子果）和訓練家招式在引擎裡只觸發 afterTrainer，不會觸發這個被動。"
+        "notes": "階級 9 = 必定發動。「招式成功時」編為寶可夢招式（含同步招式）、道具招式（木子果）和訓練家招式成功後（afterMoveOrTrainer）。"
       }
     ],
     "saPassive": null,
@@ -463714,7 +463714,7 @@
       "「木子果」（18501）是有樹果效果的道具招式（Move.user Pokemon、u3 = 2，group item），使用次數 3、不耗計量槽，效果解除我方異常狀態，沿用 10116900000 的 cure 寫法。「看我大展廚藝！」是訓練家招式（對象自己、使用次數 1、不耗計量槽）：特攻＋４、命中率＋１、擊中要害率＋３、自己的下次特殊招式威力增強＋１。",
       "「辣到爆炸之過熱」是 buddy 招式（開放條件「自己使出１次招式時」、封印條件「使出此招式時」），以 lockedUntilOwnMove 表示（沿用 10014900000 的寫法）；它「使我方全體拍組的下次特殊招式威力增強從１～４提高任一階段」和石盤的「拍組招式後統一賦予特殊增強(１～４)Ｇ９」是隨機階段，以 nRange 表示，依「隨機抽選的效果」設定。",
       "被動「令人食指大動的爆辣料理」（我方隊伍使出拍組招式後，木子果次數 −1、拍組倒數 −1）以 teamSync 觸發：spendUse 搭配空的效果表示扣次數、syncCd −1 不依賴剩餘次數；「派帕特製之灼熱辣醬」（木子果剩餘次數 ≥ 1 且自己使出拍組招式後倒數 −2）以 afterSync 搭配 hasUse 表示。兩個被動的數字都來自 MoveAndPassiveSkillDigit（1／1 與 1／2）。木子果次數只會被這個被動或自己使出而減少，引擎模擬的是「剩餘次數」。",
-      "「招式後下次不消耗計量槽９」階級 9 = 必定發動，編為寶可夢招式成功後讓自己下次計量槽消耗 0（afterMove，requireHit）；道具招式（木子果）和訓練家招式不觸發 afterMove，所以不計入。",
+      "「招式後下次不消耗計量槽９」階級 9 = 必定發動，寶可夢招式、道具招式（木子果）和訓練家招式成功後讓自己下次計量槽消耗 0（afterMoveOrTrainer，requireHit）。",
       "「招式後招式計量槽增加３」的 40%、「招式後招式次數回復２」30%、「攻擊時賦予畏縮４」50%、大字爆炎的灼傷 10% 都依「有機率的追加效果」設定表示（預設當作沒發生）。「異常機率提升９」沿用「等級＋1」約定（×10，大字爆炎的灼傷 10% 變 100%），「對手灼傷時拍組招式↑９」用階級 × 10% = +90%，「特攻提升時威力提升３」+30%，「依特攻升幅拍組招式↑」依引擎既有估值（每階 +16.7%，上限 +100%）；這些都是推測，不是資料表給的倍率。",
       "沒有模擬的被動：拍組招式後附帶回復（只影響 HP）。睡眠無效、首次拍組招式後變成晴天、拍組招式後場地招式計量槽加速、拍組招式瞄準要害等都以引擎現有設定表示。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件（參數 2、3），已填 moveLevel。專屬幸運技能：專用潛能餅乾１（itemId 540000000627，PotentialLot 711010）上場時賦予特殊增強Ｇ１；塔專用潛能餅乾１（itemId 542000000027，PotentialLot 707006）三選一：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"
@@ -494692,7 +494692,7 @@
         "desc": "招式成功時，會提高我方全體拍組的攻擊和速度１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {

@@ -953,7 +953,7 @@
           "id": 15011601,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "requireHit": true,
               "if": "rain",
               "do": [

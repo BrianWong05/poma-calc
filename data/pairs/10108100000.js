@@ -373,7 +373,7 @@
         "desc": "招式成功時，會提高我方全體拍組的下次特殊招式威力增強１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
@@ -392,7 +392,7 @@
         "desc": "招式成功時，將會發揮下列所有效果。提高自己的特攻２階段。提高自己的擊中要害率１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
             "do": [
               {
