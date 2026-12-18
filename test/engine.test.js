@@ -8253,7 +8253,7 @@ t('美極套裝赤日：寶可夢招式之後打每一隻睡著的對手，打�
   assert.strictEqual(extraPower(go(399)), '20 → 招式等級 5：24');
 });
 
-t('追加傷害不吃被動威力加成、下次特殊招式威力增強、下次必中要害；能力階段和裝備照算', () => {
+t('追加傷害吃被動威力加成；不吃綁定某一招的加成、石盤的威力+N、下次特殊招式威力增強、下次必中要害、能力倍率；能力階段和裝備照算', () => {
   const dmg = (setup, opts) => {
     const st = duo(DAWN_NY23, opts);
     st.cfg.critAssume = 'miss';
@@ -8263,12 +8263,65 @@ t('追加傷害不吃被動威力加成、下次特殊招式威力增強、下�
   };
   const base = dmg(() => {}).avg;
   assert.ok(base > 0);
+  assert.ok(dmg((st, u) => { u.passives.push({ name: '測試威力', power: [{ scope: 'move', value: 1 }] }); }).avg > base);
+  // 綁定的就算是帶出追加傷害的那一招也不算
+  assert.strictEqual(dmg((st, u) => { u.passives.push({ name: '測試羽毛舞', power: [{ scope: 'move', value: 1, moveId: 297 }] }); }).avg, base);
+  assert.strictEqual(dmg((st, u) => { u.passives.push({ name: '測試拍組招式', power: [{ scope: 'sync', value: 1 }] }); }).avg, base);
+  assert.strictEqual(dmg((st, u) => { u.gridPower[297] = 50; }).avg, base);
   assert.strictEqual(dmg((st, u) => { u.upNext.spec = 5; }).avg, base);
   assert.strictEqual(dmg((st, u) => { u.critNext = true; }).pCrit < 1, true);
-  assert.strictEqual(dmg((st, u) => { u.passives.push({ name: '測試威力', power: [{ scope: 'move', value: 1 }] }); }).avg, base);
   assert.strictEqual(dmg((st, u) => { u.passives.push({ name: '測試倍率', statMultiplier: { stat: 'spa', value: 2 } }); }).avg, base);
   assert.ok(dmg((st, u) => { u.stages.spa = 2; }).avg > base);
   assert.ok(dmg(() => {}, { gearPct: 20 }).avg > base);
+});
+
+// PoMaTools 傷害計算器實測（2026-12-19，招式等級 5）：招式本身和追加傷害的最終威力
+const powerLine = d => d.lines.find(([k]) => k === '最終威力')[1];
+
+t('PoMaTools 實測：小楓（2023夏季）破滅之願吃「依對手特防降幅威力↑」和擊中要害時威力提升２（加總），不吃加農光炮威力+3', () => {
+  const rows = [
+    [{}, 0, 'miss', ['118', '300']],
+    [{ grid: cellsOf(TATE_S23, '依對手特防降幅威力↑') }, -6, 'miss', ['153', '390']],
+    [{ grid: cellsOf(TATE_S23, '依對手特防降幅威力↑', '加農光炮：威力+3') }, -6, 'miss', ['157', '390']],
+    [{ grid: cellsOf(TATE_S23, '依對手特防降幅威力↑', '加農光炮：威力+3'), lucky: 'critStrike2' }, -6, 'hit', ['181', '450']],   // 300 ×（1＋30%＋20%）
+  ];
+  for (const [opts, spd, critAssume, want] of rows) {
+    const st = duo(TATE_S23, opts);
+    st.cfg.critAssume = critAssume;
+    const go = () => { st.enemies.center.stages.spd = spd; st.gauge = 99; return E.act(st, { slot: 0, kind: 'move', moveId: 430, target: 'center' }); };
+    go();
+    const r = go();   // 第２次加農光炮才有破滅之願
+    assert.deepStrictEqual([powerLine(r.hits[0].d), powerLine(r.extra[0].d)], want);
+  }
+});
+
+t('PoMaTools 實測：小光（2023新春）追加傷害吃「依對手攻擊降幅威力↑」，不吃下次特殊招式威力增強', () => {
+  const rows = [
+    [[], 0, 0, ['120', '120']],
+    [['依對手攻擊降幅威力↑'], 0, 0, ['120', '120']],
+    [['依對手攻擊降幅威力↑'], -6, 0, ['156', '156']],
+    [['依對手攻擊降幅威力↑'], -6, 1, ['204', '156']],
+  ];
+  for (const [cells, atk, spec, want] of rows) {
+    const st = duo(DAWN_NY23, { grid: cellsOf(DAWN_NY23, ...cells) });
+    st.cfg.critAssume = 'miss';
+    st.enemies.center.stages.atk = atk;
+    st.units[0].upNext.spec = spec;
+    st.gauge = 99;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 8044, target: 'center' });
+    assert.deepStrictEqual([powerLine(r.hits[0].d), powerLine(r.extra[0].d)], want);
+  }
+});
+
+t('美極套裝赤日：追加傷害吃「對手睡眠時威力提升５」和超覺醒的「在黑暗裡沉眠的世界」，不吃綁定惡之波動的兩格', () => {
+  const extra = opts => {
+    const st = duo(DARKRAI_CYRUS, { grid: cellsOf(DARKRAI_CYRUS, '對手睡眠時威力提升５', '惡之波動：對手睡眠時威力提升５', '惡之波動：擊中要害時威力提升２'), ...opts });
+    st.cfg.critAssume = 'hit';
+    st.enemies.left.status.sleep = { until: Infinity, acts: Infinity };
+    st.gauge = 99;
+    return powerLine(E.act(st, { slot: 0, kind: 'move', moveId: 399, target: 'center' }).extra[0].d);
+  };
+  assert.deepStrictEqual([extra({}), extra({ sa: 5 })], ['36', '45']);   // 24 ×（1＋50%）、24 ×（1＋50%＋40%）
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

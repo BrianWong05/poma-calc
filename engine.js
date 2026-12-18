@@ -1456,8 +1456,9 @@
     const L = (label, value) => br.lines.push([label, value]);
     if (unit.ko) return { zero: '拍組已瀕死', min: 0, max: 0, avg: 0, lines: [] };
     if (!e || e.ko) return { zero: '目標已被打倒', min: 0, max: 0, avg: 0, lines: [] };
-    // 被動的追加傷害（extraDamage）「不受一部分狀態變化的效果影響」：照 PasioNavi，不吃被動的威力加成和能力倍率、
-    // 下次招式威力增強、下次必中要害和必中要害的被動、超覺醒的威力；裝備、能力階段、效果絕佳、氣魄、場地、鬥陣、屬性抵抗照算
+    // 被動的追加傷害（extraDamage）「不受一部分狀態變化的效果影響」：被動的威力加成照算（條件符合的才算，和其他加成加總），
+    // 綁定某一招的（moveId）和石盤的「威力+N」對不上它的 id 所以不算，下次招式威力增強不算（PoMaTools 實測）；
+    // 照 PasioNavi 不吃被動的能力倍率、下次必中要害和必中要害的被動、超覺醒的威力；裝備、能力階段、效果絕佳、氣魄、場地、鬥陣、屬性抵抗照算
     const bare = !!opts.extraDamage;
     if (!bare) move = moveAgainst(unit, moveInForm(unit, move), e);
     const type = opts.typeOverride || move.type;
@@ -1496,7 +1497,7 @@
       const parts = [];
       const ctx = { superEffective: se, crit: isCrit, targetEnemy: e, kind, notFirst: kind === 'sync' ? unit.firstSyncDone : !!unit.firstHitDone[move.id] };
       const push = (v, label) => { if (v) { add += v; parts.push(`${label} +${Math.round(v * 100)}%`); } };
-      for (const u of bare ? [] : state.units) {
+      for (const u of state.units) {
         if (!alive(u)) continue;
         for (const p of u.passives) {
           for (const pw of p.power || []) {
