@@ -8601,13 +8601,14 @@ t('米莫莎 碉堡：防禦中只能再選碉堡解除；擋下對手的物理�
   Object.assign(st, { syncCd: 5 });
   u.uses[4047] = 1;
   E.setAllyHp(st, u, 50);
+  E.setAllyHp(st, team[1], 50);
   const r = E.act(st, foeHit({ slot: 0 }));
   assert.ok(r.events[0].includes('防禦狀態擋下了這一招'));
   assert.deepStrictEqual([u.protecting, u.foeHits || 0, !!st.enemies.left.status.poison], [null, 0, true]);
   assert.deepStrictEqual(Object.values(st.enemies).map(e => e.stages.spd), [-4, -4, -4]);
-  assert.ok(r.events.some(x => x.startsWith('［防禦成功時防禦４↓Ｇ９］')));   // 小剛的對手防禦不會降低
+  assert.ok(r.events.includes('［防禦成功時防禦４↓Ｇ９］對手防禦-4'));   // 小剛的對手防禦不會降低，只看紀錄
   assert.deepStrictEqual(team.map(x => [x.upNext.phys, x.upNext.spec]), [[1, 1], [1, 1]]);
-  assert.deepStrictEqual([st.syncCd, u.uses[4047], u.hpPct], [4, 0, 70]);
+  assert.deepStrictEqual([st.syncCd, u.uses[4047], u.hpPct, team[1].hpPct], [4, 0, 70, 50]);   // ＨＰ回復只回自己
   // 擋下特殊招式：不會讓對手中毒
   guardUp(st, 623);
   E.act(st, foeHit({ slot: 0, foe: 'right' }, { cat: '特殊' }));
@@ -8631,7 +8632,11 @@ t('米莫莎 廣域防守：只擋以我方全體為對象的招式，擋下時�
   guardUp(st, 469);
   E.act(st, foeHit({ slot: 0 }));   // 單體招式照樣打到
   assert.deepStrictEqual([u.protecting, u.foeHits || 0], [469, 1]);
-  E.act(st, foeHit({ slot: 0, all: undefined }, { target: '全體' }));
+  const r = E.act(st, foeHit({ slot: 0, all: undefined, miss: true }, { target: '全體' }));
+  assert.deepStrictEqual([u.protecting, u.foeHits, mate.foeHits || 0, r.events[0].includes('沒命中')], [null, 1, 0, false]);
+  // 計算頁沒有對手招式資料時用 all: true 指定打全體，也算以我方全體為對象
+  guardUp(st, 469);
+  E.act(st, foeHit({ slot: 0, all: true }));
   assert.deepStrictEqual([u.protecting, u.foeHits, mate.foeHits || 0], [null, 1, 0]);
 });
 
@@ -8664,12 +8669,24 @@ t('防禦狀態：再次使用同一招只解除，不耗計量槽和次數；�
   guardUp(st, 623);
   st.gauge = 0;
   const r = E.act(st, { slot: 0, kind: 'move', moveId: 623, target: 'center' });
-  assert.deepStrictEqual([r.protectReleased, u.protecting, u.uses[623], r.waits || 0], [true, null, 1, 0]);
+  assert.deepStrictEqual([r.protectReleased, u.protecting, u.uses[623], r.waits || 0, r.t1 > r.t0], [true, null, 1, 0, true]);
   guardUp(st, 623);
   assert.strictEqual(u.uses[623], 2);
   assert.ok(E.availableActions(st, 0).find(a => a.move.id === 623).ok);
   assert.deepStrictEqual(guardUp(st, 623).warn, []);
   assert.strictEqual(u.protecting, null);
+});
+
+t('防禦狀態：等畏縮的期間被對手打掉時，再選碉堡是重新進入防禦狀態，不是解除', () => {
+  const st = duo(MIMOSA);
+  Object.assign(st.cfg, { enemyMode: 'gauge', foeActs: true });
+  guardUp(st, 623);
+  const u = st.units[0];
+  u.status.flinch = { until: st.t + 3, acts: Infinity };
+  st.enemyIdx = 3; st.foeGauge = st.foeGaugeMax;   // 下一個是左邊的對手，用單體招式打米莫莎
+  const r = guardUp(st, 623);
+  assert.ok(r.events.includes('米莫莎進入防禦狀態') && !r.events.includes('米莫莎解除了防禦狀態'), r.events.join(' / '));
+  assert.strictEqual(u.uses[623], 2);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

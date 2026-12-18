@@ -2157,7 +2157,6 @@
     const kind = kindOf(move);
     const charging = (move.charges || move.chargeUnless) && !u.chargingMove && !(move.chargeUnless && checkCond(state, u, move.chargeUnless, {}));
     const releasingCharge = u.chargingMove === move.id;
-    const releasingProtect = u.protecting === move.id;
     res.move = move; res.kind = kind;
     const cfg = state.cfg;
     // 超級進化：在第一次拍組招式之前自動發生，這次拍組招式就吃得到超級進化的能力值
@@ -2189,6 +2188,8 @@
     if (u.status.paralysis && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
     const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
+    // 防禦狀態可能在上面等畏縮的期間被對手打掉：等完再看是不是解除
+    const releasingProtect = u.protecting === move.id;
     // 可用性
     if (kind === 'sync' && state.syncCd > 0) res.warn.push(`拍組倒數還剩 ${state.syncCd}，這時還不能使出拍組招式`);
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
@@ -2237,6 +2238,7 @@
     if (releasingProtect) {
       u.protecting = null;
       note(state, `${u.name}解除了防禦狀態`);
+      countRestrained(state, u);   // 和進入等待攻擊時一樣：算禁止替換、混亂的次數，不減拍組倒數、不算「招式後」
       advanceTime(state, animFor(state, u, move).sec, true);
       res.protectReleased = true;
       res.foeActs = state.foeActs.slice();
