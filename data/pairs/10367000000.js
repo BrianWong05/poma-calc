@@ -189,8 +189,14 @@
           ]
         },
         "requiresLabel": "我方場地變成任一卡洛斯鬥陣時",
-        "chargeUnless": "sunny",
-        "notes": "超級進化後跳過蓄力尚未模擬。",
+        "chargeUnless": {
+          "k": "or",
+          "of": [
+            "sunny",
+            "mega"
+          ]
+        },
+        "notes": "「當天氣為日照強烈或大竺葵已經變成超級大竺葵時，會跳過等待攻擊狀態直接使出攻擊」：chargeUnless 是日照強烈或超級進化後。",
         "powerIf": [
           {
             "cond": {

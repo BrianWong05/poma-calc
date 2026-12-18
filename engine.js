@@ -411,6 +411,11 @@
     });
   }
 
+  // 「當我方的某項能力提高時，會提高該我方拍組的…」（allyStatUp）：7 種能力真的提高了才算（擊中要害率不算），
+  // 每個效果、每對拍組各一次；被提高的那對拍組是 ctx.actor（who: 'actingAlly'）。奪來的能力不算一般的能力提高（照 PasioNavi，和「提高的階段變成２倍」一樣）
+  function allyStatUp(state, raised) {
+    for (const u of raised) for (const holder of state.units) fire(state, holder, 'allyStatUp', { actor: u });
+  }
   function fire(state, unit, on, ctx) {
     if (!alive(unit)) return;
     const seenTeamOnce = state._teamOnce || (state._teamOnce = new Set());
@@ -529,6 +534,10 @@
       const { stat, amounts } = ef.byTargetDrop;
       const stage = state.enemies[ctx.target]?.stages[stat] || 0;
       return amounts[clamp(-stage, 0, amounts.length - 1)];
+    }
+    if (ef.byOwnDrop) {   // 「自己的防禦降低得越多…」：看自己這項能力降低的階數
+      const { stat, amounts } = ef.byOwnDrop;
+      return amounts[clamp(-(actor.stages[stat] || 0), 0, amounts.length - 1)];
     }
     if (ef.scale) {
       const values = {
@@ -949,11 +958,12 @@
             const doubled = u => n > 0 && STAT_KEYS.includes(ef.stat) && u.passives.some(p => p.doublesOwnRaises);
             // 「當自己的能力降低時，不但不會降低反而等量提高該能力」：自己的招式造成的降低也算
             const reversed = affected.filter(u => n < 0 && reversesDrop(u));
-            const dropped = [];
+            const dropped = [], raised = [];
             for (const u of affected) {
               const before = u.stages[ef.stat];
               u.stages[ef.stat] = clamp(u.stages[ef.stat] + (reversed.includes(u) ? -n : doubled(u) ? n * 2 : n), ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
               if (reversed.includes(u) || u.stages[ef.stat] < before) dropped.push(u);
+              if (u.stages[ef.stat] > before && STAT_KEYS.includes(ef.stat)) raised.push(u);
             }
             const normal = affected.filter(u => !reversed.includes(u));
             const subject = normal.length === targets.length ? whoZh(ef.who, actor) : normal.map(u => u.name).join('、');
@@ -963,6 +973,7 @@
             const cat = n > 0 || !normal.length ? 'statUp' : 'statDown';
             if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
             for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
+            allyStatUp(state, raised);
           } else {
             const foes = enemiesFor(state, ef.who, ctx);
             if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
@@ -999,6 +1010,7 @@
               return `${STAT_ZH[k]}${before}→${x.stages[k]}`;
             });
             if (changed.length) { any = true; note(state, `${src}${x.mon || x.name}${foes ? '已降低' : '已提高'}的能力變成２倍：${changed.join('、')}`); }
+            if (changed.length && !foes) allyStatUp(state, [x]);
           }
           if (any) fx(foes ? 'statDown' : 'statUp');
           break;
@@ -1195,6 +1207,17 @@
           for (const e of foes) e.rebuff[typeOf(e)] = clamp((e.rebuff[typeOf(e)] || 0) + effN(state, ef, actor, ctx), -3, 3);
           const types = ef.type === 'weak' ? [...new Set(foes.map(typeOf))] : [ef.type];
           if (types.length) note(state, `${src}對手${types.map(type => TYPE_ZH[type]).join('、')}屬性抵抗${ef.n}`);
+          break;
+        }
+        case 'invertDrops': {   // 「讓自己處於降低狀態的能力之負值轉為正值」：7 種能力，−N 變成 +N
+          for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
+            const lowered = STAT_KEYS.filter(k => u.stages[k] < 0);
+            if (!lowered.length) continue;
+            note(state, `${src}${u.name}被降低的能力轉為提高：${lowered.map(k => `${STAT_ZH[k]}${u.stages[k]}→+${-u.stages[k]}`).join('、')}`);
+            for (const k of lowered) u.stages[k] = -u.stages[k];
+            fx('statUp');
+            allyStatUp(state, [u]);
+          }
           break;
         }
         case 'clearDrops': {
@@ -1396,6 +1419,7 @@
       case 'targetBreak': return tgt && tgt.brk[c.cat || 'phys'] > 0;
       case 'unscathed': return unit.hpPct >= 100;
       case 'mega': return unit.mega;
+      case 'lastMoveFailed': return !!unit.lastMove?.failed;   // 「當自己上次使出的招式失敗時」：上一次寶可夢招式沒命中
       case 'teamMega': return state.units.some(u => u?.mega);
       case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
       case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
@@ -1585,6 +1609,13 @@
         const mult = 1 + Math.min(cap, n * perHit);
         modifier *= mult;
         modParts.push(`受到 ${n} 次招式攻擊 ×${mult.toFixed(2)}`);
+      }
+      if (move.powerByStreak) {   // 「此招式連續成功時，威力會提高（每使出１次＋２０％，最多６０％）」：之前連續成功的次數
+        const { per, cap } = move.powerByStreak;
+        const n = unit.lastMove?.id === move.id ? unit.lastMove.streak : 0;
+        const mult = 1 + Math.min(cap, n * per);
+        modifier *= mult;
+        if (n) modParts.push(`連續成功 ${n} 次 ×${mult.toFixed(2)}`);
       }
       if (move.powerByTargetStatus) {
         const mult = 1 + liveStatus(e, state.t).reduce((sum, k) => sum + (move.powerByTargetStatus[k] || 0), 0);
@@ -2262,6 +2293,11 @@
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
+    // 上一次寶可夢招式的結果（跺腳的「上次使出的招式失敗時」、千重濤的「連續成功時」）；拍組招式、訓練家招式、道具不算也不中斷
+    if (kind === 'move') {
+      const ok = isAttack ? landed : !missed, prev = u.lastMove;
+      u.lastMove = { id: move.id, failed: !ok, streak: ok ? (prev?.id === move.id ? prev.streak : 0) + 1 : 0 };
+    }
     if (move.uses) {
       spendUse(state, u, move, ctx);
       if (move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx)) {
