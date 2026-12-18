@@ -8405,21 +8405,24 @@ t('場上的我方拍組每１對加計量槽：瑪奧（2023春季）久等了�
   assert.ok(at(/計量槽\+6/) >= 0 && at(/計量槽\+6/) < at(/防禦\+/), events.join(' / '));
 });
 
-t('青草滑梯（freeIf）：青草場地時不耗計量槽，下次計量槽消耗０狀態留著；其他場地照耗 3 格', () => {
+t('青草滑梯（freeIf）：青草場地時不耗計量槽；其他場地、青草場地時間已到照耗 3 格；下次計量槽消耗０狀態照樣用掉', () => {
   for (const id of ['10002100000', '10004000008']) {   // 美極套裝琴音、鬥子＆葉伊布
-    const use = (terrain, freeNext) => {
+    const use = (terrain, freeNext, gauge = 0) => {
       const st = duo(id);
-      if (terrain) st.field.terrain = { type: terrain, until: Infinity };
+      if (terrain) st.field.terrain = { type: terrain, until: terrain === 'ended' ? st.t : Infinity };
+      if (terrain === 'ended') st.field.terrain.type = 'grass';   // 時間到了但還沒清掉
       st.units[0].freeNext = freeNext;
       const shown = E.availableActions(st, 0).find(a => a.move.id === 803).cost;
-      st.gauge = 0;   // 要耗計量槽的話得先等
+      st.gauge = gauge;   // 0：要耗計量槽的話得先等
       const r = E.act(st, { slot: 0, kind: 'move', moveId: 803, target: 'center' });
-      return [shown, r.waits ? 'waited' : 'no wait', st.units[0].freeNext];
+      return [shown, r.waits ? 'waited' : 'no wait', st.units[0].freeNext, st.gauge >= gauge];
     };
-    assert.deepStrictEqual(use('grass', false), [0, 'no wait', false]);
-    assert.deepStrictEqual(use('grass', true), [0, 'no wait', true]);
-    assert.deepStrictEqual([use('electric', false), use(null, false)], [[3, 'waited', false], [3, 'waited', false]]);
-    assert.deepStrictEqual(use(null, true), [0, 'no wait', false]);   // 沒有青草場地時用掉消耗０狀態
+    assert.deepStrictEqual(use('grass', false), [0, 'no wait', false, true]);
+    assert.deepStrictEqual(use('grass', false, 5), [0, 'no wait', false, true]);   // 5 格不會被扣
+    assert.deepStrictEqual(use('grass', true), [0, 'no wait', false, true]);
+    assert.deepStrictEqual([use('electric', false), use(null, false), use('ended', false)], [[3, 'waited', false, true], [3, 'waited', false, true], [3, 'waited', false, true]]);
+    assert.deepStrictEqual(use(null, false, 5).slice(0, 2).concat(use(null, false, 5)[3]), [3, 'no wait', false]);   // 5 格時扣 3 格
+    assert.deepStrictEqual(use(null, true), [0, 'no wait', false, true]);
   }
 });
 

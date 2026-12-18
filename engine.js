@@ -1364,7 +1364,7 @@
       case 'hasUse': return unit.moves.some(m => m.id === c.moveId && m.uses > (unit.uses[m.id] || 0));
       case 'anyCircle': return Object.keys(state.field.circles).length > 0;
       case 'circle': return !!state.field.circles[c.key];
-      case 'terrain': return state.field.terrain?.type === c.type;
+      case 'terrain': return state.field.terrain?.type === c.type && !(state.field.terrain.until <= state.t);   // 時間到了但還沒清掉的（拍組招式後不會清）不算
       case 'targetWeakTo': return !!tgt && c.types.includes(tgt.weak);
       case 'targetStatDown': return (tgt?.stages[c.stat] || 0) < 0;
       // 「對手沒有處於提高狀態的能力」：這個目標現在沒有任何一項是正的
@@ -2166,8 +2166,7 @@
       res.waits = waitFor(state, () => ((cost = moveGaugeCost(state, u, move)) - state.gauge) * secPerBar(state));
     }
     const form = u.form;   // 等待的期間被打到，可能換了型態
-    // freeIf 成立時這一招本來就不耗計量槽，下次計量槽消耗０狀態留著（推測，遊戲未實測）
-    if (u.freeNext && move.gauge && !freeByCond(state, u, move)) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
+    if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
     expireField(state);
     expireStatus(state);
     const gaugeBars = Math.floor(state.gauge);   // 選擇招式時的計量槽格數（「威力隨招式計量槽提升」看這個）
