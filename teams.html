@@ -338,7 +338,8 @@ function column(x, i) {
       h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
       h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, s]) => fld('額外' + s, numIn(`ed:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${s}`, t.extra[k] || 0, -999, 9999, v => { t.extra[k] = v; })))),
       h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)]),
-    gridBoard(x, t, pair, i));
+    // 石盤和計算頁一樣預設收起：三組並排時三個盤面全開，頁面太長
+    more(`ed:${i}:grid`, '石盤', `${on.size} 格・能量 ${used}`, () => gridBoard(x, t, pair, i)));
 }
 // 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
 const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key },
