@@ -8397,6 +8397,12 @@ t('場上的我方拍組每１對加計量槽：瑪奧（2023春季）久等了�
   const potion = st => E.act(st, { slot: 0, kind: 'trainer', moveId: 19001, target: 'center', allyTarget: 0 });
   assert.deepStrictEqual([run(cell, potion), run(cell, potion, [1])], [['［迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９］計量槽+3'], ['［迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９］計量槽+2']]);
   assert.deepStrictEqual(run(() => trio(CRYS_ARC), potion), []);   // 沒點那一格
+  const hugh = () => trio('10147400000', { moves: [488, 19001], grid: cellsOf('10147400000', '迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９') });   // 阿修（學院）的同一格，迷你傷藥Ｇ要帶上
+  assert.deepStrictEqual(run(hugh, potion), ['［迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９］計量槽+3']);
+  // 久等了！照說明的順序：先加計量槽，再提高防禦
+  const st = trio(MAO_SP23);
+  const events = mao(st).events, at = re => events.findIndex(e => re.test(e));
+  assert.ok(at(/計量槽\+6/) >= 0 && at(/計量槽\+6/) < at(/防禦\+/), events.join(' / '));
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
