@@ -8549,6 +8549,27 @@ t('梅洛可 爆炎之魔法火焰：防禦沒有降低時不減拍組倒數，�
   assert.deepStrictEqual([st.syncCd, r.events.some(e => e.includes('拍組倒數')), !!r.animParts?.parts?.syncCd], [8, false, false]);
 });
 
+t('梅洛可 爆炎之魔法火焰：防禦降低越多威力越大（PoMaTools 的倍率），用出招前的防禦階段', () => {
+  const power = def => {
+    const st = duo(MELA);
+    Object.assign(st.units[0].stages, { spa: 2, def });
+    const lines = fxLines(st, moveOf(st, 6096));
+    return (lines['招式條件'] || '').match(/自己防禦降低 \d 階 ×[\d.]+/)?.[0] || '';
+  };
+  assert.deepStrictEqual([0, 2, -1, -2, -3, -4, -5, -6].map(power),
+    ['', '', '自己防禦降低 1 階 ×1.17', '自己防禦降低 2 階 ×1.33', '自己防禦降低 3 階 ×1.50', '自己防禦降低 4 階 ×1.67', '自己防禦降低 5 階 ×1.84', '自己防禦降低 6 階 ×2.00']);
+  const dealt = def => {
+    const st = duo(MELA);
+    Object.assign(st.units[0].stages, { spa: 2, def });
+    st.gauge = 99;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 6096, target: 'center' });
+    return [r.hits[0].d.noCrit.avg, st.units[0].stages.def];
+  };
+  const [[plain], [boosted, after]] = [dealt(0), dealt(-6)];
+  assert.strictEqual(after, 6);   // 打完才把 −6 轉成 +6
+  assert.ok(Math.abs(boosted / plain - 2) < 0.01, `${boosted} / ${plain}`);
+});
+
 t('瑪俐（2021夏季）怎麼能輸吶！：防禦提高時特防同等提高，攻擊提高時速度同等提高', () => {
   const after = (atk, def) => {
     const st = duo('10245400000');

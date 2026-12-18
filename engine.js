@@ -1638,6 +1638,13 @@
         const m = 1 + Math.min(1, move.statStageDivisor ? s / move.statStageDivisor : s * 0.167);
         modifier *= m; modParts.push(`${STAT_ZH[powerStat]}提高 ${s} 階 ×${m.toFixed(3)}`);
       }
+      if (move.powerByOwnDrop) {   // 「自己的防禦降低得越多，威力就越大」：自己降低的階數查表（倍率照 PoMaTools）
+        const { stat, bonus } = move.powerByOwnDrop;
+        const s = Math.min(6, Math.max(0, -(unit.stages[stat] || 0)));
+        const mult = 1 + bonus[s];
+        modifier *= mult;
+        if (s) modParts.push(`自己${STAT_ZH[stat]}降低 ${s} 階 ×${mult.toFixed(2)}`);
+      }
       if (move.syncByTotalStages) {
         const self = move.syncByTotalStages === 'self';
         const stages = self ? unit.stages : e.stages;
