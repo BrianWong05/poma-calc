@@ -661,12 +661,14 @@ async function takeShare() {
   const m = location.hash.match(SHARE_RE);
   if (!m) return;
   // 太舊的瀏覽器解不開：網址留著，換一個瀏覽器還能打開
-  if (!window.DecompressionStream) { shareIn = { error: '這個瀏覽器太舊，打不開分享連結。請用新版的瀏覽器打開。', snap: pack() }; render(); return; }
+  if (!window.DecompressionStream) { shareIn = { error: '這個瀏覽器太舊，打不開分享連結。請用新版的瀏覽器打開。', snap: pack() }; render(); scrollTo(0, 0); return; }
   let data = null;
   try { data = await readShare(m[1]); } catch (e) {}
   if (!data) { shareIn = { error: '分享連結不完整，讀不出來。請對方重新複製一次。', snap: pack() }; dropHash(); render(); }
   else if (pack() === freshSnap && !readJSON(KEY)) useShare(data);
   else { shareIn = { data }; focusNext = 'share:use'; render(); }
+  // 已經開著這一頁、捲到下面才打開連結：詢問和提示在最上面，捲回去才看得到
+  scrollTo(0, 0);
 }
 // 打開連結時的詢問放在最上面；按「分享」之後的提示放在「行動」那一行底下，和按鈕在一起
 function shareAsk() {
