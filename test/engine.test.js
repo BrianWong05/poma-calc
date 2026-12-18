@@ -8365,4 +8365,23 @@ t('小遙（2021春季）：「被攻擊時招式計量槽增加５」只在超�
   assert.deepStrictEqual([fired(false, headbutt), fired(true, hjk)], [[], ['攻擊時招式計量槽增加５']]);
 });
 
+t('小遙（2021春季）超級進化後換上的招式：欄位照新招式（原本的效果不會留下），掛在新招式上的石盤也作用', () => {
+  const st = duo(MAY_S21, { grid: cellsOf(MAY_S21, '招式計量槽填充：招式後招式次數回復２') });
+  st.cfg.chanceAssume = 'apply';
+  st.units[0].mega = true;
+  const pick = id => E.availableActions(st, 0).find(a => a.move.id === id);
+  const hjk = pick(136), fill = pick(19100);
+  assert.deepStrictEqual([hjk.move.power, hjk.move.acc, hjk.cost, hjk.move.onUse], [135, 90, 3, null]);
+  assert.deepStrictEqual([fill.move.uses, fill.move.onHit, fill.cost], [2, null, 0]);
+  const defs = () => st.units.filter(Boolean).map(u => u.stages.def);
+  const before = defs();
+  st.gauge = 6;
+  E.act(st, { slot: 0, kind: 'move', moveId: 136, target: 'center' });
+  assert.deepStrictEqual(defs(), before);   // 防禦強化Ｇ的我方全體防禦+2 不會跟著飛膝踢
+  st.gauge = 0;
+  const r = E.act(st, { slot: 0, kind: 'trainer', moveId: 19100, target: 'center' });
+  assert.ok(r.events.some(e => e.includes('計量槽+3')));
+  assert.strictEqual(st.units[0].uses[19100] || 0, 0);   // 用掉 1 次，石盤回復 1 次
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

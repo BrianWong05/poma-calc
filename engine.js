@@ -1240,7 +1240,8 @@
         case 'restoreUse': {
           // 沒有 moveId（「自己的招式」沒指定哪一招）：每個有使用次數限制的招式各回復 n 次，和 PasioNavi 一樣
           for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
-            for (const m of u.moves.filter(x => ef.moveId != null ? x.id === ef.moveId : x.uses > 0)) {
+            // 照當下的樣子找招式：超級進化後換掉的那一格（overrideIf）用換上去的招式編號和次數
+            for (const m of u.moves.map(x => moveInForm(u, x)).filter(x => ef.moveId != null ? x.id === ef.moveId : x.uses > 0)) {
               if (u.uses[m.id]) { u.uses[m.id] = Math.max(0, u.uses[m.id] - (ef.n || 1)); note(state, `${src}${m.name}的使用次數回復 ${ef.n || 1}`); }
             }
           }
