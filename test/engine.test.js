@@ -4442,7 +4442,7 @@ t('美極套裝大吾：各型態的被動', () => {
   // 攻擊：30% 機率下次物理、特殊各+1
   const lucky = steven(10907, { config: { chanceAssume: 'apply' } });
   useMove(lucky, 428);
-  assert.deepStrictEqual([lucky.units[0].upNext.phys, lucky.units[0].upNext.spec], [1, 1]);
+  assert.deepStrictEqual([lucky.units[0].upNext.phys, lucky.units[0].upNext.spec], [1, 2]);
   // 速度：第一次變化招式計數−2、計量槽加速
   const spe = steven(10908);
   spe.syncCd = 9; useMove(spe, 104);
@@ -5502,13 +5502,13 @@ t('沒指定招式的「招式成功時」在訓練家招式和道具後發動�
   assert.strictEqual(arven.units[0].freeNext, true);
 });
 
-t('美極套裝大吾：攻擊形態的「招式後賦予物理／特殊增強(１)２」不在變成攻擊形態的那一招（著重攻擊！）發動，之後的招式才算', () => {
+t('美極套裝大吾：攻擊形態的「招式後賦予物理／特殊增強(１)２」在「著重攻擊！」變形當下就能發動', () => {
   const st = duo('10090100000');
   st.cfg.chanceAssume = 'apply';
   trainerMove(st, 10907);
-  assert.deepStrictEqual([st.units[0].form, ...upOf(st)], ['attack', 0, 0]);
+  assert.deepStrictEqual([st.units[0].form, ...upOf(st)], ['attack', 1, 1]);
   useMove(st, 354);
-  assert.deepStrictEqual(upOf(st), [1, 1]);
+  assert.deepStrictEqual(upOf(st), [2, 1]);
 });
 
 // 同步招式 moveId 現在為什麼不能用（'' ＝ 可以用）
