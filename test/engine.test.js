@@ -8491,7 +8491,7 @@ t('竹蘭 跺腳：上一次寶可夢招式沒命中時威力 ×2；道具不算
   assert.strictEqual(Number(powerLine(stomp().hits[0].d)), base);
 });
 
-t('小照 真打秘劍・千重濤：連續成功每次 +20%、最多 +60%；其他寶可夢招式或沒命中歸零，道具、同步招式不中斷', () => {
+t('小照 真打秘劍・千重濤：連續成功每次 +20%、最多 +60%；其他寶可夢招式或沒命中歸零，道具、拍組招式不中斷', () => {
   const st = duo('10291000000');
   st.cfg.critAssume = 'miss';
   st.field.hazard = 'dark';
@@ -8523,6 +8523,41 @@ t('蓋伊 日光束・四式：超級進化後不用日照也跳過等待直接�
     return E.act(st, { slot: 0, kind: 'move', moveId: 6217, target: 'center' }).hits.length > 0;
   };
   assert.deepStrictEqual([solar(false), solar(true)], [false, true]);
+});
+
+t('allyStatUp：擊中要害率不算、奪來的能力不算；自己的效果被「不但不會降低反而等量提高」轉成提高的算', () => {
+  const counter = { name: '測試青木', triggers: [{ on: 'allyStatUp', do: [{ op: 'upNext', cat: 'sync', who: 'actingAlly', n: 1 }] }] };
+  const own = (id, onUse) => ({ id, name: `招式${id}`, group: 'move', type: 'fighting', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse });
+  const moves = [own(901, [{ op: 'stat', who: 'self', stat: 'crit', n: 3 }]), own(902, [{ op: 'stat', who: 'self', stat: 'def', n: -1 }]), own(903, [{ op: 'stealRaises', who: 'opps' }])];
+  const boost = (moveId, passives) => {
+    const st = battle(testPair(moves[0], { moves, passives: [counter, ...passives] }), { config: { foeActs: false } });
+    st.enemies.center.stages.atk = 2;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return [st.units[0].upNext.sync || 0, st.units[0].stages.crit, st.units[0].stages.def, st.units[0].stages.atk];
+  };
+  assert.deepStrictEqual(boost(901, []), [0, 3, 0, 0]);
+  assert.deepStrictEqual(boost(902, [{ name: '反轉', reverseStatDrop: true }]), [1, 0, 1, 0]);
+  assert.deepStrictEqual(boost(902, []), [0, 0, -1, 0]);
+  assert.deepStrictEqual(boost(903, []), [0, 0, 0, 2]);
+});
+
+t('梅洛可 爆炎之魔法火焰：防禦沒有降低時不減拍組倒數，也不寫紀錄、不加動畫', () => {
+  const st = duo(MELA);
+  st.units[0].stages.spa = 2;
+  st.syncCd = 9; st.gauge = 99;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 6096, target: 'center' });
+  assert.deepStrictEqual([st.syncCd, r.events.some(e => e.includes('拍組倒數')), !!r.animParts?.parts?.syncCd], [8, false, false]);
+});
+
+t('瑪俐（2021夏季）怎麼能輸吶！：防禦提高時特防同等提高，攻擊提高時速度同等提高', () => {
+  const after = (atk, def) => {
+    const st = duo('10245400000');
+    for (const k of Object.keys(st.units[0].stages)) st.units[0].stages[k] = 0;
+    Object.assign(st.units[0].stages, { atk, def });
+    trainerMove(st, 12454);
+    return [st.units[0].stages.spd, st.units[0].stages.spe];
+  };
+  assert.deepStrictEqual([after(2, 3), after(0, 0), after(-1, -2)], [[3, 2], [0, 0], [0, 0]]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

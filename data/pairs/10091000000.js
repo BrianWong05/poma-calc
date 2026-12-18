@@ -114,7 +114,7 @@
             "label": "上次招式失敗"
           }
         ],
-        "notes": "「當自己上次使出的招式失敗時，威力會變成２倍」以 powerIf lastMoveFailed 表示：自己上一次使出的寶可夢招式（含拍組招式，不含同步招式、訓練家招式、道具）沒有命中時威力 ×2。超級進化後第 1 招換成地震（MonsterVariation form 1 的 move1Id 是 89）。"
+        "notes": "「當自己上次使出的招式失敗時，威力會變成２倍」以 powerIf lastMoveFailed 表示：自己上一次使出的寶可夢招式（含同步招式，不含拍組招式、極巨化招式、訓練家招式、道具）沒有命中時威力 ×2。超級進化後第 1 招換成地震（MonsterVariation form 1 的 move1Id 是 89）。"
       },
       {
         "id": 19010,
