@@ -8203,8 +8203,9 @@ t('小楓（2023夏季）破滅之願：每使出２次寶可夢招式，打第�
   // 依招式等級：250／262／275／287／300（PoMaTools、PasioNavi 逐級驗證）
   const powers = [1, 2, 3, 4, 5].map(moveLevel => {
     const s2 = duo(TATE_S23, { moveLevel });
-    for (const id of [430, 430]) { s2.gauge = 99; var r = E.act(s2, { slot: 0, kind: 'move', moveId: id, target: 'center' }); }
-    return extraPower(r);
+    const go = () => { s2.gauge = 99; return E.act(s2, { slot: 0, kind: 'move', moveId: 430, target: 'center' }); };
+    go();
+    return extraPower(go());
   });
   assert.deepStrictEqual(powers, [1, 2, 3, 4, 5].map((lv, i) => `250 → 招式等級 ${lv}：${[250, 262, 275, 287, 300][i]}`));
 });

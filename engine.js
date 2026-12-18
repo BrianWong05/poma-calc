@@ -1259,7 +1259,7 @@
           if (!ctx.res) break;
           const move = { id: 'extraDamage', name: ef.name || '追加傷害', group: 'extra', type: ef.type, cat: ef.cat, power: ef.power };
           const at = (ef.who === 'target' ? [ctx.target] : ef.who === 'opps' ? ['center', 'left', 'right'] : [])
-            .filter(p => p && state.enemies[p] && !state.enemies[p].ko
+            .filter(p => p && !state.enemies[p].ko
               && (!ef.foeIf || checkCond(state, actor, ef.foeIf, { ...ctx, target: p, targetEnemy: state.enemies[p] })));
           for (const pos of at) {
             note(state, `${src}${move.name}打${state.enemies[pos].mon}`);

@@ -239,7 +239,7 @@
             ]
           }
         ],
-        "notes": "這對拍組的寶可夢招式（覺醒之舞、羽毛舞、搖晃舞）都以對手為對象，所以每使出一次寶可夢招式（有沒有命中都算）就在招式之後對招式的目標給予幽靈屬性特殊追加傷害；搖晃舞打對手全體時也只打選的那一隻（PasioNavi 的對象是對手１體）。遊戲資料（PassiveSkillChild／MoveAndPassiveSkillDigit）沒有威力數字：威力 100（招式等級 1）～120（招式等級 5），依招式等級每級 +5%（100／105／110／115／120），PoMaTools 和 PasioNavi 逐級驗證過（2026-12-19）。「不受一部分狀態變化的效果影響」照 PasioNavi 的算法（見 FORMAT.md 的 extraDamage），遊戲未實測。"
+        "notes": "這對拍組的寶可夢招式（覺醒之舞、羽毛舞、搖晃舞）都以對手為對象，所以每使出一次寶可夢招式（有沒有命中都算）就在招式之後對招式的目標給予幽靈屬性特殊追加傷害；搖晃舞打對手全體時也只打選的那一隻。照內文「給予對手」只打一隻、不分攤；PasioNavi 的資料寫對手１體，但計算時打全部活著的對手並依數量分攤（３隻 ×1/2），所以場上不只一隻時數字會和 PasioNavi 不同。遊戲資料（PassiveSkillChild／MoveAndPassiveSkillDigit）沒有威力數字：威力 100（招式等級 1）～120（招式等級 5），依招式等級每級 +5%（100／105／110／115／120），PoMaTools 和 PasioNavi 逐級驗證過（2026-12-19）。「不受一部分狀態變化的效果影響」照 PasioNavi 的算法（見 FORMAT.md 的 extraDamage），遊戲未實測。"
       }
     ],
     "saPassive": null,
@@ -1138,7 +1138,8 @@
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 技術型（Trainer.role 3，引擎 tech）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 特殊攻擊型（引擎 strikeS，exRole 值 1）取自 PoMaTools（meta.exRole 1，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2023-01-01 取自 PoMaTools 的 _startDate（UTC 06:00），資料版本 brybry 2.75（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools 也沒有），所以 max、saPassive 為 null。Trainer 表與 PoMaTools 的屬性（幽靈）、弱點（冰）一致。拍組招式「高雅賀新年之幽靈光線」只有「自己的能力提高得越多，威力就越大」，威力 200。",
-      "沒有模擬的效果：混亂自傷機率提高、首次拍組招式時挺住、依計量槽剩餘量加拍組招式威力、HP 回復量提升。多數只影響我方 HP 或隨機結果。被動「給予對手幽靈屬性特殊分類的追加傷害」用 extraDamage 編碼，威力取自 PoMaTools 和 PasioNavi（遊戲資料沒有）。石盤「對手中寶可夢招式後能力下降９」（隨機降低對手一種能力）依「隨機抽選的效果」設定（預設當作沒發生）。",
+      "沒有模擬的效果：混亂自傷機率提高、首次拍組招式時挺住、依計量槽剩餘量加拍組招式威力、HP 回復量提升。多數只影響我方 HP 或隨機結果。石盤「對手中寶可夢招式後能力下降９」（隨機降低對手一種能力）依「隨機抽選的效果」設定（預設當作沒發生）。",
+      "被動「給予對手幽靈屬性特殊分類的追加傷害」用 extraDamage 編碼，威力取自 PoMaTools 和 PasioNavi（遊戲資料沒有）。",
       "拍組招式的「自己的能力提高得越多」以 syncByTotalStages 計算所有能力的升幅；「對手的攻擊降低得越多，威力提高」每階 5%、最多 30%、「對手陷入畏縮、混亂或束縛時拍組招式威力提升５」+50%、「招式後招式計量槽增加２」30%、「招式後次數回復２」30% 沿用既有拍組檔的寫法（階級 × 10% 等通用規則），遊戲表沒有直接給倍率。「在寶可夢使出變化招式時增加 4 條計量槽」只算羽毛舞、搖晃舞。",
       "「超完美舞步！」是訓練家招式（Move.user Trainer，不耗計量槽，使用次數 2 次，對象自己）；石盤上掛在它身上的招式後效果依規則用 afterTrainer 加 moveId。搖晃舞的 Move 表屬性為一般（1），羽毛舞為飛行（10），已照表填寫。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000398，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"
