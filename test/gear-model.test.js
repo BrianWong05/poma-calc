@@ -325,4 +325,15 @@ t('簡單比較：攻擊高低會換贏家時寫出分界，低於分界是攻�
   assert.strictEqual(GM.duel(a, b).win, 0);   // 525 比 550 低
 });
 
+t('等待攻擊的招式：比再次使用、攻擊的那一次，和計算器選兩次一樣（美極套裝N 冰凍伏特）', () => {
+  const N = '10089100000', pairs = { [N]: require(path.join(root, 'data', 'pairs', N + '.js')) };
+  const t = [null, { pairId: N, level: 200, moveLevel: 5, ex6: true, exRole: true }, null], ice = { slot: 1, key: 'm553', target: 'center' };
+  const steps = M.run({ gym: GM.neutralGym('ice'), leader: 'gear', round: 1, tickets: 3, pairs, team: t, config: {},
+    foes: { left: { present: false }, right: { present: false } }, actions: [ice, ice] }).steps;
+  const r = GM.compare({ pairs, team: t, slot: 1, moveKey: 'm553', gear: empty });
+  assert.ok(steps[0].charging && steps[1].hits.center.min > 0);
+  assert.strictEqual(r.move.best.dmg, steps[1].hits.center.min);
+  assert.deepStrictEqual(r.move.before, steps[0].beforeBoosts);   // 「開場是…」：進入等待之前
+});
+
 console.log(`\n${pass} passed`);
