@@ -35,11 +35,11 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .notice.is-warn { color: var(--color-warn); }
 .notice[hidden] { display: none; }
-/* 按「分享」之後的結果：框起來，和上面灰色的說明分開；複製不了用橘色 */
-.notice.is-done { --tone: var(--color-accent); margin-bottom: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--tone); border-radius: var(--radius-row); background: color-mix(in oklab, var(--tone) 10%, var(--color-card)); color: var(--color-ink); }
-.notice.is-done.is-warn { --tone: var(--color-warn); }
-.notice.is-done b { font-size: var(--text-md); }
-.notice.is-done .tick { color: var(--tone); }
+/* 分享的詢問和結果：框起來，和灰色的說明分開；出問題用橘色 */
+.notice.is-box { --tone: var(--color-accent); margin-bottom: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--tone); border-radius: var(--radius-row); background: color-mix(in oklab, var(--tone) 10%, var(--color-card)); color: var(--color-ink); }
+.notice.is-box.is-warn { --tone: var(--color-warn); }
+.notice.is-box b { font-size: var(--text-md); }
+.notice.is-box .tick { color: var(--tone); }
 /* 打開分享連結時的兩個按鈕一起換行 */
 .notice .btns { display: flex; gap: var(--space-2xs); }
 /* 複製不了時顯示的分享連結：一整行，靠左才看得到開頭 */
@@ -672,15 +672,15 @@ async function takeShare() {
 }
 // 打開連結時的詢問放在最上面；按「分享」之後的提示放在「行動」那一行底下，和按鈕在一起
 function shareAsk() {
-  if (shareIn?.error) return h('p', { class: 'notice is-warn', role: 'status' }, shareIn.error);
+  if (shareIn?.error) return h('p', { class: 'notice is-box is-warn', role: 'status' }, shareIn.error);
   if (!shareIn) return null;
   const { data } = shareIn;
-  return h('p', { class: 'notice', role: 'status' }, h('span', { id: 'share-ask' }, '這是別人分享的計算。要取代你目前的計算嗎？'),
+  return h('p', { class: 'notice is-box', role: 'status' }, h('b', { id: 'share-ask' }, '這是別人分享的計算。要取代你目前的計算嗎？'),
     h('span', { class: 'btns' },
       h('button', { type: 'button', class: 'btn is-main', 'aria-describedby': 'share-ask', 'data-fk': 'share:use', onclick: () => useShare(data) }, '取代'),
       h('button', { type: 'button', class: 'btn', 'aria-describedby': 'share-ask', 'data-fk': 'share:keep', onclick: () => { shareIn = null; dropHash(); focusNext = 'battle:mode'; render(); } }, '保留我的')));
 }
-const shareDone = () => (shareOut ? h('p', { id: 'share-done', class: shareOut.copied ? 'notice is-done' : 'notice is-done is-warn', role: 'status' },
+const shareDone = () => (shareOut ? h('p', { id: 'share-done', class: shareOut.copied ? 'notice is-box' : 'notice is-box is-warn', role: 'status' },
   shareOut.copied ? [h('b', null, h('span', { class: 'tick', 'aria-hidden': 'true' }, '✓ '), '已複製分享連結'), h('span', null, '對方打開就會看到現在這個計算；之後再改，要重新分享。')]
     : [h('b', null, '沒辦法自動複製'), h('span', null, '請選取下面的連結自己複製。')],
   shareOut.copied ? null : h('input', { class: 'inp share-url', type: 'text', readonly: true, value: shareOut.url, 'aria-label': '分享連結', 'data-fk': 'share:url', onfocus: e => e.target.select() })) : null);
