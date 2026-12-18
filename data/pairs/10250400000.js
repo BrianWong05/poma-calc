@@ -152,8 +152,8 @@
         "gauge": 2,
         "uses": 0,
         "target": "opp1",
-        "hitCount": 3,
-        "notes": "連續攻擊２～５次的實際次數是隨機的，遊戲資料沒有次數的機率，引擎用 hitCount 3 估算（依引擎既有的慣例）。"
+        "hitRange": [2, 5],
+        "notes": "連續攻擊２～５次的實際次數是隨機的，以 hitRange 表示，傷害用平均 3.5 次（PasioNavi 在 2～5 次之間平均抽）。"
       },
       {
         "id": 12504,
@@ -1047,7 +1047,7 @@
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 輔助型（Trainer.role 2）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 場地型取自 PoMaTools（meta.exRole 5，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2022-02-02 取自 PoMaTools 的 _startDate（1643781600000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以沒有 megaScale，max、saPassive 為 null。",
-      "冰錐「連續攻擊對手２～５次」的次數是隨機的，引擎用 hitCount 3 估算；沒有「連續招式次數最大化」類石盤。",
+      "冰錐「連續攻擊對手２～５次」的次數是隨機的，傷害用平均 3.5 次；沒有「連續招式次數最大化」類石盤。",
       "傷藥（Move 表 user 是寶可夢、u3 = 2、不耗計量槽）依 FORMAT.md 編成道具（group item），有福同享是訓練家招式（使用次數 1 次）；石盤上掛在它們身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。傷藥的回復量用 healMaxHp 表示。",
       "沒有模擬的被動：冰雹時防禦特防提升（防禦、特防變 1.3 倍，只影響我方受傷）、冰雹無效、擊中要害無效、冰雹時 HP 回復、HP 回復招式回復量增加（都只影響我方受傷或 HP）；",
       "「招式後招式計量槽增加４」是 50% 機率（冰錐）、「寶可夢出招後攻擊↑Ｇ２」是 30% 機率、「招式後招式次數回復２」是 30% 機率、驚嚇的畏縮是 30% 機率，都依「有機率的追加效果」設定表示（預設當作沒發生）。「妨害機率提升１」以 statusChanceMultiplier 處理驚嚇的畏縮（30% → 60%，「等級＋1」約定，推測）。",

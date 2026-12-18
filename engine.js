@@ -877,7 +877,7 @@
       // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
       if (ef.perHit) {
         const { perHit, ...single } = ef;
-        const hits = baseCtx.move.hits || baseCtx.move.hitCount || 1;
+        const hits = Math.floor(avgHits(hitRange(state, actor, baseCtx.move)));
         for (let i = 0; i < hits; i++) applyEffects(state, actor, [single], baseCtx);
         continue;
       }
@@ -1471,6 +1471,17 @@
     const p = unit.passives.find(x => x.typeToFoeWeakness && (!x.moveId || x.moveId === move.id) && (x.typeToFoeWeakness === 'any' || x.typeToFoeWeakness.includes(e.weak)));
     return p ? { ...move, type: e.weak, typeFrom: p.name } : move;
   }
+  // 連續攻擊的次數 [最少, 最多]：hits 是固定次數；hitRange（「連續攻擊對手２～５次」）是隨機的，
+  // 「連續招式次數３次以上化」（minHits）提高最少的次數，「連續招式次數最大化」（maxHits）固定成 n 次
+  function hitRange(state, unit, move) {
+    if (!move.hitRange) return [move.hits || 1, move.hits || 1];
+    const n = key => unit.passives.find(p => p[key]?.moveId === move.id && checkCond(state, unit, p[key].cond, {}))?.[key].n;
+    const max = n('maxHits');
+    return max ? [max, max] : [Math.max(move.hitRange[0], n('minHits') || 0), move.hitRange[1]];
+  }
+  // 傷害用平均次數（PasioNavi 在範圍內平均抽：2～5 次平均 3.5、3～5 次平均 4）；
+  // 要整數的地方（每次命中各判定的效果、命中次數的累計）無條件捨去
+  const avgHits = ([lo, hi]) => (lo + hi) / 2;
 
   /** 計算一次攻擊對一個目標的傷害（不改變 state） */
   function calcDamage(state, unit, move, targetPos, opts) {
@@ -1705,8 +1716,7 @@
       checkCond(state, unit, p.statMultiplier.cond, {}));
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
-    // 「連續招式次數最大化」：這一招的連續攻擊次數固定變成 n 次
-    const maxHits = unit.passives.find(p => p.maxHits?.moveId === move.id && checkCond(state, unit, p.maxHits.cond, {}))?.maxHits.n;
+    const hr = hitRange(state, unit, move), nHits = avgHits(hr);
 
     function statsFor(isCrit) {
       const isPhys = move.cat === 'phys';
@@ -1760,7 +1770,6 @@
         if (rb > 0) mul(REBUFF_UP[rb], `${TYPE_ZH[type]}屬性抵抗 +${rb}`);
         if (rbNormal < 0) mul(REBUFF_DOWN[-rbNormal], `一般屬性抵抗 ${rbNormal}`);
       }
-      if (move.hitCount) mul(maxHits || move.hitCount, maxHits ? `連續攻擊 ${maxHits} 次` : `連續攻擊估算 ${move.hitCount} 次`);
       // 爆擊狀態（只對寶可夢招式）
       if (kind === 'move' && (move.cat === 'phys' ? e.brk.phys : e.brk.spec) > 0) mul(1.5, `${move.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
       // 多目標
@@ -1796,10 +1805,10 @@
       const pw = powerFor(isCrit);
       const st = statsFor(isCrit);
       const mu = multFor(isCrit);
-      const hits = (move.hits && maxHits) || move.hits || 1;
+      const hits = nHits;   // 每一下各自取整、各自封頂，再乘次數（平均次數可能是 3.5）
       const core = pw.p * st.A * 0.5 / st.D * mu.m;
       const per = ROLLS.map(r => Math.min(DAMAGE_CAP, Math.floor(core * r)));
-      return { pw, st, mu, hits, capped: Math.floor(core) > DAMAGE_CAP, min: per[0] * hits, max: per[10] * hits, avg: per.reduce((a, b) => a + b, 0) / per.length * hits };
+      return { pw, st, mu, hits, capped: Math.floor(core) > DAMAGE_CAP, min: Math.round(per[0] * hits), max: Math.round(per[10] * hits), avg: per.reduce((a, b) => a + b, 0) / per.length * hits };
     }
 
     const nc = pCrit < 1 ? rollsFor(false) : null;
@@ -1826,9 +1835,9 @@
     L('防禦方', `${show.st.dk === 'def' ? '防禦' : '特防'} ${e[show.st.dk]}${show.st.dStage ? `，${show.st.dStage > 0 ? '+' : ''}${show.st.dStage} 階${show.st.dStage < 0 && show.st.mit ? `（下降抗性 ${show.st.mit}）` : ''}` : ''} → ${show.st.D}`);
     L('倍率', show.mu.parts.length ? show.mu.parts.join('、') + `＝×${+show.mu.m.toFixed(3)}` : '×1');
     if (show.capped) L('單發傷害上限', fmt(DAMAGE_CAP));
-    if (show.hits > 1) L('連續攻擊', `${show.hits} 次`);
+    if (hr[1] > 1) L('連續攻擊', hr[0] === hr[1] ? `${hr[1]} 次` : `平均 ${nHits} 次（${hr[0]}～${hr[1]} 次隨機）`);
     return {
-      zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: maxHits || move.hits || move.hitCount || 1,
+      zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: Math.floor(nHits),
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
       noCrit: nc ? { min: nc.min, max: nc.max, avg: Math.round(nc.avg) } : null,
     };
