@@ -35,6 +35,11 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .notice.is-warn { color: var(--color-warn); }
 .notice[hidden] { display: none; }
+/* 按「分享」之後的結果：框起來，和上面灰色的說明分開；複製不了用橘色 */
+.notice.is-done { --tone: var(--color-accent); margin-bottom: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--tone); border-radius: var(--radius-row); background: color-mix(in oklab, var(--tone) 10%, var(--color-card)); color: var(--color-ink); }
+.notice.is-done.is-warn { --tone: var(--color-warn); }
+.notice.is-done b { font-size: var(--text-md); }
+.notice.is-done .tick { color: var(--tone); }
 /* 打開分享連結時的兩個按鈕一起換行 */
 .notice .btns { display: flex; gap: var(--space-2xs); }
 /* 複製不了時顯示的分享連結：一整行，靠左才看得到開頭 */
@@ -673,8 +678,9 @@ function shareAsk() {
       h('button', { type: 'button', class: 'btn is-main', 'aria-describedby': 'share-ask', 'data-fk': 'share:use', onclick: () => useShare(data) }, '取代'),
       h('button', { type: 'button', class: 'btn', 'aria-describedby': 'share-ask', 'data-fk': 'share:keep', onclick: () => { shareIn = null; dropHash(); focusNext = 'battle:mode'; render(); } }, '保留我的')));
 }
-const shareDone = () => (shareOut ? h('p', { id: 'share-done', class: 'notice', role: 'status' },
-  shareOut.copied ? '已複製分享連結。對方打開就會看到現在這個計算；之後再改，要重新分享。' : '沒辦法自動複製，請選取下面的連結自己複製。',
+const shareDone = () => (shareOut ? h('p', { id: 'share-done', class: shareOut.copied ? 'notice is-done' : 'notice is-done is-warn', role: 'status' },
+  shareOut.copied ? [h('b', null, h('span', { class: 'tick', 'aria-hidden': 'true' }, '✓ '), '已複製分享連結'), h('span', null, '對方打開就會看到現在這個計算；之後再改，要重新分享。')]
+    : [h('b', null, '沒辦法自動複製'), h('span', null, '請選取下面的連結自己複製。')],
   shareOut.copied ? null : h('input', { class: 'inp share-url', type: 'text', readonly: true, value: shareOut.url, 'aria-label': '分享連結', 'data-fk': 'share:url', onfocus: e => e.target.select() })) : null);
 
 // ── 控制項 ──
@@ -1771,7 +1777,8 @@ function draw(failed) {
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
         h('div', { class: 'acts-tools' },
           h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
-          window.CompressionStream ? h('button', { type: 'button', class: 'btn', 'aria-label': '複製這個計算的分享連結', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share', onclick: share }, '分享') : null),
+          // 複製好了按鈕本身也變色，手指按的地方就看得到
+          window.CompressionStream ? h('button', { type: 'button', class: shareOut?.copied ? 'btn is-main' : 'btn', 'aria-label': shareOut?.copied ? '已複製。再複製一次這個計算的分享連結' : '複製這個計算的分享連結', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share', onclick: share }, shareOut?.copied ? '已複製' : '分享') : null),
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       shareDone(),
       luckRow(R),
