@@ -500,6 +500,22 @@ button.hex:focus-visible::before { inset: 4px; }
 .stage-summary span { padding: .125rem .5rem; border-radius: var(--radius-pill); background: var(--color-fill); }
 .up { color: var(--color-accent); }
 .down { color: var(--color-warn); }
+.grip { display: grid; place-items: center; width: 2rem; min-height: var(--ctl-h); font-size: 1.4rem; color: var(--color-muted); cursor: grab; touch-action: none; user-select: none; }
+.sorting { opacity: .55; }
+.sorting .grip { cursor: grabbing; }
+.drop-before { box-shadow: 0 -4px var(--color-accent); }
+.drop-after { box-shadow: 0 4px var(--color-accent); }
+.top-acts { display: flex; gap: var(--space-3xs); }
+.comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2xs); margin-top: var(--space-xs); }
+.comparison .line { grid-column: 1 / -1; justify-content: space-between; color: var(--color-muted); }
+.plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; background: var(--color-card); color: var(--color-ink); border: 1px solid var(--color-rule); border-radius: var(--radius-row); padding: .625rem; cursor: pointer; font-size: var(--text-sm); }
+.plan[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--color-accent); color: var(--color-accent); }
+.plan b { font: 1.4rem var(--font-display); overflow-wrap: anywhere; }
+.plan small { color: var(--color-muted); }
+@media (max-width: 39.99rem) {
+  .top-acts .btn { padding-inline: .5rem; font-size: var(--text-sm); }
+  .plan span { flex-basis: 100%; text-align: start; }
+}
 </style>
 </head>
 <body>
@@ -1544,6 +1560,62 @@ function revealAction(index, highlight = false) {
   }
 }
 
+function moveAction(from, to) {
+  if (from === to) return;
+  S.actions.splice(to, 0, S.actions.splice(from, 1)[0]);
+  render();
+  revealAction(to, true);
+}
+
+// 只在握把上接管觸控，卡片其餘部分仍可捲動。
+function startSort(e, from) {
+  if (!e.isPrimary || e.button !== 0) return;
+  const grip = e.currentTarget;
+  const rows = [...grip.closest('.acts').querySelectorAll('.act')];
+  const dock = app.querySelector('.action-dock');
+  const tabs = app.querySelector('.calc-tabs');
+  let y = e.clientY, to = from, frame, dragging = false;
+  grip.setPointerCapture(e.pointerId);
+  function update(final = false) {
+    if (!grip.isConnected) return;
+    if (!dragging && Math.abs(y - e.clientY) < 5) return;
+    dragging = true;
+    rows[from].classList.add('sorting');
+    const top = Math.max(0, tabs?.getBoundingClientRect().bottom || 0);
+    const bottom = dock.getBoundingClientRect().top;
+    const speed = y < top + 40 ? -10 : y > bottom - 40 ? 10 : 0;
+    if (speed && !final) window.scrollBy(0, speed);
+    rows[to].classList.remove('drop-before', 'drop-after');
+    to = from;
+    rows.forEach((row, i) => {
+      const box = row.getBoundingClientRect();
+      if (i < from && y < box.bottom) to = Math.min(to, i);
+      if (i > from && y > box.top) to = i;
+    });
+    if (to !== from) rows[to].classList.add(to < from ? 'drop-before' : 'drop-after');
+    if (speed && !final) frame = requestAnimationFrame(() => update());
+  }
+  function finish(event) {
+    if (event.pointerId !== e.pointerId) return;
+    cancelAnimationFrame(frame);
+    if (event.type === 'pointerup') {
+      y = event.clientY;
+      update(true);
+    }
+    rows[from].classList.remove('sorting');
+    rows[to].classList.remove('drop-before', 'drop-after');
+    grip.onpointermove = grip.onpointerup = grip.onlostpointercapture = null;
+    if (event.type === 'pointerup') moveAction(from, to);
+  }
+  grip.onpointermove = event => {
+    if (event.pointerId !== e.pointerId) return;
+    y = event.clientY;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => update());
+  };
+  grip.onpointerup = grip.onlostpointercapture = finish;
+}
+
 function actRow(R, s, idx) {
   const a = s.action, u = s.unit, opts = s.opts, o = s.opt;
   const allies = R.units.map((unit, i) => {
@@ -1620,11 +1692,7 @@ function actRow(R, s, idx) {
     render();
     revealAction(idx);
   };
-  const swap = to => () => {
-    S.actions.splice(to, 0, S.actions.splice(idx, 1)[0]);
-    render();
-    revealAction(to, true);
-  };
+  const swap = to => () => moveAction(idx, to);
   const copy = () => {
     const duplicate = { ...structuredClone(action), id: ++S.seq, seed: newSeed() };
     delete duplicate.fold;
@@ -1652,6 +1720,8 @@ function actRow(R, s, idx) {
     }, onkeydown: menuKeys() },
     item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy), item('del', '刪除', del));
   const tools = h('div', { class: 'tools' },
+      S.actions.length > 1 && h('span', { class: 'grip', title: '拖曳調整順序', 'aria-hidden': 'true',
+        onpointerdown: e => startSort(e, idx) }, '⠿'),
       tool(folded ? 'unfold' : 'fold', `${foldWord}第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'aria-expanded': String(!folded), 'data-fk': `act:${a.id}:fold`, onclick: fold }),
       tool('copy', `複製第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'data-fk': `act:${a.id}:copy`, onclick: copy }),
       tool('up', `第 ${idx + 1} 筆往上移`, { disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: swap(idx - 1) }),
@@ -1754,6 +1824,62 @@ function addAction(R) {
 }
 
 // 畫不出來（例如分享連結帶來的資料這一頁不認得）也和算不出來一樣停在錯誤頁，可以復原或全部重設
+// 目前編輯的方案沿用計算器存檔，另一份只在這個分頁保留。
+const compareKey = KEY + '-compare';
+let comparison = null;
+try {
+  const saved = JSON.parse(sessionStorage.getItem(compareKey));
+  if (saved && ['A', 'B'].includes(saved.name) && Array.isArray(saved.data?.actions)
+      && Number.isFinite(saved.total)) comparison = saved;
+} catch {}
+
+function setComparison(next) {
+  comparison = next;
+  try {
+    if (next) sessionStorage.setItem(compareKey, JSON.stringify(next));
+    else sessionStorage.removeItem(compareKey);
+  } catch {}
+  render();
+}
+
+function comparePanel(R) {
+  const current = comparison?.name === 'A' ? 'B' : 'A';
+  const snapshot = () => ({ name: current, data: JSON.parse(pack()), total: R.total });
+  if (!comparison) return h('button', { type: 'button', class: 'btn', 'data-fk': 'compare',
+    title: '保留目前方案 A，複製一份編輯方案 B', onclick: () => {
+      focusNext = 'compare:B';
+      setComparison(snapshot());
+    } }, 'A/B 比較');
+
+  function option(name) {
+    const active = name === current;
+    const plan = active ? { data: S, total: R.total } : comparison;
+    return h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
+      'aria-pressed': String(active), onclick: () => {
+        if (active) return;
+        const saved = snapshot();
+        adopt(shape(comparison.data));
+        S.det = {};
+        S.open = { foe: null, ally: null };
+        S.undo = null;
+        setComparison(saved);
+      } },
+      h('span', null, '方案 ' + name, active ? ' · 編輯中' : ''),
+      h('b', null, fmt(plan.total)), h('small', null, plan.data.actions.length + ' 筆行動'));
+  }
+  const different = S.mode !== comparison.data.mode;
+  return h('section', { class: 'comparison', 'aria-label': '方案比較' },
+    option('A'), option('B'),
+    h('div', { class: 'line' },
+      h('small', null, different ? '兩個方案的對戰模式不同' : '總傷害比較・點選方案切換編輯'),
+      h('button', { type: 'button', class: 'btn', 'data-fk': 'compare:end', onclick: () => {
+        if (confirm('保留方案 ' + current + ' 並結束比較？另一個方案將會移除。')) {
+          focusNext = 'compare';
+          setComparison(null);
+        }
+      } }, '結束比較')));
+}
+
 const compact = matchMedia('(width < 60rem)');
 let panel = 'foes';
 compact.addEventListener('change', render);
@@ -1795,7 +1921,8 @@ function draw(failed) {
   }
   const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
   const header = [
-    top(h('div', { class: 'top-acts' }, NAV_ROW.matches ? resetButton : null)), shareAsk(), undoNote('top'), undoNote('team'),
+    top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), NAV_ROW.matches ? resetButton : null)),
+    comparison && comparePanel(R), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveNote];
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
