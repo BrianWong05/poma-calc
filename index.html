@@ -34,6 +34,7 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .lnk:active { color: var(--color-focus); }
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .notice.is-warn { color: var(--color-warn); }
+.notice[hidden] { display: none; }
 /* 打開分享連結時的兩個按鈕一起換行 */
 .notice .btns { display: flex; gap: var(--space-2xs); }
 /* 複製不了時顯示的分享連結：一整行，靠左才看得到開頭 */
@@ -598,7 +599,7 @@ function undo() {
   S.undo = null;
   adopt(shape(JSON.parse(u.before)));
   // adopt() 照順序重新編號，放回來的那一筆是第 at + 1 號
-  focusNext = u.where === 'top' ? 'reset' : u.where === 'team' ? 'teams' : u.where === 'pick' ? 'team:pick' : u.where === 'del' ? `act:${u.at + 1}:del` : 'acts:clear';
+  focusNext = u.where === 'top' ? (pack() === freshSnap ? 'battle:mode' : 'reset') : u.where === 'team' ? 'teams' : u.where === 'pick' ? 'team:pick' : u.where === 'del' ? `act:${u.at + 1}:del` : 'acts:clear';
   render();
 }
 const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, S.undo.text),
@@ -606,8 +607,9 @@ const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'n
 const reset = () => undoable('top', () => (S.fromSim ? '已全部重設，隊伍是對戰模擬器現在存的那一隊。' : '已全部重設。'), () => { adopt(initial()); freshSnap = pack(); });
 
 // ── 分享連結 ──
-// 存檔的內容壓縮後放在網址 # 後面：index.html#share=<base64url>。# 後面的字不會送到伺服器
-const SHARE_RE = /^#share=([A-Za-z0-9_-]+)$/;
+// 存檔的內容壓縮後放在網址 # 後面：index.html#share=<base64url>。# 後面的字不會送到伺服器。
+// 不放 bench（換下來的拍組的培養）：那是自己的資料，放了連結也會變很長
+const SHARE_RE = /^#share=([A-Za-z0-9_-]*)/;   // 聊天軟體可能在連結後面接上標點，只取到第一個不是代碼的字
 const squeeze = (data, stream) => new Response(new Blob([data]).stream().pipeThrough(stream));
 async function shareLink(snap) {
   const bytes = new Uint8Array(await squeeze(snap, new CompressionStream('deflate-raw')).arrayBuffer());
@@ -615,6 +617,7 @@ async function shareLink(snap) {
   return location.href.replace(/[?#].*$/, '') + '#share=' + code;
 }
 async function readShare(code) {
+  if (!code || code.length > 16000) throw new Error('bad length');   // 正常的連結只有一兩千字；太長的不解開，免得手機記憶體不夠
   const bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const d = JSON.parse(await squeeze(bytes, new DecompressionStream('deflate-raw')).text());
   if (!d || !Array.isArray(d.team)) throw new Error('not a calculation');
@@ -623,45 +626,56 @@ async function readShare(code) {
 // 按「分享」：複製連結。複製不了就把連結顯示出來讓人自己選；改了任何東西之後提示就收起來
 let shareOut = null;   // { snap, url, copied }
 async function share() {
-  const snap = pack(), url = shareLink(snap);
+  const snap = pack(), url = shareLink(JSON.stringify({ ...JSON.parse(snap), bench: undefined }));
   let copied = false;
   try {
     // 壓縮要等一下：Safari 只在按下的當下允許寫入剪貼簿，所以先交出一個之後才有內容的 ClipboardItem
     if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': url.then(u => new Blob([u], { type: 'text/plain' })) })]);
     else await navigator.clipboard.writeText(await url);
     copied = true;
-  } catch (e) { copied = false; }
+  } catch (e) {}
   shareOut = { snap, url: await url, copied };
   focusNext = copied ? 'share' : 'share:url';
   render();
 }
-// 打開別人的分享連結：這一頁還沒改過就直接換上（可以復原），改過就先問要不要取代
-let shareIn = null;    // { data } 等使用者決定；{ error: true } 讀不出來
+// 打開別人的分享連結：這一頁還沒改過、這台裝置也沒有存過計算，就直接換上（可以復原）；不然先問要不要取代
+let shareIn = null;    // { data } 等使用者決定；{ error, snap } 讀不出來，改了東西之後收起來
 const dropHash = () => history.replaceState(null, '', location.pathname + location.search);
-const useShare = data => { shareIn = null; dropHash(); undoable('top', '已換成分享的計算。', () => adopt(data)); };
+function useShare(data) {
+  shareIn = null;
+  dropHash();
+  undoable('top', '已換成分享的計算。', () => {
+    // 自己的培養留著：原本隊伍裡的放進 bench，之後換回那一組還在
+    const bench = { ...S.bench };
+    for (const t of S.team) if (t) bench[t.pairId] = t;
+    for (const t of data.team) if (t) delete bench[t.pairId];
+    adopt({ ...data, bench });
+  });
+}
 async function takeShare() {
   const m = location.hash.match(SHARE_RE);
   if (!m) return;
+  // 太舊的瀏覽器解不開：網址留著，換一個瀏覽器還能打開
+  if (!window.DecompressionStream) { shareIn = { error: '這個瀏覽器太舊，打不開分享連結。請用新版的瀏覽器打開。', snap: pack() }; render(); return; }
   let data = null;
-  try { data = await readShare(m[1]); } catch (e) { data = null; }
-  if (!data) { shareIn = { error: true }; dropHash(); render(); }
-  else if (pack() === freshSnap) useShare(data);
+  try { data = await readShare(m[1]); } catch (e) {}
+  if (!data) { shareIn = { error: '分享連結不完整，讀不出來。請對方重新複製一次。', snap: pack() }; dropHash(); render(); }
+  else if (pack() === freshSnap && !readJSON(KEY)) useShare(data);
   else { shareIn = { data }; focusNext = 'share:use'; render(); }
 }
 // 打開連結時的詢問放在最上面；按「分享」之後的提示放在「行動」那一行底下，和按鈕在一起
 function shareAsk() {
-  if (shareIn?.error) { shareIn = null; return h('p', { class: 'notice is-warn', role: 'status' }, '分享連結不完整，讀不出來。請對方重新複製一次。'); }
-  return shareIn ? h('p', { class: 'notice', role: 'status' }, h('span', null, '這是別人分享的計算。要取代你目前的計算嗎？'),
+  if (shareIn?.error) return h('p', { class: 'notice is-warn', role: 'status' }, shareIn.error);
+  if (!shareIn) return null;
+  const { data } = shareIn;
+  return h('p', { class: 'notice', role: 'status' }, h('span', { id: 'share-ask' }, '這是別人分享的計算。要取代你目前的計算嗎？'),
     h('span', { class: 'btns' },
-      h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'share:use', onclick: () => useShare(shareIn.data) }, '取代'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'share:keep', onclick: () => { shareIn = null; dropHash(); focusNext = 'battle:mode'; render(); } }, '保留我的'))) : null;
+      h('button', { type: 'button', class: 'btn is-main', 'aria-describedby': 'share-ask', 'data-fk': 'share:use', onclick: () => useShare(data) }, '取代'),
+      h('button', { type: 'button', class: 'btn', 'aria-describedby': 'share-ask', 'data-fk': 'share:keep', onclick: () => { shareIn = null; dropHash(); focusNext = 'battle:mode'; render(); } }, '保留我的')));
 }
-function shareDone(snap) {
-  if (shareOut && shareOut.snap !== snap) shareOut = null;
-  return shareOut ? h('p', { class: 'notice', role: 'status' },
-    shareOut.copied ? '已複製分享連結。對方打開就會看到現在這個計算；之後再改，要重新分享。' : '沒辦法自動複製，請選取下面的連結自己複製。',
-    shareOut.copied ? null : h('input', { class: 'inp share-url', type: 'text', readonly: true, value: shareOut.url, 'aria-label': '分享連結', 'data-fk': 'share:url', onfocus: e => e.target.select() })) : null;
-}
+const shareDone = () => (shareOut ? h('p', { id: 'share-done', class: 'notice', role: 'status' },
+  shareOut.copied ? '已複製分享連結。對方打開就會看到現在這個計算；之後再改，要重新分享。' : '沒辦法自動複製，請選取下面的連結自己複製。',
+  shareOut.copied ? null : h('input', { class: 'inp share-url', type: 'text', readonly: true, value: shareOut.url, 'aria-label': '分享連結', 'data-fk': 'share:url', onfocus: e => e.target.select() })) : null);
 
 // ── 控制項 ──
 const fld = (label, control, note) => h('label', { class: 'fld' }, h('span', null, label, note || null), control);
@@ -1667,29 +1681,32 @@ function addAction(R) {
   S.actions.push({ id: ++S.seq, slot, key: again ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
 }
 
+// 畫不出來（例如分享連結帶來的資料這一頁不認得）也和算不出來一樣停在錯誤頁，可以復原或全部重設
 function render() {
+  try { draw(); } catch (err) { draw(err); }
+}
+function draw(failed) {
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   const missing = teamMissing;
   focusNext = null; teamMissing = false;
   for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];
   const snap = pack();
   if (S.undo && S.undo.after !== snap) S.undo = null;
+  if (shareOut && shareOut.snap !== snap) shareOut = null;
+  if (shareIn?.error && shareIn.snap !== snap) shareIn = null;
   // 導覽另起一行時，標題右邊是空的：「全部重設」放這裡，不在「對手」那幾行底下自己占一行；其他寬度照舊放在「對手」那一行最右邊
   const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
   const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   let R;
   try {
+    if (failed) throw failed;
     R = M.run({ mode: S.mode, challenge: S.challenge, challengeLineup: challengeLineup(), sparringStage: S.sparring.stage, towerStage: S.mode === 'tower' ? PasioTowers.stage(S.tower.type, S.tower.floor) : null, gym: G, pairs: PAIRS, team: S.team, leader: S.leader, round: S.round, tickets: S.round >= 4 ? S.tickets : 3, cheer: S.cheer, ruleSet: S.ruleSet, rules: S.rules, config: S.seMode ? { ...S.config, seRuleMode: S.seMode } : S.config,
       foes: currentFoes(), allies: S.allies, field: S.field, actions: S.actions });
   } catch (err) {
     // 算不出來的狀態不存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設
-    app.replaceChildren(h('div', { class: 'page' }, top(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
+    app.replaceChildren(h('div', { class: 'page' }, top(), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
-  }
-  if (snap !== savedSnap) {
-    savedSnap = snap;
-    try { if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap); saveFailed = false; } catch (e) { saveFailed = true; }
   }
   // 刪掉一筆之後，復原的提示放在那一筆原來的位置
   const actRows = R.steps.map((s, i) => actRow(R, s, i));
@@ -1708,10 +1725,11 @@ function render() {
       target.scrollIntoView({ block: 'start' });
     } }, label);
   }
+  const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
   const header = [
     top(h('div', { class: 'top-acts' }, jump('跳至行動', '.action-column'), NAV_ROW.matches ? resetButton : null)), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
-    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。') : null];
+    saveNote];
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
       h('div', { class: 'sec-h' }, h('h2', null, '對手'),
         sel('battle:mode', '對戰模式', S.mode, [['gym', '道館對戰'], ['challenge', '傷害挑戰'], ['sparring', '激鬥訓練'], ['tower', '帕希歐塔']], v => { S.mode = v; }, true),
@@ -1753,9 +1771,9 @@ function render() {
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
         h('div', { class: 'acts-tools' },
           h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
-          h('button', { type: 'button', class: 'btn', 'aria-label': '複製這個計算的分享連結', 'data-fk': 'share', onclick: share }, '分享')),
+          window.CompressionStream ? h('button', { type: 'button', class: 'btn', 'aria-label': '複製這個計算的分享連結', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share', onclick: share }, '分享') : null),
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
-      shareDone(snap),
+      shareDone(),
       luckRow(R),
       legacyBoostNotice(),
       actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),
@@ -1782,6 +1800,12 @@ function render() {
     let el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
     if (el && !el.getClientRects().length) el = app.querySelector(`[data-fk="${CSS.escape(fk.replace(/:(fold|copy|del)$/, ':more'))}"]`) || el;
     if (el) el.focus({ preventScroll: true });
+  }
+  // 整頁畫好了才存檔：資料有問題、畫到一半出錯時，這台裝置上原本存的計算不會被蓋掉
+  if (snap !== savedSnap) {
+    savedSnap = snap;
+    try { if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap); saveFailed = false; } catch (e) { saveFailed = true; }
+    saveNote.hidden = !saveFailed;
   }
 }
 // 從「我的隊伍」按「套用到計算器」過來：index.html?team=<id>。套用完把網址改回來，重新整理不會再套一次
