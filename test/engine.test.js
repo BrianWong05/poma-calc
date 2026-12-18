@@ -8384,4 +8384,19 @@ t('小遙（2021春季）超級進化後換上的招式：欄位照新招式（�
   assert.strictEqual(st.units[0].uses[19100] || 0, 0);   // 用掉 1 次，石盤回復 1 次
 });
 
+// 「場上的我方拍組每１對會幫自己增加Ｎ條招式計量槽」（scale: 'allyPairs'）：還在場上的我方拍組，自己也算
+t('場上的我方拍組每１對加計量槽：瑪奧（2023春季）久等了！×2、美極套裝丹帝無極光束 ×3、美極套裝克麗絲迷你傷藥Ｇ的石盤 ×1；有拍組倒下就少算', () => {
+  const MAO_SP23 = '10124400000', DANTE_ARC = '10247100000', CRYS_ARC = '10018100000';
+  const gaugeNotes = r => r.events.filter(e => /計量槽\+\d/.test(e));
+  const trio = (id, opts) => squad([id, '10090000000', '10250800000'], opts);
+  const run = (make, act, fainted) => { const st = make(); if (fainted) E.faintAllies(st, fainted); st.gauge = 0; return gaugeNotes(act(st)); };
+  const mao = st => trainerMove(st, 11244);
+  assert.deepStrictEqual([run(() => trio(MAO_SP23), mao), run(() => trio(MAO_SP23), mao, [2]), run(() => duo(MAO_SP23), mao, [1])], [['計量槽+6'], ['計量槽+4'], ['計量槽+2']]);
+  assert.deepStrictEqual([run(() => trio(DANTE_ARC), maxMove), run(() => trio(DANTE_ARC), maxMove, [1, 2])], [['計量槽+9'], ['計量槽+3']]);
+  const cell = () => trio(CRYS_ARC, { grid: cellsOf(CRYS_ARC, '迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９') });
+  const potion = st => E.act(st, { slot: 0, kind: 'trainer', moveId: 19001, target: 'center', allyTarget: 0 });
+  assert.deepStrictEqual([run(cell, potion), run(cell, potion, [1])], [['［迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９］計量槽+3'], ['［迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９］計量槽+2']]);
+  assert.deepStrictEqual(run(() => trio(CRYS_ARC), potion), []);   // 沒點那一格
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

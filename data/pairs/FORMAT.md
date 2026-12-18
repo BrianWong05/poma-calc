@@ -191,7 +191,7 @@ Random effects (the 「隨機抽選的效果」 setting `randomAssume`: `skip` =
 
 Per-tag scaling: any effect with `n` may add `perTag: '伽勒爾', perTagN: -1, cap: 3` meaning n + perTagN × (number of team pairs with that tag − 1), absolute value capped. Circles are different: their level counts the setter (1 pair ×1.2, max ×1.4). Example Galar Rush: `{ op: 'syncCd', n: -1, perTag: '伽勒爾', perTagN: -1, cap: 3 }`.
 
-Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n`: amount = sign × mul × clamp(source, 0, cap). Sources: a stat key (own stage), `syncBoost`, `syncBuff`, `hitTargets`, `spentGauge` (with the move's `variableGauge`), `spentBoost` (下次物理／特殊增強 consumed by this attack). Example 「提高的階段數為消耗量的２倍」: `{ op: 'upNext', cat: 'phys', who: 'self', scale: 'spentBoost', cap: 5, mul: 2 }`.
+Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n`: amount = sign × mul × clamp(source, 0, cap). Sources: a stat key (own stage), `syncBoost`, `syncBuff`, `hitTargets`, `spentGauge` (with the move's `variableGauge`), `spentBoost` (下次物理／特殊增強 consumed by this attack), `allyPairs` (our pairs still on the field, this one included: 「場上的我方拍組每１對會幫自己增加２條招式計量槽」 is `{ op: 'gauge', scale: 'allyPairs', mul: 2, cap: 3 }`; PasioNavi counts it the same way, 「場にいる味方1組につき」). Example 「提高的階段數為消耗量的２倍」: `{ op: 'upNext', cat: 'phys', who: 'self', scale: 'spentBoost', cap: 5, mul: 2 }`.
 
 ## Passive
 

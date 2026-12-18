@@ -534,6 +534,7 @@
       const values = {
         ...actor.stages, syncBoost: actor.upNext.sync, syncBuff: state.syncBuff,
         hitTargets: ctx.hitTargets?.length || 0, spentGauge: ctx.spentGauge ?? 0, spentBoost: ctx.spentBoost ?? 0,
+        allyPairs: state.units.filter(alive).length,   // 「場上的我方拍組每１對」：還在場上的我方拍組，自己也算
       };
       return (ef.sign || 1) * (ef.mul || 1) * clamp((values[ef.scale] || 0) + (ef.offset || 0), 0, ef.cap);
     }
