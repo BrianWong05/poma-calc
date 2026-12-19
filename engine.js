@@ -1437,7 +1437,7 @@
         const left = m?.uses > 0 ? m.uses - (unit.uses[c.moveId] || 0) : null;
         return left != null && (c.max != null ? left <= c.max : left === (c.n || 0));
       }
-      case 'zone': return state.field.zone && (!c.type || state.field.zone.type === c.type);
+      case 'zone': return !!state.field.zone && (!c.type || state.field.zone.type === c.type) && !(state.field.zone.until <= state.t);   // 時間到了但還沒清掉的不算（同 terrain）
       case 'noWeather': return !state.field.weather;
       case 'sunny': return !!state.field.weather && state.field.weather.key === 'sunny';
       case 'rain': return !!state.field.weather && state.field.weather.key === 'rain';
@@ -1962,7 +1962,7 @@
       const nx = state.cfg.enemyMode === 'gauge' ? foePeek(state) : null;
       const r = nx ? foeGaugeRate(state) : 0;
       const tf = r > 0 ? Math.max(0, (nx.cost - state.foeGauge) / r) : Infinity;
-      if (tf >= need) { advanceTime(state, need, true); waited += need; break; }
+      if (tf >= need) { advanceTime(state, need, true); waited += need; continue; }   // 再算一次：等待中場地結束，消耗可能變多
       advanceTime(state, tf, true); waited += tf;
       foeGaugeTurn(state);
     }
@@ -2010,7 +2010,9 @@
     if (unit.freeNext || unit.chargingMove === move.id || unit.protecting === move.id || freeByCond(state, unit, move)) return 0;
     // 變化招式不減：小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格
     const passiveCut = move.cat === 'status' ? 0 : unit.passives.reduce((n, p) => n + (p.gaugeCostDown || 0), 0);
-    return Math.max(0, (move.gauge || 0) - (unit.mega ? move.megaGaugeReduction || 0 : 0) - passiveCut);
+    // 「當場地為精神場地時，會減少使用２條招式計量槽」：gaugeCostDownIf 成立時少用 n 條
+    const condCut = move.gaugeCostDownIf && checkCond(state, unit, move.gaugeCostDownIf.cond, {}) ? move.gaugeCostDownIf.n : 0;
+    return Math.max(0, (move.gauge || 0) - (unit.mega ? move.megaGaugeReduction || 0 : 0) - passiveCut - condCut);
   }
 
   function spendUse(state, unit, move, ctx) {

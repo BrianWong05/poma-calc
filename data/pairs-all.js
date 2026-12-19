@@ -264717,7 +264717,14 @@
         "alwaysCrit": true,
         "requires": "anyField",
         "requiresLabel": "天氣、場地或領域其中之一生效時",
-        "notes": "開放條件「天氣、場地或領域其中之一生效時」、封印條件「天氣、場地和領域全部解除時」以 requires: anyField 表示（場上有任一天氣、場地或領域才能使出）。「除了特定情況之外必定會擊中要害」以 alwaysCrit 表示（特定情況指對手的要害無效效果，引擎沒有）。「當場地為精神場地時，會減少使用２條招式計量槽」：引擎沒有依場地改變計量槽消耗的欄位（只有被動的 gaugeCostDown 和超級進化的 megaGaugeReduction），改用事後回補會讓出招所需的計量槽和等待時間不一致，不自創替代，未編碼，一律以 4 條計算。"
+        "gaugeCostDownIf": {
+          "cond": {
+            "k": "terrain",
+            "type": "psychic"
+          },
+          "n": 2
+        },
+        "notes": "開放條件「天氣、場地或領域其中之一生效時」、封印條件「天氣、場地和領域全部解除時」以 requires: anyField 表示（場上有任一天氣、場地或領域才能使出）。「除了特定情況之外必定會擊中要害」以 alwaysCrit 表示（特定情況指對手的要害無效效果，引擎沒有）。「當場地為精神場地時，會減少使用２條招式計量槽」以 gaugeCostDownIf（terrain psychic，n 2）表示：精神場地時用 2 條，其他時候 4 條。"
       },
       {
         "id": 11601,
@@ -265845,7 +265852,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-05-14 核對 PoMaTools 的 _startDate（2023-05-14T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeP、EX 體系 sprint（2024-06-07 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。沒有極巨化、超級進化或太晶化資料（PoMaTools features 的 dynamax、megaEvolution、tera 都是 false），max 為 null。",
-      "新精神利刃：開放條件「天氣、場地或領域其中之一生效時」以 requires: anyField 表示；「除了特定情況之外必定會擊中要害」以 alwaysCrit 表示；「當場地為精神場地時，會減少使用２條招式計量槽」引擎沒有對應欄位（沒有依場地改變計量槽消耗的機制），未編碼，一律以 4 條計算。",
+      "新精神利刃：開放條件「天氣、場地或領域其中之一生效時」以 requires: anyField 表示；「除了特定情況之外必定會擊中要害」以 alwaysCrit 表示；「當場地為精神場地時，會減少使用２條招式計量槽」以 gaugeCostDownIf 表示（精神場地時 2 條，其他時候 4 條）。",
       "拋竿時機！：攻擊和特攻各 +6 階，「當場地為精神場地時變成下次效果絕佳威力提升狀態」編成 if: 精神場地的 seNext。",
       "被動「首次上場時變成精神場地＆精神場地時間延長５」編成 battleStart 的精神場地與 50 秒的延長（階級 ５ × 10 秒）；「精神場地時威力提升Ｇ２」依通用規則（等級 × 10%）編成我方全體拍組的寶可夢招式 +20%（作用範圍為招式，不含拍組招式，是推測）；「阿卡拉的海風」用 teamSetWeather、teamSetTerrain、teamSetZone 三個觸發表示「我方使天氣、場地或領域生效時」。",
       "超覺醒被動「洋溢生機的鱗粉」（TrainerSpecialAwaking 32017601，超覺醒 5 解鎖）：首次上場時計數加速１、精神場地時拍組招式威力 +50%（估算，等級 5 × 10%）；「精神場地時擊中要害無效」只影響我方受傷，未編碼。",
@@ -281416,7 +281423,14 @@
         ],
         "requires": "anyField",
         "requiresLabel": "天氣、場地或領域其中之一生效時",
-        "notes": "開放條件「天氣、場地或領域其中之一生效時」、封印條件「天氣、場地和領域全部解除時」以 requires: anyField 表示（場上有任一天氣、場地或領域才能使出）。「當領域為劇毒領域時，會減少使用２條招式計量槽」：引擎沒有依領域改變計量槽消耗的欄位（只有被動的 gaugeCostDown 和超級進化的 megaGaugeReduction），不自創替代，未編碼，一律以 4 條計算（比照 10160100000 的新精神利刃）。「當對手陷入異常狀態時，威力會變成１．２倍」以 powerIf targetAilment ×1.2 表示。"
+        "gaugeCostDownIf": {
+          "cond": {
+            "k": "zone",
+            "type": "poison"
+          },
+          "n": 2
+        },
+        "notes": "開放條件「天氣、場地或領域其中之一生效時」、封印條件「天氣、場地和領域全部解除時」以 requires: anyField 表示（場上有任一天氣、場地或領域才能使出）。「當領域為劇毒領域時，會減少使用２條招式計量槽」以 gaugeCostDownIf（zone poison，n 2）表示：劇毒領域時用 2 條，其他時候 4 條（和 10160100000 的新精神利刃同一種寫法）。「當對手陷入異常狀態時，威力會變成１．２倍」以 powerIf targetAilment ×1.2 表示。"
       },
       {
         "id": 12561,
@@ -282483,7 +282497,7 @@
       "寶可夢名稱：Monster 表的 monsterBaseId 是 2008491200，MonsterBase 的 formId 80013（monster_form：低調的樣子），名稱用 monsterNameId 2008491200（顫弦蠑螈）查。訓練家名稱用 trainer_verbose_name（美極套裝聶梓）。",
       "主題技能：「電」是電屬性攻擊主題（40020004，電屬性攻擊的攻擊／特攻 30），其餘四個主題是攻擊／特攻（40030001）；等級 4 的數值與 PoMaTools 的 themes 相同。沒有極巨化形態（MonsterVariation 沒有這組的列）。",
       "被動「哀愁低調的歌聲」：首次使出招式攻擊成功時把場地變成電氣場地，以 afterAttackHit first 表示；「延長電氣場地的持續時間」資料表沒有秒數，不編造，未編碼。",
-      "哀響破音：開放條件以 requires: anyField 表示；「當對手陷入異常狀態時，威力會變成１．２倍」以 powerIf targetAilment ×1.2 表示；「當領域為劇毒領域時，會減少使用２條招式計量槽」引擎沒有對應欄位，不自創替代，未編碼，一律以 4 條計算（比照 10160100000）。",
+      "哀響破音：開放條件以 requires: anyField 表示；「當對手陷入異常狀態時，威力會變成１．２倍」以 powerIf targetAilment ×1.2 表示；「當領域為劇毒領域時，會減少使用２條招式計量槽」以 gaugeCostDownIf 表示（劇毒領域時 2 條，其他時候 4 條）。",
       "演唱會開始！：把領域變成劇毒領域、自己特攻和擊中要害率各＋２。",
       "超覺醒被動「從前的尖釘鎮」（TrainerSpecialAwaking 32013601，超覺醒 5 解鎖）：訓練家首次出招後拍組倒數 −２（afterTrainer firstForTrigger）、電氣場地時拍組招式威力 +50%（等級 5 × 10%）、首次危機時回復最大 HP 的 40%（firstPinch）。",
       "估算值（遊戲資料沒有倍率數字，依專案通用規則）：對手異常時拍組招式威力提升６ +60%、劇毒領域時拍組招式威力提升９ +90%、劇毒領域時威力提升３ +30%、電氣場地時威力提升５ +50%；「招式後招式計量槽增加」40%、「招式後招式次數回復」30%、「攻擊異常中的對手時下次不消耗計量槽」50% 依「有機率的追加效果」設定（預設當作沒發生）；「對手異常」以 targetAilment 判斷。",

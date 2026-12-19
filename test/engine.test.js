@@ -8963,4 +8963,28 @@ t('美極套裝小悠 溫柔之心的湛藍雙翼：超級進化後「上場時�
   assert.deepStrictEqual(byToggle.after, [4, 4, 4, 4, 7]);
 });
 
+t('新精神利刃、哀響破音（gaugeCostDownIf）：精神場地／劇毒領域時少用 2 條計量槽（4 → 2），其他場地或領域照用 4 條', () => {
+  const SS_LANA = '10160100000', SS_PIERS = '10256100000';   // 美極套裝水蓮、美極套裝聶梓
+  const psychic = { terrain: { type: 'psychic', until: Infinity } }, electric = { terrain: { type: 'electric', until: Infinity } };
+  const poison = { zone: { type: 'poison', ex: false, until: Infinity } }, ice = { zone: { type: 'ice', ex: false, until: Infinity } };
+  const use = (id, moveId, field, gauge) => {
+    const st = squad([id]);
+    Object.assign(st.field, typeof field === 'function' ? field(st) : field);
+    const shown = E.availableActions(st, 0).find(a => a.move.id === moveId).cost;
+    st.gauge = gauge;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return [shown, r.waits ? 'waited' : 'no wait', r.waits];
+  };
+  const two = (...a) => use(...a).slice(0, 2);
+  assert.deepStrictEqual([two(SS_LANA, 6018, psychic, 2), two(SS_LANA, 6018, electric, 2)], [[2, 'no wait'], [4, 'waited']]);
+  assert.deepStrictEqual([two(SS_PIERS, 6036, poison, 2), two(SS_PIERS, 6036, ice, 2)], [[2, 'no wait'], [4, 'waited']]);
+  // 時間到了但還沒清掉的場地／領域（拍組招式後不會清）不算
+  const rain = { weather: { key: 'rain', until: Infinity } };
+  assert.deepStrictEqual(two(SS_LANA, 6018, st => ({ ...rain, terrain: { type: 'psychic', until: st.t } }), 2), [4, 'waited']);
+  assert.deepStrictEqual(two(SS_PIERS, 6036, st => ({ ...electric, zone: { type: 'poison', ex: false, until: st.t } }), 2), [4, 'waited']);
+  // 等計量槽的途中精神場地結束：要等到 4 條（美極套裝水蓮的計量槽速度不受這些場地影響，所以是 2 條的 2 倍時間）
+  const stays = use(SS_LANA, 6018, psychic, 0)[2], ends = use(SS_LANA, 6018, st => ({ ...rain, terrain: { type: 'psychic', until: st.t + 1 } }), 0)[2];
+  assert.ok(Math.abs(ends - 2 * stays) < 0.01, `${ends} vs 2 × ${stays}`);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
