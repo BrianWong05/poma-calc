@@ -517,6 +517,19 @@ button.hex:focus-visible::before { inset: 4px; }
   .top-acts .btn { padding-inline: .5rem; font-size: var(--text-sm); }
   .plan span { flex-basis: 100%; text-align: start; }
 }
+.comparison > .more { grid-column: 1 / -1; min-width: 0; }
+.diff-scroll { max-height: 42vh; overflow: auto; border-radius: var(--radius-row); }
+.diff-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; font-size: var(--text-sm); background: var(--color-card); }
+.diff-table :is(th, td) { padding: var(--space-2xs); border-bottom: 1px solid var(--color-rule); text-align: start; overflow-wrap: anywhere; }
+.diff-table thead { position: sticky; top: 0; background: var(--color-fill); }
+.analysis-body { display: grid; min-width: 0; gap: var(--space-2xs); padding: var(--space-sm); background: var(--color-card); border-radius: var(--radius-card); }
+.analysis-body strong:not(:first-child) { margin-top: var(--space-xs); }
+.stat-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3xs); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.stat-line b { color: var(--color-accent); }
+.damage-plot { position: relative; margin-inline: 8px; background: repeating-linear-gradient(to top, var(--color-rule) 0 1px, transparent 1px 25%); }
+.damage-plot svg { display: block; width: 100%; height: 8rem; stroke: var(--color-accent); stroke-width: 2.5; fill: none; }
+.plot-marker { position: absolute; transform: translate(-50%, -50%); width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-card); }
+.analysis-body input { width: 100%; margin: 0; accent-color: var(--color-accent); }
 </style>
 </head>
 <body>
@@ -533,6 +546,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/gym5.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
+<script src="calc-insights.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
@@ -1797,6 +1811,95 @@ function actRow(R, s, idx) {
 }
 
 // ── 底部：每隻對手的累計 ──
+function damageChart(R) {
+  const { pairs, moves, points, total } = damageSeries(R.steps);
+  const bars = (data, label) => [...data].sort((a, b) => b[1] - a[1]).map(([key, value]) =>
+    h('div', null, h('div', { class: 'stat-line' }, h('span', null, label(key)), h('b', null, fmt(value), ' · ', pct(value / total))),
+      h('div', { class: 'bar' }, h('i', { style: 'width:' + pct(value / total) }))));
+  const graph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  graph.setAttribute('viewBox', '0 0 400 100');
+  graph.setAttribute('preserveAspectRatio', 'none');
+  graph.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS(graph.namespaceURI, 'polyline');
+  const coords = [[0, 98], ...points.map((p, i) => [400 * (i + 1) / points.length, 98 - 96 * p.total / (total || 1)])];
+  line.setAttribute('points', coords.join(' '));
+  line.setAttribute('vector-effect', 'non-scaling-stroke');
+  graph.append(line);
+  const marker = h('i', { class: 'plot-marker' });
+  const readout = h('output', { class: 'stat-line' });
+  function select(i) {
+    const point = points[i - 1];
+    marker.style.left = coords[i][0] / 4 + '%';
+    marker.style.top = coords[i][1] + '%';
+    readout.replaceChildren(h('span', null, point ? `第 ${i} 筆・${point.name} +${fmt(point.amount)}` : '開場'), h('b', null, '累計 ', fmt(point?.total ?? 0)));
+  }
+  select(points.length);
+  return h('div', { class: 'analysis-body' },
+    h('strong', null, '累積傷害'), readout,
+    h('div', { class: 'damage-plot' }, graph, marker),
+    h('input', { type: 'range', min: 0, max: points.length, value: points.length,
+      'aria-label': '檢視第幾筆行動的累積傷害', oninput: e => select(e.target.valueAsNumber) }),
+    h('div', { class: 'stat-line' }, h('span', null, '開場'), h('span', null, `第 ${points.length} 筆`)),
+    total ? [h('strong', null, '拍組傷害佔比'), bars(pairs, i => SLOT_ZH[i] + '・' + R.units[i]?.name),
+      h('strong', null, '招式與追加傷害佔比'), bars(moves, name => name)] : h('p', { class: 'note' }, '目前沒有造成傷害。'));
+}
+
+function planSettings(d, result) {
+  const battle = d.mode === 'gym' ? { leader: G.leaders.find(l => l.key === d.leader)?.name, round: d.round,
+    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
+    : d.mode === 'challenge' ? d.challenge : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
+    : { stage: M.SPARRING[d.sparring.stage]?.trainer };
+  const luck = luckCfg(d.config);
+  return { mode: d.mode, battle, config: { ...d.config, ...luck }, field: d.field, foes: currentFoes(d), allies: d.allies,
+    team: d.team.map(t => t && { ...t, grid: t.grid.map(cell => {
+      const grid = PAIRS[t.pairId]?.grid || [];
+      const index = grid.findIndex(c => c.cell === cell);
+      return index < 0 ? String(cell) : `第 ${index + 1} 格・${grid[index].name}`;
+    }) }),
+    actions: d.actions.map(({ id, fold, seed, key, crit, ...a }, i) => ({
+      ...a, key: result?.steps[i]?.opt?.name || key || '預設招式', crit: crit === '1',
+      seed: result?.steps[i]?.rolled ? seed : undefined,
+    })) };
+}
+
+function compareSettings(R, current) {
+  const here = planSettings(S, R), other = planSettings(shape(comparison.data), otherCache.result);
+  const changes = current === 'A' ? settingChanges(here, other) : settingChanges(other, here);
+  const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
+    team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
+    gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', moves:'招式',
+    leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', ruleSet:'規則組', rules:'特殊規則', seMode:'效果絕佳', weak:'弱點',
+    count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
+    weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時已觸發', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
+    ally:'我方目標', miss:'沒命中', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
+  const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
+  function label(path) {
+    return path.map((k, i) => {
+      if (i === 0 && k === 'actions') return '行動';
+      if (i === 1 && path[0] === 'actions') return `第 ${Number(k) + 1} 筆`;
+      if (i === 1 && ['team','allies'].includes(path[0])) return SLOT_ZH[k];
+      if (k === 'crit' && path[0] === 'actions' && i === 2) return '擊中要害';
+      return POS_ZH[k] || labels[k] || E.TYPE_ZH[k] || k;
+    }).join('・');
+  }
+  function value(k, v) {
+    if (v == null || v === '') return '—';
+    if (typeof v === 'boolean') return v ? '是' : '否';
+    if (k === 'rule') return E.RULE_ZH[v] || v;
+    if (k === 'pairId') return PAIRS[v]?.name || v;
+    if (k === 'lucky') return E.LUCKY[v]?.name || v;
+    if (k === 'slot' || k === 'ally') return SLOT_ZH[v] || v;
+    return modes[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] || M.TERRAIN[v] ||
+      ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || String(v);
+  }
+  return more('compare:changes', '設定差異', changes.length ? `${changes.length} 項` : '設定相同', () =>
+    changes.length ? h('div', { class: 'diff-scroll' }, h('table', { class: 'diff-table' },
+      h('thead', null, h('tr', null, ['設定','方案 A','方案 B'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', null, changes.map(([path, a, b]) => h('tr', null, h('th', { scope: 'row' }, label(path)),
+        h('td', null, value(path.at(-1), a)), h('td', null, value(path.at(-1), b))))))) :
+      h('p', { class: 'note' }, '兩個方案的設定相同。'));
+}
+
 function tally(R) {
   const present = POS.filter(p => R.foes[p].present);
   return h('footer', { class: 'tally', 'aria-label': '累計結果', 'aria-live': 'polite' },
@@ -1866,14 +1969,14 @@ try {
   if (saved && ['A', 'B'].includes(saved.name) && Array.isArray(saved.data?.actions)) comparison = saved;
 } catch {}
 // 另一個方案的總傷害照它存著的資料算；同一個方案只算一次，換了方案才再算。算不出來是 null
-let otherCache = { plan: null, total: null };
+let otherCache = { plan: null, result: null };
 function otherTotal() {
   if (otherCache.plan !== comparison) {
-    let total = null;
-    try { total = runPlan(shape(comparison.data)).total; } catch {}
-    otherCache = { plan: comparison, total };
+    let result = null;
+    try { result = runPlan(shape(comparison.data)); } catch {}
+    otherCache = { plan: comparison, result };
   }
-  return otherCache.total;
+  return otherCache.result?.total ?? null;
 }
 
 function setComparison(next) {
@@ -1909,7 +2012,7 @@ function comparePanel(R) {
 
   function loadOtherPlan() {
     adopt(shape(comparison.data));
-    S.det = {};
+    S.det = { 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
     S.open = { foe: null, ally: null };
     S.undo = null;
   }
@@ -1956,7 +2059,7 @@ function comparePanel(R) {
   return h('section', { class: 'comparison', 'aria-label': '方案比較' },
     option('A'), option('B'),
     difference && h('strong', { class: 'damage-difference' }, difference),
-    controls);
+    controls, R && otherCache.result && compareSettings(R, current));
 }
 
 const compact = matchMedia('(width < 60rem)');
@@ -2060,6 +2163,7 @@ function draw(failed) {
       shareDone(),
       luckRow(R),
       legacyBoostNotice(),
+      R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)),
       actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
       undoNote('acts'));
