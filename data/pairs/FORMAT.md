@@ -78,6 +78,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   gauge: 2,                         // Move.gaugeDrain
   uses: 0,                          // 0 = unlimited
   spendsAllUses: true,              // optional: 「減少此招式的所有次數」: one use spends every use that is left
+  powerPerGauge: 0.25,              // with variableGauge: 「使用的量越多，威力就越大」: × (1 + 0.25 × gauge bars used). PoMaTools and PasioNavi both give 友情十萬伏特 (power 400) 500 → 1000 for 1 → 6 bars. Without it the old estimate × (1 + bars used ÷ variableGauge) applies (×2 when full)
   powerByUsesSpent: 0.05,           // with spendsAllUses: 「減少的次數越多，威力就越大」: × (1 + uses spent × 0.05). Uses spent = the uses left before this use (PoMaTools)
   resetsCast: 556,                  // optional: 「在使出招式後，威力會恢復原狀」 for power that grows with the times another move was used (`cast` conditions): after this move is used, `cast` conditions on that move count again from 0. Only `cast` sees this: ownActions, `replaces` and animTotal keep counting every use
   target: 'opp1' | 'oppAll' | 'self' | 'ally1' | 'allyAll' | 'allyField',
