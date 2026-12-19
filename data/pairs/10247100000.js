@@ -208,7 +208,15 @@
       "gauge": 0,
       "uses": 0,
       "target": "opp1",
-      "notes": "MonsterVariation form 4（moveDynamax1Id）。「場上的我方拍組每１對會幫自己增加３條招式計量槽」：引擎沒有依場上拍組數計算的數量，未編碼。"
+      "onUse": [
+        {
+          "op": "gauge",
+          "scale": "allyPairs",
+          "mul": 3,
+          "cap": 3
+        }
+      ],
+      "notes": "MonsterVariation form 4（moveDynamax1Id）。「場上的我方拍組每１對會幫自己增加３條招式計量槽」：還在場上的我方拍組（自己也算）每 1 對 +3 條。"
     },
     "passives": [
       {
@@ -1300,7 +1308,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2021-08-12 核對 PoMaTools 的 _startDate（2021-08-12T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeS、EX 體系 support（2024-10-07 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。",
-      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「無極光束」（moveDynamax1Id 7002）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。「場上的我方拍組每１對會幫自己增加３條招式計量槽」引擎沒有依場上拍組數計算的數量，未編碼。",
+      "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式「無極光束」（moveDynamax1Id 7002）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。「場上的我方拍組每１對會幫自己增加３條招式計量槽」用 scale: allyPairs 編碼。",
       "超覺醒被動「沒有極限的王者」（TrainerSpecialAwaking 32016501，超覺醒 5 解鎖）：拍組極巨化招式打對手全體且不降威力（maxTargetsAll、maxHitsAllNoSpread）、使出後自己的下次特殊招式威力增強 +3、下次拍組招式威力增強 +5。",
       "極巨炮「當對手的氣魄提高時，威力會變成１．５倍」用 foeSyncBuff：對手使出過拍組招式就成立；計算頁可以加一筆對手的拍組招式，或手動打開「對手氣魄提高」。",
       "無限大啊！：拍組倒數 −1、自己特攻 +3、下次效果絕佳威力提升、自己特防 −1。",
