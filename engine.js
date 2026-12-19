@@ -1379,7 +1379,10 @@
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
       case 'not': return !checkCond(state, unit, c.of, ctx);
       // 這個招式之前用過幾次（不含這一次）：min 預設 1；只給 max 時下限是 0
-      case 'cast': { const n = (unit.casts && unit.casts[c.moveId]) || 0; return n >= (c.min ?? (c.max != null ? 0 : 1)) && (c.max == null || n <= c.max); }
+      case 'cast': {   // resetsCast 之後從那時候重新算；u.casts 本身不歸零（ownActions、replaces、動畫時間照舊看全部次數）
+        const n = ((unit.casts && unit.casts[c.moveId]) || 0) - ((unit.castsAtReset && unit.castsAtReset[c.moveId]) || 0);
+        return n >= (c.min ?? (c.max != null ? 0 : 1)) && (c.max == null || n <= c.max);
+      }
       case 'enemyCount': return Object.values(state.enemies).filter(e => !e.ko).length === c.n;
       case 'hitCount': return (ctx.hitTargets || []).length === c.n;
       case 'hazard': return !!state.field.hazard && (!c.type || state.field.hazard === c.type);
@@ -1427,7 +1430,11 @@
       case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
       case 'statUpTotal': return STAT_KEYS.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」
       case 'firstUse': return !ctx.notFirst;
-      case 'usesLeft': { const m = unit.moves.find(x => x.id === c.moveId); return !!m && m.uses > 0 && m.uses - (unit.uses[c.moveId] || 0) === (c.n || 0); }
+      case 'usesLeft': {   // 剩下的次數 = n；有 max 時是 max 以下（不管是使出還是被動扣掉的）
+        const m = unit.moves.find(x => x.id === c.moveId);
+        const left = m?.uses > 0 ? m.uses - (unit.uses[c.moveId] || 0) : null;
+        return left != null && (c.max != null ? left <= c.max : left === (c.n || 0));
+      }
       case 'zone': return state.field.zone && (!c.type || state.field.zone.type === c.type);
       case 'noWeather': return !state.field.weather;
       case 'sunny': return !!state.field.weather && state.field.weather.key === 'sunny';
@@ -2357,6 +2364,9 @@
       }
     }
     u.casts = u.casts || {}; u.casts[move.id] = (u.casts[move.id] || 0) + 1;
+    if (move.resetsCast != null) {   // 「在使出招式後，威力會恢復原狀」：記下那一招現在的次數，cast 條件從這裡重新算
+      u.castsAtReset = u.castsAtReset || {}; u.castsAtReset[move.resetsCast] = u.casts[move.resetsCast] || 0;
+    }
     if (move.lockedUntilTeamSync || move.lockedUntilOwnSync || move.lockedUntilOwnMove) u.open[move.id] = false;
     if (kind === 'move' || kind === 'trainer') {
       u.hasUsedMove = true;

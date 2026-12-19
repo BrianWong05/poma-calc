@@ -8861,4 +8861,30 @@ t('美極套裝弗拉達利（異裝）：隊友的特殊追加傷害也 ×1.2�
   assert.match(Object.fromEntries(r.extra[0].d.lines)['倍率'], /聚集了嫉妒火焰的勾玉 ×1\.2/);
 });
 
+const VICTOR_SP24 = '10242400000', CANDICE_SP24 = '10025400000';   // 小勝（2024春季）、小菘（2024春季）
+
+t('小勝（2024春季）強力打嗝：看文柚果剩下的次數，小小偷吃一下扣掉的也算；回復到 3 次又封印', () => {
+  assert.ok(whyLocked(squad([VICTOR_SP24]), 6046));
+  const st = dropTo(VICTOR_SP24, 30), u = st.units[0];
+  assert.deepStrictEqual([u.uses[18500], u.casts?.[18500]], [1, undefined]);   // 小小偷吃一下扣了 1 次，沒使出文柚果
+  assert.strictEqual(whyLocked(st, 6046), '');
+  u.uses[18500] = 0;
+  assert.ok(whyLocked(st, 6046));
+});
+
+t('小菘（2024春季）鬥魂冰柱墜擊：使出後冰柱墜擊的次數歸零，威力回到原本', () => {
+  const st = squad([CANDICE_SP24]), u = st.units[0], buddy = u.moves.find(m => m.id === 6047);
+  const labels = lines => lines.flat().join(' ').match(/冰柱墜擊使用過\d次以上/g) || [];
+  const boosts = () => labels(E.calcDamage(st, u, buddy, 'center', { forceCrit: false }).lines);
+  const use = id => { st.gauge = 6; return useAny(st, id); };
+  use(556); use(556);
+  const twice = ['冰柱墜擊使用過1次以上', '冰柱墜擊使用過2次以上'];
+  assert.deepStrictEqual(boosts(), twice);
+  assert.deepStrictEqual(labels(use(6047).hits[0].d.lines), twice);   // 這一擊自己還帶著加成
+  assert.deepStrictEqual(boosts(), []);
+  assert.strictEqual(u.casts[556], 2);   // 使用次數本身不歸零（ownActions、replaces、動畫時間看的是這個）
+  use(556);
+  assert.deepStrictEqual(boosts(), ['冰柱墜擊使用過1次以上']);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
