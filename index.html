@@ -541,6 +541,18 @@ button.hex:focus-visible::before { inset: 4px; }
 .batch-row { display: flex; gap: var(--space-xs); align-items: center; min-height: var(--ctl-h); border-top: 1px solid var(--color-rule); cursor: pointer; }
 .batch-row input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--color-accent); }
 .batch-row:has(:checked) { color: var(--color-accent); background: var(--color-fill); }
+.hit-detail, .timeline li { display: grid; gap: var(--space-2xs); padding-block: var(--space-xs); border-top: 1px solid var(--color-rule); min-width: 0; }
+.roll-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xs); }
+.roll-stats > div { display: grid; gap: var(--space-3xs); padding: var(--space-2xs); background: var(--color-fill); border-radius: var(--radius-row); overflow-wrap: anywhere; }
+.roll-stats small, .timeline small, .action-diff small { color: var(--color-muted); }
+.formula-detail summary { cursor: pointer; color: var(--color-accent); padding-block: var(--space-2xs); }
+.factor-group { margin-block: var(--space-xs); }
+.factor-group .chip { margin: var(--space-3xs) var(--space-3xs) 0 0; white-space: normal; overflow-wrap: anywhere; }
+.action-diff small { display: block; }
+.action-diff :is(th, td):first-child { width: 10%; }
+.action-diff :is(th, td) { padding-inline: var(--space-3xs); }
+.timeline { padding: 0 var(--space-sm); max-height: 55vh; overflow: auto; }
+.timeline li:first-child { border: 0; }
 </style>
 </head>
 <body>
@@ -1827,7 +1839,6 @@ function actRow(R, s, idx) {
     const at = hitPos.filter(p => s.hits[p].zero === z);
     return (at.length === hitPos.length ? '' : at.map(p => `${POS_ZH[p]} ${R.foes[p].mon}`).join('、') + ' ') + `傷害是 0（${z}）`;
   });
-  const lead = hitPos.includes(a.target) ? a.target : hitPos[0];
   const form = o && formOf(s);
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
@@ -1913,29 +1924,97 @@ function actRow(R, s, idx) {
       actionFoes(R, s, idx),
       { key: `act:${a.id}`, title: '算式與經過', hint: s.events.length ? `${s.events.length} 個變化` : null, build: () => [
         s.events.length ? h('ul', { class: 'evs' }, s.events.map(t => h('li', null, t))) : h('p', { class: 'note' }, '這一筆沒有造成其他變化。'),
-        hitPos.map(p => {
-          const hit = s.hits[p];
-          return h('p', { class: 'bd-t' }, `打${POS_ZH[p]}的${R.foes[p].mon}：`,
-            h('span', { class: 'num' }, hit.zero || `${fmt(hit.min)}–${fmt(hit.max)}`));
-        }),
-        hitPos.length > 1 || lead && extras.length ? h('p', { class: 'bd-t' }, `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式`) : null,
-        lead ? h('dl', { class: 'bd', 'aria-label': `${POS_ZH[lead]} ${R.foes[lead].mon}的傷害算式` },
-          s.hits[lead].lines.map(([k, t]) => [h('dt', null, k), h('dd', null, t)])) : null,
-        extras.map(x => h('p', { class: 'bd-t' }, `${x.name}打${POS_ZH[x.pos]}的${R.foes[x.pos].mon}：`,
-          h('span', { class: 'num' }, x.zero || `${fmt(x.min)}–${fmt(x.max)}`))),
-        extras.length ? h('p', { class: 'bd-t' }, `${extras[0].name}打${POS_ZH[extras[0].pos]} ${R.foes[extras[0].pos].mon}的傷害算式`) : null,
-        extras.length ? h('dl', { class: 'bd', 'aria-label': `${extras[0].name}打${POS_ZH[extras[0].pos]} ${R.foes[extras[0].pos].mon}的傷害算式` },
-          extras[0].lines.map(([k, t]) => [h('dt', null, k), h('dd', null, t)])) : null,
+        hitPos.map(p => hitDetails(R, p, s.hits[p])),
+        extras.map(hit => hitDetails(R, hit.pos, hit)),
       ] },
     ].filter(Boolean)));
 }
 
 // ── 底部：每隻對手的累計 ──
+function hitDetails(R, pos, hit) {
+  const title = [hit.name, POS_ZH[pos] + '・' + R.foes[pos].mon].filter(Boolean).join(' → ');
+  const info = hit.analysis;
+  if (!info) return h('p', { class: 'note' }, title + '：' + (hit.zero || fmt(hit.min)));
+  const { min, max, chance } = hitRangeStats(info);
+  const variable = info.counts[0] !== info.counts[1];
+  const metric = (label, value) => h('div', null, h('small', null, label), h('b', { class: 'num' }, value));
+  const group = (name, parts, total) => h('div', { class: 'factor-group' },
+    h('div', { class: 'stat-line' }, name, h('b', null, total)),
+    parts.map(text => h('span', { class: 'chip' }, text)));
+  return h('section', { class: 'hit-detail' }, h('strong', null, title),
+    h('div', { class: 'roll-stats' }, metric('最低', fmt(min)), metric('平均', fmt(hit.avg)), metric('最高', fmt(max))),
+    h('div', { class: 'stat-line' }, '攻擊前 HP ' + (Number.isFinite(info.hp) ? fmt(info.hp) : '∞'),
+      h('b', null, '擊倒機率 ' + (chance == null ? '不適用' : pct(chance)))),
+    chance != null && h('div', { class: 'bar' }, h('i', { style: 'width:' + pct(chance) })),
+    h('div', { class: 'stat-line' }, '實際扣血 ' + fmt(hit.dealt), '溢出傷害 ' + fmt(hit.overkill)),
+    h('p', { class: 'note' }, '依本次命中、要害與攻擊前 HP，按 11 種等機率亂數估算。追加傷害分開計算。',
+      variable && '連擊次數等機率，整招共用一次亂數。主計算仍採平均次數。'),
+    h('details', { class: 'formula-detail' }, h('summary', null, '倍率拆解與完整算式'),
+      group('威力加算', info.additive, sgn(+info.bonus.toFixed(2)) + '%'),
+      group('傷害乘算', info.factors, '×' + +info.multiplier.toFixed(4)),
+      h('dl', { class: 'bd', 'aria-label': title + '的傷害算式' },
+        hit.lines.filter(([k]) => !['倍率', '威力加算區'].includes(k)).map(([k, t]) => [h('dt', null, k), h('dd', null, t)]))));
+}
+
+function actionComparison(R, current) {
+  const other = otherCache.result.steps;
+  const rows = current === 'A' ? compareActions(R.steps, other) : compareActions(other, R.steps);
+  const cell = point => h('td', null, point ? [h('b', null, fmt(point.amount)), h('small', null, point.name)] : '—');
+  const signed = n => (n > 0 ? '+' : '') + fmt(n);
+  return more('compare:actions', '逐筆傷害比較', 'B − A・' + rows.length + ' 筆', () => [
+    h('p', { class: 'note' }, '依行動順序比較實際扣血，缺少的行動以 0 計。差值為方案 B 減方案 A。'),
+    h('div', { class: 'diff-scroll' }, h('table', { class: 'diff-table action-diff' },
+      h('thead', null, h('tr', null, ['筆','方案 A','方案 B','單筆差','累積差'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', null, rows.map(({ first, second, delta, cumulative }, i) =>
+        h('tr', null, h('th', { scope: 'row' }, i + 1), cell(first), cell(second),
+          h('td', null, signed(delta)), h('td', null, signed(cumulative)))))))]);
+}
+
+function timeline(R) {
+  function states(snapshot) {
+    const result = {};
+    function add(name, state) {
+      if (!state) return;
+      if (state.ko) { result[name] = '已瀕死'; return; }
+      for (const [key, n] of Object.entries(state.stages)) {
+        if (n) result[name + '・' + (stageLabels[key] || key)] = sgn(n);
+      }
+      for (const [type, n] of Object.entries(state.rebuff || {})) {
+        if (n) result[name + '・' + E.TYPE_ZH[type] + '抵抗'] = sgn(n);
+      }
+      const effects = [...state.status.map(x => E.STATUS_ZH[x.k || x] || x.k || x),
+        ...(state.states || []).map(k => E.OTHER_STATES[k] || k)];
+      if (effects.length) result[name + '・狀態'] = effects.join('、');
+    }
+    snapshot.units.forEach((u, i) => add('我方' + SLOT_ZH[i], u));
+    POS.filter(p => R.foes[p].present).forEach(p => add('對手' + POS_ZH[p], snapshot.enemies[p]));
+    return result;
+  }
+  let previous = {};
+  function entry(title, snapshot, field) {
+    const current = states(snapshot);
+    const changes = settingChanges(previous, current);
+    previous = current;
+    const [type, ex] = field.zone.split('+');
+    const effects = [M.WEATHER[field.weather], M.TERRAIN[field.terrain],
+      type !== 'none' && (ex ? 'EX ' : '') + E.TYPE_ZH[type] + '領域',
+      ...field.circles.map(c => c.region + M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level)].filter(t => t && t !== '無');
+    return h('li', null, h('div', { class: 'stat-line' }, h('strong', null, title), h('b', null, '氣魄 ' + field.syncBuff)),
+      h('div', { class: 'chips' }, effects.length ? effects.map(t => h('span', { class: 'chip' }, t)) : h('small', null, '無天氣、場地或領域')),
+      changes.map(([[label], before, after]) => h('div', { class: 'stat-line' }, label,
+        h('span', null, (before ?? '—') + ' → ' + (after ?? '解除')))));
+  }
+  return h('ol', { class: 'timeline card' }, entry('開場', R.opening, R.opening.field),
+    R.steps.map((s, i) => entry(`第 ${i + 1} 筆後・${s.opt?.name || '未選招式'}`, s.after, s.fieldAfter)));
+}
+
 function damageChart(R) {
   const { pairs, moves, points, total } = damageSeries(R.steps);
   const bars = (data, label) => [...data].sort((a, b) => b[1] - a[1]).map(([key, value]) =>
     h('div', null, h('div', { class: 'stat-line' }, h('span', null, label(key)), h('b', null, fmt(value), ' · ', pct(value / total))),
       h('div', { class: 'bar' }, h('i', { style: 'width:' + pct(value / total) }))));
+  const wasted = R.steps.reduce((sum, step) => sum + [...Object.values(step.hits), ...(step.extra || [])]
+    .reduce((n, hit) => n + hit.overkill, 0), 0);
   const graph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   graph.setAttribute('viewBox', '0 0 400 100');
   graph.setAttribute('preserveAspectRatio', 'none');
@@ -1955,7 +2034,7 @@ function damageChart(R) {
   }
   select(points.length);
   return h('div', { class: 'analysis-body' },
-    h('strong', null, '累積傷害'), readout,
+    h('div', { class: 'stat-line' }, h('strong', null, '累積傷害'), '總溢出傷害 ' + fmt(wasted)), readout,
     h('div', { class: 'damage-plot' }, graph, marker),
     h('input', { type: 'range', min: 0, max: points.length, value: points.length,
       'aria-label': '檢視第幾筆行動的累積傷害', oninput: e => select(e.target.valueAsNumber) }),
@@ -2139,7 +2218,7 @@ function comparePanel(R) {
 
   function loadOtherPlan() {
     adopt(shape(comparison.data));
-    S.det = { 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
+    S.det = { 'compare:actions': S.det['compare:actions'], 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
     S.open = { foe: null, ally: null };
     S.undo = null;
   }
@@ -2186,7 +2265,8 @@ function comparePanel(R) {
   return h('section', { class: 'comparison', 'aria-label': '方案比較' },
     option('A'), option('B'),
     difference && h('strong', { class: 'damage-difference' }, difference),
-    controls, R && otherCache.result && compareSettings(R, current));
+    controls, R && otherCache.result && compareSettings(R, current),
+    R && otherCache.result && !different && (R.steps.length || otherCache.result.steps.length) > 0 && actionComparison(R, current));
 }
 
 const compact = matchMedia('(width < 60rem)');
@@ -2296,6 +2376,7 @@ function draw(failed) {
       luckRow(R),
       legacyBoostNotice(),
       R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)),
+      R.steps.length > 0 && more('acts:timeline', '狀態時間軸', '開場與每筆行動後', () => timeline(R)),
       batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
       undoNote('acts'));

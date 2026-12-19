@@ -258,7 +258,7 @@
     // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放
     const st = E.createBattle({
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, previewBuddyMoves: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
     // 時間不走、計量槽用不完：每次引擎動過之後都撥回去
     const still = () => { st.t = 0; st.gauge = st.gaugeMax = Infinity; };
@@ -325,9 +325,10 @@
     const critDefault = st.cfg.critAssume;
     const dealt = { left: 0, center: 0, right: 0 };
     const steps = [];
+    const opening = { ...E.snapshot(st), field: readField(st) };
     // 這次行動打到每隻對手的結果，順便加進累計
     const readHit = hh => {
-      const hit = { avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
+      const hit = { analysis: hh.d.analysis, overkill: hh.overkill || 0, avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
       dealt[hh.pos] += hit.dealt;
       return hit;
     };
@@ -353,7 +354,7 @@
         const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true });
         still();
         steps.push({ action: a, unit: null, foe, all, alive, opts, opt, foeMoveTypes, foeMovePhys, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, dmg: 0, mega: false, tera: false,
-          warn: [...(a.key && opt.key !== a.key ? [`這時沒有「${a.key}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain(res.events), after: res.after, rolled: st.rolls > rolls });
+          warn: [...(a.key && opt.key !== a.key ? [`這時沒有「${a.key}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls });
         continue;
       }
       if ((a.key === FAINT.key || hpFaint) && alive[a.slot]) {
@@ -361,7 +362,7 @@
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
         steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
-          hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: notes(res.warn), events: plain(res.events), after: res.after, rolled: false });
+          hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: notes(res.warn), events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: false });
         continue;
       }
       // 手動太晶化、超級進化、換型態要在列出招式之前：太晶化會換招式的形態，都可能改變場上狀態
@@ -420,7 +421,7 @@
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging });
+        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging });
     }
     st.cfg.critAssume = critDefault;
 
@@ -430,7 +431,7 @@
       return [p, { pos: p, mon: e.mon, trainer: e.trainer, def: e.def, spd: e.spd, weak: e.weak, maxHp: e.maxHp, startHp: e.startHp, present: e.startHp > 0, dealt: dealt[p], hp: Math.max(0, e.startHp - dealt[p]), defDropImmune: e.defDropImmune }];
     }));
     return {
-      steps, startRolls, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),
+      steps, opening, startRolls, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),
       base, startSurvivor, startForms, profile, units: st.units, theme: st.theme, final: E.snapshot(st), syncCd: st.syncCd, syncBuff: st.syncBuff,
       regionCount: Object.fromEntries(REGIONS.map(([, zh]) => [zh, st.units.filter(u => u && !u.ko && (u.pair.tags || []).includes(zh)).length])),
     };

@@ -26,3 +26,25 @@ test('action differences keep A and B order and distinguish zero from missing', 
     [ ['actions', '1', 'slot'], undefined, 1 ],
   ]);
 });
+
+const { hitRangeStats, compareActions } = require('../calc-insights');
+test('KO counts ties and repeated rounded rolls and excludes infinite HP', () => {
+  const hit = { per: [8, 9, 9, 10], counts: [1, 1], hp: 9 };
+  assert.deepEqual(hitRangeStats(hit), { min: 8, max: 10, chance: 0.75 });
+  assert.equal(hitRangeStats({ ...hit, hp: 8 }).chance, 1);
+  assert.equal(hitRangeStats({ ...hit, hp: 11 }).chance, 0);
+  assert.equal(hitRangeStats({ ...hit, hp: Infinity }).chance, null);
+});
+
+test('variable hit counts include both endpoints', () => {
+  assert.deepEqual(hitRangeStats({ per: [9, 10], counts: [2, 3], hp: 20 }),
+    { min: 18, max: 30, chance: 0.75 });
+});
+
+test('comparison keeps running totals for shorter and empty plans', () => {
+  const step = dealt => ({ action: { slot: 1 }, hits: { center: { dealt } } });
+  const a = [step(5), step(6)], b = [step(8)];
+  assert.deepEqual(compareActions(a, b).map(r => [r.delta, r.cumulative]), [[3, 3], [-6, -3]]);
+  assert.equal(compareActions(b, a)[1].cumulative, 3);
+  assert.equal(compareActions([], a)[1].cumulative, 11);
+});
