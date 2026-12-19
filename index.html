@@ -562,6 +562,37 @@ button.hex:focus-visible::before { inset: 4px; }
 .opt-buttons [aria-pressed=true] { background: var(--color-accent); color: var(--color-accent-ink); }
 .opt-list { max-height: 50vh; overflow: auto; margin-top: var(--space-2xs); }
 @media (max-width: 39.99rem) { .opt-list { max-height: none; overflow: visible; } }
+/* 分享預覽、圖片視窗、展示模式 */
+.share-preview { display: grid; gap: var(--space-3xs); flex-basis: 100%; color: var(--color-muted); }
+.share-preview b { color: var(--color-ink); }
+.sp-team { display: flex; flex-wrap: wrap; gap: var(--space-3xs) var(--space-xs); }
+.sp-pair { display: inline-flex; align-items: center; gap: var(--space-3xs); color: var(--color-ink); overflow-wrap: anywhere; }
+.sp-pair img { flex: none; width: 2rem; height: 2rem; border-radius: var(--radius-row); object-fit: cover; }
+.img-dialog { width: min(40rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-card); color: var(--color-ink); }
+.img-dialog::backdrop { background: oklch(25% 0.035 235 / .55); }
+.img-dialog[open] { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.img-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.img-head h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); }
+.img-box { min-height: 0; overflow: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); }
+.img-box img { display: block; width: 100%; height: auto; }
+.img-dialog .btns { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.view-banner .btns { flex-wrap: wrap; }
+.showcase { gap: var(--space-sm); padding-bottom: var(--space-lg); }
+.showcase .sec > h2 { margin-bottom: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); }
+.view-battle { font-family: var(--font-display); font-size: var(--text-lg); overflow-wrap: anywhere; }
+.view-total { padding: var(--space-xs) var(--space-sm); }
+.view-team { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
+.view-pair { display: grid; gap: var(--space-3xs); align-content: start; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); overflow-wrap: anywhere; }
+.view-pair img { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-row); object-fit: cover; background: var(--color-fill); }
+.view-pair strong { color: var(--color-ink); font-size: var(--text-md); }
+.view-steps { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.view-steps li { display: grid; grid-template-columns: 1.75rem 3rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); }
+.view-steps li.is-foe { color: var(--color-muted); }
+.view-steps img, .vs-icon { width: 3rem; height: 3rem; border-radius: var(--radius-row); object-fit: cover; }
+.vs-n { text-align: center; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.vs-what { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.vs-what small { color: var(--color-muted); font-size: var(--text-xs); }
+.vs-dmg { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); }
 .opt-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-2xs); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); overflow-wrap: anywhere; font-size: var(--text-sm); }
 </style>
 </head>
@@ -583,6 +614,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="gear-model.js"></script>
 <script src="calc-optimizer.js"></script>
+<script src="calc-card.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
@@ -590,6 +622,7 @@ button.hex:focus-visible::before { inset: 4px; }
 'use strict';
 const E = window.GymEngine, G = window.GYM5, PAIRS = window.PAIRS || {}, M = window.CalcModel;
 const POS = M.POS, POS_ZH = { left: '左', center: '中央', right: '右' }, SLOT_ZH = ['左', '中央', '右'];
+const MODE_ZH = { gym: '道館對戰', challenge: '傷害挑戰', sparring: '激鬥訓練', tower: '帕希歐塔' };
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const wan = n => (n >= 1e8 ? (n / 1e8).toFixed(2) + ' 億' : n >= 1e4 ? (n / 1e4).toFixed(1) + ' 萬' : fmt(n));
 const sgn = v => (v > 0 ? '+' : '') + v;
@@ -748,7 +781,8 @@ document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.isComposing || e.altKey || !(e.metaKey || e.ctrlKey) ||
       e.target.closest('input,textarea,select,[contenteditable],dialog')) return;
   const key = e.key.toLowerCase();
-  if (key !== 'z' && key !== 'y') return;
+  // 展示模式是唯讀的；看別人的計算時 S 也不是自己的，不能跳到自己的編輯紀錄
+  if ((key !== 'z' && key !== 'y') || view) return;
   e.preventDefault();
   travel(e.shiftKey || key === 'y');
 });
@@ -840,11 +874,13 @@ const reset = () => undoable('top', () => (comparison ? '已重設方案 ' + edi
 // 存檔的內容壓縮後放在網址 # 後面：index.html#share=<base64url>。# 後面的字不會送到伺服器。
 // 不放 bench（換下來的拍組的培養）：那是自己的資料，放了連結也會變很長
 const SHARE_RE = /^#share=([A-Za-z0-9_-]*)/;   // 聊天軟體可能在連結後面接上標點，只取到第一個不是代碼的字
+// 展示連結：#view=<同樣的代碼>。打開只看唯讀的展示頁，不會換掉對方自己的計算
+const VIEW_RE = /^#view=([A-Za-z0-9_-]*)/;
 const squeeze = (data, stream) => new Response(new Blob([data]).stream().pipeThrough(stream));
-async function shareLink(snap) {
+async function shareLink(snap, kind = 'share') {
   const bytes = new Uint8Array(await squeeze(snap, new CompressionStream('deflate-raw')).arrayBuffer());
   const code = btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return location.href.replace(/[?#].*$/, '') + '#share=' + code;
+  return location.href.replace(/[?#].*$/, '') + '#' + kind + '=' + code;
 }
 async function readShare(code) {
   if (!code || code.length > 16000) throw new Error('bad length');   // 正常的連結只有一兩千字；太長的不解開，免得手機記憶體不夠
@@ -855,8 +891,8 @@ async function readShare(code) {
 }
 // 按「分享」：複製連結。複製不了就把連結顯示出來讓人自己選；改了任何東西之後提示就收起來
 let shareOut = null;   // { snap, url, copied }
-async function share() {
-  const snap = pack(), url = shareLink(JSON.stringify({ ...JSON.parse(snap), bench: undefined }));
+async function share(kind = 'share') {
+  const snap = pack(), url = shareLink(JSON.stringify({ ...JSON.parse(snap), bench: undefined }), kind);
   let copied = false;
   try {
     // 壓縮要等一下：Safari 只在按下的當下允許寫入剪貼簿，所以先交出一個之後才有內容的 ClipboardItem
@@ -864,12 +900,13 @@ async function share() {
     else await navigator.clipboard.writeText(await url);
     copied = true;
   } catch (e) {}
-  shareOut = { snap, url: await url, copied };
+  shareOut = { snap, kind, url: await url, copied };
   focusNext = copied ? 'share' : 'share:url';
   render();
 }
-// 打開別人的分享連結：這一頁還沒改過、這台裝置也沒有存過計算，就直接換上（可以復原）；不然先問要不要取代
-let shareIn = null;    // { data } 等使用者決定；{ error, snap } 讀不出來，改了東西之後收起來
+// 打開別人的分享連結：這一頁還沒改過、這台裝置也沒有存過計算，就直接換上（可以復原）；不然先問要不要取代，並先給看隊伍和總傷害
+// 展示連結（#view=）一律只開唯讀的展示頁
+let shareIn = null;    // { data, summary } 等使用者決定；{ error, snap } 讀不出來，改了東西之後收起來
 const dropHash = () => history.replaceState(null, '', location.pathname + location.search);
 function useShare(data) {
   shareIn = null;
@@ -883,32 +920,237 @@ function useShare(data) {
   });
 }
 async function takeShare() {
-  const m = location.hash.match(SHARE_RE);
+  const asView = VIEW_RE.exec(location.hash), m = asView || SHARE_RE.exec(location.hash);
   if (!m) return;
   // 太舊的瀏覽器解不開：網址留著，換一個瀏覽器還能打開
   if (!window.DecompressionStream) { shareIn = { error: '這個瀏覽器太舊，打不開分享連結。請用新版的瀏覽器打開。', snap: pack() }; render(); scrollTo(0, 0); return; }
   let data = null;
   try { data = await readShare(m[1]); } catch (e) {}
+  // 正在看別人的展示時又打開一般的分享連結：先回到自己的計算，再照一般的流程問
+  if (!asView && view?.own != null) restoreOwn();
   if (!data) { shareIn = { error: '分享連結不完整，讀不出來。請對方重新複製一次。', snap: pack() }; dropHash(); render(); }
+  else if (asView) openView(data);
   else if (pack() === freshSnap && !readJSON(KEY)) useShare(data);
   else { shareIn = { data }; focusNext = 'share:use'; render(); }
   // 已經開著這一頁、捲到下面才打開連結：詢問和提示在最上面，捲回去才看得到
   scrollTo(0, 0);
+}
+// 詢問時先給看：對戰、隊伍、行動筆數和總傷害（照這台裝置的資料算一次，只算一次）
+function sharePreview() {
+  if (!shareIn.summary) {
+    try { shareIn.summary = resultSummary(shareIn.data, runPlan(shareIn.data)); } catch (e) { shareIn.summary = 'error'; }
+  }
+  const sum = shareIn.summary;
+  if (sum === 'error') return h('small', { class: 'share-preview' }, '這份計算在這裡算不出來，取代後可以再調整。');
+  return h('span', { class: 'share-preview' },
+    h('span', null, sum.battle.join('・')),
+    h('span', { class: 'sp-team' }, sum.team.filter(Boolean).map(t => h('span', { class: 'sp-pair' }, t.icon && h('img', { src: t.icon, alt: '' }), t.name))),
+    h('span', null, `${sum.steps.length} 筆行動・總傷害 `, h('b', null, fmt(sum.total)), sum.score != null ? ['・分數 ', h('b', null, fmt(sum.score))] : null));
 }
 // 打開連結時的詢問放在最上面；按「分享」之後的提示放在「行動」那一行底下，和按鈕在一起
 function shareAsk() {
   if (shareIn?.error) return h('p', { class: 'notice is-box is-warn', role: 'status' }, shareIn.error);
   if (!shareIn) return null;
   const { data } = shareIn;
-  return h('p', { class: 'notice is-box', role: 'status' }, h('b', { id: 'share-ask' }, '這是別人分享的計算。要取代你目前的計算嗎？'),
+  return h('div', { class: 'notice is-box', role: 'status' }, h('b', { id: 'share-ask' }, '這是別人分享的計算。要取代你目前的計算嗎？'),
+    sharePreview(),
     h('span', { class: 'btns' },
       h('button', { type: 'button', class: 'btn is-main', 'aria-describedby': 'share-ask', 'data-fk': 'share:use', onclick: () => useShare(data) }, '取代'),
+      h('button', { type: 'button', class: 'btn', 'aria-describedby': 'share-ask', 'data-fk': 'share:look', onclick: () => { shareIn = null; openView(data); } }, '先看看'),
       h('button', { type: 'button', class: 'btn', 'aria-describedby': 'share-ask', 'data-fk': 'share:keep', onclick: () => { shareIn = null; dropHash(); focusNext = 'battle:mode'; render(); } }, '保留我的')));
 }
 const shareDone = () => (shareOut ? h('p', { id: 'share-done', class: shareOut.copied ? 'notice is-box' : 'notice is-box is-warn', role: 'status' },
-  shareOut.copied ? [h('b', null, h('span', { class: 'tick', 'aria-hidden': 'true' }, '✓ '), '已複製分享連結'), h('span', null, '對方打開就會看到現在這個計算；之後再改，要重新分享。')]
+  shareOut.copied ? [h('b', null, h('span', { class: 'tick', 'aria-hidden': 'true' }, '✓ '), shareOut.kind === 'view' ? '已複製展示連結' : '已複製分享連結'),
+    h('span', null, shareOut.kind === 'view' ? '對方打開會看到唯讀的展示頁，不會換掉對方自己的計算；之後再改，要重新分享。' : '對方打開就會看到現在這個計算；之後再改，要重新分享。')]
     : [h('b', null, '沒辦法自動複製'), h('span', null, '請選取下面的連結自己複製。')],
-  shareOut.copied ? null : h('input', { class: 'inp share-url', type: 'text', readonly: true, value: shareOut.url, 'aria-label': '分享連結', 'data-fk': 'share:url', onfocus: e => e.target.select() })) : null);
+  shareOut.copied ? null : h('input', { class: 'inp share-url', type: 'text', readonly: true, value: shareOut.url, 'aria-label': shareOut.kind === 'view' ? '展示連結' : '分享連結', 'data-fk': 'share:url', onfocus: e => e.target.select() })) : null);
+// 「分享」選單：兩種連結、兩種圖片和展示模式
+function shareMenu() {
+  const trigger = h('button', { type: 'button', class: shareOut?.copied ? 'btn is-main' : 'btn', popovertarget: 'share-menu', 'aria-haspopup': 'true',
+    'aria-label': shareOut?.copied ? '已複製。分享選單' : '分享選單', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share' }, shareOut?.copied ? '已複製' : '分享');
+  const links = !!window.CompressionStream;
+  let first = true;
+  const item = (icon, label, run, fk) => {
+    const el = withIcon(h('button', { type: 'button', class: 'action-option', autofocus: first, 'data-fk': fk, onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
+    first = false;
+    return el;
+  };
+  const menu = h('div', { id: 'share-menu', class: 'action-menu tool-menu', popover: 'auto', role: 'group', 'aria-label': '分享',
+    onbeforetoggle: e => { if (e.newState === 'open') placeMenu(menu, trigger, 232); }, onkeydown: menuKeys() },
+    links && item('link', '複製分享連結', () => share('share'), 'share:link'),
+    links && item('eye', '複製展示連結（唯讀）', () => share('view'), 'share:view-link'),
+    item('image', '結果圖片', () => openImage('result'), 'share:image'),
+    comparison && item('columns', 'A/B 比較圖片', () => openImage('compare'), 'share:compare-image'),
+    item('eye', '展示模式', enterView, 'share:present'));
+  return [trigger, menu];
+}
+
+// ── 結果摘要：展示模式、圖片和分享預覽共用 ──
+function battleLabels(d) {
+  if (d.mode === 'challenge') return [MODE_ZH.challenge, E.TYPE_ZH[d.challenge.weak] + '弱點', d.challenge.count === 3 ? '三體' : '單體', d.challenge.rule ? E.RULE_ZH[d.challenge.rule] : null].filter(Boolean);
+  if (d.mode === 'sparring') { const st = M.SPARRING[d.sparring.stage]; return [MODE_ZH.sparring, st ? st.trainer + '＆' + st.mon : d.sparring.stage]; }
+  if (d.mode === 'tower') return [MODE_ZH.tower, E.TYPE_ZH[d.tower.type] + '塔', '第 ' + d.tower.floor + ' 層'];
+  const ticket = d.round >= 4 && G.tickets.find(t => Number(t.n) === Number(d.tickets));
+  return [MODE_ZH.gym, G.leaders.find(l => l.key === d.leader)?.name, G.rounds.find(r => r.n === d.round)?.stage,
+    ticket ? `${ticket.n} 張券・氣魄 +${ticket.buff}` : null].filter(Boolean);
+}
+function buildLabels(t, pair) {
+  const cells = (pair.grid || []).filter(c => t.grid.includes(c.cell));
+  const lucky = t.lucky && (E.LUCKY[t.lucky]?.name || pair.luckyExclusive?.find(x => x.key === t.lucky)?.name);
+  const gear = t.gearSet ? Object.values(t.gearSet.pick).filter(Boolean).map(g => g.name).join('／')
+    : [t.gearPct ? `招式 +${t.gearPct}%` : null, t.gearSyncPct ? `拍組招式 +${t.gearSyncPct}%` : null].filter(Boolean).join('・');
+  return [[`Lv ${t.level}`, `招式等級 ${t.moveLevel || 1}`, pair.saPassive && t.sa ? `超覺醒 ${t.sa}` : null, t.ex6 ? '6★EX' : null, t.exRole ? 'EX 體系' : null].filter(Boolean).join('・'),
+    `石盤 ${cells.length} 格・能量 ${cells.reduce((sum, c) => sum + (c.energy || 0), 0)}`,
+    lucky ? '幸運技能：' + lucky : null, gear ? '裝備：' + gear : null].filter(Boolean);
+}
+const teamSummary = d => d.team.map((t, i) => {
+  const pair = t && PAIRS[t.pairId];
+  return pair ? { pos: SLOT_ZH[i], name: pair.name, icon: PairPicker.iconSrc(pair), build: buildLabels(t, pair) } : null;
+});
+const cardFooter = () => '傷害採最低亂數，照順序算。' + (location.protocol.startsWith('http') ? '　' + location.host + location.pathname.replace(/index\.html$/, '') : '');
+function resultSummary(d, R) {
+  return {
+    date: new Date().toLocaleDateString('zh-TW'),
+    battle: battleLabels(d),
+    total: R.total,
+    score: d.mode === 'gym' ? R.score : null,
+    foes: POS.filter(p => R.foes[p].present).map(p => {
+      const f = R.foes[p];
+      return { pos: POS_ZH[p], mon: f.mon, dealt: f.dealt, left: f.maxHp === Infinity ? null : f.hp / f.maxHp };
+    }),
+    team: teamSummary(d),
+    steps: R.steps.map((s, i) => {
+      const a = s.action, hits = POS.filter(p => s.hits[p]);
+      const target = s.foe ? (s.all ? '打我方全體' : '打我方' + SLOT_ZH[a.slot]) : hits.length ? '打' + hits.map(p => POS_ZH[p]).join('、') : '';
+      // 沒有傷害時寫出原因（和行動卡片一樣用引擎的 zero）
+      const zero = new Set(hits.map(p => s.hits[p].zero).filter(Boolean));
+      const note = [target, hits.length && a.crit === '1' ? '擊中要害' : null, a.miss ? '沒命中' : null,
+        (s.extra || []).some(x => x.dealt) ? '含追加傷害' : null, ...zero, ...s.warn].filter(Boolean).join('・');
+      return { n: i + 1, foe: !!s.foe, actor: s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : R.units[a.slot]?.name || SLOT_ZH[a.slot],
+        icon: s.foe ? null : PairPicker.iconSrc(PAIRS[d.team[a.slot]?.pairId]), move: s.opt?.name || '未選招式', note, damage: damageSeries([s]).total };
+    }),
+    footer: cardFooter(),
+  };
+}
+// A/B 比較圖片：A 永遠在左邊，不管現在編輯哪一個
+function compareModel(R) {
+  const current = editingPlan(), other = [shape(comparison.data), otherCache.result];
+  const [A, B] = current === 'A' ? [[S, R], other] : [other, [S, R]];
+  const plan = (name, [d, r]) => ({ name, total: r?.total ?? null, steps: d.actions.length, team: teamSummary(d) });
+  const changes = settingRows(R, current);
+  const sameMode = A[0].mode === B[0].mode;
+  const actions = sameMode && A[1] && B[1] ? compareActions(A[1].steps, B[1].steps) : [];
+  const point = x => (x ? fmt(x.amount) + ' ' + x.name : '—');
+  return {
+    date: new Date().toLocaleDateString('zh-TW'),
+    battle: sameMode ? battleLabels(A[0]) : ['兩個方案的對戰模式不同'],
+    a: plan('A', A), b: plan('B', B),
+    difference: sameMode && A[1] && B[1] ? damageDifference(A[1].total, B[1].total) : '',
+    changes: { rows: changes.slice(0, 12).map(c => [c.label, c.a, c.b]), more: changes.length > 12 ? `…另 ${changes.length - 12} 項` : '' },
+    actions: { rows: actions.slice(0, 20).map((r, i) => ({ n: i + 1, a: point(r.first), b: point(r.second), delta: r.delta, cumulative: r.cumulative })),
+      more: actions.length > 20 ? `…另 ${actions.length - 20} 筆` : '' },
+    footer: cardFooter(),
+  };
+}
+// 產生圖片後開一個視窗：下載、分享（手機的分享選單）、複製圖片
+async function openImage(kind) {
+  const title = kind === 'compare' ? 'A/B 比較圖片' : '結果圖片';
+  let blob = null, caption = '', error = null;
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  const name = (kind === 'compare' ? 'poma-ab-' : 'poma-damage-') + stamp + '.png';
+  try {
+    const R = runPlan(S);
+    if (kind === 'compare') {
+      otherTotal();
+      const model = compareModel(R);
+      caption = model.difference || title;
+      blob = await CalcCard.compare(model);
+    } else {
+      const sum = resultSummary(S, R);
+      caption = `總傷害 ${fmt(sum.total)}・${sum.steps.length} 筆行動`;
+      blob = await CalcCard.result(sum);
+    }
+  } catch (err) { error = err; }
+  const url = blob && URL.createObjectURL(blob), file = blob && new File([blob], name, { type: 'image/png' });
+  const status = h('p', { class: 'note', role: 'status' });
+  const button = (label, run) => h('button', { type: 'button', class: 'btn', onclick: run }, label);
+  const dialog = h('dialog', { class: 'img-dialog', 'aria-labelledby': 'img-title', onclose: () => { if (url) URL.revokeObjectURL(url); dialog.remove(); } },
+    h('div', { class: 'img-head' }, h('h2', { id: 'img-title' }, title), h('button', { type: 'button', class: 'btn', 'data-fk': 'img:close', onclick: () => dialog.close() }, '關閉')),
+    error ? h('p', { class: 'err', role: 'alert' }, '圖片產生失敗：' + (error.message || error)) : [
+      h('div', { class: 'img-box' }, h('img', { src: url, alt: caption })),
+      h('p', { class: 'note img-caption' }, caption),
+      h('div', { class: 'btns' },
+        h('a', { class: 'btn is-main', href: url, download: name, 'data-fk': 'img:save' }, '下載圖片'),
+        navigator.canShare?.({ files: [file] }) && button('分享圖片', async () => {
+          try { await navigator.share({ files: [file], title: caption }); } catch (e) { if (e.name !== 'AbortError') status.textContent = '沒辦法分享：' + e.message; }
+        }),
+        window.ClipboardItem && navigator.clipboard?.write && button('複製圖片', async () => {
+          try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); status.textContent = '已複製圖片。'; }
+          catch (e) { status.textContent = '這個瀏覽器不讓複製圖片，請改用下載。'; }
+        })),
+      status]);
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+// ── 展示模式 ──
+// view＝null：一般編輯；{ own: null }：自己的計算切成唯讀；{ own: 自己的計算 pack(), data: 分享的 JSON }：看別人的展示連結。
+// 看別人的時候不寫進編輯紀錄、不存檔，關掉就換回自己的計算
+let view = null;
+function openView(data) {
+  const own = view?.own ?? pack();
+  view = { own, data: JSON.stringify(data) };
+  adopt(shape(JSON.parse(view.data)));
+  S.undo = null; batch = editingAction = null;
+  render();
+  scrollTo(0, 0);
+}
+function enterView() {
+  view = { own: null };
+  batch = editingAction = null;
+  render();
+  scrollTo(0, 0);
+}
+function restoreOwn() {
+  const v = view;
+  view = null;
+  if (v?.own != null) { adopt(shape(JSON.parse(v.own))); dropHash(); }
+  return v;
+}
+// load：把正在看的換成自己的計算（和分享連結的「取代」一樣，可以復原）
+function leaveView(load) {
+  const v = restoreOwn();
+  focusNext = 'share';
+  if (load) useShare(shape(JSON.parse(v.data)));
+  else render();
+  scrollTo(0, 0);
+}
+function showcasePage(R, header, err) {
+  const shared = view.own != null;
+  const button = (fk, label, run, main) => h('button', { type: 'button', class: main ? 'btn is-main' : 'btn', 'data-fk': fk, onclick: run }, label);
+  const banner = h('div', { class: 'notice is-box view-banner', role: 'status' },
+    h('b', null, shared ? '別人分享的計算・唯讀' : '展示模式・唯讀'),
+    h('span', null, shared ? '只是看看，你自己的計算不會被改動。' : '編輯按鈕都收起來了，方便截圖。'),
+    h('span', { class: 'btns' },
+      shared && button('view:load', '載入到我的計算', () => leaveView(true), true),
+      R && button('view:image', '結果圖片', () => openImage('result')),
+      button('view:exit', shared ? '關閉' : '結束展示', () => leaveView(false), !shared)));
+  if (!R) return h('div', { class: 'page' }, header, banner, h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)));
+  const sum = resultSummary(S, R);
+  return h('div', { class: 'page showcase' }, header, banner,
+    h('p', { class: 'view-battle' }, sum.battle.join('・')),
+    h('div', { class: 'card view-total' }, tally(R)),
+    h('section', { class: 'sec', 'aria-label': '我方隊伍' }, h('h2', null, '我方隊伍'),
+      h('div', { class: 'trio view-team' }, sum.team.map((t, i) => h('div', { class: 'card view-pair' },
+        t ? [h('small', null, t.pos), t.icon && h('img', { src: t.icon, alt: '' }), h('strong', null, t.name), t.build.map(line => h('span', null, line))]
+          : h('span', { class: 'note' }, SLOT_ZH[i] + '・空位'))))),
+    h('section', { class: 'sec', 'aria-label': '行動' }, h('h2', null, `行動・${sum.steps.length} 筆`),
+      sum.steps.length ? h('ol', { class: 'view-steps' }, sum.steps.map(s => h('li', { class: s.foe ? 'card is-foe' : 'card' },
+        h('span', { class: 'vs-n' }, s.n), s.icon ? h('img', { src: s.icon, alt: '' }) : h('span', { class: 'vs-icon' }),
+        h('span', { class: 'vs-what' }, h('strong', null, `${s.actor}・${s.move}`), s.note ? h('small', null, s.note) : null),
+        h('b', { class: 'vs-dmg' }, s.damage ? fmt(s.damage) : '—')))) : h('p', { class: 'empty card' }, '還沒有行動。'),
+      R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R))));
+}
 
 // ── 控制項 ──
 const fld = (label, control, note) => h('label', { class: 'fld' }, h('span', null, label, note || null), control);
@@ -1715,8 +1957,17 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
 }
 
 // 行動卡工具列的圖示，線條跟導覽列一樣
+// 選單貼著按鈕：下面放不下就往上開，左右不超出畫面
+function placeMenu(menu, button, width) {
+  const r = button.getBoundingClientRect(), below = innerHeight - r.bottom, above = below < 250 && r.top > below;
+  Object.assign(menu.style, { maxHeight: `${Math.max(48, (above ? r.top : below) - 12)}px`, width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
+    top: above ? 'auto' : `${r.bottom + 4}px`, bottom: above ? `${innerHeight - r.top + 4}px` : 'auto' });
+}
 const TOOL_ICONS = { insert: 'M12 5v14M5 12h14', fold: 'm7 20 5-5 5 5M7 4l5 5 5-5', unfold: 'm7 15 5 5 5-5M7 9l5-5 5 5', copy: 'M8 8h13v13H8zM5 16H3V3h13v2',
-  up: 'M12 19V5m-6 6 6-6 6 6', down: 'M12 5v14m-6-6 6 6 6-6', del: 'M6 6l12 12M18 6 6 18', more: 'M5 12h.01M12 12h.01M19 12h.01' };
+  up: 'M12 19V5m-6 6 6-6 6 6', down: 'M12 5v14m-6-6 6 6 6-6', del: 'M6 6l12 12M18 6 6 18', more: 'M5 12h.01M12 12h.01M19 12h.01',
+  link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
+  eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9h.01', columns: 'M4 5h7v14H4zM13 5h7v14h-7z' };
 const withIcon = (el, name) => { el.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"><path d="${TOOL_ICONS[name]}"/></svg>`); return el; };
 function revealAction(index, highlight = false) {
   const card = app.querySelectorAll('.act')[index];
@@ -1888,12 +2139,7 @@ function actRow(R, s, idx) {
   // 打開時焦點放在第一項，上下鍵切換項目
   const item = (icon, label, run, first) => withIcon(h('button', { type: 'button', class: 'action-option', autofocus: !!first, onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
   const menu = h('div', { id: menuId, class: 'action-menu tool-menu', popover: 'auto', role: 'group', 'aria-label': `第 ${idx + 1} 筆的更多動作`,
-    onbeforetoggle: e => {
-      if (e.newState !== 'open') return;
-      const r = more.getBoundingClientRect(), width = 208, below = innerHeight - r.bottom, above = below < 250 && r.top > below;
-      Object.assign(menu.style, { maxHeight: `${Math.max(48, (above ? r.top : below) - 12)}px`, width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
-        top: above ? 'auto' : `${r.bottom + 4}px`, bottom: above ? `${innerHeight - r.top + 4}px` : 'auto' });
-    }, onkeydown: menuKeys() },
+    onbeforetoggle: e => { if (e.newState === 'open') placeMenu(menu, more, 208); }, onkeydown: menuKeys() },
     item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy),
     s.alive.some(Boolean) && item('insert', '在這筆前插入我方行動', () => insertAction(idx, addAction)),
     s.alive.some(Boolean) && POS.some(p => R.foes[p].present) && item('insert', '在這筆前插入對手行動', () => insertAction(idx, addFoeAction)),
@@ -2176,7 +2422,8 @@ function planSettings(d, result) {
     })) };
 }
 
-function compareSettings(R, current) {
+// 兩個方案設定不同的地方：[{ label, a, b }]，A 一定在前面
+function settingRows(R, current) {
   const here = planSettings(S, R), other = planSettings(shape(comparison.data), otherCache.result);
   const changes = current === 'A' ? settingChanges(here, other) : settingChanges(other, here);
   const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
@@ -2206,11 +2453,15 @@ function compareSettings(R, current) {
     return modes[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] || M.TERRAIN[v] ||
       ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || String(v);
   }
+  return changes.map(([path, a, b]) => ({ label: label(path), a: value(path.at(-1), a), b: value(path.at(-1), b) }));
+}
+function compareSettings(R, current) {
+  const changes = settingRows(R, current);
   return more('compare:changes', '設定差異', changes.length ? `${changes.length} 項` : '設定相同', () =>
     changes.length ? h('div', { class: 'diff-scroll' }, h('table', { class: 'diff-table' },
       h('thead', null, h('tr', null, ['設定','方案 A','方案 B'].map(t => h('th', { scope: 'col' }, t)))),
-      h('tbody', null, changes.map(([path, a, b]) => h('tr', null, h('th', { scope: 'row' }, label(path)),
-        h('td', null, value(path.at(-1), a)), h('td', null, value(path.at(-1), b))))))) :
+      h('tbody', null, changes.map(({ label, a, b }) => h('tr', null, h('th', { scope: 'row' }, label),
+        h('td', null, a), h('td', null, b)))))) :
       h('p', { class: 'note' }, '兩個方案的設定相同。'));
 }
 
@@ -2405,15 +2656,24 @@ function draw(failed) {
   const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
   const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === blankSnap, onclick: reset }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
-  recordEdit(snap);
+  // 看別人的展示連結時不寫進自己的編輯紀錄
+  if (view?.own == null) recordEdit(snap);
   let R;
   try {
     if (failed) throw failed;
     R = runPlan(S);
   } catch (err) {
+    if (view) { app.replaceChildren(showcasePage(null, top(), err)); return; }
     // 算不出來的狀態不存進計算器存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設。
     // 比較中從這裡切到另一個方案的話，這一份照樣留在這個分頁當另一個方案（顯示「算不出來」）
     app.replaceChildren(h('div', { class: 'page' }, top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
+    return;
+  }
+  // 展示模式：唯讀的頁面，不存檔（看別人的時候 S 是別人的計算）
+  if (view) {
+    app.replaceChildren(showcasePage(R, top()));
+    const el = fk && app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+    if (el) el.focus({ preventScroll: true });
     return;
   }
   if (!S.actions.length) batch = null;
@@ -2437,7 +2697,7 @@ function draw(failed) {
     saveNote];
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
       h('div', { class: 'sec-h' }, h('h2', null, '對手'),
-        sel('battle:mode', '對戰模式', S.mode, [['gym', '道館對戰'], ['challenge', '傷害挑戰'], ['sparring', '激鬥訓練'], ['tower', '帕希歐塔']], v => { S.mode = v; }, true),
+        sel('battle:mode', '對戰模式', S.mode, Object.entries(MODE_ZH), v => { S.mode = v; }, true),
         S.mode === 'challenge' ? [
           actionPicker('challenge:weak', '關卡弱點', S.challenge.weak,
             E.TYPE_KEYS.slice(2).map(t => ({ value: t, name: E.TYPE_ZH[t] + '弱點', icon: () => typeIcon(t) })),
@@ -2484,8 +2744,8 @@ function draw(failed) {
               render();
             } }, '精簡模式'),
           h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !!batch || !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
-          // 複製好了按鈕本身也變色，手指按的地方就看得到
-          window.CompressionStream ? h('button', { type: 'button', class: shareOut?.copied ? 'btn is-main' : 'btn', 'aria-label': shareOut?.copied ? '已複製。再複製一次這個計算的分享連結' : '複製這個計算的分享連結', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share', onclick: share }, shareOut?.copied ? '已複製' : '分享') : null),
+          // 分享選單：連結、圖片和展示模式。複製好了按鈕本身也變色，手指按的地方就看得到
+          shareMenu()),
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       shareDone(),
       luckRow(R),
