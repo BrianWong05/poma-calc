@@ -1847,15 +1847,15 @@ try {
   const saved = JSON.parse(sessionStorage.getItem(compareKey));
   if (saved && ['A', 'B'].includes(saved.name) && Array.isArray(saved.data?.actions)) comparison = saved;
 } catch {}
-// 另一個方案的總傷害照它存著的資料重算，不用切換那時候記下的數字；另一個方案沒換就不再算一次。算不出來是 null
-let otherRun = { of: null, total: null };
+// 另一個方案的總傷害照它存著的資料算；同一個方案只算一次，換了方案才再算。算不出來是 null
+let otherCache = { plan: null, total: null };
 function otherTotal() {
-  if (otherRun.of !== comparison) {
+  if (otherCache.plan !== comparison) {
     let total = null;
     try { total = runPlan(shape(comparison.data)).total; } catch {}
-    otherRun = { of: comparison, total };
+    otherCache = { plan: comparison, total };
   }
-  return otherRun.total;
+  return otherCache.total;
 }
 
 function setComparison(next) {
@@ -1881,7 +1881,7 @@ function comparePanel(R) {
 
   function option(name) {
     const active = name === current;
-    const data = active ? S : comparison.data, total = active ? R?.total : otherTotal();
+    const plan = active ? { data: S, total: R?.total } : { data: comparison.data, total: otherTotal() };
     return h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
       'aria-pressed': String(active), onclick: () => {
         if (active) return;
@@ -1893,7 +1893,7 @@ function comparePanel(R) {
         setComparison(saved);
       } },
       h('span', null, '方案 ' + name, active ? ' · 編輯中' : ''),
-      h('b', null, total == null ? '算不出來' : fmt(total)), h('small', null, data.actions.length + ' 筆行動'));
+      h('b', null, plan.total == null ? '算不出來' : fmt(plan.total)), h('small', null, plan.data.actions.length + ' 筆行動'));
   }
   const different = S.mode !== comparison.data.mode;
   return h('section', { class: 'comparison', 'aria-label': '方案比較' },
@@ -1932,7 +1932,8 @@ function draw(failed) {
     if (failed) throw failed;
     R = runPlan(S);
   } catch (err) {
-    // 算不出來的狀態不存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設
+    // 算不出來的狀態不存進計算器存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設。
+    // 比較中從這裡切到另一個方案的話，這一份照樣留在這個分頁當另一個方案（顯示「算不出來」）
     app.replaceChildren(h('div', { class: 'page' }, top(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
   }
