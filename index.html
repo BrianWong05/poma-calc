@@ -1067,6 +1067,11 @@ function allyCard(R, i) {
     h('strong', { class: 'setting-label' }, '常用設定'),
     pairSel,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
+    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
+    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
+      const names = hpPassives(on);
+      return names ? chk(`ally:${i}:${k}`, label + names, !!o[k], v => { o[k] = v; }) : null;
+    }),
     b.hpResult
       ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), b.hpResult.spec ? `，下次特殊招式威力增強 +${b.hpResult.spec} 階` : null) : null,
     chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
@@ -1104,9 +1109,6 @@ function allyCard(R, i) {
       potentialPicker(h, 'fld', `ally:${i}:potential`, SLOT_ZH[i], slot.potential, potMax, v => { set('potential', v); render(); })),
     h('div', { class: 'line' }, chk(`ally:${i}:ex6`, '6★EX', !!slot.ex6, v => set('ex6', v)), pair.exRole ? chk(`ally:${i}:exRole`, 'EX 體系', !!slot.exRole, v => set('exRole', v)) : null),
     fld('幸運技能', sel(`ally:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, typeof slot.lucky === 'string' ? slot.lucky : '', lucky, v => set('lucky', v))),
-    gearImport(h, gearLabels, result => {
-      if (S.team[i] === slot) undoable('team', '已套用裝備至' + SLOT_ZH[i] + '。', () => Object.assign(slot, result));
-    }),
     h('p', { class: 'note' }, slot.ex6 ? '潛力是遊戲裡的「成長潛力」。6★EX 要先把 ★5 的 20 個用滿，所以已經算滿；6★EX 之後不能再用，這一欄固定是 0。' : `潛力是遊戲裡的「成長潛力」，這裡填 6★EX 以前總共用了幾個（0–${potMax}）。`),
   ]));
   body.push(more(`ally:${i}:grid`, '石盤', `${on.size} 格・能量 ${cells.filter(c => on.has(c.cell)).reduce((a, c) => a + (c.energy || 0), 0)}`, () => {
@@ -1131,17 +1133,14 @@ function allyCard(R, i) {
     info,
     h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, t]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), t)))];
   }));
-  const overrides = [slot.gearPct, slot.gearSyncPct, ex.atk, ex.spa, ex.spe,
-    o.hpDropUsed, o.halfHpUsed, o.pinchUsed, o.teamPinchOff].filter(Boolean).length;
-  body.push(more(`ally:${i}:advanced`, '進階設定', overrides ? `已修改 ${overrides} 項` : '裝備加成與被動效果', () => [
+  const overrides = [slot.gearPct, slot.gearSyncPct, ex.atk, ex.spa, ex.spe].filter(Boolean).length;
+  body.push(more(`ally:${i}:advanced`, '裝備', overrides ? `已修改 ${overrides} 項` : '招式加成與額外能力值', () => [
+    gearImport(h, gearLabels, result => {
+      if (S.team[i] === slot) undoable('team', '已套用裝備至' + SLOT_ZH[i] + '。', () => Object.assign(slot, result));
+    }),
     h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
     h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => fld('額外' + t, numIn(`ally:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${t}`, ex[k] || 0, -999, 9999, v => { ex[k] = v; })))),
     h('p', { class: 'note' }, '額外能力值是裝備等另外加上去的數值。主題技能會自動計算，不用填在這裡。'),
-    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
-    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
-      const names = hpPassives(on);
-      return names ? chk(`ally:${i}:${k}`, label + names, !!o[k], v => { o[k] = v; }) : null;
-    }),
   ]));
   return h('article', { class: 'unit card', 'aria-label': `我方${SLOT_ZH[i]}` },
     unitHead('ally', i, SLOT_ZH[i], u.name, `${phys || !spec ? '攻擊' : '特攻'} ${fmt(stat(phys || !spec ? 'atk' : 'spa'))}`, open, formOf(R.startForms[i])), open ? h('div', { class: 'unit-b' }, body) : null);
