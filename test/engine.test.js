@@ -8925,6 +8925,13 @@ t('亞洛 毅力對決：隊友使出拍組極巨化招式後也發動，自己�
   }
 });
 
+t('美月（阿羅拉）在阿羅拉大家都是好朋友！：溶解液降低特防的機率 10% → 100%（PasioNavi n 9，×10）', () => {
+  const st = squad(['10123800000']);
+  st.gauge = 6;
+  E.act(st, { slot: 0, kind: 'move', moveId: 51, target: 'center' });
+  assert.strictEqual(st.enemies.center.stages.spd, -2);
+});
+
 t('友情十萬伏特、破壞光線・陽天：威力 ×(1＋0.25×用掉的計量槽格數)，0～6 格是 ×1～×2.5（PoMaTools；友情十萬伏特 PasioNavi 也一樣）', () => {
   const gaugeLine = (id, moveId, spentGauge) => {
     const st = squad([id]), u = st.units[0];
