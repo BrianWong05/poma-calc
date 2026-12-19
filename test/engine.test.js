@@ -8987,42 +8987,46 @@ t('新精神利刃、哀響破音（gaugeCostDownIf）：精神場地／劇毒�
   assert.ok(Math.abs(ends - 2 * stays) < 0.01, `${ends} vs 2 × ${stays}`);
 });
 
-t('等待的期間最後一個天氣、場地或領域結束：新精神利刃又被封印，不使出也不扣計量槽（計算頁只加警告）；時間到了還沒清掉的雨天不算', () => {
-  const SS_LANA = '10160100000';   // 美極套裝水蓮：新精神利刃要天氣、場地或領域其中之一生效
-  const use = (field, { gauge = 0, flinch, preview } = {}) => {
-    const st = squad([SS_LANA]);
+t('等待的期間最後一個天氣、場地或領域結束：招式又被封印，不使出、不扣計量槽、不解除冰凍（計算頁只加警告）；時間到了還沒清掉的雨天不算', () => {
+  const SS_LANA = '10160100000', ETHAN = '10112000001';   // 美極套裝水蓮的新精神利刃（要天氣、場地或領域其中之一）、阿響的神聖之火・虹焰（要晴天，使出時解除冰凍）
+  const use = (id, moveId, field, { gauge = 0, status, statusSec = 99, preview } = {}) => {
+    const st = squad([id]);
     Object.assign(st.field, { weather: null, terrain: null, zone: null }, field(st));
     st.gauge = gauge;
-    if (flinch) st.units[0].status.flinch = { until: st.t + flinch, acts: Infinity };
+    if (status) st.units[0].status[status] = { until: st.t + statusSec, acts: Infinity };
     if (preview) st.cfg.previewBuddyMoves = true;
-    const r = E.act(st, { slot: 0, kind: 'move', moveId: 6018, target: 'center' });
-    const warned = w => r.warn.some(x => x.includes(w));
-    return [r.hits.length, warned('又被封印') ? 'sealed' : warned('已按開放後計算傷害') ? 'preview' : warned('尚未開放') ? 'not open' : '', +st.gauge.toFixed(2)];
+    const r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    const tag = w => w.includes('又被封印') ? 'sealed' : w.includes('已按開放後計算傷害') ? 'preview' : w.includes('尚未開放') ? 'not open' : w.includes('麻痺中') ? 'paralysis' : w.includes('畏縮') ? 'flinch' : null;
+    return [r.hits.length, r.warn.map(tag).filter(Boolean), +st.gauge.toFixed(2), Object.keys(st.units[0].status)];
   };
+  const lana = (field, opts) => use(SS_LANA, 6018, field, opts);
   const psychic1s = st => ({ terrain: { type: 'psychic', until: st.t + 1 } });
   const rain = { weather: { key: 'rain', until: Infinity } };
-  assert.deepStrictEqual(use(psychic1s), [0, 'sealed', 4]);   // 等到 4 條時已經沒有場地：計量槽留著
-  assert.deepStrictEqual(use(st => ({ ...rain, ...psychic1s(st) })).slice(0, 2), [3, '']);   // 還有雨天：照常使出
-  assert.deepStrictEqual(use(psychic1s, { gauge: 6, flinch: 5 }), [0, 'sealed', 6]);   // 畏縮等待也一樣
-  assert.deepStrictEqual(use(psychic1s, { preview: true }).slice(0, 2), [3, 'preview']);
-  // 一開始就沒開放的（計算頁照算）：等待之後不再多一條警告
-  const st = squad([SS_LANA]);
-  Object.assign(st.field, { weather: null, terrain: null, zone: null });
-  st.gauge = 0;
-  st.cfg.previewBuddyMoves = true;
-  assert.deepStrictEqual(E.act(st, { slot: 0, kind: 'move', moveId: 6018, target: 'center' }).warn.filter(w => w.includes('已按開放後計算傷害')).length, 1);
-  assert.deepStrictEqual(use(st => ({ weather: { key: 'rain', until: st.t } }), { gauge: 6 }), [0, 'not open', 6]);
+  assert.deepStrictEqual(lana(psychic1s), [0, ['sealed'], 4, []]);   // 等到 4 條時已經沒有場地：計量槽留著
+  assert.deepStrictEqual(lana(st => ({ ...rain, ...psychic1s(st) })).slice(0, 2), [3, []]);   // 還有雨天：照常使出
+  assert.deepStrictEqual(lana(st => ({ terrain: { type: 'psychic', until: st.t + 1 } }), { gauge: 6, status: 'flinch' }), [0, ['flinch', 'sealed'], 6, []]);   // 畏縮等待也一樣
+  assert.deepStrictEqual(lana(psychic1s, { status: 'paralysis' }), [0, ['sealed'], 4, ['paralysis']]);   // 沒使出：不加麻痺的警告
+  assert.deepStrictEqual(lana(() => rain, { status: 'paralysis', statusSec: 1 }).slice(0, 2), [3, []]);   // 等計量槽的途中麻痺結束：出招時不算麻痺
+  assert.deepStrictEqual(use(ETHAN, 6114, st => ({ weather: { key: 'sunny', until: st.t + 1 } }), { status: 'freeze' }), [0, ['sealed'], 2, ['freeze']]);   // 沒使出：還在冰凍
+  assert.deepStrictEqual(lana(psychic1s, { preview: true }).slice(0, 2), [3, ['preview']]);
+  assert.deepStrictEqual(lana(() => ({}), { preview: true }).slice(0, 2), [3, ['preview']]);   // 一開始就沒開放的：等待之後不再多一條警告
+  assert.deepStrictEqual(lana(st => ({ weather: { key: 'rain', until: st.t } }), { gauge: 6 }), [0, ['not open'], 6, []]);
 });
 
-t('時間到了但還沒清掉的天氣（拍組招式後不會清）：anyField、sunny、rain、weather 不成立，noWeather 成立', () => {
-  const ok = (requires, weather) => {
+t('時間到了但還沒清掉的天氣、場地、領域和鬥陣（拍組招式後不會清）：條件不成立，noWeather 成立', () => {
+  const ok = (requires, field) => {
     const st = battle(testPair({ id: 2, name: '測', group: 'buddy', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 2, target: 'opp1', requires, requiresLabel: '測' }));
-    Object.assign(st.field, { weather: weather(st), terrain: null, zone: null });
+    Object.assign(st.field, { weather: null, terrain: null, zone: null, circles: {} }, field);
     return E.availableActions(st, 0)[0].ok;
   };
-  const rows = [['anyField', 'sunny'], ['sunny', 'sunny'], ['rain', 'rain'], [{ k: 'weather', key: 'rain' }, 'rain'], ['noWeather', 'rain']];
-  assert.deepStrictEqual(rows.map(([req, key]) => [ok(req, st => ({ key, until: st.t + 1 })), ok(req, st => ({ key, until: st.t }))]),
-    [[true, false], [true, false], [true, false], [true, false], [false, true]]);
+  const weather = (key, until) => ({ weather: { key, until } }), terrain = until => ({ terrain: { type: 'psychic', until } });
+  const zone = until => ({ zone: { type: 'poison', ex: false, until } }), circle = until => ({ circles: { c: { key: 'c', name: '鬥陣', until } } });
+  const rows = [['anyField', u => zone(u)], ['anyTerrain', terrain], [{ k: 'terrain', type: 'psychic' }, terrain], [{ k: 'zone', type: 'poison' }, zone],
+    ['sunny', u => weather('sunny', u)], ['rain', u => weather('rain', u)], [{ k: 'weather', key: 'rain' }, u => weather('rain', u)], ['noWeather', u => weather('rain', u)],
+    ['anyCircle', circle], [{ k: 'circle', key: 'c' }, circle]];
+  const t0 = battle(testPair({ id: 2, name: '測', group: 'move', type: 'fighting', cat: 'phys', power: 1, target: 'opp1' })).t;
+  assert.deepStrictEqual(rows.map(([req, field]) => [ok(req, field(t0 + 1)), ok(req, field(t0))]),
+    [[true, false], [true, false], [true, false], [true, false], [true, false], [true, false], [true, false], [false, true], [true, false], [true, false]]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
