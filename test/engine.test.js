@@ -8554,10 +8554,11 @@ t('梅洛可 爆炎之魔法火焰：防禦降低越多威力越大（PoMaTools 
     const st = duo(MELA);
     Object.assign(st.units[0].stages, { spa: 2, def });
     const lines = fxLines(st, moveOf(st, 6096));
-    return (lines['招式條件'] || '').match(/自己防禦降低 \d 階 ×[\d.]+/)?.[0] || '';
+    return [(lines['招式條件'] || '').match(/自己防禦降低 \d 階 ×[\d.]+/)?.[0] || '', lines['最終威力']];
   };
-  assert.deepStrictEqual([0, 2, -1, -2, -3, -4, -5, -6].map(power),
-    ['', '', '自己防禦降低 1 階 ×1.17', '自己防禦降低 2 階 ×1.33', '自己防禦降低 3 階 ×1.50', '自己防禦降低 4 階 ×1.67', '自己防禦降低 5 階 ×1.84', '自己防禦降低 6 階 ×2.00']);
+  assert.deepStrictEqual([0, 2, -1, -2, -3, -4, -5, -6].map(power), [['', '300'], ['', '300'],
+    ['自己防禦降低 1 階 ×1.17', '351'], ['自己防禦降低 2 階 ×1.33', '399'], ['自己防禦降低 3 階 ×1.50', '450'],
+    ['自己防禦降低 4 階 ×1.67', '501'], ['自己防禦降低 5 階 ×1.84', '552'], ['自己防禦降低 6 階 ×2.00', '600']]);
   const dealt = def => {
     const st = duo(MELA);
     Object.assign(st.units[0].stages, { spa: 2, def });
