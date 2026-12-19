@@ -161,6 +161,7 @@
         "requires": "ownMoveUsed",
         "requiresLabel": "自己使出１次招式時",
         "spendsAllUses": true,
+        "powerByUsesSpent": 0.05,
         "onHit": [
           {
             "op": "stat",
@@ -168,9 +169,27 @@
             "stat": "spd",
             "n": -1,
             "chance": 0.2
+          },
+          {
+            "op": "status",
+            "who": "hitTargets",
+            "kind": "flinch",
+            "if": { "k": "usesLeft", "moveId": 6120, "n": 108 }
+          },
+          {
+            "op": "status",
+            "who": "hitTargets",
+            "kind": "confusion",
+            "if": { "k": "usesLeft", "moveId": 6120, "n": 108 }
+          },
+          {
+            "op": "status",
+            "who": "hitTargets",
+            "kind": "trap",
+            "if": { "k": "usesLeft", "moveId": 6120, "n": 108 }
           }
         ],
-        "notes": "攻擊必定會命中（Move 表 SureHit，命中率 0）。「減少此招式的所有次數」以 spendsAllUses 表示。「減少的次數越多，威力就越大」「在１次的攻擊中剩餘次數減少１０８次時，會讓對手陷入畏縮、混亂和束縛狀態」引擎沒有對應機制，威力只用基本威力 90、不加成，畏縮、混亂和束縛未編碼；降低特防 20% 的追加效果依「有機率的追加效果」設定。"
+        "notes": "攻擊必定會命中（Move 表 SureHit，命中率 0）。「減少此招式的所有次數」以 spendsAllUses 表示。「減少的次數越多，威力就越大」遊戲資料沒有倍率，照 PoMaTools：×(1 + 減少的次數 × 5%)，減少 108 次是 ×6.4（powerByUsesSpent）；減少的次數 = 出招前剩下的次數。「在１次的攻擊中剩餘次數減少１０８次時」= 出招前剩 108 次（onHit 在扣次數之前，所以用 usesLeft 108），讓命中的對手陷入畏縮、混亂和束縛。降低特防 20% 的追加效果依「有機率的追加效果」設定。"
       },
       {
         "id": 10916,

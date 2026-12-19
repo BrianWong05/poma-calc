@@ -1571,7 +1571,9 @@
             if (pw.byOwnHp) v = pw.value * hpTier(u.hpPct);
             // 「威力隨招式計量槽提升Ｎ」：選擇招式時每格計量槽 perGauge（Bulbapedia Power Flux：格數 × 等級 / 100），只算整格
             if (pw.perGauge) v = Math.min(pw.cap ?? Infinity, pw.perGauge * gaugeBars);
-            push(v, pw.byOwnHp ? `${p.name}（剩餘 HP ${+u.hpPct.toFixed(2)}%）` : pw.perGauge ? `${p.name}（計量槽 ${gaugeBars} 格）` : p.name);
+            // 「自己的下次物理招式威力增強提高得越多，…威力就提高得越多」：每階 perBoost，沒有上限（PoMaTools BoostScaling）；看這一擊用掉之前的階數
+            if (pw.perBoost) v = pw.perBoost * u.upNext[pw.boost];
+            push(v, pw.byOwnHp ? `${p.name}（剩餘 HP ${+u.hpPct.toFixed(2)}%）` : pw.perGauge ? `${p.name}（計量槽 ${gaugeBars} 格）` : pw.perBoost ? `${p.name}（下次${CAT_ZH[pw.boost]}威力增強 ${u.upNext[pw.boost]} 階）` : p.name);
           }
         }
       }
@@ -1615,6 +1617,12 @@
         const mult = 1 + unit.upNext[move.powerByBoost];
         modifier *= mult;
         modParts.push(`依下次威力增強提升威力 ×${mult.toFixed(2)}`);
+      }
+      if (move.powerByUsesSpent) {   // 「減少此招式的所有次數。減少的次數越多，威力就越大」：這一擊用掉的次數 = 出招前剩下的次數（倍率照 PoMaTools）
+        const n = move.uses - (unit.uses[move.id] || 0);
+        const mult = 1 + n * move.powerByUsesSpent;
+        modifier *= mult;
+        modParts.push(`減少 ${n} 次 ×${mult.toFixed(2)}`);
       }
       if (move.powerByFoeHits) {   // 「每受到１次招式攻擊威力提升」；最少照開放條件要被打的次數算（還沒被打過時的試算、對手不出招時）
         const { perHit, cap } = move.powerByFoeHits;
