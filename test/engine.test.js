@@ -8728,4 +8728,38 @@ t('每次攻擊命中都判定（perHit）：瑪俐（學院）平均次數無�
   assert.deepStrictEqual([rolls([], false), rolls([cell], false), rolls([], true)], [3, 4, 5]);
 });
 
+t('「每次攻擊命中時」的效果照連續攻擊的次數判定：阿馴（英雄）的全神貫注 4 次，超級進化後 5 次', () => {
+  const boost = (lucky, mega, moveId = 42) => {
+    const st = fxBattle('10099400000', { lucky }), u = st.units[0];
+    if (mega) E.megaEvolve(st, u);
+    const before = u.upNext.sync;
+    useMove(st, moveId);
+    return u.upNext.sync - before;
+  };
+  const gain = (mega, moveId) => boost('ex99032801', mega, moveId) - boost(undefined, mega, moveId);
+  assert.deepStrictEqual([gain(false), gain(true), gain(false, 370)], [4, 5, 1]);   // 370 近身戰不是連續招式
+});
+
+t('「每次攻擊命中時」的機率效果：黃瓜香 命中時招式計量槽增加４ 平常判定 3 次，３次以上化 4 次', () => {
+  const pair = realPair('10199000000'), at = name => pair.grid.find(c => c.name === name).cell;
+  const rolls = grid => {
+    const st = fxBattle('10199000000', { grid, config: { chanceAssume: 'apply' } });
+    return useMove(st, 331).events.filter(e => e.includes('［命中時招式計量槽增加４］')).length;
+  };
+  const gauge = at('命中時招式計量槽增加４'), more = at('連續招式次數３次以上化');
+  assert.deepStrictEqual([rolls([gauge]), rolls([gauge, more])], [3, 4]);
+});
+
+t('隊友的「每次攻擊命中時」效果看出招那對拍組的連續次數', () => {
+  const userId = '10007100000', user = realPair(userId), maxCell = user.grid.find(c => c.name === '種子機關槍：連續招式次數最大化').cell;
+  const base = realPair('10199000000'), minCell = base.grid.find(c => c.name === '連續招式次數３次以上化').cell;
+  const ally = { ...base, id: 'ally', passives: [...base.passives, { id: 1, name: '測試每下', desc: '', triggers: [{ on: 'teamAttackHit', do: [{ op: 'gauge', n: 1, perHit: true }] }] }] };
+  const fired = (userGrid, allyGrid) => {
+    const st = battle(user, { team: [{ pairId: userId, level: 150, moveLevel: 5, grid: userGrid }, { pairId: 'ally', level: 150, moveLevel: 5, grid: allyGrid }, null],
+      pairs: { [userId]: user, ally }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+    return useMove(st, 331).events.filter(e => e.includes('［測試每下］')).length;
+  };
+  assert.deepStrictEqual([fired([], []), fired([maxCell], []), fired([], [minCell])], [3, 5, 3]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

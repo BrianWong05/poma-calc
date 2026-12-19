@@ -877,7 +877,7 @@
       // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
       if (ef.perHit) {
         const { perHit, ...single } = ef;
-        const hits = Math.floor(avgHits(hitRange(state, actor, baseCtx.move)));
+        const hits = Math.floor(avgHits(hitRange(state, baseCtx.actor || actor, baseCtx.move)));   // 次數看出招的拍組（被動可能是隊友的）
         for (let i = 0; i < hits; i++) applyEffects(state, actor, [single], baseCtx);
         continue;
       }
