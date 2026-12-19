@@ -637,15 +637,17 @@ function initial() {
     const o = M.actionsOf(E.buildUnit(PAIRS[t.pairId], t, i)).find(x => x.attack && x.move.group === 'move');
     if (o) d.actions.push({ slot: i, key: o.key, target: 'center', crit: '0' });
   });
-  return { ...d, fromSim };
+  return d;
 }
 
 // 對手和我方的卡片預設收起，只顯示摘要
 const S = { open: { foe: null, ally: null }, det: {}, undo: null };
 // 沒有擲骰種子的行動（開頁預設的、舊存檔的）照它現在是第幾筆補上，之後刪除或移動別筆也不會重抽
 function adopt(d) { Object.assign(S, d); S.seq = 0; S.actions.forEach((a, i) => { a.id = ++S.seq; if (a.seed == null) a.seed = i; }); }
-const pack = () => JSON.stringify(Object.fromEntries(DATA.map(k => [k, S[k]])));
-let freshSnap = null;    // 「一開始的樣子」存起來的字串；和現在一樣就不用存，也不用重設
+const packOf = d => JSON.stringify(Object.fromEntries(DATA.map(k => [k, d[k]])));
+const pack = () => packOf(S);
+let freshSnap = null;    // 「一開始的樣子」存起來的字串；和現在一樣就不用存
+const blankSnap = packOf(shape(null));   // 全部清空的樣子；和現在一樣就不用重設
 let savedSnap = null, saveFailed = false, focusNext = null;
 {
   const stored = readJSON(KEY);
@@ -667,12 +669,14 @@ function undo() {
   S.undo = null;
   adopt(shape(JSON.parse(u.before)));
   // adopt() 照順序重新編號，放回來的那一筆是第 at + 1 號
-  focusNext = u.where === 'top' ? (pack() === freshSnap ? 'battle:mode' : 'reset') : u.where === 'team' ? 'teams' : u.where === 'pick' ? 'team:pick' : u.where === 'del' ? `act:${u.at + 1}:del` : 'acts:clear';
+  focusNext = u.where === 'top' ? (pack() === blankSnap ? 'battle:mode' : 'reset') : u.where === 'team' ? 'teams' : u.where === 'pick' ? 'team:pick' : u.where === 'del' ? `act:${u.at + 1}:del` : 'acts:clear';
   render();
 }
 const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, S.undo.text),
   h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: undo }, '復原')) : null);
-const reset = () => undoable('top', () => (S.fromSim ? '已全部重設，隊伍是對戰模擬器現在存的那一隊。' : '已全部重設。'), () => { adopt(initial()); freshSnap = pack(); });
+// 重設＝全部清空：隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。
+// 比較中只清正在編輯的方案，另一個方案留著（不要的話按「結束比較」）
+const reset = () => undoable('top', () => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。'), () => adopt(shape(null)));
 
 // ── 分享連結 ──
 // 存檔的內容壓縮後放在網址 # 後面：index.html#share=<base64url>。# 後面的字不會送到伺服器。
@@ -1850,9 +1854,11 @@ function setComparison(next) {
   } catch {}
   render();
 }
+// comparison 存的是沒在編輯的那一個
+function editingPlan() { return comparison?.name === 'A' ? 'B' : 'A'; }
 
 function comparePanel(R) {
-  const current = comparison?.name === 'A' ? 'B' : 'A';
+  const current = editingPlan();
   const snapshot = () => ({ name: current, data: JSON.parse(pack()), total: R.total });
   if (!comparison) return h('button', { type: 'button', class: 'btn', 'data-fk': 'compare',
     title: '保留目前方案 A，複製一份編輯方案 B', onclick: () => {
@@ -1906,7 +1912,7 @@ function draw(failed) {
   if (shareIn?.error && shareIn.snap !== snap) shareIn = null;
   // 分頁顯示時（窄於 60rem）「全部重設」放在標題右邊，切到哪個分頁都看得到；寬版照舊放在「對手」那一行最右邊
   const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
-  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === freshSnap, onclick: reset }, '全部重設');
+  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === blankSnap, onclick: reset }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   let R;
   try {
@@ -1981,7 +1987,7 @@ function draw(failed) {
       shareDone(),
       luckRow(R),
       legacyBoostNotice(),
-      actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, '還沒有行動。加一筆就會算出傷害。'),
+      actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
       undoNote('acts'));
   const dock = h('div', { class: 'action-dock' },
