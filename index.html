@@ -49,7 +49,7 @@ input.inp.share-url { flex: 1 1 100%; font-family: var(--font-body); text-align:
 .sec-h .reset-all { margin-inline-start: auto; }
 .top-acts { display: flex; gap: var(--space-2xs); }
 /* 「清空」和「分享」一起換行，靠右 */
-.acts-tools { display: flex; gap: var(--space-2xs); }
+.acts-tools { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 /* 手機：「行動」的說明文字放第二行，「清空」才不會自己佔一行 */
 @media (max-width: 39.99rem) { .acts-h > .sec-note { order: 1; flex-basis: 100%; } .acts-h > .acts-tools { margin-inline-start: auto; } }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
@@ -434,7 +434,8 @@ button.hex:focus-visible::before { inset: 4px; }
 
 .act.is-folded { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
 .act-summary { border: 0; background: transparent; cursor: pointer; padding: 0; flex: 1 1 10rem; display: flex; align-items: center; gap: var(--space-xs); min-width: 0; text-align: start; min-height: var(--ctl-h); }
-.act-summary span { flex: 1; overflow-wrap: anywhere; }
+.act-summary > span { flex: 1; overflow-wrap: anywhere; }
+.is-folded > .face { --face: 2rem; flex: none; }
 .act-summary b { color: var(--color-accent); }
 .is-folded .tools { margin-left: auto; }
 .act.highlight { outline: 2px solid var(--color-accent); outline-offset: -2px; }
@@ -508,8 +509,13 @@ button.hex:focus-visible::before { inset: 4px; }
 .drop-after { box-shadow: 0 4px var(--color-accent); }
 .top-acts { display: flex; gap: var(--space-3xs); }
 .comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2xs); margin-top: var(--space-xs); }
+.damage-difference { grid-column: 1 / -1; font-variant-numeric: tabular-nums; text-align: center; }
 .comparison .line { grid-column: 1 / -1; justify-content: space-between; color: var(--color-muted); }
-.plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; background: var(--color-card); color: var(--color-ink); border: 1px solid var(--color-rule); border-radius: var(--radius-row); padding: .625rem; cursor: pointer; font-size: var(--text-sm); }
+.plan-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.plan-close { position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 44px; background: transparent; border: 0; border-radius: var(--radius-row); cursor: pointer; color: var(--color-muted); font-size: 1.4rem; }
+.plan-close:is(:hover, :focus-visible) { background: radial-gradient(circle, var(--close-bg, #fee2e2) 12px, transparent 13px); color: #dc2626; }
+:root[data-theme="dark"] .plan-close:is(:hover, :focus-visible) { --close-bg: rgb(239 68 68 / 20%); color: #fca5a5; }
+.plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; background: var(--color-card); color: var(--color-ink); border: 1px solid var(--color-rule); border-radius: var(--radius-row); padding: .625rem 42px .625rem .625rem; cursor: pointer; font-size: var(--text-sm); }
 .plan[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--color-accent); color: var(--color-accent); }
 .plan b { font: 1.4rem var(--font-display); overflow-wrap: anywhere; }
 .plan small { color: var(--color-muted); }
@@ -1694,9 +1700,10 @@ function actRow(R, s, idx) {
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
   const action = S.actions[idx];
-  const folded = !!action.fold;
+  const folded = simpleActions ? editingAction !== action : !!action.fold;
   const fold = () => {
-    if (folded) delete action.fold;
+    if (simpleActions) editingAction = folded ? action : null;
+    else if (folded) delete action.fold;
     else action.fold = true;
     focusNext = `act:${a.id}:fold`;
     render();
@@ -1706,6 +1713,7 @@ function actRow(R, s, idx) {
   const copy = () => {
     const duplicate = { ...structuredClone(action), id: ++S.seq, seed: newSeed() };
     delete duplicate.fold;
+    if (simpleActions) editingAction = duplicate;
     S.actions.splice(idx + 1, 0, duplicate);
     focusNext = `act:${duplicate.id}:copy`;
     render();
@@ -1741,6 +1749,7 @@ function actRow(R, s, idx) {
   if (folded) {
     const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
     return h('li', { class: 'act card is-folded' },
+      h('div', { class: 'face', 'aria-hidden': 'true' }, face),
       h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
         h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? '（等待攻擊）' : '', s.warn.length ? '（注意）' : ''),
         attacks ? h('b', null, fmt(sum)) : null), tools);
@@ -1870,6 +1879,16 @@ function setComparison(next) {
 function editingPlan() { return comparison?.name === 'A' ? 'B' : 'A'; }
 
 // R＝null：正在編輯的方案算不出來，面板照樣顯示，還能切到另一個方案或結束比較
+function damageDifference(a, b) {
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return '';
+  const delta = Math.round(b) - Math.round(a);
+  if (!delta) return '兩方案總傷害相同';
+  const sign = delta > 0 ? '+' : '−';
+  const pct = Math.abs(delta) * 100 / a;
+  const percent = !a ? '' : pct < 0.05 ? '（變化小於 0.1%）' : `（${sign}${pct.toFixed(1)}%）`;
+  return `B 相較 A：${sign}${fmt(Math.abs(delta))}${percent}`;
+}
+
 function comparePanel(R) {
   const current = editingPlan();
   const snapshot = () => ({ name: current, data: JSON.parse(pack()) });
@@ -1879,37 +1898,62 @@ function comparePanel(R) {
       setComparison(snapshot());
     } }, 'A/B 比較');
 
+  function loadOtherPlan() {
+    adopt(shape(comparison.data));
+    S.det = {};
+    S.open = { foe: null, ally: null };
+    S.undo = null;
+  }
   function option(name) {
     const active = name === current;
     const plan = active ? { data: S, total: R?.total } : { data: comparison.data, total: otherTotal() };
-    return h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
+    const select = h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
       'aria-pressed': String(active), onclick: () => {
         if (active) return;
         const saved = snapshot();
-        adopt(shape(comparison.data));
-        S.det = {};
-        S.open = { foe: null, ally: null };
-        S.undo = null;
+        loadOtherPlan();
         setComparison(saved);
       } },
       h('span', null, '方案 ' + name, active ? ' · 編輯中' : ''),
       h('b', null, plan.total == null ? '算不出來' : fmt(plan.total)), h('small', null, plan.data.actions.length + ' 筆行動'));
+    const label = '移除方案 ' + name;
+    const close = h('button', { type: 'button', class: 'plan-close', title: label, 'aria-label': label,
+      onclick: () => confirmRemoval(name, close) }, '×');
+    return h('div', { class: 'plan-wrap' }, select, close);
   }
   const different = S.mode !== comparison.data.mode;
+  const difference = different || !R ? '' : current === 'A'
+    ? damageDifference(R.total, otherTotal()) : damageDifference(otherTotal(), R.total);
+  const controls = h('div', { class: 'line' });
+  const hint = h('small', null, different ? '兩個方案的對戰模式不同' : '總傷害比較・點選方案切換編輯');
+  function confirmRemoval(remove, trigger) {
+    const keep = remove === current ? comparison.name : current;
+    // 內嵌預覽可能封鎖 window.confirm，直接在比較列確認。
+    const cancel = h('button', { type: 'button', class: 'btn', onclick: () => {
+      controls.replaceChildren(hint);
+      trigger.focus();
+    } }, '取消');
+    controls.replaceChildren(
+      h('small', null, `結束比較後將保留方案 ${keep}，移除方案 ${remove}。`),
+      h('div', { class: 'line' }, cancel,
+        h('button', { type: 'button', class: 'btn is-main', onclick: () => {
+          focusNext = 'compare';
+          if (remove === current) loadOtherPlan();
+          setComparison(null);
+        } }, `保留方案 ${keep} 並結束比較`)));
+    cancel.focus();
+  }
+  controls.append(hint);
   return h('section', { class: 'comparison', 'aria-label': '方案比較' },
     option('A'), option('B'),
-    h('div', { class: 'line' },
-      h('small', null, different ? '兩個方案的對戰模式不同' : '總傷害比較・點選方案切換編輯'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'compare:end', onclick: () => {
-        if (confirm('保留方案 ' + current + ' 並結束比較？另一個方案將會移除。')) {
-          focusNext = 'compare';
-          setComparison(null);
-        }
-      } }, '結束比較')));
+    difference && h('strong', { class: 'damage-difference' }, difference),
+    controls);
 }
 
 const compact = matchMedia('(width < 60rem)');
 let panel = 'foes';
+const panelScroll = new Map();
+let simpleActions = false, editingAction = null;
 compact.addEventListener('change', render);
 function render() {
   try { draw(); } catch (err) { draw(err); }
@@ -1944,6 +1988,7 @@ function draw(failed) {
   const canAct = R.units.some(u => u && !u.ko);
   function appendAction(add) {
     add(R);
+    if (simpleActions) editingAction = S.actions.at(-1);
     render();
     revealAction(S.actions.length - 1);
   }
@@ -1993,6 +2038,12 @@ function draw(failed) {
       h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
         h('div', { class: 'acts-tools' },
+          h('button', { type: 'button', class: simpleActions ? 'btn is-main' : 'btn', 'data-fk': 'acts:simple',
+            'aria-pressed': String(simpleActions), onclick: () => {
+              simpleActions = !simpleActions;
+              editingAction = null;
+              render();
+            } }, '精簡模式'),
           h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
           // 複製好了按鈕本身也變色，手指按的地方就看得到
           window.CompressionStream ? h('button', { type: 'button', class: shareOut?.copied ? 'btn is-main' : 'btn', 'aria-label': shareOut?.copied ? '已複製。再複製一次這個計算的分享連結' : '複製這個計算的分享連結', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share', onclick: share }, shareOut?.copied ? '已複製' : '分享') : null),
@@ -2013,9 +2064,11 @@ function draw(failed) {
     [['foes', '對手設定'], ['allies', '我方隊伍'], ['actions', '行動計算']].map(([key, label]) =>
       h('button', { type: 'button', 'data-fk': 'panel:' + key, 'aria-pressed': String(panel === key),
         onclick: () => {
+          if (panel === key) return;
+          panelScroll.set(panel, window.scrollY);
           panel = key;
           render();
-          window.scrollTo(0, 0);
+          window.scrollTo({ top: panelScroll.get(key) ?? 0, behavior: 'instant' });
         } }, label)));
   if (compact.matches) {
     settings.hidden = panel === 'actions';
