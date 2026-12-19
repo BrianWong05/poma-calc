@@ -1427,7 +1427,11 @@
       case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
       case 'statUpTotal': return STAT_KEYS.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」
       case 'firstUse': return !ctx.notFirst;
-      case 'usesLeft': { const m = unit.moves.find(x => x.id === c.moveId); return !!m && m.uses > 0 && m.uses - (unit.uses[c.moveId] || 0) === (c.n || 0); }
+      case 'usesLeft': {   // 剩下的次數 = n；有 max 時是 max 以下（不管是使出還是被動扣掉的）
+        const m = unit.moves.find(x => x.id === c.moveId);
+        const left = m?.uses > 0 ? m.uses - (unit.uses[c.moveId] || 0) : null;
+        return left != null && (c.max != null ? left <= c.max : left === (c.n || 0));
+      }
       case 'zone': return state.field.zone && (!c.type || state.field.zone.type === c.type);
       case 'noWeather': return !state.field.weather;
       case 'sunny': return !!state.field.weather && state.field.weather.key === 'sunny';
@@ -2357,6 +2361,7 @@
       }
     }
     u.casts = u.casts || {}; u.casts[move.id] = (u.casts[move.id] || 0) + 1;
+    if (move.resetsCast != null) u.casts[move.resetsCast] = 0;   // 「在使出招式後，威力會恢復原狀」：那一招的使用次數從 0 重新算
     if (move.lockedUntilTeamSync || move.lockedUntilOwnSync || move.lockedUntilOwnMove) u.open[move.id] = false;
     if (kind === 'move' || kind === 'trainer') {
       u.hasUsedMove = true;
