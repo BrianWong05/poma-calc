@@ -8887,4 +8887,42 @@ t('小菘（2024春季）鬥魂冰柱墜擊：使出後冰柱墜擊的次數歸�
   assert.deepStrictEqual(boosts(), ['冰柱墜擊使用過1次以上']);
 });
 
+const LYSANDRE_SS = '10196100000', MILO = '10248000000';   // 美極套裝弗拉達利、亞洛
+
+t('美極套裝弗拉達利 高溫水炮：下次特殊招式威力增強的階數 = 對手場上灼傷的寶可夢數', () => {
+  for (const burned of [['center'], ['left', 'right'], ['left', 'center', 'right']]) {
+    const st = squad([LYSANDRE_SS]), u = st.units[0];
+    for (const pos of burned) st.enemies[pos].status.burn = { until: Infinity, acts: Infinity };
+    st.gauge = 6;
+    E.act(st, { slot: 0, kind: 'move', moveId: 6008, target: 'center' });
+    assert.strictEqual(u.upNext.spec, burned.length, burned.join());
+  }
+  const st = squad([LYSANDRE_SS]);   // 倒下的對手不在場上
+  for (const pos of ['left', 'center']) st.enemies[pos].status.burn = { until: Infinity, acts: Infinity };
+  st.enemies.left.ko = true; st.gauge = 6;
+  E.act(st, { slot: 0, kind: 'move', moveId: 6008, target: 'center' });
+  assert.strictEqual(st.units[0].upNext.spec, 1);
+  const hit = squad([LYSANDRE_SS]);   // 這一擊打倒的灼傷對手也不算（打完才數）
+  for (const pos of ['left', 'center']) hit.enemies[pos].status.burn = { until: Infinity, acts: Infinity };
+  hit.enemies.left.hp = 1; hit.gauge = 6;
+  E.act(hit, { slot: 0, kind: 'move', moveId: 6008, target: 'center' });
+  assert.deepStrictEqual([hit.enemies.left.ko, hit.units[0].upNext.spec], [true, 1]);
+});
+
+t('亞洛 毅力對決：隊友使出拍組極巨化招式後也發動，自己極巨化時只發動一次', () => {
+  // 比較有沒有這個被動：我方全體下次物理招式威力增強 +2、拍組招式所需行動數 −1
+  const after = (ids, slot, withPassive) => {
+    const st = squad(ids), milo = st.units[ids.indexOf(MILO)];
+    if (!withPassive) milo.passives = milo.passives.filter(p => p.name !== '毅力對決');
+    st.syncCd = 5;
+    E.act(st, { slot, kind: 'max', target: 'center' });
+    return [st.units.filter(Boolean).map(u => u.upNext.phys), st.syncCd];
+  };
+  for (const [ids, slot] of [[[BEA_SCHOOL, MILO], 0], [[MILO], 0]]) {
+    const [[withUp, withCd], [withoutUp, withoutCd]] = [after(ids, slot, true), after(ids, slot, false)];
+    assert.deepStrictEqual(withUp.map((n, i) => n - withoutUp[i]), withUp.map(() => 2), ids.join());
+    assert.strictEqual(withCd - withoutCd, -1, ids.join());
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -544,6 +544,7 @@
         ...actor.stages, syncBoost: actor.upNext.sync, syncBuff: state.syncBuff,
         hitTargets: ctx.hitTargets?.length || 0, spentGauge: ctx.spentGauge ?? 0, spentBoost: ctx.spentBoost ?? 0,
         allyPairs: state.units.filter(alive).length,   // 「場上的我方拍組每１對」：還在場上的我方拍組，自己也算
+        burnedFoes: Object.values(state.enemies).filter(e => !e.ko && statusOrState(e, state.t).includes('burn')).length,   // 「對手的場地上陷入灼傷狀態的寶可夢」
       };
       return (ef.sign || 1) * (ef.mul || 1) * clamp((values[ef.scale] || 0) + (ef.offset || 0), 0, ef.cap);
     }
@@ -2412,6 +2413,7 @@
       state.teamMaxUsed = true; u.maxUsed = true;
       for (const o of state.units) if (o) for (const m of o.moves) if (m.lockedUntilTeamSync === 'max') o.open[m.id] = true;
       fire(state, u, 'afterMax', ctx);
+      fireAll(state, 'teamMax', ctx);
     } else if (kind === 'trainer') {
       fire(state, u, 'afterTrainer', ctx);
       for (const o of state.units) if (o && o !== u) fire(state, o, 'allyTrainer', ctx);
