@@ -403,8 +403,9 @@ window.PairPicker = (() => {
     10126900000: 'May_0382_5',
     10282100000: 'Ball_Guy_0101_5',
   };
-  const pairIcon = (h, pair) => pairIcons[pair?.id]
-    ? h('img', { src: `data/pokemon/${pairIcons[pair.id]}.png`, alt: '' })
+  const pairIconSrc = pair => (pairIcons[pair?.id] ? `data/pokemon/${pairIcons[pair.id]}.png` : null);
+  const pairIcon = (h, pair) => pairIconSrc(pair)
+    ? h('img', { src: pairIconSrc(pair), alt: '' })
     : null;
 
   // 體系圖示來自 https://pomatools.site/assets/images/icon_role_*.png；物理／特殊攻擊型共用同一個
@@ -552,5 +553,5 @@ window.PairPicker = (() => {
     }
   }
 
-  return { create: pairPicker, icon: pairIcon, roleIcon, exRoleIcon };
+  return { create: pairPicker, icon: pairIcon, iconSrc: pairIconSrc, roleIcon, exRoleIcon };
 })();
