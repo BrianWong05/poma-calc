@@ -8874,12 +8874,15 @@ t('小勝（2024春季）強力打嗝：看文柚果剩下的次數，小小偷�
 
 t('小菘（2024春季）鬥魂冰柱墜擊：使出後冰柱墜擊的次數歸零，威力回到原本', () => {
   const st = squad([CANDICE_SP24]), u = st.units[0], buddy = u.moves.find(m => m.id === 6047);
-  const boosts = () => E.calcDamage(st, u, buddy, 'center', { forceCrit: false }).lines.flat().join(' ').match(/冰柱墜擊使用過\d次以上/g) || [];
-  const use = id => { st.gauge = 6; useAny(st, id); };
+  const labels = lines => lines.flat().join(' ').match(/冰柱墜擊使用過\d次以上/g) || [];
+  const boosts = () => labels(E.calcDamage(st, u, buddy, 'center', { forceCrit: false }).lines);
+  const use = id => { st.gauge = 6; return useAny(st, id); };
   use(556); use(556);
-  assert.deepStrictEqual(boosts(), ['冰柱墜擊使用過1次以上', '冰柱墜擊使用過2次以上']);
-  use(6047);
+  const twice = ['冰柱墜擊使用過1次以上', '冰柱墜擊使用過2次以上'];
+  assert.deepStrictEqual(boosts(), twice);
+  assert.deepStrictEqual(labels(use(6047).hits[0].d.lines), twice);   // 這一擊自己還帶著加成
   assert.deepStrictEqual(boosts(), []);
+  assert.strictEqual(u.casts[556], 2);   // 使用次數本身不歸零（ownActions、replaces、動畫時間看的是這個）
   use(556);
   assert.deepStrictEqual(boosts(), ['冰柱墜擊使用過1次以上']);
 });
