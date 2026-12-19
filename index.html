@@ -530,6 +530,17 @@ button.hex:focus-visible::before { inset: 4px; }
 .damage-plot svg { display: block; width: 100%; height: 8rem; stroke: var(--color-accent); stroke-width: 2.5; fill: none; }
 .plot-marker { position: absolute; transform: translate(-50%, -50%); width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-card); }
 .analysis-body input { width: 100%; margin: 0; accent-color: var(--color-accent); }
+.workflow { margin-block: var(--space-2xs); }
+.workflow .btn, .batch-editor .btn { padding-inline: var(--space-xs); font-size: var(--text-sm); }
+.build-drawer[open] { flex-basis: 100%; min-width: 0; }
+.build-drawer[open] summary { background: var(--color-fill); }
+.build-body, .build-list, .batch-editor { display: grid; gap: var(--space-2xs); }
+.build-body, .batch-editor { padding: var(--space-xs); margin-top: var(--space-2xs); }
+.build-list b, .build-body input { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.build-list { max-height: 40vh; overflow: auto; }
+.batch-row { display: flex; gap: var(--space-xs); align-items: center; min-height: var(--ctl-h); border-top: 1px solid var(--color-rule); cursor: pointer; }
+.batch-row input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--color-accent); }
+.batch-row:has(:checked) { color: var(--color-accent); background: var(--color-fill); }
 </style>
 </head>
 <body>
@@ -670,26 +681,135 @@ let savedSnap = null, saveFailed = false, focusNext = null;
   savedSnap = pack();
 }
 
-// 一次清掉很多東西的動作（全部重設、清空行動、套用隊伍）可以復原，直到下一次改動為止
+// 大量變更後就地顯示復原提示，下一次編輯後仍可從工具列回溯。
 function undoable(where, text, change, at) {
   const before = pack();
   change();
-  S.undo = { where, text: typeof text === 'function' ? text() : text, before, after: pack(), at };
+  batch = null;
+  if (before === pack()) { render(); return; }
+  S.undo = { where, text: typeof text === 'function' ? text() : text, after: pack(), at };
   focusNext = 'undo';
   render();
 }
-function undo() {
-  const u = S.undo;
+// Each live plan has its own bounded edit history. Switching plans does not add an edit.
+const histories = new Map();
+let batch = null;
+function editHistory() {
+  const key = editingPlan();
+  if (!histories.has(key)) histories.set(key, { past: [], future: [], current: savedSnap });
+  return histories.get(key);
+}
+function recordEdit(snap) {
+  const log = editHistory();
+  if (log.current === snap) return;
+  log.past.push(log.current);
+  if (log.past.length > 50) log.past.shift();
+  log.current = snap;
+  log.future.length = 0;
+}
+function travel(redo) {
+  const log = editHistory();
+  const from = redo ? log.future : log.past;
+  if (!from.length) return;
+  (redo ? log.past : log.future).push(log.current);
+  const data = JSON.parse(from.pop());
+  adopt(shape(data));
+  log.current = pack();
+  S.det = {};
   S.undo = null;
-  adopt(shape(JSON.parse(u.before)));
-  // adopt() 照順序重新編號，放回來的那一筆是第 at + 1 號
-  focusNext = u.where === 'top' ? (pack() === blankSnap ? 'battle:mode' : 'reset') : u.where === 'team' ? 'teams' : u.where === 'pick' ? 'team:pick' : u.where === 'del' ? `act:${u.at + 1}:del` : 'acts:clear';
+  batch = editingAction = null;
   render();
 }
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.isComposing || e.altKey || !(e.metaKey || e.ctrlKey) ||
+      e.target.closest('input,textarea,select,[contenteditable],dialog')) return;
+  const key = e.key.toLowerCase();
+  if (key !== 'z' && key !== 'y') return;
+  e.preventDefault();
+  travel(e.shiftKey || key === 'y');
+});
+
+const buildsKey = 'poma-calc-builds-v1';
+function workflow() {
+  const log = editHistory();
+  const note = h('span', { class: 'note', role: 'status' });
+  const input = h('input', { class: 'inp', maxlength: 60, placeholder: '配置名稱', 'aria-label': '配置名稱' });
+  const list = h('div', { class: 'build-list' });
+  const read = () => arr(readJSON(buildsKey)).filter(b => typeof b?.name === 'string' && Array.isArray(b.data?.team) && Array.isArray(b.data.actions));
+  function write(items, message) {
+    try { localStorage.setItem(buildsKey, JSON.stringify(items)); }
+    catch { note.textContent = '無法寫入瀏覽器，請檢查儲存權限或剩餘空間。'; return; }
+    input.value = '';
+    note.textContent = message;
+    refresh();
+  }
+  function refresh() {
+    const items = read();
+    list.replaceChildren(...items.map(({ name, data }) => {
+      let confirming = false;
+      const remove = h('button', { type: 'button', class: 'btn', onclick: () => {
+        if (!confirming) { confirming = true; remove.textContent = '確認刪除'; return; }
+        write(read().filter(b => b.name !== name), '已刪除「' + name + '」');
+      } }, '刪除');
+      return h('div', { class: 'line' }, h('b', null, name), h('small', null, data.actions.length + ' 筆行動'),
+        h('button', { type: 'button', class: 'btn', onclick: () => {
+          S.det = {}; S.open = { ally: null, foe: null }; batch = editingAction = null;
+          undoable('top', '已載入「' + name + '」', () => adopt(shape(data)));
+        } }, '載入'), remove);
+    }));
+  }
+  const save = h('button', { type: 'button', class: 'btn is-main', onclick: () => {
+    const name = input.value.trim(), items = read();
+    if (!name || items.some(b => b.name === name)) {
+      note.textContent = name ? '名稱已使用，請換一個名稱。' : '請輸入名稱。';
+      input.focus(); return;
+    }
+    write([{ name, data: JSON.parse(pack()) }, ...items], '已儲存「' + name + '」');
+  } }, '儲存');
+  const drawer = h('details', { class: 'build-drawer', ontoggle: e => { if (e.target.open) refresh(); } },
+    h('summary', { class: 'btn' }, '配置存檔'),
+    h('div', { class: 'card build-body' }, h('small', null, '將目前方案的對戰、隊伍、裝備與行動存到此瀏覽器。'),
+      h('div', { class: 'line' }, input, save), note, list));
+  return h('div', { class: 'line workflow' },
+    h('button', { type: 'button', class: 'btn', 'data-fk': 'history:undo', disabled: !log.past.length, title: 'Ctrl / ⌘ Z', onclick: () => travel(false) }, '↶ 復原'),
+    h('button', { type: 'button', class: 'btn', 'data-fk': 'history:redo', disabled: !log.future.length, title: 'Ctrl / ⌘ Shift Z', onclick: () => travel(true) }, '↷ 重做'), drawer);
+}
+
+function batchEditor(R) {
+  const chosen = S.actions.filter(a => batch.has(a));
+  const targets = S.actions.filter((a, i) => batch.has(a) && !a.foe && R.steps[i].opt?.pickFoe);
+  function apply(change, count = chosen.length) {
+    editingAction = null;
+    undoable('acts', `已批次編輯 ${count} 筆行動。`, change);
+  }
+  const all = chosen.length === S.actions.length;
+  return h('div', { class: 'batch-editor card' },
+    h('div', { class: 'line' },
+      h('button', { type: 'button', class: 'btn', onclick: () => { batch = new Set(all ? [] : S.actions); render(); } }, all ? '取消全選' : '全選'),
+      h('span', null, '已選 ' + chosen.length + ' 筆'),
+      h('button', { type: 'button', class: 'btn', disabled: !chosen.length, onclick: () => apply(() => {
+        const copies = chosen.map(a => ({ ...structuredClone(a), id: ++S.seq, seed: newSeed() }));
+        S.actions.splice(S.actions.indexOf(chosen.at(-1)) + 1, 0, ...copies);
+      }) }, '複製所選'),
+      h('button', { type: 'button', class: 'btn', disabled: !chosen.length, onclick: () => apply(() => {
+        S.actions = S.actions.filter(a => !batch.has(a));
+      }) }, '刪除所選')),
+    h('div', { class: 'line' }, h('small', null, '更改單體目標（' + targets.length + ' 筆）'),
+      POS.filter(p => R.foes[p].present).map(p => h('button', { type: 'button', class: 'btn', disabled: !targets.length,
+        onclick: () => apply(() => targets.forEach(a => { a.target = p; }), targets.length) }, '打' + POS_ZH[p]))),
+    R.steps.map((s, i) => {
+      const a = S.actions[i];
+      return h('label', { class: 'batch-row' }, h('input', { type: 'checkbox', checked: batch.has(a), 'data-fk': 'batch:' + i,
+        onchange: e => { if (e.target.checked) batch.add(a); else batch.delete(a); render(); } }),
+        (i + 1) + '・' + (a.foe ? '對手' + POS_ZH[a.foe] : R.units[a.slot]?.name) + '・' + (s.opt?.name || '未選招式') +
+        (s.opt?.pickFoe ? ' → ' + POS_ZH[a.target || 'center'] : ''));
+    }));
+}
+
 const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, S.undo.text),
-  h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: undo }, '復原')) : null);
+  h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: () => travel(false) }, '復原')) : null);
 // 重設＝全部清空：隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。
-// 比較中只清正在編輯的方案，另一個方案留著（不要的話按「結束比較」）
+// 比較中只清正在編輯的方案，另一個方案留著（按 × 選擇移除哪一份）
 const reset = () => undoable('top', () => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。'), () => adopt(shape(null)));
 
 // ── 分享連結 ──
@@ -1979,8 +2099,15 @@ function otherTotal() {
   return otherCache.result?.total ?? null;
 }
 
-function setComparison(next) {
+function setComparison(next, keep = editingPlan()) {
+  batch = editingAction = null;
+  if (!next) {
+    const kept = histories.get(keep);
+    histories.clear();
+    if (kept) histories.set('A', kept);
+  }
   comparison = next;
+  editHistory().current = pack();
   try {
     if (next) sessionStorage.setItem(compareKey, JSON.stringify(next));
     else sessionStorage.removeItem(compareKey);
@@ -2051,7 +2178,7 @@ function comparePanel(R) {
         h('button', { type: 'button', class: 'btn is-main', onclick: () => {
           focusNext = 'compare';
           if (remove === current) loadOtherPlan();
-          setComparison(null);
+          setComparison(null, keep);
         } }, `保留方案 ${keep} 並結束比較`)));
     cancel.focus();
   }
@@ -2083,6 +2210,7 @@ function draw(failed) {
   const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
   const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === blankSnap, onclick: reset }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
+  recordEdit(snap);
   let R;
   try {
     if (failed) throw failed;
@@ -2090,15 +2218,17 @@ function draw(failed) {
   } catch (err) {
     // 算不出來的狀態不存進計算器存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設。
     // 比較中從這裡切到另一個方案的話，這一份照樣留在這個分頁當另一個方案（顯示「算不出來」）
-    app.replaceChildren(h('div', { class: 'page' }, top(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
+    app.replaceChildren(h('div', { class: 'page' }, top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
   }
+  if (!S.actions.length) batch = null;
   // 刪掉一筆之後，復原的提示放在那一筆原來的位置
-  const actRows = R.steps.map((s, i) => actRow(R, s, i));
+  const actRows = batch ? [] : R.steps.map((s, i) => actRow(R, s, i));
   if (S.undo?.where === 'del') actRows.splice(S.undo.at, 0, h('li', { class: 'act-gone' }, undoNote('del')));
   const settingsScroll = app.querySelector('.settings')?.scrollTop || 0;
   const canAct = R.units.some(u => u && !u.ko);
   function appendAction(add) {
+    batch = null;
     add(R);
     if (simpleActions) editingAction = S.actions.at(-1);
     render();
@@ -2107,7 +2237,7 @@ function draw(failed) {
   const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
   const header = [
     top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton : null)),
-    comparison && comparePanel(R), shareAsk(), undoNote('top'), undoNote('team'),
+    workflow(), comparison && comparePanel(R), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveNote];
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
@@ -2150,13 +2280,15 @@ function draw(failed) {
       h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
         h('div', { class: 'acts-tools' },
-          h('button', { type: 'button', class: simpleActions ? 'btn is-main' : 'btn', 'data-fk': 'acts:simple',
+          S.actions.length > 0 && h('button', { type: 'button', class: batch ? 'btn is-main' : 'btn', 'data-fk': 'acts:batch',
+            'aria-pressed': String(!!batch), onclick: () => { batch = batch ? null : new Set(); render(); } }, batch ? '退出批次' : '批次編輯'),
+          h('button', { type: 'button', class: simpleActions ? 'btn is-main' : 'btn', disabled: !!batch, 'data-fk': 'acts:simple',
             'aria-pressed': String(simpleActions), onclick: () => {
               simpleActions = !simpleActions;
               editingAction = null;
               render();
             } }, '精簡模式'),
-          h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
+          h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !!batch || !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
           // 複製好了按鈕本身也變色，手指按的地方就看得到
           window.CompressionStream ? h('button', { type: 'button', class: shareOut?.copied ? 'btn is-main' : 'btn', 'aria-label': shareOut?.copied ? '已複製。再複製一次這個計算的分享連結' : '複製這個計算的分享連結', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share', onclick: share }, shareOut?.copied ? '已複製' : '分享') : null),
         S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
@@ -2164,7 +2296,7 @@ function draw(failed) {
       luckRow(R),
       legacyBoostNotice(),
       R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)),
-      actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
+      batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
       undoNote('acts'));
   const dock = h('div', { class: 'action-dock' },
