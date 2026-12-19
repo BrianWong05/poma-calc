@@ -9029,4 +9029,24 @@ t('時間到了但還沒清掉的天氣、場地、領域和鬥陣（拍組招�
     [[true, false], [true, false], [true, false], [true, false], [true, false], [true, false], [true, false], [false, true], [true, false], [true, false]]);
 });
 
+t('馬力全開吧！（spentGauge）：用滿 3 條計量槽時我方全體下次計量槽消耗 0，不到 3 條沒有', () => {
+  const SS_BRENDAN = '10019100000';   // 美極套裝小悠
+  const use = gauge => {
+    const st = squad([SS_BRENDAN, '10090000000']);
+    st.gauge = gauge;
+    const spa = st.units.map(u => u && u.stages.spa);
+    E.act(st, { slot: 0, kind: 'trainer', moveId: 10191, target: 'center' });
+    return { st, got: [st.units[0].freeNext, st.units[1].freeNext, st.units[0].stages.spa - spa[0], st.units[1].stages.spa - spa[1]] };
+  };
+  assert.deepStrictEqual(use(3).got, [true, true, 4, 4]);
+  assert.deepStrictEqual(use(2.9).got, [false, false, 3, 3]);   // 只用了 2 條
+  // 隊友的下一招不用計量槽
+  const { st } = use(3);
+  st.gauge = 0;
+  const next = E.availableActions(st, 1).find(a => a.kind === 'move' && a.move.gauge > 0);
+  assert.strictEqual(next.cost, 0);
+  const r = E.act(st, { slot: 1, kind: 'move', moveId: next.move.id, target: 'center' });
+  assert.deepStrictEqual([r.waits, st.units[1].freeNext, st.units[0].freeNext], [0, false, true]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
