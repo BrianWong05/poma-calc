@@ -69911,7 +69911,8 @@
             ]
           }
         ],
-        "notes": "敵方受到相應分類傷害的額外倍率尚未模擬。"
+        "damageMultiplier": { "cat": "phys", "value": 1.2, "who": "allies" },
+        "notes": "「增加對手受到物理招式、物理拍組招式或物理拍組極巨化招式攻擊時造成的傷害」：遊戲資料沒有倍率，照 PoMaTools（DamageMultiplier 0.2，套用全隊）和 PasioNavi（independent_damage_multiplier，給予傷害 ×1.2）：自己在場上時，我方全體的物理攻擊傷害另外 ×1.2，不和威力加成相加；被動的物理追加傷害也乘（PasioNavi）。"
       }
     ],
     "saPassive": {
@@ -71347,7 +71348,8 @@
             ]
           }
         ],
-        "notes": "敵方受到相應分類傷害的額外倍率尚未模擬。"
+        "damageMultiplier": { "cat": "spec", "value": 1.2, "who": "allies" },
+        "notes": "「增加對手受到特殊招式、特殊拍組招式或特殊拍組極巨化招式攻擊時造成的傷害」：遊戲資料沒有倍率，照 PoMaTools（DamageMultiplier 0.2，套用全隊）和 PasioNavi（independent_damage_multiplier，給予傷害 ×1.2）：自己在場上時，我方全體的特殊攻擊傷害另外 ×1.2，不和威力加成相加；被動的特殊追加傷害也乘（PasioNavi）。"
       }
     ],
     "saPassive": {

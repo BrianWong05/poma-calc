@@ -8821,4 +8821,41 @@ t('小智的熱忱：打雷 +30%；極巨化・伸展台：下雨時拍組極巨
   assert.doesNotMatch(fxLines(st, moveOf(st, 847))['威力加算區'], /極巨化・伸展台/);
 });
 
+// ───── 另外相乘的傷害倍率（damageMultiplier，PoMaTools DamageMultiplier、PasioNavi independent_damage_multiplier） ─────
+const GHETSIS_SS = '10195100000', LYSANDRE_SS_ALT = '10196110000', BEA_SCHOOL = '10250800000';   // 美極套裝魁奇思、美極套裝弗拉達利（異裝）、彩豆（制服）
+const dmgLines = (st, slot, move) => Object.fromEntries(E.calcDamage(st, st.units[slot], move, 'center', { forceCrit: false }).lines);
+
+t('美極套裝魁奇思／美極套裝弗拉達利（異裝）：在場上時我方全體的物理／特殊攻擊另外 ×1.2，不進威力加算區', () => {
+  const st = squad([GHETSIS_SS, LYSANDRE_SS_ALT]), [ghetsis, lysandre] = st.units;
+  const mult = (slot, move) => dmgLines(st, slot, move)['倍率'];
+  for (const [slot, move] of [[0, ghetsis.moves.find(m => m.id === 6233)], [0, ghetsis.sync]]) {
+    assert.match(mult(slot, move), /纏繞了憎恨與雪的劍 ×1\.2/, move.name);
+    assert.doesNotMatch(mult(slot, move), /聚集了嫉妒火焰的勾玉/, move.name);
+    assert.doesNotMatch(dmgLines(st, slot, move)['威力加算區'], /纏繞了憎恨與雪的劍/, move.name);
+  }
+  for (const move of [lysandre.moves.find(m => m.id === 83), lysandre.sync]) {
+    assert.match(mult(1, move), /聚集了嫉妒火焰的勾玉 ×1\.2/, move.name);
+    assert.doesNotMatch(mult(1, move), /纏繞了憎恨與雪的劍/, move.name);
+  }
+  // 傷害正好多 20%（取整前相乘）
+  const avg = () => E.calcDamage(st, lysandre, lysandre.moves.find(m => m.id === 83), 'center', { forceCrit: false }).avg;
+  const boosted = avg();
+  lysandre.passives = lysandre.passives.map(p => p.damageMultiplier ? { ...p, damageMultiplier: undefined } : p);
+  assert.ok(Math.abs(boosted / avg() - 1.2) < 0.01, `${boosted} / ${avg()}`);
+});
+
+t('美極套裝魁奇思：隊友的物理拍組極巨化招式也 ×1.2；瀕死後沒有', () => {
+  const st = squad([BEA_SCHOOL, GHETSIS_SS]), bea = st.units[0];
+  assert.match(dmgLines(st, 0, bea.max)['倍率'], /纏繞了憎恨與雪的劍 ×1\.2/);
+  st.units[1].ko = true;
+  assert.doesNotMatch(dmgLines(st, 0, bea.max)['倍率'], /纏繞了憎恨與雪的劍/);
+});
+
+t('美極套裝弗拉達利（異裝）：隊友的特殊追加傷害也 ×1.2（PasioNavi 的追加傷害也乘）', () => {
+  const st = squad([DAWN_NY23, LYSANDRE_SS_ALT]);
+  st.gauge = 99;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 297, target: 'center' });
+  assert.match(Object.fromEntries(r.extra[0].d.lines)['倍率'], /聚集了嫉妒火焰的勾玉 ×1\.2/);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
