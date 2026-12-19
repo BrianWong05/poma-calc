@@ -8426,4 +8426,160 @@ t('青草滑梯（freeIf）：青草場地時不耗計量槽；其他場地、�
   }
 });
 
+// ── 盤點第一大項之 8：個別缺少的條件 ──
+const LARRY_S = '10304400000', MELA = '10320000000';
+const syncBoosts = st => st.units.filter(Boolean).map(u => u.upNext.sync || 0);
+
+t('青木（度假服）：我方能力真的提高時，被提高的那對拍組下次拍組招式威力增強+1（每個效果各一次）', () => {
+  let st = squad([LARRY_S, '10090000000']);
+  trainerMove(st, 13044);   // 我方全體 防禦+4、特防+4、命中率+1：3 個效果
+  assert.deepStrictEqual(syncBoosts(st), [3, 3]);
+  st = squad([LARRY_S, '10090000000']);
+  E.act(st, { slot: 1, kind: 'trainer', moveId: 19010, target: 'center' });   // 大吾的力量強化：只有大吾提高
+  assert.deepStrictEqual(syncBoosts(st), [0, 1]);
+  st = squad([LARRY_S, '10090000000']);
+  st.units[1].stages.atk = 6;   // 已到上限，沒有提高
+  E.act(st, { slot: 1, kind: 'trainer', moveId: 19010, target: 'center' });
+  assert.deepStrictEqual(syncBoosts(st), [0, 0]);
+  st = squad(['10090000000', LARRY_S]);   // 青木在第 2 格也一樣
+  trainerMove(st, 19010);
+  assert.deepStrictEqual(syncBoosts(st), [1, 0]);
+});
+
+t('青木（度假服）：「提高的幅度變成２倍」也算我方能力提高，有提高才算、每對拍組一次', () => {
+  const st = squad(['10160400000', LARRY_S, '10090000000']);
+  for (const u of st.units) { for (const k of Object.keys(u.stages)) u.stages[k] = 0; u.upNext.sync = 0; }   // 清掉上場時的提高
+  Object.assign(st.units[0].stages, { atk: 2, def: 1 });
+  st.units[2].stages.spe = 6;   // 已到上限，沒有變化
+  st.gauge = 99;
+  E.act(st, { slot: 0, kind: 'move', moveId: 6169, target: 'center' });
+  assert.deepStrictEqual(syncBoosts(st), [1, 0, 0]);
+});
+
+t('梅洛可 爆炎之魔法火焰：防禦降低越多拍組倒數減少越多（PasioNavi 對照表），之後降低的能力轉為提高', () => {
+  const cut = def => {
+    const st = duo(MELA);
+    Object.assign(st.units[0].stages, { spa: 2, def });
+    st.syncCd = 9; st.gauge = 99;
+    E.act(st, { slot: 0, kind: 'move', moveId: 6096, target: 'center' });
+    return 9 - 1 - st.syncCd;   // 扣掉行動本身的 1 次
+  };
+  assert.deepStrictEqual([0, -1, -2, -3, -4, -5, -6].map(cut), [0, 1, 1, 2, 2, 3, 3]);
+  const withLarry = stages => {
+    const st = squad([MELA, LARRY_S]);
+    Object.assign(st.units[0].stages, { spa: 2, ...stages });
+    st.gauge = 99;
+    return [st, E.act(st, { slot: 0, kind: 'move', moveId: 6096, target: 'center' })];
+  };
+  const [st, r] = withLarry({ def: -3, spe: -1 });
+  assert.deepStrictEqual([st.units[0].stages.def, st.units[0].stages.spe, st.units[0].stages.spa], [3, 1, 2]);
+  assert.ok(r.events.some(x => x.includes('防禦-3→+3、速度-1→+1')));
+  // 一次轉好幾項只算一次能力提高（另外 1 次是攻擊時閃避率提升）
+  assert.strictEqual(syncBoosts(st)[0] - syncBoosts(withLarry({})[0])[0], 1);
+});
+
+t('竹蘭 跺腳：上一次寶可夢招式沒命中時威力 ×2；道具不算也不中斷，命中後恢復', () => {
+  const st = duo('10091000000');
+  st.cfg.critAssume = 'miss';
+  const stomp = miss => { st.gauge = 99; return E.act(st, { slot: 0, kind: 'move', moveId: 660, target: 'center', miss }); };
+  const base = Number(powerLine(stomp().hits[0].d));
+  stomp(true);
+  trainerMove(st, 19010);
+  const after = stomp().hits[0].d;
+  assert.strictEqual(Number(powerLine(after)), base * 2);
+  assert.ok(after.lines.some(([k, v]) => k === '招式條件' && v.includes('上次招式失敗')));
+  assert.strictEqual(Number(powerLine(stomp().hits[0].d)), base);
+});
+
+t('小照 真打秘劍・千重濤：連續成功每次 +20%、最多 +60%；其他寶可夢招式或沒命中歸零，道具、拍組招式不中斷', () => {
+  const st = duo('10291000000');
+  st.cfg.critAssume = 'miss';
+  st.field.hazard = 'dark';
+  const go = (moveId, kind = 'move', miss) => { st.gauge = 99; return E.act(st, { slot: 0, kind, moveId, target: 'center', miss }); };
+  const blade = () => Number(powerLine(go(6031).hits[0].d));
+  const base = blade();
+  const ratio = () => +(blade() / base).toFixed(1);
+  assert.deepStrictEqual([ratio(), ratio(), ratio(), ratio()], [1.2, 1.4, 1.6, 1.6]);
+  go(845);
+  assert.strictEqual(blade(), base);
+  go(19000, 'trainer');
+  assert.strictEqual(ratio(), 1.2);
+  st.syncCd = 0; E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+  assert.strictEqual(ratio(), 1.4);
+  go(845, 'move', true);
+  assert.strictEqual(blade(), base);
+});
+
+t('小南（2023夏季）翱翔夜空吧！：防禦提高時攻擊也同等提高，防禦沒提高時攻擊不變', () => {
+  const atkAfter = def => { const st = duo('10030400000'); st.units[0].stages.def = def; trainerMove(st, 10304); return st.units[0].stages.atk; };
+  assert.deepStrictEqual([atkAfter(0), atkAfter(-2), atkAfter(3)], [0, 0, 3]);
+});
+
+t('蓋伊 日光束・四式：超級進化後不用日照也跳過等待直接攻擊', () => {
+  const solar = mega => {
+    const st = duo('10367000000');
+    st.field.circles.kalos_phys = { until: Infinity };
+    st.units[0].mega = mega; st.gauge = 99;
+    return E.act(st, { slot: 0, kind: 'move', moveId: 6217, target: 'center' }).hits.length > 0;
+  };
+  assert.deepStrictEqual([solar(false), solar(true)], [false, true]);
+});
+
+t('allyStatUp：擊中要害率不算、奪來的能力不算；自己的效果被「不但不會降低反而等量提高」轉成提高的算', () => {
+  const counter = { name: '測試青木', triggers: [{ on: 'allyStatUp', do: [{ op: 'upNext', cat: 'sync', who: 'actingAlly', n: 1 }] }] };
+  const own = (id, onUse) => ({ id, name: `招式${id}`, group: 'move', type: 'fighting', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse });
+  const moves = [own(901, [{ op: 'stat', who: 'self', stat: 'crit', n: 3 }]), own(902, [{ op: 'stat', who: 'self', stat: 'def', n: -1 }]), own(903, [{ op: 'stealRaises', who: 'opps' }])];
+  const boost = (moveId, passives) => {
+    const st = battle(testPair(moves[0], { moves, passives: [counter, ...passives] }), { config: { foeActs: false } });
+    st.enemies.center.stages.atk = 2;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return [st.units[0].upNext.sync || 0, st.units[0].stages.crit, st.units[0].stages.def, st.units[0].stages.atk];
+  };
+  assert.deepStrictEqual(boost(901, []), [0, 3, 0, 0]);
+  assert.deepStrictEqual(boost(902, [{ name: '反轉', reverseStatDrop: true }]), [1, 0, 1, 0]);
+  assert.deepStrictEqual(boost(902, []), [0, 0, -1, 0]);
+  assert.deepStrictEqual(boost(903, []), [0, 0, 0, 2]);
+});
+
+t('梅洛可 爆炎之魔法火焰：防禦沒有降低時不減拍組倒數，也不寫紀錄、不加動畫', () => {
+  const st = duo(MELA);
+  st.units[0].stages.spa = 2;
+  st.syncCd = 9; st.gauge = 99;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 6096, target: 'center' });
+  assert.deepStrictEqual([st.syncCd, r.events.some(e => e.includes('拍組倒數')), !!r.animParts?.parts?.syncCd], [8, false, false]);
+});
+
+t('梅洛可 爆炎之魔法火焰：防禦降低越多威力越大（PoMaTools 的倍率），用出招前的防禦階段', () => {
+  const power = def => {
+    const st = duo(MELA);
+    Object.assign(st.units[0].stages, { spa: 2, def });
+    const lines = fxLines(st, moveOf(st, 6096));
+    return [(lines['招式條件'] || '').match(/自己防禦降低 \d 階 ×[\d.]+/)?.[0] || '', lines['最終威力']];
+  };
+  assert.deepStrictEqual([0, 2, -1, -2, -3, -4, -5, -6].map(power), [['', '300'], ['', '300'],
+    ['自己防禦降低 1 階 ×1.17', '351'], ['自己防禦降低 2 階 ×1.33', '399'], ['自己防禦降低 3 階 ×1.50', '450'],
+    ['自己防禦降低 4 階 ×1.67', '501'], ['自己防禦降低 5 階 ×1.84', '552'], ['自己防禦降低 6 階 ×2.00', '600']]);
+  const dealt = def => {
+    const st = duo(MELA);
+    Object.assign(st.units[0].stages, { spa: 2, def });
+    st.gauge = 99;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 6096, target: 'center' });
+    return [r.hits[0].d.noCrit.avg, st.units[0].stages.def];
+  };
+  const [[plain], [boosted, after]] = [dealt(0), dealt(-6)];
+  assert.strictEqual(after, 6);   // 打完才把 −6 轉成 +6
+  assert.ok(Math.abs(boosted / plain - 2) < 0.01, `${boosted} / ${plain}`);
+});
+
+t('瑪俐（2021夏季）怎麼能輸吶！：防禦提高時特防同等提高，攻擊提高時速度同等提高', () => {
+  const after = (atk, def) => {
+    const st = duo('10245400000');
+    for (const k of Object.keys(st.units[0].stages)) st.units[0].stages[k] = 0;
+    Object.assign(st.units[0].stages, { atk, def });
+    trainerMove(st, 12454);
+    return [st.units[0].stages.spd, st.units[0].stages.spe];
+  };
+  assert.deepStrictEqual([after(2, 3), after(0, 0), after(-1, -2)], [[3, 2], [0, 0], [0, 0]]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

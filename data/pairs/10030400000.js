@@ -172,9 +172,20 @@
             "who": "self",
             "stat": "crit",
             "n": 3
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "atk",
+            "scale": "def",
+            "cap": 6,
+            "if": {
+              "k": "selfStatUp",
+              "stat": "def"
+            }
           }
         ],
-        "notes": "「當自己的防禦處於提高狀態時，會讓攻擊也同等提高」：引擎沒有「攻擊跟著防禦同步提高」的狀態，未模擬（沒有放進 onUse，沿用既有拍組檔對同類說明的作法）；命中率 +1、擊中要害率 +3 的數字取自 MoveAndPassiveSkillDigit。"
+        "notes": "「當自己的防禦處於提高狀態時，會讓攻擊也同等提高」：解讀為攻擊額外提高與目前防禦提升階級相同的階數（用 scale:def，上限 6），沿用「勝利的V！」（10004100000）、「揭開序幕吧！」（10158100000）的編碼。命中率 +1、擊中要害率 +3 的數字取自 MoveAndPassiveSkillDigit。"
       }
     ],
     "sync": {
@@ -1044,7 +1055,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 打擊型（物）（Trainer.role 0 = strikeP）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 輔助型取自 PoMaTools（meta.exRole 2，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2023-07-02 取自 PoMaTools 的 _startDate（1688277600000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null。",
       "被動「飛行屬性替換」與終極衝擊：Move 表的屬性是一般（type 1），被動把一般屬性的招式變成飛行屬性；引擎沒有屬性替換，已直接把終極衝擊編為飛行屬性。",
-      "「翱翔夜空吧！」是訓練家招式，不耗計量槽（gauge 0），使用次數 1 次，對象是自己；命中率 +1、擊中要害率 +3 階編入 onUse，「當自己的防禦處於提高狀態時，會讓攻擊也同等提高」引擎沒有對應狀態，未模擬；石盤上掛在它身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。",
+      "「翱翔夜空吧！」是訓練家招式，不耗計量槽（gauge 0），使用次數 1 次，對象是自己；命中率 +1、擊中要害率 +3 階編入 onUse，「當自己的防禦處於提高狀態時，會讓攻擊也同等提高」用 scale:def 加 selfStatUp def 編入（沿用 10004100000 的解讀）；石盤上掛在它身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。",
       "「守住」的下次傷害防禦狀態、「沙暴無效」「擊中要害無效」只影響我方受到的傷害，都未模擬；「中毒無效」「防禦下降無效」以 immune／statImmune 表示對手的招式或被動造成時擋下。",
       "「招式後招式計量槽增加３」40%、「招式後招式次數回復２」30% 依「有機率的追加效果」設定表示（預設當作沒發生）。「依防禦升幅威力提升」每階 5%、最多 30%，「依防禦升幅拍組招式↑」每階 16.7%、最多 100%，沿用其他拍組檔對同類被動的寫法，遊戲表沒有直接給倍率；「防禦提升時拍組招式威力提升３」用階級 × 10% = +30%（FORMAT.md 的規則）。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000426，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時賦予物理／特殊增強２。"
