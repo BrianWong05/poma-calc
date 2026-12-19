@@ -78,6 +78,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   gauge: 2,                         // Move.gaugeDrain
   uses: 0,                          // 0 = unlimited
   spendsAllUses: true,              // optional: 「減少此招式的所有次數」: one use spends every use that is left
+  powerByUsesSpent: 0.05,           // with spendsAllUses: 「減少的次數越多，威力就越大」: × (1 + uses spent × 0.05). Uses spent = the uses left before this use (PoMaTools)
   target: 'opp1' | 'oppAll' | 'self' | 'ally1' | 'allyAll' | 'allyField',
   critStage: 1,                     // only if the text says 容易擊中要害 (+1 crit stage)
   alwaysCrit: true,                 // only if the text says it always lands a critical hit
@@ -248,7 +249,7 @@ Chance-up passives (`statusChanceMultiplier`, `statDropChanceMultiplier`, `statU
 - 異常 = paralysis poison toxic burn sleep freeze; 妨害 = confusion flinch trap. 下降 covers `stat` with negative `n` on target/opps/hitTargets; 提升 covers positive `n` on the user's side.
 - Several sources add their increases (×2 and ×3 = ×4), including two tiles with the same name. The final chance is capped at 100%; below 100% the 「有機率的追加效果」 setting decides.
 
-PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target, byOwnHp, perGauge, syncPowerFlux }`
+PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target, byOwnHp, perGauge, syncPowerFlux, perBoost, boost }`
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages
 - Pasionavi sync scaling: `syncByTotalStages: "self"` sums positive ranks including critical-hit rate. `"enemy"` sums the current target’s drops. Both use `1 + min(total, 18) / 15`. For one stat, `powerByStatStage` with `statStageDivisor: 6` adds exactly one sixth per raised rank up to ×2.
 - Move power uses `powerByTargetDrops` to sum the listed stat drops on each target. By default, dropping all listed stats by six stages doubles power. A move can override this with `targetDropBonus: { perStage: 0.1, cap: 3 }` for a multiplier of `1 + min(3, drops × 0.1)` (精神強念・神識).
@@ -260,6 +261,7 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - `cat` / `type` / `moveId`: optional filters
 - per-tag team passives: `perTag: 0.1, tag: '格鬥', cap: 0.3` → value + 0.1 × (tag count − 1), capped
 - sync-buff scaling: `perSyncBuff: 0.05, cap: 0.5`
+- next-move boost scaling: `perBoost: 0.1, boost: 'phys'` (`'phys' | 'spec' | 'sync'`) adds perBoost × the passive owner's 下次…威力增強 stages, with no cap (PoMaTools BoostScaling). It reads the stages before this attack uses them up. 「自己的下次物理招式威力增強提高得越多，拍組招式的威力就提高得越多」
 - `cond`: see Cond
 - 「威力隨ＨＰ提升Ｎ」 (passive 130110RR): `value: N × 0.05, byOwnHp: true`. `value` is the bonus at full HP; above 50% HP counts half, 34–50% a quarter, below 34% nothing (the passive owner's HP; Bulbapedia HP Advantage, PoMaTools).
 - 「威力隨招式計量槽提升Ｎ」 (130105RR): `perGauge: N × 0.01`, bonus = perGauge × whole gauge bars when the move is chosen, before its cost is paid (Bulbapedia Power Flux). 「拍組招式威力隨招式計量槽提升」 (16013701): `scope: 'sync', syncPowerFlux: true` (Pasionavi). Add one sixth per whole bar (up to six) to the rounded percentage from other bonuses. Round the gauge percentage only for display.

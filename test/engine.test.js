@@ -8762,4 +8762,63 @@ t('隊友的「每次攻擊命中時」效果看出招那對拍組的連續次�
   assert.deepStrictEqual([fired([], []), fired([maxCell], []), fired([], [minCell])], [3, 5, 3]);
 });
 
+// ───── 缺少的倍率（照 PoMaTools） ─────
+t('依下次威力增強提升威力（perBoost）：黑連（冠軍）每階物理增強招式 +5%、拍組招式 +10%；赤紅（冠軍）看特殊增強；美極套裝弗拉達利（異裝）看拍組增強', () => {
+  const bonus = (id, boost, n, move) => { const st = fxBattle(id); st.units[0].upNext[boost] = n; return fxLines(st, move(st))['威力加算區']; };
+  const sync = st => st.units[0].sync;
+  assert.match(bonus('10014900000', 'phys', 3, st => moveOf(st, 846)), /新手老師的機智（下次物理招式威力增強 3 階） \+15%/);   // 特殊招式也看物理增強
+  assert.match(bonus('10014900000', 'phys', 3, sync), /新手老師的機智（下次物理招式威力增強 3 階） \+30%/);
+  assert.doesNotMatch(bonus('10014900000', 'spec', 3, sync), /新手老師的機智/);
+  assert.match(bonus('10000900000', 'spec', 4, sync), /真新的啟程（下次特殊招式威力增強 4 階） \+40%/);
+  assert.doesNotMatch(bonus('10000900000', 'spec', 4, st => moveOf(st, 59)), /真新的啟程/);   // 只有拍組招式
+  assert.match(bonus('10196110000', 'sync', 10, sync), /熊熊燃燒的信念之火（下次拍組招式威力增強 10 階） \+200%/);   // 沒有上限
+  assert.match(bonus('10196110000', 'sync', 10, sync), /下次拍組招式威力增強 10 階 \+100%/);   // 增強本身另外照算
+});
+
+t('黑連（冠軍）：物理招式看用掉之前的物理增強，打完增強歸零、加成跟著沒了', () => {
+  const st = fxBattle('10014900000');
+  st.units[0].upNext.phys = 2;
+  const r = useMove(st, 19);
+  assert.match(Object.fromEntries(r.hits[0].d.lines)['威力加算區'], /新手老師的機智（下次物理招式威力增強 2 階） \+10%/);
+  assert.strictEqual(st.units[0].upNext.phys, 1);   // 用掉 2 階，命中後被動再加 1 階
+  assert.match(fxLines(st, moveOf(st, 846))['威力加算區'], /新手老師的機智（下次物理招式威力增強 1 階） \+5%/);
+});
+
+t('洛茲的成就：鋼屬性寶可夢招式 +20%，不含其他屬性、拍組招式和極巨化招式', () => {
+  const st = fxBattle('10262000000'), bonus = mv => fxLines(st, mv)['威力加算區'];
+  assert.match(bonus(moveOf(st, 442)), /洛茲的成就 \+20%/);
+  for (const mv of [moveOf(st, 444), st.units[0].sync, st.units[0].max]) assert.doesNotMatch(bonus(mv), /洛茲的成就/, mv.name);
+});
+
+t('竹蘭（花岩怪）邪惡靈魂暗影球：威力 ×(1 + 減少次數 × 5%)，剩 108 次一次用完時讓對手畏縮、混亂和束縛', () => {
+  const st = tough(fxBattle('10091000002')), mv = moveOf(st, 6120), u = st.units[0];
+  assert.deepStrictEqual([fxLines(st, mv)['招式條件'], fxLines(st, mv)['最終威力']], ['減少 108 次 ×6.40', '691']);   // 108 × 6.4
+  u.uses[6120] = 76;   // 禍不單行回復 32 次之後
+  assert.deepStrictEqual([fxLines(st, mv)['招式條件'], fxLines(st, mv)['最終威力']], ['減少 32 次 ×2.60', '280']);
+  const kinds = ['flinch', 'confusion', 'trap'];
+  const hit = left => {
+    const b = tough(fxBattle('10091000002', { config: { chanceAssume: 'skip' } }));
+    useMove(b, 506);   // 開放條件：自己使出１次招式
+    b.units[0].uses[6120] = 108 - left;
+    b.gauge = 6;
+    useMove(b, 6120);
+    return [kinds.map(k => !!b.enemies.center.status[k]), b.units[0].uses[6120]];
+  };
+  assert.deepStrictEqual(hit(108), [[true, true, true], 108]);
+  assert.deepStrictEqual(hit(32), [[false, false, false], 108]);
+});
+
+t('小智的熱忱：打雷 +30%；極巨化・伸展台：下雨時拍組極巨化招式 +90%', () => {
+  let st = fxBattle('10264000000');
+  assert.match(fxLines(st, moveOf(st, 87))['威力加算區'], /小智的熱忱 \+30%/);
+  assert.doesNotMatch(fxLines(st, moveOf(st, 6001))['威力加算區'], /小智的熱忱/);
+  st = fxBattle('10106110000');
+  const max = () => fxLines(st, st.units[0].max)['威力加算區'];
+  st.field.weather = null;
+  assert.doesNotMatch(max(), /極巨化・伸展台/);
+  st.field.weather = { key: 'rain', ex: false, until: Infinity };
+  assert.match(max(), /極巨化・伸展台 \+90%/);
+  assert.doesNotMatch(fxLines(st, moveOf(st, 847))['威力加算區'], /極巨化・伸展台/);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
