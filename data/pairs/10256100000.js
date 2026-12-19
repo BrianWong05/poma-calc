@@ -154,7 +154,7 @@
         "requires": "anyField",
         "requiresLabel": "天氣、場地或領域其中之一生效時",
         "gaugeCostDownIf": {
-          "if": {
+          "cond": {
             "k": "zone",
             "type": "poison"
           },
