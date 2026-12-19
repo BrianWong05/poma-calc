@@ -420,8 +420,9 @@
     if (!alive(unit)) return;
     const seenTeamOnce = state._teamOnce || (state._teamOnce = new Set());
     for (const p of unit.passives) {
-      if (ctx.reentry && /首次上場時/.test(p.desc || '')) continue;
+      const skipOnReentry = ctx.reentry && /首次上場時/.test(p.desc || '');
       for (const tr of p.triggers || []) {
+        if (skipOnReentry && !tr.refireOnMega) continue;   // 說明同時有「首次上場時」和「上場時」：只有標了 refireOnMega 的「上場時」部分再發揮
         if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))) continue;
         if (tr.first && ctx.notFirst) continue;
         if (tr.firstMoveUse && ctx.notFirstMoveUse) continue;
