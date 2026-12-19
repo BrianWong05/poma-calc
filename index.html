@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="pair-picker.css">
 <style>
 /* Hallmark · macrostructure: Workbench · 沒有 hero：對手和我方設定 → 行動清單 → 底部每隻對手的累計和血條
@@ -19,16 +20,12 @@
  */
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5; -webkit-text-size-adjust: 100%; }
 button, select, input { font: inherit; color: inherit; }
 button { touch-action: manipulation; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.num { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
 
 .page { max-width: 100rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) 0 max(var(--space-sm), env(safe-area-inset-left)); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
-h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
 .lnk:hover { color: var(--color-ink); }
 .lnk:active { color: var(--color-focus); }
@@ -49,7 +46,7 @@ input.inp.share-url { flex: 1 1 100%; font-family: var(--font-body); text-align:
 .sec-h .reset-all { margin-inline-start: auto; }
 .top-acts { display: flex; gap: var(--space-2xs); }
 /* 「清空」和「分享」一起換行，靠右 */
-.acts-tools { display: flex; gap: var(--space-2xs); }
+.acts-tools { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 /* 手機：「行動」的說明文字放第二行，「清空」才不會自己佔一行 */
 @media (max-width: 39.99rem) { .acts-h > .sec-note { order: 1; flex-basis: 100%; } .acts-h > .acts-tools { margin-inline-start: auto; } }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
@@ -67,7 +64,6 @@ input.inp.share-url { flex: 1 1 100%; font-family: var(--font-body); text-align:
 @media (max-width: 39.99rem) { .rules > span:first-child { flex-basis: 100%; } }
 .rules .seg button { font-size: var(--text-sm); }
 .rules small { min-width: 0; font-size: var(--text-xs); color: var(--color-accent); }
-.card { border-radius: var(--radius-card); background: var(--color-card); box-shadow: 0 1px 2px var(--color-shadow); }
 .err { margin-top: var(--space-sm); color: var(--color-warn); }
 
 /* ── 控制項 ── */
@@ -105,9 +101,6 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 .chk input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
 .chk:hover { color: var(--color-accent); }
 .chk:has(input:disabled), .chk input:disabled { color: var(--color-muted); cursor: not-allowed; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ctl-h); padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-card); color: var(--color-ink); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.btn:hover { background: var(--color-fill); }
-.btn:active { background: var(--color-rule); }
 .btn:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
 .btn.is-main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .btn.is-main:hover, .btn.is-main:active { border-color: var(--color-focus); background: var(--color-focus); }
@@ -189,6 +182,7 @@ button.unit-h:active { background: var(--color-fill); }
 .unit-h[aria-expanded="true"] .chev { rotate: 180deg; }
 @media (max-width: 22.49rem) { .unit-h .sum { display: none; } }
 .unit.is-out .unit-h .nm { color: var(--color-muted); }
+.setting-label { font-size: var(--text-sm); color: var(--color-accent); }
 .unit-b { display: grid; gap: var(--space-2xs); padding: 0 var(--space-sm) var(--space-sm); }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-sm); }
 .facts { font-size: var(--text-sm); color: var(--color-muted); }
@@ -318,7 +312,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .tools > .t-wide { display: none; }
 @container (min-width: 48rem) {
   .tools > .t-wide { display: inline-flex; }
-  .tools > .t-more { display: none; }
+
   .tools .btn { width: 2rem; }
 }
 .tool-menu .action-option svg { flex: none; width: 1.125rem; height: 1.125rem; }
@@ -434,7 +428,8 @@ button.hex:focus-visible::before { inset: 4px; }
 
 .act.is-folded { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
 .act-summary { border: 0; background: transparent; cursor: pointer; padding: 0; flex: 1 1 10rem; display: flex; align-items: center; gap: var(--space-xs); min-width: 0; text-align: start; min-height: var(--ctl-h); }
-.act-summary span { flex: 1; overflow-wrap: anywhere; }
+.act-summary > span { flex: 1; overflow-wrap: anywhere; }
+.is-folded > .face { --face: 2rem; flex: none; }
 .act-summary b { color: var(--color-accent); }
 .is-folded .tools { margin-left: auto; }
 .act.highlight { outline: 2px solid var(--color-accent); outline-offset: -2px; }
@@ -508,8 +503,13 @@ button.hex:focus-visible::before { inset: 4px; }
 .drop-after { box-shadow: 0 4px var(--color-accent); }
 .top-acts { display: flex; gap: var(--space-3xs); }
 .comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2xs); margin-top: var(--space-xs); }
+.damage-difference { grid-column: 1 / -1; font-variant-numeric: tabular-nums; text-align: center; }
 .comparison .line { grid-column: 1 / -1; justify-content: space-between; color: var(--color-muted); }
-.plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; background: var(--color-card); color: var(--color-ink); border: 1px solid var(--color-rule); border-radius: var(--radius-row); padding: .625rem; cursor: pointer; font-size: var(--text-sm); }
+.plan-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.plan-close { position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 44px; background: transparent; border: 0; border-radius: var(--radius-row); cursor: pointer; color: var(--color-muted); font-size: 1.4rem; }
+.plan-close:is(:hover, :focus-visible) { background: radial-gradient(circle, var(--close-bg, #fee2e2) 12px, transparent 13px); color: #dc2626; }
+:root[data-theme="dark"] .plan-close:is(:hover, :focus-visible) { --close-bg: rgb(239 68 68 / 20%); color: #fca5a5; }
+.plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; background: var(--color-card); color: var(--color-ink); border: 1px solid var(--color-rule); border-radius: var(--radius-row); padding: .625rem 42px .625rem .625rem; cursor: pointer; font-size: var(--text-sm); }
 .plan[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--color-accent); color: var(--color-accent); }
 .plan b { font: 1.4rem var(--font-display); overflow-wrap: anywhere; }
 .plan small { color: var(--color-muted); }
@@ -517,6 +517,19 @@ button.hex:focus-visible::before { inset: 4px; }
   .top-acts .btn { padding-inline: .5rem; font-size: var(--text-sm); }
   .plan span { flex-basis: 100%; text-align: start; }
 }
+.comparison > .more { grid-column: 1 / -1; min-width: 0; }
+.diff-scroll { max-height: 42vh; overflow: auto; border-radius: var(--radius-row); }
+.diff-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; font-size: var(--text-sm); background: var(--color-card); }
+.diff-table :is(th, td) { padding: var(--space-2xs); border-bottom: 1px solid var(--color-rule); text-align: start; overflow-wrap: anywhere; }
+.diff-table thead { position: sticky; top: 0; background: var(--color-fill); }
+.analysis-body { display: grid; min-width: 0; gap: var(--space-2xs); padding: var(--space-sm); background: var(--color-card); border-radius: var(--radius-card); }
+.analysis-body strong:not(:first-child) { margin-top: var(--space-xs); }
+.stat-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3xs); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.stat-line b { color: var(--color-accent); }
+.damage-plot { position: relative; margin-inline: 8px; background: repeating-linear-gradient(to top, var(--color-rule) 0 1px, transparent 1px 25%); }
+.damage-plot svg { display: block; width: 100%; height: 8rem; stroke: var(--color-accent); stroke-width: 2.5; fill: none; }
+.plot-marker { position: absolute; transform: translate(-50%, -50%); width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-card); }
+.analysis-body input { width: 100%; margin: 0; accent-color: var(--color-accent); }
 </style>
 </head>
 <body>
@@ -533,6 +546,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/gym5.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
+<script src="calc-insights.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
@@ -947,14 +961,14 @@ function towerRules(R) {
 function foeCard(R, p) {
   const f = R.foes[p], o = currentFoes()[p], b = R.base.foes[p], { cats, defs } = R.profile;
   const open = S.open.foe === p;
-  const body = [h('div', { class: 'line' }, S.mode === 'gym' && chk(`foe:${p}:present`, '在場', f.present, v => { o.present = v; }),
+  const body = [h('strong', { class: 'setting-label' }, '常用設定'), h('div', { class: 'line' }, S.mode === 'gym' && chk(`foe:${p}:present`, '在場', f.present, v => { o.present = v; }),
     h('span', { class: 'facts' }, 'HP ', h('b', null, f.maxHp === Infinity ? '∞' : fmt(f.maxHp)), '　弱點 ', h('b', null, typeLabel(f.weak))))];
   if (f.present) {
     if (S.mode === 'tower' || S.mode === 'sparring') body.push(h('div', { class: 'facts' }, '防禦 ' + f.def + '　特防 ' + f.spd));
     if (Number.isFinite(f.maxHp)) body.push(h('div', { class: 'rowc' }, h('span', { class: 'lab' }, '開場時的 HP %'), numIn(`foe:${p}:hp`, `${POS_ZH[p]}開場時的 HP %`, o.hpPct == null ? 100 : o.hpPct, 1, 100, v => { o.hpPct = v; }, 0.1)));
     const reb = o.rebuff;
     const changed = ['def', 'spd', 'brkPhys', 'brkSpec', 'ailment', ...E.INTERFERENCE, ...M.STATES].filter(k => o[k] != null).length + Object.keys(reb).length;
-    body.push(more(`foe:${p}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
+    body.push(more(`foe:${p}:start`, '進階設定・開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
       const rows = [];
       const stage = (key, label, min, hint) => {
         const value = o[key] ?? b[key];
@@ -1064,6 +1078,7 @@ function allyCard(R, i) {
   const lucky = [['', '（無）'], ...Object.entries(E.LUCKY).filter(x => x[1]).map(([k, v]) => [k, v.name]), ...(pair.luckyExclusive || []).map(x => [x.key, '專屬：' + x.name])];
   const hpPassives = on => u.passives.filter(p => p.triggers?.some(t => t.on === on)).map(p => `「${p.name}」`).join('');
   const body = [
+    h('strong', { class: 'setting-label' }, '常用設定'),
     pairSel,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
     // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
@@ -1108,13 +1123,7 @@ function allyCard(R, i) {
       potentialPicker(h, 'fld', `ally:${i}:potential`, SLOT_ZH[i], slot.potential, potMax, v => { set('potential', v); render(); })),
     h('div', { class: 'line' }, chk(`ally:${i}:ex6`, '6★EX', !!slot.ex6, v => set('ex6', v)), pair.exRole ? chk(`ally:${i}:exRole`, 'EX 體系', !!slot.exRole, v => set('exRole', v)) : null),
     fld('幸運技能', sel(`ally:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, typeof slot.lucky === 'string' ? slot.lucky : '', lucky, v => set('lucky', v))),
-    gearImport(h, gearLabels, result => {
-      if (S.team[i] === slot) undoable('team', '已套用裝備至' + SLOT_ZH[i] + '。', () => Object.assign(slot, result));
-    }),
-    h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
-    h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => fld('額外' + t, numIn(`ally:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${t}`, ex[k] || 0, -999, 9999, v => { ex[k] = v; })))),
     h('p', { class: 'note' }, slot.ex6 ? '潛力是遊戲裡的「成長潛力」。6★EX 要先把 ★5 的 20 個用滿，所以已經算滿；6★EX 之後不能再用，這一欄固定是 0。' : `潛力是遊戲裡的「成長潛力」，這裡填 6★EX 以前總共用了幾個（0–${potMax}）。`),
-    h('p', { class: 'note' }, '額外能力值是裝備等另外加上去的數值。主題技能會自動計算，不用填在這裡。'),
   ]));
   body.push(more(`ally:${i}:grid`, '石盤', `${on.size} 格・能量 ${cells.filter(c => on.has(c.cell)).reduce((a, c) => a + (c.energy || 0), 0)}`, () => {
     const info = h('p', { class: 'hexinfo' });
@@ -1138,6 +1147,15 @@ function allyCard(R, i) {
     info,
     h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, t]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), t)))];
   }));
+  const overrides = [slot.gearPct, slot.gearSyncPct, ex.atk, ex.spa, ex.spe].filter(Boolean).length;
+  body.push(more(`ally:${i}:advanced`, '裝備', overrides ? `已修改 ${overrides} 項` : '招式加成與額外能力值', () => [
+    gearImport(h, gearLabels, result => {
+      if (S.team[i] === slot) undoable('team', '已套用裝備至' + SLOT_ZH[i] + '。', () => Object.assign(slot, result));
+    }),
+    h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
+    h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => fld('額外' + t, numIn(`ally:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${t}`, ex[k] || 0, -999, 9999, v => { ex[k] = v; })))),
+    h('p', { class: 'note' }, '額外能力值是裝備等另外加上去的數值。主題技能會自動計算，不用填在這裡。'),
+  ]));
   return h('article', { class: 'unit card', 'aria-label': `我方${SLOT_ZH[i]}` },
     unitHead('ally', i, SLOT_ZH[i], u.name, `${phys || !spec ? '攻擊' : '特攻'} ${fmt(stat(phys || !spec ? 'atk' : 'spa'))}`, open, formOf(R.startForms[i])), open ? h('div', { class: 'unit-b' }, body) : null);
 }
@@ -1550,7 +1568,7 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
 }
 
 // 行動卡工具列的圖示，線條跟導覽列一樣
-const TOOL_ICONS = { fold: 'm7 20 5-5 5 5M7 4l5 5 5-5', unfold: 'm7 15 5 5 5-5M7 9l5-5 5 5', copy: 'M8 8h13v13H8zM5 16H3V3h13v2',
+const TOOL_ICONS = { insert: 'M12 5v14M5 12h14', fold: 'm7 20 5-5 5 5M7 4l5 5 5-5', unfold: 'm7 15 5 5 5-5M7 9l5-5 5 5', copy: 'M8 8h13v13H8zM5 16H3V3h13v2',
   up: 'M12 19V5m-6 6 6-6 6 6', down: 'M12 5v14m-6-6 6 6 6-6', del: 'M6 6l12 12M18 6 6 18', more: 'M5 12h.01M12 12h.01M19 12h.01' };
 const withIcon = (el, name) => { el.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"><path d="${TOOL_ICONS[name]}"/></svg>`); return el; };
 function revealAction(index, highlight = false) {
@@ -1694,9 +1712,10 @@ function actRow(R, s, idx) {
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
   const action = S.actions[idx];
-  const folded = !!action.fold;
+  const folded = simpleActions ? editingAction !== action : !!action.fold;
   const fold = () => {
-    if (folded) delete action.fold;
+    if (simpleActions) editingAction = folded ? action : null;
+    else if (folded) delete action.fold;
     else action.fold = true;
     focusNext = `act:${a.id}:fold`;
     render();
@@ -1706,6 +1725,7 @@ function actRow(R, s, idx) {
   const copy = () => {
     const duplicate = { ...structuredClone(action), id: ++S.seq, seed: newSeed() };
     delete duplicate.fold;
+    if (simpleActions) editingAction = duplicate;
     S.actions.splice(idx + 1, 0, duplicate);
     focusNext = `act:${duplicate.id}:copy`;
     render();
@@ -1719,16 +1739,19 @@ function actRow(R, s, idx) {
   const foldWord = folded ? '展開' : '收合';
   const menuId = `act-menu-${a.id}`;
   const more = h('button', { type: 'button', class: 'btn is-icon t-more', 'aria-label': `第 ${idx + 1} 筆的更多動作`, title: '更多', popovertarget: menuId, 'data-fk': `act:${a.id}:more` });
-  // 打開時焦點放在第一項，上下鍵在三項之間移動
+  // 打開時焦點放在第一項，上下鍵切換項目
   const item = (icon, label, run, first) => withIcon(h('button', { type: 'button', class: 'action-option', autofocus: !!first, onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
   const menu = h('div', { id: menuId, class: 'action-menu tool-menu', popover: 'auto', role: 'group', 'aria-label': `第 ${idx + 1} 筆的更多動作`,
     onbeforetoggle: e => {
       if (e.newState !== 'open') return;
-      const r = more.getBoundingClientRect(), width = 176, below = innerHeight - r.bottom, above = below < 170 && r.top > below;
-      Object.assign(menu.style, { width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
+      const r = more.getBoundingClientRect(), width = 208, below = innerHeight - r.bottom, above = below < 250 && r.top > below;
+      Object.assign(menu.style, { maxHeight: `${Math.max(48, (above ? r.top : below) - 12)}px`, width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
         top: above ? 'auto' : `${r.bottom + 4}px`, bottom: above ? `${innerHeight - r.top + 4}px` : 'auto' });
     }, onkeydown: menuKeys() },
-    item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy), item('del', '刪除', del));
+    item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy),
+    s.alive.some(Boolean) && item('insert', '在這筆前插入我方行動', () => insertAction(idx, addAction)),
+    s.alive.some(Boolean) && POS.some(p => R.foes[p].present) && item('insert', '在這筆前插入對手行動', () => insertAction(idx, addFoeAction)),
+    item('del', '刪除', del));
   const tools = h('div', { class: 'tools' },
       S.actions.length > 1 && h('span', { class: 'grip', title: '拖曳調整順序', 'aria-hidden': 'true',
         onpointerdown: e => startSort(e, idx) }, '⠿'),
@@ -1741,6 +1764,7 @@ function actRow(R, s, idx) {
   if (folded) {
     const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
     return h('li', { class: 'act card is-folded' },
+      h('div', { class: 'face', 'aria-hidden': 'true' }, face),
       h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
         h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? '（等待攻擊）' : '', s.warn.length ? '（注意）' : ''),
         attacks ? h('b', null, fmt(sum)) : null), tools);
@@ -1787,6 +1811,95 @@ function actRow(R, s, idx) {
 }
 
 // ── 底部：每隻對手的累計 ──
+function damageChart(R) {
+  const { pairs, moves, points, total } = damageSeries(R.steps);
+  const bars = (data, label) => [...data].sort((a, b) => b[1] - a[1]).map(([key, value]) =>
+    h('div', null, h('div', { class: 'stat-line' }, h('span', null, label(key)), h('b', null, fmt(value), ' · ', pct(value / total))),
+      h('div', { class: 'bar' }, h('i', { style: 'width:' + pct(value / total) }))));
+  const graph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  graph.setAttribute('viewBox', '0 0 400 100');
+  graph.setAttribute('preserveAspectRatio', 'none');
+  graph.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS(graph.namespaceURI, 'polyline');
+  const coords = [[0, 98], ...points.map((p, i) => [400 * (i + 1) / points.length, 98 - 96 * p.total / (total || 1)])];
+  line.setAttribute('points', coords.join(' '));
+  line.setAttribute('vector-effect', 'non-scaling-stroke');
+  graph.append(line);
+  const marker = h('i', { class: 'plot-marker' });
+  const readout = h('output', { class: 'stat-line' });
+  function select(i) {
+    const point = points[i - 1];
+    marker.style.left = coords[i][0] / 4 + '%';
+    marker.style.top = coords[i][1] + '%';
+    readout.replaceChildren(h('span', null, point ? `第 ${i} 筆・${point.name} +${fmt(point.amount)}` : '開場'), h('b', null, '累計 ', fmt(point?.total ?? 0)));
+  }
+  select(points.length);
+  return h('div', { class: 'analysis-body' },
+    h('strong', null, '累積傷害'), readout,
+    h('div', { class: 'damage-plot' }, graph, marker),
+    h('input', { type: 'range', min: 0, max: points.length, value: points.length,
+      'aria-label': '檢視第幾筆行動的累積傷害', oninput: e => select(e.target.valueAsNumber) }),
+    h('div', { class: 'stat-line' }, h('span', null, '開場'), h('span', null, `第 ${points.length} 筆`)),
+    total ? [h('strong', null, '拍組傷害佔比'), bars(pairs, i => SLOT_ZH[i] + '・' + R.units[i]?.name),
+      h('strong', null, '招式與追加傷害佔比'), bars(moves, name => name)] : h('p', { class: 'note' }, '目前沒有造成傷害。'));
+}
+
+function planSettings(d, result) {
+  const battle = d.mode === 'gym' ? { leader: G.leaders.find(l => l.key === d.leader)?.name, round: d.round,
+    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
+    : d.mode === 'challenge' ? d.challenge : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
+    : { stage: M.SPARRING[d.sparring.stage]?.trainer };
+  const luck = luckCfg(d.config);
+  return { mode: d.mode, battle, config: { ...d.config, ...luck }, field: d.field, foes: currentFoes(d), allies: d.allies,
+    team: d.team.map(t => t && { ...t, grid: t.grid.map(cell => {
+      const grid = PAIRS[t.pairId]?.grid || [];
+      const index = grid.findIndex(c => c.cell === cell);
+      return index < 0 ? String(cell) : `第 ${index + 1} 格・${grid[index].name}`;
+    }) }),
+    actions: d.actions.map(({ id, fold, seed, key, crit, ...a }, i) => ({
+      ...a, key: result?.steps[i]?.opt?.name || key || '預設招式', crit: crit === '1',
+      seed: result?.steps[i]?.rolled ? seed : undefined,
+    })) };
+}
+
+function compareSettings(R, current) {
+  const here = planSettings(S, R), other = planSettings(shape(comparison.data), otherCache.result);
+  const changes = current === 'A' ? settingChanges(here, other) : settingChanges(other, here);
+  const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
+    team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
+    gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', moves:'招式',
+    leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', ruleSet:'規則組', rules:'特殊規則', seMode:'效果絕佳', weak:'弱點',
+    count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
+    weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時已觸發', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
+    ally:'我方目標', miss:'沒命中', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
+  const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
+  function label(path) {
+    return path.map((k, i) => {
+      if (i === 0 && k === 'actions') return '行動';
+      if (i === 1 && path[0] === 'actions') return `第 ${Number(k) + 1} 筆`;
+      if (i === 1 && ['team','allies'].includes(path[0])) return SLOT_ZH[k];
+      if (k === 'crit' && path[0] === 'actions' && i === 2) return '擊中要害';
+      return POS_ZH[k] || labels[k] || E.TYPE_ZH[k] || k;
+    }).join('・');
+  }
+  function value(k, v) {
+    if (v == null || v === '') return '—';
+    if (typeof v === 'boolean') return v ? '是' : '否';
+    if (k === 'rule') return E.RULE_ZH[v] || v;
+    if (k === 'pairId') return PAIRS[v]?.name || v;
+    if (k === 'lucky') return E.LUCKY[v]?.name || v;
+    if (k === 'slot' || k === 'ally') return SLOT_ZH[v] || v;
+    return modes[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] || M.TERRAIN[v] ||
+      ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || String(v);
+  }
+  return more('compare:changes', '設定差異', changes.length ? `${changes.length} 項` : '設定相同', () =>
+    changes.length ? h('div', { class: 'diff-scroll' }, h('table', { class: 'diff-table' },
+      h('thead', null, h('tr', null, ['設定','方案 A','方案 B'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', null, changes.map(([path, a, b]) => h('tr', null, h('th', { scope: 'row' }, label(path)),
+        h('td', null, value(path.at(-1), a)), h('td', null, value(path.at(-1), b))))))) :
+      h('p', { class: 'note' }, '兩個方案的設定相同。'));
+}
+
 function tally(R) {
   const present = POS.filter(p => R.foes[p].present);
   return h('footer', { class: 'tally', 'aria-label': '累計結果', 'aria-live': 'polite' },
@@ -1825,18 +1938,26 @@ function luckRow(R) {
 
 // 對手打單體時先當成打同一個位置的那一組，不在場就打第一組
 const hitSlot = (R, foe) => { const alive = R.units.map(u => !!u && !u.ko), i = POS.indexOf(foe); return alive[i] ? i : Math.max(0, alive.indexOf(true)); };
-function addFoeAction(R) {
-  const last = S.actions[S.actions.length - 1]?.foe, foe = last && R.foes[last].present ? last : R.foes.center.present ? 'center' : POS.find(p => R.foes[p].present);
-  S.actions.push({ id: ++S.seq, foe, slot: hitSlot(R, foe), key: '', seed: newSeed() });
+function insertAction(index, add) {
+  const prefix = S.actions.slice(0, index);
+  const before = runPlan({ ...S, actions: prefix });
+  add(before, index);
+  if (simpleActions) editingAction = S.actions[index];
+  render();
+  revealAction(index, true);
 }
-function addAction(R) {
-  const last = S.actions.filter(a => !a.foe).at(-1);
+function addFoeAction(R, index = S.actions.length) {
+  const last = S.actions[index - 1]?.foe, foe = last && R.foes[last].present ? last : R.foes.center.present ? 'center' : POS.find(p => R.foes[p].present);
+  S.actions.splice(index, 0, { id: ++S.seq, foe, slot: hitSlot(R, foe), key: '', seed: newSeed() });
+}
+function addAction(R, index = S.actions.length) {
+  const last = S.actions.slice(0, index).findLast(a => !a.foe);
   const alive = i => !!R.units[i] && !R.units[i].ko;
   const slot = last && alive(last.slot) ? last.slot : R.units.findIndex((u, i) => alive(i));
   if (slot < 0) return;
   // 換型態之後，上一筆的招式可能已經不在了：留空白＝新招式的第一個
   const again = last && last.slot === slot && M.actionsOf(R.units[slot]).some(o => o.key === last.key);
-  S.actions.push({ id: ++S.seq, slot, key: again ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
+  S.actions.splice(index, 0, { id: ++S.seq, slot, key: again ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
 }
 
 // 畫不出來（例如分享連結帶來的資料這一頁不認得）也和算不出來一樣停在錯誤頁，可以復原或全部重設
@@ -1848,14 +1969,14 @@ try {
   if (saved && ['A', 'B'].includes(saved.name) && Array.isArray(saved.data?.actions)) comparison = saved;
 } catch {}
 // 另一個方案的總傷害照它存著的資料算；同一個方案只算一次，換了方案才再算。算不出來是 null
-let otherCache = { plan: null, total: null };
+let otherCache = { plan: null, result: null };
 function otherTotal() {
   if (otherCache.plan !== comparison) {
-    let total = null;
-    try { total = runPlan(shape(comparison.data)).total; } catch {}
-    otherCache = { plan: comparison, total };
+    let result = null;
+    try { result = runPlan(shape(comparison.data)); } catch {}
+    otherCache = { plan: comparison, result };
   }
-  return otherCache.total;
+  return otherCache.result?.total ?? null;
 }
 
 function setComparison(next) {
@@ -1870,6 +1991,16 @@ function setComparison(next) {
 function editingPlan() { return comparison?.name === 'A' ? 'B' : 'A'; }
 
 // R＝null：正在編輯的方案算不出來，面板照樣顯示，還能切到另一個方案或結束比較
+function damageDifference(a, b) {
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return '';
+  const delta = Math.round(b) - Math.round(a);
+  if (!delta) return '兩方案總傷害相同';
+  const sign = delta > 0 ? '+' : '−';
+  const pct = Math.abs(delta) * 100 / a;
+  const percent = !a ? '' : pct < 0.05 ? '（變化小於 0.1%）' : `（${sign}${pct.toFixed(1)}%）`;
+  return `B 相較 A：${sign}${fmt(Math.abs(delta))}${percent}`;
+}
+
 function comparePanel(R) {
   const current = editingPlan();
   const snapshot = () => ({ name: current, data: JSON.parse(pack()) });
@@ -1879,37 +2010,62 @@ function comparePanel(R) {
       setComparison(snapshot());
     } }, 'A/B 比較');
 
+  function loadOtherPlan() {
+    adopt(shape(comparison.data));
+    S.det = { 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
+    S.open = { foe: null, ally: null };
+    S.undo = null;
+  }
   function option(name) {
     const active = name === current;
     const plan = active ? { data: S, total: R?.total } : { data: comparison.data, total: otherTotal() };
-    return h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
+    const select = h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
       'aria-pressed': String(active), onclick: () => {
         if (active) return;
         const saved = snapshot();
-        adopt(shape(comparison.data));
-        S.det = {};
-        S.open = { foe: null, ally: null };
-        S.undo = null;
+        loadOtherPlan();
         setComparison(saved);
       } },
       h('span', null, '方案 ' + name, active ? ' · 編輯中' : ''),
       h('b', null, plan.total == null ? '算不出來' : fmt(plan.total)), h('small', null, plan.data.actions.length + ' 筆行動'));
+    const label = '移除方案 ' + name;
+    const close = h('button', { type: 'button', class: 'plan-close', title: label, 'aria-label': label,
+      onclick: () => confirmRemoval(name, close) }, '×');
+    return h('div', { class: 'plan-wrap' }, select, close);
   }
   const different = S.mode !== comparison.data.mode;
+  const difference = different || !R ? '' : current === 'A'
+    ? damageDifference(R.total, otherTotal()) : damageDifference(otherTotal(), R.total);
+  const controls = h('div', { class: 'line' });
+  const hint = h('small', null, different ? '兩個方案的對戰模式不同' : '總傷害比較・點選方案切換編輯');
+  function confirmRemoval(remove, trigger) {
+    const keep = remove === current ? comparison.name : current;
+    // 內嵌預覽可能封鎖 window.confirm，直接在比較列確認。
+    const cancel = h('button', { type: 'button', class: 'btn', onclick: () => {
+      controls.replaceChildren(hint);
+      trigger.focus();
+    } }, '取消');
+    controls.replaceChildren(
+      h('small', null, `結束比較後將保留方案 ${keep}，移除方案 ${remove}。`),
+      h('div', { class: 'line' }, cancel,
+        h('button', { type: 'button', class: 'btn is-main', onclick: () => {
+          focusNext = 'compare';
+          if (remove === current) loadOtherPlan();
+          setComparison(null);
+        } }, `保留方案 ${keep} 並結束比較`)));
+    cancel.focus();
+  }
+  controls.append(hint);
   return h('section', { class: 'comparison', 'aria-label': '方案比較' },
     option('A'), option('B'),
-    h('div', { class: 'line' },
-      h('small', null, different ? '兩個方案的對戰模式不同' : '總傷害比較・點選方案切換編輯'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'compare:end', onclick: () => {
-        if (confirm('保留方案 ' + current + ' 並結束比較？另一個方案將會移除。')) {
-          focusNext = 'compare';
-          setComparison(null);
-        }
-      } }, '結束比較')));
+    difference && h('strong', { class: 'damage-difference' }, difference),
+    controls, R && otherCache.result && compareSettings(R, current));
 }
 
 const compact = matchMedia('(width < 60rem)');
 let panel = 'foes';
+const panelScroll = new Map();
+let simpleActions = false, editingAction = null;
 compact.addEventListener('change', render);
 function render() {
   try { draw(); } catch (err) { draw(err); }
@@ -1944,6 +2100,7 @@ function draw(failed) {
   const canAct = R.units.some(u => u && !u.ko);
   function appendAction(add) {
     add(R);
+    if (simpleActions) editingAction = S.actions.at(-1);
     render();
     revealAction(S.actions.length - 1);
   }
@@ -1993,6 +2150,12 @@ function draw(failed) {
       h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
         h('div', { class: 'acts-tools' },
+          h('button', { type: 'button', class: simpleActions ? 'btn is-main' : 'btn', 'data-fk': 'acts:simple',
+            'aria-pressed': String(simpleActions), onclick: () => {
+              simpleActions = !simpleActions;
+              editingAction = null;
+              render();
+            } }, '精簡模式'),
           h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
           // 複製好了按鈕本身也變色，手指按的地方就看得到
           window.CompressionStream ? h('button', { type: 'button', class: shareOut?.copied ? 'btn is-main' : 'btn', 'aria-label': shareOut?.copied ? '已複製。再複製一次這個計算的分享連結' : '複製這個計算的分享連結', 'aria-describedby': shareOut ? 'share-done' : null, 'data-fk': 'share', onclick: share }, shareOut?.copied ? '已複製' : '分享') : null),
@@ -2000,6 +2163,7 @@ function draw(failed) {
       shareDone(),
       luckRow(R),
       legacyBoostNotice(),
+      R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)),
       actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
       R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
       undoNote('acts'));
@@ -2013,9 +2177,11 @@ function draw(failed) {
     [['foes', '對手設定'], ['allies', '我方隊伍'], ['actions', '行動計算']].map(([key, label]) =>
       h('button', { type: 'button', 'data-fk': 'panel:' + key, 'aria-pressed': String(panel === key),
         onclick: () => {
+          if (panel === key) return;
+          panelScroll.set(panel, window.scrollY);
           panel = key;
           render();
-          window.scrollTo(0, 0);
+          window.scrollTo({ top: panelScroll.get(key) ?? 0, behavior: 'instant' });
         } }, label)));
   if (compact.matches) {
     settings.hidden = panel === 'actions';

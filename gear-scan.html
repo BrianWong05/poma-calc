@@ -6,16 +6,16 @@
 <link rel="stylesheet" href="tokens.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:var(--color-paper);color:var(--color-ink);font:var(--text-md)/1.6 var(--font-body)}
+body{margin:0;font-variant-numeric:tabular-nums;background:var(--color-paper);color:var(--color-ink);font:var(--text-md)/1.6 var(--font-body)}
 main{max-width:1120px;margin:auto;padding:24px 16px 80px}
 header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1,h2,h3,p{margin:0} h1{font-size:1.65rem} h2{font-size:1.1rem;overflow-wrap:anywhere} h3{font-size:1rem}
+h1,h2,h3,p{margin:0} h1{font:400 var(--text-display)/1.2 var(--font-display)} h2{font-size:1.1rem;overflow-wrap:anywhere} h3{font-size:1rem}
 small,p,a{color:var(--color-muted)} a{font-weight:bold}
-#drop,article{background:var(--color-card);border:1px solid var(--color-rule);border-radius:18px;padding:18px;margin:16px 0}
+#drop,article{background:var(--color-card);border:1px solid var(--color-rule);border-radius:var(--radius-card);box-shadow:0 1px 2px var(--color-shadow);padding:var(--space-sm);margin:16px 0}
 #drop{text-align:center;border:2px dashed var(--color-accent);padding:26px 14px}
 #drop.over,button:hover{background:var(--color-fill)}
-input,button,select{font:inherit;color:inherit;background:var(--color-card);border:1px solid var(--color-rule);border-radius:9px;min-width:0;padding:7px 9px}
-select,input{width:100%}button{cursor:pointer;font-weight:bold}
+input,button,select{font:inherit;color:inherit;background:var(--color-card);border:1px solid var(--color-rule);border-radius:var(--radius-row);min-height:var(--ctl-h);min-width:0;padding:7px 9px}
+select,input{width:100%}button{cursor:pointer;border-radius:var(--radius-pill)}
 .primary{background:var(--color-accent);color:var(--color-accent-ink);padding:10px 20px;margin-bottom:8px}
 .primary:hover{color:var(--color-accent)}
 button:disabled{opacity:.5;cursor:default}

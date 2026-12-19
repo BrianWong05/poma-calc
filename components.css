@@ -1,0 +1,9 @@
+/* 傷害計算、隊伍與裝備頁共用的基礎樣式 */
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
+.card { border-radius: var(--radius-card); background: var(--color-card); box-shadow: 0 1px 2px var(--color-shadow); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ctl-h); padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-card); color: var(--color-ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-fill); }
+.btn:active { background: var(--color-rule); }
