@@ -144,9 +144,10 @@
         "onHit": [
           {
             "op": "upNext",
-            "n": 3,
+            "n": 1,
             "cat": "phys",
-            "who": "self"
+            "who": "self",
+            "perHit": true
           }
         ],
         "lockedUntilOwnMove": true,
@@ -155,7 +156,7 @@
         },
         "requiresLabel": "超級進化後由同步招式取代",
         "hideWhenUnavailable": true,
-        "hitCount": 3
+        "hitRange": [2, 5]
       },
       {
         "id": 6227,
@@ -1371,7 +1372,7 @@
     },
     "notes": [
       "精確 HP、受傷減輕、部分隨機或防禦效果尚未模擬；石盤保留了未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "飛水手裡劍・疾風以三次命中估算。"
+      "飛水手裡劍・疾風連續攻擊 2～5 次，傷害用平均 3.5 次（hitRange）；「每次攻擊命中時」提高下次物理招式威力增強用 perHit，3 次（+3）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

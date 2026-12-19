@@ -3572,10 +3572,10 @@ t('計量槽消耗增加威力提升：攻擊招式 +50%／+90%，多用 1 條�
   }
 });
 
-t('連續招式次數最大化：２～５次的招式以 5 次計算，沒有這個效果時仍是 3 次', () => {
+t('連續招式次數最大化：２～５次的招式以 5 次計算，沒有這個效果時是平均 3.5 次', () => {
   const near = (on, off, moveId, id) => {
     const ratio = fxAvg(on, moveOf(on, moveId)) / fxAvg(off, moveOf(off, moveId));
-    assert.ok(Math.abs(ratio - 5 / 3) < 0.01, `${id} ${ratio}`);
+    assert.ok(Math.abs(ratio - 5 / 3.5) < 0.01, `${id} ${ratio}`);
   };
   near(...passivePair('10005000001', 13030201), 333, '科拿');
   for (const [id, moveId, moves] of [['10007100000', 331], ['10090400000', 333], ['10100900000', 799], ['10101420000', 331, [331]], ['10101420001', 331, [331]]]) {
@@ -3584,9 +3584,9 @@ t('連續招式次數最大化：２～５次的招式以 5 次計算，沒有�
   }
 });
 
-t('阿馴（英雄）：超級進化後被動換成「連續招式次數最大化」，飛彈針從 3 次變成 5 次', () => {
+t('阿馴（英雄）：超級進化後被動換成「連續招式次數最大化」，飛彈針從 3～5 次（平均 4 次）變成 5 次', () => {
   const hits = mega => { const st = fxBattle('10099400000'); if (mega) E.megaEvolve(st, st.units[0]); return fxLines(st, moveOf(st, 42))['連續攻擊']; };
-  assert.deepStrictEqual([hits(false), hits(true)], ['3 次', '5 次']);
+  assert.deepStrictEqual([hits(false), hits(true)], ['平均 4 次（3～5 次隨機）', '5 次']);
 });
 
 t('卡露妮（鎧甲）：神秘之劍和拍組招式看對手的防禦，不看特防', () => {
@@ -5580,18 +5580,19 @@ t('「封印狀態下我方使出招式攻擊命中Ｎ次時」：連續攻擊�
   assert.deepStrictEqual([shut(0), shut(1)], [true, false]);
 });
 
-t('命中次數：「連續攻擊２～５次」的招式照估算的次數算，次數最大化就算 5 次', () => {
+t('命中次數：「連續攻擊２～５次」的招式用平均次數無條件捨去（3 次，３次以上化 4 次），次數最大化就算 5 次', () => {
   const seen = {};
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
-    for (const m of p.moves) if (m.hitCount) {
+    for (const m of p.moves) if (m.hitRange) {
       const st = squad([p.id]);
       st.units[0].stages.atk = st.units[0].stages.spa = 1;
       useMove(st, m.id);
       seen[p.short] = st.units[0].teamHits;
     }
   }
-  assert.deepStrictEqual(seen, { '科拿': 5, '風露（2025夏季）': 3, '大吾（2020夏季）': 3, '共平（冠軍）': 3, '莎莉娜（2026週年慶）': 3, '瑪俐（學院）': 5, '彩豆（2022春季）': 3 });
+  assert.deepStrictEqual(seen, { '科拿': 5, '風露（2025夏季）': 3, '大吾（2020夏季）': 3, '共平（冠軍）': 3, '莎莉娜（2026週年慶）': 3, '瑪俐（學院）': 5, '彩豆（2022春季）': 3,
+    '卡魯穆（冠軍）': 3, '成也・大木': 3, '朝蜜': 3, '美極套裝阿塞蘿拉': 3, '黃瓜香': 3, '阿馴（英雄）': 4 });
 });
 
 t('使出後再次封印：珠貝（表演服）重新累計我方３次招式', () => {
@@ -5724,7 +5725,7 @@ t('瑪俐（學院）：有文柚果時連續攻擊 5 次，我方累計的命�
   const run = used => { const st = squad(['10245420000', '10048800001']); st.units[0].stages.atk = 1; st.units[0].uses[18500] = used; const r = useMove(st, 6117); return [st.units[1].teamHits, r.hits[0].d.noCrit.max]; };
   const [[hits, dmg], [fewer, less]] = [run(0), run(3)];
   assert.deepStrictEqual([hits, fewer], [5, 3]);
-  assert.ok(Math.abs(dmg / less - 5 / 3) < 0.001, `${dmg} / ${less}`);
+  assert.ok(Math.abs(dmg / less - 5 / 3.5) < 0.001, `${dmg} / ${less}`);
 });
 
 t('同步招式開放門檻、再次封印和提示文字', () => {
@@ -8687,6 +8688,78 @@ t('防禦狀態：等畏縮的期間被對手打掉時，再選碉堡是重新�
   const r = guardUp(st, 623);
   assert.ok(r.events.includes('米莫莎進入防禦狀態') && !r.events.includes('米莫莎解除了防禦狀態'), r.events.join(' / '));
   assert.strictEqual(u.uses[623], 2);
+});
+
+t('連續攻擊２～５次：每一下各自取整、各自封頂，再乘平均 3.5 次', () => {
+  const g = gearSetup({});
+  const calc = m => E.calcDamage(g.st, g.st.units[0], m, 'center', { forceCrit: false });
+  const one = calc(g.mv), many = calc({ ...g.mv, id: 53, hitRange: [2, 5] });
+  assert.deepStrictEqual([one.max, many.min, many.max], [10150, Math.round(one.min * 3.5), 35525]);
+  assert.strictEqual(Object.fromEntries(many.lines)['連續攻擊'], '平均 3.5 次（2～5 次隨機）');
+  g.st.units[0].base.atk = 30000;
+  assert.strictEqual(calc({ ...g.mv, id: 53, power: 1000, hitRange: [2, 5] }).max, Math.round(9999999 * 3.5));
+});
+
+t('連續招式次數３次以上化：２～５次變成 3～5 次，傷害用平均 4 次，命中次數算 4 次', () => {
+  for (const [id, moveId] of [['10003900000', 594], ['10016420000', 331], ['10199000000', 331], ['10245420000', 6117]]) {
+    const { cell } = realPair(id).grid.find(c => c.name.endsWith('連續招式次數３次以上化'));
+    const run = grid => {
+      const st = fxBattle(id, { grid }), u = st.units[0];
+      if (id === '10245420000') u.uses[18500] = 3;   // 瑪俐（學院）：文柚果用完，才不會固定 5 次
+      u.stages.atk = u.stages.spa = 1;
+      const move = moveOf(st, moveId), out = [fxAvg(st, move), fxLines(st, move)['連續攻擊']];
+      useMove(st, moveId);
+      return [...out, u.ownHits];
+    };
+    const [[on, onLine, onHits], [off, offLine, offHits]] = [run([cell]), run([])];
+    assert.ok(Math.abs(on / off - 4 / 3.5) < 0.01, `${id} ${on / off}`);
+    assert.deepStrictEqual([onLine, offLine, onHits, offHits], ['平均 4 次（3～5 次隨機）', '平均 3.5 次（2～5 次隨機）', 4, 3], id);
+  }
+});
+
+t('每次攻擊命中都判定（perHit）：瑪俐（學院）平均次數無條件捨去 3 次，３次以上化 4 次，有文柚果 5 次', () => {
+  const ID = '10245420000', { cell } = realPair(ID).grid.find(c => c.name === '連續招式次數３次以上化');
+  const rolls = (grid, berry) => {
+    const st = fxBattle(ID, { grid, config: { chanceAssume: 'apply' } }), u = st.units[0];
+    u.stages.atk = 1;
+    if (!berry) u.uses[18500] = 3;
+    return useMove(st, 6117).events.filter(e => e.includes('［小姐的騎術］')).length;
+  };
+  assert.deepStrictEqual([rolls([], false), rolls([cell], false), rolls([], true)], [3, 4, 5]);
+});
+
+t('「每次攻擊命中時」的效果照連續攻擊的次數判定：阿馴（英雄）的全神貫注 4 次，超級進化後 5 次', () => {
+  const boost = (lucky, mega, moveId = 42) => {
+    const st = fxBattle('10099400000', { lucky }), u = st.units[0];
+    if (mega) E.megaEvolve(st, u);
+    const before = u.upNext.sync;
+    useMove(st, moveId);
+    return u.upNext.sync - before;
+  };
+  const gain = (mega, moveId) => boost('ex99032801', mega, moveId) - boost(undefined, mega, moveId);
+  assert.deepStrictEqual([gain(false), gain(true), gain(false, 370)], [4, 5, 1]);   // 370 近身戰不是連續招式
+});
+
+t('「每次攻擊命中時」的機率效果：黃瓜香 命中時招式計量槽增加４ 平常判定 3 次，３次以上化 4 次', () => {
+  const pair = realPair('10199000000'), at = name => pair.grid.find(c => c.name === name).cell;
+  const rolls = grid => {
+    const st = fxBattle('10199000000', { grid, config: { chanceAssume: 'apply' } });
+    return useMove(st, 331).events.filter(e => e.includes('［命中時招式計量槽增加４］')).length;
+  };
+  const gauge = at('命中時招式計量槽增加４'), more = at('連續招式次數３次以上化');
+  assert.deepStrictEqual([rolls([gauge]), rolls([gauge, more])], [3, 4]);
+});
+
+t('隊友的「每次攻擊命中時」效果看出招那對拍組的連續次數', () => {
+  const userId = '10007100000', user = realPair(userId), maxCell = user.grid.find(c => c.name === '種子機關槍：連續招式次數最大化').cell;
+  const base = realPair('10199000000'), minCell = base.grid.find(c => c.name === '連續招式次數３次以上化').cell;
+  const ally = { ...base, id: 'ally', passives: [...base.passives, { id: 1, name: '測試每下', desc: '', triggers: [{ on: 'teamAttackHit', do: [{ op: 'gauge', n: 1, perHit: true }] }] }] };
+  const fired = (userGrid, allyGrid) => {
+    const st = battle(user, { team: [{ pairId: userId, level: 150, moveLevel: 5, grid: userGrid }, { pairId: 'ally', level: 150, moveLevel: 5, grid: allyGrid }, null],
+      pairs: { [userId]: user, ally }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+    return useMove(st, 331).events.filter(e => e.includes('［測試每下］')).length;
+  };
+  assert.deepStrictEqual([fired([], []), fired([maxCell], []), fired([], [minCell])], [3, 5, 3]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
