@@ -1344,6 +1344,8 @@
   }
 
   const teamMoveCount = (state, c) => (c.trainer ? state.movesUsed : state.pokemonMoves) || 0;
+  // 還在持續的天氣、場地或領域：時間到了但還沒清掉的（拍組招式後不會清）不算
+  const liveField = (state, k) => { const f = state.field[k]; return f && !(f.until <= state.t) ? f : null; };
 
   // ───────────────────────── 條件 ─────────────────────────
   function checkCond(state, unit, cond, ctx) {
@@ -1376,7 +1378,7 @@
       // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這四種，
       // 要害防禦、異常狀態防禦等狀態沒有記錄，只靠它們的時候算不到
       case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
-      case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
+      case 'anyField': return ['weather', 'terrain', 'zone'].some(k => liveField(state, k));
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
       case 'not': return !checkCond(state, unit, c.of, ctx);
@@ -1438,10 +1440,10 @@
         return left != null && (c.max != null ? left <= c.max : left === (c.n || 0));
       }
       case 'zone': return !!state.field.zone && (!c.type || state.field.zone.type === c.type) && !(state.field.zone.until <= state.t);   // 時間到了但還沒清掉的不算（同 terrain）
-      case 'noWeather': return !state.field.weather;
-      case 'sunny': return !!state.field.weather && state.field.weather.key === 'sunny';
-      case 'rain': return !!state.field.weather && state.field.weather.key === 'rain';
-      case 'weather': return !!state.field.weather && (!c.key || state.field.weather.key === c.key) && (!c.ex || !!state.field.weather.ex);
+      case 'noWeather': return !liveField(state, 'weather');
+      case 'sunny': return liveField(state, 'weather')?.key === 'sunny';
+      case 'rain': return liveField(state, 'weather')?.key === 'rain';
+      case 'weather': { const w = liveField(state, 'weather'); return !!w && (!c.key || w.key === c.key) && (!c.ex || !!w.ex); }
       default: return false;
     }
   }
@@ -2196,6 +2198,7 @@
       res.t1 = state.t; res.events = []; res.after = snapshot(state);
       return res;
     }
+    const openAt = moveRequirementBlock(state, u, move) ? null : state.t;   // 開放條件成立的時間：等待之後再看一次
     const kind = kindOf(move);
     const charging = (move.charges || move.chargeUnless) && !u.chargingMove && !(move.chargeUnless && checkCond(state, u, move.chargeUnless, {}));
     const releasingCharge = u.chargingMove === move.id;
@@ -2249,6 +2252,16 @@
     if (cost > state.gauge) {
       // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）；被打到而變成消耗０狀態時不用再等
       res.waits = waitFor(state, () => ((cost = moveGaugeCost(state, u, move)) - state.gauge) * secPerBar(state));
+    }
+    // 等待（畏縮、冰凍、計量槽）的期間開放條件不再成立，例如最後一個天氣、場地或領域結束了：招式又被封印，不使出
+    if (openAt !== null && state.t > openAt && moveRequirementBlock(state, u, move)) {
+      const why = `等待的期間開放條件（${move.requiresLabel}）不再成立`;
+      if (!(state.cfg.previewBuddyMoves && move.group === 'buddy')) {
+        res.warn.push(`${why}，${move.name}又被封印，沒有使出`);
+        res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state);
+        return res;
+      }
+      res.warn.push(`${why}，已按開放後計算傷害`);
     }
     const form = u.form;   // 等待的期間被打到，可能換了型態
     if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
