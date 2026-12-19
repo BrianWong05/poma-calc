@@ -125,7 +125,19 @@
         "gauge": 2,
         "uses": 2,
         "target": "self",
-        "notes": "防禦狀態與攻擊無效化尚未模擬。"
+        "protect": "all",
+        "onGuard": [
+          {
+            "op": "status",
+            "who": "hitTargets",
+            "kind": "poison",
+            "if": {
+              "k": "foeMoveCat",
+              "cat": "phys"
+            }
+          }
+        ],
+        "notes": "protect all：進入防禦狀態，擋下打到自己的對手物理／特殊寶可夢招式（拍組招式、變化招式擋不下，照 PasioNavi）後解除；擋下物理招式時讓那個對手陷入中毒（onGuard）。防禦中不能做其他行動，再次使用只解除，不耗計量槽和次數。"
       },
       {
         "id": 469,
@@ -139,7 +151,8 @@
         "gauge": 1,
         "uses": 1,
         "target": "self",
-        "notes": "防禦狀態與攻擊無效化尚未模擬。"
+        "protect": "spread",
+        "notes": "protect spread：進入防禦狀態，只擋以我方全體為對象的對手物理／特殊寶可夢招式，擋下時我方全體都不受這一招影響，之後解除（照 PasioNavi）。防禦中不能做其他行動，再次使用只解除，不耗計量槽和次數。"
       },
       {
         "id": 13360,
@@ -254,7 +267,18 @@
         "id": 99035301,
         "name": "毒刺的表演時刻",
         "desc": "藉由防禦狀態使對手的招式無效時，會幫自己的「太晶爆發・紫黃」的使用次數回復１次。",
-        "notes": "防禦成功回復太晶招式次數尚未模擬。"
+        "triggers": [
+          {
+            "on": "protectGuard",
+            "do": [
+              {
+                "op": "restoreUse",
+                "moveId": 4047,
+                "n": 1
+              }
+            ]
+          }
+        ]
       }
     ],
     "saPassive": {
@@ -399,9 +423,21 @@
         "kind": "passive",
         "name": "防禦成功時防禦４↓Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "protectGuard",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "def",
+                  "n": -4
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "藉由防禦狀態使對手的招式無效時，會降低對手全體拍組的防禦４階段。"
       },
       {
@@ -458,9 +494,21 @@
         "kind": "passive",
         "name": "防禦成功時特防４↓Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "protectGuard",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "opps",
+                  "stat": "spd",
+                  "n": -4
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "藉由防禦狀態使對手的招式無效時，會降低對手全體拍組的特防４階段。"
       },
       {
@@ -627,9 +675,21 @@
         "kind": "passive",
         "name": "防禦成功時賦予物理增強(１)Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "protectGuard",
+              "do": [
+                {
+                  "op": "upNext",
+                  "cat": "phys",
+                  "who": "allies",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "藉由防禦狀態使對手的招式無效時，會提高我方全體拍組的下次物理招式威力增強１階段。"
       },
       {
@@ -807,9 +867,20 @@
         "kind": "passive",
         "name": "防禦成功時ＨＰ回復９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "protectGuard",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "who": "self",
+                  "percent": 20
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "藉由防禦狀態使對手的招式無效時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
       },
       {
@@ -975,9 +1046,21 @@
         "kind": "passive",
         "name": "防禦成功時賦予特殊增強(１)Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "protectGuard",
+              "do": [
+                {
+                  "op": "upNext",
+                  "cat": "spec",
+                  "who": "allies",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "藉由防禦狀態使對手的招式無效時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
       },
       {
@@ -1170,9 +1253,19 @@
         "kind": "passive",
         "name": "防禦成功時計數加速９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "triggers": [
+            {
+              "on": "protectGuard",
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "藉由防禦狀態使對手的招式無效時，會讓發動拍組招式所需的行動數減少１次。"
       },
       {
