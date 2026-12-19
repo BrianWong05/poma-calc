@@ -351,12 +351,6 @@
         "desc": "拍組極巨化招式的攻擊對象會變成全體。受到此被動技能效果影響的拍組極巨化招式的攻擊，即使對象為複數，威力也不會降低。",
         "maxTargetsAll": true,
         "maxHitsAllNoSpread": true
-      },
-      {
-        "id": 0,
-        "name": "",
-        "desc": "",
-        "notes": "此效果尚未模擬。"
       }
     ],
     "saPassive": {
