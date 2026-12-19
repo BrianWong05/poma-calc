@@ -8955,7 +8955,7 @@ t('美極套裝小悠 溫柔之心的湛藍雙翼：超級進化後「上場時�
     return { start, after: [...stages(), st.syncCd] };
   };
   // 拍組招式超級進化：拍組倒數重設成 9，之後「首次上場時」的 −2 不會再扣
-  const bySync = run((st) => { st.syncCd = 0; E.act(st, { slot: 0, kind: 'sync', target: 'center' }); });
+  const bySync = run((st, me) => { st.syncCd = 0; E.act(st, { slot: 0, kind: 'sync', target: 'center' }); });
   assert.deepStrictEqual(bySync.start, [2, 2, 2, 2, 7]);
   assert.deepStrictEqual(bySync.after, [4, 4, 4, 4, 9]);
   // 計算頁的手動超級進化開關
