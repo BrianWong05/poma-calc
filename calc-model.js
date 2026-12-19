@@ -210,6 +210,21 @@
    * }
    * foes／allies／field 裡沒填（null）的欄位照開場狀態，含首次上場時的被動。 */
   // 每一筆行動自己的亂數種子：整頁的種子混合這一筆的種子
+  // 行動卡片「出招前」的階段：打到對手的招式照傷害當下的（等計量槽時對手出招、奪走能力後攻擊都會改），
+  // 再標出公式沒算的：要害不算對手提高的防禦和自己下降的攻擊，招式效果無視對手提高的防禦
+  function shownStages(before, res) {
+    if (!before) return null;
+    const at = res.stagesAtHit;
+    const out = at ? { actor: at.actor, foes: Object.fromEntries(Object.keys(before.foes).map(p => [p, at.foes[p]])) } : { actor: before.actor, foes: before.foes };
+    const ignored = { actor: {}, foes: {} };
+    const used = res.hits.map(hh => [hh.pos, hh.d.usedStages]).filter(([, x]) => x);
+    for (const [p, x] of used) {
+      if ((out.foes[p]?.[x.dk] || 0) > 0 && x.dStage === 0) (ignored.foes[p] ||= {})[x.dk] = x.crit ? '要害' : '招式';
+    }
+    if (used.length && used.every(([, x]) => (out.actor[x.sk] || 0) < 0 && x.aStage === 0)) ignored.actor[used[0][1].sk] = '要害';
+    return { ...out, ignored };
+  }
+
   const mixSeed = (a, b) => Math.imul((a ^ Math.imul(b >>> 0, 0x9E3779B1)) >>> 0, 0x85EBCA6B) >>> 0;
 
   function run(ctx) {
@@ -392,11 +407,19 @@
         if (both) opt = actionsOf(u).find(o => o.key === opt.key);
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }
+      // 套用手動設定後、招式改變能力前的階段；有打到對手時改用傷害當下的（shownStages）
+      const activeStages = opt && {
+        actor: { ...u.stages },
+        foes: Object.fromEntries(Object.keys(beforeFoes).map(p => {
+          const e = st.enemies[p];
+          return [p, { def: e.stages.def, spd: e.stages.spd, rebuff: { ...e.rebuff } }];
+        })),
+      };
       // 時間不走：畏縮、冰凍不用等，輪到自己行動就解除。讓引擎等的話，對手身上的畏縮會先過期
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging });
     }
     st.cfg.critAssume = critDefault;
