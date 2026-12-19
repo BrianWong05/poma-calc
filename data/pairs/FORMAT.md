@@ -36,7 +36,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
     { tag: '伽勒爾', atk: 4, spe: 7 },                     // effect 40030001 atk (Attack and Sp. Atk, always), 40040001 spe, 40010001 hp
   ],
   stats: { hp: [7], atk: [7], def: [7], spa: [7], spd: [7], spe: [7] },   // Monster *Values arrays (levels 1,30,45,100,120,140,200)
-  megaScale: { atk: 110, def: 110, spa: 110, spd: 110, spe: 110 },      // only if the pair can mega evolve (MonsterVariation form 1); multiplies level stat + potential + EX role + gear (slot.extra); after the mega sync, the pair's 上場時 triggers fire again (not 首次上場時 ones)
+  megaScale: { atk: 110, def: 110, spa: 110, spd: 110, spe: 110 },      // only if the pair can mega evolve (MonsterVariation form 1); multiplies level stat + potential + EX role + gear (slot.extra); after the mega sync, the pair's 上場時 triggers fire again (not 首次上場時 ones; see `refireOnMega`)
   teraScale: 110,                                                       // only for a passive like 「拍組太晶化中５種能力↑１」 (stats ×1.1 while terastallized); multiplies the summed stat
   moves: [Move, Move, Move, Move],    // in-game slot order
   startForm: 'song',                  // ONLY with forms: the key of the form the pair starts the battle in (omit if the starting form has no effect text of its own: 美極套裝大吾)
@@ -279,6 +279,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `hitTargetIf` evaluates a condition for each hit enemy independently. Only matching enemies remain in `hitTargets` for this trigger. If none match, the trigger is skipped. 「當對手陷入…且攻擊成功時，降低對手的…」 of a pair that can hit all foes (spread move, spread tera move, `targetsAllScope`, or any `teamAttackHit` trigger) must use it with `who: 'hitTargets'`, not `if`. An effect in a move's `onUse` / `onHit` can have `hitTargetIf` too, for 「當對手陷入…時，會降低對手的…」 of a spread move.
 - `requireHit` (招式成功時): an attack must hit a target; a status move counts unless it was marked as missed.
 - 「以對手為對象的招式成功時」 counts status moves aimed at a foe too: next to `afterAttackHit` (and `afterSync` / `afterMax`), add `{ on: 'afterMove', cat: 'status', requireHit: true }` with the same `do` when the pair has such a move. If the pair also has a Pokémon status move aimed at its own side, give the trigger the `moveId` of the move aimed at a foe instead of `cat`.
+- `refireOnMega: true` on a `battleStart` trigger: after mega evolution the 上場時 triggers fire again, but a passive whose `desc` contains 首次上場時 is skipped whole. In a passive that has both (美極套裝小悠 溫柔之心的湛藍雙翼: 首次上場時計數加速２ and 上場時防禦／速度提升Ｇ２), mark the 上場時 triggers so they fire again.
 - `oncePerTarget: true` (此效果針對各個對手僅會發揮１次): each enemy gets this trigger once; use with `who: 'hitTargets'`.
 - `every: N` (「每使出２次招式時」): the trigger fires on the Nth, 2Nth… time all its other filters match. Two passives that hang on the same count (小楓（2023夏季）'s 破滅之願 and 「使出破滅之願時…」) each get their own trigger with the same `on`, `every` and filters: every trigger keeps its own count, so they stay in step only while their filters match the same actions.
 - `firstMoveUse: true` (首次招式成功時): only the first successful use of that move. 「首次使出…時」 (the first use, even one marked as missed) is `firstForTrigger` instead: `firstMoveUse` without `requireHit` fires on a missed first use and again on the next hit.

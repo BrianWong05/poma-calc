@@ -8946,4 +8946,21 @@ t('友情十萬伏特、破壞光線・陽天：威力 ×(1＋0.25×用掉的計
   assert.strictEqual(Object.fromEntries(r.hits[0].d.lines)['招式條件'], '消耗 3 格計量槽 ×1.750');
 });
 
+t('美極套裝小悠 溫柔之心的湛藍雙翼：超級進化後「上場時」我方全體防禦和速度 +2 再發動一次，「首次上場時」減少拍組倒數不會', () => {
+  const run = mega => {
+    const st = squad(['10019100000', '10090000000'], { sa: 5 }), [me, ally] = st.units;
+    const stages = () => [me.stages.def, me.stages.spe, ally.stages.def, ally.stages.spe];
+    const start = [...stages(), st.syncCd];
+    mega(st, me);
+    return { start, after: [...stages(), st.syncCd] };
+  };
+  // 拍組招式超級進化：拍組倒數重設成 9，之後「首次上場時」的 −2 不會再扣
+  const bySync = run((st) => { st.syncCd = 0; E.act(st, { slot: 0, kind: 'sync', target: 'center' }); });
+  assert.deepStrictEqual(bySync.start, [2, 2, 2, 2, 7]);
+  assert.deepStrictEqual(bySync.after, [4, 4, 4, 4, 9]);
+  // 計算頁的手動超級進化開關
+  const byToggle = run((st, me) => E.megaEvolve(st, me));
+  assert.deepStrictEqual(byToggle.after, [4, 4, 4, 4, 7]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
