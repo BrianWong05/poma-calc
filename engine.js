@@ -2229,7 +2229,8 @@
       waitFor(state, () => until - state.t);
       expireUs(state);
     }
-    // 會解除冰凍的招式：和原本一樣，等計量槽的期間就當作已經解除（計量槽照常累積）；又被封印而沒使出時恢復冰凍
+    // 會解除冰凍的招式：和原本一樣，等計量槽的期間就當作已經解除（計量槽照常累積；近似處理，遊戲裡的時序沒有確認）；
+    // 又被封印而沒使出時恢復冰凍
     const thawed = move.thawsUser && u.status.freeze;
     if (thawed) delete u.status.freeze;
     // 防禦狀態可能在上面等畏縮的期間被對手打掉：等完再看是不是解除
