@@ -1,0 +1,67 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const O = require('../calc-optimizer');
+const E = require('../engine');
+const M = require('../calc-model')(E);
+const GM = require('../gear-model')(E, M);
+const gym = require('../data/gym5');
+const pair = require('../data/pairs/10250800000');
+const slot = { pairId: pair.id, level: 200, moveLevel: 5, grid: [], extra: { spe: 12 } };
+const run = (t, field = {}) => M.run({ gym, pairs: { [pair.id]: pair }, team: [null, t, null],
+  leader: 'brock', round: 7, tickets: 3, field,
+  config: { gearBonus: (...args) => O.gearBonus(GM, { tag: '格鬥' }, ...args) },
+  actions: [{ slot: 1, key: 'm223', target: 'center' }] });
+
+test('grid candidates toggle one cell, respect locks and leave the original intact', () => {
+  const t = { ...slot, moveLevel: 1, grid: [pair.grid[0].cell] };
+  const rows = [...O.grid(t, pair)];
+  assert.deepEqual(rows[0].patch.grid, []);
+  assert.ok(rows.length < pair.grid.length);
+  assert.deepEqual(t.grid, [pair.grid[0].cell]);
+  assert.ok(rows.some(r => run({ ...t, ...r.patch }).total > run(t).total));
+});
+
+test('training respects awakening and supports both EX upgrades', () => {
+  const rows = [...O.training({ ...slot, moveLevel: 1 }, { ...pair, saPassive: {}, exRole: 'tech' })];
+  assert.equal(rows.filter(r => r.patch.sa).length, 5);
+  assert.equal(rows.find(r => r.patch.sa === 5).patch.moveLevel, 5);
+  assert.ok(rows.some(r => r.patch.ex6) && rows.some(r => r.patch.exRole));
+});
+
+test('lucky skill candidates include exclusive skills and reproduce damage gains', () => {
+  const rows = [...O.lucky(slot, { ...pair, luckyExclusive: [{ key: 'special', name: '專用' }] }, E.LUCKY)];
+  assert.ok(rows.some(r => r.patch.lucky === 'special'));
+  assert.ok(run({ ...slot, lucky: 'superPowered3' }).total > run(slot).total);
+});
+
+test('equipment enumerates all choices and checks tag, move class and weather on hit', () => {
+  const scanned = { name: '手繩', atk: 60, tags: ['tag'], skills: ['30010103', '30011504', '30020103'] };
+  const inventory = { gear: { bracelet: [scanned, { name: 'B', atk: 70 }], pin: [{ atk: 10 }, { atk: 20 }] } };
+  const rows = [...O.equipment(slot, inventory, GM)];
+  assert.equal(rows.length, 4);
+  const equipped = { ...slot, ...rows[0].patch };
+  assert.deepEqual(equipped.extra, { atk: 70, spa: 0, spe: 12 });
+  for (const [weather, gearPct] of [['sunny', 7], ['rain', 3]]) {
+    assert.equal(run(equipped, { weather }).total, run({ ...slot, extra: equipped.extra, gearPct }, { weather }).total);
+  }
+  assert.equal([...O.equipment(slot, null, GM)].length, 0);
+});
+
+test('turns are permuted without moving opponents, losing seeds or editing source', () => {
+  const actions = [{ seed: 1 }, { foe: 'center' }, { seed: 2 }, { seed: 3 }];
+  const rows = [...O.orders(actions)];
+  assert.equal(new Set(rows.map(r => r.label)).size, 5);
+  for (const { actions: list } of rows) {
+    assert.equal(list[1], actions[1]);
+    assert.deepEqual(list.filter(a => !a.foe).map(a => a.seed).sort(), [1, 2, 3]);
+  }
+  assert.equal(actions[0].seed, 1);
+  assert.equal([...O.orders(Array.from({ length: 7 }, (_, seed) => ({ seed })))].length, 21);
+});
+
+test('diagnostics flag duplicate cells, unmet levels and unused power bonuses', () => {
+  const cell = pair.grid.find(c => c.kind === 'power' && c.moveLevel > 1 && c.moveId !== 223);
+  const t = { ...slot, moveLevel: 1, grid: [cell.cell, cell.cell] };
+  const notes = O.issues({ team: [null, t, null] }, run(t), { [pair.id]: pair }).join(' ');
+  for (const part of ['重複選取', '需要招式等級', '沒有使用']) assert.ok(notes.includes(part));
+});
