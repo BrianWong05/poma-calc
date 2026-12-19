@@ -168,8 +168,8 @@
         },
         "requiresLabel": "自己要先使出３次招式",
         "variableGauge": 6,
-        "powerPerGauge": 0.25,
-        "notes": "「使用的量越多威力越大」遊戲資料沒有倍率，PoMaTools 和 PasioNavi 一致（2026-12-19 核對）：每用 1 格威力 +25%，基礎威力 400，用 1～6 格是 500～1000（×1.25～×2.5），以 powerPerGauge 0.25 表示。"
+        "powerByGaugeSpent": 0.25,
+        "notes": "「使用的量越多，威力就越大」遊戲資料沒有倍率，PoMaTools 和 PasioNavi 一致（2026-12-19 核對）：每用 1 格威力 +25%，基礎威力 400，用 1～6 格是 500～1000（×1.25～×2.5）。PoMaTools 的寫法是威力 %＝格數×25＋100，乘在招式威力上，所以招式等級提高時也是同樣倍率。以 powerByGaugeSpent 0.25 表示。"
       },
       {
         "id": 12649,
