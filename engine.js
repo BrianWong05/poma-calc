@@ -1344,6 +1344,8 @@
   }
 
   const teamMoveCount = (state, c) => (c.trainer ? state.movesUsed : state.pokemonMoves) || 0;
+  // 還在持續的天氣、場地、領域或鬥陣：時間到了但還沒清掉的（拍組招式後不會清）不算
+  const liveField = (state, f) => (f && !(f.until <= state.t) ? f : null);
 
   // ───────────────────────── 條件 ─────────────────────────
   function checkCond(state, unit, cond, ctx) {
@@ -1361,7 +1363,7 @@
       case 'superEffective': return !!ctx.superEffective;
       case 'crit': return !!ctx.crit;
       case 'tera': return !!unit.tera;
-      case 'anyTerrain': return !!state.field.terrain;
+      case 'anyTerrain': return !!liveField(state, state.field.terrain);
       case 'lastSurvivor': return alive(unit) && unit.lastSurvivor;
       case 'faintedAllies': return state.units.filter(u => u && u.ko).length === c.n;
       case 'multipleAllies': return state.units.filter(alive).length >= 2;
@@ -1376,7 +1378,7 @@
       // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這四種，
       // 要害防禦、異常狀態防禦等狀態沒有記錄，只靠它們的時候算不到
       case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
-      case 'anyField': return !!(state.field.weather || state.field.terrain || state.field.zone);
+      case 'anyField': return [state.field.weather, state.field.terrain, state.field.zone].some(f => liveField(state, f));
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
       case 'not': return !checkCond(state, unit, c.of, ctx);
@@ -1391,9 +1393,9 @@
       case 'hasSyncBuff': return state.syncBuff > 0;
       case 'targetInterference': return tgt && liveStatus(tgt, state.t).some(k => INTERFERENCE.includes(k));
       case 'hasUse': return unit.moves.some(m => m.id === c.moveId && m.uses > (unit.uses[m.id] || 0));
-      case 'anyCircle': return Object.keys(state.field.circles).length > 0;
-      case 'circle': return !!state.field.circles[c.key];
-      case 'terrain': return state.field.terrain?.type === c.type && !(state.field.terrain.until <= state.t);   // 時間到了但還沒清掉的（拍組招式後不會清）不算
+      case 'anyCircle': return Object.values(state.field.circles).some(f => liveField(state, f));
+      case 'circle': return !!liveField(state, state.field.circles[c.key]);
+      case 'terrain': return liveField(state, state.field.terrain)?.type === c.type;
       case 'targetWeakTo': return !!tgt && c.types.includes(tgt.weak);
       case 'targetStatDown': return (tgt?.stages[c.stat] || 0) < 0;
       // 「對手沒有處於提高狀態的能力」：這個目標現在沒有任何一項是正的
@@ -1437,11 +1439,11 @@
         const left = m?.uses > 0 ? m.uses - (unit.uses[c.moveId] || 0) : null;
         return left != null && (c.max != null ? left <= c.max : left === (c.n || 0));
       }
-      case 'zone': return !!state.field.zone && (!c.type || state.field.zone.type === c.type) && !(state.field.zone.until <= state.t);   // 時間到了但還沒清掉的不算（同 terrain）
-      case 'noWeather': return !state.field.weather;
-      case 'sunny': return !!state.field.weather && state.field.weather.key === 'sunny';
-      case 'rain': return !!state.field.weather && state.field.weather.key === 'rain';
-      case 'weather': return !!state.field.weather && (!c.key || state.field.weather.key === c.key) && (!c.ex || !!state.field.weather.ex);
+      case 'zone': { const z = liveField(state, state.field.zone); return !!z && (!c.type || z.type === c.type); }
+      case 'noWeather': return !liveField(state, state.field.weather);
+      case 'sunny': return liveField(state, state.field.weather)?.key === 'sunny';
+      case 'rain': return liveField(state, state.field.weather)?.key === 'rain';
+      case 'weather': { const w = liveField(state, state.field.weather); return !!w && (!c.key || w.key === c.key) && (!c.ex || !!w.ex); }
       default: return false;
     }
   }
@@ -2196,6 +2198,7 @@
       res.t1 = state.t; res.events = []; res.after = snapshot(state);
       return res;
     }
+    const openAtStart = !moveRequirementBlock(state, u, move);   // 等待之後再檢查一次
     const kind = kindOf(move);
     const charging = (move.charges || move.chargeUnless) && !u.chargingMove && !(move.chargeUnless && checkCond(state, u, move.chargeUnless, {}));
     const releasingCharge = u.chargingMove === move.id;
@@ -2226,10 +2229,10 @@
       waitFor(state, () => until - state.t);
       expireUs(state);
     }
-    if (move.thawsUser && u.status.freeze) { delete u.status.freeze; note(state, `${u.name}的${STATUS_ZH.freeze}解除了`); }
-    if (u.status.paralysis && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
-    const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && u.status.confusion;
-    if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
+    // 會解除冰凍的招式：和原本一樣，等計量槽的期間就當作已經解除（計量槽照常累積；近似處理，遊戲裡的時序沒有確認）；
+    // 又被封印而沒使出時恢復冰凍
+    const thawed = move.thawsUser && u.status.freeze;
+    if (thawed) delete u.status.freeze;
     // 防禦狀態可能在上面等畏縮的期間被對手打掉：等完再看是不是解除
     const releasingProtect = u.protecting === move.id;
     // 可用性
@@ -2250,6 +2253,20 @@
       // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）；被打到而變成消耗０狀態時不用再等
       res.waits = waitFor(state, () => ((cost = moveGaugeCost(state, u, move)) - state.gauge) * secPerBar(state));
     }
+    // 等待（畏縮、冰凍、計量槽）的期間開放條件不再成立，例如最後一個天氣、場地或領域結束了：招式又被封印，不使出
+    // （計算頁的拍組招式照算，和一開始就沒開放的一樣只加警告）
+    if (openAtStart && state.t > res.t0 && moveRequirementBlock(state, u, move, cfg.previewBuddyMoves ? res.warn : null)) {
+      if (thawed) u.status.freeze = thawed;
+      res.warn.push(`等待的期間開放條件（${move.requiresLabel}）不再成立，${move.name}又被封印，沒有使出`);
+      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state);
+      return res;
+    }
+    if (thawed) note(state, `${u.name}的${STATUS_ZH.freeze}解除了`);
+    // 出招那一刻的狀態：等待中才陷入的麻痺、混亂也算，等待中結束的不算
+    const statusNow = usLive(u, state.t);
+    if (statusNow.includes('paralysis') && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
+    const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && statusNow.includes('confusion') && u.status.confusion;
+    if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
     const form = u.form;   // 等待的期間被打到，可能換了型態
     if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
     expireField(state);
