@@ -416,6 +416,19 @@ window.PairPicker = (() => {
   const CATEGORY_ZH = { regular: '普池', pokefair: '群星', seasonal: '季節', special: '特別服裝', variety: '繁星', mix: '繽紛',
     pokefairEx: 'EX群星', gym: '道館', bpMaster: 'BP大師', masterEx: 'EX大師', academy: '學院', arcsuit: '阿爾', master: '大師' };
 
+  const preferences = { recent: [], favorites: [] };
+  function loadIds(key) {
+    try {
+      const ids = JSON.parse(localStorage.getItem('poma-pairs-' + key));
+      if (Array.isArray(ids)) preferences[key] = ids.map(String);
+    } catch {}
+    return preferences[key];
+  }
+  function storeIds(key, ids) {
+    preferences[key] = ids;
+    try { localStorage.setItem('poma-pairs-' + key, JSON.stringify(ids)); } catch {}
+  }
+
   function pairPicker(h, { fk, position, team, slot, pairs, types, roles, onSelect }) {
     const selected = pairs[team[slot]?.pairId];
     const titleId = `pair-title-${slot}`;
@@ -443,8 +456,12 @@ window.PairPicker = (() => {
     }
 
     function open() {
+      const recent = loadIds('recent');
+      const favorites = new Set(loadIds('favorites'));
+      let view = '全部';
       const taken = new Set(team.flatMap((member, i) => member && i !== slot ? [String(member.pairId)] : []));
       const choose = id => {
+        if (id) storeIds('recent', [String(id), ...recent.filter(x => x !== String(id))].slice(0, 12));
         dialog.close();
         if (String(selected?.id ?? '') === String(id)) return;
         onSelect(String(id));
@@ -463,7 +480,21 @@ window.PairPicker = (() => {
           h('span', { class: 'pair-tags' }, tag(h, 'types', pair.type, type), roleIcon(h, pair.role, role),
             pair.exRole ? h('span', { class: 'pair-ex' }, 'EX', exRoleIcon(h, pair.exRole, roles[pair.exRole])) : null),
           state ? h('small', null, state) : null);
-        return { button, pair, terms: [trainer, pokemon, type, role].join(' ').normalize('NFKC').toLowerCase() };
+        const id = String(pair.id);
+        const star = h('button', { type: 'button', class: 'pair-star', 'aria-label': '收藏' + pair.name,
+          onclick: () => {
+            if (!favorites.delete(id)) favorites.add(id);
+            storeIds('favorites', [...favorites]);
+            updateStar();
+            filter(false);
+          } });
+        function updateStar() {
+          star.textContent = favorites.has(id) ? '★' : '☆';
+          star.setAttribute('aria-pressed', String(favorites.has(id)));
+        }
+        updateStar();
+        const tile = h('div', { class: 'pair-tile' }, button, star);
+        return { tile, pair, terms: [trainer, pokemon, type, role].join(' ').normalize('NFKC').toLowerCase() };
       });
       // 篩選：同一列內多選為「或」，屬性、體系與分類之間為「且」；沒有拍組的選項停用
       // 體系不分物理／特殊：攻擊型（物理）和攻擊型（特殊）合併成「攻擊型」
@@ -482,13 +513,19 @@ window.PairPicker = (() => {
           return chip;
         }));
       const status = h('p', { role: 'status' });
-      const grid = h('div', { class: 'pair-grid' }, cards.map(card => card.button));
+      const grid = h('div', { class: 'pair-grid' }, cards.map(card => card.tile));
+      const views = ['全部', '最近使用', '收藏'].map(name => h('button', { type: 'button', class: 'btn',
+        'aria-pressed': String(name === view), onclick: () => {
+          view = name;
+          views.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === name)));
+          filter();
+        } }, name));
       const search = h('input', { type: 'search', class: 'pair-search', autofocus: true,
         placeholder: '搜尋訓練家、寶可夢、屬性或體系', 'aria-label': '搜尋拍組', oninput: filter });
       dialog.replaceChildren(
         h('header', { class: 'pair-head' }, h('h2', { id: titleId }, `選擇拍組（${position}）`),
           h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, '關閉')),
-        h('div', { class: 'pair-body' }, search, chips('屬性', 'type', Object.keys(types), type => types[type]),
+        h('div', { class: 'pair-body' }, search, h('div', { class: 'pair-views' }, views), chips('屬性', 'type', Object.keys(types), type => types[type]),
           chips('體系', 'role', [...new Set(Object.keys(roles).map(roleKey))], role => role === 'strike' ? '攻擊型' : roles[role]),
           chips('分類', 'category', Object.keys(CATEGORY_ZH), category => CATEGORY_ZH[category]),
           grid,
@@ -497,18 +534,20 @@ window.PairPicker = (() => {
       filter();
       dialog.showModal();
 
-      function filter() {
+      function filter(reset = true) {
         const query = search.value.trim().normalize('NFKC').toLowerCase();
         let matches = 0;
-        for (const { button, pair, terms } of cards) {
-          button.hidden = !terms.includes(query)
+        for (const { tile, pair, terms } of cards) {
+          const id = String(pair.id), rank = recent.indexOf(id);
+          tile.style.order = favorites.has(id) && view !== '最近使用' ? -1 : rank < 0 ? 12 : rank;
+          tile.hidden = !terms.includes(query) || (view === '收藏' && !favorites.has(id)) || (view === '最近使用' && rank < 0)
             || (picked.type.size > 0 && !picked.type.has(facet.type(pair)))
             || (picked.role.size > 0 && !picked.role.has(facet.role(pair)))
             || (picked.category.size > 0 && !picked.category.has(facet.category(pair)));
-          if (!button.hidden) matches++;
+          if (!tile.hidden) matches++;
         }
         status.textContent = matches ? `${matches} 個拍組` : '找不到符合的拍組';
-        grid.scrollTop = 0;
+        if (reset) grid.scrollTop = 0;
       }
     }
   }
