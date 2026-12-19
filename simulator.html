@@ -10,15 +10,15 @@
 /* Layout: sticky [title bar / leader tiles / round slider + rule chips + ticket picker] → tab strip [隊伍 排軸 試算 分數 設定] → tab body.
    Same light, in-game-viewer look as the 第５次帕希歐道館對戰 page, on purpose a single light theme. */
 :root {
-  --page: #e4ebed;
-  --page-tri: #d9e2e5;
+  --page: var(--color-paper);
+  --page-tri: color-mix(in oklab, var(--page) 85%, var(--line));
   --strip: rgba(247, 250, 251, .95);
-  --ink: #22313a;
-  --muted: #5f717a;
-  --line: #cfdadf;
-  --white: #ffffff;
-  --panel: #f3f7f8;
-  --teal: #4f7f86;
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: var(--color-rule);
+  --white: var(--color-card);
+  --panel: var(--color-fill);
+  --teal: var(--color-accent);
   --teal-deep: #3d6168;
   --teal-band: #6f949b;
   --teal-soft: #9fc2c6;
@@ -36,7 +36,7 @@
   --hp: #4fae7a;
   --hp-low: #e0a63a;
   --hp-red: #d65a46;
-  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font: var(--font-body);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -46,7 +46,7 @@ body {
     linear-gradient(60deg, var(--page-tri) 25%, transparent 25.5%, transparent 75%, var(--page-tri) 75.5%),
     linear-gradient(-60deg, var(--page-tri) 25%, transparent 25.5%, transparent 75%, var(--page-tri) 75.5%);
   background-size: 56px 97px;
-  color: var(--ink); font-family: var(--font); font-size: 14.5px; line-height: 1.55;
+  color: var(--ink); font-family: var(--font); font-variant-numeric: tabular-nums; font-size: var(--text-md); line-height: 1.55;
 }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--strip); }
 button, input, select { font: inherit; color: inherit; }
@@ -58,7 +58,7 @@ button, input, select { font: inherit; color: inherit; }
 /* sticky header */
 .top { position: relative; z-index: 20; background: var(--strip); border-bottom: 1px solid var(--line); }
 .top .wrap { padding-block: 8px; display: grid; gap: 8px; }
-.evt { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.evt { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 5px var(--space-xs); font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .evt span { font-weight: 400; color: var(--muted); }
 .leaders { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
 .leader { flex: none; width: 62px; height: 58px; border-radius: 10px; border: 2px solid transparent; background: var(--white); box-shadow: 0 1px 3px rgba(34, 49, 58, .15); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 1px; padding: 0; }
@@ -87,13 +87,13 @@ button, input, select { font: inherit; color: inherit; }
 .tab { flex: none; border: 2px solid var(--white); border-radius: 9px 9px 0 0; background: rgba(255, 255, 255, .55); padding: 7px 16px; cursor: pointer; font-size: 14.5px; font-weight: 500; }
 .tab[aria-selected="true"] { background: var(--teal-band); border-color: var(--teal-band); color: var(--white); }
 .tabpanel { background: var(--teal-band); border-radius: 0 12px 12px 12px; padding: 14px; display: grid; gap: 14px; margin-bottom: 40px; }
-.card { background: var(--white); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(34, 49, 58, .1); min-width: 0; }
+.card { background: var(--white); border-radius: var(--radius-card); padding: var(--space-sm); box-shadow: 0 1px 2px var(--color-shadow); min-width: 0; }
 .card h3 { margin: 0 0 10px; font-size: 15.5px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .card h3 small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
 .card.soft { background: var(--panel); }
 .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
-.btn { border: 1px solid var(--teal); background: var(--white); color: var(--teal-deep); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
-.btn.primary { background: var(--teal); color: var(--white); }
+.btn { border: 1px solid var(--teal); background: var(--white); color: var(--teal-deep); border-radius: var(--radius-pill); padding: 5px var(--space-xs); cursor: pointer; font-size: 13px; }
+.btn.primary { background: var(--teal); color: var(--color-accent-ink); }
 .btn.small { padding: 2px 8px; font-size: 12px; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

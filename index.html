@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="pair-picker.css">
 <style>
 /* Hallmark · macrostructure: Workbench · 沒有 hero：對手和我方設定 → 行動清單 → 底部每隻對手的累計和血條
@@ -19,16 +20,12 @@
  */
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5; -webkit-text-size-adjust: 100%; }
 button, select, input { font: inherit; color: inherit; }
 button { touch-action: manipulation; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.num { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
 
 .page { max-width: 100rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) 0 max(var(--space-sm), env(safe-area-inset-left)); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
-h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
 .lnk:hover { color: var(--color-ink); }
 .lnk:active { color: var(--color-focus); }
@@ -67,7 +64,6 @@ input.inp.share-url { flex: 1 1 100%; font-family: var(--font-body); text-align:
 @media (max-width: 39.99rem) { .rules > span:first-child { flex-basis: 100%; } }
 .rules .seg button { font-size: var(--text-sm); }
 .rules small { min-width: 0; font-size: var(--text-xs); color: var(--color-accent); }
-.card { border-radius: var(--radius-card); background: var(--color-card); box-shadow: 0 1px 2px var(--color-shadow); }
 .err { margin-top: var(--space-sm); color: var(--color-warn); }
 
 /* ── 控制項 ── */
@@ -105,9 +101,6 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 .chk input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
 .chk:hover { color: var(--color-accent); }
 .chk:has(input:disabled), .chk input:disabled { color: var(--color-muted); cursor: not-allowed; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ctl-h); padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-card); color: var(--color-ink); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.btn:hover { background: var(--color-fill); }
-.btn:active { background: var(--color-rule); }
 .btn:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
 .btn.is-main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .btn.is-main:hover, .btn.is-main:active { border-color: var(--color-focus); background: var(--color-focus); }
@@ -189,6 +182,7 @@ button.unit-h:active { background: var(--color-fill); }
 .unit-h[aria-expanded="true"] .chev { rotate: 180deg; }
 @media (max-width: 22.49rem) { .unit-h .sum { display: none; } }
 .unit.is-out .unit-h .nm { color: var(--color-muted); }
+.setting-label { font-size: var(--text-sm); color: var(--color-accent); }
 .unit-b { display: grid; gap: var(--space-2xs); padding: 0 var(--space-sm) var(--space-sm); }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-sm); }
 .facts { font-size: var(--text-sm); color: var(--color-muted); }
@@ -318,7 +312,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .tools > .t-wide { display: none; }
 @container (min-width: 48rem) {
   .tools > .t-wide { display: inline-flex; }
-  .tools > .t-more { display: none; }
+
   .tools .btn { width: 2rem; }
 }
 .tool-menu .action-option svg { flex: none; width: 1.125rem; height: 1.125rem; }
@@ -953,14 +947,14 @@ function towerRules(R) {
 function foeCard(R, p) {
   const f = R.foes[p], o = currentFoes()[p], b = R.base.foes[p], { cats, defs } = R.profile;
   const open = S.open.foe === p;
-  const body = [h('div', { class: 'line' }, S.mode === 'gym' && chk(`foe:${p}:present`, '在場', f.present, v => { o.present = v; }),
+  const body = [h('strong', { class: 'setting-label' }, '常用設定'), h('div', { class: 'line' }, S.mode === 'gym' && chk(`foe:${p}:present`, '在場', f.present, v => { o.present = v; }),
     h('span', { class: 'facts' }, 'HP ', h('b', null, f.maxHp === Infinity ? '∞' : fmt(f.maxHp)), '　弱點 ', h('b', null, typeLabel(f.weak))))];
   if (f.present) {
     if (S.mode === 'tower' || S.mode === 'sparring') body.push(h('div', { class: 'facts' }, '防禦 ' + f.def + '　特防 ' + f.spd));
     if (Number.isFinite(f.maxHp)) body.push(h('div', { class: 'rowc' }, h('span', { class: 'lab' }, '開場時的 HP %'), numIn(`foe:${p}:hp`, `${POS_ZH[p]}開場時的 HP %`, o.hpPct == null ? 100 : o.hpPct, 1, 100, v => { o.hpPct = v; }, 0.1)));
     const reb = o.rebuff;
     const changed = ['def', 'spd', 'brkPhys', 'brkSpec', 'ailment', ...E.INTERFERENCE, ...M.STATES].filter(k => o[k] != null).length + Object.keys(reb).length;
-    body.push(more(`foe:${p}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
+    body.push(more(`foe:${p}:start`, '進階設定・開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
       const rows = [];
       const stage = (key, label, min, hint) => {
         const value = o[key] ?? b[key];
@@ -1070,13 +1064,9 @@ function allyCard(R, i) {
   const lucky = [['', '（無）'], ...Object.entries(E.LUCKY).filter(x => x[1]).map(([k, v]) => [k, v.name]), ...(pair.luckyExclusive || []).map(x => [x.key, '專屬：' + x.name])];
   const hpPassives = on => u.passives.filter(p => p.triggers?.some(t => t.on === on)).map(p => `「${p.name}」`).join('');
   const body = [
+    h('strong', { class: 'setting-label' }, '常用設定'),
     pairSel,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
-    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
-    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
-      const names = hpPassives(on);
-      return names ? chk(`ally:${i}:${k}`, label + names, !!o[k], v => { o[k] = v; }) : null;
-    }),
     b.hpResult
       ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), b.hpResult.spec ? `，下次特殊招式威力增強 +${b.hpResult.spec} 階` : null) : null,
     chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
@@ -1117,10 +1107,7 @@ function allyCard(R, i) {
     gearImport(h, gearLabels, result => {
       if (S.team[i] === slot) undoable('team', '已套用裝備至' + SLOT_ZH[i] + '。', () => Object.assign(slot, result));
     }),
-    h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
-    h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => fld('額外' + t, numIn(`ally:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${t}`, ex[k] || 0, -999, 9999, v => { ex[k] = v; })))),
     h('p', { class: 'note' }, slot.ex6 ? '潛力是遊戲裡的「成長潛力」。6★EX 要先把 ★5 的 20 個用滿，所以已經算滿；6★EX 之後不能再用，這一欄固定是 0。' : `潛力是遊戲裡的「成長潛力」，這裡填 6★EX 以前總共用了幾個（0–${potMax}）。`),
-    h('p', { class: 'note' }, '額外能力值是裝備等另外加上去的數值。主題技能會自動計算，不用填在這裡。'),
   ]));
   body.push(more(`ally:${i}:grid`, '石盤', `${on.size} 格・能量 ${cells.filter(c => on.has(c.cell)).reduce((a, c) => a + (c.energy || 0), 0)}`, () => {
     const info = h('p', { class: 'hexinfo' });
@@ -1144,6 +1131,18 @@ function allyCard(R, i) {
     info,
     h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, t]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), t)))];
   }));
+  const overrides = [slot.gearPct, slot.gearSyncPct, ex.atk, ex.spa, ex.spe,
+    o.hpDropUsed, o.halfHpUsed, o.pinchUsed, o.teamPinchOff].filter(Boolean).length;
+  body.push(more(`ally:${i}:advanced`, '進階設定', overrides ? `已修改 ${overrides} 項` : '裝備加成與被動效果', () => [
+    h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
+    h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => fld('額外' + t, numIn(`ally:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${t}`, ex[k] || 0, -999, 9999, v => { ex[k] = v; })))),
+    h('p', { class: 'note' }, '額外能力值是裝備等另外加上去的數值。主題技能會自動計算，不用填在這裡。'),
+    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
+    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
+      const names = hpPassives(on);
+      return names ? chk(`ally:${i}:${k}`, label + names, !!o[k], v => { o[k] = v; }) : null;
+    }),
+  ]));
   return h('article', { class: 'unit card', 'aria-label': `我方${SLOT_ZH[i]}` },
     unitHead('ally', i, SLOT_ZH[i], u.name, `${phys || !spec ? '攻擊' : '特攻'} ${fmt(stat(phys || !spec ? 'atk' : 'spa'))}`, open, formOf(R.startForms[i])), open ? h('div', { class: 'unit-b' }, body) : null);
 }
@@ -1556,7 +1555,7 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1) {
 }
 
 // 行動卡工具列的圖示，線條跟導覽列一樣
-const TOOL_ICONS = { fold: 'm7 20 5-5 5 5M7 4l5 5 5-5', unfold: 'm7 15 5 5 5-5M7 9l5-5 5 5', copy: 'M8 8h13v13H8zM5 16H3V3h13v2',
+const TOOL_ICONS = { insert: 'M12 5v14M5 12h14', fold: 'm7 20 5-5 5 5M7 4l5 5 5-5', unfold: 'm7 15 5 5 5-5M7 9l5-5 5 5', copy: 'M8 8h13v13H8zM5 16H3V3h13v2',
   up: 'M12 19V5m-6 6 6-6 6 6', down: 'M12 5v14m-6-6 6 6 6-6', del: 'M6 6l12 12M18 6 6 18', more: 'M5 12h.01M12 12h.01M19 12h.01' };
 const withIcon = (el, name) => { el.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"><path d="${TOOL_ICONS[name]}"/></svg>`); return el; };
 function revealAction(index, highlight = false) {
@@ -1727,16 +1726,19 @@ function actRow(R, s, idx) {
   const foldWord = folded ? '展開' : '收合';
   const menuId = `act-menu-${a.id}`;
   const more = h('button', { type: 'button', class: 'btn is-icon t-more', 'aria-label': `第 ${idx + 1} 筆的更多動作`, title: '更多', popovertarget: menuId, 'data-fk': `act:${a.id}:more` });
-  // 打開時焦點放在第一項，上下鍵在三項之間移動
+  // 打開時焦點放在第一項，上下鍵切換項目
   const item = (icon, label, run, first) => withIcon(h('button', { type: 'button', class: 'action-option', autofocus: !!first, onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
   const menu = h('div', { id: menuId, class: 'action-menu tool-menu', popover: 'auto', role: 'group', 'aria-label': `第 ${idx + 1} 筆的更多動作`,
     onbeforetoggle: e => {
       if (e.newState !== 'open') return;
-      const r = more.getBoundingClientRect(), width = 176, below = innerHeight - r.bottom, above = below < 170 && r.top > below;
-      Object.assign(menu.style, { width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
+      const r = more.getBoundingClientRect(), width = 208, below = innerHeight - r.bottom, above = below < 250 && r.top > below;
+      Object.assign(menu.style, { maxHeight: `${Math.max(48, (above ? r.top : below) - 12)}px`, width: `${width}px`, left: `${Math.max(8, Math.min(r.right - width, document.documentElement.clientWidth - width - 8))}px`,
         top: above ? 'auto' : `${r.bottom + 4}px`, bottom: above ? `${innerHeight - r.top + 4}px` : 'auto' });
     }, onkeydown: menuKeys() },
-    item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy), item('del', '刪除', del));
+    item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy),
+    s.alive.some(Boolean) && item('insert', '在這筆前插入我方行動', () => insertAction(idx, addAction)),
+    s.alive.some(Boolean) && POS.some(p => R.foes[p].present) && item('insert', '在這筆前插入對手行動', () => insertAction(idx, addFoeAction)),
+    item('del', '刪除', del));
   const tools = h('div', { class: 'tools' },
       S.actions.length > 1 && h('span', { class: 'grip', title: '拖曳調整順序', 'aria-hidden': 'true',
         onpointerdown: e => startSort(e, idx) }, '⠿'),
@@ -1834,18 +1836,26 @@ function luckRow(R) {
 
 // 對手打單體時先當成打同一個位置的那一組，不在場就打第一組
 const hitSlot = (R, foe) => { const alive = R.units.map(u => !!u && !u.ko), i = POS.indexOf(foe); return alive[i] ? i : Math.max(0, alive.indexOf(true)); };
-function addFoeAction(R) {
-  const last = S.actions[S.actions.length - 1]?.foe, foe = last && R.foes[last].present ? last : R.foes.center.present ? 'center' : POS.find(p => R.foes[p].present);
-  S.actions.push({ id: ++S.seq, foe, slot: hitSlot(R, foe), key: '', seed: newSeed() });
+function insertAction(index, add) {
+  const prefix = S.actions.slice(0, index);
+  const before = runPlan({ ...S, actions: prefix });
+  add(before, index);
+  if (simpleActions) editingAction = S.actions[index];
+  render();
+  revealAction(index, true);
 }
-function addAction(R) {
-  const last = S.actions.filter(a => !a.foe).at(-1);
+function addFoeAction(R, index = S.actions.length) {
+  const last = S.actions[index - 1]?.foe, foe = last && R.foes[last].present ? last : R.foes.center.present ? 'center' : POS.find(p => R.foes[p].present);
+  S.actions.splice(index, 0, { id: ++S.seq, foe, slot: hitSlot(R, foe), key: '', seed: newSeed() });
+}
+function addAction(R, index = S.actions.length) {
+  const last = S.actions.slice(0, index).findLast(a => !a.foe);
   const alive = i => !!R.units[i] && !R.units[i].ko;
   const slot = last && alive(last.slot) ? last.slot : R.units.findIndex((u, i) => alive(i));
   if (slot < 0) return;
   // 換型態之後，上一筆的招式可能已經不在了：留空白＝新招式的第一個
   const again = last && last.slot === slot && M.actionsOf(R.units[slot]).some(o => o.key === last.key);
-  S.actions.push({ id: ++S.seq, slot, key: again ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
+  S.actions.splice(index, 0, { id: ++S.seq, slot, key: again ? last.key : '', target: last ? last.target : 'center', crit: '0', seed: newSeed() });
 }
 
 // 畫不出來（例如分享連結帶來的資料這一頁不認得）也和算不出來一樣停在錯誤頁，可以復原或全部重設

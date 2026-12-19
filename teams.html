@@ -8,22 +8,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="pair-picker.css">
 <style>
 /* 和傷害計算（index.html）同一套樣式。版面：隊伍列 → 選中那一隊的三欄（拍組、幸運技能、滴晶和力量、培養、石盤）→ 加入隊伍
  * 寬螢幕三欄並排；窄螢幕一次一欄，用三組的概覽列切換 */
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5; -webkit-text-size-adjust: 100%; }
 button, select, input, textarea { font: inherit; color: inherit; }
 button { touch-action: manipulation; }
 h1, h2, h3, p, ul, ol { margin: 0; }
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.num { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
 
 .page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) var(--space-xl) max(var(--space-sm), env(safe-area-inset-left)); }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
-h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
 .lnk:hover { color: var(--color-ink); }
 .lnk:active { color: var(--color-focus); }
@@ -33,7 +30,6 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .sec { margin-top: var(--space-md); }
 .sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
-.card { border-radius: var(--radius-card); background: var(--color-card); box-shadow: 0 1px 2px var(--color-shadow); }
 .note { font-size: var(--text-sm); color: var(--color-muted); }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
 .pos { flex: none; display: inline-grid; place-items: center; min-width: 2.5rem; height: 1.5rem; padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-fill); font-size: var(--text-xs); white-space: nowrap; }
@@ -57,9 +53,6 @@ textarea.inp.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospa
 .chk { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); color: var(--color-ink); white-space: nowrap; cursor: pointer; }
 .chk input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
 .chk:hover { color: var(--color-accent); }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ctl-h); padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-card); color: var(--color-ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.btn:hover { background: var(--color-fill); }
-.btn:active { background: var(--color-rule); }
 .btn:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
 .btn.is-main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .btn.is-main:hover, .btn.is-main:active { border-color: var(--color-focus); background: var(--color-focus); }
