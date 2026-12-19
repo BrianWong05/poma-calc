@@ -1946,7 +1946,7 @@ function hitDetails(R, pos, hit) {
     h('div', { class: 'stat-line' }, '攻擊前 HP ' + (Number.isFinite(info.hp) ? fmt(info.hp) : '∞'),
       h('b', null, '擊倒機率 ' + (chance == null ? '不適用' : pct(chance)))),
     chance != null && h('div', { class: 'bar' }, h('i', { style: 'width:' + pct(chance) })),
-    h('div', { class: 'stat-line' }, '實際扣血 ' + fmt(hit.dealt), '溢出傷害 ' + fmt(hit.overkill)),
+    h('div', { class: 'stat-line' }, h('span', null, '實際扣血 ' + fmt(hit.dealt)), h('span', null, '溢出傷害 ' + fmt(hit.overkill))),
     h('p', { class: 'note' }, '依本次命中、要害與攻擊前 HP，按 11 種等機率亂數估算。追加傷害分開計算。',
       variable && '連擊次數等機率，整招共用一次亂數。主計算仍採平均次數。'),
     h('details', { class: 'formula-detail' }, h('summary', null, '倍率拆解與完整算式'),
