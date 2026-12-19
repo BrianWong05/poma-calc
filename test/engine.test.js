@@ -9035,7 +9035,7 @@ t('馬力全開吧！（spentGauge）：用滿 3 條計量槽時我方全體下�
     const st = squad([SS_BRENDAN, '10090000000']);
     st.gauge = gauge;
     const spa = st.units.map(u => u && u.stages.spa);
-    E.act(st, { slot: 0, kind: 'trainer', moveId: 10191, target: 'center' });
+    trainerMove(st, 10191);
     return { st, got: [st.units[0].freeNext, st.units[1].freeNext, st.units[0].stages.spa - spa[0], st.units[1].stages.spa - spa[1]] };
   };
   assert.deepStrictEqual(use(3).got, [true, true, 4, 4]);
