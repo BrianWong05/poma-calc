@@ -553,6 +553,16 @@ button.hex:focus-visible::before { inset: 4px; }
 .action-diff :is(th, td) { padding-inline: var(--space-3xs); }
 .timeline { padding: 0 var(--space-sm); max-height: 55vh; overflow: auto; }
 .timeline li:first-child { border: 0; }
+.optimizer { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-2xs); padding: var(--space-sm); }
+.optimizer summary { cursor: pointer; color: var(--color-accent); }
+.optimizer li { font-size: var(--text-sm); overflow-wrap: anywhere; margin-block: var(--space-3xs); }
+.opt-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
+.optimizer .btn { padding-inline: var(--space-xs); font-size: var(--text-sm); }
+.optimizer .btn[hidden] { display: none; }
+.opt-buttons [aria-pressed=true] { background: var(--color-accent); color: var(--color-accent-ink); }
+.opt-list { max-height: 50vh; overflow: auto; margin-top: var(--space-2xs); }
+@media (max-width: 39.99rem) { .opt-list { max-height: none; overflow: visible; } }
+.opt-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-2xs); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); overflow-wrap: anywhere; font-size: var(--text-sm); }
 </style>
 </head>
 <body>
@@ -571,6 +581,8 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/pairs-all.js" charset="utf-8"></script>
 <script src="calc-insights.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
+<script src="gear-model.js"></script>
+<script src="calc-optimizer.js"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
@@ -1028,7 +1040,8 @@ function challengeLineup(d = S) {
   }
 }
 // 算一份資料的整串行動：正在編輯的就是 S，A/B 比較的另一個方案用它存著的資料
-const runPlan = d => M.run({ mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: G, pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: d.seMode ? { ...d.config, seRuleMode: d.seMode } : d.config,
+const runPlan = d => M.run({ mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: G, pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
+    gearBonus: (unit, move, kind, type, field) => CalculatorOptimizer.gearBonus(GearModel, gearLabels, unit, move, kind, type, field) },
   foes: currentFoes(d), allies: d.allies, field: d.field, actions: d.actions });
 
 function foePortrait(position, name) {
@@ -1280,11 +1293,13 @@ function allyCard(R, i) {
     h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, t]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), t)))];
   }));
   const overrides = [slot.gearPct, slot.gearSyncPct, ex.atk, ex.spa, ex.spe].filter(Boolean).length;
-  body.push(more(`ally:${i}:advanced`, '裝備', overrides ? `已修改 ${overrides} 項` : '招式加成與額外能力值', () => [
+  body.push(more(`ally:${i}:advanced`, '裝備', slot.gearSet ? '已套用推薦裝備' : overrides ? `已修改 ${overrides} 項` : '招式加成與額外能力值', () => [
+    slot.gearSet && h('div', { class: 'line' }, '已套用：' + Object.values(slot.gearSet.pick).filter(Boolean).map(g => g.name).join('／'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { delete slot.gearSet; render(); } }, '改用手動加成')),
     gearImport(h, gearLabels, result => {
-      if (S.team[i] === slot) undoable('team', '已套用裝備至' + SLOT_ZH[i] + '。', () => Object.assign(slot, result));
+      if (S.team[i] === slot) undoable('team', '已套用裝備至' + SLOT_ZH[i] + '。', () => { delete slot.gearSet; Object.assign(slot, result); });
     }),
-    h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
+    !slot.gearSet && h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
     h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => fld('額外' + t, numIn(`ally:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${t}`, ex[k] || 0, -999, 9999, v => { ex[k] = v; })))),
     h('p', { class: 'note' }, '額外能力值是裝備等另外加上去的數值。主題技能會自動計算，不用填在這裡。'),
   ]));
@@ -2008,6 +2023,103 @@ function timeline(R) {
     R.steps.map((s, i) => entry(`第 ${i + 1} 筆後・${s.opt?.name || '未選招式'}`, s.after, s.fieldAfter)));
 }
 
+let optimizerSlot = 1;
+function optimizer(R) {
+  const O = CalculatorOptimizer;
+  const slots = S.team.flatMap((t, i) => t ? [i] : []);
+  if (!slots.length) return h('p', { class: 'note' }, '請先選擇我方拍組。');
+  const notes = O.issues(S, R, PAIRS);
+  const output = h('div', { class: 'opt-results' });
+  const status = h('p', { class: 'note', role: 'status' });
+  const picker = h('select', { class: 'inp', 'aria-label': '分析拍組', onchange: () => { optimizerSlot = Number(picker.value); reset(); } },
+    slots.map(i => h('option', { value: i, selected: i === optimizerSlot }, SLOT_ZH[i] + '・' + PAIRS[S.team[i].pairId].name)));
+  const stop = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => { stopped = true; } }, '停止搜尋');
+  const modes = [['grid','石盤收益'], ['equipment','裝備推薦'], ['lucky','幸運技能'], ['training','培養收益'], ['orders','最佳排軸']];
+  const buttons = modes.map(([mode, label]) => h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false',
+    onclick: () => search(mode).catch(err => { stop.hidden = true; status.textContent = '分析失敗：' + err.message; }) }, label));
+  let revision = 0, stopped = false;
+  function reset() {
+    revision++;
+    stopped = false;
+    stop.hidden = true;
+    buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    output.replaceChildren();
+    status.textContent = '選擇項目，以整隊實際扣血比較。套用後可復原。';
+  }
+  reset();
+  async function search(mode) {
+    reset();
+    const version = revision;
+    buttons[modes.findIndex(([k]) => k === mode)].setAttribute('aria-pressed', 'true');
+    const i = Number(picker.value), slot = S.team[i], pair = PAIRS[slot.pairId];
+    const order = mode === 'orders', gear = mode === 'equipment', grid = mode === 'grid';
+    const turns = S.actions.filter(a => !a.foe).length;
+    const originalKeys = new Map(R.steps.map((step, index) => [S.actions[index], step.opt?.key]));
+    // 目前排軸已有警告的行動，換順序後仍有警告不算新問題；只排除多出警告的排軸
+    const originalWarned = new Set(R.steps.flatMap((step, index) => step.warn.length ? [S.actions[index]] : []));
+    const description = order ? (turns <= 6 ? '固定對手位置，全排列我方行動。' : '固定對手位置，搜尋所有兩筆互換。') :
+      gear ? '讀取裝備比較頁的候選與勾選條件，逐招判斷屬性、分類及場地。替換所選拍組的攻擊、特攻與裝備加成。' :
+      grid ? '每次只切換一格，未檢查連線與能量上限。已選格顯示移除後的差值。' : '其他配置保持不變，依整隊總傷害排序。';
+    const candidates = order ? O.orders(S.actions) : gear ? O.equipment(slot, readJSON('gym5-gear-v1'), GearModel)
+      : grid ? O.grid(slot, pair) : mode === 'training' ? O.training(slot, pair) : O.lucky(slot, pair, E.LUCKY);
+    const rows = [];
+    let count = 0, skipped = 0, last = performance.now();
+    stop.hidden = false;
+    status.textContent = '計算中…';
+    for (const candidate of candidates) {
+      if (performance.now() - last > 16) {
+        status.textContent = '已試算 ' + count + ' 組…';
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (version !== revision || !output.isConnected) return;
+        if (stopped) break;
+        last = performance.now();
+      }
+      count++;
+      const d = order ? { ...S, actions: candidate.actions } : { ...S, team: S.team.map((t, k) => k === i ? { ...slot, ...candidate.patch } : t) };
+      const result = runPlan(d);
+      if (order && result.steps.some((s, j) => (s.warn.length && !originalWarned.has(candidate.actions[j])) || !s.opt || originalKeys.get(candidate.actions[j]) !== s.opt.key)) {
+        skipped++; continue;
+      }
+      rows.push({ ...candidate, total: result.total, delta: result.total - R.total,
+        warnings: result.steps.flatMap(s => s.warn) });
+      if ((gear || order) && rows.length > 10) {
+        rows.sort((a, b) => b.total - a.total);
+        rows.length = 10;
+      }
+    }
+    stop.hidden = true;
+    rows.sort((a, b) => b.total - a.total);
+    const prefix = stopped ? '已停止，僅列部分結果。' : '';
+    status.textContent = prefix + description + ' 已試算 ' + count + ' 組。' + (count - skipped > rows.length ? '列出前 10 組。' : '') + (skipped ? '排除新增警告或招式不符的 ' + skipped + ' 組。' : '');
+    if (!rows.length) {
+      output.append(gear ? h('a', { class: 'lnk', href: 'gear.html' }, '前往裝備比較新增候選裝備') :
+        h('p', { class: 'note' }, order ? '沒有可比較的其他排軸，請確認我方行動筆數及出招條件。' : '沒有可比較的項目。'));
+      return;
+    }
+    const signed = n => (n > 0 ? '+' : '') + fmt(n);
+    output.append(h('strong', null, '目前總傷害 ' + fmt(R.total)),
+      h('p', { class: 'note' }, rows[0].delta > 0 ? '已試算的最高增益 +' + fmt(rows[0].delta) : '已試算的配置均未超過目前傷害。'),
+      h('div', { class: 'opt-list' }, rows.map(row => {
+        const gain = R.total ? '（' + (row.delta > 0 ? '+' : '') + pct(row.delta / R.total) + '）' : '';
+        const contribution = row.selected ? -row.delta : row.delta;
+        const efficiency = row.energy ? '・每點能量收益 ' + signed(contribution / row.energy) : '';
+        return h('div', { class: 'opt-row' },
+          h('div', null, h('strong', null, row.label),
+            h('p', { class: 'note' }, '總傷害 ' + fmt(row.total) + '・差值 ' + signed(row.delta) + gain),
+            grid && h('small', null, '能量 ' + row.energy + '・此格貢獻 ' + signed(contribution) + efficiency),
+            row.warnings.length > 0 && h('p', { class: 'warn' }, row.warnings.join('、'))),
+          h('button', { type: 'button', class: 'btn', onclick: () => undoable('acts', '已套用：' + row.label, () => {
+            if (order) { S.actions = row.actions; S.det = { 'acts:optimize': true }; }
+            else Object.assign(slot, row.patch);
+          }) }, '套用'));
+      })));
+  }
+  return h('div', { class: 'optimizer card' },
+    h('details', { open: notes.length > 0 }, h('summary', null, '配置檢查・' + notes.length + ' 項提示'),
+      notes.length ? h('ul', null, notes.map(text => h('li', null, text))) : h('p', { class: 'note' }, '未發現已知問題。')),
+    picker, h('div', { class: 'opt-buttons' }, buttons, stop), status, output);
+}
+
 function damageChart(R) {
   const { pairs, moves, points, total } = damageSeries(R.steps);
   const bars = (data, label) => [...data].sort((a, b) => b[1] - a[1]).map(([key, value]) =>
@@ -2050,7 +2162,10 @@ function planSettings(d, result) {
     : { stage: M.SPARRING[d.sparring.stage]?.trainer };
   const luck = luckCfg(d.config);
   return { mode: d.mode, battle, config: { ...d.config, ...luck }, field: d.field, foes: currentFoes(d), allies: d.allies,
-    team: d.team.map(t => t && { ...t, grid: t.grid.map(cell => {
+    team: d.team.map(t => t && { ...t, gearSet: t.gearSet && {
+      ...Object.fromEntries(GearModel.SLOTS.map(s => [s.zh, t.gearSet.pick[s.key]?.name])),
+      條件: t.gearSet.conds.join('、'),
+    }, grid: t.grid.map(cell => {
       const grid = PAIRS[t.pairId]?.grid || [];
       const index = grid.findIndex(c => c.cell === cell);
       return index < 0 ? String(cell) : `第 ${index + 1} 格・${grid[index].name}`;
@@ -2066,7 +2181,7 @@ function compareSettings(R, current) {
   const changes = current === 'A' ? settingChanges(here, other) : settingChanges(other, here);
   const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
     team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
-    gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', moves:'招式',
+    gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', moves:'招式',
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', ruleSet:'規則組', rules:'特殊規則', seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時已觸發', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
@@ -2375,6 +2490,7 @@ function draw(failed) {
       shareDone(),
       luckRow(R),
       legacyBoostNotice(),
+      more('acts:optimize', '配置優化', '石盤、裝備、技能與排軸', () => optimizer(R)),
       R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)),
       R.steps.length > 0 && more('acts:timeline', '狀態時間軸', '開場與每筆行動後', () => timeline(R)),
       batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),

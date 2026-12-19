@@ -1499,7 +1499,7 @@
     const e = state.enemies[targetPos];
     const kind = kindOf(move);
     // 裝備的威力加成分「招式」和「拍組招式」兩組，各管各的；極巨化招式都不吃
-    const gearPct = kind === 'move' ? unit.gearPct : kind === 'sync' ? unit.gearSyncPct : 0;
+    const baseGear = kind === 'move' ? unit.gearPct : kind === 'sync' ? unit.gearSyncPct : 0;
     const br = { lines: [], zero: null };
     const L = (label, value) => br.lines.push([label, value]);
     if (unit.ko) return { zero: '拍組已瀕死', min: 0, max: 0, avg: 0, lines: [] };
@@ -1511,6 +1511,8 @@
     if (!bare) move = moveAgainst(unit, moveInForm(unit, move), e);
     const type = opts.typeOverride || move.type;
     const fieldType = type === 'stellar' ? 'normal' : type;
+    const gearPct = unit.slot.gearSet && typeof cfg.gearBonus === 'function' && (kind === 'move' || kind === 'sync')
+      ? cfg.gearBonus(unit, move, kind, type, state.field) : baseGear;
     const se = type === e.weak;
     const nTargets = opts.nTargets || 1;
     // 規則
