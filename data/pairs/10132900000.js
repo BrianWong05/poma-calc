@@ -162,7 +162,9 @@
         },
         "requiresLabel": "自己要先使出招式",
         "noSpread": true,
-        "variableGauge": 6
+        "variableGauge": 6,
+        "powerByGaugeSpent": 0.25,
+        "notes": "「威力會根據使用的量而提高」遊戲資料沒有倍率。PoMaTools 和友情十萬伏特用同一個公式（2026-12-19 核對）：威力 %＝格數×25＋100，乘在招式威力上。基礎威力 200，招式等級 1 用 1～6 格是 250～500，招式等級 5 是 300～600。PasioNavi 的基礎威力也是 200，但倍率表 gaugeUsedPower 是 null，所以倍率只有 PoMaTools 一個來源。以 powerByGaugeSpent 0.25 表示。"
       },
       {
         "id": 11321,

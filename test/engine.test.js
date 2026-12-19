@@ -8925,13 +8925,13 @@ t('亞洛 毅力對決：隊友使出拍組極巨化招式後也發動，自己�
   }
 });
 
-t('友情十萬伏特：每用 1 格計量槽威力 ×(1＋0.25×格數)，0～6 格是 ×1～×2.5（PoMaTools、PasioNavi）；破壞光線・陽天維持舊估算', () => {
+t('友情十萬伏特、破壞光線・陽天：威力 ×(1＋0.25×用掉的計量槽格數)，0～6 格是 ×1～×2.5（PoMaTools；友情十萬伏特 PasioNavi 也一樣）', () => {
   const gaugeLine = (id, moveId, spentGauge) => {
     const st = squad([id]), u = st.units[0];
     return Object.fromEntries(E.calcDamage(st, u, u.moves.find(m => m.id === moveId), 'center', { forceCrit: false, spentGauge }).lines)['招式條件'];
   };
   assert.deepStrictEqual([0, 1, 6].map(n => gaugeLine('10264000000', 6001, n)), ['消耗 0 格計量槽 ×1.000', '消耗 1 格計量槽 ×1.250', '消耗 6 格計量槽 ×2.500']);
-  assert.strictEqual(gaugeLine('10132900000', 6121, 6), '消耗 6 格計量槽 ×2.000');
+  assert.deepStrictEqual([1, 6].map(n => gaugeLine('10132900000', 6121, n)), ['消耗 1 格計量槽 ×1.250', '消耗 6 格計量槽 ×2.500']);
   // 實際出招：有 3 格時（招式本身消耗 0）用掉 3 格
   const st = squad(['10264000000']), u = st.units[0];
   u.movesUsed = 3; st.gauge = 3;
