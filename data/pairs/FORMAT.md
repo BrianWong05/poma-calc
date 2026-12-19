@@ -79,6 +79,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   uses: 0,                          // 0 = unlimited
   spendsAllUses: true,              // optional: 「減少此招式的所有次數」: one use spends every use that is left
   powerByUsesSpent: 0.05,           // with spendsAllUses: 「減少的次數越多，威力就越大」: × (1 + uses spent × 0.05). Uses spent = the uses left before this use (PoMaTools)
+  powerByGaugeSpent: 0.25,          // with variableGauge: 6 (「使用最多６條自己的招式計量槽」: after its own cost the move also spends up to 6 more bars, as many as there are): 「使用的量越多，威力就越大」: power × (1 + bars spent × 0.25). PoMaTools (power % = bars × 25 + 100) and PasioNavi both give 友情十萬伏特 (power 400) 500 → 1000 for 1 → 6 bars; PoMaTools gives 破壞光線・陽天 the same formula. Without it the old estimate × (1 + bars spent ÷ variableGauge) applies (×2 when full)
   resetsCast: 556,                  // optional: 「在使出招式後，威力會恢復原狀」 for power that grows with the times another move was used (`cast` conditions): after this move is used, `cast` conditions on that move count again from 0. Only `cast` sees this: ownActions, `replaces` and animTotal keep counting every use
   target: 'opp1' | 'oppAll' | 'self' | 'ally1' | 'allyAll' | 'allyField',
   critStage: 1,                     // only if the text says 容易擊中要害 (+1 crit stage)

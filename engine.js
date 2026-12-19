@@ -1712,7 +1712,7 @@
       }
       if (move.variableGauge) {
         const spent = opts.spentGauge ?? Math.min(move.variableGauge, Math.floor(state.gauge));
-        const mult = 1 + spent / move.variableGauge;
+        const mult = 1 + spent * (move.powerByGaugeSpent ?? 1 / move.variableGauge);   // 沒有 powerByGaugeSpent：舊估算，用滿 ×2
         modifier *= mult;
         modParts.push(`消耗 ${spent} 格計量槽 ×${mult.toFixed(3)}`);
       }

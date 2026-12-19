@@ -8932,4 +8932,18 @@ t('美月（阿羅拉）在阿羅拉大家都是好朋友！：溶解液降低�
   assert.strictEqual(st.enemies.center.stages.spd, -2);
 });
 
+t('友情十萬伏特、破壞光線・陽天：威力 ×(1＋0.25×用掉的計量槽格數)，0～6 格是 ×1～×2.5（PoMaTools；友情十萬伏特 PasioNavi 也一樣）', () => {
+  const gaugeLine = (id, moveId, spentGauge) => {
+    const st = squad([id]), u = st.units[0];
+    return Object.fromEntries(E.calcDamage(st, u, u.moves.find(m => m.id === moveId), 'center', { forceCrit: false, spentGauge }).lines)['招式條件'];
+  };
+  assert.deepStrictEqual([0, 1, 6].map(n => gaugeLine('10264000000', 6001, n)), ['消耗 0 格計量槽 ×1.000', '消耗 1 格計量槽 ×1.250', '消耗 6 格計量槽 ×2.500']);
+  assert.deepStrictEqual([1, 6].map(n => gaugeLine('10132900000', 6121, n)), ['消耗 1 格計量槽 ×1.250', '消耗 6 格計量槽 ×2.500']);
+  // 實際出招：有 3 格時（招式本身消耗 0）用掉 3 格
+  const st = squad(['10264000000']), u = st.units[0];
+  u.movesUsed = 3; st.gauge = 3;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 6001, target: 'center' });
+  assert.strictEqual(Object.fromEntries(r.hits[0].d.lines)['招式條件'], '消耗 3 格計量槽 ×1.750');
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
