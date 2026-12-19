@@ -8324,4 +8324,64 @@ t('美極套裝赤日：追加傷害吃「對手睡眠時威力提升５」和�
   assert.deepStrictEqual([extra({}), extra({ sa: 5 })], ['36', '45']);   // 24 ×（1＋50%）、24 ×（1＋50%＋40%）
 });
 
+// 小遙（2021春季）的超級進化型態（MonsterVariation form 1，PoMaTools 相同）
+const MAY_S21 = '10126400000';
+
+t('小遙（2021春季）超級進化後：頭錘換成招式計量槽填充、防禦強化Ｇ換成飛膝踢；第二次拍組招式起是格鬥衝擊，石盤威力格各掛各的', () => {
+  const st = duo(MAY_S21, { grid: cellsOf(MAY_S21, '歡喜雀躍心跳加速之一般衝擊：威力+25', '歡喜雀躍心跳加速之格鬥衝擊：威力+25', '歡喜雀躍心跳加速之格鬥衝擊：威力+90') });
+  const moves = () => E.availableActions(st, 0).filter(a => a.kind !== 'sync' && a.kind !== 'max').map(a => a.move.id);
+  const sync = () => { st.syncCd = 0; return E.act(st, { slot: 0, kind: 'sync', target: 'center' }); };
+  const basePower = r => r.hits[0].d.lines.find(([k]) => k === '基本威力')[1];
+  assert.deepStrictEqual(moves(), [29, 19000, 19021, 11264]);
+  const first = sync();   // 這一次才超級進化：仍是一般屬性的 62300
+  assert.deepStrictEqual([first.move.id, first.move.type, st.units[0].mega], [62300, 'normal', true]);
+  assert.ok(basePower(first).endsWith('＋ 石盤 25'));
+  assert.deepStrictEqual(moves(), [19100, 19000, 136, 11264]);
+  const second = sync();
+  assert.deepStrictEqual([second.move.id, second.move.type], [84200, 'fighting']);
+  assert.ok(basePower(second).endsWith('＋ 石盤 115'));
+  st.gauge = 0;
+  E.act(st, { slot: 0, kind: 'trainer', moveId: 19100, target: 'center' });
+  assert.ok(st.gauge >= 3);
+  st.gauge = 6;
+  const hjk = E.act(st, { slot: 0, kind: 'move', moveId: 136, target: 'center' });   // 用原本那一格的編號（19021）也可以，實際使出的看當下的樣子
+  assert.deepStrictEqual([hjk.move.name, hjk.move.type, hjk.move.cat, hjk.hits.length], ['飛膝踢', 'fighting', 'phys', 1]);
+  st.gauge = 6;
+  assert.strictEqual(E.act(st, { slot: 0, kind: 'move', moveId: 19021, target: 'center' }).move.id, 136);
+});
+
+t('小遙（2021春季）：「被攻擊時招式計量槽增加５」只在超級進化前，「攻擊時招式計量槽增加５」只在超級進化後', () => {
+  const fired = (mega, act) => {
+    const st = duo(MAY_S21);
+    st.cfg.chanceAssume = 'apply';
+    st.units[0].mega = mega;
+    st.gauge = 3;
+    return ['被攻擊時招式計量槽增加５', '攻擊時招式計量槽增加５'].filter(name => act(st).events.some(e => e.startsWith(`［${name}］`)));
+  };
+  const hitByFoe = st => E.act(st, foeHit({ slot: 0 }));
+  const headbutt = st => E.act(st, { slot: 0, kind: 'move', moveId: 29, target: 'center' });
+  const hjk = st => E.act(st, { slot: 0, kind: 'move', moveId: 136, target: 'center' });   // 超級進化後頭錘那一格是招式計量槽填充，攻擊改用飛膝踢
+  assert.deepStrictEqual([fired(false, hitByFoe), fired(true, hitByFoe)], [['被攻擊時招式計量槽增加５'], []]);
+  assert.deepStrictEqual([fired(false, headbutt), fired(true, hjk)], [[], ['攻擊時招式計量槽增加５']]);
+});
+
+t('小遙（2021春季）超級進化後換上的招式：欄位照新招式（原本的效果不會留下），掛在新招式上的石盤也作用', () => {
+  const st = duo(MAY_S21, { grid: cellsOf(MAY_S21, '招式計量槽填充：招式後招式次數回復２') });
+  st.cfg.chanceAssume = 'apply';
+  st.units[0].mega = true;
+  const pick = id => E.availableActions(st, 0).find(a => a.move.id === id);
+  const hjk = pick(136), fill = pick(19100);
+  assert.deepStrictEqual([hjk.move.power, hjk.move.acc, hjk.cost, hjk.move.onUse], [135, 90, 3, null]);
+  assert.deepStrictEqual([fill.move.uses, fill.move.onHit, fill.cost], [2, null, 0]);
+  const defs = () => st.units.filter(Boolean).map(u => u.stages.def);
+  const before = defs();
+  st.gauge = 6;
+  E.act(st, { slot: 0, kind: 'move', moveId: 136, target: 'center' });
+  assert.deepStrictEqual(defs(), before);   // 防禦強化Ｇ的我方全體防禦+2 不會跟著飛膝踢
+  st.gauge = 0;
+  const r = E.act(st, { slot: 0, kind: 'trainer', moveId: 19100, target: 'center' });
+  assert.ok(r.events.some(e => e.includes('計量槽+3')));
+  assert.strictEqual(st.units[0].uses[19100] || 0, 0);   // 用掉 1 次，石盤回復 1 次
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

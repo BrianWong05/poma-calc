@@ -1240,7 +1240,8 @@
         case 'restoreUse': {
           // 沒有 moveId（「自己的招式」沒指定哪一招）：每個有使用次數限制的招式各回復 n 次，和 PasioNavi 一樣
           for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
-            for (const m of u.moves.filter(x => ef.moveId != null ? x.id === ef.moveId : x.uses > 0)) {
+            // 照當下的樣子找招式：超級進化後換掉的那一格（overrideIf）用換上去的招式編號和次數
+            for (const m of u.moves.map(x => moveInForm(u, x)).filter(x => ef.moveId != null ? x.id === ef.moveId : x.uses > 0)) {
               if (u.uses[m.id]) { u.uses[m.id] = Math.max(0, u.uses[m.id] - (ef.n || 1)); note(state, `${src}${m.name}的使用次數回復 ${ef.n || 1}`); }
             }
           }
@@ -2099,6 +2100,8 @@
     else if (action.kind === 'max') move = u.otherMax.find(m => m.id === action.moveId) || u.max;   // 沒指定或不是其他極巨化招式：用 max
     else move = u.moves.find(m => m.id === action.moveId || m.overrideIf?.set.id === action.moveId);   // 會換招的欄位，用哪一招的編號都可以；實際使出的看當下的樣子
     move = moveInForm(u, move);
+    // overrideIf 在選招時決定：同一個動作裡途中才成立的（第一次拍組招式之前的超級進化）不換這一招，算傷害時也不再換
+    if (move?.overrideIf) move = { ...move, overrideIf: null };
     if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
     const replacementBlock = move.target === 'ally1' && state.units[action.allyTarget]?.ko
       ? '所選的隊友已瀕死' : moveReplacementBlock(u, move) || moveRequirementBlock(state, u, move, state.cfg.previewBuddyMoves ? res.warn : null);
