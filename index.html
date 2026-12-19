@@ -587,7 +587,7 @@ function readFoes(value) {
     return [p, { ...f, rebuff: obj(f.rebuff) }];
   }));
 }
-const currentFoes = () => S.mode === 'tower' ? S.tower.foes : S.mode === 'sparring' ? S.sparring.foes : S.foes;
+const currentFoes = (d = S) => d.mode === 'tower' ? d.tower.foes : d.mode === 'sparring' ? d.sparring.foes : d.foes;
 function shape(d) {
   d = obj(d);
   return {
@@ -872,15 +872,18 @@ function openingFlag(fk, label, overrides, key, base, icon = key) {
 }
 const ovRow = (label, changed, baseText, control, hint) => h('div', { class: 'rowc' }, h('span', { class: 'lab' }, label, changed ? h('small', null, `開場是 ${baseText}`) : hint ? h('small', { class: 'is-hint' }, hint) : null), control);
 
-function challengeLineup() {
+function challengeLineup(d = S) {
   if (typeof ChallengeLineups === 'undefined') return;
-  if (S.mode === 'challenge') return ChallengeLineups[S.challenge.weak + S.challenge.count];
-  if (S.mode === 'sparring') {
-    const stage = M.SPARRING[S.sparring.stage];
+  if (d.mode === 'challenge') return ChallengeLineups[d.challenge.weak + d.challenge.count];
+  if (d.mode === 'sparring') {
+    const stage = M.SPARRING[d.sparring.stage];
     const lineup = ChallengeLineups[stage.weak + stage.count];
     if (lineup?.center.mon === stage.mon) return lineup;
   }
 }
+// 算一份資料的整串行動：正在編輯的就是 S，A/B 比較的另一個方案用它存著的資料
+const runPlan = d => M.run({ mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: G, pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: d.seMode ? { ...d.config, seRuleMode: d.seMode } : d.config,
+  foes: currentFoes(d), allies: d.allies, field: d.field, actions: d.actions });
 
 function foePortrait(position, name) {
   const portraits = S.mode === 'tower' && typeof TowerPortraits !== 'undefined'
@@ -1842,9 +1845,18 @@ const compareKey = KEY + '-compare';
 let comparison = null;
 try {
   const saved = JSON.parse(sessionStorage.getItem(compareKey));
-  if (saved && ['A', 'B'].includes(saved.name) && Array.isArray(saved.data?.actions)
-      && Number.isFinite(saved.total)) comparison = saved;
+  if (saved && ['A', 'B'].includes(saved.name) && Array.isArray(saved.data?.actions)) comparison = saved;
 } catch {}
+// 另一個方案的總傷害照它存著的資料重算，不用切換那時候記下的數字；另一個方案沒換就不再算一次。算不出來是 null
+let otherRun = { of: null, total: null };
+function otherTotal() {
+  if (otherRun.of !== comparison) {
+    let total = null;
+    try { total = runPlan(shape(comparison.data)).total; } catch {}
+    otherRun = { of: comparison, total };
+  }
+  return otherRun.total;
+}
 
 function setComparison(next) {
   comparison = next;
@@ -1857,9 +1869,10 @@ function setComparison(next) {
 // comparison 存的是沒在編輯的那一個
 function editingPlan() { return comparison?.name === 'A' ? 'B' : 'A'; }
 
+// R＝null：正在編輯的方案算不出來，面板照樣顯示，還能切到另一個方案或結束比較
 function comparePanel(R) {
   const current = editingPlan();
-  const snapshot = () => ({ name: current, data: JSON.parse(pack()), total: R.total });
+  const snapshot = () => ({ name: current, data: JSON.parse(pack()) });
   if (!comparison) return h('button', { type: 'button', class: 'btn', 'data-fk': 'compare',
     title: '保留目前方案 A，複製一份編輯方案 B', onclick: () => {
       focusNext = 'compare:B';
@@ -1868,7 +1881,7 @@ function comparePanel(R) {
 
   function option(name) {
     const active = name === current;
-    const plan = active ? { data: S, total: R.total } : comparison;
+    const data = active ? S : comparison.data, total = active ? R?.total : otherTotal();
     return h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
       'aria-pressed': String(active), onclick: () => {
         if (active) return;
@@ -1880,7 +1893,7 @@ function comparePanel(R) {
         setComparison(saved);
       } },
       h('span', null, '方案 ' + name, active ? ' · 編輯中' : ''),
-      h('b', null, fmt(plan.total)), h('small', null, plan.data.actions.length + ' 筆行動'));
+      h('b', null, total == null ? '算不出來' : fmt(total)), h('small', null, data.actions.length + ' 筆行動'));
   }
   const different = S.mode !== comparison.data.mode;
   return h('section', { class: 'comparison', 'aria-label': '方案比較' },
@@ -1917,11 +1930,10 @@ function draw(failed) {
   let R;
   try {
     if (failed) throw failed;
-    R = M.run({ mode: S.mode, challenge: S.challenge, challengeLineup: challengeLineup(), sparringStage: S.sparring.stage, towerStage: S.mode === 'tower' ? PasioTowers.stage(S.tower.type, S.tower.floor) : null, gym: G, pairs: PAIRS, team: S.team, leader: S.leader, round: S.round, tickets: S.round >= 4 ? S.tickets : 3, cheer: S.cheer, ruleSet: S.ruleSet, rules: S.rules, config: S.seMode ? { ...S.config, seRuleMode: S.seMode } : S.config,
-      foes: currentFoes(), allies: S.allies, field: S.field, actions: S.actions });
+    R = runPlan(S);
   } catch (err) {
     // 算不出來的狀態不存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設
-    app.replaceChildren(h('div', { class: 'page' }, top(), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
+    app.replaceChildren(h('div', { class: 'page' }, top(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
   }
   // 刪掉一筆之後，復原的提示放在那一筆原來的位置
