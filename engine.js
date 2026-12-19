@@ -1830,7 +1830,7 @@
       const hits = nHits;   // 每一下各自取整、各自封頂，再乘次數（平均次數可能是 3.5）
       const core = pw.p * st.A * 0.5 / st.D * mu.m;
       const per = ROLLS.map(r => Math.min(DAMAGE_CAP, Math.floor(core * r)));
-      return { pw, st, mu, hits, capped: Math.floor(core) > DAMAGE_CAP, min: Math.round(per[0] * hits), max: Math.round(per[10] * hits), avg: per.reduce((a, b) => a + b, 0) / per.length * hits };
+      return { pw, st, mu, hits, per, capped: Math.floor(core) > DAMAGE_CAP, min: Math.round(per[0] * hits), max: Math.round(per[10] * hits), avg: per.reduce((a, b) => a + b, 0) / per.length * hits };
     }
 
     const nc = pCrit < 1 ? rollsFor(false) : null;
@@ -1860,6 +1860,11 @@
     if (hr[1] > 1) L('連續攻擊', hr[0] === hr[1] ? `${hr[1]} 次` : `平均 ${nHits} 次（${hr[0]}～${hr[1]} 次隨機）`);
     return {
       zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: Math.floor(nHits),
+      // 計算頁固定要害與命中結果，保留同一次算式取整後的單發亂數。
+      ...(cfg.damageInsights && !br.zero ? { analysis: {
+        hp: e.hp, per: show.per, counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
+        multiplier: show.mu.m, bonus: show.pw.b.numerator / show.pw.b.denominator,
+      } } : {}),
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
       noCrit: nc ? { min: nc.min, max: nc.max, avg: Math.round(nc.avg) } : null,
       // 公式實際用的階段（和上面「攻擊方／防禦方」同一種情形）：要害或招式效果可能讓某些階段不算

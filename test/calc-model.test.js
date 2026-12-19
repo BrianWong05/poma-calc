@@ -1200,9 +1200,27 @@ t('被動的追加傷害另外列在 step.extra，加進累計，不蓋掉招式
   const r = M.run(ctx({ pairs, round: 1, team: [{ pairId: DAWN, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key: 'm8044', target: 'left' }] }));
   const [s] = r.steps;
   assert.deepStrictEqual([Object.keys(s.hits), s.extra.map(x => [x.name, x.pos])], [['left'], [['追加傷害', 'left']]]);
+  assert.strictEqual(s.extra[0].analysis.hp, s.hits.left.analysis.hp - s.hits.left.dealt);
   assert.ok(s.extra[0].dealt > 0 && s.extra[0].lines.length > 0);
   assert.strictEqual(r.foes.left.dealt, s.hits.left.dealt + s.extra[0].dealt);
   assert.strictEqual(r.total, s.dmg);
+});
+
+t('全體攻擊逐一保留取整後亂數、倍率、溢出與場地紀錄', () => {
+  const r = one({ field: { weather: 'rain', zone: 'fighting' }, foes: { center: { hpPct: 0.01 } } });
+  const step = r.steps[0];
+  assert.equal(r.opening.field.weather, 'rain');
+  assert.equal(step.fieldAfter.zone, 'fighting');
+  assert.equal(Object.keys(step.hits).length, 3);
+  for (const [pos, hit] of Object.entries(step.hits)) {
+    assert.equal(hit.analysis.hp, r.foes[pos].startHp);
+    assert.equal(hit.analysis.per.length, 11);
+    assert.equal(hit.analysis.per[0], hit.min);
+    assert.equal(hit.analysis.per.at(-1), hit.max);
+    assert.ok(hit.analysis.factors.some(x => x.includes('領域')));
+    assert.equal(hit.dealt + hit.overkill, hit.min);
+  }
+  assert.ok(step.hits.center.overkill > 0);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

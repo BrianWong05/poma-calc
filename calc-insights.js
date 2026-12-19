@@ -41,4 +41,24 @@ function settingChanges(a, b) {
   return rows;
 }
 
-if (typeof module !== 'undefined') module.exports = { damageSeries, settingChanges };
+// Match the engine's single roll per attack. For variable hit counts each
+// count in the supported interval is equally likely, independent of the roll.
+function hitRangeStats({ per, counts: [low, high], hp }) {
+  let wins = 0;
+  for (let n = low; n <= high; n++) {
+    for (const damage of per) if (damage * n >= hp) wins++;
+  }
+  return { min: per[0] * low, max: per.at(-1) * high,
+    chance: Number.isFinite(hp) && hp > 0 ? wins / (per.length * (high - low + 1)) : null };
+}
+
+function compareActions(a, b) {
+  const left = damageSeries(a).points, right = damageSeries(b).points;
+  return Array.from({ length: Math.max(left.length, right.length) }, (_, i) => {
+    const first = left[i], second = right[i];
+    return { first, second, delta: (second?.amount ?? 0) - (first?.amount ?? 0),
+      cumulative: (second?.total ?? right.at(-1)?.total ?? 0) - (first?.total ?? left.at(-1)?.total ?? 0) };
+  });
+}
+
+if (typeof module !== 'undefined') module.exports = { damageSeries, settingChanges, hitRangeStats, compareActions };
