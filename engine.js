@@ -1364,7 +1364,7 @@
       case 'hasUse': return unit.moves.some(m => m.id === c.moveId && m.uses > (unit.uses[m.id] || 0));
       case 'anyCircle': return Object.keys(state.field.circles).length > 0;
       case 'circle': return !!state.field.circles[c.key];
-      case 'terrain': return state.field.terrain?.type === c.type;
+      case 'terrain': return state.field.terrain?.type === c.type && !(state.field.terrain.until <= state.t);   // 時間到了但還沒清掉的（拍組招式後不會清）不算
       case 'targetWeakTo': return !!tgt && c.types.includes(tgt.weak);
       case 'targetStatDown': return (tgt?.stages[c.stat] || 0) < 0;
       // 「對手沒有處於提高狀態的能力」：這個目標現在沒有任何一項是正的
@@ -1923,8 +1923,10 @@
 
   const openLabel = m => m.lockedUntilTeamSync ? `我方隊伍使出１次拍組${m.lockedUntilTeamSync === 'max' ? '極巨化' : ''}招式時` : m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
 
-  function moveGaugeCost(unit, move) {
-    if (unit.freeNext || unit.chargingMove === move.id) return 0;
+  // 「當場地為青草場地時，不會消耗招式計量槽」：freeIf 成立時這一招不耗計量槽
+  function freeByCond(state, unit, move) { return !!move.freeIf && checkCond(state, unit, move.freeIf, {}); }
+  function moveGaugeCost(state, unit, move) {
+    if (unit.freeNext || unit.chargingMove === move.id || freeByCond(state, unit, move)) return 0;
     // 變化招式不減：小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格
     const passiveCut = move.cat === 'status' ? 0 : unit.passives.reduce((n, p) => n + (p.gaugeCostDown || 0), 0);
     return Math.max(0, (move.gauge || 0) - (unit.mega ? move.megaGaugeReduction || 0 : 0) - passiveCut);
@@ -1956,7 +1958,7 @@
         ok = false;
         why = `尚未開放（自己的${STAT_ZH[requiredStat]}需要提升）`;
       }
-      out.push({ kind: kind === 'trainer' ? 'trainer' : 'move', move: m, ok, why, usesLeft, cost: moveGaugeCost(u, m) });
+      out.push({ kind: kind === 'trainer' ? 'trainer' : 'move', move: m, ok, why, usesLeft, cost: moveGaugeCost(state, u, m) });
     }
     if (u.sync) {
       const move = moveInForm(u, u.sync);
@@ -2157,11 +2159,11 @@
     }
 
     // 計量槽：等到夠用再出招
-    let cost = moveGaugeCost(u, move);
+    let cost = moveGaugeCost(state, u, move);
     if (cost > state.gaugeMax) res.warn.push(`計量槽上限 ${state.gaugeMax} 格，放不出需要 ${cost} 格的招式`);
     if (cost > state.gauge) {
       // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）；被打到而變成消耗０狀態時不用再等
-      res.waits = waitFor(state, () => ((cost = moveGaugeCost(u, move)) - state.gauge) * secPerBar(state));
+      res.waits = waitFor(state, () => ((cost = moveGaugeCost(state, u, move)) - state.gauge) * secPerBar(state));
     }
     const form = u.form;   // 等待的期間被打到，可能換了型態
     if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
