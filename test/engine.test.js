@@ -8837,8 +8837,11 @@ t('美極套裝魁奇思／美極套裝弗拉達利（異裝）：在場上時�
     assert.match(mult(1, move), /聚集了嫉妒火焰的勾玉 ×1\.2/, move.name);
     assert.doesNotMatch(mult(1, move), /纏繞了憎恨與雪的劍/, move.name);
   }
-  // 傷害正好多 20%（取整前相乘）
-  const avg = () => E.calcDamage(st, lysandre, lysandre.moves.find(m => m.id === 83), 'center', { forceCrit: false }).avg;
+  // 加算區另有 +120% 時傷害仍正好多 20%：加進加算區的話只多 2.4 / 2.2 ≈ 9%
+  const vortex = lysandre.moves.find(m => m.id === 83);
+  lysandre.upNext.spec = 3;
+  assert.match(dmgLines(st, 1, vortex)['威力加算區'], /下次特殊招式威力增強 3 階 \+120%/);
+  const avg = () => E.calcDamage(st, lysandre, vortex, 'center', { forceCrit: false }).avg;
   const boosted = avg();
   lysandre.passives = lysandre.passives.map(p => p.damageMultiplier ? { ...p, damageMultiplier: undefined } : p);
   assert.ok(Math.abs(boosted / avg() - 1.2) < 0.01, `${boosted} / ${avg()}`);

@@ -69911,8 +69911,8 @@
             ]
           }
         ],
-        "damageMultiplier": { "cat": "phys", "value": 1.2, "who": "allies" },
-        "notes": "「增加對手受到物理招式、物理拍組招式或物理拍組極巨化招式攻擊時造成的傷害」：遊戲資料沒有倍率，照 PoMaTools（DamageMultiplier 0.2，套用全隊）和 PasioNavi（independent_damage_multiplier，給予傷害 ×1.2）：自己在場上時，我方全體的物理攻擊傷害另外 ×1.2，不和威力加成相加；被動的物理追加傷害也乘（PasioNavi）。"
+        "damageMultiplier": { "cat": "phys", "value": 1.2 },
+        "notes": "「增加對手受到物理招式、物理拍組招式或物理拍組極巨化招式攻擊時造成的傷害」：遊戲資料沒有倍率，照 PoMaTools（這個被動逐筆寫 DamageMultiplier 0.2，套用全隊）：自己在場上時，我方全體的物理攻擊傷害另外 ×1.2，不和威力加成相加；被動的物理追加傷害也乘。PasioNavi 本機檔有同一類效果（independent_damage_multiplier，沒寫倍率時給予傷害 ×1.2，追加傷害也乘），但對不到是不是這個被動。"
       }
     ],
     "saPassive": {
@@ -71348,8 +71348,8 @@
             ]
           }
         ],
-        "damageMultiplier": { "cat": "spec", "value": 1.2, "who": "allies" },
-        "notes": "「增加對手受到特殊招式、特殊拍組招式或特殊拍組極巨化招式攻擊時造成的傷害」：遊戲資料沒有倍率，照 PoMaTools（DamageMultiplier 0.2，套用全隊）和 PasioNavi（independent_damage_multiplier，給予傷害 ×1.2）：自己在場上時，我方全體的特殊攻擊傷害另外 ×1.2，不和威力加成相加；被動的特殊追加傷害也乘（PasioNavi）。"
+        "damageMultiplier": { "cat": "spec", "value": 1.2 },
+        "notes": "「增加對手受到特殊招式、特殊拍組招式或特殊拍組極巨化招式攻擊時造成的傷害」：遊戲資料沒有倍率，照 PoMaTools（這個被動逐筆寫 DamageMultiplier 0.2，套用全隊）：自己在場上時，我方全體的特殊攻擊傷害另外 ×1.2，不和威力加成相加；被動的特殊追加傷害也乘。PasioNavi 本機檔有同一類效果（independent_damage_multiplier，沒寫倍率時給予傷害 ×1.2，追加傷害也乘），但對不到是不是這個被動。"
       }
     ],
     "saPassive": {

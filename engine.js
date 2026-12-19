@@ -1780,14 +1780,10 @@
       }
       // 爆擊狀態（只對寶可夢招式）
       if (kind === 'move' && (move.cat === 'phys' ? e.brk.phys : e.brk.spec) > 0) mul(1.5, `${move.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
-      // 「增加對手受到物理招式、物理拍組招式或物理拍組極巨化招式攻擊時造成的傷害」：持有者在場上時另外相乘（PoMaTools DamageMultiplier、
-      // PasioNavi independent_damage_multiplier 都是 ×1.2）；PasioNavi 的被動追加傷害也乘
+      // 「增加對手受到物理／特殊…攻擊時造成的傷害」（damageMultiplier，見 FORMAT.md）：持有者在場上時，全隊這個分類的攻擊另外相乘
       for (const u of state.units) {
         if (!alive(u)) continue;
-        for (const p of u.passives) {
-          const dm = p.damageMultiplier;
-          if (dm && (dm.who === 'allies' || u === unit) && dm.cat === move.cat) mul(dm.value, p.name);
-        }
+        for (const p of u.passives) if (p.damageMultiplier?.cat === move.cat) mul(p.damageMultiplier.value, p.name);
       }
       // 多目標
       if (kind === 'move' && !move.noSpread && nTargets > 1) mul(nTargets === 2 ? 2 / 3 : 0.5, `${nTargets} 個目標`);
