@@ -50,6 +50,17 @@ const { pathToFileURL } = require('node:url');
       await p.evaluate(() => { S.team[1].lucky = 'critStrike3'; render(); });
       await open();
       assert.match(await box.innerText(), /未出現在本次傷害的威力加算中/);
+      // A warning the current order already has does not rule out every other order.
+      await p.evaluate(() => {
+        const own = S.actions.filter(a => !a.foe).slice(0, 1);
+        S.actions = [{ ...own[0], id: ++S.seq, key: 'sync' }, { ...own[0], id: ++S.seq, key: 'm8221' }, own[0]];
+        render();
+      });
+      assert.ok((await p.evaluate(() => runPlan(S).steps[0].warn.length)) > 0);
+      await run('最佳排軸');
+      assert.match(await box.innerText(), /拍組倒數/);
+      // Phones scroll the page, not a box behind the sticky action bar.
+      if (width < 640) assert.equal(await box.locator('.opt-list').evaluate(e => getComputedStyle(e).maxHeight), 'none');
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px optimizer passed');

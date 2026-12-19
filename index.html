@@ -561,6 +561,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .optimizer .btn[hidden] { display: none; }
 .opt-buttons [aria-pressed=true] { background: var(--color-accent); color: var(--color-accent-ink); }
 .opt-list { max-height: 50vh; overflow: auto; margin-top: var(--space-2xs); }
+@media (max-width: 39.99rem) { .opt-list { max-height: none; overflow: visible; } }
 .opt-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-2xs); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); overflow-wrap: anywhere; font-size: var(--text-sm); }
 </style>
 </head>
@@ -2054,6 +2055,8 @@ function optimizer(R) {
     const order = mode === 'orders', gear = mode === 'equipment', grid = mode === 'grid';
     const turns = S.actions.filter(a => !a.foe).length;
     const originalKeys = new Map(R.steps.map((step, index) => [S.actions[index], step.opt?.key]));
+    // 目前排軸已有警告的行動，換順序後仍有警告不算新問題；只排除多出警告的排軸
+    const originalWarned = new Set(R.steps.flatMap((step, index) => step.warn.length ? [S.actions[index]] : []));
     const description = order ? (turns <= 6 ? '固定對手位置，全排列我方行動。' : '固定對手位置，搜尋所有兩筆互換。') :
       gear ? '讀取裝備比較頁的候選與勾選條件，逐招判斷屬性、分類及場地。替換所選拍組的攻擊、特攻與裝備加成。' :
       grid ? '每次只切換一格，未檢查連線與能量上限。已選格顯示移除後的差值。' : '其他配置保持不變，依整隊總傷害排序。';
@@ -2074,7 +2077,7 @@ function optimizer(R) {
       count++;
       const d = order ? { ...S, actions: candidate.actions } : { ...S, team: S.team.map((t, k) => k === i ? { ...slot, ...candidate.patch } : t) };
       const result = runPlan(d);
-      if (order && result.steps.some((s, j) => s.warn.length || !s.opt || originalKeys.get(candidate.actions[j]) !== s.opt.key)) {
+      if (order && result.steps.some((s, j) => (s.warn.length && !originalWarned.has(candidate.actions[j])) || !s.opt || originalKeys.get(candidate.actions[j]) !== s.opt.key)) {
         skipped++; continue;
       }
       rows.push({ ...candidate, total: result.total, delta: result.total - R.total,
@@ -2087,7 +2090,7 @@ function optimizer(R) {
     stop.hidden = true;
     rows.sort((a, b) => b.total - a.total);
     const prefix = stopped ? '已停止，僅列部分結果。' : '';
-    status.textContent = prefix + description + ' 已試算 ' + count + ' 組。' + (count - skipped > rows.length ? '列出前 10 組。' : '') + (skipped ? '排除有警告或招式不符的 ' + skipped + ' 組。' : '');
+    status.textContent = prefix + description + ' 已試算 ' + count + ' 組。' + (count - skipped > rows.length ? '列出前 10 組。' : '') + (skipped ? '排除新增警告或招式不符的 ' + skipped + ' 組。' : '');
     if (!rows.length) {
       output.append(gear ? h('a', { class: 'lnk', href: 'gear.html' }, '前往裝備比較新增候選裝備') :
         h('p', { class: 'note' }, order ? '沒有可比較的其他排軸，請確認我方行動筆數及出招條件。' : '沒有可比較的項目。'));
