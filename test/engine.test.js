@@ -8902,6 +8902,11 @@ t('美極套裝弗拉達利 高溫水炮：下次特殊招式威力增強的階�
   st.enemies.left.ko = true; st.gauge = 6;
   E.act(st, { slot: 0, kind: 'move', moveId: 6008, target: 'center' });
   assert.strictEqual(st.units[0].upNext.spec, 1);
+  const hit = squad([LYSANDRE_SS]);   // 這一擊打倒的灼傷對手也不算（打完才數）
+  for (const pos of ['left', 'center']) hit.enemies[pos].status.burn = { until: Infinity, acts: Infinity };
+  hit.enemies.left.hp = 1; hit.gauge = 6;
+  E.act(hit, { slot: 0, kind: 'move', moveId: 6008, target: 'center' });
+  assert.deepStrictEqual([hit.enemies.left.ko, hit.units[0].upNext.spec], [true, 1]);
 });
 
 t('亞洛 毅力對決：隊友使出拍組極巨化招式後也發動，自己極巨化時只發動一次', () => {
