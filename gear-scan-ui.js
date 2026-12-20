@@ -205,7 +205,7 @@ function draw(card,parent,lang,canvas,keys){
 // One multilingual model gives the character probabilities of a crop. The
 // returned function ranks the captions of a language against them.
 let session,reader;
-async function read(image,box){
+async function read(image,box,variant){
   if(!session){
     const bytes=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
     ort.env.wasm.numThreads=1;
@@ -214,7 +214,7 @@ async function read(image,box){
     reader=GearRec.reader(gearRecModel.vocab,names);
     session=await ort.InferenceSession.create(bytes(gearRecModel.model),{executionProviders:['wasm']});
   }
-  const input=GearRec.input(image,box);
+  const input=GearRec.input(image,box,variant);
   const output=(await session.run({[session.inputNames[0]]:new ort.Tensor('float32',input.data,[1,3,48,input.width])}))[session.outputNames[0]];
   return (lang,kind,ids)=>reader.rank(output.data,output.dims[1],lang,kind,ids);
 }
@@ -277,7 +277,7 @@ async function supplement(image,result){
     }
     for(const [i,box] of dialog.tags.entries()){
       if(box.filled===false)card.tags[i]=null;
-      else if(box.filled)card.tags[i]=GearRec.settle((await read(image,box))(lang,'tag'));
+      else if(box.filled)card.tags[i]=(await GearRec.resolve(read,image,box,lang,'tag')).id;
     }
   }
   for(const card of result.cards){
@@ -339,8 +339,9 @@ async function supplement(image,result){
       if(!templatesOnly){
         // A detected cyan region can include a padlock, so cards use the fixed row.
         const area=(!card.full && GearOCR.rowBox(image,card.top,i)) || region;
-        ranked=(await read(image,area))(lang,'skill',Object.keys(names.skills).filter(allowed));
-        item.id=GearRec.settle(ranked);
+        const resolved=await GearRec.resolve(read,image,area,lang,'skill',Object.keys(names.skills).filter(allowed),pattern);
+        ranked=resolved.ranked;
+        item.id=resolved.id;
         // An orange effect is always the highest tier of its skill, so the
         // condition settles a percentage that is not visible. A blue effect
         // can be any lower tier: its tiers tie and it stays pending.
@@ -351,7 +352,7 @@ async function supplement(image,result){
     }
     if(card.full||templatesOnly)continue;
     for(let i=0;i<3;i++){
-      if(card.tags[i]==='')card.tags[i]=GearRec.settle((await read(image,GearOCR.tagBox(image,card.top,i)))(lang,'tag'));
+      if(card.tags[i]==='')card.tags[i]=(await GearRec.resolve(read,image,GearOCR.tagBox(image,card.top,i),lang,'tag')).id;
     }
   }
   return result;

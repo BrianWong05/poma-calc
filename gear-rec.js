@@ -93,8 +93,8 @@ const GearRec=(()=>{
       return Array.from({length:to-from},(_,k)=>[from+k,1/(to-from)]);
     });
   }
-  function input(image,box){
-    const pad=Math.round(box.h*.15);
+  function input(image,box,variant){
+    const pad=Math.round(box.h*(variant==='tight' ? .04 : .15));
     const x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad);
     const w=Math.min(image.width,box.x+box.w+pad)-x0,h=Math.min(image.height,box.y+box.h+pad)-y0;
     const width=Math.max(16,Math.round(w*48/h)),data=new Float32Array(3*48*width);
@@ -104,6 +104,11 @@ const GearRec=(()=>{
       for(const [y,wy] of rows[j])for(const [x,wx] of columns[i]){
         const p=4*((y0+y)*image.width+x0+x),k=wx*wy;
         r+=k*image.data[p];g+=k*image.data[p+1];b+=k*image.data[p+2];
+      }
+      if(variant==='contrast'){
+        // Dark lettering on white tag plaques, light lettering on coloured bars.
+        const grey=Math.max(0,Math.min(255,128+1.65*(.299*r+.587*g+.114*b-128)));
+        r=g=b=grey;
       }
       const at=j*width+i;
       data[at]=b/127.5-1;data[48*width+at]=g/127.5-1;data[96*width+at]=r/127.5-1;
@@ -162,6 +167,37 @@ const GearRec=(()=>{
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
   }
-  return {fold,ctc,input,reader,settle,near,values,slot,types};
+  // Retry only ambiguous fields. A crop can hide a tier digit or a tag prefix,
+  // so never resolve clipped text by voting between crops.
+  async function resolve(read,image,box,lang,kind,ids,pattern){
+    const run=async (variant,area=box)=>(await read(image,area,variant))(lang,kind,ids);
+    const ranked=await run();
+    const id=settle(ranked);
+    if(id || ranked.clipped || ranked.tiers)return {id,ranked};
+    const best=ranked[0].id;
+    const margin=ranked[0].score-ranked[1].score;
+    if(pattern && pattern.id!==best)return {id:'',ranked};
+    const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;
+    const tight=await run('tight');
+    if(!agrees(tight))return {id:'',ranked};
+    if(pattern?.score<=2 && settle(tight))return {id:best,ranked};
+    const contrast=await run('contrast');
+    if(!agrees(contrast))return {id:'',ranked};
+    // Short tags can differ by a single glyph. Require two decisive reads.
+    let confirmed=margin>=.5 && settle(tight) && settle(contrast);
+    if(!confirmed && kind==='skill' && box.h<=20 && margin>0 && box.y>0 &&
+       box.y+box.h<image.height){
+      // A one-pixel registration error matters on downsampled team cards.
+      const votes=[ranked,tight,contrast];
+      for(const dy of [-1,1]){
+        const shifted=await run(undefined,{...box,y:box.y+dy});
+        if(!agrees(shifted))return {id:'',ranked};
+        votes.push(shifted);
+      }
+      confirmed=votes.reduce((sum,r)=>sum+r[0].score-r[1].score,0)>=4;
+    }
+    return {id:confirmed?best:'',ranked};
+  }
+  return {fold,ctc,input,reader,settle,near,values,slot,types,resolve};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

@@ -139,3 +139,30 @@ test('crops are scaled to 48 rows of BGR planes in the range -1 to 1',()=>{
   assert.ok(Math.abs(data[0]+.6)<1e-6 && data[48*82]===-1 && data[2*48*82]===1);
   assert.equal(rec.input(image,{x:0,y:0,w:40,h:20}).width,96);
 });
+
+test('ambiguous OCR retries require agreement and preserve clipped tiers',async()=>{
+  const box={x:5,y:10,w:80,h:15};
+  const rank=(gap,id='a')=>[{id,score:gap},{id:'other',score:0}];
+  async function check(kind,rows,pattern){
+    const read=async()=>()=>rows.shift();
+    return (await rec.resolve(read,{height:100},box,'zh-TW',kind,null,pattern)).id;
+  }
+  assert.equal(await check('tag',[rank(1),rank(5),rank(6)]),'a');
+  assert.equal(await check('tag',[rank(1),rank(5),rank(6,'b')]),'');
+  assert.equal(await check('skill',[rank(1),rank(5)],{id:'a',score:1}),'a');
+  assert.equal(await check('skill',[rank(1)],{id:'b',score:1}),'');
+  for(const flag of ['tiers','clipped']){
+    assert.equal(await check('skill',[Object.assign(rank(1),{[flag]:true})]),'');
+  }
+  assert.equal(await check('skill',[1,1,1,1,1].map(x=>rank(x))),'a');
+  assert.equal(await check('skill',[rank(1),rank(1),rank(1),rank(2,'b')]),'');
+});
+
+test('tight and contrast OCR variants preserve source pixels',()=>{
+  const image={width:80,height:40,data:new Uint8ClampedArray(80*40*4).fill(180)};
+  const box={x:10,y:10,w:60,h:20};
+  const base=rec.input(image,box);
+  assert.ok(rec.input(image,box,'tight').width>base.width);
+  assert.ok(rec.input(image,box,'contrast').data[0]>base.data[0]);
+  assert.ok(image.data.every(v=>v===180));
+});
