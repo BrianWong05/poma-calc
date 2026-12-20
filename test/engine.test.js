@@ -1918,6 +1918,36 @@ t('「天氣場地領域變化時」的兩個幸運技能：每組拍組都以�
   assert.deepStrictEqual(bad, []);
 });
 
+t('烏栗 太晶爆發・黃玉：50% 機率威力２倍和再降一種能力是同一次判定', () => {
+  const use = (chanceAssume, randomAssume, randomSeed, miss) => {
+    const st = fxBattle('10357000000', { config: { chanceAssume, randomAssume, randomSeed } });
+    for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 });
+    const before = st.rolls;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 4041, target: 'center', miss });
+    return {
+      avg: r.hits.map(h => h.d.avg),
+      doubled: r.hits.map(h => (h.d.lines || []).some(([, v]) => v === '50% 機率的追加效果 ×2')),
+      drops: r.events.filter(x => /隨機抽選，/.test(x)).length,
+      rolls: st.rolls - before,
+    };
+  };
+  const skip = use('skip', 'best'), apply = use('apply', 'best');
+  assert.deepStrictEqual([skip.drops, skip.doubled], [1, [false, false, false]]);
+  assert.deepStrictEqual([apply.drops, apply.doubled], [2, [true, true, true]]);
+  apply.avg.forEach((x, i) => assert(Math.abs(x / skip.avg[i] - 2) < 0.01, `${x} vs ${skip.avg[i]}`));
+  // 擲骰：三個對象共用一次判定，威力２倍和第二次降能力一起發生或一起不發生，兩種結果都擲得到
+  const seen = new Set();
+  for (let seed = 1; seed <= 12; seed++) {
+    const r = use('roll', 'roll', seed), [first] = r.doubled;
+    assert(r.doubled.every(x => x === first), `seed ${seed}`);
+    assert.strictEqual(r.drops, first ? 2 : 1, `seed ${seed}`);
+    seen.add(first);
+  }
+  assert.strictEqual(seen.size, 2);
+  // 指定沒命中：不擲骰
+  assert.strictEqual(use('roll', 'roll', 1, true).rolls, 0);
+});
+
 t('烏栗：幸運技能「天氣場地領域變化時拍組招式↑Ｇ２」場上有天氣時我方拍組招式 +20%，沒有天氣／場地／領域時不加', () => {
   const pair = require('../data/pairs/10357000000.js');
   const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 5, lucky: 'ex16030702' }, null, null], pairs: { [pair.id]: pair } });
