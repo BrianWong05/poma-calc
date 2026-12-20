@@ -7939,6 +7939,10 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     const r = useMove(st, 113);
     assert.ok(r.events.includes('我方場地變成減輕特殊傷害狀態（50 秒）'), r.events.join('\n'));
     assert.strictEqual(st.field.specDR.until, at + 50);
+    // 時間帶浮點誤差（61.199999999999996 秒）時，紀錄的秒數照樣是 50 秒
+    const noisy = fresh('10106800000');
+    noisy.t = 61.199999999999996;
+    assert.ok(useMove(noisy, 113).events.includes('我方場地變成減輕特殊傷害狀態（50 秒）'));
     st.field.specDR = { until: st.t + 200 };
     const longer = st.field.specDR.until;
     useMove(st, 113);
@@ -9134,33 +9138,44 @@ t('等待的期間最後一個天氣、場地或領域結束：招式又被封�
   assert.deepStrictEqual(lana(st => ({ weather: { key: 'rain', until: st.t } }), { gauge: 6 }), [0, ['not open'], 6, []]);
 });
 
-t('等計量槽的期間隊友的畏縮結束、計量槽變快：照變快後的速度等，不會多等（每 0.5 秒重算）', () => {
-  // 三組拍組，隊友畏縮 3 秒（×0.7），之後恢復原速；用 1 毫秒一段積分出正確的等待秒數
-  const flinched = () => {
-    const st = squad(['10090000000', '10242410001', '10012900000']);
+t('等計量槽的期間隊友的畏縮或冰凍結束、計量槽變快：照變快後的速度等，不會多等（每 0.5 秒重算）', () => {
+  // 三組拍組，隊友畏縮／冰凍 3 秒（×0.7），之後恢復原速；用 1 毫秒一段積分出正確的等待秒數。
+  // 3 秒剛好落在 0.5 秒的分段上；落在一段中間時速度要到下一段才重算，最多差半段（近似）
+  const TEAM = ['10090000000', '10242410001', '10012900000'];
+  const stuck = kind => {
+    const st = squad(TEAM);
     st.gauge = 0;
-    st.units[1].status.flinch = { until: st.t + 3, acts: Infinity };
+    st.units[1].status[kind] = { until: st.t + 3, acts: Infinity };
     return st;
   };
-  const ref = flinched();
-  let bars = 0, t = ref.t;
-  while (bars < 2) { bars += 0.001 * E.gaugeRate({ ...ref, t }); t += 0.001; }
-  const want = t - ref.t;
+  const ref = stuck('flinch');
+  let bars = 0, at = ref.t;
+  while (bars < 2) { bars += 0.001 * E.gaugeRate({ ...ref, t: at }); at += 0.001; }
+  const want = at - ref.t;
   assert.ok(E.gaugeRate({ ...ref, t: ref.t + 5 }) > E.gaugeRate(ref) * 1.3, 'the flinch should slow the gauge');
-  const st = flinched(), move = st.units[0].moves.find(m => m.gauge === 2 && m.power > 0);
-  const r = E.act(st, { slot: 0, kind: 'move', moveId: move.id, target: 'center' });
-  assert.ok(Math.abs(r.waits - want) < 0.05, `${r.waits} vs ${want}`);   // 修正前照畏縮中的速度算，多等到約 15.4 秒
+  const move = ref.units[0].moves.find(m => m.gauge === 2 && m.power > 0);
+  for (const kind of ['flinch', 'freeze']) {
+    const r = E.act(stuck(kind), { slot: 0, kind: 'move', moveId: move.id, target: 'center' });
+    assert.ok(Math.abs(r.waits - want) < 0.05, `${kind}: ${r.waits} vs ${want}`);   // 修正前照畏縮中的速度算，多等到約 15.4 秒
+  }
   // 依對手計量槽時，對手 13 秒後才夠（在正確的約 11.7 秒和修正前的約 15.4 秒之間）：我方先出招，等待中對手不會搶先
-  const race = flinched();
+  const race = stuck('flinch');
   race.cfg.enemyMode = 'gauge';
   race.foeGauge = E.foePeek(race).cost - 13 * E.foeGaugeRate(race);
   const raced = E.act(race, { slot: 0, kind: 'move', moveId: move.id, target: 'center' });
   assert.ok(Math.abs(raced.waits - want) < 0.05, `${raced.waits} vs ${want}`);
   // 一次 0.5 秒要分很多段：選擇等待 60 秒（120 段）也照樣等完
-  const long = flinched(), before = long.t;
+  const long = squad(TEAM), before = long.t;
   assert.ok(Math.abs(E.act(long, { kind: 'wait', seconds: 60 }).t1 - before - 60) < 1e-6);
+  // 消耗超過計量槽上限（上限 2 格、3 格的招式）：只等到計量槽滿就出招並警告，不會一直等下去
+  const capped = squad(TEAM);
+  capped.gaugeMax = 2; capped.gauge = 0;
+  const big = capped.units[0].moves.find(m => m.gauge === 3);
+  const full = 2 / E.gaugeRate(capped);
+  const c = E.act(capped, { slot: 0, kind: 'move', moveId: big.id, target: 'center' });
+  assert.ok(Math.abs(c.waits - full) < 0.05, `${c.waits} vs ${full}`);
+  assert.ok(c.warn.some(x => x.includes('計量槽上限 2 格')), String(c.warn));
 });
-
 
 t('時間到了但還沒清掉的天氣、場地、領域和鬥陣（拍組招式後不會清）：條件不成立，noWeather 成立', () => {
   const ok = (requires, field) => {
