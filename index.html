@@ -595,7 +595,24 @@ button.hex:focus-visible::before { inset: 4px; }
 .vs-dmg { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); }
 .opt-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: var(--space-2xs); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); overflow-wrap: anywhere; font-size: var(--text-sm); }
 </style>
-</head>
+<style>
+.stage-shortcuts, .end-state { display:flex; gap:var(--space-3xs); flex-wrap:wrap; align-items:center; }
+.stage-shortcuts { justify-content:flex-end; margin-top:4px; }
+.stage-shortcuts .btn, .tools .pause-step { font-size:var(--text-xs); padding:3px 8px; min-height:30px; }
+.changed-dot { color:var(--color-accent); margin-right:4px; font-size:12px; }
+.act.sync-step { border-inline-start:4px solid #d59a25; }
+.act.paused-step { background:var(--color-fill); align-items:center; padding:var(--space-xs); }
+.paused-step span { flex:1; }
+.end-state span, .portion { background:var(--color-fill); color:var(--color-accent); font-size:var(--text-xs); border-radius:var(--radius-pill); padding:3px 9px; white-space:nowrap; }
+.hits:has(.portion) { flex-wrap:wrap; }
+.tf-r { white-space:normal; overflow-wrap:anywhere; }
+.tf-hp { display:block; color:var(--color-accent); }
+@media(max-width:39.99rem) {
+  .tf .tf-r { display:block; flex-basis:100%; font-size:11px; }
+  .tf-r span { display:block; }
+  .addrow .btn { padding-inline:3px; font-size:var(--text-xs); }
+}
+</style></head>
 <body>
 <main id="app"></main>
 
@@ -1270,7 +1287,7 @@ function openingFlag(fk, label, overrides, key, base, icon = key) {
     overrides[key] != null ? h('button', { type: 'button', class: 'btn', 'aria-label': `${label}回到開場設定`,
       onclick: () => { delete overrides[key]; focusNext = fk; render(); } }, `照開場（${base ? '開' : '關'}）`) : null);
 }
-const ovRow = (label, changed, baseText, control, hint) => h('div', { class: 'rowc' }, h('span', { class: 'lab' }, label, changed ? h('small', null, `開場是 ${baseText}`) : hint ? h('small', { class: 'is-hint' }, hint) : null), control);
+const ovRow = (label, changed, baseText, control, hint) => h('div', { class: 'rowc' }, h('span', { class: 'lab' }, changed && h('span', { class: 'changed-dot', title: '已修改' }, '●'), label, changed ? h('small', null, `開場是 ${baseText}`) : hint ? h('small', { class: 'is-hint' }, hint) : null), control);
 
 function challengeLineup(d = S) {
   if (typeof ChallengeLineups === 'undefined') return;
@@ -1487,8 +1504,13 @@ function allyCard(R, i) {
     ...keys.map(([k, label]) => {
       const value = o[k] ?? b[k];
       const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${k}-${value < 0 ? 'lower' : 'raise'}`), label);
-      return ovRow(title, o[k] != null, sgn(b[k]),
-        stepper(`ally:${i}:${k}`, `${SLOT_ZH[i]}・${label}`, value, -6, 6, v => ovSet(o, k, v, b[k]), { signed: true }));
+      const setStage = v => ovSet(o, k, v, b[k]);
+      return ovRow(title, o[k] != null, sgn(b[k]), h('div', null,
+        stepper(`ally:${i}:${k}`, `${SLOT_ZH[i]}・${label}`, value, -6, 6, setStage, { signed: true }),
+        h('div', { class: 'stage-shortcuts' }, [-6, 0, 6].map(n => h('button', {
+          type: 'button', class: 'btn', disabled: n === value, 'aria-label': `${label}設為 ${sgn(n)}`,
+          onclick: () => { setStage(n); render(); }
+        }, String(sgn(n)))))));
     }),
     canTera ? h('div', { class: 'line' }, statusButton(`ally:${i}:tera`, '開場就太晶化', !!o.tera, () => { if (o.tera) delete o.tera; else o.tera = true; })) : null,
     canTera ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會太晶化。按下去就當作一開始已經太晶化，不用先排拍組招式。') : null,
@@ -1512,7 +1534,10 @@ function allyCard(R, i) {
     fld('幸運技能', sel(`ally:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, typeof slot.lucky === 'string' ? slot.lucky : '', lucky, v => set('lucky', v))),
     h('p', { class: 'note' }, slot.ex6 ? '潛力是遊戲裡的「成長潛力」。6★EX 要先把 ★5 的 20 個用滿，所以已經算滿；6★EX 之後不能再用，這一欄固定是 0。' : `潛力是遊戲裡的「成長潛力」，這裡填 6★EX 以前總共用了幾個（0–${potMax}）。`),
   ]));
-  body.push(more(`ally:${i}:grid`, '石盤', `${on.size} 格・能量 ${cells.filter(c => on.has(c.cell)).reduce((a, c) => a + (c.energy || 0), 0)}`, () => {
+  const energy = cells.reduce((sum, c) => sum + (on.has(c.cell) ? c.energy || 0 : 0), 0);
+  const budget = Number.isInteger(slot.gridBudget) ? Math.max(0, Math.min(200, slot.gridBudget)) : 60;
+  const balance = energy > budget ? `超出 ${energy - budget}` : `剩 ${budget - energy}`;
+  body.push(more(`ally:${i}:grid`, '石盤', `${on.size} 格・能量 ${energy}/${budget}・${balance}`, () => {
     const info = h('p', { class: 'hexinfo' });
     const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
     show(cells.find(c => c.cell === hexSeen[i]));
@@ -1521,7 +1546,9 @@ function allyCard(R, i) {
     const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
     const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
     const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k));
-    return [h('div', { class: 'line' },
+    return [grp('能量預算（自訂）', stepper(`ally:${i}:budget`, '能量預算', budget, 0, 200,
+      v => { if (v === 60) delete slot.gridBudget; else slot.gridBudget = v; })),
+      h('div', { class: 'line' },
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:all`, onclick: () => { slot.grid = cells.map(c => c.cell); render(); } }, '全選'),
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:none`, onclick: () => { slot.grid = []; render(); } }, '清除'),
       hexZoomCtl(`${i}:${pair.id}`)),
@@ -2040,7 +2067,28 @@ function startSort(e, from) {
   grip.onpointerup = grip.onlostpointercapture = finish;
 }
 
+function copyAction(idx) {
+  const duplicate = { ...structuredClone(S.actions[idx]), id: ++S.seq, seed: newSeed() };
+  delete duplicate.fold;
+  delete duplicate.paused;
+  if (simpleActions) editingAction = duplicate;
+  S.actions.splice(idx + 1, 0, duplicate);
+  focusNext = `act:${duplicate.id}:copy`;
+  render();
+  revealAction(idx + 1, true);
+}
+
 function actRow(R, s, idx) {
+  const paused = s.action.paused === true;
+  const pauseButton = h('button', { type: 'button', class: 'btn pause-step', 'data-fk': `act:${s.action.id}:pause`,
+    'aria-label': `${paused ? '恢復' : '暫停'}第 ${idx + 1} 筆`, onclick: () => {
+      if (paused) delete S.actions[idx].paused;
+      else S.actions[idx].paused = true;
+      render();
+    } }, paused ? '恢復' : '暫停');
+  const syncClass = s.opt?.kind === 'sync' ? ' sync-step' : '';
+  if (paused) return h('li', { class: 'act card is-folded paused-step' + syncClass },
+    h('span', null, `${idx + 1} · ${s.opt.name}`), pauseButton);
   const a = s.action, u = s.unit, opts = s.opts, o = s.opt;
   const allies = R.units.map((unit, i) => {
     const pair = S.team[i] && PAIRS[S.team[i].pairId];
@@ -2119,15 +2167,7 @@ function actRow(R, s, idx) {
     revealAction(idx);
   };
   const swap = to => () => moveAction(idx, to);
-  const copy = () => {
-    const duplicate = { ...structuredClone(action), id: ++S.seq, seed: newSeed() };
-    delete duplicate.fold;
-    if (simpleActions) editingAction = duplicate;
-    S.actions.splice(idx + 1, 0, duplicate);
-    focusNext = `act:${duplicate.id}:copy`;
-    render();
-    revealAction(idx + 1, true);
-  };
+  const copy = () => copyAction(idx);
   const del = () => {
     const who = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || `${SLOT_ZH[a.slot]}（空位）`;
     undoable('del', `已刪除第 ${idx + 1} 筆：${who}${o ? '・' + o.name : ''}`, () => { S.actions.splice(idx, 1); }, idx);
@@ -2144,7 +2184,7 @@ function actRow(R, s, idx) {
     s.alive.some(Boolean) && item('insert', '在這筆前插入我方行動', () => insertAction(idx, addAction)),
     s.alive.some(Boolean) && POS.some(p => R.foes[p].present) && item('insert', '在這筆前插入對手行動', () => insertAction(idx, addFoeAction)),
     item('del', '刪除', del));
-  const tools = h('div', { class: 'tools' },
+  const tools = h('div', { class: 'tools' }, pauseButton,
       S.actions.length > 1 && h('span', { class: 'grip', title: '拖曳調整順序', 'aria-hidden': 'true',
         onpointerdown: e => startSort(e, idx) }, '⠿'),
       tool(folded ? 'unfold' : 'fold', `${foldWord}第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'aria-expanded': String(!folded), 'data-fk': `act:${a.id}:fold`, onclick: fold }),
@@ -2155,13 +2195,13 @@ function actRow(R, s, idx) {
       withIcon(more, 'more'), menu);
   if (folded) {
     const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
-    return h('li', { class: 'act card is-folded' },
+    return h('li', { class: 'act card is-folded' + syncClass },
       h('div', { class: 'face', 'aria-hidden': 'true' }, face),
       h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
         h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? '（等待攻擊）' : '', s.warn.length ? '（注意）' : ''),
         attacks ? h('b', null, fmt(sum)) : null), tools);
   }
-  return h('li', { class: 'act card' + (form ? ` is-${form}` : '') },
+  return h('li', { class: 'act card' + syncClass + (form ? ` is-${form}` : '') },
     h('div', { class: 'face' }, face, formBadge(form), h('span', { class: 'n num', 'aria-hidden': 'true' }, idx + 1)),
     h('div', { class: 'who' }, who),
     h('div', { class: 'mv' }, mv),
@@ -2173,6 +2213,7 @@ function actRow(R, s, idx) {
       attacks ? h('div', { class: 'hits' + (hitPos.length + extras.length > 1 ? ' is-all' : '') },
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 && !extras.length ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
         extras.map(x => h('div', { class: 'hit' }, h('small', null, `${x.name}・${POS_ZH[x.pos]} ${R.foes[x.pos].mon}`), h('b', null, fmt(x.zero ? 0 : x.min)))),
+        R.total > 0 && h('span', { class: 'portion' }, '佔總傷害 ' + pct(damageSeries([s]).total / R.total)),
         hitPos.length + extras.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null) : null,
     s.warn.length || rollNotes.length || zeroWhy.length || waiting || !o?.attack && s.events.length ? h('div', { class: 'notes' },
       zeroWhy.map(t => h('p', null, t)),
@@ -2473,7 +2514,8 @@ function tally(R) {
       if (f.maxHp === Infinity) return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p]), h('div', { class: 'tf-d' }, fmt(f.dealt)));
       return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p], h('span', { class: 'tf-mon' }, ' ' + f.mon)), h('div', { class: 'tf-d' }, fmt(f.dealt)),
         h('div', { class: 'bar', role: 'img', 'aria-label': `剩餘 HP ${pct(f.hp / f.maxHp)}` }, h('i', { class: f.hp <= f.maxHp * .2 ? "low" : f.hp <= f.maxHp * .5 ? "mid" : "", style: `width:${(f.hp / f.maxHp * 100).toFixed(2)}%` })),
-        h('div', { class: 'tf-r' }, h('span', { class: 'tf-mon' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`));
+        h('div', { class: 'tf-r' }, h('span', null, `打掉 ${pct(f.dealt / f.maxHp)} `), `剩 ${pct(f.hp / f.maxHp)}`,
+          h('span', { class: 'tf-hp' }, '剩餘 HP ' + fmt(f.hp))));
     })),
     h('div', { class: 'tally-sum' }, h('span', null, '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
 }
@@ -2754,12 +2796,15 @@ function draw(failed) {
       R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)),
       R.steps.length > 0 && more('acts:timeline', '狀態時間軸', '開場與每筆行動後', () => timeline(R)),
       batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
-      R.steps.length ? h('p', { class: 'after' }, '全部打完後：氣魄 ', h('b', null, R.syncBuff), '・拍組倒數 ', h('b', null, R.syncCd)) : null,
+      R.steps.length ? h('p', { class: 'after end-state' }, '行動結束後',
+        h('span', null, '氣魄 ', h('b', null, R.syncBuff)), h('span', null, '拍組倒數 ', h('b', null, R.syncCd))) : null,
       undoNote('acts'));
   const dock = h('div', { class: 'action-dock' },
     h('div', { class: 'addrow' },
       h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'acts:add', disabled: !canAct, onclick: () => appendAction(addAction) }, '＋我方行動'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !canAct || !POS.some(p => R.foes[p].present), onclick: () => appendAction(addFoeAction) }, '＋對手行動')),
+      h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !canAct || !POS.some(p => R.foes[p].present), onclick: () => appendAction(addFoeAction) }, '＋對手行動'),
+      S.actions.length > 0 && h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:repeat',
+        disabled: !!batch, onclick: () => copyAction(S.actions.length - 1) }, '重複上一步')),
     tally(R));
   const settings = h('aside', { class: 'settings', tabindex: '-1', 'aria-label': '對手和我方' }, foes, allies);
   const tabs = compact.matches && h('div', { class: 'calc-tabs', role: 'group', 'aria-label': '計算步驟' },

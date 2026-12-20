@@ -337,13 +337,23 @@
     const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name }));
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
-      st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
-      const rolls = st.rolls;
-      st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
       const only = challenge && challenge.count === 1;
+      // 保留排軸索引供編輯、比較與時間軸使用，跳過所有行動效果。
+      if (a.paused === true) {
+        const foe = a.foe && (only ? 'center' : a.foe);
+        const opts = foe ? foeActionsOf(st, st.enemies[foe]) : u ? actionsOf(u) : [];
+        const move = opts.find(x => x.key === a.key) || (a.key === FAINT.key ? FAINT : null);
+        const opt = { ...move, name: '已暫停・' + (move?.name || a.key || '行動') };
+        steps.push({ action: a, unit: foe ? null : u, foe, alive, opts, opt, hits: {}, dmg: 0,
+          warn: [], events: [], after: E.snapshot(st), fieldAfter: readField(st), rolled: false });
+        continue;
+      }
+      st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
+      const rolls = st.rolls;
+      st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
       if (a.foe) {
         const foe = only ? 'center' : a.foe, opts = foeActionsOf(st, st.enemies[foe]);
         const opt = opts.find(o => o.key === a.key) || opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊');
