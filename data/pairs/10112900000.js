@@ -190,7 +190,7 @@
           {
             "op": "syncCd",
             "scale": "syncBoost",
-            "cap": 4,
+            "table": [1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4],
             "sign": -1
           }
         ]

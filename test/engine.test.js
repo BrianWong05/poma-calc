@@ -8633,6 +8633,36 @@ t('青木（度假服）：「提高的幅度變成２倍」也算我方能力�
   assert.deepStrictEqual(syncBoosts(st), [1, 0, 0]);
 });
 
+t('PasioNavi 的分段表：能力提高、下次拍組招式增強越多，HP 越低，減拍組倒數和加下次增強照表', () => {
+  const run = (id, kind, moveId, prep, cat) => {
+    const st = fxBattle(id), u = st.units[0];
+    for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 });
+    prep(st, u); st.syncCd = 9;
+    const up0 = cat ? u.upNext[cat] : 0;
+    const r = E.act(st, { slot: 0, kind, moveId, target: 'center' });
+    const cut = r.events.filter(x => /^拍組倒數 \d+→\d+$/.test(x)).reduce((sum, x) => { const [a, b] = x.match(/(\d+)→(\d+)/).slice(1).map(Number); return sum + a - b; }, 0);
+    return [cut, cat ? u.upNext[cat] - up0 : null];
+  };
+  const dl = [0, 1, 1, 2, 2, 3, 3], stages = [0, 1, 2, 3, 4, 5, 6];
+  const open = id => u => { u.open[id] = true; u.hasUsedMove = true; };
+  const cuts = list => list.map(([c]) => c), gains = list => list.map(([, g]) => g);
+  // 明耀（學院）還要再更快！：速度 → 減倒數、下次特殊增強
+  const mei = stages.map(s => run('10290400000', 'trainer', 12904, (st, u) => { u.stages.spe = s; }, 'spec'));
+  assert.deepStrictEqual([cuts(mei), gains(mei)], [dl, dl], '12904');
+  // 阿爾套裝哈烏 電光・天閃：速度 → 下次物理增強
+  assert.deepStrictEqual(gains(stages.map(s => run('10098900000', 'move', 6243, (st, u) => { open(6243)(u); u.stages.spe = s; }, 'phys'))), dl, '6243');
+  // 阿爾套裝小剛 尖石攻擊・天穿：防禦（要提高才開放）→ 減倒數、下次物理增強
+  const brock = stages.slice(1).map(s => run('10015900000', 'move', 6173, (st, u) => { u.stages.def = s; }, 'phys'));
+  assert.deepStrictEqual([cuts(brock), gains(brock)], [dl.slice(1), dl.slice(1)], '6173');
+  // 風露（2025夏季）晴陽日光束（日照強烈時直接攻擊）：速度 → 下次特殊增強（另有別的效果固定加的，比較和速度 0 的差）
+  const skyla = gains(stages.map(s => run('10016420000', 'move', 6136, (st, u) => { open(6136)(u); u.stages.spe = s; st.field.weather = { key: 'sunny', ex: false, until: Infinity }; }, 'spec')));
+  assert.deepStrictEqual(skyla.map(g => g - skyla[0]), dl, '6136');
+  // 阿爾套裝阿響 展現靈魂的光輝！：下次拍組招式增強 0～10 → 減倒數
+  assert.deepStrictEqual(cuts([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => run('10112900000', 'trainer', 11122, (st, u) => { u.upNext.sync = n; }))), [1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4], '11122');
+  // 越橘（便裝）還沒有結束！：自己的 HP 71% 以上減 1、41% 以上減 2、11% 以上減 3、更低減 4
+  assert.deepStrictEqual(cuts([100, 71, 70.9, 41, 40, 11, 10, 1].map(hp => run('10048800001', 'trainer', 10487, (st, u) => { E.setAllyHp(st, u, hp); }))), [1, 1, 2, 2, 3, 3, 4, 4], '10487');
+});
+
 t('梅洛可 爆炎之魔法火焰：防禦降低越多拍組倒數減少越多（PasioNavi 對照表），之後降低的能力轉為提高', () => {
   const cut = def => {
     const st = duo(MELA);

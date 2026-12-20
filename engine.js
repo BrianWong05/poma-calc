@@ -540,6 +540,10 @@
       const { stat, amounts } = ef.byOwnDrop;
       return amounts[clamp(-(actor.stages[stat] || 0), 0, amounts.length - 1)];
     }
+    if (ef.byOwnHp) {   // 「自己所剩ＨＰ的比例越低…」：[HP ≥ 門檻 %, 數量]，取第一個符合的（照 PasioNavi，HP% 取整數）
+      const hp = Math.floor(actor.hpPct);
+      return (ef.byOwnHp.find(([min]) => hp >= min) || ef.byOwnHp[ef.byOwnHp.length - 1])[1];
+    }
     if (ef.scale) {
       const values = {
         ...actor.stages, syncBoost: actor.upNext.sync, syncBuff: state.syncBuff,
@@ -547,7 +551,9 @@
         allyPairs: state.units.filter(alive).length,   // 「場上的我方拍組每１對」：還在場上的我方拍組，自己也算
         burnedFoes: Object.values(state.enemies).filter(e => !e.ko && statusOrState(e, state.t).includes('burn')).length,   // 「對手的場地上陷入灼傷狀態的寶可夢」
       };
-      return (ef.sign || 1) * (ef.mul || 1) * clamp((values[ef.scale] || 0) + (ef.offset || 0), 0, ef.cap);
+      const x = (values[ef.scale] || 0) + (ef.offset || 0);
+      // table：照 PasioNavi 的分段表，用數值當索引（超過表長取最後一格）；沒有 table 時每 1 算 1，最多 cap
+      return (ef.sign || 1) * (ef.mul || 1) * (ef.table ? ef.table[clamp(x, 0, ef.table.length - 1)] : clamp(x, 0, ef.cap));
     }
     let n = ef.n || 0;
     if (ef.perTag) {
