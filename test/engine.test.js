@@ -3741,6 +3741,17 @@ t('鬥也的目的：弱點是火、水、電、冰、蟲才降低抵抗，每�
   if (both.enemies.left) { hit(both, 'left'); assert.strictEqual(both.enemies.left.rebuff.fire, -2); }
 });
 
+t('阿蜜（學院）直到最後都不放棄的鋼鐵之心：特殊招式爆擊狀態每個對手各一次', () => {
+  const st = fxBattle('10113420000');
+  for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 });
+  const broke = target => {
+    st.units[0].gauge = 6;
+    return E.act(st, { slot: 0, kind: 'move', moveId: 405, target }).events.some(x => x.includes('特殊招式爆擊狀態'));
+  };
+  assert.deepStrictEqual(['center', 'left', 'center', 'right'].map(broke), [true, true, false, true]);
+  assert.deepStrictEqual(Object.values(st.enemies).map(e => e.brk.spec > 0), [true, true, true]);
+});
+
 // ── 鬥也的策略：攻擊招式變成對手的弱點屬性 ──
 const hilbert = (weak, opts = {}) => {
   const st = fxBattle('10020100000', opts);
