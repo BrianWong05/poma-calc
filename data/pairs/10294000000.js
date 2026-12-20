@@ -1160,7 +1160,7 @@
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-01-22 核對 PoMaTools 的 _startDate（2024-01-22T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 tech（與首次推出同日開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "訓練家名稱：lsd trainer_name 以 PoMaTools 的 trainerName ch0294 查得「古魯夏」；trainer_verbose_name 裡 trainerBaseId 10029400 的「亞莎（工作服）」是另一組拍組（10029400000），不是這組。寶可夢名稱用 MonsterBase monsterNameId 2009750000 查得「浩大鯨」。",
-      "絕冰雪崩（6043，夥伴招式）：開放條件「自己的防禦處於提高狀態時」用 requiresRaisedStat: def 表示。遊戲裡第一次使用變成防禦狀態、再次使用才攻擊，防禦狀態時被以自己或我方全體為對象的攻擊打到會２倍威力反擊並降低對手攻擊和特攻３階段；引擎沒有對應的條件或機制，反擊與降低效果不模擬，編成每次使用都攻擊（威力 100），目標改成單體對手。",
+      "絕冰雪崩（6043，夥伴招式）：開放條件「自己的防禦處於提高狀態時」用 requiresRaisedStat: def 表示。照 PasioNavi 的防禦狀態編碼（protect: all、releaseAttacks、counter）：第一次使用進入防禦狀態、不造成傷害，再次使用解除並攻擊對手；防禦狀態時受到以自己或我方全體為對象的物理／特殊招式，那一招無效、解除防禦狀態，並以２倍威力反擊出招的對手、降低它的攻擊和特攻３階段（反擊的傷害記在那一筆對手行動）。細節見該招式的 notes。",
       "我來冷卻你的腦袋吧（12940，訓練家招式）：領域變成冰柱領域（zone ice，持續時間由引擎設定決定）、我方全體防禦和特防各 +2。",
       "要害攻擊Ｇ＋（19083）在引擎裡屬於道具類招式（group item，不消耗計量槽），只會觸發 afterTrainer。",
       "被動「雪山的可怕」（99015201）：冰柱領域時減輕物理傷害只影響我方受到的傷害，未編碼；冰柱領域時計量槽累積較快在資料表沒有階級數字，不編造數值，未編碼。",
