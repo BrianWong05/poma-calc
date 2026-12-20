@@ -8885,6 +8885,42 @@ t('防禦狀態：再次使用同一招只解除，不耗計量槽和次數；�
   assert.strictEqual(u.protecting, null);
 });
 
+// 古魯夏（浩大鯨）絕冰雪崩：第一次進入防禦狀態，再用一次解除並攻擊；防禦中被打到時無效並以２倍威力反擊
+const GRUSHA = '10294000000';
+const avalanche = st => { st.gauge = 99; st.units[0].stages.def = 1; return E.act(st, { slot: 0, kind: 'move', moveId: 6043, target: 'center' }); };
+
+t('古魯夏（浩大鯨）絕冰雪崩：第一次只進入防禦狀態（次數、拍組倒數在這次算），再用一次解除並攻擊（不再扣次數、不減倒數）', () => {
+  const st = duo(GRUSHA), u = st.units[0];
+  st.syncCd = 9;
+  const enter = avalanche(st);
+  assert.deepStrictEqual([u.protecting, u.uses[6043], st.syncCd, enter.hits.length, enter.dmg], [6043, 1, 8, 0, 0]);
+  const hit = avalanche(st);
+  assert.deepStrictEqual([u.protecting, u.uses[6043], st.syncCd, hit.hits.map(h => h.pos)], [null, 1, 8, ['center']]);
+  assert.ok(hit.dmg > 0 && hit.events.some(x => x.includes('解除防禦狀態並攻擊')));
+});
+
+t('古魯夏（浩大鯨）絕冰雪崩：防禦中被打到時那一招無效，解除後以２倍威力反擊出招的對手，降低它的攻擊和特攻３階段', () => {
+  const st = duo(GRUSHA), u = st.units[0];
+  avalanche(st);
+  const move = u.moves.find(m => m.id === 6043);
+  const plain = E.calcDamage(st, u, move, 'left', { nTargets: 1 }).avg;
+  const r = E.act(st, foeHit({ slot: 0 }));
+  assert.ok(r.events[0].includes('防禦狀態擋下了這一招'));
+  assert.deepStrictEqual([u.protecting, u.foeHits || 0, st.enemies.left.stages.atk, st.enemies.left.stages.spa], [null, 0, -3, -3]);
+  assert.deepStrictEqual((r.extra || []).map(x => [x.pos, x.name]), [['left', '絕冰雪崩（反擊）']]);
+  const counter = r.extra[0];
+  assert.ok(counter.d.lines.some(([, v]) => v === '反擊 ×2'));
+  assert.ok(Math.abs(counter.d.avg / plain - 2) < 0.01, `${counter.d.avg} vs ${plain}`);
+  assert.strictEqual(r.dmg, counter.dealt);
+  // 打隊友的單體招式不會被擋，也不反擊
+  avalanche(st);
+  const other = E.act(st, foeHit({ slot: 1 }));
+  assert.deepStrictEqual([u.protecting, (other.extra || []).length], [6043, 0]);
+  // 全體招式擋下並反擊
+  const all = E.act(st, foeHit({ slot: 0, all: undefined, foe: 'right' }, { target: '全體' }));
+  assert.deepStrictEqual([u.protecting, (all.extra || []).map(x => x.pos)], [null, ['right']]);
+});
+
 t('防禦狀態：等畏縮的期間被對手打掉時，再選碉堡是重新進入防禦狀態，不是解除', () => {
   const st = duo(MIMOSA);
   Object.assign(st.cfg, { enemyMode: 'gauge', foeActs: true });

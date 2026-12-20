@@ -7,11 +7,14 @@ function damageSeries(steps) {
     const damage = Object.values(hits).reduce((sum, hit) => sum + hit.dealt, 0);
     if (damage) add(opt?.name || '其他傷害', damage);
     let amount = damage;
+    if (damage) pairs.set(action.slot, (pairs.get(action.slot) || 0) + damage);
     for (const hit of extra) {
       if (hit.dealt) add(hit.name || '追加傷害', hit.dealt);
+      // 對手行動那一筆的反擊算給出手的拍組（action.slot 是被打的位置）
+      const by = hit.slot ?? action.slot;
+      if (hit.dealt) pairs.set(by, (pairs.get(by) || 0) + hit.dealt);
       amount += hit.dealt;
     }
-    if (amount) pairs.set(action.slot, (pairs.get(action.slot) || 0) + amount);
     total += amount;
     return { amount, total, name: opt?.name || (action.foe ? '對手行動' : '未選招式') };
   });

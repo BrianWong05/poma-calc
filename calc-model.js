@@ -339,7 +339,7 @@
     };
     const readHits = res => Object.fromEntries(res.hits.map(hh => [hh.pos, readHit(hh)]));
     // 被動的追加傷害（破滅之願等）：同一隻可能也被招式打到，另外列
-    const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name }));
+    const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name, slot: hh.slot }));
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
@@ -368,7 +368,8 @@
         const all = opt.aim === 'pick' ? a.all ?? opt.sync : undefined;
         const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true });
         still();
-        steps.push({ action: a, unit: null, foe, all, alive, opts, opt, foeMoveTypes, foeMovePhys, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, dmg: 0, mega: false, tera: false,
+        // 對手的招式不算我方傷害；防禦狀態的反擊（絕冰雪崩）記在 res.extra，算進總傷害
+        steps.push({ action: a, unit: null, foe, all, alive, opts, opt, foeMoveTypes, foeMovePhys, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, extra: readExtra(res), dmg: res.dmg, mega: false, tera: false,
           warn: [...(a.key && opt.key !== a.key ? [`這時沒有「${a.key}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls });
         continue;
       }

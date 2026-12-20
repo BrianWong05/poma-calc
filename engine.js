@@ -1683,6 +1683,7 @@
       for (const pm of move.powerIf || []) {
         if (checkCond(state, unit, pm.cond, { targetEnemy: e, superEffective: se })) { modifier *= pm.mult; modParts.push(`${pm.label || pm.cond} ×${pm.mult}`); }
       }
+      if (opts.powerMult) { modifier *= opts.powerMult; modParts.push(`反擊 ×${opts.powerMult}`); }   // 防禦狀態的反擊（counter）
       if (opts.chanceBonus && move.chanceBonus?.powerMult) {   // act() 已經判定這次有發生
         modifier *= move.chanceBonus.powerMult;
         modParts.push(`${Math.round(move.chanceBonus.chance * 100)}% 機率的追加效果 ×${move.chanceBonus.powerMult}`);
@@ -2170,7 +2171,7 @@
     const damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
     const dealt = Math.min(e.hp, damage);
     // 被動的追加傷害另外記，計算頁才不會蓋掉招式本身打同一隻的結果
-    if (opts.extraDamage) (res.extra ||= []).push({ pos, mon: e.mon, name: move.name, d, dealt, overkill: damage - dealt });
+    if (opts.extraDamage || opts.counter) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx } : {}), d, dealt, overkill: damage - dealt });
     else res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
@@ -2186,6 +2187,7 @@
     keepOpen(state);
     const u = state.units[action.slot];
     const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null, mega: !!u?.mega, tera: !!u?.tera };
+    state.curRes = res;   // 對手出招時的反擊傷害記在這一筆（計算頁的對手行動，或我方等計量槽時對手先出招）
     // 計算頁的「對手行動」：對手用指定的招式打 slot，不花時間和計量槽
     if (action.kind === 'foe') {
       const e = state.enemies[action.foe];
@@ -2321,7 +2323,8 @@
     }
     if (releasingCharge) u.chargingMove = null;
     // 防禦狀態（碉堡、廣域防守）：再次使用同一招只解除，不耗計量槽和次數，也沒有其他效果（次數照 PasioNavi 在進入時算）
-    if (releasingProtect) {
+    // releaseAttacks（絕冰雪崩）：解除並攻擊，照一般招式打，只是不再扣次數、不減拍組倒數（照 PasioNavi）
+    if (releasingProtect && !move.releaseAttacks) {
       u.protecting = null;
       note(state, `${u.name}解除了防禦狀態`);
       countRestrained(state, u);   // 和進入等待攻擊時一樣：算禁止替換、混亂的次數，不減拍組倒數、不算「招式後」
@@ -2333,12 +2336,14 @@
       res.after = snapshot(state);
       return res;
     }
-    if (move.protect) { u.protecting = move.id; note(state, `${u.name}進入防禦狀態`); }
+    if (releasingProtect) { u.protecting = null; note(state, `${u.name}解除防禦狀態並攻擊`); }
+    else if (move.protect) { u.protecting = move.id; note(state, `${u.name}進入防禦狀態`); }
+    const protectEntry = !!move.protect && !releasingProtect && move.cat !== 'status';   // 攻擊招式進入防禦狀態的那一次不打對手
 
     // 傷害
     const used = move, drawn = drawMove(state, u, move, action);
     if (drawn) move = drawn;
-    const tg = targetsOf(state, move, action, u);
+    const tg = protectEntry ? [] : targetsOf(state, move, action, u);
     // 選定的目標（全體招式也是，條件和「對手」單體效果都看它）；選的已經倒下就用第一個打得到的
     const target = tg.includes(action.target) ? action.target : tg[0] || action.target;
     move = moveAgainst(u, move, state.enemies[target]);
@@ -2418,10 +2423,10 @@
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
     // 上一次寶可夢招式的結果（跺腳的「上次使出的招式失敗時」、千重濤的「連續成功時」）；拍組招式、訓練家招式、道具不算也不中斷
     if (kind === 'move') {
-      const ok = isAttack ? landed : !missed, prev = u.lastMove;
+      const ok = protectEntry || (isAttack ? landed : !missed), prev = u.lastMove;
       u.lastMove = { id: move.id, failed: !ok, streak: ok ? (prev?.id === move.id ? prev.streak : 0) + 1 : 0 };
     }
-    if (move.uses) {
+    if (move.uses && !releasingProtect) {
       spendUse(state, u, move, ctx);
       if (move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx)) {
         applyEffects(state, u, [{ op: 'restoreUse', moveId: move.id }], ctx);
@@ -2441,7 +2446,7 @@
 
     // 拍組倒數
     const countsCd = kind === 'move' || (kind === 'trainer' && cfg.trainerMoveCountsCd) || (kind === 'max' && cfg.maxMoveCountsCd);
-    if (countsCd && kind !== 'sync') {
+    if (countsCd && kind !== 'sync' && !releasingProtect) {
       cutSyncCd(state, 1);
     }
 
@@ -2706,6 +2711,7 @@
       u.protecting = null;
       note(state, `${u.name}的防禦狀態解除了`);
       const ctx = { actor: u, hitTargets: [pos], foeMoveType: m.typeKey, foeMoveCat: m.cat === '物理' ? 'phys' : 'spec' };
+      if (guard.counter) counterAttack(state, u, guard, pos);
       if (guard.onGuard) applyEffects(state, u, guard.onGuard, { ...ctx, source: guard.name });
       fire(state, u, 'protectGuard', ctx);
     }
@@ -2713,6 +2719,21 @@
     else if (isAttack) takeHits(state, targets, pos, m, isSync);
     state.anim = anim;
     return m;
+  }
+  // 「若受到…攻擊，將會使該攻擊無效，並且解除防禦狀態，再以２倍的威力攻擊對手」：用這一招打出招的對手，威力 × counter.powerMult。
+  // 照 PasioNavi（重跑進入防禦的那一招，目標換成攻擊者）；傷害記在這一筆的 res.extra。算「攻擊成功」，
+  // 不算「招式後」、不扣次數、不減拍組倒數（PasioNavi 的反擊會不會觸發「招式後」沒有確認）
+  function counterAttack(state, u, move, pos) {
+    const res = state.curRes, e = state.enemies[pos];
+    if (!res || !e || e.ko) return;
+    note(state, `${u.name}以${move.name}反擊${e.mon}`);
+    const d = strikeFoe(state, res, u, move, pos, { nTargets: 1, powerMult: move.counter.powerMult, counter: true });
+    if (d.zero && !state.cfg.zeroDamageHit) return;
+    const ctx = { res, actor: u, kind: 'move', move, target: pos, hitTargets: [pos], hit: true };
+    if (move.counter.onHit) applyEffects(state, u, move.counter.onHit, ctx);
+    fire(state, u, 'afterAttackHit', { ...ctx, notFirst: u.firstAttackHitDone });
+    u.firstAttackHitDone = true;
+    fireAll(state, 'teamAttackHit', ctx);
   }
   function foeNext(state, pos, e) {
     if (pos === 'center' && e.sync && state.foeSyncPending) return e.sync.zh + '（拍組招式）';
