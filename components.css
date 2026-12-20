@@ -7,3 +7,21 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ctl-h); padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-card); color: var(--color-ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
 .btn:hover { background: var(--color-fill); }
 .btn:active { background: var(--color-rule); }
+
+/* 計算器與隊伍編輯器共用的數值控制 */
+.stp { display: grid; grid-template-columns: var(--ctl-h) minmax(0, 1fr) var(--ctl-h); min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
+.stp-b { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.stp-b:hover { background: var(--color-fill); }
+.stp-b:active { background: var(--color-rule); }
+.stp-b:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
+.stp-b:focus-visible, .stp-v:focus-visible { outline-offset: -2px; }
+.stp-v { display: grid; place-items: center; border-inline: 1px solid var(--color-rule); font-size: var(--text-lg); color: var(--color-ink); }
+.stp input.stp-v {
+  width: 100%;
+  min-width: 0;
+  border-block: 0;
+  background: transparent;
+  text-align: center;
+  appearance: textfield;
+}
+.stp input::-webkit-inner-spin-button, .stp input::-webkit-outer-spin-button { appearance: none; }

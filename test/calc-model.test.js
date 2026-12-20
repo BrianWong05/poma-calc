@@ -1223,4 +1223,34 @@ t('全體攻擊逐一保留取整後亂數、倍率、溢出與場地紀錄', ()
   assert.ok(step.hits.center.overkill > 0);
 });
 
+t('暫停保留原位，跳過我方傷害、退場和對手行動，恢復後重新計算', () => {
+  const hit = { slot: 1, key: CROSS, seed: 42 };
+  const actions = [
+    { ...hit, paused: true },
+    { slot: 1, key: M.FAINT.key, paused: true },
+    { slot: 2, foe: 'center', key: '', paused: true },
+    hit,
+  ];
+  const result = one({ actions }), baseline = one({ actions: [hit] });
+  assert.strictEqual(result.steps.length, 4);
+  for (const step of result.steps.slice(0, 3)) {
+    assert.strictEqual(step.dmg, 0);
+    assert.deepStrictEqual(step.after, one({ actions: [] }).final);
+    assert.ok(step.opt.name.startsWith('已暫停'));
+  }
+  assert.strictEqual(result.total, baseline.total);
+  assert.deepStrictEqual(result.final, baseline.final);
+  delete actions[0].paused;
+  assert.strictEqual(one({ actions }).total, one({ actions: [hit, hit] }).total);
+});
+
+t('未指定招式時，暫停保留我方及對手的預設招式名稱', () => {
+  for (const action of [{ slot: 1, key: '' }, { slot: 1, foe: 'center', key: '' }]) {
+    const active = one({ actions: [action] }).steps[0];
+    const paused = one({ actions: [{ ...action, paused: true }] }).steps[0];
+    assert.equal(paused.opt.name, '已暫停・' + active.opt.name);
+    assert.equal(paused.opt.key, active.opt.key);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

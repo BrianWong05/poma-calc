@@ -39,6 +39,11 @@
   }
 
   // 這一格拍組能排進清單的行動
+  function selectMove(opts, key, foe) {
+    return opts.find(o => o.key === key) ||
+      (foe ? opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊') : opts[0]) || null;
+  }
+
   function actionsOf(u) {
     const out = u.moves.map(m => ({ key: 'm' + m.id, kind: 'move', moveId: m.id, move: E.moveInForm(u, m) }));
     if (u.sync) out.push({ key: 'sync', kind: 'sync', move: E.moveInForm(u, u.sync) });
@@ -337,16 +342,26 @@
     const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name }));
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
-      st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
-      const rolls = st.rolls;
-      st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       const alive = st.units.map(x => !!x && !x.ko);
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
       const only = challenge && challenge.count === 1;
+      // 保留排軸索引供編輯、比較與時間軸使用，跳過所有行動效果。
+      if (a.paused === true) {
+        const foe = a.foe && (only ? 'center' : a.foe);
+        const opts = foe ? foeActionsOf(st, st.enemies[foe]) : u ? actionsOf(u) : [];
+        const move = !foe && a.key === FAINT.key ? FAINT : selectMove(opts, a.key, foe);
+        const opt = { ...move, name: '已暫停・' + (move?.name || a.key || '行動') };
+        steps.push({ action: a, unit: foe ? null : u, foe, alive, opts, opt, hits: {}, dmg: 0,
+          warn: [], events: [], after: E.snapshot(st), fieldAfter: readField(st), rolled: false });
+        continue;
+      }
+      st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
+      const rolls = st.rolls;
+      st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
       if (a.foe) {
         const foe = only ? 'center' : a.foe, opts = foeActionsOf(st, st.enemies[foe]);
-        const opt = opts.find(o => o.key === a.key) || opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊');
+        const opt = selectMove(opts, a.key, true);
         // 沒有對手招式的資料時，隊上有效果看屬性、看是不是物理招式才需要選
         const asks = opt.noData ? st.units.filter((x, k) => alive[k]).flatMap(x => x.passives).flatMap(p => p.triggers || []).filter(t => t.on === (opt.sync ? 'hitBySync' : 'hitByMove')) : [];
         const foeMoveTypes = [...new Set(asks.map(t => t.foeMoveType).filter(Boolean))], foeMovePhys = asks.some(t => t.foeMoveCat);
@@ -374,7 +389,7 @@
       if (u && !u.ko && a.actor?.form === true && foeFormKey(u)) E.changeForm(st, u, foeFormKey(u));
       const formEvents = st.events;
       const opts = alive[a.slot] ? actionsOf(u) : [];
-      let opt = opts.find(o => o.key === a.key) || opts[0] || null;
+      let opt = selectMove(opts, a.key, false);
       // 選好的招式這時不存在（例如前面換型態的那一筆被刪掉或移走了）：照第一個招式算，但要說出來
       const lost = a.key && opt && opt.key !== a.key && [...u.pair.moves, ...(u.pair.formMoves || [])].find(m => 'm' + m.id === a.key);
       const beforeField = readField(st);

@@ -60,7 +60,7 @@ const CalculatorOptimizer = (() => {
 
   // Keep enemy turns fixed. Enumerate short plans, use pairwise swaps for longer plans.
   function* orders(actions) {
-    const positions = actions.flatMap((a, i) => a.foe ? [] : [i]);
+    const positions = actions.flatMap((a, i) => a.foe || a.paused ? [] : [i]);
     const order = actions.map((_, i) => i);
     function swap(i, j) {
       const a = positions[i], b = positions[j];
@@ -106,7 +106,7 @@ const CalculatorOptimizer = (() => {
         if (!cell) { notes.push(name + '：找不到石盤格 ' + id); continue; }
         if (cell.moveLevel > slot.moveLevel) notes.push(name + '：' + cell.name + ' 需要招式等級 ' + cell.moveLevel);
         if (cell.kind === 'passive' && !cell.effect) notes.push(name + '：' + cell.name + ' 尚未納入引擎');
-        if (cell.kind === 'power' && !result.steps.some(s => !s.foe && s.action.slot === i && s.opt?.move?.id === cell.moveId))
+        if (cell.kind === 'power' && !result.steps.some(s => !s.action.paused && !s.foe && s.action.slot === i && s.opt?.move?.id === cell.moveId))
           notes.push(name + '：本次沒有使用「' + cell.name + '」對應的招式');
       }
       const names = new Set();
@@ -120,10 +120,11 @@ const CalculatorOptimizer = (() => {
       }
     });
     result.steps.forEach((s, i) => {
+      if (s.action.paused) return;
       const prefix = `第 ${i + 1} 筆・`;
       for (const warning of s.warn) notes.push(prefix + warning);
       for (const reason of new Set(Object.values(s.hits).map(hit => hit.zero).filter(Boolean))) notes.push(prefix + reason);
-      if (s.charging && !result.steps.slice(i + 1).some(next => !next.foe && next.action.slot === s.action.slot &&
+      if (s.charging && !result.steps.slice(i + 1).some(next => !next.action.paused && !next.foe && next.action.slot === s.action.slot &&
         next.opt?.key === s.opt?.key && !next.charging)) notes.push(prefix + '等待攻擊後未再次出招');
     });
     return [...new Set(notes)];
