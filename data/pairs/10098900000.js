@@ -176,7 +176,7 @@
             "cat": "phys",
             "who": "self",
             "scale": "spe",
-            "cap": 3,
+            "table": [0, 1, 1, 2, 2, 3, 3],
             "sign": 1
           }
         ],
