@@ -12,13 +12,13 @@ function budgetControl(h, slot, key, label, refresh) {
     refresh();
   }
   const button = delta => h('button', {
-    type: 'button', class: 'btn', 'data-fk': key + (delta < 0 ? ':-' : ':+'),
+    type: 'button', class: 'stp-b', 'data-fk': key + (delta < 0 ? ':-' : ':+'),
     'aria-label': (delta < 0 ? '減少' : '增加') + label,
     disabled: delta < 0 ? value === 0 : value === 200, onclick: () => set(value + delta),
   }, delta < 0 ? '−' : '+');
-  return h('div', { class: 'line' }, button(-1),
-    h('input', { class: 'inp', type: 'number', inputmode: 'numeric', min: 0, max: 200, step: 1,
-      value, 'data-fk': key, 'aria-label': label, style: 'width: 6em',
+  return h('div', { class: 'stp', role: 'group', 'aria-label': label }, button(-1),
+    h('input', { class: 'stp-v num', type: 'number', inputmode: 'numeric', min: 0, max: 200, step: 1,
+      value, 'data-fk': key, 'aria-label': label,
       onchange: e => Number.isFinite(e.target.valueAsNumber) ? set(e.target.valueAsNumber) : refresh() }),
     button(1));
 }

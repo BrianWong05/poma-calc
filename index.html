@@ -83,13 +83,7 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 .fld > span small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
 .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); }
-.stp { display: grid; grid-template-columns: var(--ctl-h) minmax(0, 1fr) var(--ctl-h); min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
-.stp-b { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.stp-b:hover { background: var(--color-fill); }
-.stp-b:active { background: var(--color-rule); }
-.stp-b:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
-.stp-b:focus-visible, .seg button:focus-visible { outline-offset: -2px; }
-.stp-v { display: grid; place-items: center; border-inline: 1px solid var(--color-rule); font-size: var(--text-lg); color: var(--color-ink); }
+.seg button:focus-visible { outline-offset: -2px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
 .seg button { padding: 0; border: 0; border-inline-start: 1px solid var(--color-rule); background: transparent; color: var(--color-ink); font-size: var(--text-md); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
 .seg button:first-child { border-inline-start: 0; }
@@ -477,7 +471,7 @@ button.hex:focus-visible::before { inset: 4px; }
   .calc-layout .sec { margin-top: .5rem; }
   .settings { padding-bottom: 1rem; }
   .action-dock { padding: .5rem .625rem calc(.5rem + env(safe-area-inset-bottom)); }
-  .tf-r { display: none; }
+  .tf-r { display: block; }
   .tf-d { font-size: clamp(.8rem, 3.6vw, 1rem); overflow-wrap: anywhere; white-space: normal; }
   .tally-foes { gap: .5rem; }
   .act .flags { width: 100%; justify-content: space-between; column-gap: .375rem; }
@@ -608,9 +602,9 @@ button.hex:focus-visible::before { inset: 4px; }
   padding: var(--space-4xs) var(--space-2xs);
 }
 .changed-dot { color: var(--color-accent); margin-right: var(--space-3xs); font-size: var(--text-xs); }
-.act.sync-step { border-inline-start: var(--space-3xs) solid color-mix(in oklab, gold 70%, var(--color-warn)); }
+.act.sync-step { border-inline-start: var(--space-3xs) solid var(--hex-passive); }
 .act.paused-step { background: var(--color-fill); align-items: center; padding: var(--space-xs); }
-.paused-step > span { flex: 1; }
+.paused-step > span { flex: 1 1 15rem; overflow-wrap: anywhere; }
 .end-state span, .portion {
   background: var(--color-fill);
   color: var(--color-accent);
@@ -621,6 +615,9 @@ button.hex:focus-visible::before { inset: 4px; }
 }
 .hits:has(.portion) { flex-wrap: wrap; }
 .tf-hp { display: block; color: var(--color-accent); }
+@media (width < 60rem) {
+  .tf-hp { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1210,7 +1207,7 @@ function hpField(fk, name, label, value, on) {
     slider.value = number.value;
     preview(slider.valueAsNumber);
   };
-  return grp(label + '　', h('div', { class: 'hp-input' }, slider, number), badge);
+  return grp([changedDot(fk.startsWith('ally:') && value !== 100), label + '　'], h('div', { class: 'hp-input' }, slider, number), badge);
 }
 function numIn(fk, label, value, min, max, on, step) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'decimal', 'aria-label': label, min, max, step: step || 1, value: value == null ? '' : value, 'data-fk': fk,
@@ -1507,11 +1504,11 @@ function allyCard(R, i) {
     // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
     [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
       const names = hpPassives(on);
-      return names ? chk(`ally:${i}:${k}`, label + names, !!o[k], v => { o[k] = v; }) : null;
+      return names ? chk(`ally:${i}:${k}`, [changedDot(!!o[k]), label + names], !!o[k], v => { o[k] = v; }) : null;
     }),
     b.hpResult
       ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), b.hpResult.spec ? `，下次特殊招式威力增強 +${b.hpResult.spec} 階` : null) : null,
-    chk(`ally:${i}:ko`, '行動前已瀕死', !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
+    chk(`ally:${i}:ko`, [changedDot(!!o.ko || o.hpPct === 0), '行動前已瀕死'], !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
     h('div', { class: 'chips' }, h('span', { class: 'chip' }, typeLabel(pair.type)), h('span', { class: 'chip' }, PairPicker.roleIcon(h, pair.role, E.ROLE_ZH[pair.role])), pair.exRole ? h('span', { class: 'chip' }, 'EX', PairPicker.exRoleIcon(h, pair.exRole, E.ROLE_ZH[pair.exRole])) : null),
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),
   ];
@@ -2137,8 +2134,11 @@ function actRow(R, s, idx) {
       tool('down', `第 ${idx + 1} 筆往下移`, { disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: swap(idx + 1) }),
       tool('del', `刪除第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'data-fk': `act:${a.id}:del`, onclick: del }),
       withIcon(more, 'more'), menu);
-  if (paused) return h('li', { class: 'act card is-folded paused-step' + syncClass },
-    h('span', null, `${idx + 1} · ${s.opt.name}`), tools);
+  if (paused) {
+    const actor = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || SLOT_ZH[a.slot];
+    return h('li', { class: 'act card is-folded paused-step' + syncClass },
+      h('span', null, `${idx + 1} · ${actor} · ${s.opt.name}`), tools);
+  }
   const allies = R.units.map((unit, i) => {
     const pair = S.team[i] && PAIRS[S.team[i].pairId];
     return { value: i, name: unit?.name || `${SLOT_ZH[i]}（空位）`, disabled: !s.alive[i] && i !== a.slot,
@@ -2526,7 +2526,7 @@ function tally(R) {
       if (f.maxHp === Infinity) return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p]), h('div', { class: 'tf-d' }, fmt(f.dealt)));
       return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p], h('span', { class: 'tf-mon' }, ' ' + f.mon)), h('div', { class: 'tf-d' }, fmt(f.dealt)),
         h('div', { class: 'bar', role: 'img', 'aria-label': `剩餘 HP ${pct(f.hp / f.maxHp)}` }, h('i', { class: f.hp <= f.maxHp * .2 ? "low" : f.hp <= f.maxHp * .5 ? "mid" : "", style: `width:${(f.hp / f.maxHp * 100).toFixed(2)}%` })),
-        h('div', { class: 'tf-r' }, h('span', null, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`,
+        h('div', { class: 'tf-r' }, h('span', { class: 'tf-mon' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`,
           h('span', { class: 'tf-hp' }, '剩餘 HP ' + fmt(f.hp))));
     })),
     h('div', { class: 'tally-sum' }, h('span', null, '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));

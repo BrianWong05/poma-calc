@@ -333,7 +333,7 @@ function column(x, i) {
       h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)]),
     // 石盤和計算頁一樣預設收起：三組並排時三個盤面全開，頁面太長
     more(`ed:${i}:grid`, '石盤', `${on.size} 格・能量 ${used}/${gridBudget(t)}`, () => [
-      fld('能量預算（自訂）', budgetControl(h, t, `ed:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, edit)),
+      h('div', { class: 'fld' }, h('span', null, '能量預算（自訂）'), budgetControl(h, t, `ed:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, edit)),
       gridBoard(x, t, pair, i)]));
 }
 // 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
