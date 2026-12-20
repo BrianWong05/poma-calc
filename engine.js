@@ -590,6 +590,14 @@
     if (live.includes(kind) || (ABNORMAL.includes(kind) && live.some(k => ABNORMAL.includes(k)))) return 'has';
     return null;
   }
+  /** 對手陷入的狀態 kind 持續多久：畏縮照秒數，混亂、束縛照次數，異常狀態不會自然解除 */
+  function foeStatusDuration(state, kind) {
+    const c = state.cfg;
+    return kind === 'flinch' ? { until: state.t + c.flinchSec, acts: Infinity }
+      : kind === 'confusion' ? { until: Infinity, acts: c.confusionActs }
+        : kind === 'trap' ? { until: Infinity, acts: c.trapActs }
+          : { until: Infinity, acts: Infinity };
+  }
   // 禁止替換：陷入的那一方使出寶可夢招式，那一招的效果都處理完才扣一次，照 PasioNavi（讓自己陷入的那一招也算第 1 次；
   // 拍組招式、極巨化、訓練家招式和道具不算）
   function countRestrained(state, x) {
@@ -927,7 +935,7 @@
         ef = { ...ef, n };
       }
       if (ef.byOwnDrop && !effN(state, ef, actor, ctx)) continue;   // 自己這項能力沒有降低：沒有效果，也不寫紀錄
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', reductionField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', reductionField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -1076,6 +1084,12 @@
           note(state, `${src}我方場地變成能力下降防禦狀態`);
           break;
         }
+        // 我方場地變成異常狀態反彈狀態：對手給我方的異常狀態反彈給出招的對手（hitUs）
+        case 'statusReflectField': {
+          state.field.statusReflect = { until: state.t + state.cfg.fieldSec };
+          note(state, `${src}我方場地變成異常狀態反彈狀態`);
+          break;
+        }
         // 我方場地變成減輕物理／特殊傷害狀態：引擎不算我方受到的傷害，只給條件用（physDR／specDR）。
         // 已經是這個狀態時留下剩餘時間較長的那一個（照 PasioNavi）
         case 'reductionField': {
@@ -1193,12 +1207,8 @@
               note(state, `${src}${e.mon}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，擲骰${hit ? '發生了' : '沒有發生'}`);
               if (!hit) continue;
             }
-            const c = state.cfg;
             if (e === state.enemies[ctx.target]) (ctx.inflictedOnTarget ??= new Set()).add(ef.kind);
-            e.status[ef.kind] = ef.kind === 'flinch' ? { until: state.t + c.flinchSec, acts: Infinity }
-              : ef.kind === 'confusion' ? { until: Infinity, acts: c.confusionActs }
-              : ef.kind === 'trap' ? { until: Infinity, acts: c.trapActs }
-              : { until: Infinity, acts: Infinity };
+            e.status[ef.kind] = foeStatusDuration(state, ef.kind);
             any = true;
           }
           if (any) { note(state, `${src}對手${STATUS_ZH[ef.kind]}`); fx('status'); }
@@ -1375,9 +1385,9 @@
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
       case 'physDR': case 'specDR': return state.field[c.k]?.until > state.t;
-      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這四種，
+      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這五種，
       // 要害防禦、異常狀態防禦等狀態沒有記錄，只靠它們的時候算不到
-      case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
+      case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'statusReflect', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
       case 'anyField': return [state.field.weather, state.field.terrain, state.field.zone].some(f => liveField(state, f));
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
@@ -2517,8 +2527,26 @@
    */
   const statGuarded = (state, u, stat, byFoe) => !reversesDrop(u)
     && ((byFoe && state.field.statGuard?.until > state.t) || guarded(state, u, 'statImmune', 'teamStatImmune', stat));
-  /** 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null）。能力降低（或反轉）的拍組記進 dropped */
-  function hitUs(state, u, fx, dropped, odds) {
+  /** 反彈：對手 e 的能力 stat 變化 n 階（防禦下降無效的照樣擋下）；回傳說明文字 */
+  function reflectDrop(e, stat, n) {
+    if (stat === 'def' && e.defDropImmune) return `${e.mon}防禦不會降低`;
+    e.stages[stat] = clamp((e.stages[stat] || 0) + n, -6, 6);
+    return `${e.mon}${STAT_ZH[stat]}${n}`;
+  }
+  /** 反彈：對手 e 陷入異常狀態 k（看對手的免疫、無效化和已經有的異常狀態）；回傳說明文字 */
+  function reflectStatus(state, e, k) {
+    const block = statusBlock(state, e, k);
+    if (block === 'immune') return `${e.mon}不會陷入${STATUS_ZH[k]}`;
+    if (block === 'null') return `${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[k]}`;
+    if (block === 'has') return `${e.mon}已經有異常狀態，不會陷入${STATUS_ZH[k]}`;
+    e.status[k] = foeStatusDuration(state, k);
+    return `${e.mon}${STATUS_ZH[k]}`;
+  }
+  /**
+   * 對手或自己的效果落在我方拍組 u：能力變化或異常／妨害；回傳說明文字（沒發生則回傳 null）。能力降低（或反轉）的拍組記進 dropped。
+   * foe：造成這個效果的對手（對手的招式和被動才有），反彈效果反彈給他
+   */
+  function hitUs(state, u, fx, dropped, odds, foe) {
     const cfg = state.cfg;
     if (fx.chance != null && fx.chance < 1) {
       const happened = chanceHappens(state, fx.chance), text = `${fx.stat ? STAT_ZH[fx.stat] + (fx.n > 0 ? '+' : '') + fx.n : STATUS_ZH[fx.status]}機率 ${Math.round(fx.chance * 100)}%，`;
@@ -2527,6 +2555,9 @@
       if (!happened) return null;
     }
     if (fx.stat) {
+      // 「被對手降低能力時，會反彈該能力下降的效果」：自己不降，同樣的階段改降出招的對手。
+      // 比能力下降防禦狀態和能力下降免疫先處理（和能力下降反轉一樣；順序沒有資料，是推測）
+      if (fx.n < 0 && foe && u.passives.some(p => p.reflectStatDrop)) return `${u.name}的能力下降反彈：${reflectDrop(foe, fx.stat, fx.n)}`;
       if (fx.n < 0 && statGuarded(state, u, fx.stat, true)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
       const n = fx.n < 0 && reversesDrop(u) ? -fx.n : fx.n;
@@ -2540,11 +2571,18 @@
       if (usImmune(state, u, k)) return `${u.name}不會陷入${STATUS_ZH[k]}`;
       if (usLive(u, state.t).includes(k)) return null;
       if (fam === 'abnormal' && usLive(u, state.t).some(x => ABNORMAL.includes(x))) return null;   // 已經有異常狀態就不會再中別的
-      if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了`; }
+      // 我方場地的異常狀態反彈狀態：這一組中得了的異常狀態（不免疫、還沒有異常狀態）不會陷入，改由出招的對手陷入；
+      // 中不了的不反彈（使用者決定）。畏縮、混亂、束縛不算
+      if (foe && fam === 'abnormal' && state.field.statusReflect?.until > state.t) return `異常狀態反彈狀態：${reflectStatus(state, foe, k)}`;
+      // 「當自己陷入…狀態時，會讓賦予自己異常狀態的對手陷入相同的異常狀態」：只算對手給的；陷入後馬上解除的也算陷入過（推測）。
+      // 先讓對手陷入，說明接在自己的後面
+      let synced = '';
+      if (foe && u.passives.some(p => p.syncStatus?.includes(k))) synced = `，${u.name}的同步：${reflectStatus(state, foe, k)}`;
+      if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了${synced}`; }
       u.status[k] = k === 'flinch' || k === 'freeze' ? { until: state.t + cfg.flinchSec, acts: Infinity }
         : k === 'confusion' ? { until: Infinity, acts: cfg.confusionActs }
           : { until: Infinity, acts: Infinity };
-      return `${u.name}${STATUS_ZH[k]}`;
+      return `${u.name}${STATUS_ZH[k]}${synced}`;
     }
     return null;
   }
@@ -2618,14 +2656,14 @@
       } else if (fx.who === 'field') {
         const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec, byEnemy: true });
         out.push(message || `${TYPE_ZH[fx.terrain]}場地`);
-      } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds); if (r) out.push(r); }
+      } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(r); }
     }
     const round = state.setup.round;
     for (const p of (!missed && state.mech.onUs || [])) {
       if (round < p.from || (p.unit === 'center' && pos !== 'center')) continue;
       if (p.on === 'attack' && !(isAttack && !isSync)) continue;
       if (p.on === 'sync' && !isSync) continue;
-      for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx, dropped, odds); if (r) out.push(`［${p.name}］${r}`); }
+      for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(`［${p.name}］${r}`); }
     }
     const tgtTxt = aimed.length === us.length && aimed.length > 1 ? '我方全體' : aimed.map(u => u.name).join('、');
     // 錄影實測：對手道具類招式約 4.1 秒；對手拍組招式只有「要認真了！」橫幅算時間，約 1.5 秒
@@ -2752,6 +2790,7 @@
     for (const [key, c] of Object.entries(f.circles)) if (state.t >= c.until) { note(state, `${c.name}結束了`); delete f.circles[key]; }
     if (f.gaugeAccel && f.gaugeAccel.until != null && state.t >= f.gaugeAccel.until) { note(state, '招式計量槽加速狀態結束了'); f.gaugeAccel = null; }
     if (f.statGuard && state.t >= f.statGuard.until) { note(state, '能力下降防禦狀態結束了'); f.statGuard = null; }
+    if (f.statusReflect && state.t >= f.statusReflect.until) { note(state, '異常狀態反彈狀態結束了'); f.statusReflect = null; }
     if (f.oppNoRaise && state.t >= f.oppNoRaise.until) { note(state, '對手場地的能力無法提升狀態結束了'); f.oppNoRaise = null; }
     for (const cat of ['phys', 'spec']) {
       const key = cat + 'DR';
