@@ -197,7 +197,9 @@
           }
         ],
         "requiresRaisedStat": "def",
-        "powerByStatStage": "def"
+        "powerByStatStage": "def",
+        "statStageTable": [1, 1, 1, 2, 2, 3, 3],
+        "notes": "「自己的防禦提高得越多，威力就越大」：倍率照 PoMaTools 的分段（防禦 +0〜+2 ×1、+3〜+4 ×2、+5〜+6 ×3；使用者在 PoMaTools 實測威力 396／792／1188），不是一般的線性（+6 ×2）。PasioNavi 這一招的威力增幅要手動輸入，沒辦法核對。"
       },
       {
         "id": 10159,

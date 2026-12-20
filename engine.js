@@ -1691,7 +1691,8 @@
       const powerStat = move.powerByStatStage || (move.powerBySpeedStage ? 'spe' : null);
       if (powerStat) {
         const s = Math.max(0, unit.stages[powerStat]);
-        const m = 1 + Math.min(1, move.statStageDivisor ? s / move.statStageDivisor : s * 0.167);
+        const m = move.statStageTable ? move.statStageTable[Math.min(s, move.statStageTable.length - 1)]   // 分段（照 PoMaTools）
+          : 1 + Math.min(1, move.statStageDivisor ? s / move.statStageDivisor : s * 0.167);
         modifier *= m; modParts.push(`${STAT_ZH[powerStat]}提高 ${s} 階 ×${m.toFixed(3)}`);
       }
       if (move.powerByOwnDrop) {   // 「自己的防禦降低得越多，威力就越大」：自己降低的階數查表（倍率照 PoMaTools）
