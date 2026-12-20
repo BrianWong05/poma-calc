@@ -8664,6 +8664,19 @@ t('PasioNavi 的分段表：能力提高、下次拍組招式增強越多，HP �
   assert.deepStrictEqual(cuts([100, 71, 70.9, 41, 40, 11, 10, 1].map(hp => run('10048800001', 'trainer', 10487, (st, u) => { E.setAllyHp(st, u, hp); }))), [1, 1, 2, 2, 3, 3, 4, 4], '10487');
 });
 
+t('阿爾套裝小剛 尖石攻擊・天穿：威力照 PoMaTools 分段，防禦 +1〜+2 ×1、+3〜+4 ×2、+5〜+6 ×3（statStageTable）', () => {
+  const st = duo('10015900000'), u = st.units[0], move = u.moves.find(m => m.id === 6173);
+  const at = s => { u.stages.def = s; return E.calcDamage(st, u, move, 'center', { nTargets: 1 }); };
+  const base = at(1).avg;
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6].map(s => Math.round(at(s).avg / base * 100) / 100), [1, 1, 2, 2, 3, 3]);
+  assert.ok(at(6).lines.some(([, v]) => v.includes('防禦提高 6 階 ×3')), JSON.stringify(at(6).lines));
+  // 其他 powerByStatStage 的招式照舊線性（+6 ×2）
+  const gen = { ...move, statStageTable: undefined };
+  u.stages.def = 6; const six = E.calcDamage(st, u, gen, 'center', { nTargets: 1 }).avg;
+  u.stages.def = 0; const zero = E.calcDamage(st, u, gen, 'center', { nTargets: 1 }).avg;
+  assert.ok(Math.abs(six / zero - 2) < 0.01, `${six} / ${zero}`);
+});
+
 t('梅洛可 爆炎之魔法火焰：防禦降低越多拍組倒數減少越多（PasioNavi 對照表），之後降低的能力轉為提高', () => {
   const cut = def => {
     const st = duo(MELA);
