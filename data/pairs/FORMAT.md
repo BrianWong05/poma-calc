@@ -288,7 +288,7 @@ Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTarget
 - `afterKO` (使出招式打倒對手時): this pair's action knocked out at least one foe. Fires once per action, even if a spread move knocks out several. Not for 「對手失敗時」, which means a foe's attack on this pair missed: use `foeMiss`.
 - `boostReached` with `boost` (phys spec sync) and `reach` (在自己的下次物理招式威力增強首次變成６階段以上時): one raise took that 下次…威力增強 from below `reach` to `reach` or more, whoever raised it. Add `firstForTrigger: true` for 首次. Boosts typed in by hand on the calculator page do not fire it.
 - `firstForTrigger: true` (首次…時): this trigger fires once per battle. Give several triggers the same string (`firstForTrigger: 'song'`) when any one of them uses up the 「首次」.
-- `beforeMove` (在使出水屬性的招式前), with `moveType`: before a Pokémon move or buddy move deals damage, so a form change already counts for that move.
+- `beforeMove` (在使出水屬性的招式前), with `moveType` or `moveId`: before a Pokémon move or buddy move deals damage, so a form change already counts for that move. Also used for 「變成暗影潛襲狀態時」 on a two-stage move: the engine does the state and the attack in one action, so these effects come first and the attack itself gets them.
 - `crossHalfHp` (在自己的ＨＰ剩下一半以下時變成…，一半以上時變回…): every time this pair's HP goes from above 50% to 50% or below, or back.
 - `beforeFaint` (陷入瀕死狀態前): just before this pair faints, while its own stages and boosts still count. `allyFainted` (當我方隊伍的成員陷入瀕死狀態時) fires for the pairs still standing.
 - `firstHalfHp` (在自己的ＨＰ首次剩下一半以下時) and `firstPinch` (首次陷入危機時): fire once, when this pair's HP first drops to 50% / one third or below (including the opening HP set in the calculator).

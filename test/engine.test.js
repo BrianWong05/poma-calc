@@ -5421,6 +5421,17 @@ t('訓練家招式和道具照資料扣計量槽，也會用掉「下次計量�
   assert.deepStrictEqual([trainerMove(zero, 19010).waits || 0, zero.units[0].freeNext], [0, true]);
 });
 
+t('美極套裝竹蘭（異裝）：「變成暗影潛襲狀態時」的被動在攻擊之前發動，暗影潛襲這一擊就吃得到下次效果絕佳威力提升', () => {
+  const use = weak => {
+    const st = squad(['10091200000']);   // 美極套裝竹蘭（異裝）
+    st.enemies.center.weak = weak;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 467, target: 'center' });
+    return [Object.fromEntries(r.hits[0].d.lines)['倍率'].includes('效果絕佳＋下次效果絕佳威力提升 ×3'), st.units[0].seNext];
+  };
+  assert.deepStrictEqual(use('ghost'), [true, false]);   // 弱點是幽靈：這一擊就是效果絕佳 ×2 的 1.5 倍，用掉
+  assert.deepStrictEqual(use('water'), [false, true]);   // 不是弱點：留給下一招
+});
+
 t('○○的熱情／分析／團結：觸發「訓練家使出招式時」和「招式成功時」，不觸發「寶可夢使出變化招式時」', () => {
   const run = (id, moveId, ...cells) => { const st = duo(id, { grid: cellsOf(id, ...cells) }); return { st, r: trainerMove(st, moveId) }; };
   const BEA = '10250800000', ROXIE = '10011000001', IRIS = '10092410000', PAXTON = '10368000000', EMMET = '10109100000';
