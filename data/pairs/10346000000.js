@@ -134,6 +134,7 @@
         "uses": 1,
         "target": "opp1",
         "powerByStatStage": "atk",
+        "statStageTable": [1, 1.2, 1.4, 1.6, 1.8, 2, 2.2],
         "requiresRaisedStat": "spa",
         "onHit": [
           {
@@ -142,7 +143,8 @@
             "stat": "spd",
             "n": -2
           }
-        ]
+        ],
+        "notes": "開放條件「自己的特攻處於提高狀態時」、封印條件「自己的特攻未處於提高狀態時」用 requiresRaisedStat: spa。「自己的攻擊提高得越多，威力就越大」遊戲資料沒有倍率數字，照 PoMaTools 的公式（使用者 2026-12-20 在 PoMaTools 核對；PasioNavi 沒有這招的數字）：攻擊每提高 1 階威力 +20%（+6 階 ×2.2，statStageTable）。"
       },
       {
         "id": 13460,
