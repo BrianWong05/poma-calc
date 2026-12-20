@@ -159,7 +159,7 @@
           }
         ],
         "requiresRaisedStat": "atk",
-        "onUse": [
+        "onFirstHit": [
           {
             "op": "zone",
             "type": "ice",
