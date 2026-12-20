@@ -148,7 +148,10 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       }
       if(card.full||templatesOnly)continue;
       for(let i=0;i<3;i++){
-        if(card.tags[i]==='')card.tags[i]=(await GearRec.resolve(read,image,GearOCR.tagBox(image,card.top,i),lang,'tag')).id;
+        if(card.tags[i]!=='')continue;
+        const box=GearOCR.tagBox(image,card.top,i);
+        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
+        card.tags[i]=id || (lang==='zh-TW'?GearOCR.verifyBugTag(image,box,ranked,names.tags):'');
       }
     }
     return result;

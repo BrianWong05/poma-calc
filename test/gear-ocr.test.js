@@ -155,3 +155,37 @@ test('orange glyphs use red-green contrast and ignore white outlines',()=>{
   assert.equal(o.verifyType(image,box,true,ranked,skills),'a');
   assert.equal(o.verifyType(image,box,false,ranked,skills),'');
 });
+
+test('large Bug tags and blue skills need matching ink as well as the OCR lead',()=>{
+  const refs=require('../data/gear-glyphs');
+  for(const tag of [true,false]){
+    const w=tag?240:648,h=tag?52:59;
+    const image={width:w,height:h,data:new Uint8ClampedArray(w*h*4)};
+    const box={x:0,y:0,w,h};
+    const rank=[{id:tag?'20010012':'30014702',score:1},{id:tag?'20010004':'30013902',score:0}];
+    const check=()=>tag?o.verifyBugTag(image,box,rank,d.tags):o.verifyType(image,box,false,rank,d.skills);
+    function draw(letter){
+      image.data.fill(tag?255:50);
+      for(let y=0;y<28;y++)for(let x=0;x<28;x++){
+        const ink=parseInt(refs[letter][14][Math.floor(y/2)*14+Math.floor(x/2)],16);
+        image.data[4*((y+12)*w+x+(tag?106:150))]=tag?210-ink*12:120+ink*9;
+      }
+      if(!tag)image.data[4*(20*w+480)]=255;
+    }
+    draw('電');
+    assert.equal(check(),'');
+    draw('蟲');
+    assert.equal(check(),rank[0].id);
+    rank.clipped=true;
+    assert.equal(check(),'');
+    rank.clipped=false;
+    rank[0].score=.24;
+    assert.equal(check(),'');
+    rank[0].score=1;
+    if(!tag){
+      assert.equal(o.verifyType(image,box,true,rank,d.skills),'');
+      rank.push({id:'30014701',score:-1});
+      assert.equal(check(),'');
+    }
+  }
+});

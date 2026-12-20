@@ -272,6 +272,58 @@ const GearOCR=(()=>{
     }
     return scores.sort((a,b)=>b.score-a.score);
   }
+  // Large blue skill bars and white tag plaques have opposite contrast.
+  // Isolate the first character and compare its ink against the same 14px
+  // reference set. Only use this fallback for the easily confused 蟲/電.
+  function bugGlyph(image,box,tag){
+    const {x,y,w,h}=box;
+    if(h<32 || x<0 || y<0 || x+w>image.width || y+h>image.height)return false;
+    const ink=(i,j)=>{
+      const red=image.data[4*((y+j)*image.width+x+i)];
+      return Math.max(0,tag?210-red:red-120);
+    };
+    let left=w,right=0,top=h,bottom=0;
+    const inset=Math.round(w*(tag ? .25 : .09));
+    for(let j=Math.floor(h*.1);j<h*.91;j++)for(let i=inset;i<w-inset;i++){
+      if(ink(i,j)<=45)continue;
+      left=Math.min(left,i);right=Math.max(right,i+1);
+      top=Math.min(top,j);bottom=Math.max(bottom,j+1);
+    }
+    const height=bottom-top,width=tag?right-left:height;
+    if(height<h*.42 || height>h*.75 || width<height*.8 || width>height*1.2 ||
+       (!tag && (left>w*.32 || right-left<height*6)))return false;
+    const values=new Float32Array(196);
+    for(let j=0;j<14;j++)for(let i=0;i<14;i++){
+      let count=0,sum=0;
+      for(let v=Math.round(j*height/14);v<Math.round((j+1)*height/14);v++)
+        for(let u=Math.round(i*width/14);u<Math.round((i+1)*width/14);u++){
+          sum+=ink(left+u,top+v);count++;
+        }
+      values[j*14+i]=sum/count;
+    }
+    const mean=values.reduce((a,b)=>a+b)/196;
+    const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
+    if(norm<14*15)return false;
+    let bug=0,other=0;
+    for(const [letter,refs] of Object.entries(glyphs)){
+      const ref=Array.from(refs[14],c=>parseInt(c,16));
+      const avg=ref.reduce((a,b)=>a+b)/196;
+      let dot=0,sq=0;
+      for(let i=0;i<196;i++){
+        dot+=(values[i]-mean)*(ref[i]-avg);
+        sq+=(ref[i]-avg)**2;
+      }
+      const score=dot/(norm*Math.sqrt(sq));
+      if(letter==='蟲')bug=score;
+      else other=Math.max(other,score);
+    }
+    return bug>=.72 && bug-other>=.16;
+  }
+  function verifyBugTag(image,box,ranked,tags){
+    if(ranked.length<2 || ranked.clipped || ranked[0].score-ranked[1].score<.25)return '';
+    const id=ranked[0].id;
+    return tags[id]['zh-TW']==='蟲' && bugGlyph(image,box,true)?id:'';
+  }
   function verifyType(image,box,orange,ranked,skills){
     if(ranked.length<2 || ranked.clipped || ranked.tiers ||
        ranked[0].score-ranked[1].score<.25)return '';
@@ -283,10 +335,11 @@ const GearOCR=(()=>{
       const alt=skills[candidate.id]['zh-TW'];
       if(!glyphs[alt[0]] || alt[0]===text[0] || alt.slice(1)!==text.slice(1))return '';
     }
+    if(!orange && text[0]==='蟲' && bugGlyph(image,box,false))return ranked[0].id;
     const [best,next]=glyphScores(image,box,orange);
     return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
       ? ranked[0].id : '';
   }
-  return {verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,lines};
+  return {verifyBugTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;
