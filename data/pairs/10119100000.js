@@ -1205,7 +1205,7 @@
     "notes": [
       "Trainer 表 role 1、PoMaTools exRole 4：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeS、exRole sprint。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，ScoutPickup 把這組列為 MasterFair 搜尋的精選（美極套裝），故為大師。",
-      "被動「不要多事」的「被對手降低能力時反彈」和「所有的能力都不會降低」：後者以 statImmune 擋下對手造成的降低，也因此花朵加農炮「降低自己的特攻２階段」不列入效果；前者以 reflectStatDrop 把對手造成的降低反彈給出招的對手（計算頁的對手行動才會發生）。",
+      "被動「不要多事」的「被對手降低能力時反彈」和「所有的能力都不會降低」：後者以 statImmune 擋下對手造成的降低，也因此花朵加農炮「降低自己的特攻２階段」不列入效果；前者以 reflectStatDrop 把對手造成的降低反彈給出招的對手（對手出招時才會發生）。",
       "突圍花朵加農炮的「目標對手的特攻降低得越多，威力就越大」依引擎的 powerByTargetDrops 計算；「…自己的下次特殊招式威力增強就提高得越多（最多３階段）」依 Pasionavi 階數表計算。",
       "石盤「沙暴無效」「拍組招式後附帶回復」只影響我方 HP，引擎沒有對應，未編碼。",
       "「依特攻升幅拍組招式↑」「依對手特攻降幅威力↑」「速度提升時拍組招式威力提升３」的倍率沿用引擎和其他拍組的既有編碼（每階 16.7%／5%、等級 × 10%），遊戲資料沒有直接寫數字。",

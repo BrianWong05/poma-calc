@@ -591,7 +591,7 @@
     return null;
   }
   /** 對手陷入的狀態 kind 持續多久：畏縮照秒數，混亂、束縛照次數，異常狀態不會自然解除 */
-  function foeStatus(state, kind) {
+  function foeStatusDuration(state, kind) {
     const c = state.cfg;
     return kind === 'flinch' ? { until: state.t + c.flinchSec, acts: Infinity }
       : kind === 'confusion' ? { until: Infinity, acts: c.confusionActs }
@@ -1208,7 +1208,7 @@
               if (!hit) continue;
             }
             if (e === state.enemies[ctx.target]) (ctx.inflictedOnTarget ??= new Set()).add(ef.kind);
-            e.status[ef.kind] = foeStatus(state, ef.kind);
+            e.status[ef.kind] = foeStatusDuration(state, ef.kind);
             any = true;
           }
           if (any) { note(state, `${src}對手${STATUS_ZH[ef.kind]}`); fx('status'); }
@@ -1385,7 +1385,7 @@
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
       case 'physDR': case 'specDR': return state.field[c.k]?.until > state.t;
-      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這四種，
+      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這五種，
       // 要害防禦、異常狀態防禦等狀態沒有記錄，只靠它們的時候算不到
       case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'statusReflect', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
       case 'anyField': return [state.field.weather, state.field.terrain, state.field.zone].some(f => liveField(state, f));
@@ -2528,7 +2528,7 @@
   const statGuarded = (state, u, stat, byFoe) => !reversesDrop(u)
     && ((byFoe && state.field.statGuard?.until > state.t) || guarded(state, u, 'statImmune', 'teamStatImmune', stat));
   /** 反彈：對手 e 的能力 stat 變化 n 階（防禦下降無效的照樣擋下）；回傳說明文字 */
-  function reflectDrop(state, e, stat, n) {
+  function reflectDrop(e, stat, n) {
     if (stat === 'def' && e.defDropImmune) return `${e.mon}防禦不會降低`;
     e.stages[stat] = clamp((e.stages[stat] || 0) + n, -6, 6);
     return `${e.mon}${STAT_ZH[stat]}${n}`;
@@ -2539,7 +2539,7 @@
     if (block === 'immune') return `${e.mon}不會陷入${STATUS_ZH[k]}`;
     if (block === 'null') return `${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[k]}`;
     if (block === 'has') return `${e.mon}已經有異常狀態，不會陷入${STATUS_ZH[k]}`;
-    e.status[k] = foeStatus(state, k);
+    e.status[k] = foeStatusDuration(state, k);
     return `${e.mon}${STATUS_ZH[k]}`;
   }
   /**
@@ -2557,7 +2557,7 @@
     if (fx.stat) {
       // 「被對手降低能力時，會反彈該能力下降的效果」：自己不降，同樣的階段改降出招的對手。
       // 比能力下降防禦狀態和能力下降免疫先處理（和能力下降反轉一樣；順序沒有資料，是推測）
-      if (fx.n < 0 && foe && u.passives.some(p => p.reflectStatDrop)) return `${u.name}的能力下降反彈：${reflectDrop(state, foe, fx.stat, fx.n)}`;
+      if (fx.n < 0 && foe && u.passives.some(p => p.reflectStatDrop)) return `${u.name}的能力下降反彈：${reflectDrop(foe, fx.stat, fx.n)}`;
       if (fx.n < 0 && statGuarded(state, u, fx.stat, true)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
       const n = fx.n < 0 && reversesDrop(u) ? -fx.n : fx.n;
@@ -2568,14 +2568,16 @@
     if (fx.status) {
       const k = fx.status;
       const fam = ABNORMAL.includes(k) ? 'abnormal' : 'interference';
-      // 我方場地的異常狀態反彈狀態：對手給的異常狀態我方不會陷入，改由出招的對手陷入（畏縮、混亂、束縛不算）。
-      // 比拍組自己的免疫先處理（順序沒有資料，是推測）
-      if (foe && fam === 'abnormal' && state.field.statusReflect?.until > state.t) return `異常狀態反彈狀態：${reflectStatus(state, foe, k)}`;
       if (usImmune(state, u, k)) return `${u.name}不會陷入${STATUS_ZH[k]}`;
       if (usLive(u, state.t).includes(k)) return null;
       if (fam === 'abnormal' && usLive(u, state.t).some(x => ABNORMAL.includes(x))) return null;   // 已經有異常狀態就不會再中別的
-      // 「當自己陷入…狀態時，會讓賦予自己異常狀態的對手陷入相同的異常狀態」：只算對手給的；陷入後馬上解除的也算陷入過（推測）
-      const synced = foe && u.passives.some(p => p.syncStatus?.includes(k)) ? `，${u.name}的同步：${reflectStatus(state, foe, k)}` : '';
+      // 我方場地的異常狀態反彈狀態：這一組中得了的異常狀態（不免疫、還沒有異常狀態）不會陷入，改由出招的對手陷入；
+      // 中不了的不反彈（使用者決定）。畏縮、混亂、束縛不算
+      if (foe && fam === 'abnormal' && state.field.statusReflect?.until > state.t) return `異常狀態反彈狀態：${reflectStatus(state, foe, k)}`;
+      // 「當自己陷入…狀態時，會讓賦予自己異常狀態的對手陷入相同的異常狀態」：只算對手給的；陷入後馬上解除的也算陷入過（推測）。
+      // 先讓對手陷入，說明接在自己的後面
+      let synced = '';
+      if (foe && u.passives.some(p => p.syncStatus?.includes(k))) synced = `，${u.name}的同步：${reflectStatus(state, foe, k)}`;
       if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了${synced}`; }
       u.status[k] = k === 'flinch' || k === 'freeze' ? { until: state.t + cfg.flinchSec, acts: Infinity }
         : k === 'confusion' ? { until: Infinity, acts: cfg.confusionActs }
