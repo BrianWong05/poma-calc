@@ -345067,7 +345067,7 @@
         "triggers": [
           {
             "on": "afterAttackHit",
-            "firstForTrigger": true,
+            "oncePerTarget": true,
             "do": [
               {
                 "op": "break",
@@ -345088,7 +345088,7 @@
             ]
           }
         ],
-        "notes": "PassiveSkillChild：17097701、18118509。「讓對手陷入特殊招式爆擊狀態，針對各個對手僅會發揮１次」：引擎沒有逐對手的次數記錄，近似為整場只在第一次攻擊成功時施加（單一對手時等價；多個對手時只有第一次被打到的那些對手會中）；降低特防２階段每次攻擊成功都發揮。"
+        "notes": "PassiveSkillChild：17097701、18118509。特殊招式爆擊狀態每個對手各一次（oncePerTarget）；降低特防２階段每次攻擊成功都發揮。"
       },
       {
         "id": 17088909,
