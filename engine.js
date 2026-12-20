@@ -1644,8 +1644,8 @@
         modifier *= mult;
         modParts.push(`依氣魄提升威力 ×${mult.toFixed(2)}`);
       }
-      if (move.powerByBoost) {
-        const mult = 1 + unit.upNext[move.powerByBoost];
+      if (move.powerByBoost) {   // ×(1 + 階數 × powerByBoostPer)，沒寫 powerByBoostPer 時每階 +100%（6143，PoMaTools）
+        const mult = 1 + unit.upNext[move.powerByBoost] * (move.powerByBoostPer ?? 1);
         modifier *= mult;
         modParts.push(`依下次威力增強提升威力 ×${mult.toFixed(2)}`);
       }
@@ -1690,10 +1690,11 @@
       }
       const powerStat = move.powerByStatStage || (move.powerBySpeedStage ? 'spe' : null);
       if (powerStat) {
-        const s = Math.max(0, unit.stages[powerStat]);
+        const stats = [].concat(powerStat);   // 多個能力時把各自提高的階數加總（咬碎・暴食：防禦＋特防）
+        const s = stats.reduce((sum, k) => sum + Math.max(0, unit.stages[k] || 0), 0);
         const m = move.statStageTable ? move.statStageTable[Math.min(s, move.statStageTable.length - 1)]   // 分段（照 PoMaTools）
           : 1 + Math.min(1, move.statStageDivisor ? s / move.statStageDivisor : s * 0.167);
-        modifier *= m; modParts.push(`${STAT_ZH[powerStat]}提高 ${s} 階 ×${m.toFixed(3)}`);
+        modifier *= m; modParts.push(`${stats.map(k => STAT_ZH[k]).join('＋')}提高 ${s} 階 ×${m.toFixed(3)}`);
       }
       if (move.powerByOwnDrop) {   // 「自己的防禦降低得越多，威力就越大」：自己降低的階數查表（倍率照 PoMaTools）
         const { stat, bonus } = move.powerByOwnDrop;

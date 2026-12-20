@@ -8677,6 +8677,47 @@ t('阿爾套裝小剛 尖石攻擊・天穿：威力照 PoMaTools 分段，防�
   assert.ok(Math.abs(six / zero - 2) < 0.01, `${six} / ${zero}`);
 });
 
+t('7 招拍組招式的威力倍率照 PoMaTools 的每階公式（使用者 2026-12-20 核對）', () => {
+  const cases = [
+    // [拍組, 招式, 設定, [[階數, 記錄裡的倍率文字], ...]]
+    ['10014900000', 6062, (u, e, n) => { u.upNext.phys = n; }, [[0, '依下次威力增強提升威力 ×1.00'], [4, '依下次威力增強提升威力 ×1.20'], [10, '依下次威力增強提升威力 ×1.50']]],
+    ['10289000000', 6024, (u, e, n) => { u.stages.spe = n; }, [[1, '速度提高 1 階 ×1.500'], [6, '速度提高 6 階 ×4.000']]],
+    ['10140000001', 6030, (u, e, n) => { u.stages.spa = n; }, [[1, '特攻提高 1 階 ×1.050'], [6, '特攻提高 6 階 ×1.300']]],
+    ['10318000000', 6083, (u, e, n) => { u.stages.spe = n; }, [[1, '速度提高 1 階 ×1.100'], [6, '速度提高 6 階 ×1.600']]],
+    ['10346000000', 6245, (u, e, n) => { u.stages.atk = n; }, [[1, '攻擊提高 1 階 ×1.200'], [6, '攻擊提高 6 階 ×2.200']]],
+    ['10123800000', 6074, (u, e, n) => { e.stages.spd = -n; }, [[1, '對手能力降低 1 階 ×1.050'], [6, '對手能力降低 6 階 ×1.300']]],
+    // 咬碎・暴食：防禦和特防提高的階數加總，降低的算 0
+    ['10140110000', 6095, (u, e, [def, spd]) => Object.assign(u.stages, { def, spd }),
+      [[[3, 3], '防禦＋特防提高 6 階 ×2.500'], [[6, -3], '防禦＋特防提高 6 階 ×2.500'], [[6, 6], '防禦＋特防提高 12 階 ×4.000']]],
+  ];
+  for (const [id, moveId, set, rows] of cases) {
+    const st = duo(id), u = st.units[0], move = u.moves.find(m => m.id === moveId);
+    for (const [n, text] of rows) {
+      set(u, st.enemies.center, n);
+      const { lines } = E.calcDamage(st, u, move, 'center', { nTargets: 1 });
+      assert.ok(lines.some(([, v]) => v.includes(text)), `${moveId} ${n}: ${JSON.stringify(lines)}`);
+    }
+  }
+  // 沒寫 powerByBoostPer 的照舊每階 +100%（赤紅 寶鱗之逆鱗 6143）
+  const st = duo('10000400000'), u = st.units[0];
+  u.upNext.spec = 3;
+  const { lines } = E.calcDamage(st, u, u.moves.find(m => m.id === 6143), 'center', { nTargets: 1 });
+  assert.ok(lines.some(([, v]) => v.includes('依下次威力增強提升威力 ×4.00')), JSON.stringify(lines));
+});
+
+t('瑪俐 依花紋不同威力提升：滿腹花紋電屬性、空腹花紋惡屬性 +50%（PoMaTools、PasioNavi）', () => {
+  const st = duo('10245000000'), u = st.units[0];
+  const zone = (moveId, form) => {
+    u.form = form;
+    const { lines } = E.calcDamage(st, u, u.moves.find(m => m.id === moveId), 'center', { nTargets: 1 });
+    return (lines.find(([k]) => k === '威力加算區') || [, ''])[1];
+  };
+  assert.ok(zone(84, 'full').includes('依花紋不同威力提升 +50%'), zone(84, 'full'));     // 電擊
+  assert.ok(zone(643, 'hangry').includes('依花紋不同威力提升 +50%'), zone(643, 'hangry'));   // 囂張
+  assert.ok(!zone(84, 'hangry').includes('依花紋不同威力提升'), zone(84, 'hangry'));
+  assert.ok(!zone(643, 'full').includes('依花紋不同威力提升'), zone(643, 'full'));
+});
+
 t('梅洛可 爆炎之魔法火焰：防禦降低越多拍組倒數減少越多（PasioNavi 對照表），之後降低的能力轉為提高', () => {
   const cut = def => {
     const st = duo(MELA);

@@ -172,7 +172,11 @@
         "powerByTargetDrops": [
           "spd"
         ],
-        "notes": "開放條件「自己的特攻處於提高狀態時」、封印條件「自己的特攻未處於提高狀態時」用 requiresRaisedStat spa（比照 10000400000.js）。沒有鬥陣時第一次使用進入等待攻擊狀態，再次使用才攻擊（引擎的 chargeUnless: anyCircle）；進入等待攻擊狀態時「提高自己的特攻１階段」用 onCharge（跳過等待直接攻擊時不提高）。「對手的特防降低得越多，威力就越大」遊戲資料沒有倍率數字，依引擎的 powerByTargetDrops（只算特防降低的階數）計算。「對手中毒或劇毒時降低對手特防１階段」因常駐被動「在阿羅拉大家都是好朋友！」變成２倍，直接編成 −２，條件以 targetStatusKind poison 判斷（劇毒也算）；是否中毒逐個對手判定。"
+        "targetDropBonus": {
+          "perStage": 0.05,
+          "cap": 0.3
+        },
+        "notes": "開放條件「自己的特攻處於提高狀態時」、封印條件「自己的特攻未處於提高狀態時」用 requiresRaisedStat spa（比照 10000400000.js）。沒有鬥陣時第一次使用進入等待攻擊狀態，再次使用才攻擊（引擎的 chargeUnless: anyCircle）；進入等待攻擊狀態時「提高自己的特攻１階段」用 onCharge（跳過等待直接攻擊時不提高）。「對手的特防降低得越多，威力就越大」遊戲資料沒有倍率數字，照 PoMaTools 的公式（使用者 2026-12-20 在 PoMaTools 核對；PasioNavi 沒有這招的數字）：對手特防每降低 1 階威力 +5%（−6 階 ×1.3，powerByTargetDrops + targetDropBonus）。「對手中毒或劇毒時降低對手特防１階段」因常駐被動「在阿羅拉大家都是好朋友！」變成２倍，直接編成 −２，條件以 targetStatusKind poison 判斷（劇毒也算）；是否中毒逐個對手判定。"
       },
       {
         "id": 11238,

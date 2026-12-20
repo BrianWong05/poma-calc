@@ -146,7 +146,8 @@
         ],
         "requiresRaisedStat": "spe",
         "powerBySpeedStage": true,
-        "notes": "開放條件「自己的速度處於提高狀態時」、封印條件「自己的速度未處於提高狀態時」用 requiresRaisedStat: spe 表示（速度提高中才能用）。「自己的速度提高得越多，威力就越大」遊戲資料沒有倍率數字，依引擎的 powerBySpeedStage 估算（每階 +16.7%，最多 ×2）。Move 標籤 QuickMove（快攻），這組沒有快攻類被動。"
+        "statStageTable": [1, 1.5, 2, 2.5, 3, 3.5, 4],
+        "notes": "開放條件「自己的速度處於提高狀態時」、封印條件「自己的速度未處於提高狀態時」用 requiresRaisedStat: spe 表示（速度提高中才能用）。「自己的速度提高得越多，威力就越大」遊戲資料沒有倍率數字，照 PoMaTools 的公式（使用者 2026-12-20 在 PoMaTools 核對；PasioNavi 沒有這招的數字）：速度每提高 1 階威力 +50%（+6 階 ×4，statStageTable）。Move 標籤 QuickMove（快攻），這組沒有快攻類被動。"
       },
       {
         "id": 12890,
@@ -1233,7 +1234,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2023-08-08 核對 PoMaTools 的 _startDate（2023-08-08T13:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 sprint、EX 體系 field（2025-02-21 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "「電光雙擊・迅」開放條件「自己的速度處於提高狀態時」、封印條件「自己的速度未處於提高狀態時」用 requiresRaisedStat: spe；威力「自己的速度提高得越多，威力就越大」（與拍組招式「越來越成熟之電光雙擊」相同寫法）沒有倍率資料，依引擎 powerBySpeedStage 估算（每階 +16.7%，最多 ×2）。",
+      "「電光雙擊・迅」開放條件「自己的速度處於提高狀態時」、封印條件「自己的速度未處於提高狀態時」用 requiresRaisedStat: spe；威力「自己的速度提高得越多，威力就越大」沒有倍率資料，照 PoMaTools：速度每階 +50%（+6 階 ×4）；拍組招式「越來越成熟之電光雙擊」寫法相同，仍用引擎估算（每階 +16.7%，最多 ×2）。",
       "「ＥＸ速度強化」是寶可夢的道具型招式（Move.user Pokemon、u3=2、計量槽 0），編成 group item，只會觸發 afterTrainer；石盤「ＥＸ速度強化：招式後招式次數回復２」因此用 afterTrainer。",
       "「使出全力對戰吧！」只編碼「發動拍組招式所需行動數 −２」「攻擊 +２」；附帶回復、下次傷害防禦、挺住只影響我方 HP／受到的傷害，未編碼。",
       "超覺醒被動「執著於對戰的無盡能量」（TrainerSpecialAwaking 32010801，超覺醒 5 解鎖）：首次上場時計數 −1、使出招式攻擊成功時自己下次物理招式威力增強 +1、40% 機率畏縮（依「有機率的追加效果」設定，預設當作沒發生）。",
