@@ -8921,6 +8921,26 @@ t('古魯夏（浩大鯨）絕冰雪崩：防禦中被打到時那一招無效�
   assert.deepStrictEqual([u.protecting, (all.extra || []).map(x => x.pos)], [null, ['right']]);
 });
 
+t('古魯夏（浩大鯨）絕冰雪崩：反擊用掉下次物理招式威力增強；防禦中防禦降到 0 也還能解除', () => {
+  const st = duo(GRUSHA), u = st.units[0];
+  avalanche(st);
+  u.upNext.phys = 5;
+  const r = E.act(st, foeHit({ slot: 0 }));
+  assert.ok(r.extra[0].d.lines.some(([k, v]) => k === '威力加算區' && v.includes('下次物理招式威力增強 5 階')));
+  assert.strictEqual(u.upNext.phys, 0);
+  assert.ok(r.events.some(x => x.includes('下次物理招式威力增強 5 階用掉')));
+  // 防禦降到 0：解除不看「自己的防禦未處於提高狀態時」的封印
+  avalanche(st);
+  u.stages.def = 0;
+  const release = E.availableActions(st, 0).find(a => a.move.id === 6043);
+  assert.deepStrictEqual([release.ok, release.why], [true, '']);
+  st.gauge = 99;
+  const hit = E.act(st, { slot: 0, kind: 'move', moveId: 6043, target: 'center' });
+  assert.ok(hit.dmg > 0 && !hit.warn.some(w => w.includes('還沒開放')), hit.warn.join(' / '));
+  // 沒在防禦的時候照樣封印
+  assert.strictEqual(E.availableActions(st, 0).find(a => a.move.id === 6043).ok, false);
+});
+
 t('防禦狀態：等畏縮的期間被對手打掉時，再選碉堡是重新進入防禦狀態，不是解除', () => {
   const st = duo(MIMOSA);
   Object.assign(st.cfg, { enemyMode: 'gauge', foeActs: true });

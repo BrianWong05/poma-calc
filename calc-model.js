@@ -437,7 +437,7 @@
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging });
+        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
     }
     st.cfg.critAssume = critDefault;
 

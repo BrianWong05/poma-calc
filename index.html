@@ -2176,8 +2176,8 @@ function actRow(R, s, idx) {
   const extras = s.extra || [];
   const pc = [...Object.values(s.hits), ...extras].map(x => x.pCrit);
   const hitPos = POS.filter(p => s.hits[p]);
-  // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」、帶出追加傷害的變化招式。只進入等待攻擊的那一次不算
-  const attacks = o && (o.attack && !s.charging || hitPos.length > 0 || extras.length > 0);
+  // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」、帶出追加傷害的變化招式。只進入等待攻擊（或防禦狀態）的那一次不算
+  const attacks = o && (o.attack && !s.charging && !s.protecting || hitPos.length > 0 || extras.length > 0);
   const fixed = pc.length > 0 && (pc.every(p => p >= 1) || pc.every(p => p <= 0));
   // 勾選框旁邊寫發生的機率：要害只看勾不勾會不一樣的目標（全體招式各目標不同時寫範圍），沒命中＝100% − 命中率
   const odds = t => h('small', { class: 'odds' }, t);
@@ -2186,7 +2186,7 @@ function actRow(R, s, idx) {
   const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
     : chk(`act:${a.id}:crit`, ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
   // 必中的招式、拍組招式、極巨化招式不會沒命中，只進入等待攻擊的那一筆不會攻擊，都不給勾
-  const miss = o && o.canMiss && !s.charging ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
+  const miss = o && o.canMiss && !s.charging && !s.protecting ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
   const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
   if (s.foeMovePhys) foeTypes.push(chk(`act:${a.id}:foePhys`, '物理招式', a.foeMovePhys === true, v => { if (v) a.foeMovePhys = true; else delete a.foeMovePhys; }));
@@ -2194,14 +2194,16 @@ function actRow(R, s, idx) {
   const reroll = rolling() && s.rolled ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆重新抽`, 'data-fk': `act:${a.id}:reroll`, onclick: () => { a.seed = newSeed(); render(); } }, '重抽') : null;
   const rollNotes = rolling() ? s.events.filter(t => t.includes('擲骰')) : [];
   // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列。只進入等待攻擊的那一筆，等待寫在下面的提示裡，不佔兩個名額
-  const waiting = s.charging ? `進入等待攻擊狀態，再次選擇「${o.name}」才會攻擊` : null;
-  const told = s.events.filter(t => !rollNotes.includes(t) && !(waiting && t.endsWith('進入等待攻擊狀態'))), shown = s.foe ? told : told.slice(0, 2);
+  const waiting = s.charging ? `進入等待攻擊狀態，再次選擇「${o.name}」才會攻擊` : s.protecting ? `進入防禦狀態，再次選擇「${o.name}」才會攻擊` : null;
+  const told = s.events.filter(t => !rollNotes.includes(t) && !(waiting && (t.endsWith('進入等待攻擊狀態') || t.endsWith('進入防禦狀態')))), shown = s.foe ? told : told.slice(0, 2);
   const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0) + extras.reduce((t, x) => t + (x.zero ? 0 : x.min), 0);
   // 傷害是 0 的原因（規則、目標已被打倒…）寫在數字下面，不用打開算式才知道；勾了沒命中的不用再寫一次
   const zeroWhy = [...new Set(hitPos.map(p => s.hits[p].zero).filter(z => z && z !== '沒命中'))].map(z => {
     const at = hitPos.filter(p => s.hits[p].zero === z);
     return (at.length === hitPos.length ? '' : at.map(p => `${POS_ZH[p]} ${R.foes[p].mon}`).join('、') + ' ') + `傷害是 0（${z}）`;
   });
+  // 對手行動那一筆的傷害只有反擊，0 的原因也寫出來
+  if (s.foe) for (const x of extras) if (x.zero) zeroWhy.push(`${x.name}傷害是 0（${x.zero}）`);
   const form = o && formOf(s);
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
   const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
@@ -2210,7 +2212,7 @@ function actRow(R, s, idx) {
     return h('li', { class: 'act card is-folded' + syncClass },
       h('div', { class: 'face', 'aria-hidden': 'true' }, face),
       h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
-        h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? '（等待攻擊）' : '', s.warn.length ? '（注意）' : ''),
+        h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? (s.protecting ? '（防禦狀態）' : '（等待攻擊）') : '', s.warn.length ? '（注意）' : ''),
         attacks ? h('b', null, fmt(sum), R.total > 0 && h('small', null, ` (${pct(damageSeries([s]).total / R.total)})`)) : null), tools);
   }
   return h('li', { class: 'act card' + syncClass + (form ? ` is-${form}` : '') },

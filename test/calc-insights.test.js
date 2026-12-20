@@ -22,6 +22,7 @@ test('a counter in a foe row counts for the pair that countered, not the pair th
   assert.deepEqual([...result.pairs], [[0, 40]]);
   assert.deepEqual([...result.moves], [['絕冰雪崩（反擊）', 40]]);
   assert.equal(result.total, 40);
+  assert.equal(result.points[0].name, '絕冰雪崩（反擊）');   // 圖上那一點寫反擊的招式，不是對手的岩崩
 });
 
 test('grid order is irrelevant and added cells show which plan selected them', () => {

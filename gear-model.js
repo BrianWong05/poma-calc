@@ -148,7 +148,7 @@
         const use = { slot: ctx.slot, key: act.key, target: 'center' }, first = { ...use, boosts: boostsOf(act) };
         const run = actions => M.run(setup(ctx, act.type === 'stellar' ? null : act.type, team, actions)).steps;
         let steps = run([first]);
-        if (steps[0].charging) steps = run([first, use]);   // 增強照開場設定，在進入等待之前
+        if (steps[0].charging || steps[0].protecting) steps = run([first, use]);   // 增強照開場設定，在進入等待（或防禦狀態）之前
         const h = steps.at(-1).hits.center;
         memo.set(key, { ...(h ? { dmg: h.min, max: h.max, lines: h.lines } : { dmg: 0, max: 0, lines: [] }), before: steps[0].beforeBoosts });
       }

@@ -2066,7 +2066,8 @@
       let ok = !why;
       if (ok && (m.lockedUntilTeamSync || m.lockedUntilOwnMove) && !u.open[m.id]) { ok = false; why = `尚未開放（${openLabel(m)}）`; }
       const requiredStat = m.requiresRaisedStat || (u.open[m.id] ? null : m.opensOnceStatRaised);
-      if (ok && requiredStat && u.stages[requiredStat] <= 0) {
+      // 防禦狀態中的解除不看這個封印條件，和次數一樣（遊戲裡防禦中被降防禦會怎樣沒有確認，這樣才不會卡住）
+      if (ok && requiredStat && u.stages[requiredStat] <= 0 && u.protecting !== m.id) {
         ok = false;
         why = `尚未開放（自己的${STAT_ZH[requiredStat]}需要提升）`;
       }
@@ -2270,7 +2271,7 @@
     if ((move.lockedUntilTeamSync || move.lockedUntilOwnMove) && !u.open[move.id]) res.warn.push(`這個招式還沒開放（${openLabel(move)}）`);
 
     const requiredStat = move.requiresRaisedStat || (u.open[move.id] ? null : move.opensOnceStatRaised);
-    if (requiredStat && u.stages[requiredStat] <= 0) {
+    if (requiredStat && u.stages[requiredStat] <= 0 && !releasingProtect) {
       res.warn.push(`這個招式還沒開放（自己的${STAT_ZH[requiredStat]}需要提升）`);
     }
 
@@ -2339,6 +2340,7 @@
     if (releasingProtect) { u.protecting = null; note(state, `${u.name}解除防禦狀態並攻擊`); }
     else if (move.protect) { u.protecting = move.id; note(state, `${u.name}進入防禦狀態`); }
     const protectEntry = !!move.protect && !releasingProtect && move.cat !== 'status';   // 攻擊招式進入防禦狀態的那一次不打對手
+    if (protectEntry) res.protectEntry = true;   // 計算頁、裝備比較頁：這一筆不攻擊，再選一次才會攻擊
 
     // 傷害
     const used = move, drawn = drawMove(state, u, move, action);
@@ -2729,11 +2731,18 @@
     note(state, `${u.name}以${move.name}反擊${e.mon}`);
     const d = strikeFoe(state, res, u, move, pos, { nTargets: 1, powerMult: move.counter.powerMult, counter: true });
     if (d.zero && !state.cfg.zeroDamageHit) return;
-    const ctx = { res, actor: u, kind: 'move', move, target: pos, hitTargets: [pos], hit: true };
+    // 下次類狀態照 act() 的攻擊成功用掉（PasioNavi 把反擊當一般的出招重跑，有沒有用掉沒有確認）
+    const se = e.weak === move.type, cfg = state.cfg;
+    const crit = d.pCrit >= 1 || (d.pCrit > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && d.pCrit >= 0.5)));
+    if (u.upNext[move.cat]) { note(state, `${u.name}下次${CAT_ZH[move.cat]}威力增強 ${u.upNext[move.cat]} 階用掉`); u.upNext[move.cat] = 0; }
+    u.critNext = false;
+    if (se && u.seNext) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
+    const ctx = { res, actor: u, kind: 'move', move, form: u.form, hpPct: u.hpPct, target: pos, hitTargets: [pos], hit: true, superEffective: se, crit };
     if (move.counter.onHit) applyEffects(state, u, move.counter.onHit, ctx);
     fire(state, u, 'afterAttackHit', { ...ctx, notFirst: u.firstAttackHitDone });
     u.firstAttackHitDone = true;
     fireAll(state, 'teamAttackHit', ctx);
+    if (e.ko) fire(state, u, 'afterKO', ctx);   // 「打倒對手時」；ownHits／teamHits 不加（不是出招）
   }
   function foeNext(state, pos, e) {
     if (pos === 'center' && e.sync && state.foeSyncPending) return e.sync.zh + '（拍組招式）';

@@ -16,7 +16,8 @@ function damageSeries(steps) {
       amount += hit.dealt;
     }
     total += amount;
-    return { amount, total, name: opt?.name || (action.foe ? '對手行動' : '未選招式') };
+    // 對手行動那一筆的傷害只會是反擊，名字寫反擊的招式
+    return { amount, total, name: (action.foe && extra[0]?.name) || opt?.name || (action.foe ? '對手行動' : '未選招式') };
   });
   return { pairs, moves, points, total };
 }
