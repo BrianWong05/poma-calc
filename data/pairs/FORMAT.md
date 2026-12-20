@@ -93,6 +93,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   defStat: 'def',                   // 「不根據對手的特防，而根據對手的防禦給予傷害」: the target's stat used for the damage; omit when it follows `cat` (phys → def, spec → spd)
   lockedUntilTeamSync: true,        // buddy moves whose open condition is 我方隊伍使出１次拍組招式時 and close condition is 使出此招式時; 'max' when the open condition is 我方隊伍使出１次拍組極巨化招式時
   powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2; cond can be superEffective, e.g. 「當效果絕佳時，威力會變成１．３倍」 is mult 1.3)
+  chanceBonus: { chance: 0.5, powerMult: 2, onHit: [Effect] },   // 「有５０％的機率還會再發揮下列所有效果。威力會變成２倍。…」: one roll per use (chanceAssume setting), before damage; when it happens, power × powerMult and onHit runs after the move's own onHit. Skipped when the move misses. Chance-raising passives are not applied
   powerBySpeedStage: true,          // sync moves "自己的速度提高得越多，威力就越大"
   powerByHp: { who: 'self' | 'target', steps: [[100, 1], [75, 1.1], [0, 1.5]] },   // 「所剩ＨＰ的比例越低，威力就越大／降低得越多」: [min HP %, multiplier], the first step with HP ≥ min applies
   powerByTotalStages: { perStage: 1, cap: 11 },   // Pokémon / buddy moves 「自己的能力提高得越多，威力就越大」: × (1 + raised stages of all stats incl. critical-hit rate × perStage, at most cap; no cap when omitted). Sync moves use syncByTotalStages

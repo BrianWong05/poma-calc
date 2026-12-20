@@ -202942,7 +202942,7 @@
         "k": "tera"
       },
       "requiresLabel": "需要拍組太晶化",
-      "notes": "降低哪一種能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率其中一種２階段，對手全體相同）是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；50% 機率再降一次依「有機率的追加效果」設定。50% 機率「威力變成２倍」引擎沒有機率性的威力倍率，未模擬。",
+      "notes": "降低哪一種能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率其中一種２階段，對手全體相同）是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；50% 機率「威力變成２倍＋再降一種能力」是同一次判定（chanceBonus），依「有機率的追加效果」設定；PoMaTools 沒有算這個 ×2（本機的 PasioNavi 檔案沒有這組拍組），照招式說明。",
       "onHit": [
         {
           "op": "stat",
@@ -202958,24 +202958,29 @@
           ],
           "n": -2,
           "sameStat": true
-        },
-        {
-          "op": "stat",
-          "who": "hitTargets",
-          "randomStat": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva"
-          ],
-          "n": -2,
-          "sameStat": true,
-          "chance": 0.5
         }
-      ]
+      ],
+      "chanceBonus": {
+        "chance": 0.5,
+        "powerMult": 2,
+        "onHit": [
+          {
+            "op": "stat",
+            "who": "hitTargets",
+            "randomStat": [
+              "atk",
+              "def",
+              "spa",
+              "spd",
+              "spe",
+              "acc",
+              "eva"
+            ],
+            "n": -2,
+            "sameStat": true
+          }
+        ]
+      }
     }
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

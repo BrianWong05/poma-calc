@@ -1677,6 +1677,10 @@
       for (const pm of move.powerIf || []) {
         if (checkCond(state, unit, pm.cond, { targetEnemy: e, superEffective: se })) { modifier *= pm.mult; modParts.push(`${pm.label || pm.cond} ×${pm.mult}`); }
       }
+      if (opts.chanceBonus && move.chanceBonus.powerMult) {   // act() 已經判定這次有發生
+        modifier *= move.chanceBonus.powerMult;
+        modParts.push(`${Math.round(move.chanceBonus.chance * 100)}% 機率的追加效果 ×${move.chanceBonus.powerMult}`);
+      }
       const powerStat = move.powerByStatStage || (move.powerBySpeedStage ? 'spe' : null);
       if (powerStat) {
         const s = Math.max(0, unit.stages[powerStat]);
@@ -2355,6 +2359,14 @@
     if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: tg.filter(p => !missedAt(p)), hit: !missed, missed });
     // 傷害當下的能力階段（等計量槽時對手出招、beforeHit 都可能改過），計算頁的「出招前」照這個列
     res.stagesAtHit = { actor: { ...u.stages }, foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { def: e.stages.def, spd: e.stages.spd, rebuff: { ...e.rebuff } }])) };
+    // 「有Ｎ％的機率還會再發揮下列所有效果」（chanceBonus）：每次使出只判定一次，威力倍率和 onHit 一起發生或一起不發生
+    let bonusHit = false;
+    if (move.chanceBonus && isAttack && n && !missed) {
+      const pct = Math.round(move.chanceBonus.chance * 100);
+      bonusHit = chanceHappens(state, move.chanceBonus.chance);
+      if (cfg.chanceAssume === 'roll') note(state, `${move.name}的 ${pct}% 機率追加效果，擲骰${bonusHit ? '發生了' : '沒有發生'}`);
+      else if (!bonusHit) note(state, `${move.name}的 ${pct}% 機率追加效果，假設沒有發生`);
+    }
     const hitTargets = [];
     let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
     if (isAttack && n) {
@@ -2363,7 +2375,7 @@
         if (missedAt(pos)) { res.hits.push({ pos, mon: state.enemies[pos].mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
         const nT = spreadAll ? n : 1;
         const maxNoSpread = kind === 'max' && u.passives.some(p => p.maxHitsAllNoSpread);
-        const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars });
+        const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars, chanceBonus: bonusHit });
         const e = state.enemies[pos];
         if (!d.zero) anyHit = true;
         if (!d.zero || cfg.zeroDamageHit) landedHits += d.hits;
@@ -2393,6 +2405,7 @@
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
+    if (bonusHit && ctx.hit) applyEffects(state, u, move.chanceBonus.onHit, ctx);
     if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
