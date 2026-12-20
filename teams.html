@@ -155,6 +155,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="level-picker.js"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
 <script src="team-io.js" charset="utf-8"></script>
+<script src="grid-budget.js"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
@@ -162,7 +163,6 @@ button.hex:focus-visible::before { inset: 4px; }
 'use strict';
 const E = window.GymEngine, PAIRS = window.PAIRS || {}, T = window.TeamIO;
 const SLOT_ZH = ['左', '中央', '右'];
-const ENERGY_CAP = 60;   // 石盤的能量上限；「力量」＝上限減掉選的格子用掉的能量，超過就是負的
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const WIDE = window.matchMedia('(min-width: 60rem)');
 const app = document.getElementById('app');
@@ -316,12 +316,12 @@ function column(x, i) {
   const n = (k, label, min, max) => fld(label, numIn(`ed:${i}:${k}`, `${SLOT_ZH[i]}・${label}`, t[k] || 0, min, max, v => set(k, v)));
   const potMax = E.potentialMax(pair, t);
   const cells = pair.grid || [], on = new Set(t.grid), picked = cells.filter(c => on.has(c.cell));
-  const used = picked.reduce((a, c) => a + (c.energy || 0), 0), orbs = picked.reduce((a, c) => a + (c.orbs || 0), 0), power = ENERGY_CAP - used;
+  const used = picked.reduce((a, c) => a + (c.energy || 0), 0), orbs = picked.reduce((a, c) => a + (c.orbs || 0), 0), power = gridBudget(t) - used;
   const lucky = [['', '沒有幸運技能'], ...Object.entries(E.LUCKY).filter(e => e[1]).map(([k, v]) => [k, shortName(v.name)]), ...(pair.luckyExclusive || []).map(l => [l.key, '專屬：' + l.name])];
   return h('article', { class: 'col card', 'aria-label': `${SLOT_ZH[i]}：${pair.name}` }, head, pairSel,
     sel(`ed:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, t.lucky || '', lucky, v => set('lucky', v), 'lucky'),
     h('p', { class: 'meter' }, h('span', null, '滴晶 ', h('b', null, fmt(orbs))),
-      h('span', { class: power < 0 ? 'is-over' : null, title: `能量上限 ${ENERGY_CAP}，選的格子用了 ${used}` }, '力量 ', h('b', null, power < 0 ? '−' + -power : power))),
+      h('span', { class: power < 0 ? 'is-over' : null, title: `能量預算 ${gridBudget(t)}，選的格子用了 ${used}` }, '力量 ', h('b', null, power < 0 ? '−' + -power : power))),
     more(`ed:${i}:build`, '培養', buildHint(t), () => [
       moveLevelPicker(h, `ed-move-level-${i}`, t.moveLevel, SLOT_ZH[i], v => { set('moveLevel', v); edit(); }),
       pair.saPassive && awakeningLevelPicker(h, `ed-awakening-level-${i}`, t.sa, SLOT_ZH[i], v => { set('sa', v); edit(); }),
@@ -332,7 +332,9 @@ function column(x, i) {
       h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, s]) => fld('額外' + s, numIn(`ed:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${s}`, t.extra[k] || 0, -999, 9999, v => { t.extra[k] = v; })))),
       h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)]),
     // 石盤和計算頁一樣預設收起：三組並排時三個盤面全開，頁面太長
-    more(`ed:${i}:grid`, '石盤', `${on.size} 格・能量 ${used}`, () => gridBoard(x, t, pair, i)));
+    more(`ed:${i}:grid`, '石盤', `${on.size} 格・能量 ${used}/${gridBudget(t)}`, () => [
+      fld('能量預算（自訂）', budgetControl(h, t, `ed:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, edit)),
+      gridBoard(x, t, pair, i)]));
 }
 // 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
 const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key },

@@ -65,3 +65,32 @@ test('diagnostics flag duplicate cells, unmet levels and unused power bonuses', 
   const notes = O.issues({ team: [null, t, null] }, run(t), { [pair.id]: pair }).join(' ');
   for (const part of ['重複選取', '需要招式等級', '沒有使用']) assert.ok(notes.includes(part));
 });
+
+test('paused turns stay pinned and do not count towards the permutation limit', () => {
+  const actions = Array.from({ length: 8 }, (_, seed) => ({ seed, paused: seed === 1 || seed === 4 }));
+  const rows = [...O.orders(actions)];
+  assert.equal(rows.length, 719);
+  assert.equal(new Set(rows.map(r => r.actions.filter(a => !a.paused).map(a => a.seed).join())).size, 719);
+  for (const row of rows) {
+    assert.equal(row.actions[1], actions[1]);
+    assert.equal(row.actions[4], actions[4]);
+  }
+  assert.deepEqual([...O.orders([actions[0], actions[1]])], []);
+});
+
+test('paused moves neither use power tiles nor complete a charged attack', () => {
+  const cell = pair.grid.find(c => c.kind === 'power');
+  const t = { ...slot, grid: [cell.cell] };
+  const result = run(t);
+  const first = result.steps[0];
+  first.charging = true;
+  const release = { ...first, charging: false, action: { ...first.action, paused: true },
+    opt: { ...first.opt, move: { id: cell.moveId } }, hits: {} };
+  first.opt = { ...first.opt, move: { id: -1 } };
+  result.steps.push(release);
+  const notes = () => O.issues({ team: [null, t, null] }, result, { [pair.id]: pair }).join(' ');
+  assert.match(notes(), /本次沒有使用/);
+  assert.match(notes(), /第 1 筆・等待攻擊後未再次出招/);
+  release.action.paused = false;
+  assert.doesNotMatch(notes(), /本次沒有使用|等待攻擊後未再次出招/);
+});
