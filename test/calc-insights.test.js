@@ -15,6 +15,16 @@ test('damage breakdown includes all targets, follow-ups and zero-damage turns', 
   assert.equal(result.total, 28);
 });
 
+test('a counter in a foe row counts for the pair that countered, not the pair that was hit', () => {
+  const result = damageSeries([
+    { action: { foe: 'left', slot: 2 }, opt: { name: '岩崩' }, hits: {}, extra: [{ name: '絕冰雪崩（反擊）', slot: 0, dealt: 40 }] },
+  ]);
+  assert.deepEqual([...result.pairs], [[0, 40]]);
+  assert.deepEqual([...result.moves], [['絕冰雪崩（反擊）', 40]]);
+  assert.equal(result.total, 40);
+  assert.equal(result.points[0].name, '絕冰雪崩（反擊）');   // 圖上那一點寫反擊的招式，不是對手的岩崩
+});
+
 test('grid order is irrelevant and added cells show which plan selected them', () => {
   assert.deepEqual(settingChanges({ grid: [1, 2] }, { grid: [2, 1, 3] }), [[['grid', 3], false, true]]);
 });

@@ -1041,6 +1041,15 @@ t('對手行動：這一筆不造成傷害，之後的招式吃得到被打到�
   assert.strictEqual(r.total, s[0].dmg + s[2].dmg);
 });
 
+t('對手行動：古魯夏（浩大鯨）絕冰雪崩防禦中被打到時，反擊的傷害列在那一筆，算進總傷害', () => {
+  const id = '10294000000', enter = { slot: 0, key: 'm6043', target: 'center' }, foe = { slot: 0, foe: 'left', key: '咬住' };
+  const r = runWith(id, [enter, foe]), s = r.steps;
+  assert.deepStrictEqual([s[0].dmg, Object.keys(s[0].hits), s[1].extra.map(x => [x.pos, x.name])], [0, [], [['left', '絕冰雪崩（反擊）']]]);
+  assert.deepStrictEqual([s[0].protecting, s[0].charging, !!s[1].protecting], [true, false, false]);   // 進入防禦那一筆，卡片不給勾要害、沒命中
+  assert.ok(s[1].dmg > 0 && s[1].extra[0].dealt === s[1].dmg);
+  assert.strictEqual(r.total, s[1].dmg);
+});
+
 t('對手行動：列出那隻對手的招式（重複的只列一次），中央多拍組招式；單體選打誰，全體打全部，拍組招式兩種都能選', () => {
   const id = '10304400000', over = { team: [{ pairId: id }, { pairId: BEA }, null] };   // 青木（度假服）：受到拍組招式攻擊時
   const step = a => runWith(id, [{ slot: 0, ...a }], over).steps[0];

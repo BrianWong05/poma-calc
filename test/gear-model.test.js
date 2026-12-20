@@ -336,4 +336,14 @@ t('等待攻擊的招式：比再次使用、攻擊的那一次，和計算器�
   assert.deepStrictEqual(r.move.before, steps[0].beforeBoosts);   // 「開場是…」：進入等待之前
 });
 
+t('攻擊招式的防禦狀態：比再次使用、解除並攻擊的那一次（古魯夏（浩大鯨）絕冰雪崩）', () => {
+  const G = '10294000000', pairs = { [G]: require(path.join(root, 'data', 'pairs', G + '.js')) };
+  const t = [null, { pairId: G, level: 200, moveLevel: 5, ex6: true, exRole: true }, null], use = { slot: 1, key: 'm6043', target: 'center' };
+  const steps = M.run({ gym: GM.neutralGym('ice'), leader: 'gear', round: 1, tickets: 3, pairs, team: t, config: {},
+    foes: { left: { present: false }, right: { present: false } }, actions: [use, use] }).steps;
+  const r = GM.compare({ pairs, team: t, slot: 1, moveKey: 'm6043', gear: empty });
+  assert.ok(steps[0].protecting && steps[1].hits.center.min > 0);
+  assert.strictEqual(r.move.best.dmg, steps[1].hits.center.min);
+});
+
 console.log(`\n${pass} passed`);
