@@ -232,6 +232,61 @@ const GearOCR=(()=>{
     return {tags:[0,1,2].map(i=>({...tag(i),filled:filled(tag(i),white)})),
       stats:[0,1,2].map(i=>({name:name(i),value:box(.86,1.04,-.4755+.1015*i,.07),filled:filled(name(i),yellow)}))};
   }
-  return {orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,lines};
+  const glyphs=typeof module!=='undefined'?require('./data/gear-glyphs'):gearGlyphs;
+  // Compare the first glyph of a centred Traditional Chinese type caption.
+  // Colour separation removes the white outline around orange lettering.
+  function glyphScores(image,box,orange){
+    const {x,y,w,h}=box;
+    const size=Math.round(w*20/442);
+    if(size<7 || size>14 || x<0 || y<0 || x+w>image.width || y+h>image.height)return [];
+    const ink=(i,j)=>{
+      const k=4*((y+j)*image.width+x+i);
+      return Math.max(0,orange?image.data[k]-image.data[k+1]-12:image.data[k]-95);
+    };
+    let left=Math.ceil(w*.06);
+    for(;left<w*.32;left++){
+      let count=0;
+      for(let j=1;j<h-2;j++)if(ink(left,j)>35)count++;
+      if(count>=2)break;
+    }
+    if(left>=w*.32)return [];
+    const scores=[];
+    for(const [letter,refs] of Object.entries(glyphs)){
+      const ref=Array.from(refs[size],c=>parseInt(c,16)),n=ref.length;
+      const mean=ref.reduce((a,b)=>a+b)/n;
+      const norm=Math.sqrt(ref.reduce((a,b)=>a+(b-mean)**2,0));
+      let best=0;
+      for(let dx=-1;dx<=1;dx+=.5)for(let dy=1;dy+size<h;dy+=.5){
+        let sum=0,sq=0,dot=0;
+        for(let i=0;i<n;i++){
+          // Half-pixel alignment compensates for resampling in small screenshots.
+          const u=left+dx+i%size,t=dy+Math.floor(i/size);
+          const a=Math.floor(u),b=Math.floor(t),c=Math.ceil(u),d=Math.ceil(t);
+          const v=(ink(a,b)+ink(a,d)+ink(c,b)+ink(c,d))/4;
+          sum+=v;sq+=v*v;dot+=v*(ref[i]-mean);
+        }
+        const variance=sq-sum*sum/n;
+        if(variance>n*225)best=Math.max(best,dot/(norm*Math.sqrt(variance)));
+      }
+      scores.push({letter,score:best});
+    }
+    return scores.sort((a,b)=>b.score-a.score);
+  }
+  function verifyType(image,box,orange,ranked,skills){
+    if(ranked.length<2 || ranked.clipped || ranked.tiers ||
+       ranked[0].score-ranked[1].score<.25)return '';
+    const text=skills[ranked[0].id]['zh-TW'];
+    if(!glyphs[text[0]] || !text.startsWith('屬性',1))return '';
+    // A leading glyph cannot establish the rest of the caption or its tier.
+    for(const candidate of ranked.slice(1)){
+      if(ranked[0].score-candidate.score>=4)break;
+      const alt=skills[candidate.id]['zh-TW'];
+      if(!glyphs[alt[0]] || alt[0]===text[0] || alt.slice(1)!==text.slice(1))return '';
+    }
+    const [best,next]=glyphScores(image,box,orange);
+    return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
+      ? ranked[0].id : '';
+  }
+  return {verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;

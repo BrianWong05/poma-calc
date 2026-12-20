@@ -13,15 +13,10 @@ const GearOCR = require(root + "gear-ocr"),
   read = require("./gear-reader.cjs"),
   GearScan = s,
   bank = b,
-  names = d,
-  $ = () => ({ value: process.argv[2] === "english" ? "en" : "zh-TW" });
-const src = fs.readFileSync("gear-scan-ui.js", "utf8");
-eval(
-  src.slice(
-    src.indexOf("async function supplement"),
-    src.indexOf("async function scan("),
-  ),
-);
+  names = d;
+const {supplement,scanPanels}=require('../gear-pipeline')({
+  GearScan,GearOCR,GearRec,names,bank,read,getMode:()=>process.argv[2] === "english" ? "en" : "zh-TW"
+});
 // Isolate OCR from every stored caption, correction and skill template.
 bank.captions = {};
 for (const ref of Object.values(bank.languages)) {

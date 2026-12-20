@@ -176,16 +176,16 @@ const GearRec=(()=>{
     if(id || ranked.clipped || ranked.tiers)return {id,ranked};
     const best=ranked[0].id;
     const margin=ranked[0].score-ranked[1].score;
-    if(pattern && pattern.id!==best)return {id:'',ranked};
+    // Variants share pixels and can repeat the same mistake. Require separate
+    // caption evidence before retrying. Tags have no caption evidence.
+    if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
     const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;
     const tight=await run('tight');
     if(!agrees(tight))return {id:'',ranked};
-    if(pattern?.score<=2 && settle(tight))return {id:best,ranked};
     const contrast=await run('contrast');
     if(!agrees(contrast))return {id:'',ranked};
-    // Short tags can differ by a single glyph. Require two decisive reads.
-    let confirmed=margin>=.5 && settle(tight) && settle(contrast);
-    if(!confirmed && kind==='skill' && box.h<=20 && margin>0 && box.y>0 &&
+    let confirmed=settle(tight) && settle(contrast);
+    if(!confirmed && box.h<=20 && box.y>0 &&
        box.y+box.h<image.height){
       // A one-pixel registration error matters on downsampled team cards.
       const votes=[ranked,tight,contrast];

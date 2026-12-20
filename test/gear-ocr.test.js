@@ -89,3 +89,69 @@ test('detail dialog rows are found from the first effect bar',()=>{
   // The tags lie above a screenshot cut off at the stats.
   assert.equal(o.dialog(image,bars.map(b=>({...b,y:b.y-300}))),null);
 });
+
+test('local glyph evidence confirms only a matching first character with an unambiguous suffix',()=>{
+  const bank=require('../data/gear-glyphs');
+  const skills={a:{'zh-TW':'水屬性招式威力提升2％'},b:{'zh-TW':'冰屬性招式威力提升2％'},
+    c:{'zh-TW':'水屬性招式威力提升3％'}};
+  for(const size of [7,9,12,14]){
+    const w=Math.round(size*442/20),h=size+6;
+    const image={width:w,height:h,data:new Uint8ClampedArray(w*h*4)};
+    const box={x:0,y:0,w,h};
+    const rank=[{id:'a',score:1},{id:'b',score:0}];
+    const check=(r=rank)=>o.verifyType(image,box,false,r,skills);
+    assert.equal(check(),'');
+    for(const [i,v] of [...bank.水[size]].entries()){
+      image.data[4*((3+Math.floor(i/size))*w+Math.floor(w*.15)+i%size)]=95+parseInt(v,16)*10;
+    }
+    assert.equal(check(),'a');
+    assert.equal(check([{id:'b',score:1},{id:'a',score:0}]),'');
+    assert.equal(check([...rank,{id:'c',score:-2}]),'');
+    assert.equal(check([{id:'a',score:.24},rank[1]]),'');
+    assert.equal(check(Object.assign([...rank],{clipped:true})),'');
+    assert.equal(check(Object.assign([...rank],{tiers:true})),'');
+    assert.equal(o.verifyType(image,{...box,x:-1},false,rank,skills),'');
+  }
+});
+
+// Real 315px team rows from baha-23.webp (blue and orange) and baha-12.jpg
+// (blue Ice). Force a Water-first OCR ranking even on the Ice image.
+test('team imports confirm Water by glyph, reject Ice and defer unclear orange text',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  for(const [i,crop] of require('./gear-glyph-crops.json').entries()){
+    const orange=i===1;
+    const image={width:315,height:180,data:Buffer.alloc(315*180*4)};
+    const box=o.rowBox(image,0,0);
+    const pixels=require('node:zlib').inflateSync(Buffer.from(crop.rgba,'base64'));
+    assert.deepEqual([box.w,box.h],[crop.width,crop.height]);
+    for(let y=0;y<box.h;y++)pixels.copy(image.data,4*((box.y+y)*315+box.x),4*y*box.w,4*(y+1)*box.w);
+    const suffix=i===2?'屬性招式威力提升2％':'屬性拍組招式威力提升'+(orange?3:2)+'％';
+    const ranked=['水','冰'].map((type,j)=>({
+      id:Object.keys(d.skills).find(id=>d.skills[id]['zh-TW']===type+suffix),score:1-j
+    }));
+    let lookups=0;
+    const {supplement}=require('../gear-pipeline')({
+      GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',read:async()=>()=>ranked,
+      GearOCR:{...o,lines:()=>[],lookupCaption(...args){lookups++;return o.lookupCaption(...args)}}
+    });
+    const card={top:0,slot:'',tags:[],stats:[],skills:[{id:'',orange}]};
+    const result=await supplement(image,{lang:'zh-TW',cards:[card]});
+    const skill=result.cards[0].skills[0];
+    assert.equal(lookups,1);
+    assert.equal(skill.id,i===0?ranked[0].id:'');
+    assert.equal(skill.source,i===0?'glyph':undefined);
+    if(i)assert.equal(skill.suggestions[0],ranked[0].id);
+  }
+});
+
+test('orange glyphs use red-green contrast and ignore white outlines',()=>{
+  const box={x:0,y:0,w:151,h:14};
+  const image={width:151,height:14,data:new Uint8ClampedArray(151*14*4).fill(255)};
+  const skills={a:{'zh-TW':'水屬性招式威力提升3％'},b:{'zh-TW':'冰屬性招式威力提升3％'}};
+  const ranked=[{id:'a',score:1},{id:'b',score:0}];
+  for(const [i,v] of [...require('../data/gear-glyphs').水[7]].entries()){
+    image.data[4*((3+Math.floor(i/7))*151+23+i%7)+1]=243-parseInt(v,16)*12;
+  }
+  assert.equal(o.verifyType(image,box,true,ranked,skills),'a');
+  assert.equal(o.verifyType(image,box,false,ranked,skills),'');
+});

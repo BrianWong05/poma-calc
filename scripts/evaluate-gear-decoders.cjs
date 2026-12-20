@@ -18,15 +18,10 @@ const GearOCR = require(root + "gear-ocr"),
   read = require("./gear-reader.cjs"),
   GearScan = s,
   bank = b,
-  names = d,
-  $ = () => ({ value: "auto" });
-const src = fs.readFileSync("gear-scan-ui.js", "utf8");
-eval(
-  src.slice(
-    src.indexOf("async function supplement"),
-    src.indexOf("async function scan("),
-  ),
-);
+  names = d;
+const {supplement,scanPanels}=require('../gear-pipeline')({
+  GearScan,GearOCR,GearRec,names,bank,read,getMode:()=>"auto"
+});
 const [folder, ...dirs] = process.argv.slice(2);
 assert(["chinese", "english"].includes(folder) && dirs.length);
 const rows = require(root + "../gear-samples/" + folder + "/scan.json").rows;
