@@ -1389,6 +1389,8 @@
       }
       case 'enemyCount': return Object.values(state.enemies).filter(e => !e.ko).length === c.n;
       case 'hitCount': return (ctx.hitTargets || []).length === c.n;
+      // 「當使用３條自己的招式計量槽時」：這次行動用 variableGauge 多用的計量槽至少 n 條
+      case 'spentGauge': return (ctx.spentGauge || 0) >= c.n;
       case 'hazard': return !!state.field.hazard && (!c.type || state.field.hazard === c.type);
       case 'hasSyncBuff': return state.syncBuff > 0;
       case 'targetInterference': return tgt && liveStatus(tgt, state.t).some(k => INTERFERENCE.includes(k));
