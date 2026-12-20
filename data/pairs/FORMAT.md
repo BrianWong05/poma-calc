@@ -207,7 +207,7 @@ Scaled amount: an effect may use `scale: <source>, cap, sign, mul` instead of `n
 
 Amount by own drop: `byOwnDrop: { stat, amounts }` instead of `n` reads `amounts[k]` when the pair's own stat is at −k (index 0 = not lowered); an amount of 0 skips the effect, with no log line or animation. 「自己的防禦降低得越多，自己發動拍組招式所需的行動數就減少得越多。最多可減少３次。」 is `{ op: 'syncCd', byOwnDrop: { stat: 'def', amounts: [0, -1, -1, -2, -2, -3, -3] } }` (PasioNavi's table).
 
-Amount by own HP: `byOwnHp: [[min, amount], …]` instead of `n` reads the amount of the first step whose min ≤ the pair's own HP % (rounded down, as in PasioNavi). 「自己所剩ＨＰ的比例越低，自己發動拍組招式所需的行動數就減少得越多。最多可減少４次。」 is `{ op: 'syncCd', byOwnHp: [[71, -1], [41, -2], [11, -3], [0, -4]] }` (PasioNavi's table).
+Amount by own HP: `byOwnHpSteps: [[min, amount], …]` instead of `n` reads the amount of the first step whose min ≤ the pair's own HP % (rounded down, as in PasioNavi). Not the PowerUp flag `byOwnHp: true`. 「自己所剩ＨＰ的比例越低，自己發動拍組招式所需的行動數就減少得越多。最多可減少４次。」 is `{ op: 'syncCd', byOwnHpSteps: [[71, -1], [41, -2], [11, -3], [0, -4]] }` (PasioNavi's table).
 
 ## Passive
 

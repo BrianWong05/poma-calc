@@ -8649,6 +8649,7 @@ t('PasioNavi 的分段表：能力提高、下次拍組招式增強越多，HP �
   // 明耀（學院）還要再更快！：速度 → 減倒數、下次特殊增強
   const mei = stages.map(s => run('10290400000', 'trainer', 12904, (st, u) => { u.stages.spe = s; }, 'spec'));
   assert.deepStrictEqual([cuts(mei), gains(mei)], [dl, dl], '12904');
+  assert.deepStrictEqual(run('10290400000', 'trainer', 12904, (st, u) => { u.stages.spe = -2; }, 'spec'), [0, 0], '12904 速度 −2');
   // 阿爾套裝哈烏 電光・天閃：速度 → 下次物理增強
   assert.deepStrictEqual(gains(stages.map(s => run('10098900000', 'move', 6243, (st, u) => { open(6243)(u); u.stages.spe = s; }, 'phys'))), dl, '6243');
   // 阿爾套裝小剛 尖石攻擊・天穿：防禦（要提高才開放）→ 減倒數、下次物理增強

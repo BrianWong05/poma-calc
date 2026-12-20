@@ -540,9 +540,9 @@
       const { stat, amounts } = ef.byOwnDrop;
       return amounts[clamp(-(actor.stages[stat] || 0), 0, amounts.length - 1)];
     }
-    if (ef.byOwnHp) {   // 「自己所剩ＨＰ的比例越低…」：[HP ≥ 門檻 %, 數量]，取第一個符合的（照 PasioNavi，HP% 取整數）
+    if (ef.byOwnHpSteps) {   // 「自己所剩ＨＰ的比例越低…」：[HP ≥ 門檻 %, 數量]，取第一個符合的（照 PasioNavi，HP% 取整數）
       const hp = Math.floor(actor.hpPct);
-      return (ef.byOwnHp.find(([min]) => hp >= min) || ef.byOwnHp[ef.byOwnHp.length - 1])[1];
+      return (ef.byOwnHpSteps.find(([min]) => hp >= min) || ef.byOwnHpSteps[ef.byOwnHpSteps.length - 1])[1];
     }
     if (ef.scale) {
       const values = {
