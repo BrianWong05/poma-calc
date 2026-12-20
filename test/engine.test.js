@@ -9134,6 +9134,34 @@ t('等待的期間最後一個天氣、場地或領域結束：招式又被封�
   assert.deepStrictEqual(lana(st => ({ weather: { key: 'rain', until: st.t } }), { gauge: 6 }), [0, ['not open'], 6, []]);
 });
 
+t('等計量槽的期間隊友的畏縮結束、計量槽變快：照變快後的速度等，不會多等（每 0.5 秒重算）', () => {
+  // 三組拍組，隊友畏縮 3 秒（×0.7），之後恢復原速；用 1 毫秒一段積分出正確的等待秒數
+  const flinched = () => {
+    const st = squad(['10090000000', '10242410001', '10012900000']);
+    st.gauge = 0;
+    st.units[1].status.flinch = { until: st.t + 3, acts: Infinity };
+    return st;
+  };
+  const ref = flinched();
+  let bars = 0, t = ref.t;
+  while (bars < 2) { bars += 0.001 * E.gaugeRate({ ...ref, t }); t += 0.001; }
+  const want = t - ref.t;
+  assert.ok(E.gaugeRate({ ...ref, t: ref.t + 5 }) > E.gaugeRate(ref) * 1.3, 'the flinch should slow the gauge');
+  const st = flinched(), move = st.units[0].moves.find(m => m.gauge === 2 && m.power > 0);
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: move.id, target: 'center' });
+  assert.ok(Math.abs(r.waits - want) < 0.05, `${r.waits} vs ${want}`);   // 修正前照畏縮中的速度算，多等到約 15.4 秒
+  // 依對手計量槽時，對手 13 秒後才夠（在正確的約 11.7 秒和修正前的約 15.4 秒之間）：我方先出招，等待中對手不會搶先
+  const race = flinched();
+  race.cfg.enemyMode = 'gauge';
+  race.foeGauge = E.foePeek(race).cost - 13 * E.foeGaugeRate(race);
+  const raced = E.act(race, { slot: 0, kind: 'move', moveId: move.id, target: 'center' });
+  assert.ok(Math.abs(raced.waits - want) < 0.05, `${raced.waits} vs ${want}`);
+  // 一次 0.5 秒要分很多段：選擇等待 60 秒（120 段）也照樣等完
+  const long = flinched(), before = long.t;
+  assert.ok(Math.abs(E.act(long, { kind: 'wait', seconds: 60 }).t1 - before - 60) < 1e-6);
+});
+
+
 t('時間到了但還沒清掉的天氣、場地、領域和鬥陣（拍組招式後不會清）：條件不成立，noWeather 成立', () => {
   const ok = (requires, field) => {
     const st = battle(testPair({ id: 2, name: '測', group: 'buddy', type: 'fighting', cat: 'phys', power: 100, acc: 100, gauge: 2, target: 'opp1', requires, requiresLabel: '測' }));

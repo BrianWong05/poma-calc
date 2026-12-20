@@ -1968,17 +1968,19 @@
     }
   }
   // 等待（等計量槽、畏縮中、或選擇等待）：依對手計量槽時，對手的計量槽夠了會先出招。回傳純等待的秒數
+  // 每次最多前進 0.5 秒（和 advanceTime 的一小段一樣）就重算還要等多久：等待中計量槽變快（畏縮、冰凍結束）、
+  // 場地結束讓消耗變多時，都不會多等
   function waitFor(state, needFn) {
     let waited = 0;
-    for (let guard = 0; guard < 50; guard++) {
+    for (let guard = 0; guard < 10000; guard++) {
       const need = needFn();
       if (need <= 1e-9) break;
       const nx = state.cfg.enemyMode === 'gauge' ? foePeek(state) : null;
       const r = nx ? foeGaugeRate(state) : 0;
       const tf = r > 0 ? Math.max(0, (nx.cost - state.foeGauge) / r) : Infinity;
-      if (tf >= need) { advanceTime(state, need, true); waited += need; continue; }   // 再算一次：等待中場地結束，消耗可能變多
-      advanceTime(state, tf, true); waited += tf;
-      foeGaugeTurn(state);
+      if (tf < need && tf <= 0.5) { advanceTime(state, tf, true); waited += tf; foeGaugeTurn(state); continue; }
+      const step = Math.min(need, 0.5);
+      advanceTime(state, step, true); waited += step;
     }
     return waited;
   }
