@@ -1644,7 +1644,7 @@
         modifier *= mult;
         modParts.push(`依氣魄提升威力 ×${mult.toFixed(2)}`);
       }
-      if (move.powerByBoost) {   // 每階 ×(1 + powerByBoostPer)，沒寫時每階 +100%（6143，PoMaTools）
+      if (move.powerByBoost) {   // ×(1 + 階數 × powerByBoostPer)，沒寫 powerByBoostPer 時每階 +100%（6143，PoMaTools）
         const mult = 1 + unit.upNext[move.powerByBoost] * (move.powerByBoostPer ?? 1);
         modifier *= mult;
         modParts.push(`依下次威力增強提升威力 ×${mult.toFixed(2)}`);
