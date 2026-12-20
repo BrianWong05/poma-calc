@@ -113648,7 +113648,7 @@
           }
         ],
         "requiresRaisedStat": "atk",
-        "onUse": [
+        "onFirstHit": [
           {
             "op": "zone",
             "type": "ice",
@@ -119674,7 +119674,9 @@
             "n": 2,
             "cat": "spec",
             "who": "allies"
-          },
+          }
+        ],
+        "onFirstHit": [
           {
             "op": "zone",
             "type": "dragon",

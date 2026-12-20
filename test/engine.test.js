@@ -3720,6 +3720,16 @@ t('首次攻擊時弱點屬性抵抗↓：青木、大吾（偵探）第一次�
   }
 });
 
+t('「首次使出此招式攻擊成功時，會將領域變成…」：上菜・宴、冰雪風暴之冰凍拳沒命中不變，回復次數再用也不再變', () => {
+  // 赤日那招在計算頁不會沒命中，只測回復次數再用
+  for (const [id, moveId, misses, zones] of [['10160400000', 6169, [true, false, false], [null, 'dragon', null]], ['10194000001', 6232, [false, false], ['ice', null]]]) {
+    const st = fxBattle(id), u = st.units[0];
+    for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 });
+    const use = miss => { st.field.zone = null; u.uses[moveId] = 0; u.stages.atk = 1; st.gauge = 6; E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss }); return st.field.zone?.type || null; };
+    assert.deepStrictEqual(misses.map(use), zones, String(moveId));
+  }
+});
+
 t('鬥也的目的：弱點是火、水、電、冰、蟲才降低抵抗，每個對手一次；石盤的同名被動另外算一次', () => {
   const id = '10020100000', hit = (st, target) => E.act(st, { slot: 0, kind: 'move', moveId: 546, target });
   const start = (weak, grid = []) => {
