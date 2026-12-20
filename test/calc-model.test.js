@@ -925,6 +925,20 @@ t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後�
   assert.strictEqual(soloRun('10272000000', [{ slot: 0, key: 'm188' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
 });
 
+t('黑風・枯葉風暴（特殊招式看物理增強）、寶鱗之逆鱗（物理招式看特殊增強）：行動卡兩種下次增強都能改', () => {
+  for (const [id, key, cat, other, perRank] of [['10014900000', 'm6062', 'spec', 'phys', 0.05], ['10000400000', 'm6143', 'phys', 'spec', 1]]) {
+    const run = boosts => soloRun(id, [{ slot: 0, key, boosts }], { rules: [] }).steps[0];
+    const none = run();
+    assert.deepStrictEqual([none.opt.move.cat, none.beforeBoosts.kind, none.beforeBoosts.both], [cat, cat, { phys: 0, spec: 0 }], key);
+    // 改另一種增強：威力照每階倍率變（招式本身的增強沒動）
+    const lines = run({ [other]: 4 }).hits.center.lines;
+    const mult = (1 + 4 * perRank).toFixed(2);
+    assert.ok(lines.some(([, v]) => v.includes(`依下次威力增強提升威力 ×${mult}`)), `${key} ${JSON.stringify(lines)}`);
+  }
+  // 一般招式還是只有自己分類的那一種
+  assert.strictEqual(soloRun('10014900000', [{ slot: 0, key: 'sync' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
+});
+
 // 開場 HP：ids 依序放在三格，allies 是開場設定
 const openHp = (ids, allies, grids = {}) => M.run(ctx({
   pairs: Object.fromEntries(ids.map(id => [id, require('../data/pairs/' + id + '.js')])), rules: [],
