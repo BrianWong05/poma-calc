@@ -1677,7 +1677,7 @@
       for (const pm of move.powerIf || []) {
         if (checkCond(state, unit, pm.cond, { targetEnemy: e, superEffective: se })) { modifier *= pm.mult; modParts.push(`${pm.label || pm.cond} ×${pm.mult}`); }
       }
-      if (opts.chanceBonus && move.chanceBonus.powerMult) {   // act() 已經判定這次有發生
+      if (opts.chanceBonus && move.chanceBonus?.powerMult) {   // act() 已經判定這次有發生
         modifier *= move.chanceBonus.powerMult;
         modParts.push(`${Math.round(move.chanceBonus.chance * 100)}% 機率的追加效果 ×${move.chanceBonus.powerMult}`);
       }
