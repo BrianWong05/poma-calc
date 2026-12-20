@@ -261,7 +261,7 @@
             ]
           }
         ],
-        "notes": "「被對手降低能力時，會反彈該能力下降的效果」以 reflectStatDrop 表示：對手的招式或被動降低能力時，改由出招的對手降低同樣的階段（比 statImmune 先處理；PasioNavi 沒有模擬，順序是推測）。"
+        "notes": "「被對手降低能力時，會反彈該能力下降的效果」以 reflectStatDrop 表示：對手的招式或被動降低能力時，改由出招的對手降低同樣的階段（PoMaTools、PasioNavi 線上拍組資料 mode reflect、target_scope inflicting_enemy 一致，2026-12-20 核對）；比 statImmune 和能力下降防禦狀態先處理，兩站都沒寫，是推測。"
       },
       {
         "id": 17013501,

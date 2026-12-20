@@ -234,7 +234,7 @@
         "name": "能力下降反彈",
         "desc": "被對手降低能力時，會反彈該能力下降的效果。",
         "reflectStatDrop": true,
-        "notes": "以 reflectStatDrop 表示：對手的招式或被動降低能力時，自己不會降低，改由出招的對手降低同樣的階段（PasioNavi 沒有模擬，自己不降是照「反彈」的字面推測）。"
+        "notes": "以 reflectStatDrop 表示：對手的招式或被動降低能力時，自己不會降低，改由出招的對手降低同樣的階段（PoMaTools、PasioNavi 線上拍組資料 mode reflect、target_scope inflicting_enemy 一致，2026-12-20 核對）；比能力下降防禦狀態先處理，兩站都沒寫，是推測。"
       }
     ],
     "saPassive": null,

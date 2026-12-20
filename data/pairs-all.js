@@ -188840,7 +188840,7 @@
             ]
           }
         ],
-        "notes": "「被對手降低能力時，會反彈該能力下降的效果」以 reflectStatDrop 表示：對手的招式或被動降低能力時，改由出招的對手降低同樣的階段（比 statImmune 先處理；PasioNavi 沒有模擬，順序是推測）。"
+        "notes": "「被對手降低能力時，會反彈該能力下降的效果」以 reflectStatDrop 表示：對手的招式或被動降低能力時，改由出招的對手降低同樣的階段（PoMaTools、PasioNavi 線上拍組資料 mode reflect、target_scope inflicting_enemy 一致，2026-12-20 核對）；比 statImmune 和能力下降防禦狀態先處理，兩站都沒寫，是推測。"
       },
       {
         "id": 17013501,
@@ -223690,7 +223690,7 @@
           "paralysis",
           "burn"
         ],
-        "notes": "以 syncStatus 表示：對手的招式或被動讓自己陷入這 4 種狀態時，出招的對手也陷入同一種（對手免疫、無效化或已經有異常狀態時不會）；我方自己造成的不算。陷入後馬上解除（cureFirst）的也算陷入過，是推測。"
+        "notes": "以 syncStatus 表示：對手的招式或被動讓自己陷入這 4 種狀態時，出招的對手也陷入同一種（對手免疫、無效化或已經有異常狀態時不會）；我方自己造成的不算（PoMaTools、PasioNavi 線上拍組資料 mirrors_trigger_status、100% 一致，2026-12-20 核對）。陷入後馬上解除（cureFirst）的也算陷入過，兩站都沒寫，是推測。"
       },
       {
         "id": 13014405,
@@ -228729,7 +228729,7 @@
           "paralysis",
           "burn"
         ],
-        "notes": "以 syncStatus 表示：對手的招式或被動讓自己陷入這 4 種狀態時，出招的對手也陷入同一種（對手免疫、無效化或已經有異常狀態時不會）；我方自己造成的不算。陷入後馬上解除（cureFirst）的也算陷入過，是推測。"
+        "notes": "以 syncStatus 表示：對手的招式或被動讓自己陷入這 4 種狀態時，出招的對手也陷入同一種（對手免疫、無效化或已經有異常狀態時不會）；我方自己造成的不算（PoMaTools、PasioNavi 線上拍組資料 mirrors_trigger_status、100% 一致，2026-12-20 核對）。陷入後馬上解除（cureFirst）的也算陷入過，兩站都沒寫，是推測。"
       }
     ],
     "saPassive": null,
@@ -246483,7 +246483,7 @@
             "n": -1
           }
         ],
-        "notes": "「讓我方場地變成異常狀態反彈狀態」以 statusReflectField 表示：持續時間和其他我方場地狀態一樣（fieldSec），期間對手給我方的異常狀態反彈給出招的對手；拍組本來就中不了（免疫或已經有異常狀態）時不反彈（使用者決定）。"
+        "notes": "「讓我方場地變成異常狀態反彈狀態」以 statusReflectField 表示：持續時間和其他我方場地狀態一樣（fieldSec），期間對手給我方的異常狀態反彈給出招的對手；拍組本來就中不了（免疫或已經有異常狀態）時不反彈（使用者決定）。兩站都有這個狀態（PasioNavi 100%）；50 秒、逐組判斷、免疫或已有異常狀態時不反彈都沒有確認。"
       }
     ],
     "sync": {
@@ -347285,7 +347285,7 @@
         "name": "能力下降反彈",
         "desc": "被對手降低能力時，會反彈該能力下降的效果。",
         "reflectStatDrop": true,
-        "notes": "以 reflectStatDrop 表示：對手的招式或被動降低能力時，自己不會降低，改由出招的對手降低同樣的階段（PasioNavi 沒有模擬，自己不降是照「反彈」的字面推測）。"
+        "notes": "以 reflectStatDrop 表示：對手的招式或被動降低能力時，自己不會降低，改由出招的對手降低同樣的階段（PoMaTools、PasioNavi 線上拍組資料 mode reflect、target_scope inflicting_enemy 一致，2026-12-20 核對）；比能力下降防禦狀態先處理，兩站都沒寫，是推測。"
       }
     ],
     "saPassive": null,
