@@ -512,7 +512,7 @@
   }
 
   function note(state, text) { state.events.push(text); }
-  const secText = sec => (sec === Infinity ? '永續' : `${sec} 秒`);
+  const secText = sec => (sec === Infinity ? '永續' : `${Math.round(sec * 100) / 100} 秒`);   // 四捨五入到 0.01 秒，不顯示浮點誤差
   // 動畫時間：只在我方行動的效果階段累積（開場和對手行動不算）
   const FX_LABEL = { passive: '被動提示', field: '鬥陣／領域／天氣', statUp: '我方能力上升', statDown: '對手能力下降', syncCd: '減拍', buff: '下次增強類', status: '異常／爆擊／抵抗', other: '其他效果', mega: '超級進化' };
   const FX_KEY = { passive: 'fxPassive', field: 'fxField', statUp: 'fxStatUp', statDown: 'fxStatDown', syncCd: 'fxSyncCd', buff: 'fxBuff', status: 'fxStatus', other: 'fxOther', mega: 'fxMega' };
@@ -1968,17 +1968,21 @@
     }
   }
   // 等待（等計量槽、畏縮中、或選擇等待）：依對手計量槽時，對手的計量槽夠了會先出招。回傳純等待的秒數
+  // 每次最多前進 0.5 秒（和 advanceTime 的一小段一樣）就重算還要等多久，跟上等待中計量槽速度的變化（例如畏縮、冰凍結束）；
+  // 速度只在每一段開頭重算，段中間變的最多差半段（近似；PoMaTools、PasioNavi 都沒有計量槽等待的模擬，0.5 秒是引擎自己選的精度）。
+  // 等待中消耗改變（場地結束）也照重算後的消耗等。
+  // 每一種等待都會結束（等計量槽時最多等到計量槽滿），10000 段（約 5000 秒）只是保險
   function waitFor(state, needFn) {
     let waited = 0;
-    for (let guard = 0; guard < 50; guard++) {
+    for (let guard = 0; guard < 10000; guard++) {
       const need = needFn();
       if (need <= 1e-9) break;
       const nx = state.cfg.enemyMode === 'gauge' ? foePeek(state) : null;
       const r = nx ? foeGaugeRate(state) : 0;
       const tf = r > 0 ? Math.max(0, (nx.cost - state.foeGauge) / r) : Infinity;
-      if (tf >= need) { advanceTime(state, need, true); waited += need; continue; }   // 再算一次：等待中場地結束，消耗可能變多
-      advanceTime(state, tf, true); waited += tf;
-      foeGaugeTurn(state);
+      const step = Math.min(need, 0.5);
+      if (tf < need && tf <= step) { advanceTime(state, tf, true); waited += tf; foeGaugeTurn(state); continue; }
+      advanceTime(state, step, true); waited += step;
     }
     return waited;
   }
@@ -2262,8 +2266,9 @@
     let cost = moveGaugeCost(state, u, move);
     if (cost > state.gaugeMax) res.warn.push(`計量槽上限 ${state.gaugeMax} 格，放不出需要 ${cost} 格的招式`);
     if (cost > state.gauge) {
-      // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）；被打到而變成消耗０狀態時不用再等
-      res.waits = waitFor(state, () => ((cost = moveGaugeCost(state, u, move)) - state.gauge) * secPerBar(state));
+      // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）；被打到而變成消耗０狀態時不用再等。
+      // 消耗超過計量槽上限時只等到計量槽滿（上面已經加了警告），不會一直等下去；這是讓模擬能繼續的處理，遊戲實際行為沒有確認
+      res.waits = waitFor(state, () => (Math.min(cost = moveGaugeCost(state, u, move), state.gaugeMax) - state.gauge) * secPerBar(state));
     }
     // 等待（畏縮、冰凍、計量槽）的期間開放條件不再成立，例如最後一個天氣、場地或領域結束了：招式又被封印，不使出
     // （計算頁的拍組招式照算，和一開始就沒開放的一樣只加警告）
