@@ -6350,6 +6350,81 @@ t('對手行動：招式和館主被動對我方、對手的追加效果也會�
   assert.deepStrictEqual(['left', 'center', 'right'].map(p => st.enemies[p].stages.def), [2, 2, 2]);
 });
 
+// 反彈效果：對手是 leader 的第 3 輪；chanceAssume 'apply' 讓有機率的追加效果都發生
+const reflectTeam = (leader, ids, config) => battle(null, {
+  leader, round: 3,
+  team: ids.map(id => ({ pairId: id, level: 150, moveLevel: 5 })),
+  pairs: Object.fromEntries(ids.map(id => [id, realPair(id)])),
+  config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, chanceAssume: 'apply', ...config },
+});
+const gymMove = (leader, pos, zh) => G.leaders.find(l => l.key === leader).npcs[pos].moves.find(m => m.zh === zh);
+
+t('能力下降反彈（索妮亞（學院）、美極套裝格拉吉歐）：對手造成的降低自己不降，反彈給出招的對手', () => {
+  // 艾莉嘉中央的月亮之力：特攻 −1（30%）；館主被動「攻擊時防禦下降９」「攻擊時特防下降９」
+  const st = reflectTeam('erika', ['10259410000', '10119100000', '10242410001']);
+  const moon = slot => E.act(st, { kind: 'foe', foe: 'center', slot, move: gymMove('erika', 'center', '月亮之力') });
+  const us = () => st.units.map(u => ['spa', 'def', 'spd'].map(k => u.stages[k]));
+  const foe = pos => ['spa', 'def', 'spd'].map(k => st.enemies[pos].stages[k] || 0);
+  const r = moon(0);
+  assert.deepStrictEqual([us(), foe('center'), foe('left')], [[[0, 0, 0], [0, 0, 0], [0, 0, 0]], [-1, -1, -1], [0, 0, 0]]);
+  assert.ok(r.events.some(x => x.includes('索妮亞（學院）的能力下降反彈：') && x.includes('特攻-1')), String(r.events));
+  moon(1);   // 格拉吉歐所有的能力都不會降低，照樣反彈
+  assert.deepStrictEqual([us(), foe('center')], [[[0, 0, 0], [0, 0, 0], [0, 0, 0]], [-2, -2, -2]]);
+  moon(2);   // 沒有反彈的拍組照降，對手不變
+  assert.deepStrictEqual([us()[2], foe('center')], [[-1, -1, -1], [-2, -2, -2]]);
+  // 能力下降防禦狀態擋不下反彈；對手防禦下降無效的照樣擋下防禦
+  st.field.statGuard = { until: Infinity };
+  st.enemies.center.defDropImmune = true;
+  const guarded = moon(0);
+  assert.deepStrictEqual([us()[0], foe('center')], [[0, 0, 0], [-3, -2, -3]]);
+  assert.ok(guarded.events.some(x => x.includes('防禦不會降低')), String(guarded.events));
+});
+
+t('中毒灼傷麻痺同步（卡露妮、棘兒）：對手給的中毒、劇毒、麻痺、灼傷，出招的對手也陷入；我方自己造成的不算', () => {
+  // 艾莉嘉右邊的污泥波：全體中毒（10%）；艾莉嘉不會免疫中毒
+  const st = reflectTeam('erika', ['10158000000', '10067010000', '10242410001']);
+  const r = E.act(st, { kind: 'foe', foe: 'right', move: gymMove('erika', 'right', '污泥波') });
+  assert.deepStrictEqual(st.units.map(u => !!u.status.poison), [true, true, true]);
+  assert.deepStrictEqual(['left', 'center', 'right'].map(p => !!st.enemies[p].status.poison), [false, false, true]);
+  assert.ok(r.events.some(x => x.includes('卡露妮中毒，卡露妮的同步：大食花中毒')), String(r.events));
+  assert.ok(r.events.some(x => x.includes('棘兒（月亮伊布）的同步：大食花已經有異常狀態')), String(r.events));
+  // 阿桔免疫中毒：同步不會讓對手中毒
+  const koga = reflectTeam('koga', ['10158000000']);
+  const k = E.act(koga, { kind: 'foe', foe: 'center', slot: 0, move: gymMove('koga', 'center', '污泥炸彈') });
+  assert.deepStrictEqual([!!koga.units[0].status.poison, !!koga.enemies.center.status.poison], [true, false]);
+  assert.ok(k.events.some(x => x.includes('的同步：') && x.includes('不會陷入中毒')), String(k.events));
+  // 陷入後馬上解除的也算陷入過
+  const cured = reflectTeam('erika', ['10158000000']);
+  cured.units[0].cureFirst = new Set(['abnormal']);
+  const c = E.act(cured, { kind: 'foe', foe: 'right', move: gymMove('erika', 'right', '污泥波') });
+  assert.deepStrictEqual([!!cured.units[0].status.poison, !!cured.enemies.right.status.poison], [false, true]);
+  assert.ok(c.events.some(x => x.includes('卡露妮陷入中毒，但馬上解除了，卡露妮的同步：大食花中毒')), String(c.events));
+  // 自己讓自己陷入的不算
+  const sync = realPair('10158000000').passives.find(x => x.syncStatus);
+  const self = battle(testPair({ id: 2, name: '自燃', group: 'move', type: 'fire', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse: [{ op: 'status', who: 'self', kind: 'burn' }] }, { passives: [sync] }),
+    { leader: 'erika', config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+  E.act(self, { slot: 0, kind: 'move', moveId: 2 });
+  assert.deepStrictEqual([!!self.units[0].status.burn, Object.values(self.enemies).some(e => e.status.burn)], [true, false]);
+});
+
+t('異常狀態反彈狀態（彼特「我了解了」）：場地狀態期間對手給的異常狀態反彈給出招的對手；畏縮不算，結束後照常', () => {
+  // 青綠右邊的暴風雪：全體冰凍（10%）；中央的惡之波動：畏縮（20%）
+  const st = reflectTeam('blue', ['10246000000', '10242410001']);
+  const t0 = st.t;
+  trainerMove(st, 12460);
+  assert.strictEqual(st.field.statusReflect.until, t0 + st.cfg.fieldSec);
+  const r = E.act(st, { kind: 'foe', foe: 'right', move: gymMove('blue', 'right', '暴風雪') });
+  assert.deepStrictEqual(st.units.map(u => !!u.status.freeze), [false, false]);
+  assert.deepStrictEqual(['left', 'center', 'right'].map(p => !!st.enemies[p].status.freeze), [false, false, true]);
+  assert.ok(r.events.some(x => x.includes('異常狀態反彈狀態：')), String(r.events));
+  E.act(st, { kind: 'foe', foe: 'center', slot: 0, move: gymMove('blue', 'center', '惡之波動') });
+  assert.ok(st.units[0].status.flinch);
+  // 時間到了：暴風雪照常冰凍我方
+  st.field.statusReflect.until = st.t;
+  E.act(st, { kind: 'foe', foe: 'right', move: gymMove('blue', 'right', '暴風雪') });
+  assert.deepStrictEqual(st.units.map(u => !!u.status.freeze), [true, true]);
+});
+
 t('對手行動：枇琶的友愛之憤怒之拳照累計的次數提高', () => {
   const st = fxBattle('10330000000'), power = () => finalPower(st, moveOf(st, 6090)), base = power();
   const at = [1, 2, 3].map(() => { E.act(st, foeHit({ foe: 'center' })); return +(power() / base).toFixed(2); });
@@ -7913,13 +7988,14 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
   });
 }
 
-// 僅影響我方場地的效果發揮時（allyFieldEffect）：我方場地的計量槽加速、能力下降防禦、減輕物理／特殊傷害才算，
+// 僅影響我方場地的效果發揮時（allyFieldEffect）：我方場地的計量槽加速、能力下降防禦、異常狀態反彈、減輕物理／特殊傷害才算，
 // 鬥陣、天氣、領域不算（PasioNavi 的「味方の場効果対象」）
 {
   const FIELDS = {
     none: () => {},
     gaugeAccel: st => { st.field.gaugeAccel = { until: Infinity }; },
     statGuard: st => { st.field.statGuard = { until: Infinity }; },
+    statusReflect: st => { st.field.statusReflect = { until: Infinity }; },
     physDR: st => { st.field.physDR = { until: Infinity }; },
     specDR: st => { st.field.specDR = { until: Infinity }; },
     ended: st => { st.field.physDR = { until: st.t }; },
@@ -7927,7 +8003,7 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     weather: st => { st.field.weather = { key: 'sunny', until: Infinity }; },
     zone: st => { st.field.zone = { type: 'normal', until: Infinity }; },
   };
-  const WANT = { none: false, gaugeAccel: true, statGuard: true, physDR: true, specDR: true, ended: false, circle: false, weather: false, zone: false };
+  const WANT = { none: false, gaugeAccel: true, statGuard: true, statusReflect: true, physDR: true, specDR: true, ended: false, circle: false, weather: false, zone: false };
   const under = (id, slot, set) => { const st = tough(fxBattle(id, slot)); for (const k of ['gaugeAccel', 'statGuard', 'physDR', 'specDR']) st.field[k] = null; set(st); return st; };
   const each = f => Object.fromEntries(Object.entries(FIELDS).map(([k, set]) => [k, f(set)]));
 
