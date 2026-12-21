@@ -172,17 +172,14 @@
             "who": "hitTargets",
             "kind": "toxic",
             "chance": 1
-          },
+          }
+        ],
+        "onFirstHit": [
           {
             "op": "rebuff",
             "who": "hitTargets",
             "type": "poison",
-            "n": -1,
-            "if": {
-              "k": "cast",
-              "moveId": 6097,
-              "max": 0
-            }
+            "n": -1
           }
         ],
         "requires": {
