@@ -13,15 +13,10 @@ const GearOCR = require(root + "gear-ocr"),
   read = require("./gear-reader.cjs"),
   GearScan = s,
   bank = b,
-  names = d,
-  $ = () => ({ value: "auto" });
-const src = fs.readFileSync("gear-scan-ui.js", "utf8");
-eval(
-  src.slice(
-    src.indexOf("async function supplement"),
-    src.indexOf("async function scan("),
-  ),
-);
+  names = d;
+const {supplement,scanPanels}=require('../gear-pipeline')({
+  GearScan,GearOCR,GearRec,names,bank,read,getMode:()=>"auto"
+});
 assert(["train", "test"].includes(process.argv[3]));
 const m = require(root + "../gear-samples/web/manifest.json").filter((e) =>
   require(root + "../gear-samples/web-split.json")[process.argv[3]].includes(

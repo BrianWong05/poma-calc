@@ -139,3 +139,136 @@ test('crops are scaled to 48 rows of BGR planes in the range -1 to 1',()=>{
   assert.ok(Math.abs(data[0]+.6)<1e-6 && data[48*82]===-1 && data[2*48*82]===1);
   assert.equal(rec.input(image,{x:0,y:0,w:40,h:20}).width,96);
 });
+
+async function retryCase({kind='skill',pattern={id:'a',score:1},y=10,h=15,
+  gaps={},flag,expected='',calls=['base']}={}){
+  const image={width:100,height:100},box={x:5,y,w:80,h},seen=[];
+  const read=async(source,area,variant)=>{
+    assert.equal(source,image);
+    const dy=area.y-y;
+    assert.deepEqual(area,{...box,y:y+dy});
+    if(dy)assert.equal(variant,undefined);
+    const key=dy?String(dy):variant||'base';
+    seen.push(key);
+    const gap=gaps[key]??1;
+    const row=[{id:gap<0?'b':'a',score:Math.abs(gap)},{id:'other',score:0}];
+    if(flag && key==='base')row[flag]=true;
+    return ()=>row;
+  };
+  const result=await rec.resolve(read,image,box,'zh-TW',kind,null,pattern);
+  assert.equal(result.id,expected);
+  assert.equal(rec.near(result.ranked)[0],'a');
+  assert.deepEqual(seen,calls);
+}
+
+test('ambiguous tags and skills without matching captions stay pending without retries',async()=>{
+  await retryCase({kind:'tag',gaps:{base:.5,tight:6,contrast:6}});
+  await retryCase({pattern:null,gaps:{base:2,tight:2,contrast:2,'-1':2,1:2}});
+  await retryCase({pattern:{id:'b'}});
+  for(const flag of ['tiers','clipped'])await retryCase({flag});
+  for(const base of [0,.49])await retryCase({gaps:{base}});
+  await retryCase({kind:'tag',gaps:{base:4},expected:'a'});
+});
+
+test('a close caption and tight crop alone cannot confirm a skill',async()=>{
+  const calls=['base','tight','contrast'];
+  await retryCase({gaps:{base:.5,tight:4,contrast:4},calls,expected:'a'});
+  await retryCase({gaps:{tight:5,contrast:-5},calls});
+  await retryCase({gaps:{tight:-5},calls:calls.slice(0,2)});
+});
+
+test('shifted skill crops require room on both sides, agreement and a total lead of four',async()=>{
+  const variants=['base','tight','contrast'],calls=[...variants,'-1','1'];
+  for(const limits of [{y:0},{y:85},{h:21}])await retryCase({...limits,calls:variants});
+  await retryCase({y:1,h:20,gaps:{1:0.5,'-1':0.5},expected:'a',calls});
+  await retryCase({y:84,gaps:{1:0.49,'-1':0.5},calls});
+  await retryCase({gaps:{1:-2},calls});
+});
+
+test('tight and contrast OCR variants preserve source pixels',()=>{
+  const image={width:80,height:40,data:new Uint8ClampedArray(80*40*4).fill(180)};
+  const box={x:10,y:10,w:60,h:20};
+  const base=rec.input(image,box);
+  // Less margin leaves a taller caption, so a wider scaled crop.
+  const medium=rec.input(image,box,'medium');
+  assert.ok(rec.input(image,box,'tight').width>medium.width && medium.width>base.width);
+  assert.ok(rec.input(image,box,'contrast').data[0]>base.data[0]);
+  assert.ok(image.data.every(v=>v===180));
+});
+
+test('slot inference keeps close cross-slot readings open until another row separates them',()=>{
+  const row=(type,a,b,gap)=>({type,candidates:[{id:a,score:0},{id:b,score:-gap}]});
+  const hp=row('h','40','20',.2);
+  assert.equal(rec.rankedSlot([hp]),'');
+  assert.equal(rec.rankedSlot([hp,row('a','15','60',.3)]),'');
+  assert.equal(rec.rankedSlot([hp,row('a','60','15',9)]),'手繩');
+  assert.equal(rec.rankedSlot([hp,row('a','15','60',9)]),'胸針');
+  assert.equal(rec.rankedSlot([row('h','40','20',4)]),'胸針');
+  assert.equal(rec.rankedSlot([row('h','40','20',3.9)]),'');
+  assert.equal(rec.rankedSlot([row('h','20','40',5)]),'');
+  // Attack of 15 fits only a pin, which always shows HP: no slot without it.
+  assert.equal(rec.rankedSlot([row('a','15','60',9)]),'');
+  // A slot that fits only through a runner-up 4 or more behind is not chosen.
+  const spAtk=gap=>({type:'s',candidates:[{id:'30',score:0},{id:'50',score:-gap},{id:'10',score:-12}]});
+  assert.equal(rec.rankedSlot([spAtk(3.9)]),'領巾');
+  assert.equal(rec.rankedSlot([spAtk(4)]),'');
+});
+
+test('value retries require agreement before applying slot limits',async()=>{
+  const pair=(id,gap)=>[{id,score:0},{id:'30',score:-gap}];
+  const run=(medium,contrast,rolls=['10','15','20'],first=pair('10',2))=>rec.retryValue(
+    async(_,box,v)=>(lang,kind,ids)=>{
+      // Each new crop is ranked among every value, not only the slot's.
+      assert.deepEqual([kind,ids],['value',undefined]);
+      return v==='medium'?medium:contrast;
+    },{}, {},'zh-TW',first,rolls);
+  assert.equal(await run(pair('10',2),pair('10',4)),'10');
+  assert.equal(await run(pair('10',2),pair('10',3.99)),'');
+  assert.equal(await run(pair('10',1.99),pair('10',4)),'');
+  assert.equal(await run(pair('10',2),pair('15',6)),'');
+  assert.equal(await run(pair('15',8),pair('10',5)),'');
+  // The first reading must be a value the slot rolls, a little ahead.
+  assert.equal(await run(null,null,['15','20']),'');
+  assert.equal(await run(pair('10',2),pair('10',4),undefined,pair('10',.5)),'10');
+  assert.equal(await run(null,null,undefined,pair('10',.49)),'');
+});
+
+test('a clipped feather tier requires a legible matching digit and a stable caption',async()=>{
+  const id='30023202',other='30023203';
+  // Two tiers of one skill, the first ahead by lead, the caption cut off.
+  const pair=(lead,first=id)=>Object.assign([{id:first,score:0},{id:first===id?other:id,score:-lead}],{tiers:true,clipped:true});
+  const run=({digit='2',score=-.1,next=-8,medium=pair(6),base=pair(6),h=57}={})=>rec.featherTier(
+    async(_,box,v)=>(lang,kind,ids)=>{
+      if(kind==='skill'){
+        assert.equal(v,'medium');
+        assert.deepEqual(ids,[id,other]);
+        return medium;
+      }
+      assert.equal(kind,'digit');
+      // The digit is the last glyph before the cut-off sign: the crop is
+      // .63 of the bar's height wide, at the bar's right end.
+      assert.deepEqual([box.x+box.w,box.w],[500,Math.round(h*.63)]);
+      assert.equal(v,'tight');
+      return [{id:digit,score},{id:'0',score:next}];
+    },{},{x:37,w:463,h},base,names.skills,[id,other]);
+  assert.equal(await run(),id);
+  // A bar 24 px high is read, a smaller one is left pending.
+  assert.equal(await run({h:24}),id);
+  assert.equal(await run({h:23}),'');
+  // Another digit, a faint one, or one not 4 ahead of the next digit.
+  assert.equal(await run({digit:'3'}),'');
+  assert.equal(await run({score:-2}),'');
+  assert.equal(await run({score:0,next:-4}),id);
+  assert.equal(await run({score:0,next:-3.9}),'');
+  // Both readings of the caption must put the same skill 4 ahead.
+  assert.equal(await run({base:pair(4)}),id);
+  assert.equal(await run({base:pair(3.9)}),'');
+  assert.equal(await run({medium:pair(4)}),id);
+  assert.equal(await run({medium:pair(3.9)}),'');
+  assert.equal(await run({medium:pair(6,other)}),'');
+  // A whole caption, or one whose close rival is another skill, is not
+  // settled by its last digit.
+  assert.equal(await run({base:Object.assign(pair(6),{clipped:false})}),'');
+  assert.equal(await run({base:Object.assign(pair(6),{tiers:false})}),'');
+  assert.equal(rec.settle(setup('en')('3','digit')),'3');
+});

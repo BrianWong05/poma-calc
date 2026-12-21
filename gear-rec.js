@@ -50,6 +50,7 @@ const GearRec=(()=>{
   };
   // Gear values are multiples of five. English omits the plus sign.
   function captions(names,lang,kind){
+    if(kind==='digit')return Object.fromEntries(Array.from('0123456789',c=>[c,c]));
     if(kind==='value')return Object.fromEntries(Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]));
     return Object.fromEntries(Object.entries(kind==='stat'?STATS:names[kind+'s']).map(([id,x])=>[id,x[lang]]));
   }
@@ -72,6 +73,26 @@ const GearRec=(()=>{
       stats.every(x=>values(slot,x.type)?.includes(x.value)));
     return fits.length===1?fits[0]:'';
   }
+  // Compare legal combinations before narrowing any digit list. A slot
+  // whose main stat is missing still competes, but cannot win on its own.
+  function rankedSlot(rows){
+    if(!rows.length || rows.some(row=>!row.type))return '';
+    const fits=[];
+    for(const name of Object.keys(ROLLS)){
+      let loss=0;
+      for(const {type,candidates} of rows){
+        const legal=values(name,type);
+        const match=candidates.find(x=>legal?.includes(x.id));
+        if(!match){loss=Infinity;break;}
+        loss+=candidates[0].score-match.score;
+      }
+      if(Number.isFinite(loss))fits.push({name,loss});
+    }
+    fits.sort((a,b)=>a.loss-b.loss);
+    if(!fits.length || fits[0].loss>=4 || (fits[1] && fits[1].loss-fits[0].loss<4))return '';
+    const name=fits[0].name;
+    return rows.some(row=>row.type===MAIN[name])?name:'';
+  }
   // A bracelet or bandanna shows its stats in the order above, so the ones
   // already known can leave one choice for the rest.
   function types(slot,known){
@@ -93,8 +114,8 @@ const GearRec=(()=>{
       return Array.from({length:to-from},(_,k)=>[from+k,1/(to-from)]);
     });
   }
-  function input(image,box){
-    const pad=Math.round(box.h*.15);
+  function input(image,box,variant){
+    const pad=Math.round(box.h*(variant==='tight' ? .04 : variant==='medium' ? .1 : .15));
     const x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad);
     const w=Math.min(image.width,box.x+box.w+pad)-x0,h=Math.min(image.height,box.y+box.h+pad)-y0;
     const width=Math.max(16,Math.round(w*48/h)),data=new Float32Array(3*48*width);
@@ -104,6 +125,11 @@ const GearRec=(()=>{
       for(const [y,wy] of rows[j])for(const [x,wx] of columns[i]){
         const p=4*((y0+y)*image.width+x0+x),k=wx*wy;
         r+=k*image.data[p];g+=k*image.data[p+1];b+=k*image.data[p+2];
+      }
+      if(variant==='contrast'){
+        // Dark lettering on white tag plaques, light lettering on coloured bars.
+        const grey=Math.max(0,Math.min(255,128+1.65*(.299*r+.587*g+.114*b-128)));
+        r=g=b=grey;
       }
       const at=j*width+i;
       data[at]=b/127.5-1;data[48*width+at]=g/127.5-1;data[96*width+at]=r/127.5-1;
@@ -137,7 +163,7 @@ const GearRec=(()=>{
       // which keeps a first glyph such as 惡 from counting as hidden.
       let edge=0;
       while(edge<T && probs[edge*V]>.5 && probs[(T-1-edge)*V]>.5)edge++;
-      const hidden=kind==='value' || (kind==='skill' && edge>=4)?Infinity:4;
+      const hidden=kind==='digit' || kind==='value' || (kind==='skill' && edge>=4)?Infinity:4;
       const ranked=(ids||Object.keys(seqs)).map(id=>({id,score:ctc(logp,T,C,seqs[id],hidden)}))
         .sort((a,b)=>b.score-a.score);
       ranked.clipped=hidden!==Infinity && ranked[0].score-ctc(logp,T,C,seqs[ranked[0].id])>hidden;
@@ -162,6 +188,61 @@ const GearRec=(()=>{
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
   }
-  return {fold,ctc,input,reader,settle,near,values,slot,types};
+  // Only revisit an empty value with a legal leading number. The two
+  // new crops must agree even before the slot filters out other numbers.
+  async function retryValue(read,image,box,lang,ranked,rolls){
+    const best=ranked[0].id;
+    if(!rolls?.includes(best) || ranked[0].score-ranked[1].score<.5)return '';
+    const scaled=(await read(image,box,'medium'))(lang,'value');
+    if(scaled[0].id!==best || scaled[0].score-scaled[1].score<2)return '';
+    const contrast=(await read(image,box,'contrast'))(lang,'value');
+    return settle(contrast)===best?best:'';
+  }
+  // A scrolling feather caption can show a whole digit but lose the %
+  // sign. Require a stable family, then read the digit alone against 0–9.
+  // Bars under 24 px high have not been checked.
+  async function featherTier(read,image,box,ranked,skills,ids){
+    if(!ranked.clipped || !ranked.tiers || box.h<24 ||
+       ranked[0].score-ranked[1].score<4)return '';
+    const id=ranked[0].id,percent=String(skills[id].percent);
+    if(percent.length!==1 || !skills[id]['zh-TW'].endsWith(percent+'％'))return '';
+    const retry=(await read(image,box,'medium'))('zh-TW','skill',ids);
+    if(retry[0].id!==id || retry[0].score-retry[1].score<4)return '';
+    const w=Math.round(box.h*.63);
+    const digit=(await read(image,{...box,x:box.x+box.w-w,w},'tight'))('en','digit');
+    return digit[0].score>=-1 && settle(digit)===percent?id:'';
+  }
+  // Retry only ambiguous fields. A crop can hide a tier digit or a tag prefix,
+  // so never resolve clipped text by voting between crops.
+  async function resolve(read,image,box,lang,kind,ids,pattern){
+    const run=async (variant,area=box)=>(await read(image,area,variant))(lang,kind,ids);
+    const ranked=await run();
+    const id=settle(ranked);
+    if(id || ranked.clipped || ranked.tiers)return {id,ranked};
+    const best=ranked[0].id;
+    const margin=ranked[0].score-ranked[1].score;
+    // Variants share pixels and can repeat the same mistake. Require separate
+    // caption evidence before retrying. Tags have no caption evidence.
+    if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
+    const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;
+    const tight=await run('tight');
+    if(!agrees(tight))return {id:'',ranked};
+    const contrast=await run('contrast');
+    if(!agrees(contrast))return {id:'',ranked};
+    let confirmed=settle(tight) && settle(contrast);
+    if(!confirmed && box.h<=20 && box.y>0 &&
+       box.y+box.h<image.height){
+      // A one-pixel registration error matters on downsampled team cards.
+      const votes=[ranked,tight,contrast];
+      for(const dy of [-1,1]){
+        const shifted=await run(undefined,{...box,y:box.y+dy});
+        if(!agrees(shifted))return {id:'',ranked};
+        votes.push(shifted);
+      }
+      confirmed=votes.reduce((sum,r)=>sum+r[0].score-r[1].score,0)>=4;
+    }
+    return {id:confirmed?best:'',ranked};
+  }
+  return {fold,ctc,input,reader,settle,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

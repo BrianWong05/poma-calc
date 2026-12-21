@@ -89,3 +89,738 @@ test('detail dialog rows are found from the first effect bar',()=>{
   // The tags lie above a screenshot cut off at the stats.
   assert.equal(o.dialog(image,bars.map(b=>({...b,y:b.y-300}))),null);
 });
+
+test('local glyph evidence confirms only a matching first character with an unambiguous suffix',()=>{
+  const bank=require('../data/gear-glyphs');
+  const skills={a:{'zh-TW':'水屬性招式威力提升2％'},b:{'zh-TW':'冰屬性招式威力提升2％'},
+    c:{'zh-TW':'水屬性招式威力提升3％'},e:{'zh-TW':'冰屬性招式威力提升3％'}};
+  for(const size of [7,9,12,14]){
+    const w=Math.round(size*442/20),h=size+6;
+    const image={width:w,height:h,data:new Uint8ClampedArray(w*h*4)};
+    const box={x:0,y:0,w,h};
+    const rank=[{id:'a',score:1},{id:'b',score:0}];
+    const check=(r=rank)=>o.verifyType(image,box,false,r,skills);
+    assert.equal(check(),'');
+    for(const [i,v] of [...bank.水[size]].entries()){
+      image.data[4*((3+Math.floor(i/size))*w+Math.floor(w*.15)+i%size)]=95+parseInt(v,16)*10;
+    }
+    assert.equal(check(),'a');
+    assert.equal(check([{id:'b',score:1},{id:'a',score:0}]),'');
+    assert.equal(check([...rank,{id:'c',score:-2}]),'');
+    assert.equal(check([...rank,{id:'e',score:-2}]),'');
+    assert.equal(check([{id:'a',score:.24},rank[1]]),'');
+    assert.equal(check(Object.assign([...rank],{clipped:true})),'');
+    assert.equal(check(Object.assign([...rank],{tiers:true})),'');
+    assert.equal(o.verifyType(image,{...box,x:-1},false,rank,skills),'');
+  }
+  // A 12 px 水 mixed with noise or with 冰. At .78 it is just strong enough
+  // and at .777 too weak; .156 above 冰 it is just clear and .148 above it
+  // too close.
+  const size=12,w=Math.round(size*442/20),cells=letter=>Array.from(bank[letter][size],c=>parseInt(c,16));
+  let seed=1;
+  const noise=cells('水').map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  const mixed=(other,share)=>{
+    const image={width:w,height:size+6,data:new Uint8ClampedArray(w*(size+6)*4)};
+    for(const [i,v] of blend(cells('水'),other,share).entries()){
+      image.data[4*((3+Math.floor(i/size))*w+Math.floor(w*.15)+i%size)]=95+v*10;
+    }
+    return o.verifyType(image,{x:0,y:0,w,h:size+6},false,[{id:'a',score:1},{id:'b',score:0}],skills);
+  };
+  assert.equal(mixed(noise,.56),'a');
+  assert.equal(mixed(noise,.555),'');
+  assert.equal(mixed(cells('冰'),.62),'a');
+  assert.equal(mixed(cells('冰'),.615),'');
+});
+
+// Real 315px team rows from baha-23.webp (blue and orange) and baha-12.jpg
+// (blue Ice). Force a Water-first OCR ranking even on the Ice image.
+test('team imports confirm Water by glyph, reject Ice and defer unclear orange text',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  for(const [i,crop] of require('./gear-glyph-crops.json').entries()){
+    const orange=i===1;
+    const image={width:315,height:180,data:Buffer.alloc(315*180*4)};
+    const box=o.rowBox(image,0,0);
+    const pixels=require('node:zlib').inflateSync(Buffer.from(crop.rgba,'base64'));
+    assert.deepEqual([box.w,box.h],[crop.width,crop.height]);
+    for(let y=0;y<box.h;y++)pixels.copy(image.data,4*((box.y+y)*315+box.x),4*y*box.w,4*(y+1)*box.w);
+    const suffix=i===2?'屬性招式威力提升2％':'屬性拍組招式威力提升'+(orange?3:2)+'％';
+    const ranked=['水','冰'].map((type,j)=>({
+      id:Object.keys(d.skills).find(id=>d.skills[id]['zh-TW']===type+suffix),score:1-j
+    }));
+    let lookups=0;
+    const {supplement}=require('../gear-pipeline')({
+      GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',read:async()=>()=>ranked,
+      GearOCR:{...o,lines:()=>[],lookupCaption(...args){lookups++;return o.lookupCaption(...args)}}
+    });
+    const card={top:0,slot:'',tags:[],stats:[],skills:[{id:'',orange}]};
+    const result=await supplement(image,{lang:'zh-TW',cards:[card]});
+    const skill=result.cards[0].skills[0];
+    assert.equal(lookups,1);
+    assert.equal(skill.id,i===0?ranked[0].id:'');
+    assert.equal(skill.source,i===0?'glyph':undefined);
+    if(i)assert.equal(skill.suggestions[0],ranked[0].id);
+  }
+});
+
+test('orange glyphs use red-green contrast and ignore white outlines',()=>{
+  const box={x:0,y:0,w:151,h:14};
+  const image={width:151,height:14,data:new Uint8ClampedArray(151*14*4).fill(255)};
+  const skills={a:{'zh-TW':'水屬性招式威力提升3％'},b:{'zh-TW':'冰屬性招式威力提升3％'}};
+  const ranked=[{id:'a',score:1},{id:'b',score:0}];
+  for(const [i,v] of [...require('../data/gear-glyphs').水[7]].entries()){
+    image.data[4*((3+Math.floor(i/7))*151+23+i%7)+1]=243-parseInt(v,16)*12;
+  }
+  assert.equal(o.verifyType(image,box,true,ranked,skills),'a');
+  assert.equal(o.verifyType(image,box,false,ranked,skills),'');
+});
+
+// Real tag plaques and skill bars cut from screenshots, 3 px around the
+// scanner's box. Only the red channel, which the Bug check reads, is stored.
+// Each crop records the Bug reading forced on the OCR and the true caption.
+const bugCrops=require('./gear-bug-crops.json');
+function paste(image,crop,x=0){
+  const red=require('node:zlib').inflateSync(Buffer.from(crop.red,'base64'));
+  for(let y=0;y<crop.height;y++)for(let i=0;i<crop.width;i++){
+    const k=4*(y*image.width+x+i);
+    image.data.fill(red[y*crop.width+i],k,k+3);
+    image.data[k+3]=255;
+  }
+  return image;
+}
+const blank=(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)});
+// The OCR ranks the Bug reading first and its Electric twin second.
+function bugRank(crop){
+  const names=crop.kind==='tag'?d.tags:d.skills;
+  const id=text=>Object.keys(names).find(k=>names[k]['zh-TW']===text);
+  return [{id:id(crop.reading),score:1},{id:id('電'+crop.reading.slice(1)),score:0}];
+}
+function bugCheck(crop,image,box,rank,orange=false){
+  return crop.kind==='tag'?o.verifyTypeTag(image,box,rank,d.tags):o.verifyType(image,box,orange,rank,d.skills);
+}
+
+test('real Bug glyphs settle and look-alikes stay pending at every small offset',()=>{
+  assert.deepEqual(bugCrops.map(c=>c.caption===c.reading),[true,true,false,false,true,false,false,false,false,false]);
+  for(const crop of bugCrops){
+    const image=paste(blank(crop.width,crop.height),crop),rank=bugRank(crop);
+    assert.ok(rank.every(r=>r.id),crop.name);
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+      const box={x:3+dx,y:3+dy,w:crop.width-6,h:crop.height-6},at=`${crop.name} ${dx},${dy}`;
+      assert.equal(bugCheck(crop,image,box,rank),crop.caption===crop.reading?rank[0].id:'',at);
+      // Bug ink never settles any other reading.
+      assert.equal(bugCheck(crop,image,box,[{...rank[1],score:1},{...rank[0],score:0}]),'',at);
+    }
+  }
+});
+
+test('a light edge that runs into a caption keeps the skill pending',()=>{
+  // As when the box slides onto the light card beside the bar: the edge
+  // merges with 玉, and skipping both would read the 蟲 of 玉蟲.
+  const crop=bugCrops.find(c=>c.name==='private 玉蟲 skill');
+  const image=paste(blank(crop.width,crop.height),crop),rank=bugRank(crop);
+  const w=crop.width-6;
+  for(let y=0;y<crop.height;y++)for(let x=0;x<3+Math.round(w*.05);x++)image.data[4*(y*crop.width+x)]=255;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    assert.equal(bugCheck(crop,image,{x:3+dx,y:3+dy,w,h:crop.height-6},rank),'',`${dx},${dy}`);
+  }
+});
+
+test('Bug ink does not override clipped, close, orange or tier-ambiguous readings',()=>{
+  for(const crop of bugCrops.filter(c=>c.caption===c.reading)){
+    const image=paste(blank(crop.width,crop.height),crop),rank=bugRank(crop);
+    const box={x:3,y:3,w:crop.width-6,h:crop.height-6};
+    const check=()=>bugCheck(crop,image,box,rank);
+    assert.equal(check(),rank[0].id,crop.name);
+    rank.clipped=true;
+    assert.equal(check(),'',crop.name);
+    rank.clipped=false;
+    rank[0].score=.24;
+    assert.equal(check(),'',crop.name);
+    rank[0].score=1;
+    if(crop.kind==='skill'){
+      assert.equal(bugCheck(crop,image,box,rank,true),'');
+      rank.tiers=true;
+      assert.equal(check(),'');
+      rank.tiers=false;
+      rank.push({id:'30014701',score:-1});
+      assert.equal(d.skills['30014701']['zh-TW'],'蟲屬性招式威力提升1％');
+      assert.equal(check(),'');
+    }
+  }
+});
+
+test('team cards try Bug ink only on pending Traditional Chinese tags',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const bug=bugCrops.find(c=>c.name==='baha-22 蟲 tag'),electric=bugCrops.find(c=>c.name==='baha-15 電 tag');
+  // Both come from 1340 px screenshots, so they share one card's layout.
+  assert.deepEqual([bug.imageWidth,bug.top,bug.slot,electric.imageWidth,electric.top,electric.slot],[1340,-13,2,1340,-13,0]);
+  const image=paste(paste(blank(1340,bug.height),bug,bug.x),electric,electric.x);
+  const rank=bugRank(bug);
+  for(const lang of ['zh-TW','ja']){
+    let reads=0;
+    const {supplement}=require('../gear-pipeline')({
+      GearScan,GearRec,names:d,bank:{},getMode:()=>lang,
+      read:async()=>{reads++;return ()=>rank},GearOCR:{...o,lines:()=>[]}
+    });
+    const card={top:bug.top,slot:'',tags:['','20020008',''],stats:[],skills:[]};
+    const result=await supplement(image,{lang,cards:[card]});
+    assert.equal(reads,2);
+    assert.deepEqual(result.cards[0].tags,['','20020008',lang==='zh-TW'?rank[0].id:'']);
+  }
+});
+
+// Real 關都 and 城都 plaques, stored like the Bug crops. baha-11 is a public
+// 關都 plaque. Of the private crops, two 城都 plaques and a 關都 plaque
+// enlarged from a small one, whose blurred 關 looks more like 城, must stay
+// pending. The small 關都 plaque itself, 24 px high, is sharp and settles.
+const kantoCrops=require('./gear-kanto-crops.json');
+const tagId=text=>Object.keys(d.tags).find(id=>d.tags[id]['zh-TW']===text);
+// The OCR ranks the given tag first, its twin close behind and 一般 far back.
+const twinRank=(text,lead=3.4)=>[{id:tagId(text),score:0},
+  {id:tagId(text==='關都'?'城都':'關都'),score:-lead},{id:tagId('一般'),score:-15}];
+
+test('only a sharp 關 settles 關都, at every small offset, and 城都 is left to the OCR',()=>{
+  assert.deepEqual(kantoCrops.map(c=>[c.caption,c.height-6]),
+    [['關都',34],['城都',50],['城都',53],['關都',24],['關都',38]]);
+  const sharp=[kantoCrops[0],kantoCrops[3]];
+  for(const crop of kantoCrops){
+    const image=paste(blank(crop.width,crop.height),crop);
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+      const box={x:3+dx,y:3+dy,w:crop.width-6,h:crop.height-6},at=`${crop.name} ${dx},${dy}`;
+      const settled=o.verifyKantoTag(image,box,twinRank('關都'),d.tags);
+      // Two pixels off, the small plaque's caption can leave the scanned rows.
+      if(crop!==kantoCrops[3] || Math.max(Math.abs(dx),Math.abs(dy))<2){
+        assert.equal(settled,sharp.includes(crop)?tagId('關都'):'',at);
+      }
+      assert.equal(o.verifyKantoTag(image,box,twinRank('城都'),d.tags),'',at);
+    }
+  }
+});
+
+test('the 關都 glyph does not settle clipped, close or unrelated readings',()=>{
+  const crop=kantoCrops[0],image=paste(blank(crop.width,crop.height),crop);
+  const check=rank=>o.verifyKantoTag(image,{x:3,y:3,w:crop.width-6,h:crop.height-6},rank,d.tags);
+  const rank=twinRank('關都');
+  assert.equal(check(rank),rank[0].id);
+  assert.equal(check(Object.assign(twinRank('關都'),{clipped:true})),'');
+  assert.equal(check(twinRank('關都',.2)),'');
+  // A third reading this close is not settled by the first glyph.
+  assert.equal(check([rank[0],rank[1],{...rank[2],score:-3.9}]),'');
+  // Only 城都 is the rival the first glyph can rule out, and only 關都 is
+  // settled by it.
+  assert.equal(check([rank[0],{id:tagId('豐緣'),score:-3.4},rank[2]]),'');
+  assert.equal(check([{id:tagId('豐緣'),score:0},rank[1],rank[2]]),'');
+});
+
+test('team cards try the 關都 glyph only on pending Traditional Chinese tags',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const crop=kantoCrops[0],rank=twinRank('關都');
+  const image=paste(blank(crop.imageWidth,crop.height),crop,crop.x);
+  for(const lang of ['zh-TW','ja']){
+    const {supplement}=require('../gear-pipeline')({
+      GearScan,GearRec,names:d,bank:{},getMode:()=>lang,
+      read:async()=>()=>rank,GearOCR:{...o,lines:()=>[]}
+    });
+    const card={top:crop.top,slot:'',tags:['20010001','',null],stats:[],skills:[]};
+    const result=await supplement(image,{lang,cards:[card]});
+    assert.deepEqual(result.cards[0].tags,['20010001',lang==='zh-TW'?rank[0].id:'',null]);
+  }
+});
+
+// Plaques and bars drawn from the 14 x 14 glyph references, each cell
+// two pixels high and cellWidth wide. Ink is dark on white plaques and light
+// on blue bars, as the Bug check reads the red channel.
+const glyphCells=letter=>Array.from(require('../data/gear-glyphs')[letter][14],c=>parseInt(c,16));
+const blend=(a,b,share)=>a.map((v,i)=>share*v+(1-share)*b[i]);
+function lettering({width,tag,glyphs,left,cellWidth=2,cellHeight=2,height=59}){
+  const image=blank(width,height),top=Math.round((height-14*cellHeight)/2);
+  image.data.fill(255);
+  if(!tag)for(let k=0;k<width*height;k++)image.data.fill(40,4*k,4*k+3);
+  glyphs.forEach((cells,n)=>{
+    const x0=left+n*(14*cellWidth+4);
+    for(let j=0;j<14*cellHeight;j++)for(let i=0;i<14*cellWidth;i++){
+      const v=cells[Math.floor(j/cellHeight)*14+Math.floor(i/cellWidth)],k=4*((top+j)*width+x0+i);
+      image.data.fill(tag?210-v*12:120+v*12,k,k+3);
+    }
+  });
+  return {image,box:{x:3,y:3,w:width-6,h:height-6}};
+}
+
+test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
+  const bug=glyphCells('蟲');
+  // Fixed noise, so the test is the same on every run.
+  let seed=1;
+  const noise=bug.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  const tag=(glyphs,cellWidth)=>{
+    const {image,box}=lettering({width:248,tag:true,glyphs,left:110,cellWidth});
+    return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
+  };
+  assert.equal(tag([bug]),'20010012');
+  // The cases on either side of a limit sit just past it, so moving the
+  // limit either way fails a test.
+  // Matches 蟲 at .67 and nothing else above .35, like the faint 蟲 tags of
+  // feather screens and resized screenshots: enough on a tag plaque.
+  assert.equal(tag([blend(bug,noise,.535)]),'20010012');
+  // Matches 蟲 at .658: too weak to settle.
+  assert.equal(tag([blend(bug,noise,.53)]),'');
+  // A plaque 24 px high is checked, a smaller one is left pending.
+  const small=height=>{
+    const {image,box}=lettering({width:248,tag:true,glyphs:[bug],left:117,cellWidth:1,cellHeight:1,height});
+    return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
+  };
+  assert.equal(small(30),'20010012');
+  assert.equal(small(29),'');
+  // Matches 蟲 at .94 but 毒 at .78: too close to settle. With 毒 at .77
+  // it is clear enough.
+  assert.equal(tag([blend(bug,glyphCells('毒'),.67)]),'');
+  assert.equal(tag([blend(bug,glyphCells('毒'),.68)]),'20010012');
+  // A tag is one square glyph, about half as high as its plaque.
+  assert.equal(tag([bug],3),'');
+  const shaped=(cellWidth,cellHeight,left)=>{
+    const {image,box}=lettering({width:248,tag:true,glyphs:[bug],left,cellWidth,cellHeight});
+    return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
+  };
+  assert.equal(shaped(1,2,117),'');
+  assert.equal(shaped(1,1,117),'');
+  assert.equal(shaped(3,3,103),'');
+  // A glyph that barely stands out from its own grey surround is too flat
+  // to compare; a little more contrast is enough.
+  assert.equal(tag([bug.map(v=>(v+14)/3.5)]),'');
+  assert.equal(tag([bug.map(v=>(v+13)/3.2)]),'20010012');
+  const names=Object.keys(d.skills);
+  const rank=['蟲','電'].map((type,i)=>({id:names.find(id=>d.skills[id]['zh-TW']===type+'屬性招式威力提升2％'),score:1-i}));
+  const skill=(count,left,first=bug,size={})=>{
+    const glyphs=[first,...['火','水','草','冰','毒','龍','惡','鋼','電'].slice(0,count-1).map(glyphCells)];
+    const {image,box}=lettering({width:651,glyphs,left,...size});
+    return o.verifyType(image,box,false,rank,d.skills);
+  };
+  assert.equal(skill(10,20),rank[0].id);
+  // A skill bar needs a stronger match than a tag: .72, where this glyph,
+  // which settles a tag, matches at .716 and the next one at .724.
+  assert.equal(tag([blend(bug,noise,.565)]),'20010012');
+  assert.equal(skill(10,20,blend(bug,noise,.565)),'');
+  assert.equal(skill(10,20,blend(bug,noise,.57)),rank[0].id);
+  // A bar 32 px high is checked, a smaller one is left pending.
+  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:38}),rank[0].id);
+  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:37}),'');
+  // A skill caption runs on for at least six glyphs from the bar's left third.
+  assert.equal(skill(3,20),'');
+  assert.equal(skill(10,230),'');
+});
+
+// Glyphs drawn from the 7 x 7 tag references onto a white plaque, each cell
+// cellWidth wide and cellHeight high. 城 stands in for the second glyph, 都,
+// which has no reference: only the first glyph is compared.
+const tagCells=letter=>Array.from(require('../data/gear-tag-glyphs')[letter],c=>parseInt(c,16));
+function drawTagCaption(image,glyphs,left,top,{cellWidth=4,cellHeight=4,contrast=12}={}){
+  glyphs.forEach((cells,n)=>{
+    const x0=left+n*(7*cellWidth+4);
+    for(let j=0;j<7*cellHeight;j++)for(let i=0;i<7*cellWidth;i++){
+      const k=4*((top+j)*image.width+x0+i);
+      image.data.fill(210-cells[Math.floor(j/cellHeight)*7+Math.floor(i/cellWidth)]*contrast,k,k+3);
+    }
+  });
+}
+
+test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
+  const kanto=tagCells('關'),johto=tagCells('城');
+  let seed=1;
+  const noise=kanto.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  const tag=(glyphs,{height=59,boxHeight=height-6,left=86,top=15,...cells}={})=>{
+    const width=248,image=blank(width,height);
+    image.data.fill(255);
+    drawTagCaption(image,glyphs,left,top,cells);
+    return o.verifyKantoTag(image,{x:3,y:3,w:width-6,h:boxHeight},twinRank('關都'),d.tags);
+  };
+  // The cases that must stay pending sit just past each limit, so loosening
+  // a limit fails a test; the fills are clear, so tightening one does not.
+  assert.equal(tag([kanto,johto]),tagId('關都'));
+  // Matches 關 at .49: too weak to settle.
+  assert.equal(tag([blend(kanto,noise,.58),johto]),'');
+  // Matches 關 at .77 but 城 at .56: too close to settle.
+  assert.equal(tag([blend(kanto,johto,.62),johto]),'');
+  // Matches 關 at .88 and 城 at .40: clear enough to settle.
+  assert.equal(tag([blend(kanto,johto,.7),johto]),tagId('關都'));
+  // A caption a little paler than the check allows is too flat to compare.
+  assert.equal(tag([kanto,johto].map(cells=>cells.map(v=>v+7)),{contrast:7}),'');
+  // One glyph, three glyphs, squeezed or stretched glyphs, a caption running
+  // past either side of the plaque's middle half, or one too short or too
+  // tall for the plaque is not a two-glyph tag.
+  assert.equal(tag([kanto]),'');
+  assert.equal(tag([kanto,johto,kanto]),'');
+  assert.equal(tag([kanto,johto],{cellWidth:3}),'');
+  assert.equal(tag([kanto,johto],{cellWidth:5}),'');
+  assert.equal(tag([kanto,johto],{left:60}),'');
+  assert.equal(tag([kanto,johto],{left:130}),'');
+  assert.equal(tag([kanto,johto],{cellWidth:3,cellHeight:3}),'');
+  assert.equal(tag([kanto,johto],{cellWidth:6,cellHeight:6,left:76,top:8}),'');
+  // A plaque reaching past the image is left pending.
+  assert.equal(tag([kanto,johto],{boxHeight:59}),'');
+  // A plaque under 20 px high is left pending, however sharp its glyph.
+  const small={cellWidth:2,cellHeight:2,top:6,left:105};
+  assert.equal(tag([kanto,johto],{...small,height:26}),tagId('關都'));
+  assert.equal(tag([kanto,johto],{...small,height:25}),'');
+});
+
+// A feather result screen with the proportions of real ones: header bars of
+// width W and thickness thick*W with a caption in the middle, two glyphs wide
+// on the first and four on the others, the second and third gaps[0] and
+// gaps[1] widths below the one before. Fields are painted
+// where the headers place them. A header above the top is left out.
+function featherScreen({gaps=[.370,.400],first=150,W=400,last=W,thick=.055,panel=[192,224,224]}={}){
+  const L=50,width=W+2*L,height=Math.round(first+1.2*W+100),image=blank(width,height);
+  const paint=({x,y,w,h},colour)=>{
+    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)image.data.set([...colour,255],4*(j*width+i));
+  };
+  paint({x:0,y:0,w:width,h:height},panel);
+  let y=first;
+  for(const [k,gap] of [0,...gaps].entries()){
+    y+=gap*W;
+    if(y<0)continue;
+    const w=k===2?last:W,h=Math.round(thick*W);
+    paint({x:L+Math.round((W-w)/2),y:Math.round(y-h/2),w,h},[48,112,128]);
+    const caption=k?.16:.08;
+    paint({x:L+Math.round((.5-caption/2)*W),y:Math.round(y-.4*h),w:Math.round(caption*W),h:Math.round(.8*h)},[255,255,255]);
+  }
+  return {image,paint};
+}
+// Part of a picture, or the picture placed on a larger one of one colour.
+function cut(image,{x,y,w,h}){
+  const part=blank(w,h);
+  for(let j=0;j<h;j++)part.data.set(image.data.subarray(4*((y+j)*image.width+x),4*((y+j)*image.width+x+w)),4*j*w);
+  return part;
+}
+function place(images,{width,height,colour=[20,60,80]}){
+  const canvas=blank(width,height);
+  for(let k=0;k<width*height;k++)canvas.data.set([...colour,255],4*k);
+  for(const {image,x,y} of images){
+    for(let j=0;j<image.height;j++)canvas.data.set(image.data.subarray(4*j*image.width,4*(j+1)*image.width),4*((y+j)*width+x));
+  }
+  return canvas;
+}
+// The icon sits left of the tag's text, one text height wide.
+const tagIcon=box=>({x:box.x-box.h,y:box.y,w:box.h,h:box.h});
+const green=[0,160,128],slate=[150,200,215],pale=[240,240,160],yellow=[240,224,96],cyan=[32,208,240],violet=[143,132,252];
+// A stat row is yellow, with its value on a paler cell when it is filled.
+const statRow=(paint,row,name,value=name)=>{paint(row.name,name);paint(row.value,value);};
+
+test('feather screens are found by three section headers at fixed spacing',()=>{
+  // Each gap must fit on its own. (The gear detail dialog has only two
+  // headers of one width, .400 apart; its tags header is narrower.)
+  assert.equal(o.feather(featherScreen({gaps:[.390,.400]}).image),null);
+  assert.equal(o.feather(featherScreen({gaps:[.370,.420]}).image),null);
+  // All three headers have one width, are thick enough and lie on the
+  // light panel.
+  assert.equal(o.feather(featherScreen({last:360}).image),null);
+  assert.equal(o.feather(featherScreen({thick:.01}).image),null);
+  assert.equal(o.feather(featherScreen({panel:[20,60,80]}).image),null);
+  const {image,paint}=featherScreen();
+  // Another dark bar between the headers does not hide them, nor does a
+  // row that an edit has blurred where the header ends.
+  paint({x:50,y:262,w:400,h:20},[48,112,128]);
+  paint({x:40,y:150,w:420,h:1},[120,150,160]);
+  const layout=o.feather(image);
+  assert.ok(layout && !layout.incomplete);
+  assert.equal(layout.others,0);
+  // The right column spans 55-97% of the header, below each header.
+  for(const box of [...layout.tags,...layout.stats.map(s=>s.value),...layout.skills]){
+    assert.ok(box.x>=50+.54*400 && box.x+box.w<=50+.98*400);
+  }
+  assert.ok(layout.tags.every(t=>t.y>150 && t.y<298));
+  assert.ok(layout.stats.every(s=>s.value.y>298 && s.value.y<458));
+  assert.ok(layout.skills.every(s=>s.y>458));
+  // Nothing painted yet: every field is unclear.
+  assert.deepEqual([...layout.tags,...layout.stats,...layout.skills].map(x=>x.filled),Array(9).fill(null));
+  paint(tagIcon(layout.tags[0]),green);
+  // Darker than the grey of an empty field.
+  paint(tagIcon(layout.tags[1]),[80,130,150]);
+  paint(tagIcon(layout.tags[2]),slate);
+  statRow(paint,layout.stats[0],yellow,pale);
+  // Cells that differ only a little.
+  statRow(paint,layout.stats[1],yellow,[240,230,116]);
+  statRow(paint,layout.stats[2],yellow);
+  paint(layout.skills[0],cyan);
+  paint(layout.skills[1],violet);
+  paint(layout.skills[2],slate);
+  let found=o.feather(image);
+  assert.deepEqual(found.tags.map(t=>t.filled),[true,null,false]);
+  assert.deepEqual(found.stats.map(s=>s.filled),[true,null,false]);
+  assert.deepEqual(found.skills.map(s=>[s.filled,s.violet]),[[true,false],[true,true],[false,false]]);
+  // A lighter picture turns an empty row's yellow pale, and a duller one
+  // greys a filled row. Both cells of a row change alike.
+  statRow(paint,layout.stats[1],[250,244,136]);
+  statRow(paint,layout.stats[2],[220,212,150],[230,226,200]);
+  // A bar that is only partly cyan is unclear.
+  paint(layout.skills[1],[192,224,224]);
+  for(let x=layout.skills[1].x;x<layout.skills[1].x+layout.skills[1].w;x+=10)paint({...layout.skills[1],x,w:1},cyan);
+  found=o.feather(image);
+  assert.deepEqual(found.stats.map(s=>s.filled),[true,false,true]);
+  assert.deepEqual(found.skills.map(s=>s.filled),[true,null,false]);
+  // A tag icon or a bar that is only half grey is unclear, not empty.
+  for(const area of [tagIcon(layout.tags[2]),layout.skills[2]]){
+    paint(area,[192,224,224]);
+    paint({...area,w:Math.round(area.w/2)},slate);
+  }
+  found=o.feather(image);
+  assert.deepEqual([found.tags[2].filled,found.skills[2].filled],[null,null]);
+});
+
+test('feather screens cut too closely or put together are recognised but not read',()=>{
+  const {image,paint}=featherScreen();
+  const W=400,L=50;
+  // Only the right column, or cut exactly at the ends of the headers.
+  assert.deepEqual(o.feather(cut(image,{x:L+.45*W,y:0,w:image.width-L-.45*W,h:image.height})),{incomplete:true});
+  assert.deepEqual(o.feather(cut(image,{x:L,y:0,w:W,h:image.height})),{incomplete:true});
+  // Without the tags header, only stat rows in two columns tell this screen
+  // from the detail dialog, whose rows run across the panel.
+  const stats=150+.370*W,lower={x:0,y:Math.round(stats-.1*W),w:image.width,h:Math.round(image.height-stats+.1*W)};
+  const rows=[0,1,2].map(i=>Math.round(stats+(.1052+.0825*i)*W-.025*W));
+  assert.equal(o.feather(cut(image,lower)),null);
+  for(const y of rows)paint({x:L+.03*W,y,w:.94*W,h:.05*W},yellow);
+  assert.equal(o.feather(cut(image,lower)),null);
+  for(const y of rows)paint({x:L+.45*W,y,w:.1*W,h:.05*W},[192,224,224]);
+  assert.deepEqual(o.feather(cut(image,lower)),{incomplete:true});
+  // Two screens side by side.
+  const {width,height}=image;
+  assert.deepEqual(o.feather(place([{image,x:0,y:0},{image,x:width,y:0}],{width:2*width,height})),{incomplete:true});
+  // Two screens one above the other: the first is read.
+  const stacked=o.feather(place([{image,x:0,y:0},{image,x:0,y:height}],{width,height:2*height}));
+  assert.equal(stacked.others,1);
+  assert.ok(stacked.tags[0].y<height);
+  // A screen narrower than half the picture is still read.
+  const narrow=o.feather(place([{image,x:width,y:0}],{width:3*width,height}));
+  assert.equal(narrow.others,0);
+  assert.equal(narrow.tags[0].x,o.feather(image).tags[0].x+width);
+});
+
+// Panels cut from public screenshots. The field rectangles were measured
+// apart from the scanner, as the extent of each white plaque, yellow name
+// cell, pale value cell and cyan effect bar.
+test('feather fields fall on the plaques, cells and bars of real screens',()=>{
+  for(const panel of require('./gear-feather-panels.json')){
+    const rgb=require('node:zlib').inflateSync(Buffer.from(panel.rgb,'base64'));
+    const image=blank(panel.width,panel.height);
+    for(let k=0;k<panel.width*panel.height;k++)image.data.set([rgb[3*k]|4,rgb[3*k+1]|4,rgb[3*k+2]|4,255],4*k);
+    const found=o.feather(image),{fields}=panel;
+    assert.deepEqual({tags:found.tags.map(t=>t.filled),stats:found.stats.map(s=>s.filled),skills:found.skills.map(s=>s.filled)},panel.filled,panel.name);
+    const on=(box,[x,y,w,h],what)=>{
+      // Each box lies inside its field, give or take 2 pixels, and within
+      // 1.5 pixels of its middle line.
+      assert.ok(box.x>=x-2 && box.x+box.w<=x+w+2,what);
+      assert.ok(Math.abs(box.y+box.h/2-(y+h/2))<=1.5,what);
+    };
+    found.tags.forEach((box,i)=>on(box,fields.tags[i],`${panel.name} tag ${i}`));
+    found.stats.forEach((row,i)=>{
+      on(row.name,fields.names[i],`${panel.name} stat ${i}`);
+      on(row.value,fields.values[i],`${panel.name} value ${i}`);
+    });
+    found.skills.forEach((box,i)=>fields.skills[i] && on(box,fields.skills[i],`${panel.name} effect ${i}`));
+  }
+});
+
+test('feather screens read only the new roll and leave unclear fields unread',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  // Wide enough for the Bug ink check, which needs tags 24 pixels high.
+  const {image,paint}=featherScreen({W:1130});
+  const layout=o.feather(image);
+  for(const i of [0,1,2])paint(tagIcon(layout.tags[i]),i<2?green:slate);
+  for(const box of layout.tags.slice(0,2))paint(box,[255,255,255]);
+  // A drawn caption whose first glyph is 關, centred in the first tag.
+  const first=layout.tags[0];
+  drawTagCaption(image,[tagCells('關'),tagCells('城')],first.x+Math.round((first.w-60)/2),first.y+Math.round((first.h-28)/2));
+  // A real 蟲 plaque, centred in the second tag.
+  const bug=bugCrops.find(c=>c.name==='baha-22 蟲 tag');
+  const at={x:layout.tags[1].x+Math.round((layout.tags[1].w-bug.width)/2),y:layout.tags[1].y-3};
+  const plaque=paste(blank(bug.width,bug.height),bug);
+  for(let j=0;j<bug.height;j++)image.data.set(plaque.data.subarray(4*j*bug.width,4*(j+1)*bug.width),4*((at.y+j)*image.width+at.x));
+  statRow(paint,layout.stats[0],yellow,pale);
+  statRow(paint,layout.stats[1],yellow,pale);
+  statRow(paint,layout.stats[2],yellow);
+  paint(layout.skills[0],cyan);
+  paint(layout.skills[2],slate);
+  // The reader settles both stats and the first effect. The tags are close
+  // calls in any language: Kanto against Johto, and Bug against Electric.
+  // Effects and stats fit only Traditional Chinese captions, and stat values,
+  // which carry no plus sign, only English ones.
+  const key=box=>[box.x,box.y,box.w,box.h].join();
+  const answers=new Map([
+    [key(layout.tags[0]),{tag:[['20020001',0],['20020002',-3.4],['20010001',-15]]}],
+    [key(layout.tags[1]),{tag:[['20010012',0],['20010004',-2]]}],
+    [key(layout.stats[0].name),{stat:[['h',0],['a',-10]]}],
+    [key(layout.stats[0].value),{value:[['25',0],['20',-10]]}],
+    [key(layout.stats[1].name),{stat:[['a',0],['h',-10]]}],
+    [key(layout.stats[1].value),{value:[['60',0],['50',-10]]}],
+    [key(layout.skills[0]),{skill:[['30010102',0],['30010101',-10]]}],
+  ]);
+  let reads=0;
+  const read=async(image,box)=>{
+    reads++;
+    const answer=answers.get(key(box));
+    assert.ok(answer,'unexpected read at '+key(box));
+    // Captions of another language or kind fit no better than each other.
+    return (lang,kind)=>(answer[kind]||Object.values(answer)[0]).map(([id,score])=>({id,
+      score:kind in answer && (kind==='tag' || lang===(kind==='value'?'en':'zh-TW'))?score:-50}));
+  };
+  const pipeline=(mode,scan=GearScan)=>require('../gear-pipeline')({GearScan:scan,GearOCR:o,GearRec,names:d,bank:{},read,getMode:()=>mode});
+  // What the template matcher made of the screen is discarded.
+  const fake=()=>({lang:'en',cards:[{top:700,slot:'',tags:[null,null,null],stats:[{type:'s',value:'10'},null,null],skills:[null,null,null]}]});
+  let result=await pipeline('auto').supplement(image,fake());
+  assert.equal(result.lang,'zh-TW');
+  assert.equal(result.feather,true);
+  assert.equal(result.cards.length,1);
+  let card=result.cards[0];
+  assert.equal(card.full,true);
+  assert.equal(card.slot,'手繩');
+  assert.deepEqual(card.tags,['20020001','20010012',null]);
+  assert.deepEqual(card.stats,[{type:'h',value:'25'},{type:'a',value:'60'},null]);
+  // The second effect is neither cyan nor slate: pending, never read.
+  assert.deepEqual(card.skills.map(s=>s && s.id),['30010102','',null]);
+  const warnings=[];
+  await pipeline('auto').scanPanels(image,w=>warnings.push(w));
+  assert.deepEqual(warnings,['羽毛結果只讀右欄的新結果。']);
+  // Two screens in one picture: only the first is read.
+  const stacked=place([{image,x:0,y:0},{image,x:0,y:image.height}],{width:image.width,height:2*image.height});
+  warnings.length=0;
+  result=await pipeline('auto').scanPanels(stacked,w=>warnings.push(w));
+  assert.equal(result.cards.length,1);
+  assert.deepEqual(warnings,['羽毛結果只讀右欄的新結果。','圖中有 2 個羽毛結果，只讀了第一個，其餘請分開匯入。']);
+  // A stat read only in part stays pending as a whole: its row may be empty.
+  answers.set(key(layout.stats[1].value),{value:[['60',0],['50',0]]});
+  result=await pipeline('auto').supplement(image,fake());
+  assert.deepEqual(result.cards[0].stats,[{type:'h',value:'25'},{type:'',value:''},null]);
+  // A stat row neither filled nor empty is not read.
+  answers.delete(key(layout.stats[1].name));
+  answers.delete(key(layout.stats[1].value));
+  paint(layout.stats[1].name,[192,224,224]);
+  result=await pipeline('auto').supplement(image,fake());
+  assert.deepEqual(result.cards[0].stats,[{type:'h',value:'25'},{type:'',value:''},null]);
+  // The glyph checks are for Traditional Chinese only. A tag whose icon
+  // is unclear is not read.
+  paint(tagIcon(layout.tags[0]),[255,255,255]);
+  answers.delete(key(layout.tags[0]));
+  result=await pipeline('ja').supplement(image,fake());
+  assert.deepEqual(result.cards[0].tags,['','',null]);
+  // With templates only nothing is read; empty fields are still known.
+  reads=0;
+  result=await pipeline('off').supplement(image,fake());
+  assert.equal(reads,0);
+  assert.equal(result.lang,null);
+  card=result.cards[0];
+  assert.deepEqual([card.tags,card.stats,card.skills.map(s=>s && s.id)],
+    [['','',null],[{type:'',value:''},{type:'',value:''},null],['','',null]]);
+  warnings.length=0;
+  await pipeline('off').scanPanels(image,w=>warnings.push(w));
+  assert.deepEqual(warnings,['只用圖像範本時不讀羽毛結果，只標出顯示「--」的空欄，其餘請手動填寫或改用 OCR。']);
+  // Nothing is taken from the template matcher: not if OCR fails, nor on a
+  // screen cut too closely to read.
+  const broken=require('../gear-pipeline')({GearScan:{...GearScan,read:fake},GearOCR:o,GearRec,names:d,bank:{},
+    read:async()=>{throw Error('model');}});
+  warnings.length=0;
+  assert.equal(await broken.scanPanels(image,w=>warnings.push(w)),null);
+  assert.deepEqual(warnings,['OCR 未完成，無法讀取羽毛結果。model']);
+  reads=0;
+  warnings.length=0;
+  const right=cut(image,{x:image.width-650,y:0,w:650,h:image.height});
+  assert.equal(await pipeline('auto').supplement(right,fake()),null);
+  assert.equal(await pipeline('auto',{...GearScan,read:fake}).scanPanels(right,w=>warnings.push(w)),null);
+  assert.equal(reads,0);
+  assert.deepEqual(warnings,['第 1 欄像是羽毛結果，但截得不完整或與其他圖拼在一起。請單獨匯入完整截圖，需包含標籤、基礎能力、追加效果三個標題。']);
+});
+
+test('the gear detail dialog does not try glyph checks or the tier digit',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const bug=bugCrops.find(c=>c.name==='baha-22 蟲 tag');
+  const image=paste(blank(bug.width,200),bug),box={x:3,y:3,w:bug.width-6,h:bug.height-6};
+  const skills=Object.keys(d.skills).slice(0,2);
+  let checks=0;
+  const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>'zh-TW',
+    read:async()=>(lang,kind)=>kind==='tag'?bugRank(bug):skills.map((id,i)=>({id,score:-i})),
+    GearRec:{...GearRec,featherTier:async()=>{checks++;return '';}},
+    GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:100,w:200,h:30}],orange:()=>false,
+      dialog:()=>({tags:[{...box,filled:true}],stats:[]}),verifyTypeTag:(...args)=>{checks++;return o.verifyTypeTag(...args);},
+      verifyKantoTag:(...args)=>{checks++;return o.verifyKantoTag(...args);},verifyType:()=>{checks++;return '';}}});
+  const result=await supplement(image,null);
+  assert.equal(result.cards[0].tags[0],'');
+  // The effect is left open too, with the reader's two candidates.
+  assert.deepEqual([result.cards[0].skills[0].id,result.cards[0].skills[0].suggestions],['',skills]);
+  assert.equal(checks,0);
+});
+
+test('an open feather effect tries the tier digit, then the type glyph, on blue Traditional Chinese bars only',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  // The reader leaves the effect open: two tiers of one skill, cut off.
+  const ids=['30023202','30023203'];
+  const ranked=Object.assign(ids.map((id,i)=>({id,score:-6*i})),{tiers:true,clipped:true});
+  const run=async({mode='zh-TW',bar=cyan,orange=false,pattern=null,digit='',glyph=''}={})=>{
+    const {image,paint}=featherScreen();
+    const layout=o.feather(image);
+    for(const tag of layout.tags)paint(tagIcon(tag),slate);
+    for(const row of layout.stats)statRow(paint,row,yellow);
+    layout.skills.forEach((box,i)=>paint(box,i?slate:bar));
+    const calls=[];
+    const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>mode,read:async()=>()=>ranked,
+      GearRec:{...GearRec,featherTier:async(read,source,box,rank,skills,allowed)=>{
+        assert.deepEqual([box.x,box.y,rank,skills],[layout.skills[0].x,layout.skills[0].y,ranked,d.skills]);
+        assert.ok(ids.every(id=>allowed.includes(id)));
+        calls.push('digit');
+        return digit;
+      }},
+      GearOCR:{...o,orange:()=>orange,lookupCaption:()=>pattern,verifyType:()=>{calls.push('glyph');return glyph;}}});
+    const skill=(await supplement(image,null)).cards[0].skills[0];
+    return [calls.join(),skill.id,skill.source];
+  };
+  assert.deepEqual(await run({digit:ids[0]}),['digit',ids[0],'digit']);
+  assert.deepEqual(await run({glyph:ids[0]}),['digit,glyph',ids[0],'glyph']);
+  assert.deepEqual(await run(),['digit,glyph','',undefined]);
+  // A stored caption that looks alike may point to the same skill, not another.
+  assert.deepEqual(await run({pattern:{id:ids[0],same:false},digit:ids[0]}),['digit',ids[0],'digit']);
+  assert.deepEqual(await run({pattern:{id:ids[1],same:false},digit:ids[0],glyph:ids[0]}),['','',undefined]);
+  // An orange or violet bar, or another language: neither is tried.
+  assert.deepEqual(await run({orange:true,digit:ids[0],glyph:ids[0]}),['','',undefined]);
+  assert.deepEqual(await run({bar:violet,digit:ids[0],glyph:ids[0]}),['','',undefined]);
+  assert.deepEqual(await run({mode:'ja',digit:ids[0],glyph:ids[0]}),['','',undefined]);
+});
+
+test('team cards re-read only an empty Traditional Chinese stat value the reader left open',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const image=blank(923,220),open=[{id:'15',score:0},{id:'75',score:-.5}];
+  const run=async(lang,value,retry)=>{
+    let calls=0;
+    const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>lang,read:async()=>()=>open,
+      GearRec:{...GearRec,retryValue:async(read,source,box,language,ranked,rolls)=>{
+        assert.deepEqual([box,language,ranked,rolls],[o.valueBox(image,0,0),lang,open,GearRec.values('胸針','v')]);
+        calls++;
+        return retry;
+      }},GearOCR:{...o,lines:()=>[]}});
+    const card={top:0,slot:'胸針',tags:[],stats:[{type:'v',value}],skills:[]};
+    const result=await supplement(image,{lang,cards:[card]});
+    return [calls,result.cards[0].stats[0].value];
+  };
+  assert.deepEqual(await run('zh-TW','','15'),[1,'15']);
+  assert.deepEqual(await run('zh-TW','',''),[1,'']);
+  // A value the template matcher gave is kept, and other languages are not
+  // re-read.
+  assert.deepEqual(await run('zh-TW','20','15'),[0,'20']);
+  assert.deepEqual(await run('ja','','15'),[0,'']);
+});
+
+test('a single type plaque needs a matching glyph and a clear OCR lead',()=>{
+  const water=glyphCells('水'),tags={a:{'zh-TW':'水'},b:{'zh-TW':'冰'}};
+  let seed=1;
+  const noise=water.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  const check=(cells,id='a',score=3)=>{
+    const {image,box}=lettering({width:248,tag:true,glyphs:[cells],left:110});
+    return o.verifyTypeTag(image,box,[{id,score},{id:id==='a'?'b':'a',score:0}],tags);
+  };
+  assert.equal(check(water),'a');
+  assert.equal(check(water,'a',2),'a');
+  assert.equal(check(water,'a',1.99),'');
+  assert.equal(check(water,'b'),'');
+  // Matches 水 at .68 and nothing else above .33: just enough. At .665 it
+  // is too weak.
+  assert.equal(check(blend(water,noise,.49)),'a');
+  assert.equal(check(blend(water,noise,.48)),'');
+  // Matches 水 at .95 but 冰 at .66: too close to settle. With 冰 at .64
+  // it is clear enough.
+  assert.equal(check(blend(water,glyphCells('冰'),.7)),'');
+  assert.equal(check(blend(water,glyphCells('冰'),.72)),'a');
+});

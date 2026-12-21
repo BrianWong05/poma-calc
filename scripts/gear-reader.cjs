@@ -6,12 +6,12 @@ const ort = require("onnxruntime-web"),
   { vocab, model } = require("../data/gear-rec-model.js");
 const reader = GearRec.reader(vocab, names);
 let session;
-module.exports = async function read(image, box) {
+module.exports = async function read(image, box, variant) {
   ort.env.wasm.numThreads = 1;
   session ??= await ort.InferenceSession.create(Buffer.from(model, "base64"), {
     executionProviders: ["wasm"],
   });
-  const input = GearRec.input(image, box);
+  const input = GearRec.input(image, box, variant);
   const output = (
     await session.run({
       [session.inputNames[0]]: new ort.Tensor("float32", input.data, [1, 3, 48, input.width]),

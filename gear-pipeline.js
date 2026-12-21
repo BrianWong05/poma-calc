@@ -1,0 +1,243 @@
+// Shared by browser imports and Node evaluations. The caller supplies the OCR backend.
+function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()=>'auto'}){
+  // Glyph checks for Traditional Chinese tags the OCR could not settle.
+  const verifyTag=(image,box,ranked)=>GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
+    GearOCR.verifyKantoTag(image,box,ranked,names.tags);
+  async function supplement(image,result){
+    const mode=getMode();
+    const templatesOnly=mode==='off';
+    // A feather result screen replaces whatever result the caller passes.
+    // One cropped too closely has no reliable field positions.
+    const feather=GearOCR.feather(image);
+    if(feather?.incomplete)return null;
+    const comparison=feather?[]:GearOCR.comparisonRows(image);
+    const lines=GearOCR.lines(image);
+    // A cropped single card can lose its mint header and still have readable effects.
+    const strip=!result && image.height<image.width*.45 && lines.length<=3;
+    // An unclear feather effect is not read at all.
+    const detail=feather?feather.skills.map(box=>box.filled && box):comparison.length?comparison:
+      (strip || lines.some(b=>b.violet))?lines:lines.filter(b=>b.x<image.width*.23);
+    // The right language's best caption scores far above any caption of another.
+    async function language(boxes,kind='skill'){
+      const scores={'zh-TW':0,ja:0,en:0};
+      for(const box of boxes){
+        const rank=await read(image,box);
+        for(const lang in scores)scores[lang]+=rank(lang,kind)[0].score;
+      }
+      return Object.keys(scores).reduce((a,b)=>scores[b]>scores[a]?b:a);
+    }
+    if(feather){
+      // Only the new roll is read. A field shown as -- is empty.
+      const shown=list=>list.filter(box=>box.filled);
+      const effects=shown(feather.skills),tags=shown(feather.tags),stats=shown(feather.stats).map(row=>row.name);
+      const lang=mode!=='auto'?mode:effects.length?await language(effects.slice(0,2)):
+        tags.length?await language(tags.slice(0,2),'tag'):await language(stats.slice(0,2),'stat');
+      result={lang:templatesOnly?null:lang,feather:true,unread:feather.others,cards:[{top:0,full:true,slot:'',
+        tags:feather.tags.map(box=>box.filled===false?null:''),
+        stats:feather.stats.map(row=>row.filled===false?null:{type:'',value:''}),
+        skills:feather.skills.map(box=>box.filled===false?null:{id:''})}]};
+    }
+    else if(detail.length>0 && detail.length<=3 && (comparison.length || !result || result.cards.length===1)){
+      let lang=mode==='auto'?await language(detail.slice(0,2)):mode;
+      if(templatesOnly){
+        const hashes=detail.map(box=>GearOCR.caption(image,box)).filter(Boolean);
+        const matches=Object.entries(bank.captions||{}).filter(([,ref])=>
+          Object.values(ref).some(list=>list.some(hash=>hashes.includes(hash))));
+        if(matches.length!==1)return result;
+        lang=matches[0][0];
+      }
+      // A detail screen has no team card. Keep all unobserved fields
+      // pending, including the slot, rather than exporting empty gear.
+      result={lang,cards:[{top:0,full:true,slot:'',tags:['','',''],
+        stats:Array.from({length:3},()=>({type:'',value:''})),
+        skills:Array.from({length:3},()=>({id:''}))}]};
+    }
+    if(!result)return null;
+    let lang=mode==='auto'||templatesOnly?result.lang:mode;
+    if(!result.cards[0].full){
+      if(mode==='auto'){
+        const rows=result.cards.flatMap(c=>c.skills.map((x,i)=>x && GearOCR.rowBox(image,c.top,i))).filter(Boolean);
+        if(rows.length)lang=await language(rows.slice(0,3));
+      }
+      if(lang!==result.lang)result=GearScan.read(image,bank,names,lang);
+    }
+    result.lang=lang;
+    const dialog=templatesOnly?null:feather || (result.cards[0].full && !comparison.length && !strip &&
+      !lines.some(b=>b.violet) && GearOCR.dialog(image,detail));
+    if(dialog){
+      const card=result.cards[0],rows=[];
+      // The feather screen prints values without a plus sign, as English does.
+      const digits=feather?'en':lang;
+      for(const [i,row] of dialog.stats.entries()){
+        if(row.filled===false)card.stats[i]=null;
+        if(!row.filled)continue;
+        const rank=await read(image,row.value);
+        rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),candidates:rank(digits,'value')});
+      }
+      // The title is a name the player can change, so the stats tell the slot.
+      card.slot=GearRec.rankedSlot(rows);
+      for(const {i,rank,type} of rows){
+        const value=GearRec.settle(rank(digits,'value',GearRec.values(card.slot,type)||undefined));
+        // A feather stat read only in part may come from a row that is
+        // really empty, so it stays pending as a whole.
+        card.stats[i]=feather && !(type && value)?{type:'',value:''}:{type,value};
+      }
+      for(const [i,box] of dialog.tags.entries()){
+        if(box.filled===false)card.tags[i]=null;
+        if(!box.filled)continue;
+        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
+        // The glyph checks have been tried on feather screens, not on the dialog.
+        card.tags[i]=id || (feather && lang==='zh-TW'?verifyTag(image,box,ranked):'');
+      }
+    }
+    for(const card of result.cards){
+      if(card.full||templatesOnly)continue;
+      for(const [i,stat] of card.stats.entries()){
+        if(!stat)continue;
+        // Duplicate icons can result from a near match between the two blue tiles.
+        if(!stat.type || card.stats.slice(0,i).some(prev=>prev?.type===stat.type)){
+          const type=GearOCR.statIcon(image,card.top,i);
+          stat.type=type && !card.stats.some(other=>other!==stat && other?.type===type)?type:'';
+        }
+        // Special Defense follows Defense on pins. A pale shield can look
+        // like the Sp. Atk spiral in a compressed image.
+        if(stat.type==='s' && card.slot==='胸針' && card.stats.some(t=>t?.type==='d') &&
+           GearOCR.statIcon(image,card.top,i)==='r')stat.type='r';
+      }
+      const shown=card.stats.filter(Boolean);
+      GearRec.types(card.slot,shown.map(stat=>stat.type)).forEach((type,i)=>shown[i].type=type);
+      for(const [i,stat] of card.stats.entries()){
+        if(!stat)continue;
+        // Image decoders differ enough to turn a template value into another
+        // valid number, so a value the reader settles on wins. One it only
+        // contradicts stays pending.
+        const box=GearOCR.valueBox(image,card.top,i);
+        const rank=await read(image,box);
+        let ranked=rank(lang,'value');
+        // A slot rolls only some values for each stat, which rules out
+        // look-alikes such as 100 for 10. A best guess outside them means the
+        // slot or the stat was misread, so the limit does not apply.
+        const rolls=GearRec.values(card.slot,stat.type);
+        if(rolls?.includes(ranked[0].id)){
+          ranked=rank(lang,'value',rolls);
+          if(!rolls.includes(stat.value))stat.value='';
+        }
+        let settled=GearRec.settle(ranked);
+        if(!settled && !stat.value && lang==='zh-TW'){
+          settled=await GearRec.retryValue(read,image,box,lang,ranked,rolls);
+        }
+        if(settled || !stat.value)stat.value=settled;
+        else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
+      }
+      if(!card.slot)card.slot=GearRec.slot(shown);
+    }
+    for(const card of result.cards){
+      const scale=image.width/923;
+      for(let i=0;i<3;i++){
+        const item=card.skills[i];
+        if(!item||item.id)continue;
+        const box=card.full?detail[i]:lines.find(b=>Math.abs(b.y+b.h/2-card.top-(84+i*48)*scale)<20*scale);
+        const row=!card.full && GearOCR.rowBox(image,card.top,i);
+        const region=box || row;
+        if(!region)continue;
+        // Similar layouts often differ by only a condition or a single digit.
+        // Only an exact caption is authoritative. Rank other matches for review.
+        let pattern=GearOCR.lookupCaption(GearOCR.caption(image,region),bank.captions?.[lang]);
+        if(pattern?.same){
+          item.id=pattern.id;
+          item.source='caption';
+          continue;
+        }
+        let ranked=[];
+        const orange=card.full?GearOCR.orange(image,region):item.orange;
+        const allowed=id=>region.violet || names.skills[id].isBest===orange;
+        if(!templatesOnly){
+          // A detected cyan region can include a padlock, so cards use the fixed row.
+          const area=row || region;
+          // The detected bar can omit pixels that are present in the OCR crop.
+          // Conflicting templates must not authorise a retry.
+          let conflict=false;
+          if(area!==region && (area.x!==region.x || area.y!==region.y || area.w!==region.w || area.h!==region.h || !!area.violet!==!!region.violet)){
+            const fixed=GearOCR.lookupCaption(GearOCR.caption(image,area),bank.captions?.[lang]);
+            conflict=!!(fixed && pattern && pattern.id!==fixed.id);
+            if(fixed)pattern=conflict?null:fixed;
+          }
+          const ids=Object.keys(names.skills).filter(allowed);
+          const resolved=await GearRec.resolve(read,image,area,lang,'skill',ids,pattern);
+          ranked=resolved.ranked;
+          item.id=resolved.id;
+          if(!item.id && feather && lang==='zh-TW' && !orange && !region.violet &&
+             (!pattern || pattern.id===ranked[0].id)){
+            item.id=await GearRec.featherTier(read,image,area,ranked,names.skills,ids);
+            if(item.id)item.source='digit';
+          }
+          if(!item.id && lang==='zh-TW' && (!card.full || (feather && !orange)) && !region.violet && !conflict &&
+             (!pattern || pattern.id===ranked[0].id)){
+            item.id=GearOCR.verifyType(image,area,orange,ranked,names.skills);
+            if(item.id)item.source='glyph';
+          }
+          // An orange effect is always the highest tier of its skill, so the
+          // condition settles a percentage that is not visible. A blue effect
+          // can be any lower tier: its tiers tie and it stays pending.
+          if(item.id && ranked.clipped && orange && !region.violet)item.source='orange';
+        }
+        if(!item.id)item.suggestions=[...new Set([...(ranked.length?GearRec.near(ranked):[]),
+          ...(pattern?[pattern.id]:[]),...(item.suggestions||[])])].filter(allowed);
+      }
+      if(card.full||templatesOnly)continue;
+      for(let i=0;i<3;i++){
+        if(card.tags[i]!=='')continue;
+        const box=GearOCR.tagBox(image,card.top,i);
+        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
+        card.tags[i]=id || (lang==='zh-TW'?verifyTag(image,box,ranked):'');
+      }
+    }
+    return result;
+  }
+
+  async function scanPanels(image,warn=()=>{}){
+    const cards=[],langs=new Set();
+    const parts=GearScan.panels(image);
+    if(parts[0].clipped)warn('拼圖缺少部位及技能末端，已分格，請逐件核對所有欄位。');
+    for(const [i,part] of parts.entries()){
+      if(part.clipped){
+        for(const row of GearScan.gridRows(part))cards.push({...row,left:part.left,width:part.width,
+          clipped:true,slot:'',tags:['','',''],stats:Array.from({length:3},()=>({type:'',value:''})),
+          skills:Array.from({length:3},()=>({id:''}))});
+        continue;
+      }
+      let result;
+      // The template matcher takes a feather screen for a team card, so its
+      // reading is never used there, even if OCR fails.
+      const feather=GearOCR.feather(part);
+      if(feather?.incomplete){
+        warn('第 '+(i+1)+' 欄像是羽毛結果，但截得不完整或與其他圖拼在一起。請單獨匯入完整截圖，需包含標籤、基礎能力、追加效果三個標題。');
+        continue;
+      }
+      if(!feather)try{result=GearScan.read(part,bank,names);}catch{}
+      try{result=await supplement(part,result);}catch(e){
+        warn((feather?'OCR 未完成，無法讀取羽毛結果。':'OCR 未完成，請核對範本結果。')+e.message);
+      }
+      if(!result){
+        if(!feather)warn('第 '+(i+1)+' 欄無法辨識，請單獨匯入。');
+        continue;
+      }
+      if(result.feather){
+        warn(result.lang?'羽毛結果只讀右欄的新結果'+(result.cards[0].slot?'。':'，請手動確認部位。'):
+          '只用圖像範本時不讀羽毛結果，只標出顯示「--」的空欄，其餘請手動填寫或改用 OCR。');
+        if(result.unread)warn('圖中有 '+(result.unread+1)+' 個羽毛結果，只讀了第一個，其餘請分開匯入。');
+      }
+      else if(result.cards[0].full && !result.cards[0].slot)warn('詳情／羽毛結果只讀技能，請手動確認部位、標籤、數值和空欄。');
+      langs.add(result.lang);
+      for(const card of result.cards){
+        Object.assign(card,{width:part.width,left:part.left||0,lang:result.lang});
+        cards.push(card);
+      }
+    }
+    if(!cards.length)return null;
+    return {cards,lang:langs.size===1?[...langs][0]:null};
+  }
+
+  return {supplement,scanPanels};
+}
+if(typeof module!=='undefined')module.exports=createGearPipeline;

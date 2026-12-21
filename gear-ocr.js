@@ -232,6 +232,384 @@ const GearOCR=(()=>{
     return {tags:[0,1,2].map(i=>({...tag(i),filled:filled(tag(i),white)})),
       stats:[0,1,2].map(i=>({name:name(i),value:box(.86,1.04,-.4755+.1015*i,.07),filled:filled(name(i),yellow)}))};
   }
-  return {orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,lines};
+  // The feather result screen shows the gear before a roll on the left and
+  // after it on the right, under three section headers: tags, stats and
+  // effects. The headers are dark bars of one width W. On every screenshot
+  // seen, full phone screens and crops alike, the second and the third lie
+  // .370W and .400W below the one before, and each field sits at a fixed
+  // offset from its header. Returns the right column's boxes, each filled
+  // true, false (an empty "--" field) or null when unclear, and how many
+  // more such screens the picture holds. A screen cropped too closely to
+  // place its fields gives {incomplete:true}; any other picture gives null.
+  function feather(image){
+    const {width:w,height:h,data}=image;
+    const teal=i=>data[i]<120 && data[i+1]>=80 && data[i+1]<=175 && data[i+2]>=95 && data[i+2]<=200 &&
+      data[i+2]-data[i]>35 && data[i+1]-data[i]>30;
+    const light=i=>data[i]>130 && data[i+1]>175 && data[i+2]>175;
+    // A header row is teal from end to end apart from its caption. Each end
+    // meets the light panel, or the edge of a picture cropped there.
+    const rows=[];
+    for(let y=0;y<h;y++){
+      const runs=[];
+      for(let x=0,end=-9;x<w;x++){
+        if(!teal(4*(y*w+x)))continue;
+        if(x-end>3)runs.push([x,x]);else runs[runs.length-1][1]=x;
+        end=x;
+      }
+      const long=runs.filter(([a,b])=>b-a>=w*.08);
+      if(!long.length)continue;
+      const L=long[0][0],R=long.at(-1)[1];
+      const covered=runs.reduce((sum,[a,b])=>sum+(a>=L && b<=R?b-a+1:0),0);
+      if(R-L<w*.25 || covered<(R-L)*.6)continue;
+      const left=L>=3 && light(4*(y*w+L-3)),right=R+3<w && light(4*(y*w+R+3));
+      rows[y]={L,R,closed:left && right,open:(left || L<3) && (right || R+3>=w)};
+    }
+    // The rows of a header share their ends. A row or two can fail where an
+    // edited picture blurs the rounded ends. Where a crop cuts through a
+    // caption only the other end holds, and two screens side by side make
+    // the header twice as wide but no taller.
+    const bands=kind=>{
+      const loose=kind==='open';
+      const found=[];
+      let band=null,missed=0;
+      const close=()=>{
+        if(band && band.bottom-band.top+1>=(loose?w*.01:(band.R-band.L)*.03))found.push({y:(band.top+band.bottom)/2,L:band.L,R:band.R});
+        band=null;
+        missed=0;
+      };
+      for(let y=0;y<h;y++){
+        const row=rows[y]?.[kind] && rows[y];
+        const near=end=>Math.abs(row[end]-band.last[end])<=4;
+        if(row && band && (loose?near('L') || near('R'):near('L') && near('R'))){
+          Object.assign(band,{last:row,bottom:y,L:Math.min(band.L,row.L),R:Math.max(band.R,row.R)});
+          missed=0;
+          continue;
+        }
+        if(!row && band && ++missed<=2)continue;
+        close();
+        if(row)band={last:row,top:y,bottom:y,L:row.L,R:row.R};
+      }
+      close();
+      return found;
+    };
+    const same=(a,b)=>Math.abs(b.L-a.L)<=(a.R-a.L)*.01 && Math.abs(b.R-a.R)<=(a.R-a.L)*.01;
+    // Fields lie at fixed fractions of the header's width.
+    const place=(head,y,height,from,to)=>{
+      const W=head.R-head.L;
+      return {x:Math.round(head.L+from*W),y:Math.round(y-height*W/2),w:Math.round((to-from)*W),h:Math.round(height*W)};
+    };
+    const share=(area,test)=>{
+      if(!inside(image,area))return NaN;
+      let count=0;
+      for(let j=area.y;j<area.y+area.h;j++)for(let i=area.x;i<area.x+area.w;i++){
+        const k=4*(j*w+i);
+        if(test(data[k],data[k+1],data[k+2]))count++;
+      }
+      return count/(area.w*area.h);
+    };
+    // Other dark bars may lie between the headers.
+    const triples=(list,fits)=>list.flatMap((a,i)=>list.slice(i+1).flatMap((b,j)=>
+      list.slice(i+j+2).filter(c=>same(a,b) && same(a,c) && fits(a,b,c)).map(c=>[a,b,c])));
+    const screens=triples(bands('closed'),(a,b,c)=>{
+      const W=a.R-a.L;
+      return Math.abs(b.y-a.y-.370*W)<=.008*W && Math.abs(c.y-b.y-.400*W)<=.008*W;
+    });
+    if(!screens.length){
+      // A crop that cuts the panel's sides leaves the ratio of the gaps.
+      const open=bands('open');
+      const cut=triples(open,(a,b,c)=>{
+        const W=a.R-a.L,gap=c.y-b.y,ratio=(b.y-a.y)/gap;
+        return ratio>.89 && ratio<.96 && gap>=.12*W && gap<=1.2*W;
+      });
+      // One that drops the tags header leaves the stats header .400W above
+      // the effects header, as on the detail dialog. Only this screen
+      // shows each stat row in two yellow columns with a gap between.
+      const yellow=(r,g,b)=>r>150 && g>150 && (r+g)/2-b>50;
+      const split=(a,b)=>{
+        const W=a.R-a.L;
+        return same(a,b) && Math.abs(b.y-a.y-.400*W)<=.008*W && [0,1,2].every(i=>{
+          const y=a.y+(.1052+.0825*i)*W,part=(from,to)=>share(place(a,y,.02,from,to),yellow);
+          return part(.1,.4)>.5 && part(.47,.52)<.1 && part(.6,.82)>.5;
+        });
+      };
+      return cut.length || open.some((a,i)=>open.slice(i+1).some(b=>split(a,b)))?{incomplete:true}:null;
+    }
+    // Further screens lie wholly below, above or beside the first.
+    const apart=(s,t)=>s[0].y>t[2].y || s[2].y<t[0].y || s[0].L>t[0].R || s[0].R<t[0].L;
+    const kept=[];
+    for(const s of screens)if(kept.every(t=>apart(s,t)))kept.push(s);
+    const [a,b,c]=kept[0],W=a.R-a.L;
+    const box=(y,height,from,to)=>place(a,y,height,from,to);
+    // The median colour of an area's light pixels leaves out its lettering.
+    const background=area=>{
+      if(!inside(image,area))return null;
+      const channels=[[],[],[]];
+      for(let j=area.y;j<area.y+area.h;j++)for(let i=area.x;i<area.x+area.w;i++){
+        const k=4*(j*w+i);
+        if(data[k]>140 && data[k+1]>140)for(const n of [0,1,2])channels[n].push(data[k+n]);
+      }
+      return channels[0].length*2>=area.w*area.h?channels.map(list=>list.sort((p,q)=>p-q)[list.length>>1]):null;
+    };
+    // An empty field is slate grey, a tag icon is coloured and an effect
+    // sits on a cyan or violet bar.
+    const slate=(r,g,b)=>r>=110 && r<=180 && g-r>=25 && g-r<=70 && b-g>=5 && b-g<=35;
+    const vivid=(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)>70;
+    const cyan=(r,g,b)=>g>156 && b>180 && g-r>90 && b-r>110,violet=(r,g,b)=>b>185 && b-g>55 && b-r>48 && g>72;
+    return {
+      others:kept.length-1,
+      tags:[0,1,2].map(i=>{
+        const y=a.y+(.0973+.0746*i)*W,icon=box(y,.03,.56,.59);
+        return {...box(y,.046,.598,.97),filled:share(icon,vivid)>.4?true:share(icon,slate)>.6?false:null};
+      }),
+      stats:[0,1,2].map(i=>{
+        const y=b.y+(.1052+.0825*i)*W,value=box(y,.056,.83,.97);
+        // A stat row is yellow with its value on a paler cell, and an empty
+        // row is one even yellow. Comparing the two cells still holds when
+        // an edit makes the whole picture lighter or duller.
+        const label=background(box(y,.056,.71,.822)),cell=background(value);
+        const contrast=label && cell && (label[0]+label[1])/2-label[2]>40?cell[2]-label[2]:NaN;
+        return {name:box(y,.056,.611,.822),value,filled:contrast>30?true:Math.abs(contrast)<10?false:null};
+      }),
+      skills:[0,1,2].map(i=>{
+        const bar=box(c.y+(.107+.101*i)*W,.0528,.545,.974),blue=share(bar,cyan),purple=share(bar,violet);
+        return {...bar,violet:purple>blue,filled:blue+purple>.2?true:share(bar,slate)>.6?false:null};
+      }),
+    };
+  }
+  const glyphs=typeof module!=='undefined'?require('./data/gear-glyphs'):gearGlyphs;
+  const tagGlyphs=typeof module!=='undefined'?require('./data/gear-tag-glyphs'):gearTagGlyphs;
+  // Ink that varies less than this (standard deviation, 0-255 scale) is
+  // background, not a letter.
+  const INK_SPREAD=15;
+  const inside=(image,{x,y,w,h})=>x>=0 && y>=0 && x+w<=image.width && y+h<=image.height;
+  // Mean-centred reference pixels and their vector length, for correlation.
+  const references={};
+  function reference(letter,size){
+    const key=letter+size;
+    if(!references[key]){
+      const ref=Array.from(glyphs[letter][size],c=>parseInt(c,16));
+      const mean=ref.reduce((a,b)=>a+b)/ref.length;
+      const values=ref.map(v=>v-mean);
+      references[key]={values,norm:Math.sqrt(values.reduce((a,b)=>a+b*b,0))};
+    }
+    return references[key];
+  }
+  // Compare the first glyph of a centred Traditional Chinese type caption.
+  // Colour separation removes the white outline around orange lettering.
+  function glyphScores(image,box,orange){
+    const {x,y,w,h}=box;
+    const size=Math.round(w*20/442);
+    if(size<7 || size>14 || !inside(image,box))return [];
+    const ink=(i,j)=>{
+      const k=4*((y+j)*image.width+x+i);
+      return Math.max(0,orange?image.data[k]-image.data[k+1]-12:image.data[k]-95);
+    };
+    let left=Math.ceil(w*.06);
+    for(;left<w*.32;left++){
+      let count=0;
+      for(let j=1;j<h-2;j++)if(ink(left,j)>35)count++;
+      if(count>=2)break;
+    }
+    if(left>=w*.32)return [];
+    const scores=[];
+    for(const letter of Object.keys(glyphs)){
+      const {values:ref,norm}=reference(letter,size),n=ref.length;
+      let best=0;
+      for(let dx=-1;dx<=1;dx+=.5)for(let dy=1;dy+size<h;dy+=.5){
+        let sum=0,sq=0,dot=0;
+        for(let i=0;i<n;i++){
+          // Half-pixel alignment compensates for resampling in small screenshots.
+          const u=left+dx+i%size,t=dy+Math.floor(i/size);
+          const a=Math.floor(u),b=Math.floor(t),c=Math.ceil(u),d=Math.ceil(t);
+          const v=(ink(a,b)+ink(a,d)+ink(c,b)+ink(c,d))/4;
+          sum+=v;sq+=v*v;dot+=v*ref[i];
+        }
+        const variance=sq-sum*sum/n;
+        if(variance>n*INK_SPREAD**2)best=Math.max(best,dot/(norm*Math.sqrt(variance)));
+      }
+      scores.push({letter,score:best});
+    }
+    return scores.sort((a,b)=>b.score-a.score);
+  }
+  // Large blue skill bars and white tag plaques have opposite contrast.
+  // Isolate the first character, average it into 14x14 blocks and compare it
+  // with the same reference set. Use this for blue skill bars and tags.
+  // For single-character tags check the OCR leader against all type glyphs.
+  function matchesGlyph(image,box,tag,letter,lead){
+    const {x,y,w,h}=box;
+    // Smaller skill bars are left to the sliding comparison in glyphScores.
+    // A tag plaque is checked down to 24 px, the smallest size tried: its
+    // one glyph stays clear on screenshots resized to half their width.
+    // The glyph itself must still be 14 px wide and high to be compared
+    // (see below), which at 24 px depends on how the resizing falls.
+    if(h<(tag?24:32) || !inside(image,box))return false;
+    // Lettering is dark on white plaques and light on blue bars. Above 45
+    // counts as lettering rather than background or blur.
+    const ink=(i,j)=>{
+      const red=image.data[4*((y+j)*image.width+x+i)];
+      return Math.max(0,tag?210-red:red-120);
+    };
+    // Skip the top and bottom edges of the plaque or bar.
+    const above=Math.floor(h*.1),below=h*.91;
+    const marked=i=>{
+      for(let j=above;j<below;j++)if(ink(i,j)>45)return true;
+      return false;
+    };
+    // A one-glyph tag sits in the middle half of its plaque, clear of the
+    // plaque's edges. A skill caption can start right after the bar's light
+    // left edge, so scanning begins at the first empty column after that
+    // edge: starting further in could skip the first glyph and read the
+    // second, as in 玉蟲領域時.
+    let start=Math.round(w*.25);
+    const end=w-Math.round(w*(tag?.25:.09));
+    if(!tag){
+      start=0;
+      while(start<w*.03 && marked(start))start++;
+      if(start>=w*.03)return false;
+    }
+    let left=w,right=0,top=h,bottom=0;
+    for(let j=above;j<below;j++)for(let i=start;i<end;i++){
+      if(ink(i,j)<=45)continue;
+      left=Math.min(left,i);right=Math.max(right,i+1);
+      top=Math.min(top,j);bottom=Math.max(bottom,j+1);
+    }
+    // Glyphs are square and fill about half the height. A tag must be a
+    // single glyph; a skill's first glyph is followed by the rest of its
+    // caption, at least six glyphs long and starting in the left third.
+    const height=bottom-top,width=tag?right-left:height;
+    if(height<h*.42 || height>h*.75 || width<height*.8 || width>height*1.2 ||
+       (!tag && (left>w*.32 || right-left<height*6)))return false;
+    const values=new Float32Array(196);
+    for(let j=0;j<14;j++)for(let i=0;i<14;i++){
+      let count=0,sum=0;
+      for(let v=Math.round(j*height/14);v<Math.round((j+1)*height/14);v++)
+        for(let u=Math.round(i*width/14);u<Math.round((i+1)*width/14);u++){
+          sum+=ink(left+u,top+v);count++;
+        }
+      values[j*14+i]=sum/count;
+    }
+    const mean=values.reduce((a,b)=>a+b)/196;
+    const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
+    // A tag glyph narrower than 14 columns leaves empty blocks, and NaN fails.
+    if(!(norm>=Math.sqrt(196)*INK_SPREAD))return false;
+    let target=0,other=0;
+    for(const key of Object.keys(glyphs)){
+      const ref=reference(key,14);
+      let dot=0;
+      for(let i=0;i<196;i++)dot+=(values[i]-mean)*ref.values[i];
+      const score=dot/(norm*ref.norm);
+      if(key===letter)target=score;
+      else other=Math.max(other,score);
+    }
+    // On the 41 tuning screenshots real 蟲 scored .73-.81 (7 tags, 4 blue
+    // skill bars) and no other glyph above .61 as 蟲 (84 tags, 17 blue
+    // bars). A 蟲 tag scores lower on a feather screen or in a resized or
+    // recompressed screenshot: .67-.81 on 27 real ones (20 feather, 7 team
+    // card), each at several sizes and JPEG qualities (plaques 24 to 70 px
+    // high), and always .16 or more above the next glyph. Of 293 other
+    // one-glyph tags in the same copies (209 feather, 84 team card) none
+    // scored above .61 as 蟲, and where 蟲 was the best match it led by .07
+    // at most.
+    if(letter==='蟲' && target>=(tag?.66:.72) && target-other>=.16)return true;
+    // Feather plaques can lose fine strokes. Require a larger separation
+    // from every competing shape and a clear OCR lead in this case.
+    return lead>=2 && target>=.68 && target-other>=.30;
+  }
+  function verifyTypeTag(image,box,ranked,tags){
+    if(ranked.length<2 || ranked.clipped || ranked[0].score-ranked[1].score<.25)return '';
+    const id=ranked[0].id;
+    const letter=tags[id]['zh-TW'];
+    return glyphs[letter] && matchesGlyph(image,box,true,letter,ranked[0].score-ranked[1].score)?id:'';
+  }
+  // On feather screens the OCR ranks 關都 first but leaves it pending,
+  // because 城都, which differs only in the first glyph, stays close behind.
+  // Averaged into 7x7 blocks, the first glyph of the caption tells the two
+  // apart: at that scale the parts of the glyph decide (the two posts of 門
+  // against 土 beside 成), not the details where the game's font differs
+  // from the reference font. It does not tell 關 or 城 from other glyphs.
+  const kantoRefs=['關','城'].map(letter=>{
+    const ref=Array.from(tagGlyphs[letter],c=>parseInt(c,16));
+    const mean=ref.reduce((a,b)=>a+b)/49,values=ref.map(v=>v-mean);
+    return {values,norm:Math.sqrt(values.reduce((a,b)=>a+b*b,0))};
+  });
+  // Correlation of the first glyph on a white plaque with 關 and with 城.
+  function kantoScores(image,box){
+    const {x,y,w,h}=box;
+    // Plaques under 20 px have not been checked and are left pending.
+    if(h<20 || !inside(image,box))return null;
+    const ink=(i,j)=>Math.max(0,210-image.data[4*((y+j)*image.width+x+i)]);
+    // The caption sits in the middle half, clear of the icon and the
+    // plaque's edges.
+    const above=Math.floor(h*.1),below=h*.91,start=Math.round(w*.25),end=w-start;
+    let left=w,right=0,top=h,bottom=0;
+    for(let j=above;j<below;j++)for(let i=start;i<end;i++){
+      if(ink(i,j)<=45)continue;
+      left=Math.min(left,i);right=Math.max(right,i+1);
+      top=Math.min(top,j);bottom=Math.max(bottom,j+1);
+    }
+    // Two square glyphs side by side, not cut by the scanned area.
+    const height=bottom-top,span=right-left;
+    if(height<h*.42 || height>h*.75 || span<height*1.8 || span>height*2.5 ||
+       left===start || right===end)return null;
+    // The first glyph ends at the last marked column before the middle.
+    let width=0;
+    for(let i=left;i<left+span/2;i++)for(let j=top;j<bottom;j++)if(ink(i,j)>45){width=i+1-left;break;}
+    const values=new Float32Array(49);
+    for(let j=0;j<7;j++)for(let i=0;i<7;i++){
+      let count=0,sum=0;
+      for(let v=Math.round(j*height/7);v<Math.round((j+1)*height/7);v++)
+        for(let u=Math.round(i*width/7);u<Math.round((i+1)*width/7);u++){
+          sum+=ink(left+u,top+v);count++;
+        }
+      values[j*7+i]=sum/count;
+    }
+    const mean=values.reduce((a,b)=>a+b)/49;
+    const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
+    if(!(norm>=7*INK_SPREAD))return null;
+    return kantoRefs.map(ref=>{
+      let dot=0;
+      for(let i=0;i<49;i++)dot+=(values[i]-mean)*ref.values[i];
+      return dot/(norm*ref.norm);
+    });
+  }
+  // Settle 關都 when the OCR's only close rival is 城都 and the first glyph
+  // is 關. Other tags are ruled out by the OCR itself: they trail by its
+  // settle margin of 4. A blurred 關 can look like 城 but no 城 has looked
+  // like 關, so 城都 is left to the OCR, which settled it on every
+  // screenshot seen.
+  function verifyKantoTag(image,box,ranked,tags){
+    if(ranked.length<3 || ranked.clipped || ranked[0].score-ranked[1].score<.25 ||
+       ranked[0].score-ranked[2].score<4)return '';
+    if(tags[ranked[0].id]['zh-TW']!=='關都' || tags[ranked[1].id]['zh-TW']!=='城都')return '';
+    const scores=kantoScores(image,box);
+    // On 39 real 關都 and 城都 plaques at least 32 px high, and 56 copies of
+    // them with other brightness, colours or padding, with the box off by up
+    // to 2 px, the true glyph scored .62 or more and the other at most .21.
+    // A 關 blurred by enlarging a smaller screenshot can score far lower; it
+    // is then left pending. On plaques 20 to 31 px high (34 real 關都 and
+    // 48 城都 feather tags, each resized to 24 widths from 510 to 800 px) no
+    // 城 scored above .21 as 關 or came within .37 of its score as 城. 關
+    // passed on 766 of the 816 copies, at .52 or more and .36 or more above
+    // 城. On the rest (16 at 530 px, all 34 at 740 px) 關 scored under .04
+    // and the tag stayed pending.
+    return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
+  }
+  function verifyType(image,box,orange,ranked,skills){
+    if(ranked.length<2 || ranked.clipped || ranked.tiers ||
+       ranked[0].score-ranked[1].score<.25)return '';
+    const text=skills[ranked[0].id]['zh-TW'];
+    if(!glyphs[text[0]] || !text.startsWith('屬性',1))return '';
+    // A leading glyph cannot establish the rest of the caption or its tier.
+    for(const candidate of ranked.slice(1)){
+      if(ranked[0].score-candidate.score>=4)break;
+      const alt=skills[candidate.id]['zh-TW'];
+      if(!glyphs[alt[0]] || alt[0]===text[0] || alt.slice(1)!==text.slice(1))return '';
+    }
+    if(!orange && matchesGlyph(image,box,false,text[0],ranked[0].score-ranked[1].score))return ranked[0].id;
+    const [best,next]=glyphScores(image,box,orange);
+    return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
+      ? ranked[0].id : '';
+  }
+  return {verifyTypeTag,verifyKantoTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;
