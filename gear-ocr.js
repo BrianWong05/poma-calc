@@ -377,6 +377,7 @@ const GearOCR=(()=>{
     };
   }
   const glyphs=typeof module!=='undefined'?require('./data/gear-glyphs'):gearGlyphs;
+  const tagGlyphs=typeof module!=='undefined'?require('./data/gear-tag-glyphs'):gearTagGlyphs;
   // Ink that varies less than this (standard deviation, 0-255 scale) is
   // background, not a letter.
   const INK_SPREAD=15;
@@ -505,6 +506,64 @@ const GearOCR=(()=>{
     const id=ranked[0].id;
     return tags[id]['zh-TW']==='蟲' && bugGlyph(image,box,true)?id:'';
   }
+  // 關都 and 城都 differ only in their first glyph, and the OCR leaves 關都
+  // pending because 城都 stays close behind. Average the first glyph of a
+  // two-glyph caption on a white plaque into 7x7 blocks: at that scale the
+  // parts of the glyph decide (the two posts of 門 against 土 beside 成),
+  // not the details where the game's font differs from the reference font.
+  function tagGlyphScores(image,box,letters){
+    const {x,y,w,h}=box;
+    // Below this height real 關 blurs into a block that looks more like 城.
+    if(h<32 || !inside(image,box))return null;
+    const ink=(i,j)=>Math.max(0,210-image.data[4*((y+j)*image.width+x+i)]);
+    // The caption sits in the middle half, clear of the icon and the
+    // plaque's edges.
+    const above=Math.floor(h*.1),below=h*.91,start=Math.round(w*.25),end=w-start;
+    let left=w,right=0,top=h,bottom=0;
+    for(let j=above;j<below;j++)for(let i=start;i<end;i++){
+      if(ink(i,j)<=45)continue;
+      left=Math.min(left,i);right=Math.max(right,i+1);
+      top=Math.min(top,j);bottom=Math.max(bottom,j+1);
+    }
+    // Two square glyphs side by side, not cut by the scanned area.
+    const height=bottom-top,span=right-left;
+    if(height<h*.42 || height>h*.75 || span<height*1.8 || span>height*2.5 ||
+       left===start || right===end)return null;
+    // The first glyph ends at the last marked column before the middle.
+    let width=0;
+    for(let i=left;i<left+span/2;i++)for(let j=top;j<bottom;j++)if(ink(i,j)>45){width=i+1-left;break;}
+    const values=new Float32Array(49);
+    for(let j=0;j<7;j++)for(let i=0;i<7;i++){
+      let count=0,sum=0;
+      for(let v=Math.round(j*height/7);v<Math.round((j+1)*height/7);v++)
+        for(let u=Math.round(i*width/7);u<Math.round((i+1)*width/7);u++){
+          sum+=ink(left+u,top+v);count++;
+        }
+      values[j*7+i]=sum/count;
+    }
+    const mean=values.reduce((a,b)=>a+b)/49;
+    const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
+    if(!(norm>=7*INK_SPREAD))return null;
+    return letters.map(letter=>{
+      const ref=Array.from(tagGlyphs[letter],c=>parseInt(c,16));
+      const refMean=ref.reduce((a,b)=>a+b)/49;
+      let dot=0,refNorm=0;
+      for(let i=0;i<49;i++){dot+=(values[i]-mean)*(ref[i]-refMean);refNorm+=(ref[i]-refMean)**2;}
+      return dot/(norm*Math.sqrt(refNorm));
+    });
+  }
+  // Settle the OCR's first choice when its only close rival is the tag that
+  // differs from it in the first glyph and that glyph agrees.
+  function verifyTagGlyph(image,box,ranked,tags){
+    if(ranked.length<3 || ranked.clipped || ranked[0].score-ranked[1].score<.25 ||
+       ranked[0].score-ranked[2].score<4)return '';
+    const [text,rival]=ranked.slice(0,2).map(r=>tags[r.id]['zh-TW']);
+    if(text.slice(1)!==rival.slice(1) || !tagGlyphs[text[0]] || !tagGlyphs[rival[0]])return '';
+    const scores=tagGlyphScores(image,box,[text[0],rival[0]]);
+    // On 95 real 關都 and 城都 plaques at least 32 px high, with the box off
+    // by up to 2 px, the true glyph scored .62 or more and the other at most .21.
+    return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
+  }
   function verifyType(image,box,orange,ranked,skills){
     if(ranked.length<2 || ranked.clipped || ranked.tiers ||
        ranked[0].score-ranked[1].score<.25)return '';
@@ -521,6 +580,6 @@ const GearOCR=(()=>{
     return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
       ? ranked[0].id : '';
   }
-  return {verifyBugTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
+  return {verifyBugTag,verifyTagGlyph,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;

@@ -250,6 +250,59 @@ test('team cards try Bug ink only on pending Traditional Chinese tags',async()=>
   }
 });
 
+// Real 關都 and 城都 plaques, stored like the Bug crops. baha-11 is a public
+// 關都 plaque large enough to settle; the private crops are 城都 plaques and a
+// 關都 plaque too small to tell from 城.
+const kantoCrops=require('./gear-kanto-crops.json');
+const tagId=text=>Object.keys(d.tags).find(id=>d.tags[id]['zh-TW']===text);
+// The OCR ranks the given tag first, its twin close behind and 一般 far back.
+const twinRank=(text,lead=3.4)=>[{id:tagId(text),score:0},
+  {id:tagId(text==='關都'?'城都':'關都'),score:-lead},{id:tagId('一般'),score:-15}];
+
+test('關都 and 城都 settle only when the first glyph agrees, at every small offset',()=>{
+  assert.deepEqual(kantoCrops.map(c=>[c.caption,c.height-6>=32]),
+    [['關都',true],['城都',true],['城都',true],['關都',false]]);
+  for(const crop of kantoCrops){
+    const image=paste(blank(crop.width,crop.height),crop);
+    const twin=crop.caption==='關都'?'城都':'關都';
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+      const box={x:3+dx,y:3+dy,w:crop.width-6,h:crop.height-6},at=`${crop.name} ${dx},${dy}`;
+      // A small 關 blurs into a block that looks more like 城: it stays pending.
+      assert.equal(o.verifyTagGlyph(image,box,twinRank(crop.caption),d.tags),
+        crop.height-6>=32?tagId(crop.caption):'',at);
+      assert.equal(o.verifyTagGlyph(image,box,twinRank(twin),d.tags),'',at);
+    }
+  }
+});
+
+test('the 關都 glyph does not settle clipped, close or unrelated readings',()=>{
+  const crop=kantoCrops[0],image=paste(blank(crop.width,crop.height),crop);
+  const check=rank=>o.verifyTagGlyph(image,{x:3,y:3,w:crop.width-6,h:crop.height-6},rank,d.tags);
+  const rank=twinRank('關都');
+  assert.equal(check(rank),rank[0].id);
+  assert.equal(check(Object.assign(twinRank('關都'),{clipped:true})),'');
+  assert.equal(check(twinRank('關都',.2)),'');
+  // A third reading this close is not settled by the first glyph.
+  assert.equal(check([rank[0],rank[1],{...rank[2],score:-3.9}]),'');
+  // 豐緣 differs from 關都 in both glyphs.
+  assert.equal(check([rank[0],{id:tagId('豐緣'),score:-3.4},rank[2]]),'');
+});
+
+test('team cards try the 關都 glyph only on pending Traditional Chinese tags',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const crop=kantoCrops[0],rank=twinRank('關都');
+  const image=paste(blank(crop.imageWidth,crop.height),crop,crop.x);
+  for(const lang of ['zh-TW','ja']){
+    const {supplement}=require('../gear-pipeline')({
+      GearScan,GearRec,names:d,bank:{},getMode:()=>lang,
+      read:async()=>()=>rank,GearOCR:{...o,lines:()=>[]}
+    });
+    const card={top:crop.top,slot:'',tags:['20010001','',null],stats:[],skills:[]};
+    const result=await supplement(image,{lang,cards:[card]});
+    assert.deepEqual(result.cards[0].tags,['20010001',lang==='zh-TW'?rank[0].id:'',null]);
+  }
+});
+
 // Plaques and bars drawn from the 14 x 14 glyph references, each cell
 // two pixels high and cellWidth wide. Ink is dark on white plaques and light
 // on blue bars, as the Bug check reads the red channel.
@@ -297,6 +350,38 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   // A skill caption runs on for at least six glyphs from the bar's left third.
   assert.equal(skill(3,20),'');
   assert.equal(skill(10,230),'');
+});
+
+test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
+  const ref=letter=>Array.from(require('../data/gear-tag-glyphs')[letter],c=>parseInt(c,16));
+  const kanto=ref('關'),johto=ref('城');
+  let seed=1;
+  const noise=kanto.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  // A white plaque with glyphs drawn from the 7 x 7 references, each cell
+  // four pixels high and cellWidth wide.
+  const tag=(glyphs,{cellWidth=4,left=86}={})=>{
+    const width=248,height=59,image=blank(width,height);
+    image.data.fill(255);
+    glyphs.forEach((cells,n)=>{
+      const x0=left+n*(7*cellWidth+4);
+      for(let j=0;j<28;j++)for(let i=0;i<7*cellWidth;i++){
+        const k=4*((15+j)*width+x0+i);
+        image.data.fill(210-cells[(j>>2)*7+Math.floor(i/cellWidth)]*12,k,k+3);
+      }
+    });
+    return o.verifyTagGlyph(image,{x:3,y:3,w:width-6,h:height-6},twinRank('關都'),d.tags);
+  };
+  assert.equal(tag([kanto,johto]),tagId('關都'));
+  // Matches 關 at .37: too weak to settle.
+  assert.equal(tag([blend(kanto,noise,.5),johto]),'');
+  // Matches 關 at .74 but 城 at .60: too close to settle.
+  assert.equal(tag([blend(kanto,johto,.6),johto]),'');
+  // One glyph, three glyphs, stretched glyphs or a caption running past the
+  // middle half of the plaque is not a two-glyph tag.
+  assert.equal(tag([kanto]),'');
+  assert.equal(tag([kanto,johto,kanto]),'');
+  assert.equal(tag([kanto,johto],{cellWidth:5}),'');
+  assert.equal(tag([kanto,johto],{left:60}),'');
 });
 
 // A feather result screen with the proportions of real ones: header bars of
@@ -551,7 +636,7 @@ test('feather screens read only the new roll and leave unclear fields unread',as
   assert.deepEqual(warnings,['第 1 欄像是羽毛結果，但截得不完整或與其他圖拼在一起。請單獨匯入完整截圖，需包含標籤、基礎能力、追加效果三個標題。']);
 });
 
-test('the gear detail dialog does not try Bug ink on its tags',async()=>{
+test('the gear detail dialog does not try glyph checks on its tags',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   const bug=bugCrops.find(c=>c.name==='baha-22 蟲 tag');
   const image=paste(blank(bug.width,200),bug),box={x:3,y:3,w:bug.width-6,h:bug.height-6};
@@ -560,7 +645,8 @@ test('the gear detail dialog does not try Bug ink on its tags',async()=>{
   const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',
     read:async()=>(lang,kind)=>kind==='tag'?bugRank(bug):skills.map((id,i)=>({id,score:-i})),
     GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:100,w:200,h:30}],
-      dialog:()=>({tags:[{...box,filled:true}],stats:[]}),verifyBugTag:(...args)=>{checks++;return o.verifyBugTag(...args);}}});
+      dialog:()=>({tags:[{...box,filled:true}],stats:[]}),verifyBugTag:(...args)=>{checks++;return o.verifyBugTag(...args);},
+      verifyTagGlyph:(...args)=>{checks++;return o.verifyTagGlyph(...args);}}});
   const result=await supplement(image,null);
   assert.equal(result.cards[0].tags[0],'');
   assert.equal(checks,0);

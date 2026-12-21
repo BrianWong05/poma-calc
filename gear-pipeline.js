@@ -1,5 +1,8 @@
 // Shared by browser imports and Node evaluations. The caller supplies the OCR backend.
 function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()=>'auto'}){
+  // Glyph checks for Traditional Chinese tags the OCR could not settle.
+  const verifyTag=(image,box,ranked)=>GearOCR.verifyBugTag(image,box,ranked,names.tags) ||
+    GearOCR.verifyTagGlyph(image,box,ranked,names.tags);
   async function supplement(image,result){
     const mode=getMode();
     const templatesOnly=mode==='off';
@@ -83,8 +86,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         if(box.filled===false)card.tags[i]=null;
         if(!box.filled)continue;
         const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-        // The Bug ink check has been tried on feather screens, not on the dialog.
-        card.tags[i]=id || (feather && lang==='zh-TW'?GearOCR.verifyBugTag(image,box,ranked,names.tags):'');
+        // The glyph checks have been tried on feather screens, not on the dialog.
+        card.tags[i]=id || (feather && lang==='zh-TW'?verifyTag(image,box,ranked):'');
       }
     }
     for(const card of result.cards){
@@ -176,7 +179,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         if(card.tags[i]!=='')continue;
         const box=GearOCR.tagBox(image,card.top,i);
         const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-        card.tags[i]=id || (lang==='zh-TW'?GearOCR.verifyBugTag(image,box,ranked,names.tags):'');
+        card.tags[i]=id || (lang==='zh-TW'?verifyTag(image,box,ranked):'');
       }
     }
     return result;
