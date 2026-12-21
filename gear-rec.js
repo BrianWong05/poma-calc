@@ -200,8 +200,9 @@ const GearRec=(()=>{
   }
   // A scrolling feather caption can show a whole digit but lose the %
   // sign. Require a stable family, then read the digit alone against 0–9.
+  // Bars under 24 px high have not been checked.
   async function featherTier(read,image,box,ranked,skills,ids){
-    if(!ranked.clipped || !ranked.tiers || box.h<32 ||
+    if(!ranked.clipped || !ranked.tiers || box.h<24 ||
        ranked[0].score-ranked[1].score<4)return '';
     const id=ranked[0].id,percent=String(skills[id].percent);
     if(percent.length!==1 || !skills[id]['zh-TW'].endsWith(percent+'％'))return '';

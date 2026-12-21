@@ -437,8 +437,10 @@ const GearOCR=(()=>{
   // For single-character tags check the OCR leader against all type glyphs.
   function matchesGlyph(image,box,tag,letter,lead){
     const {x,y,w,h}=box;
-    // Smaller crops are left to the sliding comparison in glyphScores.
-    if(h<32 || !inside(image,box))return false;
+    // Smaller skill bars are left to the sliding comparison in glyphScores.
+    // A tag plaque is checked down to 24 px, the smallest size tried: its
+    // one glyph stays clear on screenshots resized to half their width.
+    if(h<(tag?24:32) || !inside(image,box))return false;
     // Lettering is dark on white plaques and light on blue bars. Above 45
     // counts as lettering rather than background or blur.
     const ink=(i,j)=>{
@@ -498,8 +500,13 @@ const GearOCR=(()=>{
       else other=Math.max(other,score);
     }
     // On the 41 tuning screenshots real 蟲 scored .73-.81 and every other
-    // glyph at most .65, its nearest rival being 毒.
-    if(letter==='蟲' && target>=.72 && target-other>=.16)return true;
+    // glyph at most .65, its nearest rival being 毒. A 蟲 tag scores lower
+    // on a feather screen or in a resized or recompressed screenshot:
+    // .67-.81 on 27 real ones, each at several sizes and JPEG qualities
+    // (plaques 24 to 70 px high), and always .16 or more above the next
+    // glyph. Of 293 other one-glyph tags in the same copies none scored
+    // above .61 as 蟲, and where 蟲 was the best match it led by .07 at most.
+    if(letter==='蟲' && target>=(tag?.66:.72) && target-other>=.16)return true;
     // Feather plaques can lose fine strokes. Require a larger separation
     // from every competing shape and a clear OCR lead in this case.
     return lead>=2 && target>=.68 && target-other>=.30;
@@ -524,9 +531,8 @@ const GearOCR=(()=>{
   // Correlation of the first glyph on a white plaque with 關 and with 城.
   function kantoScores(image,box){
     const {x,y,w,h}=box;
-    // Smaller plaques are left pending: too few of them have been checked
-    // to trust the glyph there.
-    if(h<32 || !inside(image,box))return null;
+    // Plaques under 20 px have not been checked and are left pending.
+    if(h<20 || !inside(image,box))return null;
     const ink=(i,j)=>Math.max(0,210-image.data[4*((y+j)*image.width+x+i)]);
     // The caption sits in the middle half, clear of the icon and the
     // plaque's edges.
@@ -576,7 +582,10 @@ const GearOCR=(()=>{
     // them with other brightness, colours or padding, with the box off by up
     // to 2 px, the true glyph scored .62 or more and the other at most .21.
     // A 關 blurred by enlarging a smaller screenshot can score far lower; it
-    // is then left pending.
+    // is then left pending. On plaques 21 to 31 px high (63 feather tags
+    // resized to three smaller widths, and two 24 px team-card tags) every
+    // 關 scored .52 or more and led 城 by .50 or more, and no 城 scored
+    // above .08 as 關.
     return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
   }
   function verifyType(image,box,orange,ranked,skills){

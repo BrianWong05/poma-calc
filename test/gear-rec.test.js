@@ -219,15 +219,18 @@ test('value retries require agreement before applying slot limits',async()=>{
 test('a clipped feather tier requires a legible matching digit and a stable caption',async()=>{
   const id='30023202',other='30023203';
   const rank=Object.assign([{id,score:0},{id:other,score:-6}],{tiers:true,clipped:true});
-  const run=(digit,score,second=rank,base=rank)=>rec.featherTier(
+  const run=(digit,score,second=rank,base=rank,h=57)=>rec.featherTier(
     async(_,box,v)=>(lang,kind)=>{
       if(kind==='skill')return second;
       assert.equal(kind,'digit');
       assert.equal(box.x+box.w,500);
       assert.equal(v,'tight');
       return [{id:digit,score},{id:'0',score:-8}];
-    },{},{x:37,w:463,h:57},base,names.skills,[id,other]);
+    },{},{x:37,w:463,h},base,names.skills,[id,other]);
   assert.equal(await run('2',-.1),id);
+  // A bar 24 px high is read, a smaller one is left pending.
+  assert.equal(await run('2',-.1,rank,rank,24),id);
+  assert.equal(await run('2',-.1,rank,rank,23),'');
   assert.equal(await run('3',-.1),'');
   assert.equal(await run('2',-2),'');
   assert.equal(await run('2',-.1,[...rank].reverse()),'');

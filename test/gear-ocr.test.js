@@ -251,9 +251,9 @@ test('team cards try Bug ink only on pending Traditional Chinese tags',async()=>
 });
 
 // Real 關都 and 城都 plaques, stored like the Bug crops. baha-11 is a public
-// 關都 plaque large enough to settle. The private crops must stay pending:
-// two 城都 plaques, a 關都 plaque too small to check and one enlarged from
-// that size, whose blurred 關 looks more like 城.
+// 關都 plaque. Of the private crops, two 城都 plaques and a 關都 plaque
+// enlarged from a small one, whose blurred 關 looks more like 城, must stay
+// pending. The small 關都 plaque itself, 24 px high, is sharp and settles.
 const kantoCrops=require('./gear-kanto-crops.json');
 const tagId=text=>Object.keys(d.tags).find(id=>d.tags[id]['zh-TW']===text);
 // The OCR ranks the given tag first, its twin close behind and 一般 far back.
@@ -263,11 +263,16 @@ const twinRank=(text,lead=3.4)=>[{id:tagId(text),score:0},
 test('only a sharp 關 settles 關都, at every small offset, and 城都 is left to the OCR',()=>{
   assert.deepEqual(kantoCrops.map(c=>[c.caption,c.height-6]),
     [['關都',34],['城都',50],['城都',53],['關都',24],['關都',38]]);
+  const sharp=[kantoCrops[0],kantoCrops[3]];
   for(const crop of kantoCrops){
     const image=paste(blank(crop.width,crop.height),crop);
     for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
       const box={x:3+dx,y:3+dy,w:crop.width-6,h:crop.height-6},at=`${crop.name} ${dx},${dy}`;
-      assert.equal(o.verifyKantoTag(image,box,twinRank('關都'),d.tags),crop===kantoCrops[0]?tagId('關都'):'',at);
+      const settled=o.verifyKantoTag(image,box,twinRank('關都'),d.tags);
+      // Two pixels off, the small plaque's caption can leave the scanned rows.
+      if(crop!==kantoCrops[3] || Math.max(Math.abs(dx),Math.abs(dy))<2){
+        assert.equal(settled,sharp.includes(crop)?tagId('關都'):'',at);
+      }
       assert.equal(o.verifyKantoTag(image,box,twinRank('城都'),d.tags),'',at);
     }
   }
@@ -308,14 +313,14 @@ test('team cards try the 關都 glyph only on pending Traditional Chinese tags',
 // on blue bars, as the Bug check reads the red channel.
 const glyphCells=letter=>Array.from(require('../data/gear-glyphs')[letter][14],c=>parseInt(c,16));
 const blend=(a,b,share)=>a.map((v,i)=>share*v+(1-share)*b[i]);
-function lettering({width,tag,glyphs,left,cellWidth=2}){
-  const height=59,image=blank(width,height),top=Math.round((height-28)/2);
+function lettering({width,tag,glyphs,left,cellWidth=2,cellHeight=2,height=59}){
+  const image=blank(width,height),top=Math.round((height-14*cellHeight)/2);
   image.data.fill(255);
   if(!tag)for(let k=0;k<width*height;k++)image.data.fill(40,4*k,4*k+3);
   glyphs.forEach((cells,n)=>{
     const x0=left+n*(14*cellWidth+4);
-    for(let j=0;j<28;j++)for(let i=0;i<14*cellWidth;i++){
-      const v=cells[(j>>1)*14+Math.floor(i/cellWidth)],k=4*((top+j)*width+x0+i);
+    for(let j=0;j<14*cellHeight;j++)for(let i=0;i<14*cellWidth;i++){
+      const v=cells[Math.floor(j/cellHeight)*14+Math.floor(i/cellWidth)],k=4*((top+j)*width+x0+i);
       image.data.fill(tag?210-v*12:120+v*12,k,k+3);
     }
   });
@@ -333,20 +338,31 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   };
   assert.equal(tag([bug]),'20010012');
   // Matches 蟲 at .69 and nothing else above .36, like the faint 蟲 tags of
-  // some feather screens: too weak to settle.
-  assert.equal(tag([blend(bug,noise,.55)]),'');
+  // feather screens and resized screenshots: enough on a tag plaque.
+  assert.equal(tag([blend(bug,noise,.55)]),'20010012');
+  // Matches 蟲 at .64: too weak to settle.
+  assert.equal(tag([blend(bug,noise,.52)]),'');
+  // A plaque 24 px high is checked, a smaller one is left pending.
+  const small=height=>{
+    const {image,box}=lettering({width:248,tag:true,glyphs:[bug],left:117,cellWidth:1,cellHeight:1,height});
+    return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
+  };
+  assert.equal(small(30),'20010012');
+  assert.equal(small(29),'');
   // Matches 蟲 at .91 but 毒 at .83: too close to settle.
   assert.equal(tag([blend(bug,glyphCells('毒'),.6)]),'');
   // A tag is one square glyph.
   assert.equal(tag([bug],3),'');
   const names=Object.keys(d.skills);
   const rank=['蟲','電'].map((type,i)=>({id:names.find(id=>d.skills[id]['zh-TW']===type+'屬性招式威力提升2％'),score:1-i}));
-  const skill=(count,left)=>{
-    const glyphs=[bug,...['火','水','草','冰','毒','龍','惡','鋼','電'].slice(0,count-1).map(glyphCells)];
+  const skill=(count,left,first=bug)=>{
+    const glyphs=[first,...['火','水','草','冰','毒','龍','惡','鋼','電'].slice(0,count-1).map(glyphCells)];
     const {image,box}=lettering({width:651,glyphs,left});
     return o.verifyType(image,box,false,rank,d.skills);
   };
   assert.equal(skill(10,20),rank[0].id);
+  // On a skill bar the faint glyph that settles a tag stays pending.
+  assert.equal(skill(10,20,blend(bug,noise,.55)),'');
   // A skill caption runs on for at least six glyphs from the bar's left third.
   assert.equal(skill(3,20),'');
   assert.equal(skill(10,230),'');
@@ -400,10 +416,10 @@ test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
   assert.equal(tag([kanto,johto],{cellWidth:6,cellHeight:6,left:76,top:8}),'');
   // A plaque reaching past the image is left pending.
   assert.equal(tag([kanto,johto],{boxHeight:59}),'');
-  // A plaque under 32 px high is left pending, however sharp its glyph.
-  const small={cellWidth:3,cellHeight:3,top:8};
-  assert.equal(tag([kanto,johto],{...small,height:38}),tagId('關都'));
-  assert.equal(tag([kanto,johto],{...small,height:37}),'');
+  // A plaque under 20 px high is left pending, however sharp its glyph.
+  const small={cellWidth:2,cellHeight:2,top:6,left:105};
+  assert.equal(tag([kanto,johto],{...small,height:26}),tagId('關都'));
+  assert.equal(tag([kanto,johto],{...small,height:25}),'');
 });
 
 // A feather result screen with the proportions of real ones: header bars of
@@ -554,7 +570,7 @@ test('feather fields fall on the plaques, cells and bars of real screens',()=>{
 
 test('feather screens read only the new roll and leave unclear fields unread',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
-  // Wide enough for the Bug ink check, which needs tags 32 pixels high.
+  // Wide enough for the Bug ink check, which needs tags 24 pixels high.
   const {image,paint}=featherScreen({W:1130});
   const layout=o.feather(image);
   for(const i of [0,1,2])paint(tagIcon(layout.tags[i]),i<2?green:slate);
