@@ -3792,6 +3792,24 @@ t('「首次使出此招式攻擊成功時，會將領域變成…」：上菜�
   }
 });
 
+t('秋明：秘技・劇毒濁霧「首次攻擊成功時」降毒抗，第一次沒命中的話留到第一次打中', () => {
+  const st = fxBattle('10328000000');
+  st.field.hazard = 'poison';   // 開放條件：對手場地變成毒傷害場地
+  for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 });
+  const use = miss => { st.gauge = 6; st.units[0].uses[6097] = 0; E.act(st, { slot: 0, kind: 'move', moveId: 6097, target: 'center', miss }); return st.enemies.center.rebuff.poison || 0; };   // 只有 2 次，每次歸零
+  assert.deepStrictEqual([use(true), use(false), use(false)], [0, -1, -1]);
+});
+
+t('說明寫「首次使出此招式攻擊成功時」又會沒命中的招式：不用「使出過 0 次」（cast max 0）判斷自己，要用 onFirstHit', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    const ownCast = (o, id) => !!o && typeof o === 'object' && ((o.k === 'cast' && o.moveId === id && o.max === 0) || Object.values(o).some(v => ownCast(v, id)));
+    for (const m of p.moves) if (m.acc > 0 && /首次使出此招式攻擊成功時/.test(m.desc) && ownCast(m, m.id)) bad.push(`${p.short} ${m.name}`);
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
 t('鬥也的目的：弱點是火、水、電、冰、蟲才降低抵抗，每個對手一次；石盤的同名被動另外算一次', () => {
   const id = '10020100000', hit = (st, target) => E.act(st, { slot: 0, kind: 'move', moveId: 546, target });
   const start = (weak, grid = []) => {
@@ -5908,6 +5926,15 @@ t('同步招式的開放條件欄位只缺青木（浴衣）', () => {
     for (const m of p.moves) if (/^【開放條件】/.test(m.desc || '') && !FIELDS.some(k => m[k])) open.push(m.id);
   }
   assert.deepStrictEqual(open.sort(), [6193]);   // 青木（浴衣）：一直處於睡眠狀態
+});
+
+t('說明以【開放條件】開頭的招式就是同步招式（group buddy），同步招式的說明也都以【開放條件】開頭', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    for (const m of p.moves) if (/^【開放條件】/.test(m.desc || '') !== (m.group === 'buddy')) bad.push(`${p.short} ${m.name}（${m.group}）`);
+  }
+  assert.deepStrictEqual(bad, []);
 });
 
 t('同步招式會不會再次封印，和官方說明的【封印條件】一致', () => {
