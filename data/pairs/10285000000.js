@@ -473,6 +473,17 @@
                   "n": -1
                 }
               ]
+            },
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
             }
           ]
         },

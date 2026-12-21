@@ -901,9 +901,20 @@
                   "chance": 0.5
                 }
               ]
+            },
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "kind": "confusion",
+                  "chance": 0.5
+                }
+              ]
             }
           ],
-          "notes": "50% 機率混亂（MoveAndPassiveSkillDigit），依「有機率的追加效果」設定。「以對手為對象的招式成功時」以 afterAttackHit 編碼（只含攻擊招式）。"
+          "notes": "50% 機率混亂（MoveAndPassiveSkillDigit），依「有機率的追加效果」設定。「以對手為對象的招式成功時」在遊戲資料是不限使用者的招式條件（PassiveSkillElement 8、u6 −1），所以拍組招式命中時也會觸發（afterSync），和「對手中招後防禦特防↓９」等同類被動相同。"
         },
         "encoded": true,
         "desc": "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"

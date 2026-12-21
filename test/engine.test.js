@@ -4771,6 +4771,45 @@ t('說明寫「以對手為對象的…招式」的：同一組打對手的變�
   assert.deepStrictEqual({ missing, extra }, { missing: [], extra: [] });
 });
 
+// 「以對手為對象的招式成功時」在遊戲資料不限使用者（PassiveSkillElement 8、u6 −1），拍組招式、極巨化招式命中也算
+t('說明寫「以對手為對象的招式成功時」的通用效果：拍組招式（有極巨化就加極巨化招式）命中也觸發，效果和寶可夢招式相同', () => {
+  const bad = [];
+  let seen = 0;
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const walk = x => {
+      if (!x || typeof x !== 'object') return;
+      const on = (x.triggers || x.effect?.triggers || []).filter(tr => !tr.moveId);
+      if (/以對手為對象的招式成功時/.test(x.desc) && on.length) {
+        seen++;
+        const hit = on.find(tr => tr.on === 'afterAttackHit'), same = tr => JSON.stringify([tr.do, tr.if]) === JSON.stringify([hit.do, hit.if]);
+        for (const k of ['afterSync', ...(p.max ? ['afterMax'] : [])]) {
+          const tr = on.find(o => o.on === k);
+          if (!hit || !tr || !same(tr)) bad.push(`${p.short} ${x.name} ${k}`);
+        }
+      }
+      for (const v of Object.values(x)) walk(v);
+    };
+    walk(p);
+  }
+  assert.ok(seen >= 17, `只檢查到 ${seen} 個`);
+  assert.deepStrictEqual(bad, []);
+});
+
+t('丹帝（2021冬季）、艾莉絲（2022秋季）：拍組招式命中後也會讓對手冰凍／中毒', () => {
+  for (const [id, kind] of [['10247400000', 'freeze'], ['10092400000', 'poison']]) {
+    const run = chanceAssume => {
+      const st = openBattle(id, { config: { chanceAssume } });
+      for (const e of Object.values(st.enemies)) e.statusImmune = new Set();
+      st.syncCd = 0;
+      E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+      return !!st.enemies.center.status[kind];
+    };
+    assert.strictEqual(run('apply'), true, id);
+    assert.strictEqual(run('skip'), false, id);
+  }
+});
+
 // 揮指（118）、妙技・揮指（6053）：使出隨機一種招式
 const [BURGH, VOLO, ELESA] = ['10170400000', '10297000000', '10106400000'];
 const metronome = (id, config, grid = [], over) => {

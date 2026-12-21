@@ -950,6 +950,17 @@
               ]
             },
             {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            },
+            {
               "on": "afterMove",
               "requireHit": true,
               "moveId": 319,

@@ -258,9 +258,20 @@
                 "chance": 0.3
               }
             ]
+          },
+          {
+            "on": "afterSync",
+            "do": [
+              {
+                "op": "status",
+                "who": "hitTargets",
+                "kind": "poison",
+                "chance": 0.3
+              }
+            ]
           }
         ],
-        "notes": "30% 機率，依「有機率的追加效果」設定。「以對手為對象的招式成功時」編為寶可夢招式命中（afterAttackHit），拍組招式命中時的追加中毒未編碼（沿用其他拍組檔對同類被動的寫法）。"
+        "notes": "30% 機率，依「有機率的追加效果」設定。「以對手為對象的招式成功時」在遊戲資料是不限使用者的招式條件（PassiveSkillElement 8、u6 −1），所以拍組招式命中時也會觸發（afterSync），和「對手中招後防禦特防↓９」等同類被動相同。"
       }
     ],
     "saPassive": null,

@@ -203,6 +203,20 @@
                 "chance": 0.5
               }
             ]
+          },
+          {
+            "on": "afterSync",
+            "if": {
+              "k": "notMega"
+            },
+            "do": [
+              {
+                "op": "status",
+                "who": "hitTargets",
+                "kind": "toxic",
+                "chance": 0.5
+              }
+            ]
           }
         ],
         "notes": "50％機率讓對手陷入劇毒，依「有機率的追加效果」設定（預設當作沒發生）。超級進化後這個被動被「對手中毒傷害增加２」取代（MonsterVariation 的 passive1Id），所以只在還沒超級進化時觸發。"
@@ -1340,6 +1354,17 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "status",
+                  "who": "hitTargets",
+                  "kind": "toxic",
+                  "chance": 0.3
+                }
+              ]
+            },
+            {
+              "on": "afterSync",
               "do": [
                 {
                   "op": "status",
