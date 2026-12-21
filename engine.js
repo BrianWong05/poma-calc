@@ -1088,6 +1088,7 @@
         case 'statGuardField': {
           state.field.statGuard = { until: state.t + state.cfg.fieldSec };
           note(state, `${src}我方場地變成能力下降防禦狀態`);
+          fire(state, actor, 'selfSetStatGuard', { ...ctx, actor, fieldKey: 'statGuard' });
           break;
         }
         // 我方場地變成異常狀態反彈狀態：對手給我方的異常狀態反彈給出招的對手（hitUs）
