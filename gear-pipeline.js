@@ -1,8 +1,19 @@
 // Shared by browser imports and Node evaluations. The caller supplies the OCR backend.
 function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()=>'auto'}){
-  // Glyph checks for Traditional Chinese tags the OCR could not settle.
-  const verifyTag=(image,box,ranked)=>GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
-    GearOCR.verifyKantoTag(image,box,ranked,names.tags);
+  // A Traditional Chinese tag the OCR could not settle gets the glyph checks,
+  // then a re-read with more crops, which a one-glyph tag must also fit.
+  // Both have been tried on feather screens and team cards, not on the
+  // gear detail dialog.
+  async function readTag(image,box,lang,checked){
+    const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
+    if(id || lang!=='zh-TW' || !checked)return id;
+    return GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
+      GearOCR.verifyKantoTag(image,box,ranked,names.tags) ||
+      await GearRec.retryTag(read,image,box,ranked,tag=>{
+        const text=names.tags[tag]['zh-TW'];
+        return text.length>1 || GearOCR.oneGlyph(image,box,text);
+      });
+  }
   async function supplement(image,result){
     const mode=getMode();
     const templatesOnly=mode==='off';
@@ -86,9 +97,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       for(const [i,box] of dialog.tags.entries()){
         if(box.filled===false)card.tags[i]=null;
         if(!box.filled)continue;
-        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-        // The glyph checks have been tried on feather screens, not on the dialog.
-        card.tags[i]=id || (feather && lang==='zh-TW'?verifyTag(image,box,ranked):'');
+        card.tags[i]=await readTag(image,box,lang,!!feather);
       }
     }
     for(const card of result.cards){
@@ -189,9 +198,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       if(card.full||templatesOnly)continue;
       for(let i=0;i<3;i++){
         if(card.tags[i]!=='')continue;
-        const box=GearOCR.tagBox(image,card.top,i);
-        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-        card.tags[i]=id || (lang==='zh-TW'?verifyTag(image,box,ranked):'');
+        card.tags[i]=await readTag(image,GearOCR.tagBox(image,card.top,i),lang,true);
       }
     }
     return result;

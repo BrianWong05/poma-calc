@@ -140,8 +140,8 @@ test('crops are scaled to 48 rows of BGR planes in the range -1 to 1',()=>{
   assert.equal(rec.input(image,{x:0,y:0,w:40,h:20}).width,96);
 });
 
-async function retryCase({kind='skill',lang='zh-TW',pattern={id:'a',score:1},y=10,h=15,
-  gaps={},flag,flags={},expected='',calls=['base']}={}){
+async function retryCase({kind='skill',pattern={id:'a',score:1},y=10,h=15,
+  gaps={},flag,expected='',calls=['base']}={}){
   const image={width:100,height:100},box={x:5,y,w:80,h},seen=[];
   const read=async(source,area,variant)=>{
     assert.equal(source,image);
@@ -153,16 +153,16 @@ async function retryCase({kind='skill',lang='zh-TW',pattern={id:'a',score:1},y=1
     const gap=gaps[key]??1;
     const row=[{id:gap<0?'b':'a',score:Math.abs(gap)},{id:'other',score:0}];
     if(flag && key==='base')row[flag]=true;
-    if(flags[key])row[flags[key]]=true;
     return ()=>row;
   };
-  const result=await rec.resolve(read,image,box,lang,kind,null,pattern);
+  const result=await rec.resolve(read,image,box,'zh-TW',kind,null,pattern);
   assert.equal(result.id,expected);
   assert.equal(rec.near(result.ranked)[0],'a');
   assert.deepEqual(seen,calls);
 }
 
-test('skills without matching captions stay pending without retries',async()=>{
+test('ambiguous tags and skills without matching captions stay pending without retries',async()=>{
+  await retryCase({kind:'tag',gaps:{base:.5,tight:6,contrast:6}});
   await retryCase({pattern:null,gaps:{base:2,tight:2,contrast:2,'-1':2,1:2}});
   await retryCase({pattern:{id:'b'}});
   for(const flag of ['tiers','clipped'])await retryCase({flag});
@@ -170,17 +170,38 @@ test('skills without matching captions stay pending without retries',async()=>{
   await retryCase({kind:'tag',gaps:{base:4},expected:'a'});
 });
 
-test('a Traditional Chinese tag needs every variant to rank it first and one to settle it',async()=>{
-  const calls=['base','tight','medium','contrast'],tag={kind:'tag',pattern:null,calls};
-  await retryCase({...tag,gaps:{base:.1,medium:4},expected:'a'});
-  await retryCase({...tag,gaps:{base:.1,tight:3.99,medium:3.99,contrast:3.99}});
-  // As the three variants do with 電 ahead of a real 蟲, agreement alone
-  // is not enough; one disagreeing or clipped variant blocks the rest.
-  await retryCase({...tag,gaps:{base:.1,tight:6,medium:6,contrast:-.1}});
-  await retryCase({...tag,gaps:{base:.1,tight:6,medium:6,contrast:6},flags:{tight:'clipped'}});
-  // Other languages and clipped tags are not retried.
-  await retryCase({kind:'tag',lang:'ja',gaps:{base:.5,tight:6,medium:6,contrast:6}});
-  await retryCase({kind:'tag',flag:'clipped',gaps:{tight:6,medium:6,contrast:6}});
+test('a tag retry needs every crop to rank it first, two to settle it and a plaque that fits',async()=>{
+  const image={},box={x:5,y:10,w:80,h:15},first=[{id:'a',score:.1},{id:'b',score:0}];
+  const run=async(gaps,{fits=()=>true,clipped}={})=>{
+    const seen=[];
+    const id=await rec.retryTag(async(source,area,variant)=>{
+      assert.deepEqual([source,area],[image,box]);
+      seen.push(variant);
+      const gap=gaps[variant];
+      const row=[{id:gap<0?'b':'a',score:Math.abs(gap)},{id:'other',score:0}];
+      if(variant===clipped)row.clipped=true;
+      return (lang,kind)=>{
+        assert.deepEqual([lang,kind],['zh-TW','tag']);
+        return row;
+      };
+    },image,box,first,fits);
+    return [id,seen.join()];
+  };
+  assert.deepEqual(await run({tight:4,medium:4,contrast:.1}),['a','tight,medium,contrast']);
+  assert.deepEqual(await run({tight:.1,medium:4,contrast:4}),['a','tight,medium,contrast']);
+  // One crop alone has settled 電 on a real 龍.
+  assert.deepEqual(await run({tight:4,medium:3.99,contrast:3.99}),['','tight,medium,contrast']);
+  // As the crops do with 電 ahead of a real 蟲, agreement alone is not
+  // enough; a crop that disagrees or sees the tag cut off ends the retry.
+  assert.deepEqual(await run({tight:-6,medium:6,contrast:6}),['','tight']);
+  assert.deepEqual(await run({tight:6,medium:6,contrast:6},{clipped:'medium'}),['','tight,medium']);
+  // The plaque must fit the tag the crops settle.
+  const asked=[];
+  assert.deepEqual(await run({tight:6,medium:6,contrast:6},{fits:id=>{asked.push(id);return false;}}),['','tight,medium,contrast']);
+  assert.deepEqual(asked,['a']);
+  // A tag cut off in the first reading is not read again.
+  const cut=Object.assign([...first],{clipped:true});
+  assert.equal(await rec.retryTag(async()=>assert.fail('read'),image,box,cut,()=>true),'');
 });
 
 test('a close caption and tight crop alone cannot confirm a skill',async()=>{

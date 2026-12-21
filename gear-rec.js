@@ -75,8 +75,9 @@ const GearRec=(()=>{
   }
   // Compare legal combinations before narrowing any digit list. A slot
   // whose main stat is missing still competes, but cannot win on its own.
-  // When every other row is known to be empty, it does not compete: a gear
-  // showing only Attack is a bracelet, as a pin always has HP.
+  // When no stat row is left unclear, the rows read are every stat the gear
+  // has, so such a slot does not compete: a gear showing only Attack is a
+  // bracelet, as a pin always has HP.
   function rankedSlot(rows,complete=false){
     if(!rows.length || rows.some(row=>!row.type))return '';
     const fits=[];
@@ -226,15 +227,6 @@ const GearRec=(()=>{
     const best=ranked[0].id;
     const margin=ranked[0].score-ranked[1].score;
     const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;
-    // Variants share pixels and can repeat the same mistake: on small
-    // Traditional Chinese plaques all three put 電 ahead of a real 蟲, but
-    // never by more than about 1. A tag needs every variant to rank it first
-    // and one of them to settle it alone.
-    if(kind==='tag'){
-      if(lang!=='zh-TW')return {id:'',ranked};
-      const reads=[await run('tight'),await run('medium'),await run('contrast')];
-      return {id:reads.every(agrees) && reads.some(r=>settle(r)===best)?best:'',ranked};
-    }
     // A skill needs separate caption evidence before retrying.
     if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
     const tight=await run('tight');
@@ -255,6 +247,25 @@ const GearRec=(()=>{
     }
     return {id:confirmed?best:'',ranked};
   }
-  return {fold,ctc,input,reader,settle,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve};
+  // Read a Traditional Chinese tag the glyph checks left open with three more
+  // crops. Crops share pixels and can repeat a mistake: on small plaques all
+  // three can put 電 ahead of a real 蟲, and one alone has settled 電 on a
+  // real 龍. So every crop must rank the tag first, two must settle it
+  // alone, and the plaque must fit it (fits, from the glyph checks). On 123
+  // resized or recompressed copies of the sample sets, one settling crop
+  // gave 11 plaques a wrong tag and two settling crops 3; each was a
+  // one-glyph tag on a plaque that did not fit it.
+  async function retryTag(read,image,box,ranked,fits){
+    if(ranked.clipped)return '';
+    const best=ranked[0].id;
+    let settled=0;
+    for(const variant of ['tight','medium','contrast']){
+      const r=(await read(image,box,variant))('zh-TW','tag');
+      if(r.clipped || r[0].id!==best)return '';
+      if(settle(r))settled++;
+    }
+    return settled>=2 && fits(best)?best:'';
+  }
+  return {fold,ctc,input,reader,settle,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve,retryTag};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

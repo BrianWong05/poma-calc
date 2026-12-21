@@ -268,10 +268,41 @@ test('team cards try Bug ink only on pending Traditional Chinese tags',async()=>
     });
     const card={top:bug.top,slot:'',tags:['','20020008',''],stats:[],skills:[]};
     const result=await supplement(image,{lang,cards:[card]});
-    // Each open tag is read once, and three more times in Traditional Chinese.
-    assert.equal(reads,lang==='zh-TW'?8:2);
+    // Each open tag is read once. In Traditional Chinese the one the glyph
+    // checks leave open, the blank first tag, is read three more times.
+    assert.equal(reads,lang==='zh-TW'?5:2);
     assert.deepEqual(result.cards[0].tags,['','20020008',lang==='zh-TW'?rank[0].id:'']);
   }
+});
+
+test('a tag the glyph checks leave open is re-read, and a one-glyph answer must look like its glyph',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const bug=bugCrops.find(c=>c.name==='baha-22 蟲 tag');
+  const image=paste(blank(1340,bug.height),bug,bug.x);
+  const id=text=>Object.keys(d.tags).find(k=>d.tags[k]['zh-TW']===text);
+  // The first reading leaves first close ahead of 蟲; every other crop
+  // settles it.
+  const run=async(first,behind=1)=>{
+    const variants=[],shapes=[];
+    const ranked=[{id:id(first),score:0},{id:id('蟲'),score:-behind},{id:id('一般'),score:-1.5}];
+    const settled=[{id:id(first),score:0},{id:id('一般'),score:-5}];
+    const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',
+      read:async(source,box,variant)=>{
+        if(variant)variants.push(variant);
+        return ()=>variant?settled:ranked;
+      },
+      GearOCR:{...o,lines:()=>[],oneGlyph:(...args)=>{shapes.push(args[2]);return o.oneGlyph(...args);}}});
+    const card={top:bug.top,slot:'',tags:['20020008','20020008',''],stats:[],skills:[]};
+    const tag=(await supplement(image,{lang:'zh-TW',cards:[card]})).cards[0].tags[2];
+    return [tag,variants.join(),shapes.join()];
+  };
+  // As on small real plaques, every crop settles 電, but this plaque
+  // looks like 蟲, not 電.
+  assert.deepEqual(await run('電'),['','tight,medium,contrast','電']);
+  // A longer tag is not one glyph, so the glyph does not decide it.
+  assert.deepEqual(await run('合眾'),[id('合眾'),'tight,medium,contrast','']);
+  // A tag the glyph checks settle is not read again.
+  assert.deepEqual(await run('電',.5),[id('蟲'),'','']);
 });
 
 // Real 關都 and 城都 plaques, stored like the Bug crops. baha-11 is a public
@@ -300,6 +331,16 @@ test('only a sharp 關 settles 關都, at every small offset, and 城都 is left
       assert.equal(o.verifyKantoTag(image,box,twinRank('城都'),d.tags),'',at);
     }
   }
+});
+
+test('a plaque fits a one-glyph tag only with one square glyph that looks most like it',()=>{
+  const plaque=crop=>[paste(blank(crop.width,crop.height),crop),{x:3,y:3,w:crop.width-6,h:crop.height-6}];
+  const [bug,bugBox]=plaque(bugCrops.find(c=>c.name==='baha-22 蟲 tag'));
+  assert.equal(o.oneGlyph(bug,bugBox,'蟲'),true);
+  assert.equal(o.oneGlyph(bug,bugBox,'電'),false);
+  // Two glyphs, as when the OCR reads a longer tag as one glyph.
+  const [kanto,kantoBox]=plaque(kantoCrops[0]);
+  for(const letter of ['電','蟲','草'])assert.equal(o.oneGlyph(kanto,kantoBox,letter),false,letter);
 });
 
 test('the 關都 glyph does not settle clipped, close or unrelated readings',()=>{
@@ -377,7 +418,7 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   };
   assert.equal(small(22),'20010012');
   assert.equal(small(21),'');
-  // Matches 蟲 at .93 but 毒 at .78: too close to settle. With 毒 .163
+  // Matches 蟲 at .93 but 毒 at .77: too close to settle. With 毒 .163
   // behind it is clear enough.
   assert.equal(tag([blend(bug,glyphCells('毒'),.7)]),'');
   assert.equal(tag([blend(bug,glyphCells('毒'),.705)]),'20010012');
@@ -415,16 +456,19 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
 });
 
 // Glyphs drawn from the 7 x 7 tag references onto a white plaque, each cell
-// cellWidth wide and cellHeight high. 城 stands in for the second glyph, 都,
-// which has no reference: only the first glyph is compared.
+// cellWidth wide (or widths[n] for glyph n) and cellHeight high. 城 stands
+// in for the second glyph, 都, which has no reference: only the first glyph
+// is compared.
 const tagCells=letter=>Array.from(require('../data/gear-tag-glyphs')[letter],c=>parseInt(c,16));
-function drawTagCaption(image,glyphs,left,top,{cellWidth=4,cellHeight=4,contrast=12,space=4}={}){
+function drawTagCaption(image,glyphs,left,top,{cellWidth=4,cellHeight=4,contrast=12,space=4,widths=glyphs.map(()=>cellWidth)}={}){
+  let x0=left;
   glyphs.forEach((cells,n)=>{
-    const x0=left+n*(7*cellWidth+space);
+    const cellWidth=widths[n];
     for(let j=0;j<7*cellHeight;j++)for(let i=0;i<7*cellWidth;i++){
       const k=4*((top+j)*image.width+x0+i);
       image.data.fill(210-cells[Math.floor(j/cellHeight)*7+Math.floor(i/cellWidth)]*contrast,k,k+3);
     }
+    x0+=7*cellWidth+space;
   });
 }
 
@@ -458,6 +502,10 @@ test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
   assert.equal(tag([kanto,johto],{cellWidth:5}),'');
   assert.equal(tag([kanto,johto],{left:60}),'');
   assert.equal(tag([kanto,johto],{left:130}),'');
+  // The glyphs part at the emptiest column near the middle of the caption,
+  // and blank columns before it are not part of the first glyph. Here 關 is
+  // narrower than the glyph after it, so the middle falls on that glyph.
+  assert.equal(tag([kanto,johto],{widths:[3,5]}),tagId('關都'));
   assert.equal(tag([kanto,johto],{cellWidth:3,cellHeight:3}),'');
   assert.equal(tag([kanto,johto],{cellWidth:6,cellHeight:6,left:76,top:8}),'');
   // A plaque reaching past the image is left pending.
@@ -733,7 +781,7 @@ test('feather screens read only the new roll and leave unclear fields unread',as
   assert.deepEqual(warnings,['第 1 欄像是羽毛結果，但截得不完整或與其他圖拼在一起。請單獨匯入完整截圖，需包含標籤、基礎能力、追加效果三個標題。']);
 });
 
-test('the gear detail dialog does not try glyph checks or the tier digit',async()=>{
+test('the gear detail dialog does not try glyph checks, tag re-reads or the tier digit',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   const bug=bugCrops.find(c=>c.name==='baha-22 蟲 tag');
   const image=paste(blank(bug.width,200),bug),box={x:3,y:3,w:bug.width-6,h:bug.height-6};
@@ -741,15 +789,38 @@ test('the gear detail dialog does not try glyph checks or the tier digit',async(
   let checks=0;
   const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>'zh-TW',
     read:async()=>(lang,kind)=>kind==='tag'?bugRank(bug):skills.map((id,i)=>({id,score:-i})),
-    GearRec:{...GearRec,featherTier:async()=>{checks++;return '';}},
+    GearRec:{...GearRec,featherTier:async()=>{checks++;return '';},retryTag:async()=>{checks++;return '';}},
     GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:100,w:200,h:30}],orange:()=>false,
-      dialog:()=>({tags:[{...box,filled:true}],stats:[]}),verifyTypeTag:(...args)=>{checks++;return o.verifyTypeTag(...args);},
+      dialog:()=>({tags:[{...box,filled:true}],stats:[]}),oneGlyph:()=>{checks++;return true;},verifyTypeTag:(...args)=>{checks++;return o.verifyTypeTag(...args);},
       verifyKantoTag:(...args)=>{checks++;return o.verifyKantoTag(...args);},verifyType:()=>{checks++;return '';}}});
   const result=await supplement(image,null);
   assert.equal(result.cards[0].tags[0],'');
   // The effect is left open too, with the reader's two candidates.
   assert.deepEqual([result.cards[0].skills[0].id,result.cards[0].skills[0].suggestions],['',skills]);
   assert.equal(checks,0);
+});
+
+test('a detail dialog names the slot from Attack alone only when no stat row is unclear',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  // The first row reads as Attack 75, only 3.9 ahead of 15, which a pin
+  // could roll.
+  const values=[{id:'75',score:0},{id:'15',score:-3.9},{id:'70',score:-12},{id:'10',score:-13}];
+  const skills=Object.keys(d.skills).slice(0,2);
+  const run=async filled=>{
+    const stats=filled.map((f,i)=>({name:{x:0,y:40*i,w:100,h:20},value:{x:100,y:40*i,w:50,h:20},filled:f}));
+    const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',
+      read:async()=>(lang,kind,ids)=>kind==='stat'?[{id:'a',score:0},{id:'h',score:-10}]:
+        kind==='value'?values.filter(x=>!ids || ids.includes(x.id)):skills.map((id,i)=>({id,score:-i})),
+      GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:200,w:200,h:30}],orange:()=>false,
+        dialog:()=>({tags:[],stats})}});
+    const card=(await supplement(blank(400,300),null)).cards[0];
+    return [card.slot,card.stats];
+  };
+  // With the other rows known to be empty, a pin is ruled out: it always
+  // has HP.
+  assert.deepEqual(await run([true,false,false]),['手繩',[{type:'a',value:'75'},null,null]]);
+  // A row left unclear may hold HP, so a pin stays possible.
+  assert.deepEqual(await run([true,false,null]),['',[{type:'a',value:''},null,{type:'',value:''}]]);
 });
 
 test('an open feather effect tries the tier digit on blue bars, then the type glyph on blue and orange ones, in Traditional Chinese only',async()=>{
@@ -813,6 +884,9 @@ test('team cards re-read a Traditional Chinese stat value the reader left open o
   const against=[{id:'15',score:0},{id:'75',score:-1}];
   assert.deepEqual(await run('zh-TW','20','15',against),[1,'15']);
   assert.deepEqual(await run('zh-TW','20','',against),[1,'']);
+  assert.deepEqual(await run('zh-TW','20','15',[against[0],{...against[1],score:-.99}]),[0,'20']);
+  // A reader that ranks the template's value first keeps it without a re-read.
+  assert.deepEqual(await run('zh-TW','15','',against),[0,'15']);
   assert.deepEqual(await run('ja','20','15',against),[0,'']);
   assert.deepEqual(await run('ja','','15'),[0,'']);
 });
@@ -838,8 +912,8 @@ test('an orange type caption is read by its orange fill, without the Bug excepti
   // 水 at .93 and 冰 .319 behind settles it; .297 behind does not.
   assert.equal(check(blend(water,glyphCells('冰'),.68)),true);
   assert.equal(check(blend(water,glyphCells('冰'),.66)),false);
-  // A 蟲 match of .61 that settles a blue bar does not settle an orange one:
-  // the Bug limits were measured on blue bars and tags only.
+  // A faint 蟲 that settles a blue bar at .60 does not settle an orange one
+  // at .61: the Bug limits were measured on blue bars and tags only.
   seed=1;
   const faint=blend(bug,bug.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16)),.5);
   assert.equal(check(faint,{type:'蟲',rival:'電'}),false);
