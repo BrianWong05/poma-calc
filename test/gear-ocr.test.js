@@ -206,8 +206,11 @@ test('real Bug glyphs settle and look-alikes stay pending at every small offset'
     for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
       const box={x:3+dx,y:3+dy,w:crop.width-6,h:crop.height-6},at=`${crop.name} ${dx},${dy}`;
       assert.equal(bugCheck(crop,image,box,rank),crop.caption===crop.reading?rank[0].id:'',at);
-      // Bug ink never settles any other reading.
-      assert.equal(bugCheck(crop,image,box,[{...rank[1],score:1},{...rank[0],score:0}]),'',at);
+      // Bug ink never settles any other reading. On a tag it settles 蟲 from
+      // less than 1 behind the first reading, but only real 蟲 ink.
+      const behind=gap=>bugCheck(crop,image,box,[{...rank[1],score:gap},{...rank[0],score:0}]);
+      assert.equal(behind(1),'',at);
+      assert.equal(behind(.99),crop.kind==='tag' && crop.caption===crop.reading?rank[0].id:'',at);
     }
   }
 });
@@ -224,7 +227,7 @@ test('a light edge that runs into a caption keeps the skill pending',()=>{
   }
 });
 
-test('Bug ink does not override clipped, close, orange or tier-ambiguous readings',()=>{
+test('Bug ink does not override clipped, orange or tier-ambiguous readings, or close skill readings',()=>{
   for(const crop of bugCrops.filter(c=>c.caption===c.reading)){
     const image=paste(blank(crop.width,crop.height),crop),rank=bugRank(crop);
     const box={x:3,y:3,w:crop.width-6,h:crop.height-6};
@@ -233,8 +236,10 @@ test('Bug ink does not override clipped, close, orange or tier-ambiguous reading
     rank.clipped=true;
     assert.equal(check(),'',crop.name);
     rank.clipped=false;
+    // A close skill reading stays pending. The tag check does not rest on
+    // the OCR's lead, so a close 蟲 tag settles.
     rank[0].score=.24;
-    assert.equal(check(),'',crop.name);
+    assert.equal(check(),crop.kind==='tag'?rank[0].id:'',crop.name);
     rank[0].score=1;
     if(crop.kind==='skill'){
       assert.equal(bugCheck(crop,image,box,rank,true),'');
@@ -326,20 +331,22 @@ test('team cards try the 關都 glyph only on pending Traditional Chinese tags',
   }
 });
 
-// Plaques and bars drawn from the 14 x 14 glyph references, each cell
-// two pixels high and cellWidth wide. Ink is dark on white plaques and light
-// on blue bars, as the Bug check reads the red channel.
-const glyphCells=letter=>Array.from(require('../data/gear-glyphs')[letter][14],c=>parseInt(c,16));
+// Plaques and bars drawn from the glyph references (14 x 14 unless a size
+// is given), each cell cellHeight pixels high and cellWidth wide. Ink is
+// dark on white plaques and light on blue bars, as the checks read the red
+// channel; orange lettering is red without green on a grey bar.
+const glyphCells=(letter,size=14)=>Array.from(require('../data/gear-glyphs')[letter][size],c=>parseInt(c,16));
 const blend=(a,b,share)=>a.map((v,i)=>share*v+(1-share)*b[i]);
-function lettering({width,tag,glyphs,left,cellWidth=2,cellHeight=2,height=59}){
-  const image=blank(width,height),top=Math.round((height-14*cellHeight)/2);
+function lettering({width,tag,glyphs,left,cellWidth=2,cellHeight=2,height=59,orange=false}){
+  const image=blank(width,height);
   image.data.fill(255);
   if(!tag)for(let k=0;k<width*height;k++)image.data.fill(40,4*k,4*k+3);
   glyphs.forEach((cells,n)=>{
-    const x0=left+n*(14*cellWidth+4);
-    for(let j=0;j<14*cellHeight;j++)for(let i=0;i<14*cellWidth;i++){
-      const v=cells[Math.floor(j/cellHeight)*14+Math.floor(i/cellWidth)],k=4*((top+j)*width+x0+i);
-      image.data.fill(tag?210-v*12:120+v*12,k,k+3);
+    const size=Math.sqrt(cells.length),top=Math.round((height-size*cellHeight)/2),x0=left+n*(size*cellWidth+4);
+    for(let j=0;j<size*cellHeight;j++)for(let i=0;i<size*cellWidth;i++){
+      const v=cells[Math.floor(j/cellHeight)*size+Math.floor(i/cellWidth)],k=4*((top+j)*width+x0+i);
+      if(orange)image.data.set([40+v*13,40,40],k);
+      else image.data.fill(tag?210-v*12:120+v*12,k,k+3);
     }
   });
   return {image,box:{x:3,y:3,w:width-6,h:height-6}};
@@ -357,22 +364,22 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   assert.equal(tag([bug]),'20010012');
   // The cases on either side of a limit sit just past it, so moving the
   // limit either way fails a test.
-  // Matches 蟲 at .67 and nothing else above .35, like the faint 蟲 tags of
-  // feather screens and resized screenshots: enough on a tag plaque.
-  assert.equal(tag([blend(bug,noise,.535)]),'20010012');
-  // Matches 蟲 at .658: too weak to settle.
-  assert.equal(tag([blend(bug,noise,.53)]),'');
-  // A plaque 24 px high is checked, a smaller one is left pending.
+  // Matches 蟲 at .56 and nothing else above .30, like the faint 蟲 tags of
+  // small or resized screenshots: enough.
+  assert.equal(tag([blend(bug,noise,.475)]),'20010012');
+  // Matches 蟲 at .549: too weak to settle.
+  assert.equal(tag([blend(bug,noise,.47)]),'');
+  // A plaque 16 px high is checked, a smaller one is left pending.
   const small=height=>{
-    const {image,box}=lettering({width:248,tag:true,glyphs:[bug],left:117,cellWidth:1,cellHeight:1,height});
+    const {image,box}=lettering({width:248,tag:true,glyphs:[glyphCells('蟲',10)],left:117,cellWidth:1,cellHeight:1,height});
     return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
   };
-  assert.equal(small(30),'20010012');
-  assert.equal(small(29),'');
-  // Matches 蟲 at .94 but 毒 at .78: too close to settle. With 毒 at .77
-  // it is clear enough.
-  assert.equal(tag([blend(bug,glyphCells('毒'),.67)]),'');
-  assert.equal(tag([blend(bug,glyphCells('毒'),.68)]),'20010012');
+  assert.equal(small(22),'20010012');
+  assert.equal(small(21),'');
+  // Matches 蟲 at .93 but 毒 at .78: too close to settle. With 毒 .163
+  // behind it is clear enough.
+  assert.equal(tag([blend(bug,glyphCells('毒'),.7)]),'');
+  assert.equal(tag([blend(bug,glyphCells('毒'),.705)]),'20010012');
   // A tag is one square glyph, about half as high as its plaque.
   assert.equal(tag([bug],3),'');
   const shaped=(cellWidth,cellHeight,left)=>{
@@ -384,24 +391,23 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   assert.equal(shaped(3,3,103),'');
   // A glyph that barely stands out from its own grey surround is too flat
   // to compare; a little more contrast is enough.
-  assert.equal(tag([bug.map(v=>(v+14)/3.5)]),'');
-  assert.equal(tag([bug.map(v=>(v+13)/3.2)]),'20010012');
+  assert.equal(tag([bug.map(v=>(v+13)/3.1)]),'');
+  assert.equal(tag([bug.map(v=>(v+13)/3)]),'20010012');
   const names=Object.keys(d.skills);
   const rank=['蟲','電'].map((type,i)=>({id:names.find(id=>d.skills[id]['zh-TW']===type+'屬性招式威力提升2％'),score:1-i}));
   const skill=(count,left,first=bug,size={})=>{
-    const glyphs=[first,...['火','水','草','冰','毒','龍','惡','鋼','電'].slice(0,count-1).map(glyphCells)];
+    const glyphs=[first,...['火','水','草','冰','毒','龍','惡','鋼','電'].slice(0,count-1).map(letter=>glyphCells(letter))];
     const {image,box}=lettering({width:651,glyphs,left,...size});
     return o.verifyType(image,box,false,rank,d.skills);
   };
   assert.equal(skill(10,20),rank[0].id);
-  // A skill bar needs a stronger match than a tag: .72, where this glyph,
-  // which settles a tag, matches at .716 and the next one at .724.
-  assert.equal(tag([blend(bug,noise,.565)]),'20010012');
-  assert.equal(skill(10,20,blend(bug,noise,.565)),'');
-  assert.equal(skill(10,20,blend(bug,noise,.57)),rank[0].id);
-  // A bar 32 px high is checked, a smaller one is left pending.
-  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:38}),rank[0].id);
-  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:37}),'');
+  // A blue skill bar has the same limits as a tag: 蟲 at .555 settles it,
+  // at .545 it does not.
+  assert.equal(skill(10,20,blend(bug,noise,.475)),rank[0].id);
+  assert.equal(skill(10,20,blend(bug,noise,.47)),'');
+  // A bar 20 px high is checked, a smaller one is left pending.
+  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:26}),rank[0].id);
+  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:25}),'');
   // A skill caption runs on for at least six glyphs from the bar's left third.
   assert.equal(skill(3,20),'');
   assert.equal(skill(10,230),'');
@@ -411,9 +417,9 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
 // cellWidth wide and cellHeight high. 城 stands in for the second glyph, 都,
 // which has no reference: only the first glyph is compared.
 const tagCells=letter=>Array.from(require('../data/gear-tag-glyphs')[letter],c=>parseInt(c,16));
-function drawTagCaption(image,glyphs,left,top,{cellWidth=4,cellHeight=4,contrast=12}={}){
+function drawTagCaption(image,glyphs,left,top,{cellWidth=4,cellHeight=4,contrast=12,space=4}={}){
   glyphs.forEach((cells,n)=>{
-    const x0=left+n*(7*cellWidth+4);
+    const x0=left+n*(7*cellWidth+space);
     for(let j=0;j<7*cellHeight;j++)for(let i=0;i<7*cellWidth;i++){
       const k=4*((top+j)*image.width+x0+i);
       image.data.fill(210-cells[Math.floor(j/cellHeight)*7+Math.floor(i/cellWidth)]*contrast,k,k+3);
@@ -455,10 +461,10 @@ test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
   assert.equal(tag([kanto,johto],{cellWidth:6,cellHeight:6,left:76,top:8}),'');
   // A plaque reaching past the image is left pending.
   assert.equal(tag([kanto,johto],{boxHeight:59}),'');
-  // A plaque under 20 px high is left pending, however sharp its glyph.
-  const small={cellWidth:2,cellHeight:2,top:6,left:105};
-  assert.equal(tag([kanto,johto],{...small,height:26}),tagId('關都'));
-  assert.equal(tag([kanto,johto],{...small,height:25}),'');
+  // A plaque under 16 px high is left pending, however sharp its glyph.
+  const small={cellWidth:1,cellHeight:1,space:3,top:8,left:116};
+  assert.equal(tag([kanto,johto],{...small,height:22}),tagId('關都'));
+  assert.equal(tag([kanto,johto],{...small,height:21}),'');
 });
 
 // A feather result screen with the proportions of real ones: header bars of
@@ -745,7 +751,7 @@ test('the gear detail dialog does not try glyph checks or the tier digit',async(
   assert.equal(checks,0);
 });
 
-test('an open feather effect tries the tier digit, then the type glyph, on blue Traditional Chinese bars only',async()=>{
+test('an open feather effect tries the tier digit on blue bars, then the type glyph on blue and orange ones, in Traditional Chinese only',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   // The reader leaves the effect open: two tiers of one skill, cut off.
   const ids=['30023202','30023203'];
@@ -774,20 +780,22 @@ test('an open feather effect tries the tier digit, then the type glyph, on blue 
   // A stored caption that looks alike may point to the same skill, not another.
   assert.deepEqual(await run({pattern:{id:ids[0],same:false},digit:ids[0]}),['digit',ids[0],'digit']);
   assert.deepEqual(await run({pattern:{id:ids[1],same:false},digit:ids[0],glyph:ids[0]}),['','',undefined]);
-  // An orange or violet bar, or another language: neither is tried.
-  assert.deepEqual(await run({orange:true,digit:ids[0],glyph:ids[0]}),['','',undefined]);
+  // An orange bar is always its skill's highest tier: only the type glyph
+  // is tried.
+  assert.deepEqual(await run({orange:true,digit:ids[0]}),['glyph','',undefined]);
+  // A violet bar, or another language: neither is tried.
   assert.deepEqual(await run({bar:violet,digit:ids[0],glyph:ids[0]}),['','',undefined]);
   assert.deepEqual(await run({mode:'ja',digit:ids[0],glyph:ids[0]}),['','',undefined]);
 });
 
-test('team cards re-read only an empty Traditional Chinese stat value the reader left open',async()=>{
+test('team cards re-read a Traditional Chinese stat value the reader left open or contradicted',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   const image=blank(923,220),open=[{id:'15',score:0},{id:'75',score:-.5}];
-  const run=async(lang,value,retry)=>{
+  const run=async(lang,value,retry,reading=open)=>{
     let calls=0;
-    const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>lang,read:async()=>()=>open,
+    const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>lang,read:async()=>()=>reading,
       GearRec:{...GearRec,retryValue:async(read,source,box,language,ranked,rolls)=>{
-        assert.deepEqual([box,language,ranked,rolls],[o.valueBox(image,0,0),lang,open,GearRec.values('胸針','v')]);
+        assert.deepEqual([box,language,ranked,rolls],[o.valueBox(image,0,0),lang,reading,GearRec.values('胸針','v')]);
         calls++;
         return retry;
       }},GearOCR:{...o,lines:()=>[]}});
@@ -797,10 +805,46 @@ test('team cards re-read only an empty Traditional Chinese stat value the reader
   };
   assert.deepEqual(await run('zh-TW','','15'),[1,'15']);
   assert.deepEqual(await run('zh-TW','',''),[1,'']);
-  // A value the template matcher gave is kept, and other languages are not
-  // re-read.
+  // A value the template matcher gave is kept unless the reader contradicts
+  // it by 1 or more: then the re-read decides, or it is left open. Other
+  // languages are not re-read.
   assert.deepEqual(await run('zh-TW','20','15'),[0,'20']);
+  const against=[{id:'15',score:0},{id:'75',score:-1}];
+  assert.deepEqual(await run('zh-TW','20','15',against),[1,'15']);
+  assert.deepEqual(await run('zh-TW','20','',against),[1,'']);
+  assert.deepEqual(await run('ja','20','15',against),[0,'']);
   assert.deepEqual(await run('ja','','15'),[0,'']);
+});
+
+test('an orange type caption is read by its orange fill, without the Bug exception',()=>{
+  const id=text=>Object.keys(d.skills).find(k=>d.skills[k]['zh-TW']===text);
+  const water=glyphCells('水'),bug=glyphCells('蟲');
+  let seed=1;
+  const noise=water.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  const check=(first,{type='水',rival='冰',drawn=true,lead=3}={})=>{
+    const rank=[type,rival].map((t,i)=>({id:id(t+'屬性拍組招式威力提升3％'),score:lead*(1-i)}));
+    const rest=['火','草','冰','毒','龍','惡','鋼','電','水'].map(letter=>glyphCells(letter));
+    const {image,box}=lettering({width:651,glyphs:[first,...rest],left:20,orange:drawn});
+    return o.verifyType(image,box,true,rank,d.skills)===rank[0].id;
+  };
+  assert.equal(check(water),true);
+  // Light lettering without the orange colour has no fill to read.
+  assert.equal(check(water,{drawn:false}),false);
+  assert.equal(check(water,{lead:1.99}),false);
+  // 水 at .681 with nothing else above .33 settles it; at .676 it does not.
+  assert.equal(check(blend(water,noise,.465)),true);
+  assert.equal(check(blend(water,noise,.46)),false);
+  // 水 at .93 and 冰 .319 behind settles it; .297 behind does not.
+  assert.equal(check(blend(water,glyphCells('冰'),.68)),true);
+  assert.equal(check(blend(water,glyphCells('冰'),.66)),false);
+  // A 蟲 match of .61 that settles a blue bar does not settle an orange one:
+  // the Bug limits were measured on blue bars and tags only.
+  seed=1;
+  const faint=blend(bug,bug.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16)),.5);
+  assert.equal(check(faint,{type:'蟲',rival:'電'}),false);
+  const blueRank=['蟲','電'].map((t,i)=>({id:id(t+'屬性拍組招式威力提升3％'),score:3*(1-i)}));
+  const {image,box}=lettering({width:651,glyphs:[faint,...['火','水','草','冰','毒','龍','惡','鋼','電'].map(letter=>glyphCells(letter))],left:20});
+  assert.equal(o.verifyType(image,box,false,blueRank,d.skills),blueRank[0].id);
 });
 
 test('a single type plaque needs a matching glyph and a clear OCR lead',()=>{
@@ -815,10 +859,10 @@ test('a single type plaque needs a matching glyph and a clear OCR lead',()=>{
   assert.equal(check(water,'a',2),'a');
   assert.equal(check(water,'a',1.99),'');
   assert.equal(check(water,'b'),'');
-  // Matches 水 at .68 and nothing else above .33: just enough. At .665 it
+  // Matches 水 at .68 and nothing else above .35: just enough. At .672 it
   // is too weak.
-  assert.equal(check(blend(water,noise,.49)),'a');
-  assert.equal(check(blend(water,noise,.48)),'');
+  assert.equal(check(blend(water,noise,.47)),'a');
+  assert.equal(check(blend(water,noise,.465)),'');
   // Matches 水 at .95 but 冰 at .66: too close to settle. With 冰 at .64
   // it is clear enough.
   assert.equal(check(blend(water,glyphCells('冰'),.7)),'');

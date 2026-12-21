@@ -212,10 +212,17 @@ test('slot inference keeps close cross-slot readings open until another row sepa
   const spAtk=gap=>({type:'s',candidates:[{id:'30',score:0},{id:'50',score:-gap},{id:'10',score:-12}]});
   assert.equal(rec.rankedSlot([spAtk(3.9)]),'領巾');
   assert.equal(rec.rankedSlot([spAtk(4)]),'');
+  // When the other rows are known to be empty, a slot whose main stat is
+  // missing is not a rival: Attack alone is a bracelet's, HP alone a pin's.
+  assert.equal(rec.rankedSlot([row('a','75','15',3.9)]),'');
+  assert.equal(rec.rankedSlot([row('a','75','15',3.9)],true),'手繩');
+  assert.equal(rec.rankedSlot([row('h','75','15',3.9)],true),'胸針');
+  // The slot left must still fit the reading.
+  assert.equal(rec.rankedSlot([row('a','15','75',9)],true),'');
 });
 
-test('value retries require agreement before applying slot limits',async()=>{
-  const pair=(id,gap)=>[{id,score:0},{id:'30',score:-gap}];
+test('value retries need the same first reading, ahead of every number the slot rolls',async()=>{
+  const pair=(id,gap,rival='15')=>[{id,score:0},{id:rival,score:-gap}];
   const run=(medium,contrast,rolls=['10','15','20'],first=pair('10',2))=>rec.retryValue(
     async(_,box,v)=>(lang,kind,ids)=>{
       // Each new crop is ranked among every value, not only the slot's.
@@ -227,6 +234,14 @@ test('value retries require agreement before applying slot limits',async()=>{
   assert.equal(await run(pair('10',1.99),pair('10',4)),'');
   assert.equal(await run(pair('10',2),pair('15',6)),'');
   assert.equal(await run(pair('15',8),pair('10',5)),'');
+  // A number the slot cannot roll does not count against the first
+  // reading, but it must not come first either.
+  const ahead=gap=>[{id:'10',score:0},{id:'100',score:-.1},{id:'15',score:-gap}];
+  assert.equal(await run(ahead(2),ahead(4)),'10');
+  assert.equal(await run(ahead(2),ahead(3.99)),'');
+  assert.equal(await run(ahead(1.99),ahead(4)),'');
+  assert.equal(await run(pair('100',3,'10'),ahead(4)),'');
+  assert.equal(await run(ahead(2),pair('100',5,'10')),'');
   // The first reading must be a value the slot rolls, a little ahead.
   assert.equal(await run(null,null,['15','20']),'');
   assert.equal(await run(pair('10',2),pair('10',4),undefined,pair('10',.5)),'10');

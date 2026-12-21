@@ -75,10 +75,13 @@ const GearRec=(()=>{
   }
   // Compare legal combinations before narrowing any digit list. A slot
   // whose main stat is missing still competes, but cannot win on its own.
-  function rankedSlot(rows){
+  // When every other row is known to be empty, it does not compete: a gear
+  // showing only Attack is a bracelet, as a pin always has HP.
+  function rankedSlot(rows,complete=false){
     if(!rows.length || rows.some(row=>!row.type))return '';
     const fits=[];
     for(const name of Object.keys(ROLLS)){
+      if(complete && !rows.some(row=>row.type===MAIN[name]))continue;
       let loss=0;
       for(const {type,candidates} of rows){
         const legal=values(name,type);
@@ -188,15 +191,16 @@ const GearRec=(()=>{
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
   }
-  // Only revisit an empty value with a legal leading number. The two
-  // new crops must agree even before the slot filters out other numbers.
+  // Only revisit a value with a legal leading number. The two new crops
+  // must read it first even before the slot filters out other numbers, but
+  // only a number the slot can roll counts against it: 100 does not contest
+  // 10 where the slot rolls 10 to 30.
   async function retryValue(read,image,box,lang,ranked,rolls){
     const best=ranked[0].id;
     if(!rolls?.includes(best) || ranked[0].score-ranked[1].score<.5)return '';
-    const scaled=(await read(image,box,'medium'))(lang,'value');
-    if(scaled[0].id!==best || scaled[0].score-scaled[1].score<2)return '';
-    const contrast=(await read(image,box,'contrast'))(lang,'value');
-    return settle(contrast)===best?best:'';
+    const lead=r=>r[0].id===best?r[0].score-(r.find(x=>x.id!==best && rolls.includes(x.id))?.score??-Infinity):-Infinity;
+    if(lead((await read(image,box,'medium'))(lang,'value'))<2)return '';
+    return lead((await read(image,box,'contrast'))(lang,'value'))>=4?best:'';
   }
   // A scrolling feather caption can show a whole digit but lose the %
   // sign. Require a stable family, then read the digit alone against 0–9.

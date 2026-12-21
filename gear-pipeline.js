@@ -75,7 +75,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),candidates:rank(digits,'value')});
       }
       // The title is a name the player can change, so the stats tell the slot.
-      card.slot=GearRec.rankedSlot(rows);
+      // Rows left unclear may hold the main stat.
+      card.slot=GearRec.rankedSlot(rows,dialog.stats.every(row=>row.filled!==null));
       for(const {i,rank,type} of rows){
         const value=GearRec.settle(rank(digits,'value',GearRec.values(card.slot,type)||undefined));
         // A feather stat read only in part may come from a row that is
@@ -110,7 +111,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         if(!stat)continue;
         // Image decoders differ enough to turn a template value into another
         // valid number, so a value the reader settles on wins. One it only
-        // contradicts stays pending.
+        // contradicts stays pending unless a re-read settles it.
         const box=GearOCR.valueBox(image,card.top,i);
         const rank=await read(image,box);
         let ranked=rank(lang,'value');
@@ -123,11 +124,12 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
           if(!rolls.includes(stat.value))stat.value='';
         }
         let settled=GearRec.settle(ranked);
-        if(!settled && !stat.value && lang==='zh-TW'){
+        const contradicted=stat.value && ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1;
+        if(!settled && (!stat.value || contradicted) && lang==='zh-TW'){
           settled=await GearRec.retryValue(read,image,box,lang,ranked,rolls);
         }
         if(settled || !stat.value)stat.value=settled;
-        else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
+        else if(contradicted)stat.value='';
       }
       if(!card.slot)card.slot=GearRec.slot(shown);
     }
@@ -171,7 +173,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
             item.id=await GearRec.featherTier(read,image,area,ranked,names.skills,ids);
             if(item.id)item.source='digit';
           }
-          if(!item.id && lang==='zh-TW' && (!card.full || (feather && !orange)) && !region.violet && !conflict &&
+          if(!item.id && lang==='zh-TW' && (!card.full || feather) && !region.violet && !conflict &&
              (!pattern || pattern.id===ranked[0].id)){
             item.id=GearOCR.verifyType(image,area,orange,ranked,names.skills);
             if(item.id)item.source='glyph';
