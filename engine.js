@@ -2637,9 +2637,9 @@
   }
 
   const POS_IDX = { left: 0, center: 1, right: 2 };
-  // 對手這一招會不會沒命中：只有攻擊招式會；沒有命中率的、這時的天氣讓它必中的和拍組招式一定命中
   // 我方這一招這時會不會必中：自己有必中的被動，或這時的天氣讓它必中（sureHitIf）。計算頁看它決定給不給勾「沒命中」
   const sureHitNow = (state, u, move) => u.passives.some(p => p.sureHit) || !!(move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
+  // 對手這一招會不會沒命中：只有攻擊招式會；沒有命中率的、這時的天氣讓它必中的和拍組招式一定命中
   const foeCanMiss = (state, m, sync) => !sync && (m.cat === '物理' || m.cat === '特殊') && m.acc !== null && !(m.sureHitIf && checkCond(state, null, m.sureHitIf, {}));
   /**
    * 對手出招：照資料裡的招式順序輪流；中央的拍組招式倒數到 0 時改用拍組招式。

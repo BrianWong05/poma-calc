@@ -1049,7 +1049,9 @@ function resultSummary(d, R) {
       const target = s.foe ? (s.all ? '打我方全體' : '打我方' + SLOT_ZH[a.slot]) : hits.length ? '打' + hits.map(p => POS_ZH[p]).join('、') : '';
       // 沒有傷害時寫出原因（和行動卡片一樣用引擎的 zero）
       const zero = new Set(hits.map(p => s.hits[p].zero).filter(Boolean));
-      const note = a.paused ? '' : [target, hits.length && a.crit === '1' ? '擊中要害' : null, a.miss ? '沒命中' : null,
+      // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；沒有對象的（對手的招式、變化招式）看勾選，而且要這時有勾選框（下雨時必中的就沒有）
+      const missed = a.miss && !hits.length && s.opt?.canMiss && !s.charging && !s.protecting;
+      const note = a.paused ? '' : [target, hits.length && a.crit === '1' ? '擊中要害' : null, missed ? '沒命中' : null,
         (s.extra || []).some(x => x.dealt) ? '含追加傷害' : null, ...zero, ...s.warn].filter(Boolean).join('・');
       return { n: i + 1, foe: !!s.foe, actor: s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : R.units[a.slot]?.name || SLOT_ZH[a.slot],
         icon: s.foe ? null : PairPicker.iconSrc(PAIRS[d.team[a.slot]?.pairId]), move: s.opt?.name || '未選招式', note, damage: damageSeries([s]).total };

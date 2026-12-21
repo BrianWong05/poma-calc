@@ -1211,6 +1211,11 @@ t('我方天氣必中的招式：這時下雨就不給勾沒命中，開場天�
   assert.deepStrictEqual(
     [look('none'), look('rain'), look('rain+ex'), look('none', { ...storm, field: { weather: 'rain' } }), look('rain', { ...storm, field: { weather: 'none' } })],
     [[true, false], [false, true], [false, true], [false, true], [true, false]]);
+  // 前面美極套裝克麗絲的求雨讓天氣變成下雨：後面那一筆也不給勾
+  const kris = '10018100000', pairs = { [kris]: require(`../data/pairs/${kris}.js`) };
+  const team = [{ pairId: '10004000001', level: 150, moveLevel: 5 }, { pairId: kris, level: 150, moveLevel: 5 }, null];
+  const after = runWith('10004000001', [{ slot: 1, key: 'm240' }, storm], { field: { weather: 'none' }, pairs, team }).steps[1];
+  assert.deepStrictEqual([after.opt.canMiss, after.dmg > 0], [false, true]);
 });
 
 t('命中率和要害機率交給勾選框旁邊寫，不列成注意事項', () => {
