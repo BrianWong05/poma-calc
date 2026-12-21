@@ -7932,7 +7932,9 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
       const u = st.units[0];
       u.freeNext = false;
       const before = u.upNext.spec;
-      go(st, 6067);
+      const { events } = go(st, 6067);
+      const grants = events.filter(e => e.includes('自身引發全體或我方場地時下次不消耗計量槽９') && e.includes('下次計量槽消耗０'));
+      assert.strictEqual(grants.length, 1, blocked ? '冰雹被擋下' : '冰雹與能力下降防禦同時生效');
       assert.strictEqual(st.field.weather.key, blocked ? 'sunny' : 'hail');
       assert(st.field.statGuard.until > st.t);
       assert(u.freeNext);
