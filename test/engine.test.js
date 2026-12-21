@@ -1988,13 +1988,26 @@ t('「天氣場地領域變化時」的兩個幸運技能：每組拍組都以�
   assert.deepStrictEqual(bad, []);
 });
 
+t('烏栗 太晶爆發・黃玉：首次和追加抽選各包含七種能力且不重複列入', () => {
+  const move = require('../data/pairs/10357000000.js').teraMove;
+  const expected = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'].sort();
+  for (const [label, effects] of [['首次', move.onHit], ['追加', move.chanceBonus.onHit]]) {
+    const drop = effects.find(e => e.op === 'stat' && e.who === 'hitTargets');
+    assert.deepStrictEqual([...drop.randomStat].sort(), expected, label);
+  }
+});
+
 t('烏栗 太晶爆發・黃玉：50% 機率威力２倍和再降一種能力是同一次判定', () => {
   const use = (chanceAssume, randomAssume, randomSeed, miss) => {
     const st = fxBattle('10357000000', { config: { chanceAssume, randomAssume, randomSeed } });
     for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 });
+    const stats = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
+    const stages = () => Object.values(st.enemies).map(e => stats.map(k => e.stages[k] ?? 0));
+    const initial = stages();
     const before = st.rolls;
     const r = E.act(st, { slot: 0, kind: 'move', moveId: 4041, target: 'center', miss });
     return {
+      changes: stages().map((row, i) => row.map((n, j) => n - initial[i][j])),
       avg: r.hits.map(h => h.d.avg),
       doubled: r.hits.map(h => (h.d.lines || []).some(([, v]) => v === '50% 機率的追加效果 ×2')),
       drops: r.events.filter(x => /隨機抽選，/.test(x)).length,
@@ -2011,6 +2024,15 @@ t('烏栗 太晶爆發・黃玉：50% 機率威力２倍和再降一種能力是
     const r = use('roll', 'roll', seed), [first] = r.doubled;
     assert(r.doubled.every(x => x === first), `seed ${seed}`);
     assert.strictEqual(r.drops, first ? 2 : 1, `seed ${seed}`);
+    // 每次抽選全體降低同一種能力２階段，兩次可以抽到同一種能力。
+    assert.strictEqual(r.changes.length, 3);
+    for (const row of r.changes) {
+      assert.deepStrictEqual(row, r.changes[0], `seed ${seed}`);
+      // 「甘露之蜜汁蘋果」另降閃避率１階段。
+      const randomDrops = row.map((n, i) => i === 6 ? n + 1 : n);
+      assert(randomDrops.every(n => [0, -2, -4].includes(n)), String(row));
+      assert.strictEqual(randomDrops.reduce((a, b) => a + b, 0), first ? -4 : -2);
+    }
     seen.add(first);
   }
   assert.strictEqual(seen.size, 2);
