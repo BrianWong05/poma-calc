@@ -1458,6 +1458,19 @@ t('拍組太晶化：太晶屬性的寶可夢招式 ×1.5（太晶招式和拍�
   assert.strictEqual(calc(club).find(([k]) => k === '最終威力')[1], '274');   // floor(153×1.2)＝183 → ×1.5
 });
 
+t('「首次上場時，會讓自己拍組太晶化」的被動都在開場太晶化：凰檗的熾熱靈魂之真氣彈吃到 ×1.5，太晶爆發・琥珀不吃', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    for (const x of p.passives) if (/^首次上場時，會讓自己拍組太晶化/.test(x.desc || '') && !(x.triggers || []).some(tr => tr.on === 'battleStart' && tr.do.some(d => d.op === 'tera'))) bad.push(`${p.short} ${x.name}`);
+  }
+  assert.deepStrictEqual(bad, []);
+  assert.deepStrictEqual(['10346000000', '10243410000'].map(id => fxBattle(id).units[0].tera), [true, true]);   // 凰檗、小優（2025週年慶）
+  const st = fxBattle('10346000000'), u = st.units[0];
+  const boosted = id => E.calcDamage(st, u, u.moves.find(m => m.id === id), 'center', { forceCrit: false }).lines.some(([, v]) => v.includes('太晶屬性招式 ×1.5'));
+  assert.deepStrictEqual([boosted(6245), boosted(4062)], [true, false]);
+});
+
 t('拍組太晶化：小青（2026）的星晶招式維持招式自己的 ×2，不再乘太晶屬性的 ×1.5', () => {
   const pair = require('../data/pairs/10287400000.js');
   const st = rosterBattle('10287400000'), u = st.units[0];
