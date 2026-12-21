@@ -431,23 +431,42 @@ const GearOCR=(()=>{
     }
     return scores.sort((a,b)=>b.score-a.score);
   }
-  // Large blue skill bars and white tag plaques have opposite contrast.
+  // Mean ink of n x n blocks over a box whose edges may fall between pixels.
+  // Each pixel counts by the share of it inside the block, so a glyph
+  // smaller than n pixels still fills every block.
+  function blocks(ink,left,top,width,height,n){
+    const values=new Float32Array(n*n);
+    for(let j=0;j<n;j++){
+      const y0=top+j*height/n,y1=top+(j+1)*height/n;
+      for(let i=0;i<n;i++){
+        const x0=left+i*width/n,x1=left+(i+1)*width/n;
+        let sum=0;
+        for(let v=Math.floor(y0);v<y1;v++){
+          const share=Math.min(v+1,y1)-Math.max(v,y0);
+          for(let u=Math.floor(x0);u<x1;u++)sum+=share*(Math.min(u+1,x1)-Math.max(u,x0))*ink(u,v);
+        }
+        values[j*n+i]=sum/((x1-x0)*(y1-y0));
+      }
+    }
+    return values;
+  }
+  // Large skill bars and white tag plaques have opposite contrast.
   // Isolate the first character, average it into 14x14 blocks and compare it
-  // with the same reference set. Use this for blue skill bars and tags.
-  // For single-character tags check the OCR leader against all type glyphs.
-  function matchesGlyph(image,box,tag,letter,lead){
+  // with the same reference set. Use this for skill bars and tags. Returns
+  // the correlation with letter and the best one with any other type glyph,
+  // or null where no single square glyph is found.
+  function glyphMatch(image,box,tag,letter,orange){
     const {x,y,w,h}=box;
-    // Smaller skill bars are left to the sliding comparison in glyphScores.
-    // A tag plaque is checked down to 24 px, the smallest size tried: its
-    // one glyph stays clear on screenshots resized to half their width.
-    // The glyph itself must still be 14 px wide and high to be compared
-    // (see below), which at 24 px depends on how the resizing falls.
-    if(h<(tag?24:32) || !inside(image,box))return false;
-    // Lettering is dark on white plaques and light on blue bars. Above 45
-    // counts as lettering rather than background or blur.
+    // Plaques from 16 px and bars from 20 px were measured (see below).
+    // Smaller plaques stay pending; smaller skill bars are left to the
+    // sliding comparison in glyphScores.
+    if(h<(tag?16:20) || !inside(image,box))return null;
+    // Lettering is dark on white plaques and light on blue bars. Orange
+    // lettering has a white outline, which colour separation removes. Above
+    // 45 counts as lettering rather than background or blur.
     const ink=(i,j)=>{
-      const red=image.data[4*((y+j)*image.width+x+i)];
-      return Math.max(0,tag?210-red:red-120);
+      const k=4*((y+j)*image.width+x+i);
+      return Math.max(0,tag?210-image.data[k]:orange?image.data[k]-image.data[k+1]-12:image.data[k]-120);
     };
     // Skip the top and bottom edges of the plaque or bar.
     const above=Math.floor(h*.1),below=h*.91;
@@ -465,7 +484,7 @@ const GearOCR=(()=>{
     if(!tag){
       start=0;
       while(start<w*.03 && marked(start))start++;
-      if(start>=w*.03)return false;
+      if(start>=w*.03)return null;
     }
     let left=w,right=0,top=h,bottom=0;
     for(let j=above;j<below;j++)for(let i=start;i<end;i++){
@@ -478,20 +497,34 @@ const GearOCR=(()=>{
     // caption, at least six glyphs long and starting in the left third.
     const height=bottom-top,width=tag?right-left:height;
     if(height<h*.42 || height>h*.75 || width<height*.8 || width>height*1.2 ||
-       (!tag && (left>w*.32 || right-left<height*6)))return false;
-    const values=new Float32Array(196);
-    for(let j=0;j<14;j++)for(let i=0;i<14;i++){
-      let count=0,sum=0;
-      for(let v=Math.round(j*height/14);v<Math.round((j+1)*height/14);v++)
-        for(let u=Math.round(i*width/14);u<Math.round((i+1)*width/14);u++){
-          sum+=ink(left+u,top+v);count++;
-        }
-      values[j*14+i]=sum/count;
-    }
+       (!tag && (left>w*.32 || right-left<height*6)))return null;
+    // A resize can spread a stroke over two rows and leave the outer one
+    // too faint to count, which shifts every block by a pixel. Move each
+    // edge out by the share of the strongest ink found in the last row or
+    // column and the one beyond it, so the box keeps the same place on the
+    // glyph whatever the size.
+    let peak=0;
+    for(let j=top;j<bottom;j++)for(let i=left;i<Math.min(right,left+width);i++)peak=Math.max(peak,ink(i,j));
+    const column=i=>{
+      if(i<start || i>=end)return 0;
+      let most=0;
+      for(let j=top;j<bottom;j++)most=Math.max(most,ink(i,j));
+      return Math.min(1,most/peak);
+    };
+    const row=j=>{
+      if(j<above || j>=below)return 0;
+      let most=0;
+      for(let i=left;i<right;i++)most=Math.max(most,ink(i,j));
+      return Math.min(1,most/peak);
+    };
+    const x0=left+1-column(left)-column(left-1),y0=top+1-row(top)-row(top-1);
+    const size=bottom-1+row(bottom-1)+row(bottom)-y0;
+    // A skill's first glyph is taken as square: the next one follows it.
+    const across=tag?right-1+column(right-1)+column(right)-x0:size;
+    const values=blocks(ink,x0,y0,across,size,14);
     const mean=values.reduce((a,b)=>a+b)/196;
     const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
-    // A tag glyph narrower than 14 columns leaves empty blocks, and NaN fails.
-    if(!(norm>=Math.sqrt(196)*INK_SPREAD))return false;
+    if(!(norm>=Math.sqrt(196)*INK_SPREAD))return null;
     let target=0,other=0;
     for(const key of Object.keys(glyphs)){
       const ref=reference(key,14);
@@ -501,25 +534,49 @@ const GearOCR=(()=>{
       if(key===letter)target=score;
       else other=Math.max(other,score);
     }
-    // On the 41 tuning screenshots real 蟲 scored .73-.81 (7 tags, 4 blue
-    // skill bars) and no other glyph above .61 as 蟲 (84 tags, 17 blue
-    // bars). A 蟲 tag scores lower on a feather screen or in a resized or
-    // recompressed screenshot: .67-.81 on 27 real ones (20 feather, 7 team
-    // card), each at several sizes and JPEG qualities (plaques 24 to 70 px
-    // high), and always .16 or more above the next glyph. Of 293 other
-    // one-glyph tags in the same copies (209 feather, 84 team card) none
-    // scored above .61 as 蟲, and where 蟲 was the best match it led by .07
-    // at most.
-    if(letter==='蟲' && target>=(tag?.66:.72) && target-other>=.16)return true;
+    return {target,other};
+  }
+  // For single-character tags check the OCR leader against all type glyphs.
+  function matchesGlyph(image,box,tag,letter,lead,orange=false){
+    const match=glyphMatch(image,box,tag,letter,orange);
+    if(!match)return false;
+    const {target,other}=match;
+    // Measured on the tuning screenshots (feather screens and team cards),
+    // each also resized to several widths (410 to 1170 px and 400 to 540
+    // px). 216 蟲 plaques (23 screenshots, 16 to 54 px high) scored .58-.73
+    // as 蟲 and .17 or more above the next glyph; 2399 other one-glyph
+    // plaques scored at most .63 as 蟲 and never had it as the best match.
+    // 30 blue 蟲 bars (20 to 60 px high) scored .58 or more and .16 or more
+    // above the next glyph; where 蟲 was the best match on 442 other blue
+    // bars it led by .02 at most. Orange 蟲 bars led by only .15-.28 and
+    // other orange bars had 蟲 ahead by up to .11, too close to tell apart,
+    // so orange captions take the general rule below. Under it no other
+    // glyph on 3806 blue and 2586 orange bars scored above .61 or led by
+    // more than .08.
+    if(letter==='蟲' && !orange && target>=.55 && target-other>=.16)return true;
     // Feather plaques can lose fine strokes. Require a larger separation
     // from every competing shape and a clear OCR lead in this case.
     return lead>=2 && target>=.68 && target-other>=.30;
   }
   function verifyTypeTag(image,box,ranked,tags){
-    if(ranked.length<2 || ranked.clipped || ranked[0].score-ranked[1].score<.25)return '';
-    const id=ranked[0].id;
-    const letter=tags[id]['zh-TW'];
-    return glyphs[letter] && matchesGlyph(image,box,true,letter,ranked[0].score-ranked[1].score)?id:'';
+    if(ranked.length<2 || ranked.clipped)return '';
+    const lead=ranked[0].score-ranked[1].score;
+    const id=ranked[0].id,letter=tags[id]['zh-TW'];
+    if(glyphs[letter] && matchesGlyph(image,box,true,letter,lead))return id;
+    // On plaques about 20 px high the OCR can rank 電 up to .7 ahead of a
+    // real 蟲. The 蟲 check does not rest on the OCR's lead, so it may
+    // also settle 蟲 from close behind the first reading.
+    const bug=ranked.find(r=>tags[r.id]['zh-TW']==='蟲');
+    if(!bug || ranked[0].score-bug.score>=1)return '';
+    return matchesGlyph(image,box,true,'蟲',0)?bug.id:'';
+  }
+  // Whether a plaque shows one square glyph that looks more like letter
+  // than like any other type glyph. This is no proof of the letter. It
+  // rules out a longer tag the OCR read as one glyph, and a glyph that
+  // plainly looks like another.
+  function oneGlyph(image,box,letter){
+    const match=glyphMatch(image,box,true,letter);
+    return !!match && match.target>match.other;
   }
   // On feather screens the OCR ranks 關都 first but leaves it pending,
   // because 城都, which differs only in the first glyph, stays close behind.
@@ -535,8 +592,8 @@ const GearOCR=(()=>{
   // Correlation of the first glyph on a white plaque with 關 and with 城.
   function kantoScores(image,box){
     const {x,y,w,h}=box;
-    // Plaques under 20 px have not been checked and are left pending.
-    if(h<20 || !inside(image,box))return null;
+    // Plaques under 16 px have not been checked and are left pending.
+    if(h<16 || !inside(image,box))return null;
     const ink=(i,j)=>Math.max(0,210-image.data[4*((y+j)*image.width+x+i)]);
     // The caption sits in the middle half, clear of the icon and the
     // plaque's edges.
@@ -551,9 +608,22 @@ const GearOCR=(()=>{
     const height=bottom-top,span=right-left;
     if(height<h*.42 || height>h*.75 || span<height*1.8 || span>height*2.5 ||
        left===start || right===end)return null;
-    // The first glyph ends at the last marked column before the middle.
-    let width=0;
-    for(let i=left;i<left+span/2;i++)for(let j=top;j<bottom;j++)if(ink(i,j)>45){width=i+1-left;break;}
+    // The glyphs part at the column with the least ink near the middle, and
+    // the first one ends at the last marked column before it. A single
+    // faint pixel in a one-column gap must not count as the first glyph:
+    // at 740 px that widened 關 by two columns and it scored as 城.
+    let gap=0,least=Infinity;
+    for(let i=Math.round(left+span/2-height/4);i<=Math.round(left+span/2+height/4);i++){
+      let sum=0;
+      for(let j=top;j<bottom;j++)sum+=ink(i,j);
+      if(sum<least){least=sum;gap=i;}
+    }
+    let width=gap-left;
+    const marked=i=>{
+      for(let j=top;j<bottom;j++)if(ink(i,j)>45)return true;
+      return false;
+    };
+    while(width>1 && !marked(left+width-1))width--;
     const values=new Float32Array(49);
     for(let j=0;j<7;j++)for(let i=0;i<7;i++){
       let count=0,sum=0;
@@ -582,16 +652,16 @@ const GearOCR=(()=>{
        ranked[0].score-ranked[2].score<4)return '';
     if(tags[ranked[0].id]['zh-TW']!=='關都' || tags[ranked[1].id]['zh-TW']!=='城都')return '';
     const scores=kantoScores(image,box);
-    // On 39 real 關都 and 城都 plaques at least 32 px high, and 56 copies of
-    // them with other brightness, colours or padding, with the box off by up
-    // to 2 px, the true glyph scored .62 or more and the other at most .21.
-    // A 關 blurred by enlarging a smaller screenshot can score far lower; it
-    // is then left pending. On plaques 20 to 31 px high (34 real 關都 and
-    // 48 城都 feather tags, each resized to 24 widths from 510 to 800 px) no
-    // 城 scored above .21 as 關 or came within .37 of its score as 城. 關
-    // passed on 766 of the 816 copies, at .52 or more and .36 or more above
-    // 城. On the rest (16 at 530 px, all 34 at 740 px) 關 scored under .04
-    // and the tag stayed pending.
+    // Measured on the tuning screenshots, each also resized to several
+    // widths (feather screens 410 to 1170 px, team cards 400 to 540 px),
+    // with every edge of the box also moved in by up to 2 px. On plaques
+    // at least 32 px high all 關 (70 plaques) passed at .66 or more, and no
+    // 城 (103 plaques) scored above .17 as 關. On plaques 16 to 28 px high
+    // 196 of 216 關 passed with the box as found; the rest (17 px feather,
+    // 16 to 21 px team card) stayed pending. No 城 (276 plaques) scored
+    // above .23 as 關 or came within .27 of its score as 城. None of these
+    // copies had plaques 29 to 31 px high. A 關 blurred by enlarging a
+    // smaller screenshot can score far lower; it is then left pending.
     return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
   }
   function verifyType(image,box,orange,ranked,skills){
@@ -605,11 +675,11 @@ const GearOCR=(()=>{
       const alt=skills[candidate.id]['zh-TW'];
       if(!glyphs[alt[0]] || alt[0]===text[0] || alt.slice(1)!==text.slice(1))return '';
     }
-    if(!orange && matchesGlyph(image,box,false,text[0],ranked[0].score-ranked[1].score))return ranked[0].id;
+    if(matchesGlyph(image,box,false,text[0],ranked[0].score-ranked[1].score,orange))return ranked[0].id;
     const [best,next]=glyphScores(image,box,orange);
     return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
       ? ranked[0].id : '';
   }
-  return {verifyTypeTag,verifyKantoTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
+  return {verifyTypeTag,oneGlyph,verifyKantoTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;

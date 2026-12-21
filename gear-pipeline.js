@@ -1,8 +1,19 @@
 // Shared by browser imports and Node evaluations. The caller supplies the OCR backend.
 function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()=>'auto'}){
-  // Glyph checks for Traditional Chinese tags the OCR could not settle.
-  const verifyTag=(image,box,ranked)=>GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
-    GearOCR.verifyKantoTag(image,box,ranked,names.tags);
+  // A Traditional Chinese tag the OCR could not settle gets the glyph checks,
+  // then a re-read with more crops, which a one-glyph tag must also fit.
+  // Both have been tried on feather screens and team cards, not on the
+  // gear detail dialog.
+  async function readTag(image,box,lang,checked){
+    const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
+    if(id || lang!=='zh-TW' || !checked)return id;
+    return GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
+      GearOCR.verifyKantoTag(image,box,ranked,names.tags) ||
+      await GearRec.retryTag(read,image,box,ranked,tag=>{
+        const text=names.tags[tag]['zh-TW'];
+        return text.length>1 || GearOCR.oneGlyph(image,box,text);
+      });
+  }
   async function supplement(image,result){
     const mode=getMode();
     const templatesOnly=mode==='off';
@@ -75,7 +86,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),candidates:rank(digits,'value')});
       }
       // The title is a name the player can change, so the stats tell the slot.
-      card.slot=GearRec.rankedSlot(rows);
+      // Rows left unclear may hold the main stat.
+      card.slot=GearRec.rankedSlot(rows,dialog.stats.every(row=>row.filled!==null));
       for(const {i,rank,type} of rows){
         const value=GearRec.settle(rank(digits,'value',GearRec.values(card.slot,type)||undefined));
         // A feather stat read only in part may come from a row that is
@@ -85,9 +97,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       for(const [i,box] of dialog.tags.entries()){
         if(box.filled===false)card.tags[i]=null;
         if(!box.filled)continue;
-        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-        // The glyph checks have been tried on feather screens, not on the dialog.
-        card.tags[i]=id || (feather && lang==='zh-TW'?verifyTag(image,box,ranked):'');
+        card.tags[i]=await readTag(image,box,lang,!!feather);
       }
     }
     for(const card of result.cards){
@@ -110,7 +120,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         if(!stat)continue;
         // Image decoders differ enough to turn a template value into another
         // valid number, so a value the reader settles on wins. One it only
-        // contradicts stays pending.
+        // contradicts stays pending unless a re-read settles it.
         const box=GearOCR.valueBox(image,card.top,i);
         const rank=await read(image,box);
         let ranked=rank(lang,'value');
@@ -123,11 +133,12 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
           if(!rolls.includes(stat.value))stat.value='';
         }
         let settled=GearRec.settle(ranked);
-        if(!settled && !stat.value && lang==='zh-TW'){
+        const contradicted=stat.value && ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1;
+        if(!settled && (!stat.value || contradicted) && lang==='zh-TW'){
           settled=await GearRec.retryValue(read,image,box,lang,ranked,rolls);
         }
         if(settled || !stat.value)stat.value=settled;
-        else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
+        else if(contradicted)stat.value='';
       }
       if(!card.slot)card.slot=GearRec.slot(shown);
     }
@@ -171,7 +182,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
             item.id=await GearRec.featherTier(read,image,area,ranked,names.skills,ids);
             if(item.id)item.source='digit';
           }
-          if(!item.id && lang==='zh-TW' && (!card.full || (feather && !orange)) && !region.violet && !conflict &&
+          if(!item.id && lang==='zh-TW' && (!card.full || feather) && !region.violet && !conflict &&
              (!pattern || pattern.id===ranked[0].id)){
             item.id=GearOCR.verifyType(image,area,orange,ranked,names.skills);
             if(item.id)item.source='glyph';
@@ -187,9 +198,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       if(card.full||templatesOnly)continue;
       for(let i=0;i<3;i++){
         if(card.tags[i]!=='')continue;
-        const box=GearOCR.tagBox(image,card.top,i);
-        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-        card.tags[i]=id || (lang==='zh-TW'?verifyTag(image,box,ranked):'');
+        card.tags[i]=await readTag(image,GearOCR.tagBox(image,card.top,i),lang,true);
       }
     }
     return result;

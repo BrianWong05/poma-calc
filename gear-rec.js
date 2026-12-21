@@ -75,10 +75,14 @@ const GearRec=(()=>{
   }
   // Compare legal combinations before narrowing any digit list. A slot
   // whose main stat is missing still competes, but cannot win on its own.
-  function rankedSlot(rows){
+  // When no stat row is left unclear, the rows read are every stat the gear
+  // has, so such a slot does not compete: a gear showing only Attack is a
+  // bracelet, as a pin always has HP.
+  function rankedSlot(rows,complete=false){
     if(!rows.length || rows.some(row=>!row.type))return '';
     const fits=[];
     for(const name of Object.keys(ROLLS)){
+      if(complete && !rows.some(row=>row.type===MAIN[name]))continue;
       let loss=0;
       for(const {type,candidates} of rows){
         const legal=values(name,type);
@@ -188,15 +192,16 @@ const GearRec=(()=>{
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
   }
-  // Only revisit an empty value with a legal leading number. The two
-  // new crops must agree even before the slot filters out other numbers.
+  // Only revisit a value with a legal leading number. The two new crops
+  // must read it first even before the slot filters out other numbers, but
+  // only a number the slot can roll counts against it: 100 does not contest
+  // 10 where the slot rolls 10 to 30.
   async function retryValue(read,image,box,lang,ranked,rolls){
     const best=ranked[0].id;
     if(!rolls?.includes(best) || ranked[0].score-ranked[1].score<.5)return '';
-    const scaled=(await read(image,box,'medium'))(lang,'value');
-    if(scaled[0].id!==best || scaled[0].score-scaled[1].score<2)return '';
-    const contrast=(await read(image,box,'contrast'))(lang,'value');
-    return settle(contrast)===best?best:'';
+    const lead=r=>r[0].id===best?r[0].score-(r.find(x=>x.id!==best && rolls.includes(x.id))?.score??-Infinity):-Infinity;
+    if(lead((await read(image,box,'medium'))(lang,'value'))<2)return '';
+    return lead((await read(image,box,'contrast'))(lang,'value'))>=4?best:'';
   }
   // A scrolling feather caption can show a whole digit but lose the %
   // sign. Require a stable family, then read the digit alone against 0–9.
@@ -221,10 +226,9 @@ const GearRec=(()=>{
     if(id || ranked.clipped || ranked.tiers)return {id,ranked};
     const best=ranked[0].id;
     const margin=ranked[0].score-ranked[1].score;
-    // Variants share pixels and can repeat the same mistake. Require separate
-    // caption evidence before retrying. Tags have no caption evidence.
-    if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
     const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;
+    // A skill needs separate caption evidence before retrying.
+    if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
     const tight=await run('tight');
     if(!agrees(tight))return {id:'',ranked};
     const contrast=await run('contrast');
@@ -243,6 +247,25 @@ const GearRec=(()=>{
     }
     return {id:confirmed?best:'',ranked};
   }
-  return {fold,ctc,input,reader,settle,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve};
+  // Read a Traditional Chinese tag the glyph checks left open with three more
+  // crops. Crops share pixels and can repeat a mistake: on small plaques all
+  // three can put 電 ahead of a real 蟲, and one alone has settled 電 on a
+  // real 龍. So every crop must rank the tag first, two must settle it
+  // alone, and the plaque must fit it (fits, from the glyph checks). On 123
+  // resized or recompressed copies of the sample sets, one settling crop
+  // gave 11 plaques a wrong tag and two settling crops 3; each was a
+  // one-glyph tag on a plaque that did not fit it.
+  async function retryTag(read,image,box,ranked,fits){
+    if(ranked.clipped)return '';
+    const best=ranked[0].id;
+    let settled=0;
+    for(const variant of ['tight','medium','contrast']){
+      const r=(await read(image,box,variant))('zh-TW','tag');
+      if(r.clipped || r[0].id!==best)return '';
+      if(settle(r))settled++;
+    }
+    return settled>=2 && fits(best)?best:'';
+  }
+  return {fold,ctc,input,reader,settle,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve,retryTag};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;
