@@ -1932,20 +1932,30 @@ t('對手 HP 一半以下：美極套裝克麗絲「鹽水」威力 ×2', () => 
   assert(Math.abs(ratio() - 2) < 0.02, `ratio ${ratio()}`);
 });
 
-t('也慈「首席冠軍的才華」只將兩招威力加倍，另計中毒加成，並保留必定要害', () => {
-  const pair = require('../data/pairs/10295000000.js');
-  const cell = pair.grid.find(c => c.name === '對手中毒時威力↑５');
-  const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 1, grid: [cell.cell] }, null, null], pairs: { [pair.id]: pair } });
-  st.enemies.center.status.poison = { until: Infinity, acts: 99 };
-  // 帕底亞的先驅 +10% 和對手中毒時威力↑５ +50% 合計 ×1.6。
-  for (const [id, cost, power] of [[866, 4, 120], [6049, 2, 220], [157, 3, 105]]) {
-    const action = E.availableActions(st, 0).find(a => a.move.id === id);
-    assert.strictEqual(action.cost, cost);
-    const dmg = E.calcDamage(st, st.units[0], action.move, 'center');
-    assert.strictEqual(dmg.pCrit, 1);
-    assert.strictEqual(dmg.lines.find(([k]) => k === '最終威力')[1], String(power * 1.6));
-  }
-});
+// 只有寶三點中毒石盤 +50%，各等級都有帕底亞的先驅 +10%。岩崩不受加倍影響。
+// 百花怒放晶光轉轉依 PoMaTools 先升級取整再加倍（寶二 230、寶四 252）。
+// PasioNavi 以 220 升級會得到 231、253，尚無實機數據確認。
+for (const [moveLevel, expected] of [
+  [1, [132, 242, 115]],
+  [2, [138, 253, 121]],
+  [3, [211, 387, 184]],
+  [4, [151, 277, 132]],
+]) {
+  t(`也慈「首席冠軍的才華」寶${moveLevel}：指定招式加倍、計量槽消耗與必定要害`, () => {
+    const pair = require('../data/pairs/10295000000.js');
+    const cell = pair.grid.find(c => c.name === '對手中毒時威力↑５');
+    const grid = moveLevel === 3 ? [cell.cell] : [];
+    const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel, grid }, null, null], pairs: { [pair.id]: pair } });
+    st.enemies.center.status.poison = { until: Infinity, acts: 99 };
+    for (const [id, cost, power] of [[866, 4, expected[0]], [6049, 2, expected[1]], [157, 3, expected[2]]]) {
+      const action = E.availableActions(st, 0).find(a => a.move.id === id);
+      assert.strictEqual(action.cost, cost);
+      const dmg = E.calcDamage(st, st.units[0], action.move, 'center');
+      assert.strictEqual(dmg.pCrit, 1);
+      assert.strictEqual(dmg.lines.find(([k]) => k === '最終威力')[1], String(power), action.move.name);
+    }
+  });
+}
 
 t('也慈「百花怒放晶光轉轉」：對手陷入中毒或劇毒都會開放', () => {
   for (const kind of ['poison', 'toxic']) {
