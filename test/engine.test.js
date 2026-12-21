@@ -8478,6 +8478,40 @@ t('說明寫到「等待攻擊狀態」「等待出招狀態」的招式、被�
 
 // ── 多個極巨化招式：max 以外的在 otherMax，每一招都能選，一場仍然只能極巨化一次 ──
 const maxBy = (st, moveId) => E.act(st, { slot: 0, kind: 'max', moveId, target: 'center' });
+t('米可利「驚爆幻影！」：兩種極巨招式後只抽一次，全隊共用結果；隊友極巨化不會發動', () => {
+  const src = '［驚爆幻影！］';
+  const use = (randomAssume, action, index = 0, ally = '10041000001') => {
+    const id = '10127400000';
+    const st = battle(realPair(id), {
+      team: [id, ally, null].map(pairId => pairId && { pairId, level: 150, moveLevel: 5 }),
+      pairs: { [id]: realPair(id), [ally]: realPair(ally) },
+      config: { randomAssume, foeActs: false },
+    });
+    st.rng = () => (index + 0.5) / 6;
+    const before = st.rolls;
+    const r = E.act(st, { kind: 'max', target: 'center', ...action });
+    assert.strictEqual(st.units[action.slot].maxUsed, true);
+    const flags = st.units.filter(Boolean).map(u => ['critNext', 'freeNext', 'seNext'].filter(k => u[k]));
+    assert.deepStrictEqual(flags[0], flags[1]);
+    return { rolls: st.rolls - before, flags: flags[0], draws: r.events.filter(e => e.startsWith(`${src}隨機抽選`)) };
+  };
+  const choices = ['我方全體挺住（未模擬）', '我方全體附帶回復（未模擬）', '我方全體下次必中要害', '下次計量槽消耗０', '我方全體下次效果絕佳威力提升', '我方全體下次傷害防禦（未模擬）'];
+  for (const moveId of [7022, 7018]) {
+    const self = { slot: 0, moveId };
+    assert.deepStrictEqual(use('skip', self), { rolls: 0, flags: [], draws: [`${src}隨機抽選的效果，假設沒有發生`] });
+    assert.deepStrictEqual(use('best', self), { rolls: 0, flags: ['seNext'], draws: [`${src}隨機抽選，當作抽到對傷害最有利的「我方全體下次效果絕佳威力提升」`] });
+    choices.forEach((label, i) => {
+      assert.deepStrictEqual(use('roll', self, i), {
+        rolls: 1, flags: [[], [], ['critNext'], ['freeNext'], ['seNext'], []][i], draws: [`${src}隨機抽選，擲骰抽到「${label}」（共 6 組）`],
+      });
+    });
+  }
+  // 隊友（小菊兒＆雷電雲）極巨化：不抽選；擲骰停在效果絕佳那一組、最有利模式也都不會加上效果
+  for (const mode of ['best', 'roll']) {
+    assert.deepStrictEqual(use(mode, { slot: 1 }, 4, '10106110000'), { rolls: 0, flags: [], draws: [] });
+  }
+});
+
 t('多個極巨化招式：每一招都能選、選一招後全部不能再用；沒指定照 max；綁在其他極巨化招式上的石盤會套用（奇巴納（2022週年慶））', () => {
   const st = tough(gridBattle('10257400000', []));
   assert.deepStrictEqual(E.availableActions(st, 0).filter(a => a.kind === 'max').map(a => [a.move.id, a.ok]), [[7034, true], [7022, true], [7039, true]]);
