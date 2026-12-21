@@ -1932,6 +1932,21 @@ t('對手 HP 一半以下：美極套裝克麗絲「鹽水」威力 ×2', () => 
   assert(Math.abs(ratio() - 2) < 0.02, `ratio ${ratio()}`);
 });
 
+t('也慈「首席冠軍的才華」只將兩招威力加倍，另計中毒加成，並保留必定要害', () => {
+  const pair = require('../data/pairs/10295000000.js');
+  const cell = pair.grid.find(c => c.name === '對手中毒時威力↑５');
+  const st = battle(pair, { team: [{ pairId: pair.id, level: 150, moveLevel: 1, grid: [cell.cell] }, null, null], pairs: { [pair.id]: pair } });
+  st.enemies.center.status.poison = { until: Infinity, acts: 99 };
+  // 帕底亞的先驅 +10% 和對手中毒時威力↑５ +50% 合計 ×1.6。
+  for (const [id, cost, power] of [[866, 4, 120], [6049, 2, 220], [157, 3, 105]]) {
+    const action = E.availableActions(st, 0).find(a => a.move.id === id);
+    assert.strictEqual(action.cost, cost);
+    const dmg = E.calcDamage(st, st.units[0], action.move, 'center');
+    assert.strictEqual(dmg.pCrit, 1);
+    assert.strictEqual(dmg.lines.find(([k]) => k === '最終威力')[1], String(power * 1.6));
+  }
+});
+
 t('也慈「百花怒放晶光轉轉」：對手陷入中毒或劇毒都會開放', () => {
   for (const kind of ['poison', 'toxic']) {
     const st = rosterBattle('10295000000');

@@ -197022,7 +197022,8 @@
         "cat": "phys",
         "power": 60,
         "acc": 100,
-        "gauge": 2,
+        "gauge": 4,
+        "powerMultiplier": 2,
         "uses": 0,
         "target": "oppAll",
         "onUse": [
@@ -197074,7 +197075,8 @@
         "cat": "phys",
         "power": 110,
         "acc": 0,
-        "gauge": 0,
+        "gauge": 2,
+        "powerMultiplier": 2,
         "uses": 2,
         "target": "oppAll",
         "onUse": [
@@ -197219,7 +197221,7 @@
         "name": "首席冠軍的才華",
         "desc": "使出「[Name:MoveId Idx=\"866\" ]」和「[Name:MoveId Idx=\"6049\" ]」時，會多使用２條招式計量槽，並分別提高招式的威力。除了特定情況之外，只要寶可夢招式或拍組招式的攻擊命中就必定會擊中要害。",
         "alwaysCritScope": "moveAndSync",
-        "notes": "「使出晶光轉轉和百花怒放晶光轉轉時多使用２條招式計量槽，並分別提高招式的威力」：引擎的 gaugeCostDown 不能限定招式，PassiveSkillChild 沒有這個被動的子技能、資料表也沒有威力倍率，不編造數值，未編碼（這兩招的 gauge 保留 Move 表的值 2 和 0，遊戲裡實際消耗 4 和 2 條）。必定擊中要害以 alwaysCritScope moveAndSync 編碼。"
+        "notes": "晶光轉轉和百花怒放晶光轉轉各多消耗２條計量槽（合計４條和２條）。依 PoMaTools 和 PasioNavi，兩招本身的威力各乘２，再套用一般威力加成。"
       }
     ],
     "saPassive": null,
@@ -198137,7 +198139,6 @@
       "分類 master（PoMaTools meta.exclusivity 999）：Trainer 表 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（6 個 scoutId）的 includePairTypes 都只有 MasterFair 一種。 首次推出日期 2024-02-28 取自 PoMaTools sync_meta_list 的 meta._startDate（1709100000000，UTC 06:00），資料版本 brybry（2026-12-13 取得）。",
       "沒有極巨化、超級進化、太晶化或超覺醒資料（PoMaTools features 都是 false）。",
       "百花怒放晶光轉轉的開放條件「對手的場地上有陷入中毒或劇毒狀態的寶可夢」以 requires enemyStatus poison 表示（劇毒也算），使用當下檢查；「解除我方場地的傷害場地」「解除自己的束縛狀態」只用 cure 記錄束縛，傷害場地尚未模擬。",
-      "被動「首席冠軍的才華」的「多使用２條計量槽並提高威力」不編碼（沒有威力倍率，引擎也不能限定單一招式），晶光轉轉與百花怒放晶光轉轉的 gauge 保留 Move 表的值；必定擊中要害以 alwaysCritScope 編碼。",
       "來引導大家吧的「下次效果絕佳威力提升」「下次物理招式威力增強３階段」以 seNext／upNext 作用在被選的隊友（allyTarget）。",
       "石盤「對手中毒時拍組招式↑３」「對手中毒時威力↑５」「效果絕佳時威力提升９」依通用規則階級 × 10%（+30%／+50%／+90%）；「依攻擊升幅拍組招式↑」資料表沒有倍率數字，依引擎既有的估值（每階 +16.7%，上限 +100%）。",
       "石盤「妨害機率提升１」依既有編碼把成功率倍率當作 階級＋１（×２），岩崩的畏縮 30% 變 60%；遊戲資料沒有直接寫倍率，這是推測。「招式後招式計量槽增加３」（40％）、「招式後招式次數回復２」（30％）等機率效果依「有機率的追加效果」設定（預設當作沒發生）。",
