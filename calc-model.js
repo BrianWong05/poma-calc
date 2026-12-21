@@ -417,12 +417,20 @@
         const kind = opt.kind === 'move' ? opt.move.cat : opt.kind;
         const hasStages = Object.hasOwn(u.upNext, kind);
         // 分類看兩種下次增強哪個高的招式（克拉拉的毒辣辣臂貝武器）：兩種都能改，改完再決定分類。揮指抽到物理、特殊都有可能，也兩種都能改
-        // 威力看另一種增強的招式（黑連（冠軍）黑風・枯葉風暴、赤紅（2025週年慶）寶鱗之逆鱗）：兩種都影響傷害，也兩種都能改
-        const both = metronome || (opt.move.powerByBoost && opt.move.powerByBoost !== kind)
-          || u.moves.some(m => 'm' + m.id === opt.key && m.overrideIf?.cond === 'physBoostHigher');
-        beforeBoosts = { kind, stages: hasStages ? u.upNext[kind] : null, seNext: u.seNext, ...(both && { both: { phys: u.upNext.phys, spec: u.upNext.spec } }) };
+        const both = metronome || u.moves.some(m => 'm' + m.id === opt.key && m.overrideIf?.cond === 'physBoostHigher');
+        // 威力還看別種增強的：招式本身（黑連（冠軍）黑風・枯葉風暴、赤紅（2025週年慶）寶鱗之逆鱗的 powerByBoost）
+        // 或自己的被動（perBoost：黑連（冠軍）新手老師的機智、赤紅（冠軍）真新的啟程），那種增強也能改。範圍照引擎的 scopeMatches，條件（cond）不看
+        const other = new Set([opt.move.powerByBoost, ...u.passives.flatMap(p => (p.power || [])
+          .filter(pw => pw.perBoost && pw.who !== 'otherAllies' && E.scopeMatches(pw.scope, opt.kind)
+            && (!pw.cat || pw.cat === opt.move.cat) && (!pw.moveId || pw.moveId === opt.move.id))
+          .map(pw => pw.boost))]);
+        other.delete(kind); other.delete(undefined);
+        // 可以改的增強：自己分類的在前面，再來是別種（拍組招式可能是 拍組＋物理）
+        const keys = both ? ['phys', 'spec'] : [...(hasStages ? [kind] : []), ...other];
+        beforeBoosts = { kind, stages: hasStages ? u.upNext[kind] : null, seNext: u.seNext,
+          ...((both || other.size) && { both: Object.fromEntries(keys.map(k => [k, u.upNext[k]])) }) };
         const overrides = a.boosts || {};
-        for (const k of both ? ['phys', 'spec'] : hasStages ? [kind] : []) if (Number.isInteger(overrides[k])) u.upNext[k] = Math.max(0, Math.min(10, overrides[k]));
+        for (const k of keys) if (Number.isInteger(overrides[k])) u.upNext[k] = Math.max(0, Math.min(10, overrides[k]));
         if (both) opt = actionsOf(u).find(o => o.key === opt.key);
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }

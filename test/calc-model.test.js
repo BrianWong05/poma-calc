@@ -939,8 +939,28 @@ t('黑風・枯葉風暴（特殊招式看物理增強）、寶鱗之逆鱗（�
   const second = (id, key, boosts, then) => soloRun(id, [{ slot: 0, key, boosts }, { slot: 0, key: then }], { rules: [] }).steps[1].beforeBoosts;
   assert.strictEqual(second('10014900000', 'm6062', { phys: 4 }, 'm19').stages - second('10014900000', 'm6062', {}, 'm19').stages, 4);
   assert.strictEqual(second('10000400000', 'm6143', { spec: 3 }, 'm6143').both.spec, second('10000400000', 'm6143', {}, 'm6143').both.spec);
-  // 一般招式還是只有自己分類的那一種
-  assert.strictEqual(soloRun('10014900000', [{ slot: 0, key: 'sync' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
+  // 招式本身的每階 +5% 和被動「新手老師的機智」的每階 +5% 是兩個效果，都算
+  const black = soloRun('10014900000', [{ slot: 0, key: 'm6062', boosts: { phys: 4 } }], { rules: [] }).steps[0].hits.center.lines;
+  assert.ok(black.some(([, v]) => v.includes('依下次威力增強提升威力 ×1.20')) && black.some(([, v]) => v.includes('新手老師的機智（下次物理招式威力增強 4 階） +20%')), JSON.stringify(black));
+  // 自己分類的增強就是決定威力的那一種：只有一個選單
+  assert.strictEqual(soloRun('10014900000', [{ slot: 0, key: 'm19' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
+});
+
+t('被動的威力看別種增強（perBoost）：黑連（冠軍）新手老師的機智、赤紅（冠軍）真新的啟程的行動卡也能改那種增強', () => {
+  for (const [id, key, both, other, label] of [
+    ['10014900000', 'm846', { spec: 0, phys: 0 }, 'phys', '新手老師的機智（下次物理招式威力增強 4 階） +20%'],   // 枯葉風暴（特殊招式）
+    ['10014900000', 'sync', { sync: 0, phys: 0 }, 'phys', '新手老師的機智（下次物理招式威力增強 4 階） +40%'],
+    ['10000900000', 'sync', { sync: 0, spec: 0 }, 'spec', '真新的啟程（下次特殊招式威力增強 4 階） +40%'],
+  ]) {
+    const run = boosts => soloRun(id, [{ slot: 0, key, boosts }], { rules: [] }).steps[0];
+    const none = run();
+    assert.deepStrictEqual(none.beforeBoosts.both, both, `${id} ${key}`);
+    assert.deepStrictEqual(Object.keys(none.beforeBoosts.both)[0], none.beforeBoosts.kind, '自己分類的選單在前面');
+    const lines = run({ [other]: 4 }).hits.center.lines;
+    assert.ok(lines.some(([, v]) => v.includes(label)), `${id} ${key} ${JSON.stringify(lines)}`);
+  }
+  // 赤紅（冠軍）的被動只看拍組招式：一般招式只有自己分類的那一種
+  assert.strictEqual(soloRun('10000900000', [{ slot: 0, key: 'm59' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
 });
 
 // 開場 HP：ids 依序放在三格，allies 是開場設定
