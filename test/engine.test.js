@@ -4033,6 +4033,11 @@ t('鬥子（冠軍）：終極衝擊少用 1 條招式計量槽', () => {
   assert.strictEqual(E.availableActions(fxBattle('10004900000'), 0).find(a => a.move.id === 416).cost, 3);   // 資料表 4 條
 });
 
+t('剛石（2026春季）：終極衝擊照資料表用 4 條招式計量槽、命中 90（沒有被動改這兩個值）', () => {
+  const a = E.availableActions(fxBattle('10284410000'), 0).find(x => x.move.id === 416);
+  assert.deepStrictEqual([a.cost, a.move.acc], [4, 90]);
+});
+
 t('辛俐（2026春季）：延長大地領域，劇毒讓對手全體陷入劇毒', () => {
   const st = tough(fxBattle('10302400000'));
   const r = useMove(st, 92);
