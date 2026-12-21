@@ -7924,6 +7924,24 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     assert.deepStrictEqual([byMove('10301000000', [1030100024], 13010, 'trainer'), byMove('10301000000', [], 13010, 'trainer')], [true, false]);
   });
 
+  t('賽寶利「高雅的冷笑話」：冰雹被ＥＸ天氣擋下時仍由能力下降防禦觸發，兩者成功時只算一次', () => {
+    for (const blocked of [false, true]) {
+      const st = fxBattle('10273000000', { grid: [1027300011] });
+      st.field.circles.galar_phys = { key: 'galar_phys', tag: '伽勒爾', cat: 'phys', level: 1, until: Infinity };
+      if (blocked) st.field.weather = { key: 'sunny', ex: true, until: Infinity };
+      const u = st.units[0];
+      u.freeNext = false;
+      const before = u.upNext.spec;
+      const { events } = go(st, 6067);
+      const grants = events.filter(e => e.includes('自身引發全體或我方場地時下次不消耗計量槽９') && e.includes('下次計量槽消耗０'));
+      assert.strictEqual(grants.length, 1, blocked ? '冰雹被擋下' : '冰雹與能力下降防禦同時生效');
+      assert.strictEqual(st.field.weather.key, blocked ? 'sunny' : 'hail');
+      assert(st.field.statGuard.until > st.t);
+      assert(u.freeNext);
+      assert.strictEqual(u.upNext.spec - before, 1);
+    }
+  });
+
   t('銀白白霧、高雅的冷笑話：對手場地能力無法提升；銀白白霧也讓對手全體提高的能力回到初始狀態', () => {
     const fog = pb('10255000001');
     for (const p of POS3) fog.enemies[p].stages.def = 2;
