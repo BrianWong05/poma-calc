@@ -1319,7 +1319,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-07-12 核對 PoMaTools 的 _startDate（2024-07-12T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 tech、EX 體系 strikeS（2024-07-12 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "寶可夢形態：MonsterBase formId 80008「伽勒爾的樣子」（lsd monster_form），名稱依 monsterNameId 2000800031 取 lsd monster_name「呆殼獸」（Monster 表的 monsterBaseId 是 2000800032，monsterNameId 相同）。MonsterBase 2000800032 另有 formPassiveId 99017601，lsd 沒有這個被動的名稱和說明，內容不明，未編碼。",
+      "寶可夢形態：MonsterBase formId 80008「伽勒爾的樣子」（lsd monster_form），名稱依 monsterNameId 2000800031 取 lsd monster_name「呆殼獸」（Monster 表的 monsterBaseId 是 2000800032，monsterNameId 相同）。MonsterBase 2000800032 另有 formPassiveId 99017601，lsd 沒有這個被動的名稱和說明。PassiveSkillElement 裡它引用 6066 和 6071（毒辣辣臂貝武器的特殊版和物理版），推測就是讓這招依下次物理／特殊威力增強切換分類的隱藏被動；這個行為已用 6066 的 overrideIf 編碼，不另外編碼。",
       "毒辣辣臂貝武器（6066）：出招前看自己的下次物理和特殊招式威力增強，物理比較高就變成物理分類，一樣高或特殊比較高就是特殊分類；兩種都沒有提高時不能用。",
       "極巨化：MonsterVariation form 4（極巨化形態），max 是第 1 招的特殊版「極巨酸毒」（7010，提高我方全體拍組的特攻２階段），物理版（7009）在 otherMax。引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。被動「物理拍組極巨化招式後物理增強３」選物理版時觸發，「特殊拍組極巨化招式後特殊增強３」選特殊版時觸發。",
       "被動「毒毒全餐」：使出毒擊攻擊成功後提高自己的下次物理招式威力增強１階段、使出污泥炸彈攻擊成功後提高自己的下次特殊招式威力增強１階段。",
