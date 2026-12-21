@@ -8807,6 +8807,12 @@ t('7 招拍組招式的威力倍率照 PoMaTools 的每階公式（使用者 202
   assert.ok(lines.some(([, v]) => v.includes('依下次威力增強提升威力 ×4.00')), JSON.stringify(lines));
 });
 
+t('凰檗：太晶爆發・琥珀和同步招式一樣，攻擊每提高 1 階威力 +20%，最多 ×2.2（PoMaTools、PasioNavi）', () => {
+  const st = duo('10346000000'), u = st.units[0], move = u.moves.find(m => m.id === 4062);
+  const mult = n => { u.stages.atk = n; return E.calcDamage(st, u, move, 'center', { nTargets: 1 }).lines.map(([, v]) => v).find(v => v.includes('攻擊提高')); };
+  assert.deepStrictEqual([1, 3, 6].map(mult), ['攻擊提高 1 階 ×1.200', '攻擊提高 3 階 ×1.600', '攻擊提高 6 階 ×2.200']);
+});
+
 t('瑪俐 依花紋不同威力提升：滿腹花紋電屬性、空腹花紋惡屬性 +50%（PoMaTools、PasioNavi）', () => {
   const st = duo('10245000000'), u = st.units[0];
   const zone = (moveId, form) => {
