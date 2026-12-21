@@ -96039,10 +96039,11 @@
         "type": "electric",
         "cat": "spec",
         "power": 177,
-        "acc": 0,
+        "acc": 80,
         "gauge": 4,
         "uses": 0,
         "target": "oppAll",
+        "sureHitIf": "rain",
         "onHit": [
           {
             "op": "status",
@@ -96080,11 +96081,12 @@
         "type": "electric",
         "cat": "spec",
         "power": 180,
-        "acc": 0,
+        "acc": 100,
         "gauge": 2,
         "uses": 3,
         "target": "oppAll",
         "noSpread": true,
+        "sureHitIf": "rain",
         "onHit": [
           {
             "op": "stat",
@@ -96097,17 +96099,6 @@
             "who": "hitTargets",
             "kind": "paralysis",
             "chance": 1
-          },
-          {
-            "op": "rebuff",
-            "who": "hitTargets",
-            "type": "electric",
-            "n": -1,
-            "if": {
-              "k": "cast",
-              "moveId": 6124,
-              "max": 0
-            }
           },
           {
             "op": "spendUse",
@@ -96124,6 +96115,14 @@
                 "ex": false
               }
             ]
+          }
+        ],
+        "onFirstHit": [
+          {
+            "op": "rebuff",
+            "who": "hitTargets",
+            "type": "electric",
+            "n": -1
           }
         ],
         "requires": {
