@@ -520,8 +520,8 @@ const GearOCR=(()=>{
   // Correlation of the first glyph on a white plaque with 關 and with 城.
   function kantoScores(image,box){
     const {x,y,w,h}=box;
-    // Smaller plaques are left pending: real 關 there blurs into a block
-    // that looks more like 城.
+    // Smaller plaques are left pending: too few of them have been checked
+    // to trust the glyph there.
     if(h<32 || !inside(image,box))return null;
     const ink=(i,j)=>Math.max(0,210-image.data[4*((y+j)*image.width+x+i)]);
     // The caption sits in the middle half, clear of the icon and the
@@ -568,8 +568,10 @@ const GearOCR=(()=>{
        ranked[0].score-ranked[2].score<4)return '';
     if(tags[ranked[0].id]['zh-TW']!=='關都' || tags[ranked[1].id]['zh-TW']!=='城都')return '';
     const scores=kantoScores(image,box);
-    // On 95 real 關都 and 城都 plaques at least 32 px high, with the box off
-    // by up to 2 px, the true glyph scored .62 or more and the other at most .21.
+    // On 95 real 關都 and 城都 plaques at least 32 px high, in screenshots as
+    // taken and with the box off by up to 2 px, the true glyph scored .62 or
+    // more and the other at most .21. A 關 blurred by enlarging a smaller
+    // screenshot can score far lower; it is then left pending.
     return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
   }
   function verifyType(image,box,orange,ranked,skills){

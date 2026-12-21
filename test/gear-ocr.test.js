@@ -282,8 +282,10 @@ test('the 關都 glyph does not settle clipped, close or unrelated readings',()=
   assert.equal(check(twinRank('關都',.2)),'');
   // A third reading this close is not settled by the first glyph.
   assert.equal(check([rank[0],rank[1],{...rank[2],score:-3.9}]),'');
-  // Only 城都 is the rival the first glyph can rule out.
+  // Only 城都 is the rival the first glyph can rule out, and only 關都 is
+  // settled by it.
   assert.equal(check([rank[0],{id:tagId('豐緣'),score:-3.4},rank[2]]),'');
+  assert.equal(check([{id:tagId('豐緣'),score:0},rank[1],rank[2]]),'');
 });
 
 test('team cards try the 關都 glyph only on pending Traditional Chinese tags',async()=>{
@@ -350,15 +352,16 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   assert.equal(skill(10,230),'');
 });
 
-// Glyphs drawn from the 7 x 7 tag references onto a white plaque, 28 pixels
-// high: each cell four pixels high and cellWidth wide.
+// Glyphs drawn from the 7 x 7 tag references onto a white plaque, each cell
+// cellWidth wide and cellHeight high. 城 stands in for the second glyph, 都,
+// which has no reference: only the first glyph is compared.
 const tagCells=letter=>Array.from(require('../data/gear-tag-glyphs')[letter],c=>parseInt(c,16));
-function drawTagCaption(image,glyphs,left,top,cellWidth=4){
+function drawTagCaption(image,glyphs,left,top,{cellWidth=4,cellHeight=4,contrast=12}={}){
   glyphs.forEach((cells,n)=>{
     const x0=left+n*(7*cellWidth+4);
-    for(let j=0;j<28;j++)for(let i=0;i<7*cellWidth;i++){
+    for(let j=0;j<7*cellHeight;j++)for(let i=0;i<7*cellWidth;i++){
       const k=4*((top+j)*image.width+x0+i);
-      image.data.fill(210-cells[(j>>2)*7+Math.floor(i/cellWidth)]*12,k,k+3);
+      image.data.fill(210-cells[Math.floor(j/cellHeight)*7+Math.floor(i/cellWidth)]*contrast,k,k+3);
     }
   });
 }
@@ -367,10 +370,10 @@ test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
   const kanto=tagCells('關'),johto=tagCells('城');
   let seed=1;
   const noise=kanto.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
-  const tag=(glyphs,{cellWidth=4,left=86}={})=>{
-    const width=248,height=59,image=blank(width,height);
+  const tag=(glyphs,{height=59,left=86,top=15,...cells}={})=>{
+    const width=248,image=blank(width,height);
     image.data.fill(255);
-    drawTagCaption(image,glyphs,left,15,cellWidth);
+    drawTagCaption(image,glyphs,left,top,cells);
     return o.verifyKantoTag(image,{x:3,y:3,w:width-6,h:height-6},twinRank('關都'),d.tags);
   };
   assert.equal(tag([kanto,johto]),tagId('關都'));
@@ -378,12 +381,24 @@ test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
   assert.equal(tag([blend(kanto,noise,.5),johto]),'');
   // Matches 關 at .74 but 城 at .60: too close to settle.
   assert.equal(tag([blend(kanto,johto,.6),johto]),'');
-  // One glyph, three glyphs, stretched glyphs or a caption running past the
-  // middle half of the plaque is not a two-glyph tag.
+  // Matches 關 at .82 and 城 at .50: clear enough to settle.
+  assert.equal(tag([blend(kanto,johto,.65),johto]),tagId('關都'));
+  // A grey block with only a trace of the glyph in it is too flat to compare.
+  assert.equal(tag([kanto,johto].map(cells=>cells.map(v=>v+30)),{contrast:2}),'');
+  // One glyph, three glyphs, squeezed or stretched glyphs, a caption running
+  // past the middle half of the plaque, or one far smaller or larger than
+  // the plaque's caption is not a two-glyph tag.
   assert.equal(tag([kanto]),'');
   assert.equal(tag([kanto,johto,kanto]),'');
+  assert.equal(tag([kanto,johto],{cellWidth:2}),'');
   assert.equal(tag([kanto,johto],{cellWidth:5}),'');
   assert.equal(tag([kanto,johto],{left:60}),'');
+  assert.equal(tag([kanto,johto],{cellWidth:3,cellHeight:3}),'');
+  assert.equal(tag([kanto,johto],{cellWidth:6,cellHeight:6,left:76,top:8}),'');
+  // A plaque under 32 px high is left pending, however sharp its glyph.
+  const small={cellWidth:3,cellHeight:3,top:8};
+  assert.equal(tag([kanto,johto],{...small,height:38}),tagId('關都'));
+  assert.equal(tag([kanto,johto],{...small,height:37}),'');
 });
 
 // A feather result screen with the proportions of real ones: header bars of
@@ -539,7 +554,7 @@ test('feather screens read only the new roll and leave unclear fields unread',as
   const layout=o.feather(image);
   for(const i of [0,1,2])paint(tagIcon(layout.tags[i]),i<2?green:slate);
   for(const box of layout.tags.slice(0,2))paint(box,[255,255,255]);
-  // A drawn 關都 caption, centred in the first tag.
+  // A drawn caption whose first glyph is 關, centred in the first tag.
   const first=layout.tags[0];
   drawTagCaption(image,[tagCells('關'),tagCells('城')],first.x+Math.round((first.w-60)/2),first.y+Math.round((first.h-28)/2));
   // A real 蟲 plaque, centred in the second tag.
