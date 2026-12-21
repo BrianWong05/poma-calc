@@ -140,8 +140,8 @@ test('crops are scaled to 48 rows of BGR planes in the range -1 to 1',()=>{
   assert.equal(rec.input(image,{x:0,y:0,w:40,h:20}).width,96);
 });
 
-async function retryCase({kind='skill',pattern={id:'a',score:1},y=10,h=15,
-  gaps={},flag,expected='',calls=['base']}={}){
+async function retryCase({kind='skill',lang='zh-TW',pattern={id:'a',score:1},y=10,h=15,
+  gaps={},flag,flags={},expected='',calls=['base']}={}){
   const image={width:100,height:100},box={x:5,y,w:80,h},seen=[];
   const read=async(source,area,variant)=>{
     assert.equal(source,image);
@@ -153,21 +153,34 @@ async function retryCase({kind='skill',pattern={id:'a',score:1},y=10,h=15,
     const gap=gaps[key]??1;
     const row=[{id:gap<0?'b':'a',score:Math.abs(gap)},{id:'other',score:0}];
     if(flag && key==='base')row[flag]=true;
+    if(flags[key])row[flags[key]]=true;
     return ()=>row;
   };
-  const result=await rec.resolve(read,image,box,'zh-TW',kind,null,pattern);
+  const result=await rec.resolve(read,image,box,lang,kind,null,pattern);
   assert.equal(result.id,expected);
   assert.equal(rec.near(result.ranked)[0],'a');
   assert.deepEqual(seen,calls);
 }
 
-test('ambiguous tags and skills without matching captions stay pending without retries',async()=>{
-  await retryCase({kind:'tag',gaps:{base:.5,tight:6,contrast:6}});
+test('skills without matching captions stay pending without retries',async()=>{
   await retryCase({pattern:null,gaps:{base:2,tight:2,contrast:2,'-1':2,1:2}});
   await retryCase({pattern:{id:'b'}});
   for(const flag of ['tiers','clipped'])await retryCase({flag});
   for(const base of [0,.49])await retryCase({gaps:{base}});
   await retryCase({kind:'tag',gaps:{base:4},expected:'a'});
+});
+
+test('a Traditional Chinese tag needs every variant to rank it first and one to settle it',async()=>{
+  const calls=['base','tight','medium','contrast'],tag={kind:'tag',pattern:null,calls};
+  await retryCase({...tag,gaps:{base:.1,medium:4},expected:'a'});
+  await retryCase({...tag,gaps:{base:.1,tight:3.99,medium:3.99,contrast:3.99}});
+  // As the three variants do with 電 ahead of a real 蟲, agreement alone
+  // is not enough; one disagreeing or clipped variant blocks the rest.
+  await retryCase({...tag,gaps:{base:.1,tight:6,medium:6,contrast:-.1}});
+  await retryCase({...tag,gaps:{base:.1,tight:6,medium:6,contrast:6},flags:{tight:'clipped'}});
+  // Other languages and clipped tags are not retried.
+  await retryCase({kind:'tag',lang:'ja',gaps:{base:.5,tight:6,medium:6,contrast:6}});
+  await retryCase({kind:'tag',flag:'clipped',gaps:{tight:6,medium:6,contrast:6}});
 });
 
 test('a close caption and tight crop alone cannot confirm a skill',async()=>{

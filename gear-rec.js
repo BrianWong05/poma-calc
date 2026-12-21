@@ -225,10 +225,18 @@ const GearRec=(()=>{
     if(id || ranked.clipped || ranked.tiers)return {id,ranked};
     const best=ranked[0].id;
     const margin=ranked[0].score-ranked[1].score;
-    // Variants share pixels and can repeat the same mistake. Require separate
-    // caption evidence before retrying. Tags have no caption evidence.
-    if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
     const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;
+    // Variants share pixels and can repeat the same mistake: on small
+    // Traditional Chinese plaques all three put 電 ahead of a real 蟲, but
+    // never by more than about 1. A tag needs every variant to rank it first
+    // and one of them to settle it alone.
+    if(kind==='tag'){
+      if(lang!=='zh-TW')return {id:'',ranked};
+      const reads=[await run('tight'),await run('medium'),await run('contrast')];
+      return {id:reads.every(agrees) && reads.some(r=>settle(r)===best)?best:'',ranked};
+    }
+    // A skill needs separate caption evidence before retrying.
+    if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
     const tight=await run('tight');
     if(!agrees(tight))return {id:'',ranked};
     const contrast=await run('contrast');

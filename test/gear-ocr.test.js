@@ -268,7 +268,8 @@ test('team cards try Bug ink only on pending Traditional Chinese tags',async()=>
     });
     const card={top:bug.top,slot:'',tags:['','20020008',''],stats:[],skills:[]};
     const result=await supplement(image,{lang,cards:[card]});
-    assert.equal(reads,2);
+    // Each open tag is read once, and three more times in Traditional Chinese.
+    assert.equal(reads,lang==='zh-TW'?8:2);
     assert.deepEqual(result.cards[0].tags,['','20020008',lang==='zh-TW'?rank[0].id:'']);
   }
 });
