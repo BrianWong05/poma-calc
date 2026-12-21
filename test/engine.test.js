@@ -4440,7 +4440,7 @@ t('打全體時，只有符合條件的對手能力下降，選哪個當目標�
     ['10011100000', 786, 'paralysis'],
     ['10149000001', 52, 'burn'],                     // 卡奇：被動把單體招式變成全體
     ['10029400000', 4055, 'trap', { tera: true }],   // 亞莎：太晶爆發
-    ['10004100000', 'sync', 'burn', { ex6: true }],  // 鬥子：6★EX 的拍組招式打全體
+    ['10004100000', 545, 'burn'],                    // 鬥子：石盤，火焰彈打全體（拍組招式不算「以該對手為對象的招式」）
     ['10250800000', 6244, 'confusion'],              // 彩豆
     ['10000100000', 6000, 'paralysis', { grid: [] }],   // 赤紅（異裝）、美月（阿羅拉）、奧利薇：條件寫在招式裡
     ['10123800000', 6074, 'poison', { grid: [] }],
@@ -4448,9 +4448,9 @@ t('打全體時，只有符合條件的對手能力下降，選哪個當目標�
   ]) {
     const stages = prep => {
       const st = openBattle(id, opts);
-      prep(st); st.syncCd = 0;
+      prep(st);
       st.field.terrain = { type: 'electric', until: Infinity }; st.units[0].stages.spa = 1; st.field.circles = { kanto_phys: { key: 'kanto_phys', name: '關都鬥陣（物理）', cat: 'phys', level: 0, until: Infinity } };   // 開放條件
-      E.act(st, { slot: 0, kind: moveId === 'sync' ? 'sync' : 'move', moveId: moveId === 'sync' ? undefined : moveId, target: 'center' });
+      E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
       return SIDES.map(pos => JSON.stringify(st.enemies[pos].stages));
     };
     const none = stages(() => {});
@@ -4771,6 +4771,44 @@ t('說明寫「以對手為對象的…招式」的：同一組打對手的變�
   assert.deepStrictEqual({ missing, extra }, { missing: [], extra: [] });
 });
 
+// 遊戲資料裡「以（該）對手為對象的招式」只有招式的條件（PassiveSkillElement 8）；算拍組招式、拍組極巨化招式的被動另有條件（114／144），說明也會寫出來
+t('說明寫「以（該）對手為對象的…招式」的效果：沒寫拍組招式就不在拍組招式後觸發，沒寫極巨化招式就不在拍組極巨化招式後觸發', () => {
+  const bad = [];
+  let seen = 0;
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const walk = x => {
+      if (!x || typeof x !== 'object') return;
+      // 綁定某一招的觸發也看：綁在拍組招式上一樣會在拍組招式後發動
+      const on = x.triggers || x.effect?.triggers || [];
+      if (/以(該)?對手為對象的/.test(x.desc) && on.length) {
+        seen++;
+        for (const tr of on) {
+          if ((/^(afterSync|teamSync|allyAfterSync)$/.test(tr.on) && !/拍組招式/.test(x.desc)) || (/^(afterMax|teamMax)$/.test(tr.on) && !/極巨化招式/.test(x.desc))) bad.push(`${p.short} ${x.name} ${tr.on}`);
+        }
+      }
+      for (const v of Object.values(x)) walk(v);
+    };
+    walk(p);
+  }
+  assert.ok(seen > 50, `只檢查到 ${seen} 個`);
+  assert.deepStrictEqual(bad, []);
+});
+
+t('望羅石盤「對手中招後防禦特防↓９」：寶可夢招式命中會降，拍組招式命中不會', () => {
+  // 和沒點這格比，只看這格的效果
+  const run = (kind, grid) => {
+    const st = fxBattle('10297000000', { grid, config: { randomAssume: 'best' } });
+    st.syncCd = 0;
+    E.act(st, kind === 'sync' ? { slot: 0, kind, target: 'center' } : { slot: 0, kind, moveId: 605, target: 'center' });
+    const { def, spd } = st.enemies.center.stages;
+    return [def, spd];
+  };
+  const cell = (kind) => run(kind, [1029700008]).map((n, i) => n - run(kind, [])[i]);
+  assert.deepStrictEqual(cell('move'), [-1, -1]);
+  assert.deepStrictEqual(cell('sync'), [0, 0]);
+});
+
 // 揮指（118）、妙技・揮指（6053）：使出隨機一種招式
 const [BURGH, VOLO, ELESA] = ['10170400000', '10297000000', '10106400000'];
 const metronome = (id, config, grid = [], over) => {
@@ -5052,11 +5090,12 @@ t('鳴依：操控感情的旋律在兩種形態各發動一次，看出招當�
   assert.ok(SIDES.every(p => st.enemies[p].status.confusion), '搖晃舞讓對手全體混亂');
   useMove(st, 6039); useMove(st, 47); useMove(st, 6039); useMove(st, 6039);
   assert.deepStrictEqual(rb(), [-1, -1]);
-  // 唱歌、拍組招式也算第一次；沒命中的不算
+  // 唱歌也算第一次；沒命中的、拍組招式不算（遊戲資料只有寶可夢招式的條件）
   const sing = formBattle(MELOETTA), r2 = () => [sing.enemies.center.rebuff.psychic || 0, sing.enemies.center.rebuff.fighting || 0];
   E.act(sing, { slot: 0, kind: 'move', moveId: 47, target: 'center', miss: true }); assert.deepStrictEqual(r2(), [0, 0]);
+  syncNow(sing); assert.deepStrictEqual(r2(), [0, 0]);
+  syncNow(sing); assert.deepStrictEqual(r2(), [0, 0]);
   useMove(sing, 47); assert.deepStrictEqual(r2(), [-1, 0]);
-  syncNow(sing); syncNow(sing); assert.deepStrictEqual(r2(), [-1, -1]);
 });
 
 t('鳴依：榮耀的讚歌和唱歌跳舞的表演台依形態給不同效果', () => {

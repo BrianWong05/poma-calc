@@ -518,91 +518,9 @@
                   "best": 2
                 }
               ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "randomOne",
-                  "of": [
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      },
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ]
-                  ],
-                  "best": 2
-                }
-              ]
-            },
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "randomOne",
-                  "of": [
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      },
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ]
-                  ],
-                  "best": 2
-                }
-              ]
             }
           ],
-          "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。妙技・揮指在抽到的招式命中時發動。"
+          "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。妙技・揮指在抽到的招式命中時發動。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8）；會算拍組招式或拍組極巨化招式的被動都另外有對應的條件（114／144），例如「對手中寶可夢招式及拍組招式後…」有 114。"
         },
         "encoded": true,
         "desc": "當以對手為對象的招式成功時，會降低對手的防禦或特防１階段，或是兩種皆會降低１階段。"
