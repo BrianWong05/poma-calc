@@ -1698,7 +1698,7 @@ function actionBoosts(a, before, idx) {
     ups.map(([kind, stages]) => {
       const stageOverride = a.boosts?.[kind];
       const stageChoices = BOOST_STAGES.map(([n, text]) => [n, n === stages ? `固定 ${text}` : text]);
-      return h('label', { class: 'fld' }, statusIcon(BOOST_ICONS[kind]),
+      return h('label', { class: 'fld', title: BOOST_LABEL[kind] }, statusIcon(BOOST_ICONS[kind]),
         sel(`act:${a.id}:${kind}`, `第 ${idx + 1} 筆・${BOOST_LABEL[kind]}`, stageOverride ?? '',
         [['', stageOverride == null ? `${stages} 階` : `沿用（${stages} 階）`], ...stageChoices], v => setBoost(kind, v === '' ? null : Number(v))));
     }),

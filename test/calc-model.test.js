@@ -935,6 +935,10 @@ t('黑風・枯葉風暴（特殊招式看物理增強）、寶鱗之逆鱗（�
     const mult = (1 + 4 * perRank).toFixed(2);
     assert.ok(lines.some(([, v]) => v.includes(`依下次威力增強提升威力 ×${mult}`)), `${key} ${JSON.stringify(lines)}`);
   }
+  // 改的增強留到後面：黑風・枯葉風暴是特殊招式，不會用掉物理增強（下一招飛翔多 4 階）；寶鱗之逆鱗打完會清掉特殊增強
+  const second = (id, key, boosts, then) => soloRun(id, [{ slot: 0, key, boosts }, { slot: 0, key: then }], { rules: [] }).steps[1].beforeBoosts;
+  assert.strictEqual(second('10014900000', 'm6062', { phys: 4 }, 'm19').stages - second('10014900000', 'm6062', {}, 'm19').stages, 4);
+  assert.strictEqual(second('10000400000', 'm6143', { spec: 3 }, 'm6143').both.spec, second('10000400000', 'm6143', {}, 'm6143').both.spec);
   // 一般招式還是只有自己分類的那一種
   assert.strictEqual(soloRun('10014900000', [{ slot: 0, key: 'sync' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
 });
