@@ -6338,7 +6338,7 @@ t('回復效果的比例和說明一致', () => {
   // 說明沒寫比例的用 6.25%，數字來自 PasioNavi（見該被動的 notes）
   const unsaid = /(受到招式攻擊|攻擊招式失敗)時，[^。]*回復(自己|我方全體拍組)的ＨＰ。/;
   // 隨機發動的追加效果，說明沒有列出；數字來自日文攻略 Wiki（見該招式的 notes）
-  const wiki = (pair, o) => pair.id === '10282000000' && o.who === 'allies' && o.percent === 20;
+  const wiki = (pair, o, desc) => ['10282000000', '10251400000'].includes(pair.id) && o.who === 'allies' && o.percent === 20 && /隨機發動/.test(desc);
   let n = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const pair = require(path.join(dir, f));
@@ -6349,7 +6349,7 @@ t('回復效果的比例和說明一致', () => {
       if (o.op === 'healMaxHp') {
         n++;
         const texts = [...half(desc).matchAll(/回復[^。]*?(\d+)％/g)].map(m => Number(m[1]));
-        if (!texts.includes(o.percent) && !(o.percent === 6.25 && unsaid.test(desc)) && !wiki(pair, o)) bad.push(`${pair.short} ${o.percent}：${desc}`);
+        if (!texts.includes(o.percent) && !(o.percent === 6.25 && unsaid.test(desc)) && !wiki(pair, o, desc)) bad.push(`${pair.short} ${o.percent}：${desc}`);
       }
       for (const v of Object.values(o)) walk(v, typeof o.desc === 'string' ? o.desc : desc);
     };
@@ -8510,6 +8510,43 @@ t('米可利「驚爆幻影！」：兩種極巨招式後只抽一次，全隊�
   for (const mode of ['best', 'roll']) {
     assert.deepStrictEqual(use(mode, { slot: 1 }, 4, '10106110000'), { rolls: 0, flags: [], draws: [] });
   }
+});
+
+t('歐尼奧（2022秋季）「敬請期待……！」：要害 +3 必定發生，五種追加效果各 20% 獨立判定', () => {
+  const use = (chanceAssume, rolls = []) => {
+    const id = '10251400000', ally = '10041000001';
+    const st = battle(realPair(id), {
+      team: [id, ally, null].map(pairId => pairId && { pairId, level: 150, moveLevel: 5 }),
+      pairs: { [id]: realPair(id), [ally]: realPair(ally) },
+      // 計量槽上限 8、動畫期間不累積：計量槽只會因為 +6 而變動
+      config: { chanceAssume, foeActs: false, gaugeMax: 8, gaugeDuringAnim: false },
+    });
+    let k = 0;
+    st.rng = () => rolls[k++];
+    st.gauge = 0;
+    for (const u of st.units) if (u) u.hpPct = 50;
+    const cd = st.syncCd, before = st.rolls;
+    E.act(st, { slot: 0, kind: 'trainer', moveId: 12514, target: 'center' });
+    const team = st.units.filter(Boolean);
+    assert.deepStrictEqual(team.map(u => u.stages.crit), [3, 3]);
+    // 全隊效果：兩組結果要相同
+    const both = f => { const [a, b] = team.map(f); assert.deepStrictEqual(a, b); return a; };
+    return {
+      rolls: st.rolls - before, hp: both(u => u.hpPct), gauge: st.gauge,
+      free: both(u => !!u.freeNext), spec: both(u => u.upNext.spec), cd: cd - st.syncCd,
+    };
+  };
+  // 招式本身也讓拍組倒數 −1，所以沒發生時 cd 是 1
+  const off = { hp: 50, gauge: 0, free: false, spec: 0, cd: 1 }, on = { hp: 70, gauge: 6, free: true, spec: 1, cd: 2 };
+  assert.deepStrictEqual(use('skip'), { rolls: 0, ...off });
+  assert.deepStrictEqual(use('apply'), { rolls: 0, ...on });
+  ['hp', 'gauge', 'free', 'spec', 'cd'].forEach((key, i) => {
+    const rolls = [0.5, 0.5, 0.5, 0.5, 0.5];
+    rolls[i] = 0.1;
+    assert.deepStrictEqual(use('roll', rolls), { rolls: 5, ...off, [key]: on[key] });
+  });
+  assert.deepStrictEqual(use('roll', Array(5).fill(0.2)), { rolls: 5, ...off });
+  assert.deepStrictEqual(use('roll', Array(5).fill(0.1999)), { rolls: 5, ...on });
 });
 
 t('多個極巨化招式：每一招都能選、選一招後全部不能再用；沒指定照 max；綁在其他極巨化招式上的石盤會套用（奇巴納（2022週年慶））', () => {
