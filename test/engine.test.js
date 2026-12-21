@@ -1462,7 +1462,7 @@ t('「首次上場時，會讓自己拍組太晶化」的被動都在開場太�
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const p = require(path.join(dir, f));
-    for (const x of p.passives) if (/^首次上場時，會讓自己拍組太晶化/.test(x.desc || '') && !(x.triggers || []).some(tr => tr.on === 'battleStart' && tr.do.some(d => d.op === 'tera'))) bad.push(`${p.short} ${x.name}`);
+    for (const x of [...p.passives, p.saPassive].filter(Boolean)) if (/^首次上場時，會讓自己拍組太晶化/.test(x.desc || '') && !(x.triggers || []).some(tr => tr.on === 'battleStart' && (tr.do || []).some(d => d.op === 'tera'))) bad.push(`${p.short} ${x.name}`);
   }
   assert.deepStrictEqual(bad, []);
   assert.deepStrictEqual(['10346000000', '10243410000'].map(id => fxBattle(id).units[0].tera), [true, true]);   // 凰檗、小優（2025週年慶）
