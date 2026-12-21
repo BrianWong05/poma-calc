@@ -1988,6 +1988,15 @@ t('「天氣場地領域變化時」的兩個幸運技能：每組拍組都以�
   assert.deepStrictEqual(bad, []);
 });
 
+t('烏栗 太晶爆發・黃玉：首次和追加抽選各包含七種能力且不重複列入', () => {
+  const move = require('../data/pairs/10357000000.js').teraMove;
+  const expected = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'].sort();
+  for (const [label, effects] of [['首次', move.onHit], ['追加', move.chanceBonus.onHit]]) {
+    const drop = effects.find(e => e.op === 'stat' && e.who === 'hitTargets');
+    assert.deepStrictEqual([...drop.randomStat].sort(), expected, label);
+  }
+});
+
 t('烏栗 太晶爆發・黃玉：50% 機率威力２倍和再降一種能力是同一次判定', () => {
   const use = (chanceAssume, randomAssume, randomSeed, miss) => {
     const st = fxBattle('10357000000', { config: { chanceAssume, randomAssume, randomSeed } });
