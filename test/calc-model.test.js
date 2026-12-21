@@ -925,6 +925,67 @@ t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後�
   assert.strictEqual(soloRun('10272000000', [{ slot: 0, key: 'm188' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
 });
 
+t('黑風・枯葉風暴（特殊招式看物理增強）、寶鱗之逆鱗（物理招式看特殊增強）：行動卡兩種下次增強都能改', () => {
+  for (const [id, key, cat, other, perRank] of [['10014900000', 'm6062', 'spec', 'phys', 0.05], ['10000400000', 'm6143', 'phys', 'spec', 1]]) {
+    const run = boosts => soloRun(id, [{ slot: 0, key, boosts }], { rules: [] }).steps[0];
+    const none = run();
+    assert.deepStrictEqual([none.opt.move.cat, none.beforeBoosts.kind, none.beforeBoosts.both], [cat, cat, { phys: 0, spec: 0 }], key);
+    // 改另一種增強：威力照每階倍率變（招式本身的增強沒動）
+    const lines = run({ [other]: 4 }).hits.center.lines;
+    const mult = (1 + 4 * perRank).toFixed(2);
+    assert.ok(lines.some(([, v]) => v.includes(`依下次威力增強提升威力 ×${mult}`)), `${key} ${JSON.stringify(lines)}`);
+  }
+  // 改的增強留到後面：黑風・枯葉風暴是特殊招式，不會用掉物理增強（下一招飛翔多 4 階）；寶鱗之逆鱗打完會清掉特殊增強
+  const second = (id, key, boosts, then) => soloRun(id, [{ slot: 0, key, boosts }, { slot: 0, key: then }], { rules: [] }).steps[1].beforeBoosts;
+  assert.strictEqual(second('10014900000', 'm6062', { phys: 4 }, 'm19').stages - second('10014900000', 'm6062', {}, 'm19').stages, 4);
+  assert.strictEqual(second('10000400000', 'm6143', { spec: 3 }, 'm6143').both.spec, second('10000400000', 'm6143', {}, 'm6143').both.spec);
+  // 招式本身的每階 +5% 和被動「新手老師的機智」的每階 +5% 是兩個效果，都算
+  const black = soloRun('10014900000', [{ slot: 0, key: 'm6062', boosts: { phys: 4 } }], { rules: [] }).steps[0].hits.center.lines;
+  assert.ok(black.some(([, v]) => v.includes('依下次威力增強提升威力 ×1.20')) && black.some(([, v]) => v.includes('新手老師的機智（下次物理招式威力增強 4 階） +20%')), JSON.stringify(black));
+  // 自己分類的增強就是決定威力的那一種：只有一個選單
+  assert.strictEqual(soloRun('10014900000', [{ slot: 0, key: 'm19' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
+});
+
+t('被動的威力看別種增強（perBoost）：黑連（冠軍）新手老師的機智、赤紅（冠軍）真新的啟程的行動卡也能改那種增強', () => {
+  for (const [id, key, both, other, label] of [
+    ['10014900000', 'm846', { spec: 0, phys: 0 }, 'phys', '新手老師的機智（下次物理招式威力增強 4 階） +20%'],   // 枯葉風暴（特殊招式）
+    ['10014900000', 'sync', { sync: 0, phys: 0 }, 'phys', '新手老師的機智（下次物理招式威力增強 4 階） +40%'],
+    ['10000900000', 'sync', { sync: 0, spec: 0 }, 'spec', '真新的啟程（下次特殊招式威力增強 4 階） +40%'],
+  ]) {
+    const run = boosts => soloRun(id, [{ slot: 0, key, boosts }], { rules: [] }).steps[0];
+    const none = run();
+    assert.deepStrictEqual(none.beforeBoosts.both, both, `${id} ${key}`);
+    assert.deepStrictEqual(Object.keys(none.beforeBoosts.both)[0], none.beforeBoosts.kind, '自己分類的選單在前面');
+    const lines = run({ [other]: 4 }).hits.center.lines;
+    assert.ok(lines.some(([, v]) => v.includes(label)), `${id} ${key} ${JSON.stringify(lines)}`);
+  }
+  // 赤紅（冠軍）的一般招式（特殊）：被動看的特殊增強就是自己分類的，只有一個選單
+  assert.strictEqual(soloRun('10000900000', [{ slot: 0, key: 'm59' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
+  // 篩選照引擎：把被動改成看物理增強，範圍（只有拍組招式）、分類、「其他我方」各自決定哪張卡多一個選單
+  const redWith = change => key => {
+    const pair = structuredClone(require(path.join(root, 'data', 'pairs', '10000900000.js')));
+    Object.assign(pair.passives.find(p => p.id === 99012601).power[0], { boost: 'phys', ...change });
+    return M.run(ctx({ pairs: { [pair.id]: pair }, team: [{ pairId: pair.id, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key }], rules: [] })).steps[0].beforeBoosts.both;
+  };
+  assert.deepStrictEqual([redWith({})('m59'), redWith({})('sync')], [undefined, { sync: 0, phys: 0 }]);
+  assert.deepStrictEqual(redWith({ scope: 'move' })('m59'), { spec: 0, phys: 0 });
+  assert.strictEqual(redWith({ scope: 'move', cat: 'phys' })('m59'), undefined);
+  assert.strictEqual(redWith({ who: 'otherAllies' })('sync'), undefined);
+});
+
+t('威力看下次拍組招式增強的招式（powerBySyncBoost）：皮拿 完美仆斬、阿爾套裝卡露妮 月亮之力・天輪的行動卡也能改拍組增強', () => {
+  for (const [id, key, cat] of [['10327000000', 'm6082', 'phys'], ['10158900000', 'm6208', 'spec']]) {
+    const run = boosts => soloRun(id, [{ slot: 0, key, boosts }], { rules: [] }).steps[0];
+    const none = run(), three = run({ sync: 3 });
+    assert.deepStrictEqual(none.beforeBoosts.both, { [cat]: 0, sync: 0 }, key);
+    assert.ok(three.hits.center.lines.some(([, v]) => v.includes('下次拍組招式威力增強 3 階 ×1.300')), `${key} ${JSON.stringify(three.hits.center.lines)}`);
+    assert.ok(three.dmg > none.dmg, key);
+  }
+  // 完美仆斬要拍組增強提高才開放：卡上改了就不再提示
+  const open = boosts => soloRun('10327000000', [{ slot: 0, key: 'm6082', boosts }], { rules: [] }).steps[0].warn.some(w => /尚未開放|還沒開放/.test(w));
+  assert.deepStrictEqual([open(), open({ sync: 1 })], [true, false]);
+});
+
 // 開場 HP：ids 依序放在三格，allies 是開場設定
 const openHp = (ids, allies, grids = {}) => M.run(ctx({
   pairs: Object.fromEntries(ids.map(id => [id, require('../data/pairs/' + id + '.js')])), rules: [],
