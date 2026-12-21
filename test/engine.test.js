@@ -3796,7 +3796,7 @@ t('秋明：秘技・劇毒濁霧「首次攻擊成功時」降毒抗，第一�
   const st = fxBattle('10328000000');
   st.field.hazard = 'poison';   // 開放條件：對手場地變成毒傷害場地
   for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 1e9, maxHp: 1e9 });
-  const use = miss => { st.gauge = 6; E.act(st, { slot: 0, kind: 'move', moveId: 6097, target: 'center', miss }); return st.enemies.center.rebuff.poison || 0; };
+  const use = miss => { st.gauge = 6; st.units[0].uses[6097] = 0; E.act(st, { slot: 0, kind: 'move', moveId: 6097, target: 'center', miss }); return st.enemies.center.rebuff.poison || 0; };   // 只有 2 次，每次歸零
   assert.deepStrictEqual([use(true), use(false), use(false)], [0, -1, -1]);
 });
 
@@ -3804,7 +3804,8 @@ t('說明寫「首次使出此招式攻擊成功時」又會沒命中的招式�
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const p = require(path.join(dir, f));
-    for (const m of p.moves) if (m.acc > 0 && /首次使出此招式攻擊成功時/.test(m.desc) && JSON.stringify(m).includes(`{"k":"cast","moveId":${m.id},"max":0}`)) bad.push(`${p.short} ${m.name}`);
+    const ownCast = (o, id) => !!o && typeof o === 'object' && ((o.k === 'cast' && o.moveId === id && o.max === 0) || Object.values(o).some(v => ownCast(v, id)));
+    for (const m of p.moves) if (m.acc > 0 && /首次使出此招式攻擊成功時/.test(m.desc) && ownCast(m, m.id)) bad.push(`${p.short} ${m.name}`);
   }
   assert.deepStrictEqual(bad, []);
 });
