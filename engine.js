@@ -808,6 +808,7 @@
     if (!g.length) return '沒有效果';
     const parts = g.map(ef => ef.op === 'stat' ? `${WHO_ZH[ef.who] || ''}${STAT_ZH[ef.stat]}${ef.n > 0 ? '+' : ''}${ef.n}`
       : ef.op === 'upNext' ? `${WHO_ZH[ef.who] || ''}下次${UP_ZH[ef.cat]}招式威力增強+${ef.n}`
+        : ef.op === 'critNext' ? `${WHO_ZH[ef.who] || ''}下次必中要害`
         : ef.op === 'status' ? `對手${STATUS_ZH[ef.kind]}`
           : ef.op === 'zone' ? `${TYPE_ZH[ef.type]}領域`
             : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
