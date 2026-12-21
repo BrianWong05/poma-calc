@@ -3490,7 +3490,7 @@ t('米可利「怪炎驚爆大頭」：命中全體只抽一次，依各階機�
   assert.deepStrictEqual([miss.boost, miss.rolls], [0, 0]);
   const boundaries = [0, 300, 500, 700, 850, 950, 980, 990, 994, 997, 999, 1000];
   for (let n = 0; n <= 10; n++) {
-    for (const point of [boundaries[n] + 0.5, boundaries[n + 1] - 0.5]) {
+    for (const point of [boundaries[n], boundaries[n] + 0.5, boundaries[n + 1] - 0.5]) {
       const r = use('roll', point / 1000);
       assert.deepStrictEqual([r.boost, r.rolls], [n, 1], String(point));
     }
