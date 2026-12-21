@@ -3463,6 +3463,40 @@ t('對手沒有提高的能力：攻擊成功時的效果在對手能力提高�
 });
 
 // ───── 隨機階段（從Ｎ～Ｍ提高任一階段）、二選一 ─────
+t('米可利「怪炎驚爆大頭」：命中全體只抽一次，依各階機率增強下一招', () => {
+  const use = (randomAssume, roll, miss = false) => {
+    const st = fxBattle('10127400000', { config: { randomAssume } });
+    for (const e of Object.values(st.enemies)) e.hp = e.maxHp = 1e9;
+    const act = (moveId, miss = false) => {
+      st.gauge = 6;
+      return E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+    };
+    act(247);
+    st.rng = () => roll;
+    const before = st.rolls;
+    const hit = act(6042, miss);
+    const u = st.units[0];
+    const boost = u.upNext.spec;
+    const rolls = st.rolls - before;
+    const next = act(247);
+    assert.strictEqual(u.upNext.spec, 0);
+    return { boost, rolls, damage: hit.hits[0]?.d.avg, next: next.hits[0].d.avg };
+  };
+  const skip = use('skip'), best = use('best');
+  assert.deepStrictEqual([skip.boost, best.boost, skip.rolls, best.rolls], [0, 10, 0, 0]);
+  assert.strictEqual(best.damage, skip.damage);
+  assert(best.next > skip.next);
+  const miss = use('roll', 0.9995, true);
+  assert.deepStrictEqual([miss.boost, miss.rolls], [0, 0]);
+  const boundaries = [0, 300, 500, 700, 850, 950, 980, 990, 994, 997, 999, 1000];
+  for (let n = 0; n <= 10; n++) {
+    for (const point of [boundaries[n] + 0.5, boundaries[n + 1] - 0.5]) {
+      const r = use('roll', point / 1000);
+      assert.deepStrictEqual([r.boost, r.rolls], [n, 1], String(point));
+    }
+  }
+});
+
 t('隨機階段：當作沒發生時只算一定會有的下限，當作最有利時取上限', () => {
   const up = nRange => onHit({ op: 'upNext', who: 'self', cat: 'phys', nRange });
   const phys = (nRange, randomAssume) => rndAct([up(nRange)], { config: { randomAssume } });
