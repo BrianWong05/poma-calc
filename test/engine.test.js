@@ -6815,6 +6815,37 @@ t('對手的打雷、暴風雪在下雨、冰雹時必中，勾了也不會沒�
   assert.deepStrictEqual([got('打雷'), got('打雷', 'hail'), got('打雷', 'rain'), got('暴風雪'), got('暴風雪', 'rain'), got('暴風雪', 'hail')], [1, 1, 0, 1, 1, 0]);
 });
 
+t('拍組招式說明寫「當天氣為下雨／冰雹時，攻擊必定會命中」的：有命中率，sureHitIf 對上那個天氣（有必中被動的拍組不用）', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const pair = require(path.join(dir, f));
+    if (pair.passives.some(p => p.sureHit)) continue;   // 例如水京的必中化：每一招都必中
+    for (const m of pair.moves) {
+      const when = /當天氣為(下雨|冰雹)時，攻擊必定會命中/.exec(m.desc);
+      if (!when) continue;
+      n++;
+      const got = typeof m.sureHitIf === 'string' ? m.sureHitIf : m.sureHitIf?.k === 'weather' && m.sureHitIf.key;
+      if (!(m.acc > 0) || got !== { 下雨: 'rain', 冰雹: 'hail' }[when[1]]) bad.push(`${pair.short} ${m.name}：acc ${m.acc}，sureHitIf ${JSON.stringify(m.sureHitIf)}`);
+    }
+  }
+  assert.ok(n > 0);
+  assert.deepStrictEqual(bad, []);
+});
+
+t('美極套裝小菊兒（異裝）：鳴雷風暴命中 80，只有下雨時必中；石盤「鳴雷風暴：命中率+20」補到 100', () => {
+  const id = '10106110000';
+  const use = (weather, miss, slot) => {
+    const st = fxBattle(id, slot), hp = st.enemies.center.hp;
+    st.field.weather = weather && { key: weather, until: Infinity };
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 847, target: 'center', miss });
+    return [st.enemies.center.hp < hp, r.acc ?? null];
+  };
+  assert.deepStrictEqual(
+    [use(null, true), use('rain', true), use(null, false), use(null, false, { grid: cellsOf(id, '鳴雷風暴：命中率+20') })],
+    [[false, 80], [true, null], [true, 80], [true, null]]);
+});
+
 t('對手攻擊失敗時：22 組的被動、石盤逐一發動', () => {
   const both = 'all atk+1,all spa+1', guard = 'all def+1,all spd+1', bar = '計量槽+1', miss = true;
   for (const [id, part, want] of [
