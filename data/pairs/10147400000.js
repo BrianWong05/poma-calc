@@ -1862,7 +1862,7 @@
               "cond": "anyField"
             }
           ],
-          "notes": "階級 3 → +30%（通用規則：階級 × 10%）。說明寫「只有在天氣、場地或領域變化時」，PoMaTools 的能力標記是 weather／terrain／zone any sync_damage_up，這裡以「場上有天氣、場地或領域」（anyField）為條件；僅供參考的推測，引擎沒有「剛變化的瞬間」這種條件。"
+          "notes": "階級 3 → +30%（通用規則：階級 × 10%）。說明寫「只有在天氣、場地或領域變化時」，PoMaTools 的能力標記是 weather／terrain／zone any sync_damage_up，這裡以「場上有天氣、場地或領域」（anyField）為條件；官方日文「変化しているときだけ」也是指這段期間。"
         },
         "encoded": true,
         "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。"
