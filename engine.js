@@ -2354,7 +2354,7 @@
     const n = tg.length;
     const isAttack = move.cat === 'phys' || move.cat === 'spec';
     // 指定沒命中（action.miss）：只有不是必中的寶可夢招式會沒命中，拍組招式和極巨化招式一定命中
-    const sureHit = u.passives.some(p => p.sureHit) || (move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
+    const sureHit = sureHitNow(state, u, move);
     // 無法閃避的對手必定命中：每個對象分開看（全體招式只有其他對手沒命中），照 PasioNavi
     const noEvade = p => liveStates(state.enemies[p], state.t).includes('noEvade');
     const canMiss = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
@@ -2637,6 +2637,8 @@
   }
 
   const POS_IDX = { left: 0, center: 1, right: 2 };
+  // 我方這一招這時會不會必中：自己有必中的被動，或這時的天氣讓它必中（sureHitIf）。計算頁看它決定給不給勾「沒命中」
+  const sureHitNow = (state, u, move) => u.passives.some(p => p.sureHit) || !!(move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
   // 對手這一招會不會沒命中：只有攻擊招式會；沒有命中率的、這時的天氣讓它必中的和拍組招式一定命中
   const foeCanMiss = (state, m, sync) => !sync && (m.cat === '物理' || m.cat === '特殊') && m.acc !== null && !(m.sureHitIf && checkCond(state, null, m.sureHitIf, {}));
   /**
@@ -2968,6 +2970,6 @@
   return {
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, makeRng, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, makeRng, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });
