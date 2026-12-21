@@ -370,31 +370,36 @@ test('the 關都 glyph needs a strong, clear match on a two-glyph caption',()=>{
   const kanto=tagCells('關'),johto=tagCells('城');
   let seed=1;
   const noise=kanto.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
-  const tag=(glyphs,{height=59,left=86,top=15,...cells}={})=>{
+  const tag=(glyphs,{height=59,boxHeight=height-6,left=86,top=15,...cells}={})=>{
     const width=248,image=blank(width,height);
     image.data.fill(255);
     drawTagCaption(image,glyphs,left,top,cells);
-    return o.verifyKantoTag(image,{x:3,y:3,w:width-6,h:height-6},twinRank('關都'),d.tags);
+    return o.verifyKantoTag(image,{x:3,y:3,w:width-6,h:boxHeight},twinRank('關都'),d.tags);
   };
+  // The cases that must stay pending sit just past each limit, so loosening
+  // a limit fails a test; the fills are clear, so tightening one does not.
   assert.equal(tag([kanto,johto]),tagId('關都'));
-  // Matches 關 at .37: too weak to settle.
-  assert.equal(tag([blend(kanto,noise,.5),johto]),'');
-  // Matches 關 at .74 but 城 at .60: too close to settle.
-  assert.equal(tag([blend(kanto,johto,.6),johto]),'');
-  // Matches 關 at .82 and 城 at .50: clear enough to settle.
-  assert.equal(tag([blend(kanto,johto,.65),johto]),tagId('關都'));
-  // A grey block with only a trace of the glyph in it is too flat to compare.
-  assert.equal(tag([kanto,johto].map(cells=>cells.map(v=>v+30)),{contrast:2}),'');
+  // Matches 關 at .49: too weak to settle.
+  assert.equal(tag([blend(kanto,noise,.58),johto]),'');
+  // Matches 關 at .77 but 城 at .56: too close to settle.
+  assert.equal(tag([blend(kanto,johto,.62),johto]),'');
+  // Matches 關 at .88 and 城 at .40: clear enough to settle.
+  assert.equal(tag([blend(kanto,johto,.7),johto]),tagId('關都'));
+  // A caption a little paler than the check allows is too flat to compare.
+  assert.equal(tag([kanto,johto].map(cells=>cells.map(v=>v+7)),{contrast:7}),'');
   // One glyph, three glyphs, squeezed or stretched glyphs, a caption running
-  // past the middle half of the plaque, or one far smaller or larger than
-  // the plaque's caption is not a two-glyph tag.
+  // past either side of the plaque's middle half, or one too short or too
+  // tall for the plaque is not a two-glyph tag.
   assert.equal(tag([kanto]),'');
   assert.equal(tag([kanto,johto,kanto]),'');
-  assert.equal(tag([kanto,johto],{cellWidth:2}),'');
+  assert.equal(tag([kanto,johto],{cellWidth:3}),'');
   assert.equal(tag([kanto,johto],{cellWidth:5}),'');
   assert.equal(tag([kanto,johto],{left:60}),'');
+  assert.equal(tag([kanto,johto],{left:130}),'');
   assert.equal(tag([kanto,johto],{cellWidth:3,cellHeight:3}),'');
   assert.equal(tag([kanto,johto],{cellWidth:6,cellHeight:6,left:76,top:8}),'');
+  // A plaque reaching past the image is left pending.
+  assert.equal(tag([kanto,johto],{boxHeight:59}),'');
   // A plaque under 32 px high is left pending, however sharp its glyph.
   const small={cellWidth:3,cellHeight:3,top:8};
   assert.equal(tag([kanto,johto],{...small,height:38}),tagId('關都'));

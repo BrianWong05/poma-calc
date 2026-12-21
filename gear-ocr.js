@@ -568,10 +568,11 @@ const GearOCR=(()=>{
        ranked[0].score-ranked[2].score<4)return '';
     if(tags[ranked[0].id]['zh-TW']!=='關都' || tags[ranked[1].id]['zh-TW']!=='城都')return '';
     const scores=kantoScores(image,box);
-    // On 95 real 關都 and 城都 plaques at least 32 px high, in screenshots as
-    // taken and with the box off by up to 2 px, the true glyph scored .62 or
-    // more and the other at most .21. A 關 blurred by enlarging a smaller
-    // screenshot can score far lower; it is then left pending.
+    // On 39 real 關都 and 城都 plaques at least 32 px high, and 56 copies of
+    // them with other brightness, colours or padding, with the box off by up
+    // to 2 px, the true glyph scored .62 or more and the other at most .21.
+    // A 關 blurred by enlarging a smaller screenshot can score far lower; it
+    // is then left pending.
     return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
   }
   function verifyType(image,box,orange,ranked,skills){
