@@ -2,7 +2,7 @@
 function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()=>'auto'}){
   // Glyph checks for Traditional Chinese tags the OCR could not settle.
   const verifyTag=(image,box,ranked)=>GearOCR.verifyBugTag(image,box,ranked,names.tags) ||
-    GearOCR.verifyTagGlyph(image,box,ranked,names.tags);
+    GearOCR.verifyKantoTag(image,box,ranked,names.tags);
   async function supplement(image,result){
     const mode=getMode();
     const templatesOnly=mode==='off';

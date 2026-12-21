@@ -506,14 +506,22 @@ const GearOCR=(()=>{
     const id=ranked[0].id;
     return tags[id]['zh-TW']==='蟲' && bugGlyph(image,box,true)?id:'';
   }
-  // 關都 and 城都 differ only in their first glyph, and the OCR leaves 關都
-  // pending because 城都 stays close behind. Average the first glyph of a
-  // two-glyph caption on a white plaque into 7x7 blocks: at that scale the
-  // parts of the glyph decide (the two posts of 門 against 土 beside 成),
-  // not the details where the game's font differs from the reference font.
-  function tagGlyphScores(image,box,letters){
+  // On feather screens the OCR ranks 關都 first but leaves it pending,
+  // because 城都, which differs only in the first glyph, stays close behind.
+  // Averaged into 7x7 blocks, the first glyph of the caption tells the two
+  // apart: at that scale the parts of the glyph decide (the two posts of 門
+  // against 土 beside 成), not the details where the game's font differs
+  // from the reference font. It does not tell 關 or 城 from other glyphs.
+  const kantoRefs=['關','城'].map(letter=>{
+    const ref=Array.from(tagGlyphs[letter],c=>parseInt(c,16));
+    const mean=ref.reduce((a,b)=>a+b)/49,values=ref.map(v=>v-mean);
+    return {values,norm:Math.sqrt(values.reduce((a,b)=>a+b*b,0))};
+  });
+  // Correlation of the first glyph on a white plaque with 關 and with 城.
+  function kantoScores(image,box){
     const {x,y,w,h}=box;
-    // Below this height real 關 blurs into a block that looks more like 城.
+    // Smaller plaques are left pending: real 關 there blurs into a block
+    // that looks more like 城.
     if(h<32 || !inside(image,box))return null;
     const ink=(i,j)=>Math.max(0,210-image.data[4*((y+j)*image.width+x+i)]);
     // The caption sits in the middle half, clear of the icon and the
@@ -544,22 +552,22 @@ const GearOCR=(()=>{
     const mean=values.reduce((a,b)=>a+b)/49;
     const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
     if(!(norm>=7*INK_SPREAD))return null;
-    return letters.map(letter=>{
-      const ref=Array.from(tagGlyphs[letter],c=>parseInt(c,16));
-      const refMean=ref.reduce((a,b)=>a+b)/49;
-      let dot=0,refNorm=0;
-      for(let i=0;i<49;i++){dot+=(values[i]-mean)*(ref[i]-refMean);refNorm+=(ref[i]-refMean)**2;}
-      return dot/(norm*Math.sqrt(refNorm));
+    return kantoRefs.map(ref=>{
+      let dot=0;
+      for(let i=0;i<49;i++)dot+=(values[i]-mean)*ref.values[i];
+      return dot/(norm*ref.norm);
     });
   }
-  // Settle the OCR's first choice when its only close rival is the tag that
-  // differs from it in the first glyph and that glyph agrees.
-  function verifyTagGlyph(image,box,ranked,tags){
+  // Settle 關都 when the OCR's only close rival is 城都 and the first glyph
+  // is 關. Other tags are ruled out by the OCR itself: they trail by its
+  // settle margin of 4. A blurred 關 can look like 城 but no 城 has looked
+  // like 關, so 城都 is left to the OCR, which settled it on every
+  // screenshot seen.
+  function verifyKantoTag(image,box,ranked,tags){
     if(ranked.length<3 || ranked.clipped || ranked[0].score-ranked[1].score<.25 ||
        ranked[0].score-ranked[2].score<4)return '';
-    const [text,rival]=ranked.slice(0,2).map(r=>tags[r.id]['zh-TW']);
-    if(text.slice(1)!==rival.slice(1) || !tagGlyphs[text[0]] || !tagGlyphs[rival[0]])return '';
-    const scores=tagGlyphScores(image,box,[text[0],rival[0]]);
+    if(tags[ranked[0].id]['zh-TW']!=='關都' || tags[ranked[1].id]['zh-TW']!=='城都')return '';
+    const scores=kantoScores(image,box);
     // On 95 real 關都 and 城都 plaques at least 32 px high, with the box off
     // by up to 2 px, the true glyph scored .62 or more and the other at most .21.
     return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
@@ -580,6 +588,6 @@ const GearOCR=(()=>{
     return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
       ? ranked[0].id : '';
   }
-  return {verifyBugTag,verifyTagGlyph,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
+  return {verifyBugTag,verifyKantoTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;
