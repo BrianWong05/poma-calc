@@ -1285,7 +1285,7 @@
         "power": [
           {
             "scope": "move",
-            "perSyncBuff": 0.05,
+            "perSyncBuff": 0.1,
             "cap": 0.5
           },
           {

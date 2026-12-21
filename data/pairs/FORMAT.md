@@ -275,7 +275,7 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - `who`: self (default), allies (bonus applies to every team member's attacks), otherAllies
 - `cat` / `type` / `moveId`: optional filters
 - per-tag team passives: `perTag: 0.1, tag: '格鬥', cap: 0.3` → value + 0.1 × (tag count − 1), capped
-- sync-buff scaling: `perSyncBuff: 0.05, cap: 0.5`
+- sync-buff scaling: `perSyncBuff: 0.1, cap: 0.5` (「自己的氣魄提高得越多，招式的威力就提高得越多。（威力最多可提升５０％。）」, child skill 13086001: +10% per sync buff, at most +50%)
 - next-move boost scaling: `perBoost: 0.1, boost: 'phys'` (`'phys' | 'spec' | 'sync'`) adds perBoost × the passive owner's 下次…威力增強 stages, with no cap (PoMaTools BoostScaling). It reads the stages before this attack uses them up. 「自己的下次物理招式威力增強提高得越多，拍組招式的威力就提高得越多」
 - `cond`: see Cond
 - 「威力隨ＨＰ提升Ｎ」 (passive 130110RR): `value: N × 0.05, byOwnHp: true`. `value` is the bonus at full HP; above 50% HP counts half, 34–50% a quarter, below 34% nothing (the passive owner's HP; Bulbapedia HP Advantage, PoMaTools).

@@ -15279,10 +15279,10 @@
         "cat": "phys",
         "power": 223,
         "acc": 90,
-        "gauge": 2,
+        "gauge": 3,
         "uses": 0,
         "target": "opp1",
-        "notes": "資料表是 3 條招式計量槽；被動「在未來磨練的一擊」使出終極衝擊時減少使用１條，已直接套用。"
+        "notes": "資料表是 4 條招式計量槽；被動「在未來磨練的一擊」使出終極衝擊時減少使用１條，已直接套用。"
       },
       {
         "id": 19170,
@@ -60722,7 +60722,7 @@
         "power": [
           {
             "scope": "move",
-            "perSyncBuff": 0.05,
+            "perSyncBuff": 0.1,
             "cap": 0.5
           },
           {
@@ -122058,8 +122058,8 @@
         "type": "fairy",
         "cat": "phys",
         "power": 223,
-        "acc": 0,
-        "gauge": 2,
+        "acc": 90,
+        "gauge": 4,
         "uses": 0,
         "target": "opp1",
         "notes": "資料表的招式屬性是一般；被動「換個造型吧！」會把一般屬性的招式變成妖精屬性，引擎沒有屬性替換機制，所以直接以妖精屬性編碼。"
@@ -163695,7 +163695,7 @@
           "power": [
             {
               "scope": "move",
-              "value": 0.7,
+              "value": 0.3,
               "cond": {
                 "k": "targetStatusKind",
                 "kind": "poison"
