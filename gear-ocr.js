@@ -440,6 +440,8 @@ const GearOCR=(()=>{
     // Smaller skill bars are left to the sliding comparison in glyphScores.
     // A tag plaque is checked down to 24 px, the smallest size tried: its
     // one glyph stays clear on screenshots resized to half their width.
+    // The glyph itself must still be 14 px wide and high to be compared
+    // (see below), which at 24 px depends on how the resizing falls.
     if(h<(tag?24:32) || !inside(image,box))return false;
     // Lettering is dark on white plaques and light on blue bars. Above 45
     // counts as lettering rather than background or blur.
@@ -499,13 +501,15 @@ const GearOCR=(()=>{
       if(key===letter)target=score;
       else other=Math.max(other,score);
     }
-    // On the 41 tuning screenshots real 蟲 scored .73-.81 and every other
-    // glyph at most .65, its nearest rival being 毒. A 蟲 tag scores lower
-    // on a feather screen or in a resized or recompressed screenshot:
-    // .67-.81 on 27 real ones, each at several sizes and JPEG qualities
-    // (plaques 24 to 70 px high), and always .16 or more above the next
-    // glyph. Of 293 other one-glyph tags in the same copies none scored
-    // above .61 as 蟲, and where 蟲 was the best match it led by .07 at most.
+    // On the 41 tuning screenshots real 蟲 scored .73-.81 (7 tags, 4 blue
+    // skill bars) and no other glyph above .61 as 蟲 (84 tags, 17 blue
+    // bars). A 蟲 tag scores lower on a feather screen or in a resized or
+    // recompressed screenshot: .67-.81 on 27 real ones (20 feather, 7 team
+    // card), each at several sizes and JPEG qualities (plaques 24 to 70 px
+    // high), and always .16 or more above the next glyph. Of 293 other
+    // one-glyph tags in the same copies (209 feather, 84 team card) none
+    // scored above .61 as 蟲, and where 蟲 was the best match it led by .07
+    // at most.
     if(letter==='蟲' && target>=(tag?.66:.72) && target-other>=.16)return true;
     // Feather plaques can lose fine strokes. Require a larger separation
     // from every competing shape and a clear OCR lead in this case.
@@ -582,10 +586,12 @@ const GearOCR=(()=>{
     // them with other brightness, colours or padding, with the box off by up
     // to 2 px, the true glyph scored .62 or more and the other at most .21.
     // A 關 blurred by enlarging a smaller screenshot can score far lower; it
-    // is then left pending. On plaques 21 to 31 px high (63 feather tags
-    // resized to three smaller widths, and two 24 px team-card tags) every
-    // 關 scored .52 or more and led 城 by .50 or more, and no 城 scored
-    // above .08 as 關.
+    // is then left pending. On plaques 20 to 31 px high (34 real 關都 and
+    // 48 城都 feather tags, each resized to 24 widths from 510 to 800 px) no
+    // 城 scored above .21 as 關 or came within .37 of its score as 城. 關
+    // passed on 766 of the 816 copies, at .52 or more and .36 or more above
+    // 城. On the rest (16 at 530 px, all 34 at 740 px) 關 scored under .04
+    // and the tag stayed pending.
     return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
   }
   function verifyType(image,box,orange,ranked,skills){

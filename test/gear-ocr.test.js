@@ -93,7 +93,7 @@ test('detail dialog rows are found from the first effect bar',()=>{
 test('local glyph evidence confirms only a matching first character with an unambiguous suffix',()=>{
   const bank=require('../data/gear-glyphs');
   const skills={a:{'zh-TW':'水屬性招式威力提升2％'},b:{'zh-TW':'冰屬性招式威力提升2％'},
-    c:{'zh-TW':'水屬性招式威力提升3％'}};
+    c:{'zh-TW':'水屬性招式威力提升3％'},e:{'zh-TW':'冰屬性招式威力提升3％'}};
   for(const size of [7,9,12,14]){
     const w=Math.round(size*442/20),h=size+6;
     const image={width:w,height:h,data:new Uint8ClampedArray(w*h*4)};
@@ -107,11 +107,29 @@ test('local glyph evidence confirms only a matching first character with an unam
     assert.equal(check(),'a');
     assert.equal(check([{id:'b',score:1},{id:'a',score:0}]),'');
     assert.equal(check([...rank,{id:'c',score:-2}]),'');
+    assert.equal(check([...rank,{id:'e',score:-2}]),'');
     assert.equal(check([{id:'a',score:.24},rank[1]]),'');
     assert.equal(check(Object.assign([...rank],{clipped:true})),'');
     assert.equal(check(Object.assign([...rank],{tiers:true})),'');
     assert.equal(o.verifyType(image,{...box,x:-1},false,rank,skills),'');
   }
+  // A 12 px 水 mixed with noise or with 冰. At .78 it is just strong enough
+  // and at .777 too weak; .156 above 冰 it is just clear and .148 above it
+  // too close.
+  const size=12,w=Math.round(size*442/20),cells=letter=>Array.from(bank[letter][size],c=>parseInt(c,16));
+  let seed=1;
+  const noise=cells('水').map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  const mixed=(other,share)=>{
+    const image={width:w,height:size+6,data:new Uint8ClampedArray(w*(size+6)*4)};
+    for(const [i,v] of blend(cells('水'),other,share).entries()){
+      image.data[4*((3+Math.floor(i/size))*w+Math.floor(w*.15)+i%size)]=95+v*10;
+    }
+    return o.verifyType(image,{x:0,y:0,w,h:size+6},false,[{id:'a',score:1},{id:'b',score:0}],skills);
+  };
+  assert.equal(mixed(noise,.56),'a');
+  assert.equal(mixed(noise,.555),'');
+  assert.equal(mixed(cells('冰'),.62),'a');
+  assert.equal(mixed(cells('冰'),.615),'');
 });
 
 // Real 315px team rows from baha-23.webp (blue and orange) and baha-12.jpg
@@ -337,11 +355,13 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
     return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
   };
   assert.equal(tag([bug]),'20010012');
-  // Matches 蟲 at .69 and nothing else above .36, like the faint 蟲 tags of
+  // The cases on either side of a limit sit just past it, so moving the
+  // limit either way fails a test.
+  // Matches 蟲 at .67 and nothing else above .35, like the faint 蟲 tags of
   // feather screens and resized screenshots: enough on a tag plaque.
-  assert.equal(tag([blend(bug,noise,.55)]),'20010012');
-  // Matches 蟲 at .64: too weak to settle.
-  assert.equal(tag([blend(bug,noise,.52)]),'');
+  assert.equal(tag([blend(bug,noise,.535)]),'20010012');
+  // Matches 蟲 at .658: too weak to settle.
+  assert.equal(tag([blend(bug,noise,.53)]),'');
   // A plaque 24 px high is checked, a smaller one is left pending.
   const small=height=>{
     const {image,box}=lettering({width:248,tag:true,glyphs:[bug],left:117,cellWidth:1,cellHeight:1,height});
@@ -349,20 +369,39 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   };
   assert.equal(small(30),'20010012');
   assert.equal(small(29),'');
-  // Matches 蟲 at .91 but 毒 at .83: too close to settle.
-  assert.equal(tag([blend(bug,glyphCells('毒'),.6)]),'');
-  // A tag is one square glyph.
+  // Matches 蟲 at .94 but 毒 at .78: too close to settle. With 毒 at .77
+  // it is clear enough.
+  assert.equal(tag([blend(bug,glyphCells('毒'),.67)]),'');
+  assert.equal(tag([blend(bug,glyphCells('毒'),.68)]),'20010012');
+  // A tag is one square glyph, about half as high as its plaque.
   assert.equal(tag([bug],3),'');
+  const shaped=(cellWidth,cellHeight,left)=>{
+    const {image,box}=lettering({width:248,tag:true,glyphs:[bug],left,cellWidth,cellHeight});
+    return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
+  };
+  assert.equal(shaped(1,2,117),'');
+  assert.equal(shaped(1,1,117),'');
+  assert.equal(shaped(3,3,103),'');
+  // A glyph that barely stands out from its own grey surround is too flat
+  // to compare; a little more contrast is enough.
+  assert.equal(tag([bug.map(v=>(v+14)/3.5)]),'');
+  assert.equal(tag([bug.map(v=>(v+13)/3.2)]),'20010012');
   const names=Object.keys(d.skills);
   const rank=['蟲','電'].map((type,i)=>({id:names.find(id=>d.skills[id]['zh-TW']===type+'屬性招式威力提升2％'),score:1-i}));
-  const skill=(count,left,first=bug)=>{
+  const skill=(count,left,first=bug,size={})=>{
     const glyphs=[first,...['火','水','草','冰','毒','龍','惡','鋼','電'].slice(0,count-1).map(glyphCells)];
-    const {image,box}=lettering({width:651,glyphs,left});
+    const {image,box}=lettering({width:651,glyphs,left,...size});
     return o.verifyType(image,box,false,rank,d.skills);
   };
   assert.equal(skill(10,20),rank[0].id);
-  // On a skill bar the faint glyph that settles a tag stays pending.
-  assert.equal(skill(10,20,blend(bug,noise,.55)),'');
+  // A skill bar needs a stronger match than a tag: .72, where this glyph,
+  // which settles a tag, matches at .716 and the next one at .724.
+  assert.equal(tag([blend(bug,noise,.565)]),'20010012');
+  assert.equal(skill(10,20,blend(bug,noise,.565)),'');
+  assert.equal(skill(10,20,blend(bug,noise,.57)),rank[0].id);
+  // A bar 32 px high is checked, a smaller one is left pending.
+  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:38}),rank[0].id);
+  assert.equal(skill(10,20,bug,{cellWidth:1,cellHeight:1,height:37}),'');
   // A skill caption runs on for at least six glyphs from the bar's left third.
   assert.equal(skill(3,20),'');
   assert.equal(skill(10,230),'');
@@ -465,8 +504,10 @@ const green=[0,160,128],slate=[150,200,215],pale=[240,240,160],yellow=[240,224,9
 const statRow=(paint,row,name,value=name)=>{paint(row.name,name);paint(row.value,value);};
 
 test('feather screens are found by three section headers at fixed spacing',()=>{
-  // The gear detail dialog spaces its headers .424 and .376 apart.
-  assert.equal(o.feather(featherScreen({gaps:[.424,.376]}).image),null);
+  // Each gap must fit on its own. (The gear detail dialog has only two
+  // headers of one width, .400 apart; its tags header is narrower.)
+  assert.equal(o.feather(featherScreen({gaps:[.390,.400]}).image),null);
+  assert.equal(o.feather(featherScreen({gaps:[.370,.420]}).image),null);
   // All three headers have one width, are thick enough and lie on the
   // light panel.
   assert.equal(o.feather(featherScreen({last:360}).image),null);
@@ -514,6 +555,13 @@ test('feather screens are found by three section headers at fixed spacing',()=>{
   found=o.feather(image);
   assert.deepEqual(found.stats.map(s=>s.filled),[true,false,true]);
   assert.deepEqual(found.skills.map(s=>s.filled),[true,null,false]);
+  // A tag icon or a bar that is only half grey is unclear, not empty.
+  for(const area of [tagIcon(layout.tags[2]),layout.skills[2]]){
+    paint(area,[192,224,224]);
+    paint({...area,w:Math.round(area.w/2)},slate);
+  }
+  found=o.feather(image);
+  assert.deepEqual([found.tags[2].filled,found.skills[2].filled],[null,null]);
 });
 
 test('feather screens cut too closely or put together are recognised but not read',()=>{
@@ -555,7 +603,8 @@ test('feather fields fall on the plaques, cells and bars of real screens',()=>{
     const found=o.feather(image),{fields}=panel;
     assert.deepEqual({tags:found.tags.map(t=>t.filled),stats:found.stats.map(s=>s.filled),skills:found.skills.map(s=>s.filled)},panel.filled,panel.name);
     const on=(box,[x,y,w,h],what)=>{
-      // Each box lies across its field and within 1.5 pixels of its middle line.
+      // Each box lies inside its field, give or take 2 pixels, and within
+      // 1.5 pixels of its middle line.
       assert.ok(box.x>=x-2 && box.x+box.w<=x+w+2,what);
       assert.ok(Math.abs(box.y+box.h/2-(y+h/2))<=1.5,what);
     };
@@ -677,33 +726,101 @@ test('feather screens read only the new roll and leave unclear fields unread',as
   assert.deepEqual(warnings,['第 1 欄像是羽毛結果，但截得不完整或與其他圖拼在一起。請單獨匯入完整截圖，需包含標籤、基礎能力、追加效果三個標題。']);
 });
 
-test('the gear detail dialog does not try glyph checks on its tags',async()=>{
+test('the gear detail dialog does not try glyph checks or the tier digit',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   const bug=bugCrops.find(c=>c.name==='baha-22 蟲 tag');
   const image=paste(blank(bug.width,200),bug),box={x:3,y:3,w:bug.width-6,h:bug.height-6};
   const skills=Object.keys(d.skills).slice(0,2);
   let checks=0;
-  const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',
+  const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>'zh-TW',
     read:async()=>(lang,kind)=>kind==='tag'?bugRank(bug):skills.map((id,i)=>({id,score:-i})),
-    GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:100,w:200,h:30}],
+    GearRec:{...GearRec,featherTier:async()=>{checks++;return '';}},
+    GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:100,w:200,h:30}],orange:()=>false,
       dialog:()=>({tags:[{...box,filled:true}],stats:[]}),verifyTypeTag:(...args)=>{checks++;return o.verifyTypeTag(...args);},
-      verifyKantoTag:(...args)=>{checks++;return o.verifyKantoTag(...args);}}});
+      verifyKantoTag:(...args)=>{checks++;return o.verifyKantoTag(...args);},verifyType:()=>{checks++;return '';}}});
   const result=await supplement(image,null);
   assert.equal(result.cards[0].tags[0],'');
+  // The effect is left open too, with the reader's two candidates.
+  assert.deepEqual([result.cards[0].skills[0].id,result.cards[0].skills[0].suggestions],['',skills]);
   assert.equal(checks,0);
 });
 
+test('an open feather effect tries the tier digit, then the type glyph, on blue Traditional Chinese bars only',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  // The reader leaves the effect open: two tiers of one skill, cut off.
+  const ids=['30023202','30023203'];
+  const ranked=Object.assign(ids.map((id,i)=>({id,score:-6*i})),{tiers:true,clipped:true});
+  const run=async({mode='zh-TW',bar=cyan,orange=false,pattern=null,digit='',glyph=''}={})=>{
+    const {image,paint}=featherScreen();
+    const layout=o.feather(image);
+    for(const tag of layout.tags)paint(tagIcon(tag),slate);
+    for(const row of layout.stats)statRow(paint,row,yellow);
+    layout.skills.forEach((box,i)=>paint(box,i?slate:bar));
+    const calls=[];
+    const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>mode,read:async()=>()=>ranked,
+      GearRec:{...GearRec,featherTier:async(read,source,box,rank,skills,allowed)=>{
+        assert.deepEqual([box.x,box.y,rank,skills],[layout.skills[0].x,layout.skills[0].y,ranked,d.skills]);
+        assert.ok(ids.every(id=>allowed.includes(id)));
+        calls.push('digit');
+        return digit;
+      }},
+      GearOCR:{...o,orange:()=>orange,lookupCaption:()=>pattern,verifyType:()=>{calls.push('glyph');return glyph;}}});
+    const skill=(await supplement(image,null)).cards[0].skills[0];
+    return [calls.join(),skill.id,skill.source];
+  };
+  assert.deepEqual(await run({digit:ids[0]}),['digit',ids[0],'digit']);
+  assert.deepEqual(await run({glyph:ids[0]}),['digit,glyph',ids[0],'glyph']);
+  assert.deepEqual(await run(),['digit,glyph','',undefined]);
+  // A stored caption that looks alike may point to the same skill, not another.
+  assert.deepEqual(await run({pattern:{id:ids[0],same:false},digit:ids[0]}),['digit',ids[0],'digit']);
+  assert.deepEqual(await run({pattern:{id:ids[1],same:false},digit:ids[0],glyph:ids[0]}),['','',undefined]);
+  // An orange or violet bar, or another language: neither is tried.
+  assert.deepEqual(await run({orange:true,digit:ids[0],glyph:ids[0]}),['','',undefined]);
+  assert.deepEqual(await run({bar:violet,digit:ids[0],glyph:ids[0]}),['','',undefined]);
+  assert.deepEqual(await run({mode:'ja',digit:ids[0],glyph:ids[0]}),['','',undefined]);
+});
+
+test('team cards re-read only an empty Traditional Chinese stat value the reader left open',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const image=blank(923,220),open=[{id:'15',score:0},{id:'75',score:-.5}];
+  const run=async(lang,value,retry)=>{
+    let calls=0;
+    const {supplement}=require('../gear-pipeline')({GearScan,names:d,bank:{},getMode:()=>lang,read:async()=>()=>open,
+      GearRec:{...GearRec,retryValue:async(read,source,box,language,ranked,rolls)=>{
+        assert.deepEqual([box,language,ranked,rolls],[o.valueBox(image,0,0),lang,open,GearRec.values('胸針','v')]);
+        calls++;
+        return retry;
+      }},GearOCR:{...o,lines:()=>[]}});
+    const card={top:0,slot:'胸針',tags:[],stats:[{type:'v',value}],skills:[]};
+    const result=await supplement(image,{lang,cards:[card]});
+    return [calls,result.cards[0].stats[0].value];
+  };
+  assert.deepEqual(await run('zh-TW','','15'),[1,'15']);
+  assert.deepEqual(await run('zh-TW','',''),[1,'']);
+  // A value the template matcher gave is kept, and other languages are not
+  // re-read.
+  assert.deepEqual(await run('zh-TW','20','15'),[0,'20']);
+  assert.deepEqual(await run('ja','','15'),[0,'']);
+});
+
 test('a single type plaque needs a matching glyph and a clear OCR lead',()=>{
-  const image=blank(200,50),box={x:0,y:0,w:200,h:50};
-  image.data.fill(255);
-  const tags={a:{'zh-TW':'水'},b:{'zh-TW':'冰'}};
-  for(const [i,v] of [...require('../data/gear-glyphs').水[14]].entries()){
-    for(let y=0;y<2;y++)for(let x=0;x<2;x++){
-      image.data[4*((11+2*Math.floor(i/14)+y)*200+86+2*(i%14)+x)]=210-parseInt(v,16)*12;
-    }
-  }
-  const check=(id,score)=>o.verifyTypeTag(image,box,[{id,score},{id:id==='a'?'b':'a',score:0}],tags);
-  assert.equal(check('a',3),'a');
-  assert.equal(check('a',1.99),'');
-  assert.equal(check('b',3),'');
+  const water=glyphCells('水'),tags={a:{'zh-TW':'水'},b:{'zh-TW':'冰'}};
+  let seed=1;
+  const noise=water.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
+  const check=(cells,id='a',score=3)=>{
+    const {image,box}=lettering({width:248,tag:true,glyphs:[cells],left:110});
+    return o.verifyTypeTag(image,box,[{id,score},{id:id==='a'?'b':'a',score:0}],tags);
+  };
+  assert.equal(check(water),'a');
+  assert.equal(check(water,'a',2),'a');
+  assert.equal(check(water,'a',1.99),'');
+  assert.equal(check(water,'b'),'');
+  // Matches 水 at .68 and nothing else above .33: just enough. At .665 it
+  // is too weak.
+  assert.equal(check(blend(water,noise,.49)),'a');
+  assert.equal(check(blend(water,noise,.48)),'');
+  // Matches 水 at .95 but 冰 at .66: too close to settle. With 冰 at .64
+  // it is clear enough.
+  assert.equal(check(blend(water,glyphCells('冰'),.7)),'');
+  assert.equal(check(blend(water,glyphCells('冰'),.72)),'a');
 });

@@ -189,7 +189,9 @@ test('tight and contrast OCR variants preserve source pixels',()=>{
   const image={width:80,height:40,data:new Uint8ClampedArray(80*40*4).fill(180)};
   const box={x:10,y:10,w:60,h:20};
   const base=rec.input(image,box);
-  assert.ok(rec.input(image,box,'tight').width>base.width);
+  // Less margin leaves a taller caption, so a wider scaled crop.
+  const medium=rec.input(image,box,'medium');
+  assert.ok(rec.input(image,box,'tight').width>medium.width && medium.width>base.width);
   assert.ok(rec.input(image,box,'contrast').data[0]>base.data[0]);
   assert.ok(image.data.every(v=>v===180));
 });
@@ -202,38 +204,71 @@ test('slot inference keeps close cross-slot readings open until another row sepa
   assert.equal(rec.rankedSlot([hp,row('a','60','15',9)]),'手繩');
   assert.equal(rec.rankedSlot([hp,row('a','15','60',9)]),'胸針');
   assert.equal(rec.rankedSlot([row('h','40','20',4)]),'胸針');
+  assert.equal(rec.rankedSlot([row('h','40','20',3.9)]),'');
   assert.equal(rec.rankedSlot([row('h','20','40',5)]),'');
+  // Attack of 15 fits only a pin, which always shows HP: no slot without it.
+  assert.equal(rec.rankedSlot([row('a','15','60',9)]),'');
+  // A slot that fits only through a runner-up 4 or more behind is not chosen.
+  const spAtk=gap=>({type:'s',candidates:[{id:'30',score:0},{id:'50',score:-gap},{id:'10',score:-12}]});
+  assert.equal(rec.rankedSlot([spAtk(3.9)]),'領巾');
+  assert.equal(rec.rankedSlot([spAtk(4)]),'');
 });
 
 test('value retries require agreement before applying slot limits',async()=>{
   const pair=(id,gap)=>[{id,score:0},{id:'30',score:-gap}];
-  const run=(medium,contrast,rolls=['10','15','20'])=>rec.retryValue(
-    async(_,box,v)=>()=>v==='medium'?medium:contrast,{}, {},'zh-TW',pair('10',2),rolls);
+  const run=(medium,contrast,rolls=['10','15','20'],first=pair('10',2))=>rec.retryValue(
+    async(_,box,v)=>(lang,kind,ids)=>{
+      // Each new crop is ranked among every value, not only the slot's.
+      assert.deepEqual([kind,ids],['value',undefined]);
+      return v==='medium'?medium:contrast;
+    },{}, {},'zh-TW',first,rolls);
   assert.equal(await run(pair('10',2),pair('10',4)),'10');
   assert.equal(await run(pair('10',2),pair('10',3.99)),'');
+  assert.equal(await run(pair('10',1.99),pair('10',4)),'');
   assert.equal(await run(pair('10',2),pair('15',6)),'');
   assert.equal(await run(pair('15',8),pair('10',5)),'');
+  // The first reading must be a value the slot rolls, a little ahead.
   assert.equal(await run(null,null,['15','20']),'');
+  assert.equal(await run(pair('10',2),pair('10',4),undefined,pair('10',.5)),'10');
+  assert.equal(await run(null,null,undefined,pair('10',.49)),'');
 });
 
 test('a clipped feather tier requires a legible matching digit and a stable caption',async()=>{
   const id='30023202',other='30023203';
-  const rank=Object.assign([{id,score:0},{id:other,score:-6}],{tiers:true,clipped:true});
-  const run=(digit,score,second=rank,base=rank,h=57)=>rec.featherTier(
-    async(_,box,v)=>(lang,kind)=>{
-      if(kind==='skill')return second;
+  // Two tiers of one skill, the first ahead by lead, the caption cut off.
+  const pair=(lead,first=id)=>Object.assign([{id:first,score:0},{id:first===id?other:id,score:-lead}],{tiers:true,clipped:true});
+  const run=({digit='2',score=-.1,next=-8,medium=pair(6),base=pair(6),h=57}={})=>rec.featherTier(
+    async(_,box,v)=>(lang,kind,ids)=>{
+      if(kind==='skill'){
+        assert.equal(v,'medium');
+        assert.deepEqual(ids,[id,other]);
+        return medium;
+      }
       assert.equal(kind,'digit');
-      assert.equal(box.x+box.w,500);
+      // The digit is the last glyph before the cut-off sign: the crop is
+      // .63 of the bar's height wide, at the bar's right end.
+      assert.deepEqual([box.x+box.w,box.w],[500,Math.round(h*.63)]);
       assert.equal(v,'tight');
-      return [{id:digit,score},{id:'0',score:-8}];
+      return [{id:digit,score},{id:'0',score:next}];
     },{},{x:37,w:463,h},base,names.skills,[id,other]);
-  assert.equal(await run('2',-.1),id);
+  assert.equal(await run(),id);
   // A bar 24 px high is read, a smaller one is left pending.
-  assert.equal(await run('2',-.1,rank,rank,24),id);
-  assert.equal(await run('2',-.1,rank,rank,23),'');
-  assert.equal(await run('3',-.1),'');
-  assert.equal(await run('2',-2),'');
-  assert.equal(await run('2',-.1,[...rank].reverse()),'');
-  assert.equal(await run('2',-.1,rank,Object.assign([...rank],{tiers:true,clipped:false})),'');
+  assert.equal(await run({h:24}),id);
+  assert.equal(await run({h:23}),'');
+  // Another digit, a faint one, or one not 4 ahead of the next digit.
+  assert.equal(await run({digit:'3'}),'');
+  assert.equal(await run({score:-2}),'');
+  assert.equal(await run({score:0,next:-4}),id);
+  assert.equal(await run({score:0,next:-3.9}),'');
+  // Both readings of the caption must put the same skill 4 ahead.
+  assert.equal(await run({base:pair(4)}),id);
+  assert.equal(await run({base:pair(3.9)}),'');
+  assert.equal(await run({medium:pair(4)}),id);
+  assert.equal(await run({medium:pair(3.9)}),'');
+  assert.equal(await run({medium:pair(6,other)}),'');
+  // A whole caption, or one whose close rival is another skill, is not
+  // settled by its last digit.
+  assert.equal(await run({base:Object.assign(pair(6),{clipped:false})}),'');
+  assert.equal(await run({base:Object.assign(pair(6),{tiers:false})}),'');
   assert.equal(rec.settle(setup('en')('3','digit')),'3');
 });
