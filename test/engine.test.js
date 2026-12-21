@@ -4440,7 +4440,7 @@ t('打全體時，只有符合條件的對手能力下降，選哪個當目標�
     ['10011100000', 786, 'paralysis'],
     ['10149000001', 52, 'burn'],                     // 卡奇：被動把單體招式變成全體
     ['10029400000', 4055, 'trap', { tera: true }],   // 亞莎：太晶爆發
-    ['10004100000', 'sync', 'burn', { ex6: true }],  // 鬥子：6★EX 的拍組招式打全體
+    ['10004100000', 545, 'burn'],                    // 鬥子：石盤，火焰彈打全體（拍組招式不算「以該對手為對象的招式」）
     ['10250800000', 6244, 'confusion'],              // 彩豆
     ['10000100000', 6000, 'paralysis', { grid: [] }],   // 赤紅（異裝）、美月（阿羅拉）、奧利薇：條件寫在招式裡
     ['10123800000', 6074, 'poison', { grid: [] }],
@@ -4448,9 +4448,9 @@ t('打全體時，只有符合條件的對手能力下降，選哪個當目標�
   ]) {
     const stages = prep => {
       const st = openBattle(id, opts);
-      prep(st); st.syncCd = 0;
+      prep(st);
       st.field.terrain = { type: 'electric', until: Infinity }; st.units[0].stages.spa = 1; st.field.circles = { kanto_phys: { key: 'kanto_phys', name: '關都鬥陣（物理）', cat: 'phys', level: 0, until: Infinity } };   // 開放條件
-      E.act(st, { slot: 0, kind: moveId === 'sync' ? 'sync' : 'move', moveId: moveId === 'sync' ? undefined : moveId, target: 'center' });
+      E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
       return SIDES.map(pos => JSON.stringify(st.enemies[pos].stages));
     };
     const none = stages(() => {});
@@ -4771,16 +4771,17 @@ t('說明寫「以對手為對象的…招式」的：同一組打對手的變�
   assert.deepStrictEqual({ missing, extra }, { missing: [], extra: [] });
 });
 
-// 遊戲資料裡「以對手為對象的招式」只有招式的條件（PassiveSkillElement 8）；算拍組招式、拍組極巨化招式的被動另有條件（114／144），說明也會寫出來
-t('說明寫「以對手為對象的…招式」的效果：沒寫拍組招式就不在拍組招式後觸發，沒寫極巨化招式就不在拍組極巨化招式後觸發', () => {
+// 遊戲資料裡「以（該）對手為對象的招式」只有招式的條件（PassiveSkillElement 8）；算拍組招式、拍組極巨化招式的被動另有條件（114／144），說明也會寫出來
+t('說明寫「以（該）對手為對象的…招式」的效果：沒寫拍組招式就不在拍組招式後觸發，沒寫極巨化招式就不在拍組極巨化招式後觸發', () => {
   const bad = [];
   let seen = 0;
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
     const walk = x => {
       if (!x || typeof x !== 'object') return;
-      const on = (x.triggers || x.effect?.triggers || []).filter(tr => !tr.moveId);
-      if (/以對手為對象的/.test(x.desc) && on.length) {
+      // 綁定某一招的觸發也看：綁在拍組招式上一樣會在拍組招式後發動
+      const on = x.triggers || x.effect?.triggers || [];
+      if (/以(該)?對手為對象的/.test(x.desc) && on.length) {
         seen++;
         for (const tr of on) {
           if ((/^(afterSync|teamSync|allyAfterSync)$/.test(tr.on) && !/拍組招式/.test(x.desc)) || (/^(afterMax|teamMax)$/.test(tr.on) && !/極巨化招式/.test(x.desc))) bad.push(`${p.short} ${x.name} ${tr.on}`);
