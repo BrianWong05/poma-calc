@@ -959,8 +959,31 @@ t('被動的威力看別種增強（perBoost）：黑連（冠軍）新手老師
     const lines = run({ [other]: 4 }).hits.center.lines;
     assert.ok(lines.some(([, v]) => v.includes(label)), `${id} ${key} ${JSON.stringify(lines)}`);
   }
-  // 赤紅（冠軍）的被動只看拍組招式：一般招式只有自己分類的那一種
+  // 赤紅（冠軍）的一般招式（特殊）：被動看的特殊增強就是自己分類的，只有一個選單
   assert.strictEqual(soloRun('10000900000', [{ slot: 0, key: 'm59' }], { rules: [] }).steps[0].beforeBoosts.both, undefined);
+  // 篩選照引擎：把被動改成看物理增強，範圍（只有拍組招式）、分類、「其他我方」各自決定哪張卡多一個選單
+  const redWith = change => key => {
+    const pair = structuredClone(require(path.join(root, 'data', 'pairs', '10000900000.js')));
+    Object.assign(pair.passives.find(p => p.id === 99012601).power[0], { boost: 'phys', ...change });
+    return M.run(ctx({ pairs: { [pair.id]: pair }, team: [{ pairId: pair.id, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key }], rules: [] })).steps[0].beforeBoosts.both;
+  };
+  assert.deepStrictEqual([redWith({})('m59'), redWith({})('sync')], [undefined, { sync: 0, phys: 0 }]);
+  assert.deepStrictEqual(redWith({ scope: 'move' })('m59'), { spec: 0, phys: 0 });
+  assert.strictEqual(redWith({ scope: 'move', cat: 'phys' })('m59'), undefined);
+  assert.strictEqual(redWith({ who: 'otherAllies' })('sync'), undefined);
+});
+
+t('威力看下次拍組招式增強的招式（powerBySyncBoost）：皮拿 完美仆斬、阿爾套裝卡露妮 月亮之力・天輪的行動卡也能改拍組增強', () => {
+  for (const [id, key, cat] of [['10327000000', 'm6082', 'phys'], ['10158900000', 'm6208', 'spec']]) {
+    const run = boosts => soloRun(id, [{ slot: 0, key, boosts }], { rules: [] }).steps[0];
+    const none = run(), three = run({ sync: 3 });
+    assert.deepStrictEqual(none.beforeBoosts.both, { [cat]: 0, sync: 0 }, key);
+    assert.ok(three.hits.center.lines.some(([, v]) => v.includes('下次拍組招式威力增強 3 階 ×1.300')), `${key} ${JSON.stringify(three.hits.center.lines)}`);
+    assert.ok(three.dmg > none.dmg, key);
+  }
+  // 完美仆斬要拍組增強提高才開放：卡上改了就不再提示
+  const open = boosts => soloRun('10327000000', [{ slot: 0, key: 'm6082', boosts }], { rules: [] }).steps[0].warn.some(w => /尚未開放|還沒開放/.test(w));
+  assert.deepStrictEqual([open(), open({ sync: 1 })], [true, false]);
 });
 
 // 開場 HP：ids 依序放在三格，allies 是開場設定
