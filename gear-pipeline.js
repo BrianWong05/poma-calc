@@ -3,23 +3,38 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
   async function supplement(image,result){
     const mode=getMode();
     const templatesOnly=mode==='off';
-    const comparison=GearOCR.comparisonRows(image);
+    // A feather result screen replaces whatever result the caller passes.
+    // One cropped too closely has no reliable field positions.
+    const feather=GearOCR.feather(image);
+    if(feather?.incomplete)return null;
+    const comparison=feather?[]:GearOCR.comparisonRows(image);
     const lines=GearOCR.lines(image);
     // A cropped single card can lose its mint header and still have readable effects.
     const strip=!result && image.height<image.width*.45 && lines.length<=3;
-    const detail=comparison.length?comparison:(strip || lines.some(b=>b.violet))?lines:lines.filter(b=>b.x<image.width*.23);
+    // An unclear feather effect is not read at all.
+    const detail=feather?feather.skills.map(box=>box.filled && box):comparison.length?comparison:
+      (strip || lines.some(b=>b.violet))?lines:lines.filter(b=>b.x<image.width*.23);
     // The right language's best caption scores far above any caption of another.
-    async function language(boxes){
+    async function language(boxes,kind='skill'){
       const scores={'zh-TW':0,ja:0,en:0};
       for(const box of boxes){
         const rank=await read(image,box);
-        for(const lang in scores)scores[lang]+=rank(lang,'skill')[0].score;
+        for(const lang in scores)scores[lang]+=rank(lang,kind)[0].score;
       }
       return Object.keys(scores).reduce((a,b)=>scores[b]>scores[a]?b:a);
     }
-    // Detail and feather screens have no team card. Keep all unobserved
-    // fields pending, including the slot, rather than exporting empty gear.
-    if(detail.length>0 && detail.length<=3 && (comparison.length || !result || result.cards.length===1)){
+    if(feather){
+      // Only the new roll is read. A field shown as -- is empty.
+      const shown=list=>list.filter(box=>box.filled);
+      const effects=shown(feather.skills),tags=shown(feather.tags),stats=shown(feather.stats).map(row=>row.name);
+      const lang=mode!=='auto'?mode:effects.length?await language(effects.slice(0,2)):
+        tags.length?await language(tags.slice(0,2),'tag'):await language(stats.slice(0,2),'stat');
+      result={lang:templatesOnly?null:lang,feather:true,unread:feather.others,cards:[{top:0,full:true,slot:'',
+        tags:feather.tags.map(box=>box.filled===false?null:''),
+        stats:feather.stats.map(row=>row.filled===false?null:{type:'',value:''}),
+        skills:feather.skills.map(box=>box.filled===false?null:{id:''})}]};
+    }
+    else if(detail.length>0 && detail.length<=3 && (comparison.length || !result || result.cards.length===1)){
       let lang=mode==='auto'?await language(detail.slice(0,2)):mode;
       if(templatesOnly){
         const hashes=detail.map(box=>GearOCR.caption(image,box)).filter(Boolean);
@@ -28,6 +43,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         if(matches.length!==1)return result;
         lang=matches[0][0];
       }
+      // A detail screen has no team card. Keep all unobserved fields
+      // pending, including the slot, rather than exporting empty gear.
       result={lang,cards:[{top:0,full:true,slot:'',tags:['','',''],
         stats:Array.from({length:3},()=>({type:'',value:''})),
         skills:Array.from({length:3},()=>({id:''}))}]};
@@ -42,24 +59,32 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       if(lang!==result.lang)result=GearScan.read(image,bank,names,lang);
     }
     result.lang=lang;
-    const dialog=result.cards[0].full && !templatesOnly && !comparison.length && !strip &&
-      !lines.some(b=>b.violet) && GearOCR.dialog(image,detail);
+    const dialog=templatesOnly?null:feather || (result.cards[0].full && !comparison.length && !strip &&
+      !lines.some(b=>b.violet) && GearOCR.dialog(image,detail));
     if(dialog){
       const card=result.cards[0],rows=[];
+      // The feather screen prints values without a plus sign, as English does.
+      const digits=feather?'en':lang;
       for(const [i,row] of dialog.stats.entries()){
         if(row.filled===false)card.stats[i]=null;
         if(!row.filled)continue;
         const rank=await read(image,row.value);
-        rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),value:rank(lang,'value')[0].id});
+        rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),value:rank(digits,'value')[0].id});
       }
       // The title is a name the player can change, so the stats tell the slot.
       card.slot=GearRec.slot(rows);
       for(const {i,rank,type} of rows){
-        card.stats[i]={type,value:GearRec.settle(rank(lang,'value',GearRec.values(card.slot,type)||undefined))};
+        const value=GearRec.settle(rank(digits,'value',GearRec.values(card.slot,type)||undefined));
+        // A feather stat read only in part may come from a row that is
+        // really empty, so it stays pending as a whole.
+        card.stats[i]=feather && !(type && value)?{type:'',value:''}:{type,value};
       }
       for(const [i,box] of dialog.tags.entries()){
         if(box.filled===false)card.tags[i]=null;
-        else if(box.filled)card.tags[i]=(await GearRec.resolve(read,image,box,lang,'tag')).id;
+        if(!box.filled)continue;
+        const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
+        // The Bug ink check has been tried on feather screens, not on the dialog.
+        card.tags[i]=id || (feather && lang==='zh-TW'?GearOCR.verifyBugTag(image,box,ranked,names.tags):'');
       }
     }
     for(const card of result.cards){
@@ -169,12 +194,27 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         continue;
       }
       let result;
-      try{result=GearScan.read(part,bank,names);}catch{}
-      try{result=await supplement(part,result);}catch(e){
-        warn('OCR 未完成，請核對範本結果。'+e.message);
+      // The template matcher takes a feather screen for a team card, so its
+      // reading is never used there, even if OCR fails.
+      const feather=GearOCR.feather(part);
+      if(feather?.incomplete){
+        warn('第 '+(i+1)+' 欄像是羽毛結果，但截得不完整或與其他圖拼在一起。請單獨匯入完整截圖，需包含標籤、基礎能力、追加效果三個標題。');
+        continue;
       }
-      if(!result){warn('第 '+(i+1)+' 欄無法辨識，請單獨匯入。');continue;}
-      if(result.cards[0].full && !result.cards[0].slot)warn('詳情／羽毛結果只讀技能，請手動確認部位、標籤、數值和空欄。');
+      if(!feather)try{result=GearScan.read(part,bank,names);}catch{}
+      try{result=await supplement(part,result);}catch(e){
+        warn((feather?'OCR 未完成，無法讀取羽毛結果。':'OCR 未完成，請核對範本結果。')+e.message);
+      }
+      if(!result){
+        if(!feather)warn('第 '+(i+1)+' 欄無法辨識，請單獨匯入。');
+        continue;
+      }
+      if(result.feather){
+        warn(result.lang?'羽毛結果只讀右欄的新結果'+(result.cards[0].slot?'。':'，請手動確認部位。'):
+          '只用圖像範本時不讀羽毛結果，只標出顯示「--」的空欄，其餘請手動填寫或改用 OCR。');
+        if(result.unread)warn('圖中有 '+(result.unread+1)+' 個羽毛結果，只讀了第一個，其餘請分開匯入。');
+      }
+      else if(result.cards[0].full && !result.cards[0].slot)warn('詳情／羽毛結果只讀技能，請手動確認部位、標籤、數值和空欄。');
       langs.add(result.lang);
       for(const card of result.cards){
         Object.assign(card,{width:part.width,left:part.left||0,lang:result.lang});

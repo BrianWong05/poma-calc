@@ -247,7 +247,10 @@ async function scan(files){
       });
       entries.push({file:file.name,...result});
     }catch(e){
+      // Keep what the scan already explained, such as a feather screen cut too closely.
+      const notes=[...panel.querySelectorAll('p.warn')].map(p=>p.textContent);
       panel.replaceChildren();el('p',panel,file.name+' · '+e.message).className='warn';
+      for(const note of notes)el('p',panel,note).className='warn';
     }finally{bitmap?.close();}
     await new Promise(resolve=>setTimeout(resolve,0));
   }
