@@ -1205,6 +1205,14 @@ t('對手行動可以勾沒命中：發動「對手攻擊失敗時」的效果�
   assert.deepStrictEqual(run([foe], { mode: 'sparring', sparringStage: 'tierno' }).steps[0].opts.map(o => [o.name, o.canMiss]), [['招式攻擊', true], ['拍組招式', false]]);
 });
 
+t('我方天氣必中的招式：這時下雨就不給勾沒命中，開場天氣和這一筆改的天氣都算', () => {
+  const storm = { slot: 0, key: 'm846', target: 'center', miss: true };   // 鬥子（龍捲雲）的枯葉風暴：命中 80，下雨時必中
+  const look = (weather, act = storm) => { const s = runWith('10004000001', [act], { field: { weather } }).steps[0]; return [s.opt.canMiss, s.dmg > 0]; };
+  assert.deepStrictEqual(
+    [look('none'), look('rain'), look('rain+ex'), look('none', { ...storm, field: { weather: 'rain' } }), look('rain', { ...storm, field: { weather: 'none' } })],
+    [[true, false], [false, true], [false, true], [false, true], [true, false]]);
+});
+
 t('命中率和要害機率交給勾選框旁邊寫，不列成注意事項', () => {
   const ROCK = 'm223';   // 彩豆的爆裂拳，命中 50
   const [hit, missed, sure] = M.run(ctx({ actions: [{ slot: 1, key: ROCK, target: 'center' }, { slot: 1, key: ROCK, target: 'center', miss: true }, { slot: 2, key: 'm409', target: 'center' }] })).steps;
