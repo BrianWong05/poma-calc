@@ -1121,24 +1121,35 @@ t('專屬幸運技能：每一個不是有編碼，就是有備註說明尚未�
   assert.deepStrictEqual(bare, []);
 });
 
-t('同一個石盤效果 ID 在每個拍組的威力數值都一樣；「氣魄提高得越多」（最多 +50%）的幸運技能每個氣魄都是 +10%', () => {
+t('同一個石盤效果 ID 在每個拍組的威力數值都一樣', () => {
   const fs = require('fs');
   const dir = path.join(__dirname, '..', 'data', 'pairs');
-  const seen = {}, bad = [];
+  const byId = {};
   for (const f of fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f))) {
     const pair = require(path.join(dir, f));
     for (const c of pair.grid || []) {
       const vals = (c.effect?.power || []).map(pw => pw.value).filter(Boolean).join(',');   // 0 或沒寫的（依階數另算）不比
-      if (!c.effect?.id || !vals) continue;
-      const first = (seen[c.effect.id] ??= { vals, where: `${pair.short} ${c.name}` });
-      if (first.vals !== vals) bad.push(`${pair.short} ${c.name} ${vals}，${first.where} ${first.vals}`);
+      if (c.effect?.id && vals) ((byId[c.effect.id] ??= {})[vals] ??= []).push(`${pair.short} ${c.name}`);
     }
+  }
+  assert.deepStrictEqual(Object.entries(byId).filter(([, g]) => Object.keys(g).length > 1), []);
+});
+
+t('「自己的氣魄提高得越多，招式的威力就提高得越多」的幸運技能（子技能 13086001）每個氣魄都是 +10%，最多 +50%', () => {
+  const fs = require('fs');
+  const dir = path.join(__dirname, '..', 'data', 'pairs');
+  const bad = [];
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f))) {
+    const pair = require(path.join(dir, f));
     for (const l of pair.luckyExclusive || []) {
-      if (!(l.desc || '').includes('自己的氣魄提高得越多，招式的威力就提高得越多。（威力最多可提升５０％。）')) continue;
+      if (!(l.desc || '').includes('自己的氣魄提高得越多，招式的威力就提高得越多')) continue;
+      n++;
       const pw = (l.power || []).find(x => x.perSyncBuff);
       if (pw?.perSyncBuff !== 0.1 || pw.cap !== 0.5) bad.push(`${pair.short} ${l.name} perSyncBuff ${pw?.perSyncBuff}`);
     }
   }
+  assert.ok(n > 0);
   assert.deepStrictEqual(bad, []);
 });
 
