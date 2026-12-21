@@ -457,7 +457,7 @@
           "power": [
             {
               "scope": "move",
-              "value": 0.7,
+              "value": 0.3,
               "cond": {
                 "k": "targetStatusKind",
                 "kind": "poison"
