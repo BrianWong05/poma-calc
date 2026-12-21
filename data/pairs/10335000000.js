@@ -302,49 +302,9 @@
                 "sameStat": true
               }
             ]
-          },
-          {
-            "on": "afterSync",
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "randomStat": [
-                  "atk",
-                  "def",
-                  "spa",
-                  "spd",
-                  "spe",
-                  "acc",
-                  "eva"
-                ],
-                "n": -2,
-                "sameStat": true
-              }
-            ]
-          },
-          {
-            "on": "afterMax",
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "randomStat": [
-                  "atk",
-                  "def",
-                  "spa",
-                  "spd",
-                  "spe",
-                  "acc",
-                  "eva"
-                ],
-                "n": -2,
-                "sameStat": true
-              }
-            ]
           }
         ],
-        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。變化招式（瞪眼）也算。"
+        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。變化招式（瞪眼）也算。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。"
       },
       {
         "id": 18114601,

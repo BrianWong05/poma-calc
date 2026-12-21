@@ -412,41 +412,7 @@
             ]
           },
           {
-            "on": "afterSync",
-            "requireHit": true,
-            "firstForTrigger": "song",
-            "if": {
-              "k": "form",
-              "form": "song"
-            },
-            "do": [
-              {
-                "op": "rebuff",
-                "who": "hitTargets",
-                "type": "psychic",
-                "n": -1
-              }
-            ]
-          },
-          {
             "on": "afterMove",
-            "requireHit": true,
-            "firstForTrigger": "dance",
-            "if": {
-              "k": "form",
-              "form": "dance"
-            },
-            "do": [
-              {
-                "op": "rebuff",
-                "who": "hitTargets",
-                "type": "fighting",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
             "requireHit": true,
             "firstForTrigger": "dance",
             "if": {
@@ -463,7 +429,7 @@
             ]
           }
         ],
-        "notes": "兩種形態各一次，看使出招式當下的形態；拍組招式也算「以對手為對象的招式」（推測）。"
+        "notes": "兩種形態各一次，看使出招式當下的形態；拍組招式不算：遊戲資料只有寶可夢招式的條件（PassiveSkillElement 8、u6 1），沒有拍組招式的條件（114）。"
       }
     ],
     "saPassive": null,

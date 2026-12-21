@@ -101812,92 +101812,10 @@
         "id": 18111809,
         "name": "對手中招後攻擊特攻下降９",
         "desc": "當以對手為對象的招式成功時，會降低對手的攻擊或特攻１階段，或是兩種皆會降低１階段。",
-        "notes": "「攻擊或特攻，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。",
+        "notes": "「攻擊或特攻，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。",
         "triggers": [
           {
             "on": "afterAttackHit",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "atk",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spa",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "atk",
-                      "n": -1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spa",
-                      "n": -1
-                    }
-                  ]
-                ],
-                "best": 2
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "atk",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spa",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "atk",
-                      "n": -1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spa",
-                      "n": -1
-                    }
-                  ]
-                ],
-                "best": 2
-              }
-            ]
-          },
-          {
-            "on": "afterMax",
             "do": [
               {
                 "op": "randomOne",
@@ -132862,49 +132780,9 @@
                 "sameStat": true
               }
             ]
-          },
-          {
-            "on": "afterSync",
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "randomStat": [
-                  "atk",
-                  "def",
-                  "spa",
-                  "spd",
-                  "spe",
-                  "acc",
-                  "eva"
-                ],
-                "n": -2,
-                "sameStat": true
-              }
-            ]
-          },
-          {
-            "on": "afterMax",
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "randomStat": [
-                  "atk",
-                  "def",
-                  "spa",
-                  "spd",
-                  "spe",
-                  "acc",
-                  "eva"
-                ],
-                "n": -2,
-                "sameStat": true
-              }
-            ]
           }
         ],
-        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。變化招式（瞪眼）也算。"
+        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。變化招式（瞪眼）也算。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。"
       },
       {
         "id": 18114601,
@@ -177641,41 +177519,7 @@
             ]
           },
           {
-            "on": "afterSync",
-            "requireHit": true,
-            "firstForTrigger": "song",
-            "if": {
-              "k": "form",
-              "form": "song"
-            },
-            "do": [
-              {
-                "op": "rebuff",
-                "who": "hitTargets",
-                "type": "psychic",
-                "n": -1
-              }
-            ]
-          },
-          {
             "on": "afterMove",
-            "requireHit": true,
-            "firstForTrigger": "dance",
-            "if": {
-              "k": "form",
-              "form": "dance"
-            },
-            "do": [
-              {
-                "op": "rebuff",
-                "who": "hitTargets",
-                "type": "fighting",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
             "requireHit": true,
             "firstForTrigger": "dance",
             "if": {
@@ -177692,7 +177536,7 @@
             ]
           }
         ],
-        "notes": "兩種形態各一次，看使出招式當下的形態；拍組招式也算「以對手為對象的招式」（推測）。"
+        "notes": "兩種形態各一次，看使出招式當下的形態；拍組招式不算：遊戲資料只有寶可夢招式的條件（PassiveSkillElement 8、u6 1），沒有拍組招式的條件（114）。"
       }
     ],
     "saPassive": null,
@@ -185046,92 +184890,10 @@
         "id": 18047809,
         "name": "對手中招後防禦特防↓９",
         "desc": "當以對手為對象的招式成功時，會降低對手的防禦或特防１階段，或是兩種皆會降低１階段。",
-        "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。",
+        "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。",
         "triggers": [
           {
             "on": "afterAttackHit",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ]
-                ],
-                "best": 2
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ]
-                ],
-                "best": 2
-              }
-            ]
-          },
-          {
-            "on": "afterMax",
             "do": [
               {
                 "op": "randomOne",
@@ -215951,92 +215713,10 @@
         "id": 18047809,
         "name": "對手中招後防禦特防↓９",
         "desc": "當以對手為對象的招式成功時，會降低對手的防禦或特防１階段，或是兩種皆會降低１階段。",
-        "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。",
+        "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。",
         "triggers": [
           {
             "on": "afterAttackHit",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ]
-                ],
-                "best": 2
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "def",
-                      "n": -1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "hitTargets",
-                      "stat": "spd",
-                      "n": -1
-                    }
-                  ]
-                ],
-                "best": 2
-              }
-            ]
-          },
-          {
-            "on": "afterMax",
             "do": [
               {
                 "op": "randomOne",
@@ -290617,91 +290297,9 @@
                   "best": 2
                 }
               ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "randomOne",
-                  "of": [
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      },
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ]
-                  ],
-                  "best": 2
-                }
-              ]
-            },
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "randomOne",
-                  "of": [
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      },
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ]
-                  ],
-                  "best": 2
-                }
-              ]
             }
           ],
-          "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。妙技・揮指在抽到的招式命中時發動。"
+          "notes": "「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。妙技・揮指在抽到的招式命中時發動。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。"
         },
         "encoded": true,
         "desc": "當以對手為對象的招式成功時，會降低對手的防禦或特防１階段，或是兩種皆會降低１階段。"
@@ -389700,91 +389298,9 @@
                   "best": 2
                 }
               ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "randomOne",
-                  "of": [
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "atk",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "atk",
-                        "n": -1
-                      },
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ]
-                  ],
-                  "best": 2
-                }
-              ]
-            },
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "randomOne",
-                  "of": [
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "atk",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "atk",
-                        "n": -1
-                      },
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ]
-                  ],
-                  "best": 2
-                }
-              ]
             }
           ],
-          "notes": "「攻擊或防禦，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。變化招式（搶奪）也算，當作一定成功。"
+          "notes": "「攻擊或防禦，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。變化招式（搶奪）也算，當作一定成功。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。"
         },
         "encoded": true,
         "desc": "當以對手為對象的招式成功時，會降低對手的攻擊或防禦１階段，或是兩種皆會降低１階段。"
@@ -415569,94 +415085,10 @@
         "id": 18092605,
         "name": "對手中招後攻擊特攻↑Ｇ５",
         "desc": "當以對手為對象的招式成功時，有６０％的機率會提高我方全體拍組的攻擊或特攻１階段，或是兩種皆會提高１階段。",
-        "notes": "60% 機率先看「有機率的追加效果」設定。「攻擊或特攻，或是兩種皆會提高」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都提高。揮指在抽到的招式命中時發動；地裂未模擬，抽到時不發動。",
+        "notes": "60% 機率先看「有機率的追加效果」設定。「攻擊或特攻，或是兩種皆會提高」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都提高。揮指在抽到的招式命中時發動；地裂未模擬，抽到時不發動。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8），沒有算拍組招式（114）或拍組極巨化招式（144）的條件；會算的被動（例如「對手中寶可夢招式及拍組招式後…」）都另外有這兩種條件。",
         "triggers": [
           {
             "on": "afterAttackHit",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "atk",
-                      "n": 1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "spa",
-                      "n": 1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "atk",
-                      "n": 1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "spa",
-                      "n": 1
-                    }
-                  ]
-                ],
-                "best": 2,
-                "chance": 0.6
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
-            "do": [
-              {
-                "op": "randomOne",
-                "of": [
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "atk",
-                      "n": 1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "spa",
-                      "n": 1
-                    }
-                  ],
-                  [
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "atk",
-                      "n": 1
-                    },
-                    {
-                      "op": "stat",
-                      "who": "allies",
-                      "stat": "spa",
-                      "n": 1
-                    }
-                  ]
-                ],
-                "best": 2,
-                "chance": 0.6
-              }
-            ]
-          },
-          {
-            "on": "afterMax",
             "do": [
               {
                 "op": "randomOne",

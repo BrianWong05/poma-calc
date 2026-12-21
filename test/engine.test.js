@@ -4771,6 +4771,43 @@ t('說明寫「以對手為對象的…招式」的：同一組打對手的變�
   assert.deepStrictEqual({ missing, extra }, { missing: [], extra: [] });
 });
 
+// 遊戲資料裡「以對手為對象的招式」只有招式的條件（PassiveSkillElement 8）；算拍組招式、拍組極巨化招式的被動另有條件（114／144），說明也會寫出來
+t('說明寫「以對手為對象的…招式」的效果：沒寫拍組招式就不在拍組招式後觸發，沒寫極巨化招式就不在拍組極巨化招式後觸發', () => {
+  const bad = [];
+  let seen = 0;
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const walk = x => {
+      if (!x || typeof x !== 'object') return;
+      const on = (x.triggers || x.effect?.triggers || []).filter(tr => !tr.moveId);
+      if (/以對手為對象的/.test(x.desc) && on.length) {
+        seen++;
+        for (const tr of on) {
+          if ((/^(afterSync|teamSync|allyAfterSync)$/.test(tr.on) && !/拍組招式/.test(x.desc)) || (/^(afterMax|teamMax)$/.test(tr.on) && !/極巨化招式/.test(x.desc))) bad.push(`${p.short} ${x.name} ${tr.on}`);
+        }
+      }
+      for (const v of Object.values(x)) walk(v);
+    };
+    walk(p);
+  }
+  assert.ok(seen > 50, `只檢查到 ${seen} 個`);
+  assert.deepStrictEqual(bad, []);
+});
+
+t('望羅石盤「對手中招後防禦特防↓９」：寶可夢招式命中會降，拍組招式命中不會', () => {
+  // 和沒點這格比，只看這格的效果
+  const run = (kind, grid) => {
+    const st = fxBattle('10297000000', { grid, config: { randomAssume: 'best' } });
+    st.syncCd = 0;
+    E.act(st, kind === 'sync' ? { slot: 0, kind, target: 'center' } : { slot: 0, kind, moveId: 605, target: 'center' });
+    const { def, spd } = st.enemies.center.stages;
+    return [def, spd];
+  };
+  const cell = (kind) => run(kind, [1029700008]).map((n, i) => n - run(kind, [])[i]);
+  assert.deepStrictEqual(cell('move'), [-1, -1]);
+  assert.deepStrictEqual(cell('sync'), [0, 0]);
+});
+
 // 揮指（118）、妙技・揮指（6053）：使出隨機一種招式
 const [BURGH, VOLO, ELESA] = ['10170400000', '10297000000', '10106400000'];
 const metronome = (id, config, grid = [], over) => {
@@ -5052,11 +5089,12 @@ t('鳴依：操控感情的旋律在兩種形態各發動一次，看出招當�
   assert.ok(SIDES.every(p => st.enemies[p].status.confusion), '搖晃舞讓對手全體混亂');
   useMove(st, 6039); useMove(st, 47); useMove(st, 6039); useMove(st, 6039);
   assert.deepStrictEqual(rb(), [-1, -1]);
-  // 唱歌、拍組招式也算第一次；沒命中的不算
+  // 唱歌也算第一次；沒命中的、拍組招式不算（遊戲資料只有寶可夢招式的條件）
   const sing = formBattle(MELOETTA), r2 = () => [sing.enemies.center.rebuff.psychic || 0, sing.enemies.center.rebuff.fighting || 0];
   E.act(sing, { slot: 0, kind: 'move', moveId: 47, target: 'center', miss: true }); assert.deepStrictEqual(r2(), [0, 0]);
+  syncNow(sing); assert.deepStrictEqual(r2(), [0, 0]);
+  syncNow(sing); assert.deepStrictEqual(r2(), [0, 0]);
   useMove(sing, 47); assert.deepStrictEqual(r2(), [-1, 0]);
-  syncNow(sing); syncNow(sing); assert.deepStrictEqual(r2(), [-1, -1]);
 });
 
 t('鳴依：榮耀的讚歌和唱歌跳舞的表演台依形態給不同效果', () => {
