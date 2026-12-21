@@ -50,6 +50,7 @@ const GearRec=(()=>{
   };
   // Gear values are multiples of five. English omits the plus sign.
   function captions(names,lang,kind){
+    if(kind==='digit')return Object.fromEntries(Array.from('0123456789',c=>[c,c]));
     if(kind==='value')return Object.fromEntries(Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]));
     return Object.fromEntries(Object.entries(kind==='stat'?STATS:names[kind+'s']).map(([id,x])=>[id,x[lang]]));
   }
@@ -71,6 +72,26 @@ const GearRec=(()=>{
     const fits=Object.keys(ROLLS).filter(slot=>stats.some(x=>x.type===MAIN[slot]) &&
       stats.every(x=>values(slot,x.type)?.includes(x.value)));
     return fits.length===1?fits[0]:'';
+  }
+  // Compare legal combinations before narrowing any digit list. A slot
+  // whose main stat is missing still competes, but cannot win on its own.
+  function rankedSlot(rows){
+    if(!rows.length || rows.some(row=>!row.type))return '';
+    const fits=[];
+    for(const name of Object.keys(ROLLS)){
+      let loss=0;
+      for(const {type,candidates} of rows){
+        const legal=values(name,type);
+        const match=candidates.find(x=>legal?.includes(x.id));
+        if(!match){loss=Infinity;break;}
+        loss+=candidates[0].score-match.score;
+      }
+      if(Number.isFinite(loss))fits.push({name,loss});
+    }
+    fits.sort((a,b)=>a.loss-b.loss);
+    if(!fits.length || fits[0].loss>=4 || (fits[1] && fits[1].loss-fits[0].loss<4))return '';
+    const name=fits[0].name;
+    return rows.some(row=>row.type===MAIN[name])?name:'';
   }
   // A bracelet or bandanna shows its stats in the order above, so the ones
   // already known can leave one choice for the rest.
@@ -94,7 +115,7 @@ const GearRec=(()=>{
     });
   }
   function input(image,box,variant){
-    const pad=Math.round(box.h*(variant==='tight' ? .04 : .15));
+    const pad=Math.round(box.h*(variant==='tight' ? .04 : variant==='medium' ? .1 : .15));
     const x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad);
     const w=Math.min(image.width,box.x+box.w+pad)-x0,h=Math.min(image.height,box.y+box.h+pad)-y0;
     const width=Math.max(16,Math.round(w*48/h)),data=new Float32Array(3*48*width);
@@ -142,7 +163,7 @@ const GearRec=(()=>{
       // which keeps a first glyph such as 惡 from counting as hidden.
       let edge=0;
       while(edge<T && probs[edge*V]>.5 && probs[(T-1-edge)*V]>.5)edge++;
-      const hidden=kind==='value' || (kind==='skill' && edge>=4)?Infinity:4;
+      const hidden=kind==='digit' || kind==='value' || (kind==='skill' && edge>=4)?Infinity:4;
       const ranked=(ids||Object.keys(seqs)).map(id=>({id,score:ctc(logp,T,C,seqs[id],hidden)}))
         .sort((a,b)=>b.score-a.score);
       ranked.clipped=hidden!==Infinity && ranked[0].score-ctc(logp,T,C,seqs[ranked[0].id])>hidden;
@@ -166,6 +187,29 @@ const GearRec=(()=>{
   // Candidates still in contention when the caption is not settled.
   function near(ranked){
     return ranked.filter(r=>ranked[0].score-r.score<8).slice(0,4).map(r=>r.id);
+  }
+  // Only revisit an empty value with a legal leading number. The two
+  // new crops must agree even before the slot filters out other numbers.
+  async function retryValue(read,image,box,lang,ranked,rolls){
+    const best=ranked[0].id;
+    if(!rolls?.includes(best) || ranked[0].score-ranked[1].score<.5)return '';
+    const scaled=(await read(image,box,'medium'))(lang,'value');
+    if(scaled[0].id!==best || scaled[0].score-scaled[1].score<2)return '';
+    const contrast=(await read(image,box,'contrast'))(lang,'value');
+    return settle(contrast)===best?best:'';
+  }
+  // A scrolling feather caption can show a whole digit but lose the %
+  // sign. Require a stable family, then read the digit alone against 0–9.
+  async function featherTier(read,image,box,ranked,skills,ids){
+    if(!ranked.clipped || !ranked.tiers || box.h<32 ||
+       ranked[0].score-ranked[1].score<4)return '';
+    const id=ranked[0].id,percent=String(skills[id].percent);
+    if(percent.length!==1 || !skills[id]['zh-TW'].endsWith(percent+'％'))return '';
+    const retry=(await read(image,box,'medium'))('zh-TW','skill',ids);
+    if(retry[0].id!==id || retry[0].score-retry[1].score<4)return '';
+    const w=Math.round(box.h*.63);
+    const digit=(await read(image,{...box,x:box.x+box.w-w,w},'tight'))('en','digit');
+    return digit[0].score>=-1 && settle(digit)===percent?id:'';
   }
   // Retry only ambiguous fields. A crop can hide a tier digit or a tag prefix,
   // so never resolve clipped text by voting between crops.
@@ -198,6 +242,6 @@ const GearRec=(()=>{
     }
     return {id:confirmed?best:'',ranked};
   }
-  return {fold,ctc,input,reader,settle,near,values,slot,types,resolve};
+  return {fold,ctc,input,reader,settle,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

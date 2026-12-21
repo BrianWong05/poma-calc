@@ -193,3 +193,44 @@ test('tight and contrast OCR variants preserve source pixels',()=>{
   assert.ok(rec.input(image,box,'contrast').data[0]>base.data[0]);
   assert.ok(image.data.every(v=>v===180));
 });
+
+test('slot inference keeps close cross-slot readings open until another row separates them',()=>{
+  const row=(type,a,b,gap)=>({type,candidates:[{id:a,score:0},{id:b,score:-gap}]});
+  const hp=row('h','40','20',.2);
+  assert.equal(rec.rankedSlot([hp]),'');
+  assert.equal(rec.rankedSlot([hp,row('a','15','60',.3)]),'');
+  assert.equal(rec.rankedSlot([hp,row('a','60','15',9)]),'手繩');
+  assert.equal(rec.rankedSlot([hp,row('a','15','60',9)]),'胸針');
+  assert.equal(rec.rankedSlot([row('h','40','20',4)]),'胸針');
+  assert.equal(rec.rankedSlot([row('h','20','40',5)]),'');
+});
+
+test('value retries require agreement before applying slot limits',async()=>{
+  const pair=(id,gap)=>[{id,score:0},{id:'30',score:-gap}];
+  const run=(medium,contrast,rolls=['10','15','20'])=>rec.retryValue(
+    async(_,box,v)=>()=>v==='medium'?medium:contrast,{}, {},'zh-TW',pair('10',2),rolls);
+  assert.equal(await run(pair('10',2),pair('10',4)),'10');
+  assert.equal(await run(pair('10',2),pair('10',3.99)),'');
+  assert.equal(await run(pair('10',2),pair('15',6)),'');
+  assert.equal(await run(pair('15',8),pair('10',5)),'');
+  assert.equal(await run(null,null,['15','20']),'');
+});
+
+test('a clipped feather tier requires a legible matching digit and a stable caption',async()=>{
+  const id='30023202',other='30023203';
+  const rank=Object.assign([{id,score:0},{id:other,score:-6}],{tiers:true,clipped:true});
+  const run=(digit,score,second=rank,base=rank)=>rec.featherTier(
+    async(_,box,v)=>(lang,kind)=>{
+      if(kind==='skill')return second;
+      assert.equal(kind,'digit');
+      assert.equal(box.x+box.w,500);
+      assert.equal(v,'tight');
+      return [{id:digit,score},{id:'0',score:-8}];
+    },{},{x:37,w:463,h:57},base,names.skills,[id,other]);
+  assert.equal(await run('2',-.1),id);
+  assert.equal(await run('3',-.1),'');
+  assert.equal(await run('2',-2),'');
+  assert.equal(await run('2',-.1,[...rank].reverse()),'');
+  assert.equal(await run('2',-.1,rank,Object.assign([...rank],{tiers:true,clipped:false})),'');
+  assert.equal(rec.settle(setup('en')('3','digit')),'3');
+});

@@ -177,7 +177,7 @@ function bugRank(crop){
   return [{id:id(crop.reading),score:1},{id:id('電'+crop.reading.slice(1)),score:0}];
 }
 function bugCheck(crop,image,box,rank,orange=false){
-  return crop.kind==='tag'?o.verifyBugTag(image,box,rank,d.tags):o.verifyType(image,box,orange,rank,d.skills);
+  return crop.kind==='tag'?o.verifyTypeTag(image,box,rank,d.tags):o.verifyType(image,box,orange,rank,d.skills);
 }
 
 test('real Bug glyphs settle and look-alikes stay pending at every small offset',()=>{
@@ -329,7 +329,7 @@ test('the Bug check needs a strong, clear and glyph-shaped match',()=>{
   const noise=bug.map(()=>Math.floor((seed=seed*16807%2147483647)/2147483647*16));
   const tag=(glyphs,cellWidth)=>{
     const {image,box}=lettering({width:248,tag:true,glyphs,left:110,cellWidth});
-    return o.verifyBugTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
+    return o.verifyTypeTag(image,box,[{id:'20010012',score:1},{id:'20010004',score:0}],d.tags);
   };
   assert.equal(tag([bug]),'20010012');
   // Matches 蟲 at .69 and nothing else above .36, like the faint 蟲 tags of
@@ -670,9 +670,24 @@ test('the gear detail dialog does not try glyph checks on its tags',async()=>{
   const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',
     read:async()=>(lang,kind)=>kind==='tag'?bugRank(bug):skills.map((id,i)=>({id,score:-i})),
     GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:100,w:200,h:30}],
-      dialog:()=>({tags:[{...box,filled:true}],stats:[]}),verifyBugTag:(...args)=>{checks++;return o.verifyBugTag(...args);},
+      dialog:()=>({tags:[{...box,filled:true}],stats:[]}),verifyTypeTag:(...args)=>{checks++;return o.verifyTypeTag(...args);},
       verifyKantoTag:(...args)=>{checks++;return o.verifyKantoTag(...args);}}});
   const result=await supplement(image,null);
   assert.equal(result.cards[0].tags[0],'');
   assert.equal(checks,0);
+});
+
+test('a single type plaque needs a matching glyph and a clear OCR lead',()=>{
+  const image=blank(200,50),box={x:0,y:0,w:200,h:50};
+  image.data.fill(255);
+  const tags={a:{'zh-TW':'水'},b:{'zh-TW':'冰'}};
+  for(const [i,v] of [...require('../data/gear-glyphs').水[14]].entries()){
+    for(let y=0;y<2;y++)for(let x=0;x<2;x++){
+      image.data[4*((11+2*Math.floor(i/14)+y)*200+86+2*(i%14)+x)]=210-parseInt(v,16)*12;
+    }
+  }
+  const check=(id,score)=>o.verifyTypeTag(image,box,[{id,score},{id:id==='a'?'b':'a',score:0}],tags);
+  assert.equal(check('a',3),'a');
+  assert.equal(check('a',1.99),'');
+  assert.equal(check('b',3),'');
 });

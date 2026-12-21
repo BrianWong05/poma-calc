@@ -1,7 +1,7 @@
 // Shared by browser imports and Node evaluations. The caller supplies the OCR backend.
 function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()=>'auto'}){
   // Glyph checks for Traditional Chinese tags the OCR could not settle.
-  const verifyTag=(image,box,ranked)=>GearOCR.verifyBugTag(image,box,ranked,names.tags) ||
+  const verifyTag=(image,box,ranked)=>GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
     GearOCR.verifyKantoTag(image,box,ranked,names.tags);
   async function supplement(image,result){
     const mode=getMode();
@@ -72,10 +72,10 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         if(row.filled===false)card.stats[i]=null;
         if(!row.filled)continue;
         const rank=await read(image,row.value);
-        rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),value:rank(digits,'value')[0].id});
+        rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),candidates:rank(digits,'value')});
       }
       // The title is a name the player can change, so the stats tell the slot.
-      card.slot=GearRec.slot(rows);
+      card.slot=GearRec.rankedSlot(rows);
       for(const {i,rank,type} of rows){
         const value=GearRec.settle(rank(digits,'value',GearRec.values(card.slot,type)||undefined));
         // A feather stat read only in part may come from a row that is
@@ -111,7 +111,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         // Image decoders differ enough to turn a template value into another
         // valid number, so a value the reader settles on wins. One it only
         // contradicts stays pending.
-        const rank=await read(image,GearOCR.valueBox(image,card.top,i));
+        const box=GearOCR.valueBox(image,card.top,i);
+        const rank=await read(image,box);
         let ranked=rank(lang,'value');
         // A slot rolls only some values for each stat, which rules out
         // look-alikes such as 100 for 10. A best guess outside them means the
@@ -121,7 +122,10 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
           ranked=rank(lang,'value',rolls);
           if(!rolls.includes(stat.value))stat.value='';
         }
-        const settled=GearRec.settle(ranked);
+        let settled=GearRec.settle(ranked);
+        if(!settled && !stat.value && lang==='zh-TW'){
+          settled=await GearRec.retryValue(read,image,box,lang,ranked,rolls);
+        }
         if(settled || !stat.value)stat.value=settled;
         else if(ranked[0].id!==stat.value && ranked[0].score-ranked[1].score>=1)stat.value='';
       }
@@ -158,10 +162,16 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
             conflict=!!(fixed && pattern && pattern.id!==fixed.id);
             if(fixed)pattern=conflict?null:fixed;
           }
-          const resolved=await GearRec.resolve(read,image,area,lang,'skill',Object.keys(names.skills).filter(allowed),pattern);
+          const ids=Object.keys(names.skills).filter(allowed);
+          const resolved=await GearRec.resolve(read,image,area,lang,'skill',ids,pattern);
           ranked=resolved.ranked;
           item.id=resolved.id;
-          if(!item.id && lang==='zh-TW' && !card.full && !region.violet && !conflict &&
+          if(!item.id && feather && lang==='zh-TW' && !orange && !region.violet &&
+             (!pattern || pattern.id===ranked[0].id)){
+            item.id=await GearRec.featherTier(read,image,area,ranked,names.skills,ids);
+            if(item.id)item.source='digit';
+          }
+          if(!item.id && lang==='zh-TW' && (!card.full || (feather && !orange)) && !region.violet && !conflict &&
              (!pattern || pattern.id===ranked[0].id)){
             item.id=GearOCR.verifyType(image,area,orange,ranked,names.skills);
             if(item.id)item.source='glyph';

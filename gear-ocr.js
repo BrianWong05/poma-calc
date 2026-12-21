@@ -433,9 +433,9 @@ const GearOCR=(()=>{
   }
   // Large blue skill bars and white tag plaques have opposite contrast.
   // Isolate the first character, average it into 14x14 blocks and compare it
-  // with the same reference set. Only use this fallback for the easily
-  // confused 蟲/電.
-  function bugGlyph(image,box,tag){
+  // with the same reference set. Use this for blue skill bars and tags.
+  // For single-character tags check the OCR leader against all type glyphs.
+  function matchesGlyph(image,box,tag,letter,lead){
     const {x,y,w,h}=box;
     // Smaller crops are left to the sliding comparison in glyphScores.
     if(h<32 || !inside(image,box))return false;
@@ -488,23 +488,27 @@ const GearOCR=(()=>{
     const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
     // A tag glyph narrower than 14 columns leaves empty blocks, and NaN fails.
     if(!(norm>=Math.sqrt(196)*INK_SPREAD))return false;
-    let bug=0,other=0;
-    for(const letter of Object.keys(glyphs)){
-      const ref=reference(letter,14);
+    let target=0,other=0;
+    for(const key of Object.keys(glyphs)){
+      const ref=reference(key,14);
       let dot=0;
       for(let i=0;i<196;i++)dot+=(values[i]-mean)*ref.values[i];
       const score=dot/(norm*ref.norm);
-      if(letter==='蟲')bug=score;
+      if(key===letter)target=score;
       else other=Math.max(other,score);
     }
     // On the 41 tuning screenshots real 蟲 scored .73-.81 and every other
     // glyph at most .65, its nearest rival being 毒.
-    return bug>=.72 && bug-other>=.16;
+    if(letter==='蟲' && target>=.72 && target-other>=.16)return true;
+    // Feather plaques can lose fine strokes. Require a larger separation
+    // from every competing shape and a clear OCR lead in this case.
+    return lead>=2 && target>=.68 && target-other>=.30;
   }
-  function verifyBugTag(image,box,ranked,tags){
+  function verifyTypeTag(image,box,ranked,tags){
     if(ranked.length<2 || ranked.clipped || ranked[0].score-ranked[1].score<.25)return '';
     const id=ranked[0].id;
-    return tags[id]['zh-TW']==='蟲' && bugGlyph(image,box,true)?id:'';
+    const letter=tags[id]['zh-TW'];
+    return glyphs[letter] && matchesGlyph(image,box,true,letter,ranked[0].score-ranked[1].score)?id:'';
   }
   // On feather screens the OCR ranks 關都 first but leaves it pending,
   // because 城都, which differs only in the first glyph, stays close behind.
@@ -586,11 +590,11 @@ const GearOCR=(()=>{
       const alt=skills[candidate.id]['zh-TW'];
       if(!glyphs[alt[0]] || alt[0]===text[0] || alt.slice(1)!==text.slice(1))return '';
     }
-    if(!orange && text[0]==='蟲' && bugGlyph(image,box,false))return ranked[0].id;
+    if(!orange && matchesGlyph(image,box,false,text[0],ranked[0].score-ranked[1].score))return ranked[0].id;
     const [best,next]=glyphScores(image,box,orange);
     return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
       ? ranked[0].id : '';
   }
-  return {verifyBugTag,verifyKantoTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
+  return {verifyTypeTag,verifyKantoTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;
