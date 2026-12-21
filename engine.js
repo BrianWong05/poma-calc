@@ -821,6 +821,12 @@
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 
+  function randomIndex(state, count, odds) {
+    if (!odds) return Math.floor(roll(state) * count);
+    let left = roll(state) * odds.reduce((a, b) => a + b, 0);
+    return odds.findIndex(weight => (left -= weight) < 0);
+  }
+
   // 「真的隨機抽」：每一次、每一個對象各自抽；寫明「相同能力」或只給自己時，同一次大家抽同一種
   function applyRolledRandom(state, actor, ef, ctx, src) {
     const { randomStat, randomCat, sameStat, times, of, odds, chance, if: _if, byTargetDrop, ...rest } = ef;
@@ -828,8 +834,7 @@
     if (ef.op === 'randomOne') {
       // 有寫 odds 時照各組的比重抽，沒有寫就每組機率相同
       const total = odds ? odds.reduce((a, b) => a + b, 0) : of.length;
-      let left = roll(state) * total;
-      const i = odds ? odds.findIndex(w => (left -= w) < 0) : Math.floor(left);
+      const i = randomIndex(state, of.length, odds);
       note(state, `${src}隨機抽選，擲骰抽到「${groupText(of[i]) || `第 ${i + 1} 組`}」（${odds ? `機率 ${Math.round(odds[i] / total * 100)}%` : `共 ${of.length} 組`}）`);
       applyEffects(state, actor, of[i], ctx);
       return;
@@ -935,7 +940,7 @@
       // 「從Ｎ～Ｍ提高任一階段」：下限一定會有，所以「當作沒發生」時只算下限；對象有好幾個時共用同一個結果
       if (ef.nRange) {
         const [lo, hi] = ef.nRange, how = state.cfg.randomAssume;
-        const n = how === 'best' ? hi : how === 'roll' ? lo + Math.floor(roll(state) * (hi - lo + 1)) : lo;
+        const n = how === 'best' ? hi : how === 'roll' ? lo + randomIndex(state, hi - lo + 1, ef.odds) : lo;
         note(state, `${src}隨機提高 ${lo}～${hi} 階，${how === 'best' ? `當作抽到 ${n} 階` : how === 'roll' ? `擲骰抽到 ${n} 階` : n ? `只算一定會有的 ${n} 階` : '假設沒有發生'}`);
         if (!n) continue;
         ef = { ...ef, n };
