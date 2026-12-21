@@ -172,17 +172,6 @@
             "chance": 1
           },
           {
-            "op": "rebuff",
-            "who": "hitTargets",
-            "type": "electric",
-            "n": -1,
-            "if": {
-              "k": "cast",
-              "moveId": 6124,
-              "max": 0
-            }
-          },
-          {
             "op": "spendUse",
             "moveId": 604,
             "effects": [
@@ -197,6 +186,14 @@
                 "ex": false
               }
             ]
+          }
+        ],
+        "onFirstHit": [
+          {
+            "op": "rebuff",
+            "who": "hitTargets",
+            "type": "electric",
+            "n": -1
           }
         ],
         "requires": {

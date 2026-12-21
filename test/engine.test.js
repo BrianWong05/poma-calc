@@ -6825,7 +6825,7 @@ t('拍組招式說明寫「當天氣為下雨／冰雹時，攻擊必定會命�
       const when = /當天氣為(下雨|冰雹)時，攻擊必定會命中/.exec(m.desc);
       if (!when) continue;
       n++;
-      const got = typeof m.sureHitIf === 'string' ? m.sureHitIf : m.sureHitIf?.k === 'weather' && m.sureHitIf.key;
+      const got = m.sureHitIf === 'rain' ? 'rain' : m.sureHitIf?.k === 'weather' && m.sureHitIf.key;   // 字串寫法只有 rain 有效（checkCond 沒有 'hail'）
       if (!(m.acc > 0) || got !== { 下雨: 'rain', 冰雹: 'hail' }[when[1]]) bad.push(`${pair.short} ${m.name}：acc ${m.acc}，sureHitIf ${JSON.stringify(m.sureHitIf)}`);
     }
   }
@@ -6844,6 +6844,13 @@ t('美極套裝小菊兒（異裝）：鳴雷風暴命中 80，只有下雨時�
   assert.deepStrictEqual(
     [use(null, true), use('rain', true), use(null, false), use(null, false, { grid: cellsOf(id, '鳴雷風暴：命中率+20') })],
     [[false, 80], [true, null], [true, 80], [true, null]]);
+});
+
+t('美極套裝小菊兒（異裝）：鳴雷風暴・召雷「首次攻擊成功時」降電抗，第一次沒命中的話留到第一次打中', () => {
+  const st = fxBattle('10106110000');
+  st.units[0].stages.spa = 1;   // 開放條件：自己的特攻提高
+  const use = miss => { E.act(st, { slot: 0, kind: 'move', moveId: 6124, target: 'center', miss }); return st.enemies.center.rebuff.electric || 0; };
+  assert.deepStrictEqual([use(true), use(false), use(false)], [0, -1, -1]);   // 第一次沒下雨又標了沒命中；打中時才降，之後不再降
 });
 
 t('對手攻擊失敗時：22 組的被動、石盤逐一發動', () => {
