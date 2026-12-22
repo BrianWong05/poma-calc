@@ -6470,11 +6470,19 @@ t('鬥也（2020秋季）：自己以外的拍組瀕死時攻擊 +1、計量槽 
   assert.strictEqual(run(alone, 0, { slot: 0, kind: 'sync' }, ['center'])[0], 1);   // 看有沒有瀕死，不看用什麼打倒
   // 隊友打倒的也算
   assert.strictEqual(run(['10143000000', HILBERT_FALL], 1, { slot: 0, kind: 'move', moveId: 499 }, ['center'])[0], 1);
+  assert.strictEqual(run(['10247100000', HILBERT_FALL], 1, { slot: 0, kind: 'max' }, ['center'])[0], 1);   // 美極套裝丹帝的極巨化招式
+  assert.strictEqual(run(['10194100000', HILBERT_FALL], 1, { slot: 0, kind: 'move', moveId: 464 }, SIDES)[0], 3);   // 美極套裝赤日：暗黑洞讓對手睡著，被動的追加傷害打倒三隻
   // 隊友瀕死 +1；瀕死前的大爆炸再打倒三隻對手，各 +1
   assert.strictEqual(run(['10143000000', HILBERT_FALL], 1, { slot: 0, kind: 'faint' }, SIDES)[0], 3);
   const st = squad(['10143000000', HILBERT_FALL]);
   E.act(st, { slot: 0, kind: 'faint' });
   assert.strictEqual(st.units[1].stages.atk, 1);
+});
+
+t('鬥也（2020秋季）：打倒一隻只發動那一次，之後沒打倒的行動不會再發動', () => {
+  const st = oneHp(squad([HILBERT_FALL]), 'center');
+  const atk = ['center', 'left', 'left'].map(target => { E.act(st, { slot: 0, kind: 'move', moveId: 242, target }); return st.units[0].stages.atk; });
+  assert.deepStrictEqual(atk, [1, 1, 1]);
 });
 
 t('鬥也（2020秋季）：同一招打倒一隻時提高的攻擊，不算進這一招對其他對手的傷害', () => {
