@@ -10383,15 +10383,17 @@ t('消耗樹果次數的被動：樹果用完後，物理增強（波琵）和�
 
 t('卡露妮（鎧甲）的三個能力吸收：自己只提高對手真的降低的階數', () => {
   const run = setup => {
-    const st = squad(['10158400000']), u = st.units[0], e = st.enemies.center;
+    const st = duo('10158400000'), [u, mate] = st.units, e = st.enemies.center;
     e.defDropImmune = false;
     setup(e);
     useMove(st, 396);
+    assert.deepStrictEqual([mate.stages.def, mate.stages.spd, mate.stages.spe], [0, 0, 0]);   // 只提高自己
     return ['def', 'spd', 'spe'].map(k => [e.stages[k] || 0, u.stages[k]]);
   };
   assert.deepStrictEqual(run(() => {}), [[-1, 1], [-1, 1], [-1, 1]]);
   assert.deepStrictEqual(run(e => { e.defDropImmune = true; }), [[0, 0], [-1, 1], [-1, 1]]);   // 小剛的對手：防禦下降無效
   assert.deepStrictEqual(run(e => { Object.assign(e.stages, { def: -6, spd: -6, spe: -6 }); }), [[-6, 0], [-6, 0], [-6, 0]]);
+  assert.deepStrictEqual(run(e => { e.hp = 1; }), [[0, 0], [0, 0], [0, 0]]);   // 這一招打倒了對手：沒有降低，自己也不提高
 });
 
 t('嘉德麗雅（2021秋季）：減輕物理／特殊傷害場地是超級進化後的被動，開場不會發動', () => {
