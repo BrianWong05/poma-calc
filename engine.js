@@ -2513,7 +2513,7 @@
       fire(state, u, 'afterMove', drawn ? { ...ctx, move: used } : ctx);   // 揮指本身是變化招式
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）。
-    // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（u4=67 u8=2），以拍組招式打倒的被動是 u8=3（51704021）
+    // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3、拍組極巨化招式是 u8=4，對照 51704011 和 51704021）
     if (kos && kind !== 'sync' && kind !== 'max') fire(state, u, 'afterKO', ctx);
     if (kind === 'move') countRestrained(state, u);
 
