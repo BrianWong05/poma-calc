@@ -227,7 +227,7 @@ Amount by own HP: `byOwnHpSteps: [[min, amount], …]` instead of `n` reads the 
   extends: [{ field: 'circle' | 'zone' | 'weather' | 'oppNoRaise' | 'physDR' | 'specDR', key: 'galar_phys' | 'fighting' | 'sunny', sec: 30 }],   // "延長…的持續時間" while this pair is on the field; extension N = N×10 s (use the PassiveSkillChild rank); 'oppNoRaise' (能力無法提升時間延長), 'physDR' and 'specDR' (減輕物理／特殊傷害時間延長) take no key
   teamOnce: 'galarRush',            // same-name passives on several team members do not stack
   gaugeAccel: [{ n: 2, cond: { k: 'zone', type: 'fighting' } }],   // "…時招式計量槽加速Ｎ": gauge × [1 + ΣN×25% / team size] while cond holds
-  critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond)
+  critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond); 「瞄準要害Ｎ」 is n: N (code 1047 u6 in PassiveSkillElement), although the text is the same
   targetsAllScope: 'moveAndSync',   // 「招式的對象會變成全體」：這個範圍內原本以１隻對手為對象的招式（含變化招式）改成全體，威力不分攤
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」 (attack moves only; status moves keep their cost). Negative = costs more: 「計量槽消耗增加威力提升Ｎ」 is -1 plus `power: [{ scope: 'move', value: N × 0.1 }]`
   typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list ('any' = every type; optional moveId = only that move); a spread move uses the selected target's weakness for everyone it hits; `moveType` triggers see the new type
@@ -282,7 +282,7 @@ PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, c
 - sync-buff scaling: `perSyncBuff: 0.1, cap: 0.5` (「自己的氣魄提高得越多，招式的威力就提高得越多。（威力最多可提升５０％。）」, child skill 13086001: +10% per sync buff, at most +50%)
 - next-move boost scaling: `perBoost: 0.1, boost: 'phys'` (`'phys' | 'spec' | 'sync'`) adds perBoost × the passive owner's 下次…威力增強 stages, with no cap (PoMaTools BoostScaling). It reads the stages before this attack uses them up. 「自己的下次物理招式威力增強提高得越多，拍組招式的威力就提高得越多」
 - `cond`: see Cond
-- 「威力隨ＨＰ提升Ｎ」 (passive 130110RR): `value: N × 0.05, byOwnHp: true`. `value` is the bonus at full HP; above 50% HP counts half, 34–50% a quarter, below 34% nothing (the passive owner's HP; Bulbapedia HP Advantage, PoMaTools).
+- 「威力隨ＨＰ提升Ｎ」 (passive 130110RR): `value: N × 0.05, byOwnHp: true`. `value` is the bonus at full HP; above 50% HP counts half, 34–50% a quarter, below 34% nothing, rounded up to a whole percent (the passive owner's HP; the three steps of 13011001–13011005 in PassiveSkillElement, e.g. +25% / +13% / +7%).
 - 「威力隨招式計量槽提升Ｎ」 (130105RR): `perGauge: N × 0.01`, bonus = perGauge × whole gauge bars when the move is chosen, before its cost is paid (Bulbapedia Power Flux). 「拍組招式威力隨招式計量槽提升」 (16013701): `scope: 'sync', syncPowerFlux: true` (Pasionavi). Add one sixth per whole bar (up to six) to the rounded percentage from other bonuses. Round the gauge percentage only for display. The calculator page starts every action with a full gauge: 6 bars, or 4 under the gym rule 「我方計量槽上限－2」 (C). This also decides how many bars a `variableGauge` move can spend there.
 
 Trigger: `{ on, do: [Effect], first, moveId, group, cat, moveType, if, hitTargetIf, requireHit, every }`
