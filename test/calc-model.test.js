@@ -1050,6 +1050,16 @@ t('開場 HP：彼特（競技服）和阿渡（快龍）的回復也能勾掉�
   assert.deepStrictEqual(hp(run(PIERS, { teamPinchOff: true })), [undefined, 20, 20]);
 });
 
+t('「剩下一半以下時」消耗次數的回復：每次輸入的 HP 降到一半以下都再發動，也能整場關掉', () => {
+  const JULIANA = '10287400000', run = ally => M.run(ctx({
+    pairs: { [JULIANA]: require('../data/pairs/' + JULIANA + '.js') }, rules: [], team: [{ pairId: JULIANA, level: 200, moveLevel: 5, grid: [] }, null, null],
+    allies: [{ hpPct: 40, ...ally }], actions: [30, 20, 10].map(hpPct => ({ slot: 0, key: 'sync', target: 'center', actor: { hpPct } })),
+  }));
+  const hp = r => [r.base.allies[0].hpResult?.hp, ...r.steps.map(s => s.actingHpPct)];
+  assert.deepStrictEqual(hp(run({})), [100, 90, 20, 10]);   // 傷藥 2 次：開場一次、第 1 筆一次
+  assert.deepStrictEqual(hp(run({ hpDropUsed: true })), [undefined, 30, 20, 10]);
+});
+
 t('自己陷入危機時才封印的同步招式（阿爾套裝可爾妮）：提示尚未開放，傷害照算', () => {
   const id = '10012900000', run = hpPct => M.run(ctx({
     pairs: { [id]: require('../data/pairs/' + id + '.js') }, rules: [], allies: [{ hpPct, pinchUsed: true, halfHpUsed: true }],

@@ -1503,8 +1503,8 @@ function allyCard(R, i) {
     h('strong', { class: 'setting-label' }, '常用設定'),
     pairSel,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
-    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
-    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
+    // 「我方陷入危機時」和消耗次數的「剩下一半以下時」沒有寫首次，還有次數就會再發動，所以是整場關掉
+    [['hpDropUsed', 'hpDrop', u.passives.some(p => p.triggers?.some(t => t.on === 'hpDrop' && !t.firstForTrigger)) ? '不要發動' : '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
       const names = hpPassives(on);
       return names ? chk(`ally:${i}:${k}`, [changedDot(!!o[k]), label + names], !!o[k], v => { o[k] = v; }) : null;
     }),
@@ -2488,7 +2488,7 @@ function settingRows(R, current) {
     gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'暫停', moves:'招式',
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', ruleSet:'規則組', rules:'特殊規則', seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
-    weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時已觸發', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
+    weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'關閉 HP 降低時的被動', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
     ally:'我方目標', miss:'沒命中', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
   const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
   function label(path) {

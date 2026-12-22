@@ -5078,7 +5078,7 @@ t('阿響：石盤「對手中寶可夢變化招式時防禦下降９」只有�
 t('自我再生：阿塞蘿拉（2024夏季）、格拉吉歐（學院）、阿爾套裝小銀回復最大 HP 的 50%', () => {
   for (const id of ['10007410000', '10119400000', '10133910000']) {
     const st = formBattle(id);
-    st.units[0].halfHpUsed = true;   // 「剩下一半以下時」的自動回復已經用過
+    st.units[0].hpDropUsed = true;   // 「剩下一半以下時」的自動回復不要發動
     E.setAllyHp(st, st.units[0], 60); E.setAllyHp(st, st.units[0], 20);
     useMove(st, 105);
     assert.strictEqual(st.units[0].hpPct, 70, id);
@@ -5381,20 +5381,48 @@ t('ＨＰ減半時使出變化招式賦予特殊增強（美極套裝小光）�
   assert.deepStrictEqual(use(40, 93), [40, 0, 0, 0]);   // 念力不是變化招式
 });
 
-t('剩一半以下時消耗招式次數回復：沒有次數就不回復', () => {
-  for (const [id, moveId, want] of [['10119400000', 105, 80], ['10133910000', 105, 100], ['10123900000', 236, 80], ['10107000000', 18500, 70], ['10242400000', 18500, 70], ['10317000000', 18500, 80]]) {
-    const st = dropTo(id, 30), u = st.units[0];
-    assert.deepStrictEqual([u.hpPct, u.uses[moveId]], [want, 1], id);
-    const out = healTeam(id, { hp: 100 }), v = out.units[0];
-    v.halfHpUsed = false; v.uses[moveId] = v.moves.find(m => m.id === moveId).uses;
-    E.setAllyHp(out, v, 30);
-    assert.strictEqual(v.hpPct, 30, id + ' 次數用完');
+// 說明沒有寫「首次」、官方資料也沒有一次性標記的「剩下一半以下時，會減少…的使用次數１次」
+const HALF_SPEND = [
+  ['10119400000', 105, 50], ['10133910000', 105, 100], ['10122900000', 234, 50, 'phys', 2], ['10123900000', 236, 50, 'spec', 2],
+  ['10015900000', 19000, 50, 'phys', 2], ['10287400000', 19000, 60, 'spec', 3], ['10107000000', 18500, 40], ['10242400000', 18500, 40], ['10317000000', 18500, 50],
+];
+t('剩一半以下時消耗招式次數回復：還有次數就每次都發動，用完就不回復', () => {
+  for (const [id, moveId, heal, cat, n] of HALF_SPEND) {
+    const st = healTeam(id, { hp: 100 }), u = st.units[0], uses = u.moves.find(m => m.id === moveId).uses, before = cat && u.upNext[cat];
+    E.setAllyHp(st, u, 51);
+    assert.deepStrictEqual([u.hpPct, u.uses[moveId] || 0], [51, 0], id + ' 還沒到一半');
+    for (let k = 1; k <= uses; k++) {
+      E.setAllyHp(st, u, 30);
+      assert.deepStrictEqual([u.hpPct, u.uses[moveId]], [Math.min(100, 30 + heal), k], `${id} 第 ${k} 次`);
+      if (cat) assert.strictEqual(u.upNext[cat] - before, Math.min(10 - before, k * n), `${id} 第 ${k} 次增強`);
+    }
+    E.setAllyHp(st, u, 30);
+    assert.deepStrictEqual([u.hpPct, u.uses[moveId]], [30, uses], id + ' 次數用完');
   }
-  assert.strictEqual(dropTo('10123900000', 30).units[0].upNext.spec - healTeam('10123900000').units[0].upNext.spec, 2);   // 溫煦月光
   const team = healTeam('10317000000');   // 派帕老哥的活力象徵：全體 30%，自己再 20%
-  team.units[0].halfHpUsed = false;
   E.setAllyHp(team, team.units[0], 5);
   assert.deepStrictEqual(hpOf(team), [55, 40, 40]);
+  // 樹果的三組看的是「被打之後在一半以下」：回復後還在一半以下，再被打也會發動
+  const low = healTeam('10242400000', { hp: 100 }), g = low.units[0];
+  E.setAllyHp(low, g, 5); assert.strictEqual(g.hpPct, 45);
+  E.setAllyHp(low, g, 40); assert.deepStrictEqual([g.hpPct, g.uses[18500]], [80, 2]);
+});
+
+t('赤紅＆卡比獸 ＨＰ減半時防禦提升Ｇ１：每次從一半以上降到一半以下，我方全體防禦 +1', () => {
+  const st = healTeam('10000800000', { hp: 100 }), u = st.units[0], before = st.units.map(x => x.stages.def);
+  const up = hp => { E.setAllyHp(st, u, hp); return st.units.map((x, i) => x.stages.def - before[i]); };
+  assert.deepStrictEqual([51, 50, 40, 90, 50].map(up), [[0, 0, 0], [1, 1, 1], [1, 1, 1], [1, 1, 1], [2, 2, 2]]);
+});
+
+t('「首次…」的半血、危機觸發只能用在說明寫著首次或僅會發揮１次的被動', () => {
+  const bad = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3));
+    const formPassives = Object.values(p.forms || {}).flatMap(x => Object.values(x.passives || {}));
+    for (const x of [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...formPassives, ...(p.grid || []).map(c => ({ ...c.effect, name: c.name, desc: c.desc }))].filter(Boolean))
+      if ((x.triggers || []).some(tr => ['firstHalfHp', 'firstPinch'].includes(tr.on)) && !/首次|至多一次|僅會發揮１次/.test(x.name + x.desc)) bad.push(`${p.short} ${x.name}`);
+  }
+  assert.deepStrictEqual(bad, []);
 });
 
 t('一次設定好幾組的 HP：門檻看設定的 HP，前一組的回復不會讓後一組漏掉', () => {
