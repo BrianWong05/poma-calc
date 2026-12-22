@@ -103,7 +103,7 @@
     { key: 'foeSyncCd', group: '狀態', label: '對手拍組招式倒數（中央）', def: 6, conf: '高', number: true, min: 1, max: 12 },
     { key: 'restrainedActs', group: '狀態', label: '禁止替換維持到陷入的那一方使出寶可夢招式幾次（遊戲資料沒寫，用 PasioNavi 的 5 次）', def: 5, conf: '低', number: true, min: 1, max: 10 },
     { key: 'noEvadeSec', group: '狀態', label: '無法閃避秒數（攻擊這個對手必定命中；遊戲資料沒寫，用 PasioNavi 的 48 秒）', def: 48, conf: '低', number: true, min: 1, max: 120 },
-    { key: 'nullSec', group: '狀態', label: '異常／妨害解除後，對手無法再陷入的秒數', def: 48, conf: '中', number: true, min: 0, max: 120 },
+    { key: 'nullSec', group: '狀態', label: '異常狀態妨害賦予無效狀態的秒數（對手的異常／妨害解除後；我方由招式或被動變成這個狀態時）', def: 48, conf: '中', number: true, min: 0, max: 120 },
   ];
   const DEFAULT_CONFIG = Object.assign(Object.fromEntries(CONFIG_META.map(m => [m.key, m.def])), { animOverrides: {} });
 
@@ -273,7 +273,7 @@
       upNext: { phys: 0, spec: 0, sync: 0 },
       critNext: false, seNext: false, freeNext: false,
       mega: false, maxUsed: false, uses: {}, depleted: new Set(), open: {}, firstSyncDone: false, firstAttackHitDone: false, firstHitDone: {},
-      status: {}, states: {}, cureUsed: {}, resistance: {},
+      status: {}, states: {}, nullUntil: 0, cureUsed: {}, resistance: {},
       cureFirst: cureFirstOf(passives),
     };
   }
@@ -1027,7 +1027,7 @@
         ef = { ...ef, n };
       }
       if (ef.byOwnDrop && !effN(state, ef, actor, ctx)) continue;   // 自己這項能力沒有降低：沒有效果，也不寫紀錄
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', guardField: 'other', reductionField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', guardField: 'other', reductionField: 'other', noRaiseField: 'other', conditionNull: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -1061,6 +1061,7 @@
             const targets = unitsFor(state, actor, ef.who, ctx);
             const affected = targets.filter(u => {
               if (ef.skipCapped && u.stages[ef.stat] >= 6) return false;
+              if (n > 0 && u.passives.some(p => p.noRaise?.includes(ef.stat))) { note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會提高`); return false; }
               if (n >= 0 || !statGuarded(state, u, ef.stat)) return true;
               note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會降低`);
               return false;
@@ -1216,6 +1217,13 @@
           const cur = state.field.oppNoRaise;
           if (!(cur?.until >= state.t + sec)) state.field.oppNoRaise = { until: state.t + sec };
           note(state, `${src}對手場地變成能力無法提升狀態（${secText(state.field.oppNoRaise.until - state.t)}）`);
+          break;
+        }
+        // 「變成異常狀態妨害賦予無效狀態」：這段時間不會陷入異常狀態、畏縮、混亂、束縛（hitUs），已經有的不解除；再給一次重新計時（照 PasioNavi）
+        case 'conditionNull': {
+          const targets = unitsFor(state, actor, ef.who, ctx);
+          for (const u of targets) u.nullUntil = state.t + state.cfg.nullSec;
+          note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')}變成異常狀態妨害賦予無效狀態（${secText(state.cfg.nullSec)}）`);
           break;
         }
         // 「讓對手提高的能力回到初始狀態」：提高的能力（含命中率、閃避率）回到 0，降低的不變
@@ -2716,6 +2724,8 @@
       if (usImmune(state, u, k)) return `${u.name}不會陷入${STATUS_ZH[k]}`;
       if (usLive(u, state.t).includes(k)) return null;
       if (fam === 'abnormal' && usLive(u, state.t).some(x => ABNORMAL.includes(x))) return null;   // 已經有異常狀態就不會再中別的
+      // 異常狀態妨害賦予無效狀態：畏縮、混亂、束縛和自己造成的都擋，比場地的異常狀態防禦、反彈先處理（照 PasioNavi）
+      if (u.nullUntil > state.t) return `${u.name}處於無效化狀態，不會陷入${STATUS_ZH[k]}`;
       // 我方場地的異常狀態防禦狀態：只擋對手給的異常狀態，畏縮、混亂、束縛不擋（照 PasioNavi）。
       // 自己造成的不擋、比異常狀態反彈先處理（中不了的不反彈），沒有資料，是推測
       if (foe && fam === 'abnormal' && state.field.statusGuard?.until > state.t) return `異常狀態防禦狀態：${u.name}不會陷入${STATUS_ZH[k]}`;
@@ -3046,7 +3056,8 @@
       t: state.t, gauge: state.gauge, syncCd: state.syncCd, syncBuff: state.syncBuff, foeSyncCd: state.foeSyncCd, foeGauge: state.foeGauge,
       field: deep(state.field),
       units: state.units.map(u => u && { ko: u.ko, stages: { ...u.stages }, upNext: { ...u.upNext }, critNext: u.critNext, seNext: u.seNext, freeNext: u.freeNext, mega: u.mega,
-        status: usLive(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })) }),
+        status: usLive(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })),
+        nullified: u.nullUntil > state.t }),
       enemies: Object.fromEntries(Object.entries(state.enemies).map(([k, e]) => [k, {
         hp: e.hp, ko: e.ko, stages: { ...e.stages }, rebuff: { ...e.rebuff },
         status: liveStatus(e, state.t), states: liveStates(e, state.t),

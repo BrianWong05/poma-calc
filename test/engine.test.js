@@ -10825,4 +10825,176 @@ t('奇巴納（2025新春）「攻擊麻痺中的對手時攻擊特攻↑Ｇ９�
   assert.deepStrictEqual(run(6098, ['center']), none);   // 變化招式不是攻擊
 });
 
+// ───────── 異常狀態妨害賦予無效狀態（我方） ─────────
+const nulledOf = st => st.units.map(u => !!u && u.nullUntil > st.t);
+const ALL_CONDITIONS = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze', 'flinch', 'confusion', 'trap'];
+
+t('異常狀態妨害賦予無效狀態：Ｎ（土地雲）給選的隊友，嘉德麗雅（2021秋季）超級進化後、水京給全隊；說明寫到的都有編碼', () => {
+  const run = (id, moveId, { mega = false, target } = {}) => {
+    const st = squad([id, '10090000000', '10250800000']);
+    st.units[0].mega = mega;
+    st.gauge = 6;
+    const r = trainerMove(st, moveId, target);
+    return [nulledOf(st), r.after.units.map(u => u.nullified), r.events.filter(x => x.includes('異常狀態妨害賦予無效狀態'))];
+  };
+  const all = [true, true, true], none = [false, false, false], second = [false, true, false];
+  assert.deepStrictEqual(run('10089000003', 10895, { target: 1 }), [second, second, ['大吾變成異常狀態妨害賦予無效狀態（48 秒）']]);
+  assert.deepStrictEqual(run('10216000000', 12160), [all, all, ['我方全體變成異常狀態妨害賦予無效狀態（48 秒）']]);
+  assert.deepStrictEqual(run('10095400000', 10954, { mega: true }), [all, all, ['我方全體變成異常狀態妨害賦予無效狀態（48 秒）']]);
+  assert.deepStrictEqual(run('10095400000', 10954), [none, none, []]);
+
+  const found = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const walk = x => {
+      if (!x || typeof x !== 'object') return;
+      if (typeof x.desc === 'string' && /變成異常狀態妨害賦予無效狀態/.test(x.desc)) found.push([f.slice(0, -3), x.id, JSON.stringify(x).includes('"op":"conditionNull"')]);
+      for (const v of Object.values(x)) walk(v);
+    };
+    walk(realPair(f.slice(0, -3)));
+  }
+  assert.deepStrictEqual(found.sort((a, b) => a[0] - b[0]), [['10011000001', 17063209, true], ['10089000003', 10895, true], ['10090410000', 17063209, true], ['10095400000', 10954, true], ['10216000000', 12160, true]]);
+});
+
+t('霍米加（灰塵山）、大吾（偵探）「訓練家招式後僅限一次異常狀態妨害無效化Ｇ９」：自己的訓練家招式才算，給全隊，對戰中一次', () => {
+  for (const id of ['10011000001', '10090410000']) {
+    const st = squad([id, '10090000000', '10250800000']), m = realPair(id).moves, own = m.find(x => x.group === 'trainer').id;
+    const use = (slot, kind, moveId) => { st.gauge = 6; E.act(st, { slot, kind, moveId, target: 'center' }); return nulledOf(st); };
+    assert.deepStrictEqual(use(1, 'trainer', realPair('10090000000').moves.find(x => x.group === 'trainer').id), [false, false, false], id);
+    assert.deepStrictEqual(use(0, 'move', m.find(x => x.group === 'move' && x.power > 0).id), [false, false, false], id);
+    assert.deepStrictEqual(use(0, 'trainer', own), [true, true, true], id);
+    st.t += 60;
+    assert.deepStrictEqual(nulledOf(st), [false, false, false]);
+    st.units[0].uses = {};
+    assert.deepStrictEqual(use(0, 'trainer', own), [false, false, false], `${id} 第二次`);
+  }
+});
+
+t('異常狀態妨害賦予無效狀態：48 秒內異常狀態、畏縮、混亂、束縛都不會陷入，自己造成的也一樣；時間到了照常', () => {
+  const team = () => reflectTeam('blue', ['10114400000', '10242410001']);
+  const give = (st, kind) => {   // 館主的被動給第 2 格這個狀態
+    st.mech = { onUs: [{ name: '測試', from: 1, on: 'attack', fx: [{ status: kind }] }] };
+    const r = E.act(st, { kind: 'foe', foe: 'center', slot: 1, move: { zh: '測試招式', cat: '特殊', target: '單體', typeKey: 'normal', acc: null } });
+    return [Object.keys(st.units[1].status), r.events.join('／')];
+  };
+  for (const kind of ALL_CONDITIONS) {
+    const st = team();
+    st.units[1].nullUntil = st.t + 48;
+    const [got, text] = give(st, kind);
+    assert.deepStrictEqual(got, [], kind);
+    assert.ok(text.includes(`${st.units[1].name}處於無效化狀態，不會陷入${E.STATUS_ZH[kind]}`), text);
+    st.t += 47.9;
+    assert.deepStrictEqual(give(st, kind)[0], [], kind);
+    st.t += 0.1;
+    assert.deepStrictEqual(give(st, kind)[0], [kind], `${kind} 時間到了`);
+  }
+  // 只有處於這個狀態的那一對；已經有的狀態不會解除
+  const one = team();
+  one.units[1].status.poison = { until: Infinity, acts: Infinity };
+  one.units[0].nullUntil = one.t + 48;
+  assert.deepStrictEqual(give(one, 'confusion')[0], ['poison', 'confusion']);
+  one.units[1].nullUntil = one.t + 48;
+  delete one.units[1].status.confusion;
+  assert.deepStrictEqual(give(one, 'confusion')[0], ['poison']);
+
+  // 自己造成的也不會陷入
+  const self = battle(testPair({ id: 2, name: '自燃', group: 'move', type: 'fire', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse: [{ op: 'status', who: 'self', kind: 'burn' }] }),
+    { config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+  self.units[0].nullUntil = self.t + 48;
+  assert.ok(E.act(self, { slot: 0, kind: 'move', moveId: 2 }).events.some(x => x.includes('處於無效化狀態，不會陷入灼傷')));
+  assert.ok(!self.units[0].status.burn);
+
+  // 擋下的不算陷入過：不反彈、不同步，「首次陷入時解除」沒有用掉
+  const st = team(), u = st.units[1];
+  u.nullUntil = st.t + 48;
+  u.cureFirst = new Set(['abnormal']);
+  u.passives = [...u.passives, { name: '同步', syncStatus: ['burn'] }];
+  st.field.statusReflect = { until: Infinity };
+  give(st, 'burn');
+  st.field.statusReflect = null;
+  give(st, 'burn');
+  assert.deepStrictEqual([!!u.status.burn, !!u.cureUsed.abnormal, !!st.enemies.center.status.burn], [false, false, false]);
+  u.nullUntil = 0;
+  give(st, 'burn');
+  assert.deepStrictEqual([!!u.status.burn, !!u.cureUsed.abnormal, !!st.enemies.center.status.burn], [false, true, true]);
+});
+
+t('異常狀態妨害賦予無效狀態：再給一次重新計時；秒數照進階設定', () => {
+  const run = nullSec => {
+    const st = tough(battle(realPair('10095400000'), {
+      team: [{ pairId: '10095400000', level: 150, moveLevel: 5 }, null, null], pairs: { 10095400000: realPair('10095400000') },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, ...(nullSec == null ? {} : { nullSec }) },
+    })), u = st.units[0];
+    u.mega = true;
+    const left = [], t0 = st.t;
+    trainerMove(st, 10954);
+    left.push(u.nullUntil - t0);
+    st.t = t0 + 30;
+    trainerMove(st, 10954);
+    left.push(u.nullUntil - t0);
+    return left;
+  };
+  assert.deepStrictEqual([run(), run(20)], [[48, 78], [20, 50]]);
+});
+
+t('異常狀態妨害賦予無效狀態擋下灼傷：大吾（偵探）、嘉德麗雅（2021秋季）的物理攻擊不會減弱', () => {
+  // 對手的閃焰衝鋒讓全隊灼傷（發生的情況），灼傷的拍組物理攻擊變弱
+  const hit = (id, moveId, trainer, mega) => {
+    const st = squad([id]), u = st.units[0];
+    u.mega = mega;
+    st.mech = { onUs: [{ name: '測試', from: 1, on: 'attack', fx: [{ status: 'burn' }] }] };
+    const out = [];
+    for (const keep of [true, false]) {
+      if (keep) { st.gauge = 6; trainerMove(st, trainer); } else u.nullUntil = 0;
+      E.act(st, { kind: 'foe', foe: 'center', slot: 0, move: { zh: '閃焰衝鋒', cat: '物理', target: '單體', typeKey: 'fire', acc: null } });
+      out.push([!!u.status.burn, E.calcDamage(st, u, u.moves.find(m => m.id === moveId), 'center', { forceCrit: false }).avg]);
+    }
+    return out;
+  };
+  for (const args of [['10090410000', 33, 10906, false], ['10095400000', realPair('10095400000').moves.find(m => m.cat === 'phys').id, 10954, true]]) {
+    const [guarded, burned] = hit(...args);
+    assert.deepStrictEqual([guarded[0], burned[0]], [false, true], args[0]);
+    assert.ok(guarded[1] > burned[1] * 1.2, `${args[0]} ${guarded[1]} ${burned[1]}`);
+  }
+});
+
+t('鳴依（冠軍）「曲目：超能力」「曲目：格鬥」：以對手為對象的招式成功時，歌聲形態特防 +1、舞步形態防禦 +1；拍組招式、沒命中的不算', () => {
+  const MATE = '10304400000';   // 青木（度假服）「能力提升時拍組招式增強Ｇ９」：能力提高的我方下次拍組招式威力增強 +1
+  const use = (st, moveId, over) => {
+    const u = st.units[0], was = [u.stages.def, u.stages.spd, u.upNext.sync];
+    st.gauge = 6;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', ...over });
+    return [u.stages.def, u.stages.spd, u.upNext.sync].map((x, i) => x - was[i]);
+  };
+  const st = squad([MELOETTA, MATE]), u = st.units[0], form = () => u.form || 'song';
+  st.units[0].open[6039] = true;
+  assert.deepStrictEqual(use(st, 47), [0, 1, 1]);                    // 唱歌
+  assert.deepStrictEqual(use(st, 47, { miss: true }), [0, 0, 0]);
+  assert.deepStrictEqual(use(st, 6039), [0, 1, 1]);                  // 歌聲形態使出的，之後才換成舞步形態
+  assert.strictEqual(form(), 'dance');
+  assert.deepStrictEqual(use(st, 298), [1, 0, 1]);                   // 搖晃舞
+  assert.deepStrictEqual(use(st, 298, { miss: true }), [0, 0, 0]);
+  assert.deepStrictEqual(use(st, 6039), [1, 0, 1]);
+  assert.notStrictEqual(form(), 'dance');
+  const before = [u.stages.def, u.stages.spd];
+  st.syncCd = 0;
+  E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+  assert.deepStrictEqual([u.stages.def, u.stages.spd], before);
+  E.act(st, { slot: 0, kind: 'trainer', moveId: 11018, target: 'center' });
+  assert.deepStrictEqual([u.stages.def, u.stages.spd], before);
+});
+
+t('古茲馬（鎧甲）「命中率提升無效」：命中率不會提高，其他能力、隊友和命中率下降照常', () => {
+  const run = grid => {   // 隊友青木（度假服）的味道很夠對吧：全隊防禦、特防 +4、命中率 +1；提高一項，那對拍組的下次拍組招式威力增強 +1
+    const st = squad(['10125400000', '10304400000'], { grid }), [u, mate] = st.units;
+    const r = E.act(st, { slot: 1, kind: 'trainer', moveId: 13044, target: 'center' });
+    const got = [u, mate].map(x => [x.stages.def, x.stages.spd, x.stages.acc, x.upNext.sync]);
+    u.passives = [...u.passives, { name: '測試', triggers: [{ on: 'afterTrainer', do: [{ op: 'stat', who: 'self', stat: 'acc', n: -1 }] }] }];
+    E.act(st, { slot: 0, kind: 'trainer', moveId: 11254, target: 'center' });
+    return [got, u.stages.acc, r.events.filter(x => x.includes('命中率'))];
+  };
+  assert.deepStrictEqual(run([]), [[[4, 4, 1, 3], [4, 4, 1, 3]], 0, ['我方全體命中率+1']]);
+  assert.deepStrictEqual(run(cellsOf('10125400000', '命中率提升無效')),
+    [[[4, 4, 0, 2], [4, 4, 1, 3]], -1, ['古茲馬（鎧甲）的命中率不會提高', '青木（度假服）命中率+1']]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -2311,7 +2311,7 @@ function timeline(R) {
         if (n) result[name + '・' + E.TYPE_ZH[type] + '抵抗'] = sgn(n);
       }
       const effects = [...state.status.map(x => E.STATUS_ZH[x.k || x] || x.k || x),
-        ...(state.states || []).map(k => E.OTHER_STATES[k] || k)];
+        ...(state.states || []).map(k => E.OTHER_STATES[k] || k), ...(state.nullified ? ['異常／妨害無效'] : [])];
       if (effects.length) result[name + '・狀態'] = effects.join('、');
     }
     snapshot.units.forEach((u, i) => add('我方' + SLOT_ZH[i], u));
