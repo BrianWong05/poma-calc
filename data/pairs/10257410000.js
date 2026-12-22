@@ -521,7 +521,7 @@
           "triggers": [
             {
               "on": "afterAttackHit",
-              "if": {
+              "hitTargetIf": {
                 "k": "targetStatusKind",
                 "kind": "paralysis"
               },
@@ -541,7 +541,7 @@
               ]
             }
           ],
-          "notes": "「對手陷入麻痺狀態且使出招式攻擊成功時」以 afterAttackHit＋對手麻痺條件編碼；階級 9 = 必定發動。"
+          "notes": "「對手陷入麻痺狀態且使出招式攻擊成功時」以 afterAttackHit＋hitTargetIf 編碼：岩崩打到的對手有一隻麻痺就算，不必是選的那一隻（官方效果資料 18119809 的對手條件是每個打到的對手分開看，和打全體時降低對手能力的「攻擊…中的對手時」相同）；打到幾隻麻痺的都只加一次，是推測。階級 9 = 必定發動。"
         },
         "encoded": true,
         "desc": "當對手陷入麻痺狀態且使出招式攻擊成功時，會提高我方全體拍組的攻擊和特攻１階段。"

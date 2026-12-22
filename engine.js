@@ -1335,7 +1335,7 @@
           // 被動的追加傷害：用這對拍組的能力算一下（不是招式，威力依招式等級），記在這次行動的 res.extra
           if (!ctx.res) break;
           const move = { id: 'extraDamage', name: ef.name || '追加傷害', group: 'extra', type: ef.type, cat: ef.cat, power: ef.power };
-          const at = (ef.who === 'target' ? [ctx.target] : ef.who === 'opps' ? ['center', 'left', 'right'] : [])
+          const at = (ef.who === 'target' ? [ctx.target] : ef.who === 'moveTargets' ? ctx.moveTargets : ef.who === 'opps' ? ['center', 'left', 'right'] : [])
             .filter(p => p && !state.enemies[p].ko
               && (!ef.foeIf || checkCond(state, actor, ef.foeIf, { ...ctx, target: p, targetEnemy: state.enemies[p] })));
           for (const pos of at) {
@@ -2453,7 +2453,7 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, moveTargets: tg, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     const restores = move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx);   // 看招式效果發揮之前的樣子（木子果會被這一招用掉）
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
@@ -2649,7 +2649,7 @@
       // 「當自己陷入…狀態時，會讓賦予自己異常狀態的對手陷入相同的異常狀態」：只算對手給的；陷入後馬上解除的也算陷入過（推測）。
       // 先讓對手陷入，說明接在自己的後面
       let synced = '';
-      if (foe && u.passives.some(p => p.syncStatus?.includes(k))) synced = `，${u.name}的同步：${reflectStatus(state, foe, k)}`;
+      if (foe && u.passives.some(p => p.syncStatus?.includes(k) && checkCond(state, u, p.syncStatusIf, {}))) synced = `，${u.name}的同步：${reflectStatus(state, foe, k)}`;
       if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了${synced}`; }
       u.status[k] = k === 'flinch' || k === 'freeze' ? { until: state.t + cfg.flinchSec, acts: Infinity }
         : k === 'confusion' ? { until: Infinity, acts: cfg.confusionActs }

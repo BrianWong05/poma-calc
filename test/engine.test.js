@@ -6797,6 +6797,24 @@ t('中毒灼傷麻痺同步（卡露妮、棘兒）：對手給的中毒、劇�
   assert.deepStrictEqual([!!self.units[0].status.burn, Object.values(self.enemies).some(e => e.status.burn)], [true, false]);
 });
 
+t('超級進化後換掉的被動：卡露妮的同步、松葉（2021秋季）的睡眠無效不再有效', () => {
+  const synced = mega => {
+    const st = reflectTeam('erika', ['10158000000']);
+    if (mega) E.megaEvolve(st, st.units[0]);
+    E.act(st, { kind: 'foe', foe: 'right', move: gymMove('erika', 'right', '污泥波') });
+    return [!!st.units[0].status.poison, !!st.enemies.right.status.poison];
+  };
+  assert.deepStrictEqual([synced(false), synced(true)], [[true, true], [true, false]]);
+  const slept = mega => {
+    const st = battle(testPair({ id: 2, name: '睡覺', group: 'move', type: 'normal', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse: [{ op: 'status', who: 'self', kind: 'sleep' }] },
+      { passives: realPair('10148400000').passives }), { config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+    st.units[0].mega = mega;
+    E.act(st, { slot: 0, kind: 'move', moveId: 2 });
+    return !!st.units[0].status.sleep;
+  };
+  assert.deepStrictEqual([slept(false), slept(true)], [false, true]);
+});
+
 t('異常狀態反彈狀態（彼特「我了解了」）：場地狀態期間對手給的異常狀態反彈給出招的對手；拍組中不了的、畏縮不算，結束後照常', () => {
   // 青綠右邊的暴風雪：全體冰凍（10%）；中央的惡之波動：畏縮（20%）
   const st = reflectTeam('blue', ['10246000000', '10242410001']);
@@ -6946,10 +6964,11 @@ t('成也・大木：受到招式攻擊時回復文柚果的使用次數', () =>
 });
 
 // 兩組都 60% HP，第一組被打到之後的 HP
-function hpAfterHit(id, { zone, sync, chanceAssume = 'apply', ...opts } = {}) {
+function hpAfterHit(id, { zone, sync, mega, chanceAssume = 'apply', ...opts } = {}) {
   const st = battle(null, { leader: 'blue', team: [{ pairId: id, level: 150, moveLevel: 5, ...opts }, { pairId: 'test', level: 1, moveLevel: 1 }, null], pairs: { [id]: realPair(id), test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, chanceAssume } });
   st.field.zone = zone && { type: zone, ex: false, until: Infinity };
   E.setAlliesHp(st, [[st.units[0], 60], [st.units[1], 60]]);
+  if (mega) E.megaEvolve(st, st.units[0]);
   E.act(st, foeHit({ sync }));
   return st.units.filter(Boolean).map(u => u.hpPct);
 }
@@ -6976,6 +6995,11 @@ t('被攻擊時ＨＰ回復：回復最大 HP 的 6.25%，全體或只有自己�
   ]) {
     assert.deepStrictEqual([hpAfterHit(id, opts), hpAfterHit(id, { ...opts, chanceAssume: 'skip' }), hpAfterHit(id, { ...opts, sync: true })], [want, skip, none], `${id} ${JSON.stringify(opts)}`);
   }
+});
+
+t('阿爾套裝大吾：被攻擊時的 HP 回復，超級進化前只有自己，超級進化後是全體', () => {
+  const run = mega => hpAfterHit('10090900000', { mega });
+  assert.deepStrictEqual([run(false), run(true)], [[66.25, 60], [66.25, 66.25]]);
 });
 
 t('受到招式攻擊時：效果都有編碼，機率和說明一致，沒寫回復多少的是 6.25%', () => {
@@ -8852,14 +8876,18 @@ t('小楓（2023夏季）「使出破滅之願時同一能力提升」：和破�
   }
 });
 
-t('小光（2023新春）：每使出以對手為對象的寶可夢招式，打選的目標；沒命中也算，訓練家招式不算', () => {
+t('小光（2023新春）：每使出以對手為對象的寶可夢招式，打那一招的對象（搖晃舞是全體，分攤）；沒命中也算，訓練家招式不算', () => {
   const st = duo(DAWN_NY23);
   const go = (moveId, target, miss) => { st.gauge = 99; return E.act(st, { slot: 0, kind: 'move', moveId, target, miss }); };
   const hit = go(8044, 'left');
   assert.deepStrictEqual(extraOf(hit), [['追加傷害', 'left']]);
   assert.strictEqual(hit.hits.length, 1);   // 招式本身打的另外記，不會被追加傷害蓋掉
-  assert.deepStrictEqual([extraOf(go(297, 'right')), extraOf(go(298, 'center')), extraOf(go(8044, 'center', true))],
-    [[['追加傷害', 'right']], [['追加傷害', 'center']], [['追加傷害', 'center']]]);
+  assert.deepStrictEqual([extraOf(go(297, 'right')), extraOf(go(8044, 'center', true))], [[['追加傷害', 'right']], [['追加傷害', 'center']]]);
+  const spread = r => [r.extra.map(x => x.pos), /(\d) 個目標 ×([\d.]+)/.exec(r.extra[0].d.lines.find(([k]) => k === '倍率')[1])?.slice(1)];
+  const three = [['center', 'left', 'right'], ['3', '0.5']];
+  assert.deepStrictEqual([spread(go(298, 'left')), spread(go(298, 'left', true)), spread(go(297, 'left'))], [three, three, [['left'], undefined]]);
+  st.enemies.center.ko = true;
+  assert.deepStrictEqual(spread(go(298, 'left')), [['left', 'right'], ['2', '0.6667']]);
   assert.strictEqual(trainerMove(st, 11169).extra, undefined);
   const powers = [1, 3, 5].map(moveLevel => { const s2 = duo(DAWN_NY23, { moveLevel }); s2.gauge = 99; return extraPower(E.act(s2, { slot: 0, kind: 'move', moveId: 297, target: 'center' })); });
   assert.deepStrictEqual(powers, ['100 → 招式等級 1：100', '100 → 招式等級 3：110', '100 → 招式等級 5：120']);
@@ -8880,6 +8908,13 @@ t('美極套裝赤日：寶可夢招式之後打每一隻睡著的對手，打�
   const fresh = duo(DARKRAI_CYRUS); fresh.gauge = 99;
   assert.deepStrictEqual(extraOf(E.act(fresh, { slot: 0, kind: 'move', moveId: 464, target: 'center' })).map(x => x[1]), ['center', 'left', 'right']);
   assert.strictEqual(extraPower(go(399)), '20 → 招式等級 5：24');
+  // 惡之波動自己打倒的那一隻不算，只有剩下的分攤
+  const ko = duo(DARKRAI_CYRUS); ko.gauge = 99;
+  for (const e of Object.values(ko.enemies)) e.status.sleep = { until: Infinity, acts: Infinity };
+  ko.enemies.left.hp = 1;
+  const rest = E.act(ko, { slot: 0, kind: 'move', moveId: 399, target: 'left' });
+  assert.deepStrictEqual([ko.enemies.left.ko, extraOf(rest).map(x => x[1])], [true, ['center', 'right']]);
+  assert.ok(rest.extra[0].d.lines.find(([k]) => k === '倍率')[1].includes('2 個目標 ×0.6667'));
 });
 
 t('追加傷害吃被動威力加成；不吃綁定某一招的加成、石盤的威力+N、下次特殊招式威力增強、下次必中要害、能力倍率；能力階段和裝備照算', () => {
@@ -10508,6 +10543,21 @@ t('丹瑜 北上風格的款待：我方任何人每次使出拍組招式後，�
   };
   const once = [[1, 1, 0, 70], [1, 1, 0, 70]], none = [[0, 0, 0, 50], [0, 0, 0, 50]];
   assert.deepStrictEqual([after(0, 'sync'), after(1, 'sync'), after(1, 'max'), after(0, 'sync')], [once, once, none, once]);
+});
+
+t('奇巴納（2025新春）「攻擊麻痺中的對手時攻擊特攻↑Ｇ９」：打到的對手有一隻麻痺就算，不必是選的那一隻；沒打到的不算', () => {
+  const run = (moveId, paralysed) => {
+    const st = duo('10257410000', { grid: cellsOf('10257410000', '攻擊麻痺中的對手時攻擊特攻↑Ｇ９') });
+    st.field.weather = { key: 'sandstorm', until: Infinity };   // 沙縛之大蛇瞪眼的開放條件
+    for (const p of paralysed) st.enemies[p].status.paralysis = { until: Infinity, acts: Infinity };
+    st.gauge = 99;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return st.units.filter(Boolean).map(u => [u.stages.atk, u.stages.spa]);
+  };
+  const up = [[1, 1], [1, 1]], none = [[0, 0], [0, 0]];
+  assert.deepStrictEqual([['center'], ['left'], ['left', 'center', 'right'], []].map(p => run(157, p)), [up, up, up, none]);   // 岩崩
+  assert.deepStrictEqual([run(189, ['center']), run(189, ['left'])], [up, none]);   // 擲泥只打一隻
+  assert.deepStrictEqual(run(6098, ['center']), none);   // 變化招式不是攻擊
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

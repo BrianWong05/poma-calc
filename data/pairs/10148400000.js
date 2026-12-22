@@ -261,7 +261,8 @@
         "desc": "不會陷入睡眠狀態。",
         "immune": [
           "sleep"
-        ]
+        ],
+        "immuneIf": "notMega"
       },
       {
         "id": 17041109,
@@ -1220,7 +1221,7 @@
     ],
     "notes": [
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 技術型（Trainer.role 3）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 衝刺型取自 PoMaTools（meta.exRole 4，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2021-10-14 取自 PoMaTools 的 _startDate（1634191200000，UTC 06:00），資料版本 brybry 2.75。",
-      "超級進化：拍組招式「引領至晚間盛宴之幽靈衝擊」讓詛咒娃娃超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：攻擊、速度 ×1.2，其餘 ×1）；超級進化後「上場時」類的石盤會再觸發一次，「首次上場時」類不會。型態的屬性和弱點欄是 -1（不變）。",
+      "超級進化：拍組招式「引領至晚間盛宴之幽靈衝擊」讓詛咒娃娃超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：攻擊、速度 ×1.2，其餘 ×1）；超級進化後「上場時」類的石盤會再觸發一次，「首次上場時」類不會。被動「睡眠無效」換成「攻擊灼傷中的對手時快攻次數回復９」（passive1Id），所以只在超級進化前有效。型態的屬性和弱點欄是 -1（不變）。",
       "超級進化後第 1 格的暗影爪換成影子偷襲（MonsterVariation move1Id 425，威力 75、無計量槽、可用 3 次，快攻）：以 requires mega／notMega 顯示取代，兩者都是 hideWhenUnavailable；掛在暗影爪（421）上的石盤（威力＋４、招式後計量槽增加３）在超級進化後不再對影子偷襲生效，影子偷襲有自己的威力＋４和攻擊降低石盤。快攻的出手速度優勢引擎沒有對應機制，未模擬。",
       "沒有極巨化、超覺醒（TrainerSpecialAwaking 沒有這組拍組）、太晶化資料，所以 max、saPassive 為 null。",
       "「讓盛宴開始吧！」是訓練家招式（gauge 0，使用 2 次）；「要害攻擊＋」是道具類招式（Move.user Pokemon、u3=2，group item）。掛在它們身上的石盤「招式後招式次數回復２／３」依規則用 afterTrainer 加 moveId。",
