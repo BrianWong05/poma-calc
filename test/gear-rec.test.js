@@ -91,46 +91,23 @@ test('a skill caption must fit the bar, not only lead',async()=>{
   const again=await rec.resolve(async()=>()=>faint,{height:99},{x:0,y:9,w:90,h:14},'zh-TW','skill',undefined,{id});
   assert.equal(again.id,'');
 });
-test('a skill caption that fits less well needs a longer lead',()=>{
-  // Each glyph is read at the given cost; the digit leads the next tier by lead.
-  const text='水屬性招式威力提升2％',glyphs=[...text],id=Object.keys(names.skills).find(k=>names.skills[k]['zh-TW']===text);
-  const vocab=['',...new Set(Object.values(names.skills).flatMap(x=>[...x['zh-TW']])),'?'];
-  const reader=rec.reader(vocab,names),T=2*glyphs.length;
-  const settle=(cost,lead)=>{
-    const probs=new Float32Array(T*vocab.length);
-    for(let t=0;t<T;t++){
-      const at=t*vocab.length;
-      if(t%2){probs[at]=1;continue;}
-      const glyph=glyphs[t/2],share=Math.exp(-cost),next=glyph==='2'?Math.exp(-cost-lead):0;
-      probs[at+vocab.indexOf(glyph)]=share;
-      if(next)probs[at+vocab.indexOf('3')]=next;
-      probs[at+vocab.indexOf('?')]=1-share-next;
-    }
-    return rec.settle(reader.rank(probs,T,'zh-TW','skill'));
-  };
-  assert.equal(settle(.9,5),id);
-  assert.equal(settle(1.5,8),'');
-  assert.equal(settle(1.5,10),id);
-});
-test('a badly fitting tag on a small plaque needs a longer lead',async()=>{
-  const settle=(fit,lead,h)=>{
-    const ranked=[{id:'a',score:0},{id:'b',score:-lead}];
-    ranked.fit=fit;
-    return rec.settle(ranked,h && {h});
-  };
-  assert.equal(settle(2.1,8.3,14),'');
-  assert.equal(settle(2.1,8.5,14),'a');
-  assert.equal(settle(2,4,14),'a');
-  // Larger plaques and other fields keep the usual lead.
-  assert.equal(settle(6,4,15),'a');
-  assert.equal(settle(6,4),'a');
-  const ranked=setup('zh-TW')('合眾','tag');
-  assert.ok(Math.abs(ranked.fit)<.01);
-  for(const [kind,id] of [['tag',''],['value','a']]){
-    const row=[{id:'a',score:0},{id:'b',score:-5}];
-    row.fit=3;
-    assert.equal((await rec.resolve(async()=>()=>row,{height:99},{x:0,y:9,w:60,h:12},'zh-TW',kind)).id,id);
+test('on a small bar or plaque a caption that fits less well needs a longer lead',async()=>{
+  const settle=(kind,fit,lead,h)=>rec.settle(rec.wary(Object.assign([{id:'a',score:0},{id:'b',score:-lead}],{fit}),{h},kind));
+  // Under 15 pixels the lead grows with the misfit, up to 21 it is 6.
+  for(const [kind,fit,lead,h] of [['tag',2.1,8.5,14],['tag',2.1,6,15],['skill',1.1,6.7,14],['skill',1.1,6,15]]){
+    assert.equal(settle(kind,fit,lead,h),'a');
+    assert.equal(settle(kind,fit,lead-.2,h),'');
+    assert.equal(settle(kind,fit,4,22),'a');
   }
+  // A caption that fits well, and other fields, keep the usual lead.
+  for(const [kind,fit] of [['tag',2],['skill',1],['value',9]])assert.equal(settle(kind,fit,4,12),'a');
+  assert.ok(Math.abs(setup('zh-TW')('合眾','tag').fit)<.01);
+  // Re-reads of the same small bar do not settle it either.
+  const row=Object.assign([{id:'a',score:0},{id:'b',score:-5}],{fit:2.2});
+  const resolve=(kind,h)=>rec.resolve(async()=>()=>Object.assign([...row],{fit:row.fit}),{height:99},{x:0,y:9,w:60,h},'zh-TW',kind,undefined,{id:'a'});
+  assert.equal((await resolve('skill',18)).id,'');
+  assert.equal((await resolve('tag',18)).id,'');
+  assert.equal((await resolve('skill',22)).id,'a');
 });
 test('values are read whole, with or without the plus sign',()=>{
   assert.equal(rec.settle(setup('zh-TW')('+15','value')),'15');

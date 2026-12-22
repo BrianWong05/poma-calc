@@ -33,7 +33,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
   // compression can turn one caption into another. A caption the reader
   // settles on wins.
   async function crossCheck(image,box,lang,kind,id,ids){
-    return box && GearRec.settle((await read(image,box))(lang,kind,ids),kind==='tag' && box) || id;
+    return box && GearRec.settle(GearRec.wary((await read(image,box))(lang,kind,ids),box,kind)) || id;
   }
   async function supplement(image,result){
     const mode=getMode();

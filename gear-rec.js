@@ -177,9 +177,8 @@ const GearRec=(()=>{
       // it fits. On the sample screenshots, resized and compressed, wrong
       // captions scored -3.1 or worse per glyph and 7,398 of 7,407 right ones
       // -2.5 or better. Tags are left out: a right one can score far lower.
-      // On bars under 15 pixels a worse fit also needs a longer lead.
-      const fit=ranked.fit=-ranked[0].score/seqs[ranked[0].id].length;
-      ranked.poor=kind==='skill' && (fit>2.5 || (fit>1 && ranked[0].score-ranked[1].score<6*fit));
+      ranked.fit=-ranked[0].score/seqs[ranked[0].id].length;
+      ranked.poor=kind==='skill' && ranked.fit>2.5;
       ranked.tiers=kind==='skill' && ranked[0].id.slice(0,6)===ranked[1].id.slice(0,6);
       const [long,short]=ranked.slice(0,2).map(r=>seqs[r.id]),at=short.findIndex((c,i)=>c!==long[i]);
       ranked.extra=kind!=='value' && long.length===short.length+1 &&
@@ -194,13 +193,18 @@ const GearRec=(()=>{
   // blank. So when the runner-up is the best caption without one glyph (Ｂ技
   // against 技) a small lead settles it: where the glyph is absent, the
   // longer caption trails by 10 or more.
-  // On a tag plaque under 15 pixels high a caption that fits badly needs a
-  // longer lead too. On the sample screenshots at 150 to 360 pixels wide that
-  // left all 89 wrong tags open, and 598 of 6,199 right ones.
-  function settle(ranked,plaque){
-    const lead=ranked[0].score-ranked[1].score;
-    if(plaque?.h<15 && ranked.fit>2 && lead<4*ranked.fit)return '';
-    return !ranked.poor && lead>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
+  function settle(ranked){
+    return !ranked.poor && ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
+  }
+  // On a small bar or plaque a caption that fits less well needs a longer
+  // lead. In the sample screenshots at 150 to 520 pixels wide that left 128 of
+  // the 131 wrong skills and tags open, and 7% of the 16,222 right ones.
+  const WARY={skill:[1,6],tag:[2,4]};
+  function wary(ranked,box,kind){
+    const [fit,factor]=WARY[kind]||[];
+    const lead=box.h<15?factor*ranked.fit:box.h<22?6:0;
+    if(ranked.fit>fit && ranked[0].score-ranked[1].score<lead)ranked.poor=true;
+    return ranked;
   }
   // Candidates still in contention when the caption is not settled.
   function near(ranked){
@@ -234,9 +238,9 @@ const GearRec=(()=>{
   // Retry only ambiguous fields. A crop can hide a tier digit or a tag prefix,
   // so never resolve clipped text by voting between crops.
   async function resolve(read,image,box,lang,kind,ids,pattern){
-    const run=async (variant,area=box)=>(await read(image,area,variant))(lang,kind,ids);
+    const run=async (variant,area=box)=>wary((await read(image,area,variant))(lang,kind,ids),area,kind);
     const ranked=await run();
-    const id=settle(ranked,kind==='tag' && box);
+    const id=settle(ranked);
     if(id || ranked.poor || ranked.clipped || ranked.tiers)return {id,ranked};
     const best=ranked[0].id;
     const margin=ranked[0].score-ranked[1].score;
@@ -280,6 +284,6 @@ const GearRec=(()=>{
     }
     return settled>=2 && fits(best)?best:'';
   }
-  return {fold,ctc,input,reader,settle,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve,retryTag};
+  return {fold,ctc,input,reader,settle,wary,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve,retryTag};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;
