@@ -175,7 +175,9 @@ const GearRec=(()=>{
       // it fits. On the sample screenshots, resized and compressed, wrong
       // captions scored -3.1 or worse per glyph and 7,398 of 7,407 right ones
       // -2.5 or better. Tags are left out: a right one can score far lower.
-      ranked.poor=kind==='skill' && ranked[0].score<-2.5*seqs[ranked[0].id].length;
+      // On bars under 15 pixels a worse fit also needs a longer lead.
+      const fit=-ranked[0].score/seqs[ranked[0].id].length;
+      ranked.poor=kind==='skill' && (fit>2.5 || (fit>1 && ranked[0].score-ranked[1].score<6*fit));
       ranked.tiers=kind==='skill' && ranked[0].id.slice(0,6)===ranked[1].id.slice(0,6);
       const [long,short]=ranked.slice(0,2).map(r=>seqs[r.id]),at=short.findIndex((c,i)=>c!==long[i]);
       ranked.extra=kind!=='value' && long.length===short.length+1 &&
