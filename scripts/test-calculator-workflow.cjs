@@ -68,6 +68,16 @@ const { pathToFileURL } = require('node:url');
       await count(5);
       await click('↷ 重做');
       await count(6);
+      // 設定差異裡的專屬幸運技能要顯示名稱，不是內部代號
+      const lucky = await p.evaluate(() => {
+        const t = S.team.find((x) => PAIRS[x?.pairId]?.luckyExclusive?.length), was = t.lucky;
+        const skill = PAIRS[t.pairId].luckyExclusive[0];
+        t.lucky = skill.key;
+        const row = settingRows(runPlan(S), editingPlan()).find((r) => r.label.endsWith('幸運技能'));
+        t.lucky = was;
+        return [editingPlan() === 'A' ? row.a : row.b, skill.name];
+      });
+      assert.equal(lucky[0], lucky[1]);
       await click('移除方案 A');
       await click('保留方案 B 並結束比較');
       await click('↶ 復原');

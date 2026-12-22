@@ -292,8 +292,11 @@
     critStrike1: { key: 'critStrike1', name: '擊中要害時威力提升１（Critical Strike 1）', power: [{ scope: 'all', value: 0.1, cond: 'crit' }] },
     critStrike2: { key: 'critStrike2', name: '擊中要害時威力提升２（Critical Strike 2）', power: [{ scope: 'all', value: 0.2, cond: 'crit' }] },
     critStrike3: { key: 'critStrike3', name: '擊中要害時威力提升３（Critical Strike 3）', power: [{ scope: 'all', value: 0.3, cond: 'crit' }] },
+    // 13016303：「天氣變化時」指有任何一種天氣的期間（官方日文「天気が変化しているときだけ」），和奇巴納的石盤格子同一個技能
+    weathered3: { key: 'weathered3', name: '天氣變化時寶可夢招式及拍組招式↑３（Weathered Warrior 3）', desc: '只有在天氣變化時，會提高招式的威力。只有在天氣變化時，會提高拍組招式的威力。', power: [{ scope: 'moveAndSync', value: 0.3, cond: { k: 'weather' } }] },
     headStart1: { key: 'headStart1', name: '首次上場時計數加速１（Head Start 1）', desc: '首次上場時，發動拍組招式所需的行動數會減少１次。', triggers: [{ on: 'battleStart', do: [{ op: 'syncCd', n: -1 }] }] },
     adrenaline1: { key: 'adrenaline1', name: '首次拍組招式後計數加速１（Adrenaline 1）', desc: '首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。', triggers: [{ on: 'afterSync', first: true, do: [{ op: 'syncCd', n: -1 }] }] },
+    supremeEntry: { key: 'supremeEntry', name: '上場時下次效果絕佳威力提升（Supreme Entry）', desc: '上場時，會讓自己變成下次效果絕佳威力提升狀態。', triggers: [{ on: 'battleStart', do: [{ op: 'seNext', who: 'self' }] }] },
   };
 
   // 可重現的亂數（mulberry32）：同一個種子每次抽到的結果都一樣

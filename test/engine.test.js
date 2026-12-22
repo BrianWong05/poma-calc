@@ -6314,7 +6314,7 @@ t('拍組招式、拍組極巨化招式後的回復', () => {
   assert.deepStrictEqual(run('10028400000', null, 2), [50, 50, 50]);
   assert.deepStrictEqual(run('10294000000', '首次拍組招式後ＨＰ中回復２', 2), [50, 10, 10]);
   assert.deepStrictEqual(run('10297000000', null, 2), [50, 50, 50]);
-  assert.deepStrictEqual(run('10356000000', '隊伍使出拍組招式後ＨＰ回復Ｇ１', 1, 'sync', 1), [20, 20, 20]);
+  assert.deepStrictEqual(run('10356000000', '隊伍使出拍組招式後ＨＰ回復Ｇ１', 1, 'sync', 1), [40, 40, 40]);   // 石盤 10%＋被動「北上風格的款待」20%
   assert.deepStrictEqual(run('10178000000', null, 1, 'max'), [60, 10, 10]);
   assert.deepStrictEqual(run('10246800000', '拍組極巨化招式後ＨＰ回復４', 1, 'max'), [50, 10, 10]);
   assert.deepStrictEqual(run('10247900000', '拍組極巨化招式後ＨＰ回復２', 1, 'max'), [30, 10, 10]);
@@ -10399,6 +10399,78 @@ t('卡露妮（鎧甲）的三個能力吸收：自己只提高對手真的降�
 t('嘉德麗雅（2021秋季）：減輕物理／特殊傷害場地是超級進化後的被動，開場不會發動', () => {
   const st = squad(['10095400000']);
   assert.deepStrictEqual([!!st.field.gaugeAccel, !!st.field.physDR, !!st.field.specDR], [true, false, false]);
+});
+
+// 塔專用潛能餅乾給的專屬選項：PotentialLot 707005（17087303）和 707007（12020109、15014501）的拍組
+const SYNC_BOOST_LUCKY = ['10302000000', '10328000000', '10356000000', '10091400000', '10352400000', '10160400000', '10193400000', '10192400000', '10311000000', '10336000000', '10246800000', '10348000000'];
+const GAUGE_LUCKY = ['10293400000', '10108100000', '10246100000', '10111000004', '10118420000', '10312000000'];
+
+t('專屬幸運技能：同一個拍組的選項不重複，有「首次上場時物理／特殊增強Ｇ１」的也有「首次上場時拍組招式增強Ｇ３」', () => {
+  const dup = [], missing = [];
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    const p = realPair(f.slice(0, -3)), ids = (p.luckyExclusive || []).map(l => l.id);
+    if (new Set(ids).size !== ids.length) dup.push(p.short);
+    if (ids.includes(17087201) && !ids.includes(17087303)) missing.push(p.short);
+  }
+  assert.deepStrictEqual([dup, missing], [[], []]);
+});
+
+t('專屬幸運技能「首次上場時拍組招式增強Ｇ３」：開場全隊下次拍組招式威力增強 +3', () => {
+  for (const id of SYNC_BOOST_LUCKY) {
+    const [st, plain] = [{ lucky: 'arcLucky17087303' }, {}].map(o => duo(id, o));
+    assert.deepStrictEqual([0, 1].map(i => st.units[i].upNext.sync - plain.units[i].upNext.sync), [3, 3], id);
+  }
+});
+
+t('專屬幸運技能「招式後招式計量槽增加９」：寶可夢招式和訓練家招式成功後都多 1 條計量槽，沒打中就沒有', () => {
+  let missed = 0;
+  for (const id of GAUGE_LUCKY) {
+    const pair = realPair(id), ids = pair.luckyExclusive.map(l => l.id);
+    assert(ids.includes(12020109) && ids.includes(15014501), id);
+    const left = (opts, m, extra) => { const st = duo(id, opts); st.gauge = m.gauge || 1; E.act(st, { slot: 0, kind: m.group, moveId: m.id, target: 'center', ...extra }); return st.gauge; };
+    const gain = (m, extra) => Math.round(left({ lucky: pair.luckyExclusive.find(l => l.id === 12020109).key }, m, extra) - left({}, m, extra));
+    for (const group of ['move', 'trainer']) assert.strictEqual(gain(pair.moves.find(m => m.group === group)), 1, `${id} ${group}`);
+    const attack = pair.moves.find(m => m.group === 'move' && m.power);
+    if (attack) { missed++; assert.strictEqual(gain(attack, { miss: true }), 0, `${id} 沒打中`); }
+  }
+  assert.ok(missed > 0);
+});
+
+t('通用幸運技能「天氣變化時寶可夢招式及拍組招式↑３」：任何天氣都 +30%，沒有天氣就沒有', () => {
+  const FLA = '10196000000', name = E.LUCKY.weathered3.name;
+  const has = (weather, pick) => {
+    const st = fxBattle(FLA, { lucky: 'weathered3' });
+    st.field.weather = weather && { key: weather, ex: false, until: Infinity };
+    return (fxLines(st, pick(st))['威力加算區'] || '').includes(`${name} +30%`);
+  };
+  const move = st => st.units[0].moves.find(m => m.group === 'move' && m.power), sync = st => st.units[0].sync;
+  for (const w of ['sunny', 'rain', 'sandstorm', 'hail']) assert.deepStrictEqual([has(w, move), has(w, sync)], [true, true], w);
+  assert.deepStrictEqual([has(null, move), has(null, sync)], [false, false]);
+  // 只加在自己的寶可夢招式和拍組招式：極巨化招式、隊友都沒有
+  const st = duo('10000100000', { lucky: 'weathered3' });
+  st.field.weather = { key: 'rain', ex: false, until: Infinity };
+  const boosted = (u, m) => JSON.stringify(E.calcDamage(st, u, m, 'center', { forceCrit: false }).lines).includes(name);
+  assert.deepStrictEqual([boosted(st.units[0], st.units[0].sync), boosted(st.units[0], st.units[0].max), boosted(st.units[1], st.units[1].sync)], [true, false, false]);
+});
+
+t('通用幸運技能「上場時下次效果絕佳威力提升」：開場自己有，隊友沒有；超級進化後再上場也有', () => {
+  const st = duo('10356000000', { lucky: 'supremeEntry' });
+  assert.deepStrictEqual([st.units[0].seNext, st.units[1].seNext], [true, false]);
+  assert.strictEqual(duo('10356000000').units[0].seNext, false);
+  const mega = lucky => { const b = squad(['10090000000'], { lucky }); b.units[0].seNext = false; b.syncCd = 0; E.act(b, { slot: 0, kind: 'sync', target: 'center' }); return [b.units[0].mega, b.units[0].seNext]; };
+  assert.deepStrictEqual([mega('supremeEntry'), mega()], [[true, true], [true, false]]);
+});
+
+t('丹瑜 北上風格的款待：我方任何人每次使出拍組招式後，全隊下次物理／特殊威力增強 +1、回復最大 HP 的 20%；極巨化招式不算', () => {
+  const st = squad(['10356000000', '10000100000']);
+  const after = (slot, kind) => {
+    for (const u of st.units.filter(Boolean)) { u.upNext = { phys: 0, spec: 0, sync: 0 }; u.hpPct = 50; }
+    st.syncCd = 0;
+    E.act(st, { slot, kind, target: 'center' });
+    return st.units.filter(Boolean).map(u => [u.upNext.phys, u.upNext.spec, u.upNext.sync, Math.round(u.hpPct)]);
+  };
+  const once = [[1, 1, 0, 70], [1, 1, 0, 70]], none = [[0, 0, 0, 50], [0, 0, 0, 50]];
+  assert.deepStrictEqual([after(0, 'sync'), after(1, 'sync'), after(1, 'max'), after(0, 'sync')], [once, once, none, once]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
