@@ -432,7 +432,7 @@
           "moveId": 93,
           "statusChanceMultiplier": 5,
           "statusFamily": "interference",
-          "notes": "妨害機率提升４：依官方效果資料 22010204，成功率變成 5 倍（念力的混亂 10% 變 50%）。引擎只在被動帶有 moveId 時才套用 statusChanceMultiplier，所以掛在唯一有妨害狀態機率的念力（93）上。"
+          "notes": "妨害機率提升４：依官方效果資料 22010204，成功率變成 5 倍（念力的混亂 10% 變 50%）。這格石盤只作用於念力（93），所以帶 moveId。"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
