@@ -176,8 +176,8 @@
             "of": [
               [
                 {
-                  "op": "note",
-                  "text": "我方場地變成異常狀態防禦狀態（未模擬）"
+                  "op": "guardField",
+                  "kind": "status"
                 }
               ],
               [
@@ -199,8 +199,8 @@
               ],
               [
                 {
-                  "op": "note",
-                  "text": "我方場地變成要害防禦狀態（未模擬）"
+                  "op": "guardField",
+                  "kind": "crit"
                 }
               ],
               [

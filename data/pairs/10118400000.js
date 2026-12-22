@@ -147,13 +147,16 @@
         "target": "allyField",
         "onUse": [
           {
+            "op": "guardField",
+            "kind": "status"
+          },
+          {
             "op": "stat",
             "who": "allies",
             "stat": "eva",
             "n": 2
           }
-        ],
-        "notes": "「異常狀態防禦」場地狀態引擎沒有對應機制，未模擬。"
+        ]
       },
       {
         "id": 19100,
@@ -1092,7 +1095,7 @@
       "Trainer 表 role 2、PoMaTools exRole 5（Trainer 表沒有 exRole 欄位）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role support、exRole field。",
       "分類 seasonal（Trainer 表 exclusivity 3，PoMaTools exclusivity 3）；首次推出日期 2021-01-01 取自 PoMaTools 的 _startDate（1609480800000，UTC）。",
       "這組是較早期的拍組：Trainer 表沒有超覺醒（TrainerSpecialAwaking 沒有資料），也沒有超級進化、極巨化或其他型態（MonsterVariation 沒有資料），所以 saPassive、max 都是 null。",
-      "「吸血」回復自己的 HP、「新年阿羅拉！」的異常狀態防禦場地狀態都未模擬（吸血沒有公布回復量，引擎也沒有對應的場地狀態）；「新年阿羅拉！」的我方閃避率 +2 以 stat eva 編碼。",
+      "「吸血」回復自己的 HP 未模擬（沒有公布回復量）；「新年阿羅拉！」的我方閃避率 +2 以 stat eva 編碼。",
       "「拍組招式後附帶回復Ｇ」「ＨＰ回復招式回復量增加１」「無傷上場時挺住」都只影響我方 HP 或受傷，未模擬。",
       "「招式後招式計量槽增加３」為 40％ 機率、「招式後招式次數回復２」為 30％ 機率，依「有機率的追加效果」設定（預設當作沒發生）；「要害攻擊Ｇ＋」「招式計量槽填充」是道具、「新年阿羅拉！」是訓練家招式，其「招式後招式次數回復２」用 afterTrainer。",
       "「睡眠無效」「閃避率下降無效」「妨害狀態無效」（畏縮、混亂、束縛）以 immune／statImmune 編碼。",

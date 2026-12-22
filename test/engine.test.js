@@ -5025,7 +5025,7 @@ t('揮指本身是變化招式：「使出變化招式時」在攻擊之後發�
 t('望羅「妙技・揮指」：另外隨機發動一種追加效果，種類和機率照 Serebii', () => {
   const run = (randomAssume, randomSeed) => {
     const st = metronome(VOLO, { randomAssume, randomSeed }), r = useMove(st, 6053), up = st.units.filter(Boolean).map(u => [u.upNext.phys, u.upNext.spec]);
-    return { st, r, up, accel: !!st.field.gaugeAccel, guard: !!st.field.statGuard, move: drawn(r)?.[2], pick: r.events.filter(x => /隨機抽選.*(我方場地|沒有發生)/.test(x) && !x.startsWith('［')) };
+    return { st, r, up, accel: !!st.field.gaugeAccel, guard: !!st.field.statGuard, crit: !!st.field.critGuard, status: !!st.field.statusGuard, move: drawn(r)?.[2], pick: r.events.filter(x => /隨機抽選.*(我方場地|沒有發生)/.test(x) && !x.startsWith('［')) };
   };
   const skip = run('skip'), best = run('best');
   assert.deepStrictEqual([skip.accel, skip.guard, skip.pick], [false, false, ['隨機抽選的效果，假設沒有發生']]);
@@ -5033,13 +5033,13 @@ t('望羅「妙技・揮指」：另外隨機發動一種追加效果，種類�
   const seen = {}, both = new Set();
   for (let seed = 1; seed <= 600; seed++) {
     const r = run('roll', seed), [, got, pct] = /^隨機抽選，擲骰抽到「(.+)」（機率 (\d+)%）$/.exec(r.pick.join('\n'));
-    assert.deepStrictEqual([r.accel, r.guard], [got === '我方場地變成招式計量槽加速狀態', got === '我方場地變成能力下降防禦狀態'], got);
+    assert.deepStrictEqual([r.accel, r.guard, r.crit, r.status], ['招式計量槽加速', '能力下降防禦', '要害防禦', '異常狀態防禦'].map(x => got === `我方場地變成${x}狀態`), got);
     assert.deepStrictEqual(r.up[1], skip.up[1], '下次增強一定會加');
     assert.strictEqual(+pct, 17);
     seen[got] = (seen[got] || 0) + 1;
     both.add(r.move + got);
   }
-  assert.deepStrictEqual(Object.keys(seen).sort(), ['招式計量槽加速狀態', '減輕物理傷害狀態', '減輕特殊傷害狀態', '要害防禦狀態（未模擬）', '能力下降防禦狀態', '異常狀態防禦狀態（未模擬）'].map(x => '我方場地變成' + x).sort());
+  assert.deepStrictEqual(Object.keys(seen).sort(), ['招式計量槽加速狀態', '減輕物理傷害狀態', '減輕特殊傷害狀態', '要害防禦狀態', '能力下降防禦狀態', '異常狀態防禦狀態'].map(x => '我方場地變成' + x).sort());
   for (const [k, n] of Object.entries(seen)) assert.ok(n > 60 && n < 145, `${k} ${n}`);
   assert.ok(both.size > 50, '招式和追加效果各抽各的');
 });
@@ -6195,12 +6195,12 @@ t('「首次上場時＆首次拍組招式後…」兩半都要有', () => {
 
 // ── 能力下降防禦狀態、被降低的能力回到初始狀態 ──
 // 說明寫到 phrase 的招式、被動、石盤…，都要有編碼 op；回傳筆數
-const describedBy = (phrase, op) => {
+const describedBy = (phrase, op, kind) => {
   const bad = []; let n = 0;
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
     const all = [...movesOf(p), ...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...(p.grid || [])].filter(Boolean);
-    for (const x of all.filter(x => phrase.test(x.desc || ''))) { n++; if (!deepHas(x, o => o.op === op)) bad.push(`${p.short} ${x.name}`); }
+    for (const x of all.filter(x => phrase.test(x.desc || ''))) { n++; if (!deepHas(x, o => o.op === op && o.kind === kind)) bad.push(`${p.short} ${x.name}`); }
   }
   assert.deepStrictEqual(bad, []);
   return n;
@@ -6853,6 +6853,104 @@ t('異常狀態反彈狀態（彼特「我了解了」）：場地狀態期間�
   assert.ok(!k.events.some(x => x.includes('同步')), String(k.events));
 });
 
+t('異常狀態防禦狀態（娜姿「神秘防守」）：場地狀態期間對手給不了異常狀態；畏縮照常，自己造成的照常，結束後照常', () => {
+  // 青綠右邊的暴風雪：全體冰凍（10%）；中央的惡之波動：畏縮（20%）
+  const st = reflectTeam('blue', ['10114400000', '10242410001']);
+  const blizzard = x => E.act(x, { kind: 'foe', foe: 'right', move: gymMove('blue', 'right', '暴風雪') });
+  const frozen = x => [x.units.map(u => !!u.status.freeze), !!x.enemies.right.status.freeze];
+  const t0 = st.t;
+  assert.ok(trainerMove(st, 19870).events.includes('我方場地變成異常狀態防禦狀態（50 秒）'));
+  assert.strictEqual(st.field.statusGuard.until, t0 + 50);
+  const r = blizzard(st);
+  assert.deepStrictEqual(frozen(st), [[false, false], false]);
+  assert.ok(r.events.some(x => x.includes('異常狀態防禦狀態：娜姿（2022新春）不會陷入冰凍')), String(r.events));
+  E.act(st, { kind: 'foe', foe: 'center', slot: 0, move: gymMove('blue', 'center', '惡之波動') });
+  assert.ok(st.units[0].status.flinch);
+  // 時間到了：紀錄寫結束，暴風雪照常冰凍我方；時間到了但還沒清掉的也不算
+  st.field.statusGuard.until = st.t + 0.1;
+  const ended = E.act(st, { slot: 1, kind: 'move', moveId: st.units[1].moves.find(m => m.power > 0).id, target: 'center' });
+  assert.ok(ended.events.includes('我方場地的異常狀態防禦狀態結束了'), String(ended.events));
+  assert.strictEqual(st.field.statusGuard, null);
+  st.field.statusGuard = { until: st.t };
+  blizzard(st);
+  assert.deepStrictEqual(frozen(st), [[true, true], false]);
+  // 同時有異常狀態反彈：擋下的不反彈；「陷入後馬上解除」沒有用掉
+  const both = reflectTeam('blue', ['10114400000', '10242410001']);
+  both.field.statusGuard = both.field.statusReflect = { until: Infinity };
+  both.units[0].cureFirst = new Set(['abnormal']);
+  blizzard(both);
+  assert.deepStrictEqual([frozen(both), !!both.units[0].cureUsed.abnormal], [[[false, false], false], false]);
+  // 自己讓自己陷入的不擋
+  const self = battle(testPair({ id: 2, name: '自燃', group: 'move', type: 'fire', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse: [{ op: 'status', who: 'self', kind: 'burn' }] }),
+    { config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
+  self.field.statusGuard = { until: Infinity };
+  E.act(self, { slot: 0, kind: 'move', moveId: 2 });
+  assert.ok(self.units[0].status.burn);
+});
+
+t('要害防禦、異常狀態防禦：每一招、每一格都會設定；說明寫到的都有編碼', () => {
+  const both = st => [st.field.critGuard, st.field.statusGuard].map(f => !!f);
+  const CRIT = [true, false], STATUS = [false, true];
+  const run = (id, go, setup, grid) => {
+    const st = duo(id, grid && { grid: cellsOf(id, grid) });
+    assert.deepStrictEqual(both(st), [false, false], id);
+    setup?.(st);
+    st.gauge = 6;
+    assert.deepStrictEqual(go(st).warn.filter(w => !w.includes('要害機率')), [], id);
+    return both(st);
+  };
+  const trainer = moveId => st => trainerMove(st, moveId);
+  const special = st => { st.units[0].stages.spa = 1; };
+  const FIRST = '首次拍組招式後場地要害防禦';
+  assert.deepStrictEqual([
+    run('10004000001', st => useMove(st, 6148), special),                 // 鬥子的枯葉風暴・嚴冬：沒打中也會設定（我方場地的狀態，判斷）
+    run('10004000001', st => E.act(st, { slot: 0, kind: 'move', moveId: 6148, target: 'center', miss: true }), special),
+    run('10026400000', trainer(10264)),
+    run('10034100000', trainer(10341)),
+    run('10300000000', trainer(19860)),
+    run('10329000000', st => useMove(st, 6112), st => useMove(st, st.units[0].moves.find(m => m.power > 0 && !m.lockedUntilOwnMove).id)),
+    ...['10034100000', '10095400000', '18000020641'].map(id => run(id, syncNow, null, FIRST)),
+    run('10136400000', trainer(11364), null, '大家一起來對戰：招式後場地要害防禦９'),
+    run('10293000000', trainer(12930), null, '打得你布布叫！：招式後場地要害防禦９'),
+    run('10279000000', trainer(8201), null, '關都的分析：訓練家出招後場地要害防禦９'),
+  ], Array(12).fill(CRIT));
+  assert.deepStrictEqual([run('10114400000', trainer(19870)), run('10118400000', trainer(11184))], [STATUS, STATUS]);
+  assert.deepStrictEqual(run('10178000000', trainer(11780)), [true, true]);   // 莉拉的有你在我放心！
+  assert.deepStrictEqual(run('10136400000', trainer(11364)), [false, false]);   // 沒開石盤
+  // 首次拍組招式才會
+  for (const id of ['10034100000', '10095400000', '18000020641']) {
+    const st = duo(id, { grid: cellsOf(id, FIRST) });
+    syncNow(st);
+    st.field.critGuard = null;
+    syncNow(st);
+    assert.strictEqual(st.field.critGuard, null, id);
+  }
+  assert.strictEqual(describedBy(/讓我方場地變成要害防禦狀態/, 'guardField', 'crit'), 12);
+  assert.strictEqual(describedBy(/讓我方場地變成異常狀態防禦狀態/, 'guardField', 'status'), 3);
+});
+
+t('要害防禦狀態：50 秒，麗棗在場時延長 50 秒；再設定一次留下較長的；時間到就結束', () => {
+  const WINTER = '10026400000', LEAR = '10300000000', st = squad([WINTER, LEAR]), at = st.t;
+  const set = x => E.act(x, { slot: 0, kind: 'trainer', moveId: 10264, target: 'center' });
+  assert.ok(set(st).events.includes('我方場地變成要害防禦狀態（100 秒）'));
+  assert.strictEqual(st.field.critGuard.until, at + 100);
+  // 麗棗倒下後再設定：只有 50 秒，留下剩餘時間較長的那一個
+  E.setAllyHp(st, st.units[1], 0);
+  set(st);
+  assert.strictEqual(st.field.critGuard.until, at + 100);
+  const alone = squad([WINTER, '10090000000']), t0 = alone.t;
+  set(alone);
+  assert.strictEqual(alone.field.critGuard.until, t0 + 50);
+  alone.t = t0 + 50;
+  const end = E.act(alone, { slot: 1, kind: 'move', moveId: alone.units[1].moves.find(m => m.power > 0).id, target: 'center' });
+  assert.ok(end.events.includes('我方場地的要害防禦狀態結束了'), String(end.events));
+  assert.strictEqual(alone.field.critGuard, null);
+  // 只延長要害防禦，不延長異常狀態防禦
+  const guard = squad(['10114400000', LEAR]), g0 = guard.t;
+  trainerMove(guard, 19870);
+  assert.strictEqual(guard.field.statusGuard.until, g0 + 50);
+});
+
 t('對手行動：枇琶的友愛之憤怒之拳照累計的次數提高', () => {
   const st = fxBattle('10330000000'), power = () => finalPower(st, moveOf(st, 6090)), base = power();
   const at = [1, 2, 3].map(() => { E.act(st, foeHit({ foe: 'center' })); return +(power() / base).toFixed(2); });
@@ -7339,21 +7437,21 @@ t('莉莉艾（洋裝）「茶會時間！」：全體特攻 +2 一定發動，�
       pairs: { [id]: realPair(id), test: hitPair('test', []) }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, randomAssume, randomSeed } });
     if (zone) st.field.zone = { type: zone, ex: false, until: st.t + 60 };
     const r = E.act(st, { slot: 0, kind: 'move', moveId: 11189, target: 'center' });
-    return { spa: st.units.filter(Boolean).map(u => u.stages.spa), zone: st.field.zone?.type, ex: !!st.field.zone?.ex, accel: !!st.field.gaugeAccel, pick: r.events.filter(x => x.includes('隨機抽選')).join() };
+    return { spa: st.units.filter(Boolean).map(u => u.stages.spa), zone: st.field.zone?.type, ex: !!st.field.zone?.ex, accel: !!st.field.gaugeAccel, crit: !!st.field.critGuard, status: !!st.field.statusGuard, pick: r.events.filter(x => x.includes('隨機抽選')).join() };
   };
-  assert.deepStrictEqual(run('skip'), { spa: [2, 2], zone: undefined, ex: false, accel: false, pick: '隨機抽選的效果，假設沒有發生' });
+  assert.deepStrictEqual(run('skip'), { spa: [2, 2], zone: undefined, ex: false, accel: false, crit: false, status: false, pick: '隨機抽選的效果，假設沒有發生' });
   // 當作最有利：沒有別的領域時取幽靈屬性的領域，有的話不換掉，改取計量槽加速
-  const best = (zone, accel, name) => ({ spa: [2, 2], zone, ex: false, accel, pick: `隨機抽選，當作抽到對傷害最有利的「${name}」` });
+  const best = (zone, accel, name) => ({ spa: [2, 2], zone, ex: false, accel, crit: false, status: false, pick: `隨機抽選，當作抽到對傷害最有利的「${name}」` });
   assert.deepStrictEqual([undefined, 'ghost', 'dark'].map(zone => run('best', 1, zone)), [best('ghost', false, '幽靈領域'), best('ghost', false, '幽靈領域'), best('dark', true, '我方場地變成招式計量槽加速狀態')]);
   // 擲骰：種類和機率照 Serebii，抽到的效果真的發動
   const seen = {};
   for (let seed = 1; seed <= 400; seed++) {
     const r = run('roll', seed), [, got, pct] = /擲骰抽到「(.+)」（機率 (\d+)%）/.exec(r.pick);
-    assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '幽靈領域' ? 'ghost' : undefined, ex: false, accel: got.includes('計量槽加速'), pick: r.pick });
+    assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '幽靈領域' ? 'ghost' : undefined, ex: false, accel: got.includes('計量槽加速'), crit: got.includes('要害防禦'), status: got.includes('異常狀態防禦'), pick: r.pick });
     seen[got] = +pct;
   }
-  assert.deepStrictEqual(seen, { '我方場地變成異常狀態防禦狀態（未模擬）': 19, '我方場地變成減輕特殊傷害狀態': 19, '我方場地變成減輕物理傷害狀態': 19,
-    '我方場地變成招式計量槽加速狀態': 19, '我方場地變成要害防禦狀態（未模擬）': 19, '幽靈領域': 5 });
+  assert.deepStrictEqual(seen, { '我方場地變成異常狀態防禦狀態': 19, '我方場地變成減輕特殊傷害狀態': 19, '我方場地變成減輕物理傷害狀態': 19,
+    '我方場地變成招式計量槽加速狀態': 19, '我方場地變成要害防禦狀態': 19, '幽靈領域': 5 });
 });
 
 t('解除自己的冰凍狀態的招式：冰凍時不用等就能使出，用完解除', () => {
@@ -8482,7 +8580,7 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
   });
 }
 
-// 僅影響我方場地的效果發揮時（allyFieldEffect）：我方場地的計量槽加速、能力下降防禦、異常狀態反彈、減輕物理／特殊傷害才算，
+// 僅影響我方場地的效果發揮時（allyFieldEffect）：我方場地的計量槽加速、能力下降防禦、要害防禦、異常狀態防禦、異常狀態反彈、減輕物理／特殊傷害才算，
 // 鬥陣、天氣、領域不算（PasioNavi 的「味方の場効果対象」）
 {
   const FIELDS = {
@@ -8490,6 +8588,8 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     gaugeAccel: st => { st.field.gaugeAccel = { until: Infinity }; },
     statGuard: st => { st.field.statGuard = { until: Infinity }; },
     statusReflect: st => { st.field.statusReflect = { until: Infinity }; },
+    critGuard: st => { st.field.critGuard = { until: Infinity }; },
+    statusGuard: st => { st.field.statusGuard = { until: Infinity }; },
     physDR: st => { st.field.physDR = { until: Infinity }; },
     specDR: st => { st.field.specDR = { until: Infinity }; },
     ended: st => { st.field.physDR = { until: st.t }; },
@@ -8497,8 +8597,8 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     weather: st => { st.field.weather = { key: 'sunny', until: Infinity }; },
     zone: st => { st.field.zone = { type: 'normal', until: Infinity }; },
   };
-  const WANT = { none: false, gaugeAccel: true, statGuard: true, statusReflect: true, physDR: true, specDR: true, ended: false, circle: false, weather: false, zone: false };
-  const under = (id, slot, set) => { const st = tough(fxBattle(id, slot)); for (const k of ['gaugeAccel', 'statGuard', 'statusReflect', 'physDR', 'specDR']) st.field[k] = null; set(st); return st; };
+  const WANT = { none: false, gaugeAccel: true, statGuard: true, statusReflect: true, critGuard: true, statusGuard: true, physDR: true, specDR: true, ended: false, circle: false, weather: false, zone: false };
+  const under = (id, slot, set) => { const st = tough(fxBattle(id, slot)); for (const k of ['gaugeAccel', 'statGuard', 'statusReflect', 'critGuard', 'statusGuard', 'physDR', 'specDR']) st.field[k] = null; set(st); return st; };
   const each = f => Object.fromEntries(Object.entries(FIELDS).map(([k, set]) => [k, f(set)]));
 
   t('僅影響我方場地的效果：莉拉的攻擊 ×1.2', () => {
@@ -8521,6 +8621,20 @@ t('禁止替換、無法閃避：說明寫到的招式、被動和石盤都有�
     trainerMove(own, 19860);
     useMove(own, 428);
     assert.ok(own.units[0].freeNext);
+  });
+
+  t('僅影響我方場地的效果：娜姿（2022新春）的神秘防守（異常狀態防禦）讓莉拉和麗棗的條件成立', () => {
+    const run = guard => {
+      const st = squad(['10178000000', '10114400000', '10300000000']);
+      if (guard) E.act(st, { slot: 1, kind: 'trainer', moveId: 19870, target: 'center' });
+      const avg = fxAvg(st, moveOf(st, 29));
+      st.gauge = 6;
+      E.act(st, { slot: 2, kind: 'move', moveId: 428, target: 'center' });
+      return [avg, !!st.units[2].freeNext];
+    };
+    const [plain, free] = run(false), [guarded, freed] = run(true);
+    assert.ok(Math.abs(guarded / plain - 1.2) < 0.01, `${plain} ${guarded}`);
+    assert.deepStrictEqual([free, freed], [false, true]);
   });
 
   t('僅影響我方場地的效果：說明寫到的技能，影響輸出的都用 allyFieldEffect，只影響我方受傷的不編', () => {
@@ -10263,9 +10377,9 @@ t('閃避率提升：天氣、場地、領域各觸發一次，首次危機、�
   }
 });
 
-t('延長天氣、場地、領域的秒數：全部拍組都和官方效果資料一致', () => {
+t('延長天氣、場地、領域、要害防禦的秒數：全部拍組都和官方效果資料一致', () => {
   const OWN = {   // 沒有「時間延長Ｎ」子技能的被動：PassiveSkillElement 1130 的 u8
-    99016201: 50, 99012501: 50, 99013201: 50, 99029001: 50, 99014001: 30, 99014101: 30,
+    99016201: 50, 99012501: 50, 99013201: 50, 99029001: 50, 99014001: 30, 99014101: 30, 99016701: 50,
   };
   const seen = new Set();
   for (const id of require('../data/pairs/order.json')) {
