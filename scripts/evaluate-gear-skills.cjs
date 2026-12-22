@@ -10,12 +10,13 @@ const root = process.cwd() + "/",
   assert = require("node:assert/strict");
 const GearOCR = require(root + "gear-ocr"),
   GearRec = require(root + "gear-rec"),
+  GearDraw = require(root + "gear-draw"),
   read = require("./gear-reader.cjs"),
   GearScan = s,
   bank = b,
   names = d;
 const {supplement,scanPanels}=require('../gear-pipeline')({
-  GearScan,GearOCR,GearRec,names,bank,read,getMode:()=>process.argv[2] === "english" ? "en" : "zh-TW"
+  GearScan,GearOCR,GearRec,GearDraw,names,bank,read,getMode:()=>process.argv[2] === "english" ? "en" : "zh-TW"
 });
 // Isolate OCR from every stored caption, correction and skill template.
 bank.captions = {};

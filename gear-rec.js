@@ -50,7 +50,6 @@ const GearRec=(()=>{
   };
   // Gear values are multiples of five. English omits the plus sign.
   function captions(names,lang,kind){
-    if(kind==='digit')return Object.fromEntries(Array.from('0123456789',c=>[c,c]));
     if(kind==='value')return Object.fromEntries(Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]));
     return Object.fromEntries(Object.entries(kind==='stat'?STATS:names[kind+'s']).map(([id,x])=>[id,x[lang]]));
   }
@@ -73,41 +72,42 @@ const GearRec=(()=>{
       stats.every(x=>values(slot,x.type)?.includes(x.value)));
     return fits.length===1?fits[0]:'';
   }
-  // Compare legal combinations before narrowing any digit list. A slot
-  // whose main stat is missing still competes, but cannot win on its own.
-  // When no stat row is left unclear, the rows read are every stat the gear
-  // has, so such a slot does not compete: a gear showing only Attack is a
-  // bracelet, as a pin always has HP.
-  function rankedSlot(rows,complete=false){
-    if(!rows.length || rows.some(row=>!row.type))return '';
+  // Every slot shows its main stat and up to two more, always in the order
+  // above. So n rows leave a few possible lists of types.
+  const pick=(types,n)=>n?types.flatMap((type,i)=>pick(types.slice(i+1),n-1).map(rest=>[type,...rest])):[[]];
+  const lists=(slot,n)=>pick(Object.keys(ROLLS[slot]||{}),n);
+  // Read the slot and the types of a gear's stat rows together: each row has
+  // the reader's ranking of its name (names) and of its value (candidates).
+  // A list without the slot's main stat still competes, but cannot win on its
+  // own. When no stat row is left unclear, the rows read are every stat the
+  // gear has, so such a list does not compete: a gear showing only Attack is
+  // a bracelet, as a pin always has HP.
+  function statRows(rows,complete=false){
     const fits=[];
-    for(const name of Object.keys(ROLLS)){
-      if(complete && !rows.some(row=>row.type===MAIN[name]))continue;
+    if(rows.length)for(const slot of Object.keys(ROLLS))for(const types of lists(slot,rows.length)){
+      if(complete && !types.includes(MAIN[slot]))continue;
       let loss=0;
-      for(const {type,candidates} of rows){
-        const legal=values(name,type);
-        const match=candidates.find(x=>legal?.includes(x.id));
-        if(!match){loss=Infinity;break;}
-        loss+=candidates[0].score-match.score;
+      for(const [i,{names,candidates}] of rows.entries()){
+        const match=candidates.find(x=>values(slot,types[i]).includes(x.id));
+        loss+=match?names[0].score-(names.find(x=>x.id===types[i])?.score??-Infinity)+candidates[0].score-match.score:Infinity;
       }
-      if(Number.isFinite(loss))fits.push({name,loss});
+      fits.push({slot,types,loss});
     }
     fits.sort((a,b)=>a.loss-b.loss);
-    if(!fits.length || fits[0].loss>=4 || (fits[1] && fits[1].loss-fits[0].loss<4))return '';
-    const name=fits[0].name;
-    return rows.some(row=>row.type===MAIN[name])?name:'';
+    const best=fits[0];
+    if(!(best?.loss<4))return {slot:'',types:rows.map(row=>settle(row.names))};
+    const clear=same=>!fits.some(fit=>fit.loss-best.loss<4 && !same(fit));
+    return {slot:best.types.includes(MAIN[best.slot]) && clear(fit=>fit.slot===best.slot)?best.slot:'',
+      types:best.types.map((type,i)=>clear(fit=>fit.types[i]===type)?type:'')};
   }
-  // A bracelet or bandanna shows its stats in the order above, so the ones
-  // already known can leave one choice for the rest. So can the values read:
-  // only the main stat rolls 40 or more there.
+  // The types already known can leave one choice for the rest. So can the
+  // values read: only the main stat rolls 40 or more.
   function types(slot,known,read=[]){
-    const order=slot==='胸針'?'':Object.keys(ROLLS[slot]||{}).join('');
-    const fits=[order,order.slice(0,2),order.slice(1),order.slice(1,2)].filter(seq=>
-      seq.length===known.length && known.every((type,i)=>(!type||type===seq[i]) &&
-        (!read[i]||values(slot,seq[i]).includes(read[i]))));
+    const fits=lists(slot,known.length).filter(list=>list.includes(MAIN[slot]) && list.every((type,i)=>
+      (!known[i]||type===known[i]) && (!read[i]||values(slot,type).includes(read[i]))));
     // Types in an order the slot never shows hold a misread one.
-    if(order && !fits.length)return known.map(()=>'');
-    return fits.length===1?[...fits[0]]:known;
+    if(slot && !fits.length)return known.map(()=>'');
+    return known.map((type,i)=>fits.length && fits.every(list=>list[i]===fits[0][i])?fits[0][i]:type);
   }
   // Crop with a small margin, scale to the model's 48 pixel height and
   // normalise to BGR planes. Plain arithmetic keeps every browser identical.
@@ -171,7 +171,7 @@ const GearRec=(()=>{
       // which keeps a first glyph such as 惡 from counting as hidden.
       let edge=0;
       while(edge<T && probs[edge*V]>.5 && probs[(T-1-edge)*V]>.5)edge++;
-      const hidden=kind==='digit' || kind==='value' || (kind==='skill' && edge>=4)?Infinity:4;
+      const hidden=kind==='value' || (kind==='skill' && edge>=4)?Infinity:4;
       const ranked=(ids||Object.keys(seqs)).map(id=>({id,score:ctc(logp,T,C,seqs[id],hidden)}))
         .sort((a,b)=>b.score-a.score);
       ranked.clipped=hidden!==Infinity && ranked[0].score-ctc(logp,T,C,seqs[ranked[0].id])>hidden;
@@ -223,20 +223,6 @@ const GearRec=(()=>{
     if(lead((await read(image,box,'medium'))(lang,'value'))<2)return '';
     return lead((await read(image,box,'contrast'))(lang,'value'))>=4?best:'';
   }
-  // A scrolling feather caption can show a whole digit but lose the %
-  // sign. Require a stable family, then read the digit alone against 0–9.
-  // Bars under 24 px high have not been checked.
-  async function featherTier(read,image,box,ranked,skills,ids){
-    if(!ranked.clipped || !ranked.tiers || box.h<24 ||
-       ranked[0].score-ranked[1].score<4)return '';
-    const id=ranked[0].id,percent=String(skills[id].percent);
-    if(percent.length!==1 || !skills[id]['zh-TW'].endsWith(percent+'％'))return '';
-    const retry=(await read(image,box,'medium'))('zh-TW','skill',ids);
-    if(retry[0].id!==id || retry[0].score-retry[1].score<4)return '';
-    const w=Math.round(box.h*.63);
-    const digit=(await read(image,{...box,x:box.x+box.w-w,w},'tight'))('en','digit');
-    return digit[0].score>=-1 && settle(digit)===percent?id:'';
-  }
   // Retry only ambiguous fields. A crop can hide a tier digit or a tag prefix,
   // so never resolve clipped text by voting between crops.
   async function resolve(read,image,box,lang,kind,ids,pattern){
@@ -267,25 +253,6 @@ const GearRec=(()=>{
     }
     return {id:confirmed?best:'',ranked};
   }
-  // Read a Traditional Chinese tag the glyph checks left open with three more
-  // crops. Crops share pixels and can repeat a mistake: on small plaques all
-  // three can put 電 ahead of a real 蟲, and one alone has settled 電 on a
-  // real 龍. So every crop must rank the tag first, two must settle it
-  // alone, and the plaque must fit it (fits, from the glyph checks). On 123
-  // resized or recompressed copies of the sample sets, one settling crop
-  // gave 11 plaques a wrong tag and two settling crops 3; each was a
-  // one-glyph tag on a plaque that did not fit it.
-  async function retryTag(read,image,box,ranked,fits){
-    if(ranked.clipped)return '';
-    const best=ranked[0].id;
-    let settled=0;
-    for(const variant of ['tight','medium','contrast']){
-      const r=(await read(image,box,variant))('zh-TW','tag');
-      if(r.clipped || r[0].id!==best)return '';
-      if(settle(r))settled++;
-    }
-    return settled>=2 && fits(best)?best:'';
-  }
-  return {fold,ctc,input,reader,settle,wary,near,values,slot,rankedSlot,types,retryValue,featherTier,resolve,retryTag};
+  return {STATS,fold,ctc,input,reader,settle,wary,near,values,slot,statRows,types,retryValue,resolve};
 })();
 if(typeof module!=='undefined')module.exports=GearRec;

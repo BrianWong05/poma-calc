@@ -10,7 +10,7 @@
 const fs=require('node:fs'),path=require('node:path'),{PNG}=require('pngjs');
 const names=require('../data/skill-gear-names.json');
 const {scanPanels}=require('../gear-pipeline')({
-  GearScan:require('../gear-scan'),GearOCR:require('../gear-ocr'),GearRec:require('../gear-rec'),
+  GearScan:require('../gear-scan'),GearOCR:require('../gear-ocr'),GearRec:require('../gear-rec'),GearDraw:require('../gear-draw'),
   names,bank:require('../data/gear-patterns.json'),read:require('./gear-reader.cjs')
 });
 const [,,file,variant='0',part='all',shard='1/1']=process.argv,data=JSON.parse(fs.readFileSync(file));
@@ -18,7 +18,11 @@ const steps=variant.split('+'),quality=steps.find(s=>/^q\d+$/.test(s))?.slice(1)
 const profile=name=>['-profile','/System/Library/ColorSync/Profiles/'+name+'.icc'];
 const edits=steps.flatMap(s=>s==='0' || /^q\d+$/.test(s)?[]:/^\d+$/.test(s)?['-resize',s+'x']:/^\d+%$/.test(s)?['-resize',s]:
   s==='p3'?['+profile','*',...profile('Display P3'),...profile('sRGB Profile')]:(()=>{throw Error('unknown variant '+s);})());
-const magick=(args,input)=>require('node:child_process').execFileSync('magick',args,{input,maxBuffer:256e6});
+// Reading from a pipe, magick now and then hangs without using any CPU.
+const magick=(args,input,tries=3)=>{
+  try{return require('node:child_process').execFileSync('magick',args,{input,maxBuffer:256e6,timeout:60000,killSignal:'SIGKILL'});}
+  catch(e){if(e.code!=='ETIMEDOUT' || tries<2)throw e;return magick(args,input,tries-1);}
+};
 function load(source){
   if(!edits.length && !quality && /\.png$/i.test(source))return fs.readFileSync(source);
   if(!quality)return magick([source,...edits,'png32:-']);
