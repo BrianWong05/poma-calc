@@ -96,8 +96,28 @@ test('team cards check what the patterns filled against the reader and the icon 
   assert.equal((await run(0,{colour:'r'}))[2],'r');
   assert.equal((await run(0,{colour:'r',type:'h'}))[2],'');
   assert.equal((await run(0,{colour:'h'}))[2],'');
+  // The Sp. Atk pattern needs the colour, the others do not.
+  assert.equal((await run(0,{colour:''}))[2],'');
+  assert.equal((await run(0,{colour:'',type:'d'}))[2],'d');
+  // A bracelet rolls 10 to 30 Defense.
+  assert.equal((await run(0,{slot:'手繩',colour:'d',type:'d',value:'30'}))[2],'d');
+  assert.equal((await run(0,{slot:'手繩',colour:'d',type:'d',value:'75'}))[2],'');
   // The patterns-only mode has no reader.
   assert.equal((await run(4,{mode:'off'}))[1],'水屬性招式威力提升2％');
+});
+test('a badly fitting tag on a small card neither replaces the pattern nor is re-read',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const id=text=>Object.keys(d.tags).find(k=>d.tags[k]['zh-TW']===text);
+  for(const [width,fit,expected] of [[300,3,['神奧','']],[300,1,['合眾','合眾']],[923,3,['合眾','合眾']]]){
+    let reads=0;
+    const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',
+      read:async()=>{reads++;return ()=>Object.assign([{id:id('合眾'),score:0},{id:id('神奧'),score:-5}],{fit});},
+      GearOCR:{...o,lines:()=>[]}});
+    const card={top:0,slot:'胸針',tags:[id('神奧'),'',null],stats:[null,null,null],skills:[null,null,null]};
+    const got=(await supplement(blank(width,220),{lang:'zh-TW',cards:[card]})).cards[0];
+    assert.deepEqual(got.tags.slice(0,2).map(t=>t && d.tags[t]['zh-TW']),expected,`${width} ${fit}`);
+    assert.equal(reads,2);
+  }
 });
 test('evenly spaced team cards are not taken for a cut feather screen',async()=>{
   const GearRec=require('../gear-rec'),image=blank(923,1400),warnings=[];

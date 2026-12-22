@@ -6,7 +6,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
   // gear detail dialog.
   async function readTag(image,box,lang,checked){
     const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-    if(id || lang!=='zh-TW' || !checked)return id;
+    // Re-reads of a plaque under 15 pixels high repeat the same mistake.
+    if(id || lang!=='zh-TW' || !checked || box.h<15)return id;
     return GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
       GearOCR.verifyKantoTag(image,box,ranked,names.tags) ||
       await GearRec.retryTag(read,image,box,ranked,tag=>{
@@ -32,7 +33,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
   // compression can turn one caption into another. A caption the reader
   // settles on wins.
   async function crossCheck(image,box,lang,kind,id,ids){
-    return box && GearRec.settle((await read(image,box))(lang,kind,ids)) || id;
+    return box && GearRec.settle((await read(image,box))(lang,kind,ids),kind==='tag' && box) || id;
   }
   async function supplement(image,result){
     const mode=getMode();

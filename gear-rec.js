@@ -176,7 +176,7 @@ const GearRec=(()=>{
       // captions scored -3.1 or worse per glyph and 7,398 of 7,407 right ones
       // -2.5 or better. Tags are left out: a right one can score far lower.
       // On bars under 15 pixels a worse fit also needs a longer lead.
-      const fit=-ranked[0].score/seqs[ranked[0].id].length;
+      const fit=ranked.fit=-ranked[0].score/seqs[ranked[0].id].length;
       ranked.poor=kind==='skill' && (fit>2.5 || (fit>1 && ranked[0].score-ranked[1].score<6*fit));
       ranked.tiers=kind==='skill' && ranked[0].id.slice(0,6)===ranked[1].id.slice(0,6);
       const [long,short]=ranked.slice(0,2).map(r=>seqs[r.id]),at=short.findIndex((c,i)=>c!==long[i]);
@@ -192,8 +192,13 @@ const GearRec=(()=>{
   // blank. So when the runner-up is the best caption without one glyph (Ｂ技
   // against 技) a small lead settles it: where the glyph is absent, the
   // longer caption trails by 10 or more.
-  function settle(ranked){
-    return !ranked.poor && ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
+  // On a tag plaque under 15 pixels high a caption that fits badly needs a
+  // longer lead too. On the sample screenshots at 150 to 360 pixels wide that
+  // left all 89 wrong tags open, and 598 of 6,199 right ones.
+  function settle(ranked,plaque){
+    const lead=ranked[0].score-ranked[1].score;
+    if(plaque?.h<15 && ranked.fit>2 && lead<4*ranked.fit)return '';
+    return !ranked.poor && lead>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
   }
   // Candidates still in contention when the caption is not settled.
   function near(ranked){
@@ -229,7 +234,7 @@ const GearRec=(()=>{
   async function resolve(read,image,box,lang,kind,ids,pattern){
     const run=async (variant,area=box)=>(await read(image,area,variant))(lang,kind,ids);
     const ranked=await run();
-    const id=settle(ranked);
+    const id=settle(ranked,kind==='tag' && box);
     if(id || ranked.poor || ranked.clipped || ranked.tiers)return {id,ranked};
     const best=ranked[0].id;
     const margin=ranked[0].score-ranked[1].score;

@@ -112,6 +112,26 @@ test('a skill caption that fits less well needs a longer lead',()=>{
   assert.equal(settle(1.5,8),'');
   assert.equal(settle(1.5,10),id);
 });
+test('a badly fitting tag on a small plaque needs a longer lead',async()=>{
+  const settle=(fit,lead,h)=>{
+    const ranked=[{id:'a',score:0},{id:'b',score:-lead}];
+    ranked.fit=fit;
+    return rec.settle(ranked,h && {h});
+  };
+  assert.equal(settle(2.1,8.3,14),'');
+  assert.equal(settle(2.1,8.5,14),'a');
+  assert.equal(settle(2,4,14),'a');
+  // Larger plaques and other fields keep the usual lead.
+  assert.equal(settle(6,4,15),'a');
+  assert.equal(settle(6,4),'a');
+  const ranked=setup('zh-TW')('合眾','tag');
+  assert.ok(Math.abs(ranked.fit)<.01);
+  for(const [kind,id] of [['tag',''],['value','a']]){
+    const row=[{id:'a',score:0},{id:'b',score:-5}];
+    row.fit=3;
+    assert.equal((await rec.resolve(async()=>()=>row,{height:99},{x:0,y:9,w:60,h:12},'zh-TW',kind)).id,id);
+  }
+});
 test('values are read whole, with or without the plus sign',()=>{
   assert.equal(rec.settle(setup('zh-TW')('+15','value')),'15');
   assert.equal(rec.settle(setup('en')('100','value')),'100');
