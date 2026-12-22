@@ -2250,12 +2250,12 @@ t('突圍花朵加農炮依選定目標特攻降幅給自己一次下次特殊�
   }
 });
 
-t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９」招式打倒對手才發動，範圍招式打倒兩隻也只發動一次', () => {
+t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９」寶可夢招式打倒對手才發動，範圍招式打倒兩隻也只發動一次，拍組招式打倒不算', () => {
   const spec = (cells, moveId, hp) => {
     const st = gridBattle('10119100000', cells);
     for (const e of Object.values(st.enemies)) { e.maxHp = Math.max(e.maxHp, hp); e.hp = hp; }
-    st.gauge = 6;
-    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    st.gauge = 6; st.syncCd = 0;
+    E.act(st, moveId === 'sync' ? { slot: 0, kind: 'sync', target: 'center' } : { slot: 0, kind: 'move', moveId, target: 'center' });
     return { spec: st.units[0].upNext.spec || 0, ko: Object.values(st.enemies).filter(e => e.ko).length };
   };
   const cell = [1011910043];
@@ -2271,6 +2271,31 @@ t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９
   const plainAll = spec([], 6045, 1), cellAll = spec(cell, 6045, 1);
   assert(cellAll.ko >= 2);
   assert.strictEqual(cellAll.spec - plainAll.spec, 2);
+  // 拍組招式打倒的不算（遊戲資料的條件是招式 u4=67 u8=2，以拍組招式打倒是 u8=3）
+  const plainSync = spec([], 'sync', 1), cellSync = spec(cell, 'sync', 1);
+  assert.strictEqual(cellSync.ko, 1);
+  assert.strictEqual(cellSync.spec - plainSync.spec, 0);
+});
+
+t('米可利（2024新春）：被動「打倒對手時賦予特殊增強(２)９」寶可夢招式打倒才發動，拍組極巨化招式打倒不算', () => {
+  const id = '10127400000';
+  const spec = (action, hp) => {
+    const st = battle(realPair(id), {
+      team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null],
+      pairs: { [id]: realPair(id) },
+      config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6, randomAssume: 'skip' },
+    });
+    for (const e of Object.values(st.enemies)) { e.maxHp = Math.max(e.maxHp, hp); e.hp = hp; }
+    E.act(st, { slot: 0, target: 'center', ...action });
+    return { spec: st.units[0].upNext.spec || 0, ko: Object.values(st.enemies).filter(e => e.ko).length };
+  };
+  const move = { kind: 'move', moveId: realPair(id).moves.find(m => m.group === 'move' && m.cat === 'spec' && m.power).id };
+  const koMove = spec(move, 1), hitMove = spec(move, 1e9);
+  assert.ok(koMove.ko >= 1 && hitMove.ko === 0);
+  assert.strictEqual(koMove.spec - hitMove.spec, 2);
+  const koMax = spec({ kind: 'max' }, 1), hitMax = spec({ kind: 'max' }, 1e9);
+  assert.ok(koMax.ko >= 1 && hitMax.ko === 0);
+  assert.strictEqual(koMax.spec - hitMax.spec, 0);
 });
 
 t('彼特（冠軍）：石盤「招式後賦予物理／特殊增強(１)Ｇ９」寶可夢招式和訓練家招式成功後，我方全體各 +1', () => {
