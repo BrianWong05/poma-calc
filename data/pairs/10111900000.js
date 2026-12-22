@@ -409,8 +409,7 @@
             {
               "scope": "sync",
               "stat": "def",
-              "perStage": 0.16666666666666666,
-              "cap": 1,
+              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
               "target": "enemy"
             }
           ]

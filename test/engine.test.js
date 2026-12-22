@@ -9928,4 +9928,50 @@ t('赤紅的鬥焰：場地變成電氣場地時延長 50 秒，其他場地不�
   assert.deepStrictEqual(setTerrain('grass'), ['grass', 0]);
 });
 
+t('依單一能力升幅／降幅的拍組招式加成：12 種技能都用官方逐階倍率（+17%、33%、50%、67%、84%、100%）', () => {
+  // PassiveSkillElement 16010501、16010601、16010701、16011301、16011501、16011601、16012201、16012801、16013601、16013801、16013901、16014401
+  const TABLE = [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], own = stat => ({ stat, target: undefined }), foe = stat => ({ stat, target: 'enemy' });
+  const SKILLS = {
+    '依攻擊升幅拍組招式↑': own('atk'), '依防禦升幅拍組招式↑': own('def'), '依特攻升幅拍組招式↑': own('spa'), '依特防升幅拍組招式↑': own('spd'),
+    '依速度升幅拍組招式↑': own('spe'), '依閃避率升幅拍組招式↑': own('eva'),
+    '依對手攻擊降幅拍組招式↑': foe('atk'), '依對手防禦降幅拍組招式↑': foe('def'), '依對手特攻降幅拍組招式威力↑': foe('spa'), '依對手特防降幅拍組招式↑': foe('spd'),
+    '依對手速度降幅拍組招式↑': foe('spe'), '依對手閃避率降幅拍組招式威力提升': foe('eva'),
+  };
+  const first = {};   // 每種技能第一格：下面實際算一次
+  for (const id of require('../data/pairs/order.json')) {
+    const p = realPair(id), named = p.grid.map(g => ({ name: g.name, cell: g.cell, power: g.effect && g.effect.power }));
+    for (const x of [...p.passives, ...(p.saPassive ? [p.saPassive] : []), ...named]) {
+      const want = SKILLS[x.name];
+      if (want) {
+        assert.deepStrictEqual(x.power.map(w => ({ scope: w.scope, stat: w.stat, target: w.target, who: w.who, cond: w.cond, byStage: w.byStage })),
+          [{ scope: 'sync', ...want, who: undefined, cond: undefined, byStage: TABLE }], `${id} ${x.cell || x.name}`);
+        if (x.cell) first[x.name] = first[x.name] || [id, x.cell];
+      }
+      for (const w of x.power || []) assert.ok(!(w.scope === 'sync' && w.perStage > 0.16 && w.perStage < 0.17), `${id} ${x.name}：還在用每階 1/6`);
+    }
+  }
+  assert.deepStrictEqual(Object.keys(first).sort(), Object.keys(SKILLS).sort());
+  for (const [name, [id, cell]] of Object.entries(first)) {
+    const { stat, target } = SKILLS[name], st = clearField(squad([id], { grid: [cell] })), { center, left } = st.enemies, me = st.units[0];
+    const at = n => {   // 看的那一方變 n 階（升幅是自己提升、降幅是目標降低），另一方和其他對手都反過來變，不應該影響
+      const sign = target ? -1 : 1;
+      (target ? center : me).stages[stat] = sign * n;
+      (target ? me : center).stages[stat] = sign * 6;
+      left.stages[stat] = -sign * 6;
+      return bonusOf(st, 0, 'sync', name);
+    };
+    // 7：模擬器的開場階數可以手動輸入超過 6 的數字，照 6 階算
+    assert.deepStrictEqual([-6, -1, 0, 1, 2, 3, 4, 5, 6, 7].map(at), [0, 0, 0, 17, 33, 50, 67, 84, 100, 100], `${id} ${name}`);
+    assert.strictEqual(bonusOf(st, 0, 'move', name), 0, name);
+  }
+  const all = clearField(squad(['10000800001'], { grid: [1000080124] }));   // 依對手特防降幅拍組招式↑：打對手全體時，每個對手看自己降低的階數
+  Object.entries({ left: -1, center: -5, right: 2 }).forEach(([pos, n]) => { all.enemies[pos].stages.spd = n; });
+  assert.deepStrictEqual(['left', 'center', 'right'].map(pos => {
+    const m = JSON.stringify(E.calcDamage(all, all.units[0], all.units[0].sync, pos, { forceCrit: false }).lines).match(/依對手特防降幅拍組招式↑ \+(\d+)%/);
+    return m ? +m[1] : 0;
+  }), [17, 84, 0]);
+  const sa = clearField(squad(['10091000000'], { sa: 5 }));   // 超覺醒「生於神和的求知之心」裡的依速度升幅拍組招式↑（16010501）
+  assert.deepStrictEqual([0, 1, 5, 6].map(n => { sa.units[0].stages.spe = n; return bonusOf(sa, 0, 'sync', '生於神和的求知之心'); }), [0, 17, 84, 100]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
