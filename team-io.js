@@ -15,6 +15,7 @@
     13010401: 'superduper1', 13010402: 'superduper2', 13010403: 'superduper3',
     13010601: 'critStrike1', 13010602: 'critStrike2', 13010603: 'critStrike3',
     15010101: 'headStart1', 15010301: 'adrenaline1',
+    13016303: 'weathered3', 17043701: 'supremeEntry',
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 

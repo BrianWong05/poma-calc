@@ -73603,6 +73603,24 @@
             ]
           }
         ]
+      },
+      {
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
+        "triggers": [
+          {
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
+            "do": [
+              {
+                "op": "gauge",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [
@@ -80338,6 +80356,24 @@
           }
         ],
         "key": "arcLucky15014501"
+      },
+      {
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
+        "triggers": [
+          {
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
+            "do": [
+              {
+                "op": "gauge",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [
@@ -93222,6 +93258,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -94597,6 +94652,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -100143,6 +100217,24 @@
           }
         ],
         "key": "arcLucky15014501"
+      },
+      {
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
+        "triggers": [
+          {
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
+            "do": [
+              {
+                "op": "gauge",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [
@@ -100421,6 +100513,36 @@
           }
         ],
         "notes": "沒有公布回復量，只寫進紀錄，不加 HP。"
+      },
+      {
+        "id": 99028801,
+        "name": "北上風格的款待",
+        "desc": "我方隊伍使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。我方隊伍使出拍組招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。",
+        "triggers": [
+          {
+            "on": "teamSync",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 20
+              },
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "phys",
+                "who": "allies"
+              },
+              {
+                "op": "upNext",
+                "n": 1,
+                "cat": "spec",
+                "who": "allies"
+              }
+            ]
+          }
+        ],
+        "notes": "拍組太晶化後取代「首次上場時草屬性拍組太晶化」的被動（MonsterVariation form 7 的 passive1Id）；開場即太晶化，所以一直有效。"
       }
     ],
     "saPassive": {
@@ -101495,6 +101617,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -113423,6 +113564,24 @@
           }
         ],
         "key": "arcLucky15014501"
+      },
+      {
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
+        "triggers": [
+          {
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
+            "do": [
+              {
+                "op": "gauge",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [
@@ -116927,31 +117086,22 @@
         "key": "arcLucky15014501"
       },
       {
-        "id": 15014501,
-        "name": "首次上場時＆首次拍組招式後計數加速１",
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。",
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "battleStart",
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
             "do": [
               {
-                "op": "syncCd",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
-            "first": true,
-            "do": [
-              {
-                "op": "syncCd",
-                "n": -1
+                "op": "gauge",
+                "n": 1
               }
             ]
           }
         ],
-        "key": "arcLucky15014501"
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [
@@ -118164,6 +118314,25 @@
         "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
         "notes": "「使出招式攻擊成功時，會回復我方全體拍組的ＨＰ」沒有公布回復量，未編碼。",
         "key": "arcLucky99048001"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -119409,6 +119578,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -120616,6 +120804,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -124298,6 +124505,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -125536,6 +125762,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -126948,6 +127193,24 @@
           }
         ],
         "key": "arcLucky15014501"
+      },
+      {
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
+        "triggers": [
+          {
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
+            "do": [
+              {
+                "op": "gauge",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [
@@ -129495,6 +129758,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -130894,6 +131176,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -135337,6 +135638,25 @@
           }
         ],
         "notes": "對手攻擊不會擊中要害：引擎不計我方受到的傷害。"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [
@@ -136771,6 +137091,25 @@
           }
         ],
         "key": "arcLucky17087201"
+      },
+      {
+        "id": 17087303,
+        "name": "首次上場時拍組招式增強Ｇ３",
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強３階段。",
+        "triggers": [
+          {
+            "on": "battleStart",
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "sync",
+                "n": 3
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky17087303"
       }
     ],
     "notes": [

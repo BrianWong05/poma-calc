@@ -1212,31 +1212,22 @@
         "key": "arcLucky15014501"
       },
       {
-        "id": 15014501,
-        "name": "首次上場時＆首次拍組招式後計數加速１",
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。",
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
         "triggers": [
           {
-            "on": "battleStart",
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
             "do": [
               {
-                "op": "syncCd",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterSync",
-            "first": true,
-            "do": [
-              {
-                "op": "syncCd",
-                "n": -1
+                "op": "gauge",
+                "n": 1
               }
             ]
           }
         ],
-        "key": "arcLucky15014501"
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [

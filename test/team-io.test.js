@@ -135,6 +135,10 @@ t('幸運技能編號對照的 key 都在引擎裡', () => {
   for (const [id, key] of Object.entries(T.LUCKY_ID)) assert.ok(E.LUCKY[key], `${id} → ${key}`);
 });
 
+t('通用幸運技能 Weathered Warrior 3 和 Supreme Entry 匯入後不再當作沒有', () => {
+  assert.deepStrictEqual([T.LUCKY_ID[13016303], T.LUCKY_ID[17043701]], ['weathered3', 'supremeEntry']);
+});
+
 t('匯入的培養可以直接交給引擎', () => {
   const s = T.parseImport(LINK.bea, PAIRS).team[0];
   const u = E.buildUnit(PAIRS[BEA], { gearPct: 0, gearSyncPct: 0, extra: {}, moves: [], ...s }, 1);

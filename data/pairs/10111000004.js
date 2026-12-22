@@ -1134,6 +1134,24 @@
           }
         ],
         "key": "arcLucky15014501"
+      },
+      {
+        "id": 12020109,
+        "name": "招式後招式計量槽增加９",
+        "desc": "招式成功時，會幫自己增加１條招式計量槽。",
+        "triggers": [
+          {
+            "on": "afterMoveOrTrainer",
+            "requireHit": true,
+            "do": [
+              {
+                "op": "gauge",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "key": "arcLucky12020109"
       }
     ],
     "notes": [
