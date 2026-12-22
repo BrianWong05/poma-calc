@@ -137,6 +137,9 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
           stat.type=misread?'r':'';
           if(!misread)continue;
         }
+        // Without a clear colour, 76 of 237 Sp. Atk patterns on small or
+        // compressed screenshots were another stat.
+        if(!colour && stat.type==='s')stat.type='';
         // Duplicate icons can result from a near match between the two blue tiles.
         if(!stat.type || card.stats.slice(0,i).some(prev=>prev?.type===stat.type)){
           const type=GearOCR.statIcon(image,card.top,i);
@@ -172,6 +175,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         }
         if(settled || !stat.value)stat.value=settled;
         else if(contradicted)stat.value='';
+        // The slot never rolls this value for this stat: the stat was misread.
+        if(rolls && stat.value && !rolls.includes(stat.value))stat.type='';
       }
       if(!card.slot)card.slot=GearRec.slot(shown);
     }

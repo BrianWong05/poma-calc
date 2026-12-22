@@ -103,6 +103,8 @@ const GearRec=(()=>{
     const order=slot==='胸針'?'':Object.keys(ROLLS[slot]||{}).join('');
     const fits=[order,order.slice(0,2),order.slice(1),order.slice(1,2)].filter(seq=>
       seq.length===known.length && known.every((type,i)=>!type||type===seq[i]));
+    // Types in an order the slot never shows hold a misread one.
+    if(order && !fits.length)return known.map(()=>'');
     return fits.length===1?[...fits[0]]:known;
   }
   // Crop with a small margin, scale to the model's 48 pixel height and

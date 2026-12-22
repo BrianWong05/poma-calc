@@ -75,22 +75,22 @@ test('team cards check what the patterns filled against the reader and the icon 
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   const image=blank(923,220),id=(kind,text)=>Object.keys(d[kind]).find(k=>d[kind][k]['zh-TW']===text);
   const ice=id('skills','冰屬性招式威力提升1％'),water=id('skills','水屬性招式威力提升2％');
-  const run=async(lead,{mode='zh-TW',colour='',type='s'}={})=>{
+  const run=async(lead,{mode='zh-TW',colour='s',type='s',slot='胸針',value='15'}={})=>{
     let reads=0;
     const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>mode,
       read:async()=>{reads++;return (lang,kind,ids)=>{
         if(kind==='tag')return [{id:id('tags','合眾'),score:0},{id:id('tags','神奧'),score:-lead}];
         if(kind==='skill'){assert.ok(ids.includes(ice) && ids.every(k=>!d.skills[k].isBest));return [{id:ice,score:0},{id:water,score:-lead}];}
-        return [{id:'15',score:0},{id:'75',score:-9}];
+        return [{id:value,score:0},{id:'90',score:-9}];
       };},
-      GearOCR:{...o,lines:()=>[],statIcon:()=>colour}});
-    const card={top:0,slot:'胸針',tags:[id('tags','神奧'),null,null],stats:[{type,value:'15'}],skills:[{id:water,orange:false}]};
+      GearOCR:{...o,lines:()=>[],statIcon:(source,top,i)=>i===1?colour:''}});
+    const card={top:0,slot,tags:[id('tags','神奧'),null,null],stats:[{type:'',value:''},{type,value}],skills:[{id:water,orange:false}]};
     const got=(await supplement(image,{lang:'zh-TW',cards:[card]})).cards[0];
-    return [d.tags[got.tags[0]]['zh-TW'],d.skills[got.skills[0].id]['zh-TW'],got.stats[0].type,reads];
+    return [d.tags[got.tags[0]]['zh-TW'],d.skills[got.skills[0].id]['zh-TW'],got.stats[1].type,reads];
   };
   // Only a caption the reader settles on replaces a pattern.
-  assert.deepEqual(await run(4),['合眾','冰屬性招式威力提升1％','s',3]);
-  assert.deepEqual(await run(3.9),['神奧','水屬性招式威力提升2％','s',3]);
+  assert.deepEqual(await run(4),['合眾','冰屬性招式威力提升1％','s',4]);
+  assert.deepEqual(await run(3.9),['神奧','水屬性招式威力提升2％','s',4]);
   // Sp. Def is what the pattern mistakes for Sp. Atk; any other clear
   // disagreement leaves the stat open.
   assert.equal((await run(0,{colour:'r'}))[2],'r');

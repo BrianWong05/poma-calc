@@ -172,11 +172,12 @@ test('the stat order of a bracelet or bandanna fills the types left open',()=>{
   assert.deepEqual(rec.types('領巾',['s','']),['s','r']);
   assert.deepEqual(rec.types('領巾',['','s']),['h','s']);
   assert.deepEqual(rec.types('手繩',['']),['a']);
-  // Two stats can start with HP or not, a pin has no fixed order, and a
-  // known stat that does not fit is left alone.
+  // Two stats can start with HP or not, and a pin has no fixed order.
   assert.deepEqual(rec.types('手繩',['','']),['','']);
   assert.deepEqual(rec.types('胸針',['h','']),['h','']);
-  assert.deepEqual(rec.types('手繩',['s','','']),['s','','']);
+  // One stat out of order was misread, and it is not known which.
+  assert.deepEqual(rec.types('手繩',['h','s','']),['','','']);
+  assert.deepEqual(rec.types('手繩',['d']),['']);
   assert.deepEqual(rec.types('',['h','']),['h','']);
 });
 test('one glyph more than the runner-up settles on a small lead',()=>{
