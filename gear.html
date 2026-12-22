@@ -471,7 +471,7 @@ function buildFields(base, i, t, pair) {
   const set = (k, v) => { slotForEdit(base, i)[k] = v; };
   const pick = (k, v) => { set(k, v); edit(); };
   const potMax = E.potentialMax(pair, t);
-  const lucky = [['', '沒有幸運技能'], ...Object.entries(E.LUCKY).filter(e => e[1]).map(([k, v]) => [k, shortName(v.name)]), ...(pair.luckyExclusive || []).map(l => [l.key, '專屬：' + l.name])];
+  const lucky = [['', '沒有幸運技能'], ...E.luckyMenu(pair, shortName)];
   return [
     moveLevelPicker(h, `b-move-level-${i}`, t.moveLevel, SLOT_ZH[i], v => pick('moveLevel', v)),
     pair.saPassive && awakeningLevelPicker(h, `b-awakening-level-${i}`, t.sa, SLOT_ZH[i], v => pick('sa', v)),

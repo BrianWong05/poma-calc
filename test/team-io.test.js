@@ -131,12 +131,24 @@ t('看不懂的輸入：給看得懂的錯誤', () => {
   err(T.encodeTeam('x', [null, null, null], PAIRS).slice(0, 20), /隊伍代碼不完整/);
 });
 
-t('幸運技能編號對照的 key 都在引擎裡', () => {
-  for (const [id, key] of Object.entries(T.LUCKY_ID)) assert.ok(E.LUCKY[key], `${id} → ${key}`);
+t('引擎收錄的通用幸運技能，匯入時都認得', () => {
+  const generic = Object.entries(E.LUCKY).filter(([, x]) => x);
+  assert.strictEqual(new Set(generic.map(([, x]) => x.id)).size, generic.length, '編號不能重複');
+  for (const [key, x] of generic) assert.deepStrictEqual([x.key, T.LUCKY_ID[x.id]], [key, key]);
 });
 
-t('通用幸運技能 Weathered Warrior 3 和 Supreme Entry 匯入後不再當作沒有', () => {
-  assert.deepStrictEqual([T.LUCKY_ID[13016303], T.LUCKY_ID[17043701]], ['weathered3', 'supremeEntry']);
+t('通用幸運技能的編號：匯入後不再當作沒有', () => {
+  const want = {
+    13010403: 'superduper3', 13010603: 'critStrike3', 13016403: 'superPowered3', 13016303: 'weathered3', 15010101: 'headStart1', 15010301: 'adrenaline1', 17043701: 'supremeEntry',
+    13010102: 'powerReserves2', 13010203: 'surgingSand3', 13010303: 'gritty3', 13010503: 'powerFlux3', 12020102: 'moveGaugeRefresh2', 12020404: 'revengeBoost4',
+    18045102: 'grandEntry2', 18045902: 'fierceEntry2', 18045602: 'sentryEntry2', 18046602: 'wiseEntry2', 18041802: 'speedyEntry2', 18041901: 'sharpEntry1', 18090102: 'pinpointEntry2',
+    18040602: 'madStrength2', 18097902: 'wittyHit2', 18040702: 'defenseCrush2', 18046402: 'mindGames2', 18040502: 'fastTrack2', 18040802: 'stoic2',
+    18020101: 'headstrong', 18020201: 'unbending', 18020301: 'dauntless', 18020401: 'stalwart', 18020501: 'haste',
+    17010101: 'antitoxin', 17010201: 'flameproof', 17010301: 'lithe', 17010401: 'antifreeze', 17010801: 'unflappable', 17011201: 'interferenceImmunity', 17011701: 'statusImmunity',
+  };
+  for (const [id, key] of Object.entries(want)) assert.strictEqual(T.LUCKY_ID[id], key, id);
+  const r = T.parseImport('?data=' + pack([snap({ cookie: 18045102 })]), PAIRS);
+  assert.deepStrictEqual([r.team.find(Boolean).lucky, r.notes.filter(n => n.includes('幸運技能'))], ['grandEntry2', []]);
 });
 
 t('匯入的培養可以直接交給引擎', () => {
