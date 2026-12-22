@@ -119,6 +119,8 @@ const { pathToFileURL } = require('node:url');
       await p.getByText('不要發動「太晶化的甲殼」').click();
       assert.deepEqual(await p.evaluate(() => S.allies[0]), { hpPct: 40, hpDropUsed: true });
       assert.equal(await p.getByText('被動發動後').count(), 0);
+      await open('10015900000');
+      assert.match(await p.getByText('被動發動後').textContent(), /，下次物理招式威力增強 \+2 階$/);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px workflow passed');

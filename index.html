@@ -1519,7 +1519,7 @@ function allyCard(R, i) {
       return names ? chk(`ally:${i}:${k}`, [changedDot(!!o[k]), label + names], !!o[k], v => { o[k] = v; }) : null;
     }),
     b.hpResult
-      ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), b.hpResult.spec ? `，下次特殊招式威力增強 +${b.hpResult.spec} 階` : null) : null,
+      ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), [['phys', '物理'], ['spec', '特殊']].map(([k, t]) => b.hpResult[k] ? `，下次${t}招式威力增強 +${b.hpResult[k]} 階` : null)) : null,
     chk(`ally:${i}:ko`, [changedDot(!!o.ko || o.hpPct === 0), '行動前已瀕死'], !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
     h('div', { class: 'chips' }, h('span', { class: 'chip' }, typeLabel(pair.type)), h('span', { class: 'chip' }, PairPicker.roleIcon(h, pair.role, E.ROLE_ZH[pair.role])), pair.exRole ? h('span', { class: 'chip' }, 'EX', PairPicker.exRoleIcon(h, pair.exRole, E.ROLE_ZH[pair.exRole])) : null),
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),

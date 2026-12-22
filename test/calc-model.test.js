@@ -1014,7 +1014,7 @@ const openHp = (ids, allies, grids = {}) => M.run(ctx({
 t('開場 HP：首次危機的回復算在內，勾「開場前已觸發」就照輸入的 HP', () => {
   const id = '10003900000', cell = require('../data/pairs/' + id + '.js').grid.find(c => c.name === '首次危機時ＨＰ回復４').cell;
   const run = a => { const r = openHp([id], [a], { [id]: [cell] }); return [r.units[0].hpPct, r.base.allies[0].hpResult]; };
-  assert.deepStrictEqual(run({ hpPct: 20 }), [60, { hp: 60, spec: 0 }]);
+  assert.deepStrictEqual(run({ hpPct: 20 }), [60, { hp: 60, phys: 0, spec: 0 }]);
   assert.deepStrictEqual(run({ hpPct: 20, pinchUsed: true }), [20, undefined]);
   assert.deepStrictEqual(run({ hpPct: 34 }), [34, undefined]);
 });
@@ -1058,6 +1058,11 @@ t('「剩下一半以下時」消耗次數的回復：每次輸入的 HP 降到�
   const hp = r => [r.base.allies[0].hpResult?.hp, ...r.steps.map(s => s.actingHpPct)];
   assert.deepStrictEqual(hp(run({})), [100, 90, 20, 10]);   // 傷藥 2 次：開場一次、第 1 筆一次
   assert.deepStrictEqual(hp(run({ hpDropUsed: true })), [undefined, 30, 20, 10]);
+});
+
+t('開場 HP：被動同時提高的下次物理、特殊招式威力都列出來', () => {
+  const run = id => openHp([id], [{ hpPct: 40 }]).base.allies[0].hpResult;
+  assert.deepStrictEqual(['10015900000', '10122900000', '10123900000'].map(run).map(r => [r.phys, r.spec]), [[2, 0], [2, 0], [0, 2]]);   // 小剛、小陽、美月
 });
 
 t('自己陷入危機時才封印的同步招式（阿爾套裝可爾妮）：提示尚未開放，傷害照算', () => {
