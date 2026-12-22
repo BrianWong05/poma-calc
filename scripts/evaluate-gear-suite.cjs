@@ -16,9 +16,9 @@ if(!['tune','holdout','all'].includes(part) || !out){
 // Feather screens are 1290 px wide phone captures, team cards 600-700 px
 // Mac captures. Smaller widths stand for other phones and resized uploads,
 // JPEG qualities for messaging apps, p3 for wide-gamut captures converted by
-// an image editor. The last four sets were all looked at while choosing
+// an image editor. The last five sets were all looked at while choosing
 // thresholds, so their holdout part is not unseen.
-const EDITED=['0','125%','84%','72%','60%','q50','80%+q40','p3'];
+const EDITED=['0','125%','84%','72%','60%','360','q50','80%+q40','p3'];
 const SETS=[
   ['zh-20261221b/verified-feather.json',[0,1170,828,740,640,540]],
   ['zh-20261221/verified-feather.json',[0,828,740,640,530]],
@@ -26,6 +26,7 @@ const SETS=[
   ['chinese/verified-fields.json',EDITED],
   ['english/verified-fields.json',EDITED],
   ['web/verified-fields.json',EDITED],
+  ['web2-20261222/verified-fields.json',EDITED],
 ];
 const PARTS=8;
 fs.mkdirSync(out,{recursive:true});
