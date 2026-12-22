@@ -161,6 +161,12 @@
         "noSpread": true,
         "sureHitIf": "rain",
         "requiresRaisedStat": "spa",
+        "onUse": [
+          {
+            "op": "guardField",
+            "kind": "crit"
+          }
+        ],
         "onHit": [
           {
             "op": "stat",
@@ -174,7 +180,7 @@
             "kind": "confusion"
           }
         ],
-        "notes": "開放條件「自己的特攻處於提高狀態時」、封印條件「自己的特攻未處於提高狀態時」以 requiresRaisedStat: spa 表示（特攻階段大於 0 才能使用）。「當天氣為下雨時，攻擊必定會命中」以 sureHitIf 表示。「讓我方場地變成要害防禦狀態」只影響我方受到的攻擊，不影響輸出，未模擬。"
+        "notes": "開放條件「自己的特攻處於提高狀態時」、封印條件「自己的特攻未處於提高狀態時」以 requiresRaisedStat: spa 表示（特攻階段大於 0 才能使用）。「當天氣為下雨時，攻擊必定會命中」以 sureHitIf 表示。「讓我方場地變成要害防禦狀態」放在 onUse，沒打中也會設定（判斷，見 FORMAT.md 的 reductionField）。"
       },
       {
         "id": 10048,
@@ -1155,7 +1161,7 @@
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 場地型、EX體系 輔助型（PoMaTools meta.role 5、exRole 2）。首次推出日期 2025-09-05 取自 PoMaTools 的 _startDate（1757052000000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
       "形態：Monster 的 MonsterBase 形態 50003（化身形態）；MonsterVariation 沒有這隻的形態變化資料，formPassiveId 為 0，引擎只有起始形態可編碼。",
       "「把你吹飛！」的目標是我方單體（AllySingle），各效果的對象依官方文本「我方」編成 allyTarget。「絕佳強化」是 Move.user 為 Pokemon、u3＝2 的道具（group item）。",
-      "「枯葉風暴・嚴冬」的開放條件「自己的特攻處於提高狀態時」以 requiresRaisedStat 表示；「讓我方場地變成要害防禦狀態」未模擬（只影響我方受傷）。",
+      "「枯葉風暴・嚴冬」的開放條件「自己的特攻處於提高狀態時」以 requiresRaisedStat 表示。",
       "被動「對戰愛好者掀起的旋風」的「首次使出招式攻擊成功時變成ＥＸ藍天領域」編為 afterAttackHit first 設定 flying 的 EX 領域（EX 領域 ×3 的威力加成由引擎決定）。「命中時招式計量槽增加９」依引擎既有慣例編為 afterAttackHit 計量槽 +1。",
       "「依特攻升幅威力提升」依官方效果資料 13014901，招式每階 +5%、最多 +30%。「依對手速度降幅拍組招式↑」依官方效果資料 16011301 逐階計算。",
       "「枯葉風暴：下降機率提升１」依官方效果資料編成 ×２（枯葉風暴降低速度 30% → 60%）。",

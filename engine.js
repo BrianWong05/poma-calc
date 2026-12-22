@@ -347,7 +347,7 @@
       foeSyncPending: 0,
       foeSyncBuff: 0,   // 對手的氣魄：對手每使出 1 次拍組招式 +1
       foeActs: [],
-      field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false, oppNoRaise: null, physDR: null, specDR: null },
+      field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false, oppNoRaise: null, critGuard: null, statusGuard: null, physDR: null, specDR: null },
       units: [],
       enemies,
       log: [],
@@ -819,6 +819,7 @@
   // 隨機追加效果清單抽到的那一組，寫成看得懂的字；有認不得的效果就回傳 null
   const WHO_ZH = { self: '自己', allies: '我方全體', hitTargets: '對手', target: '對手', opps: '對手全體' };
   const UP_ZH = { phys: '物理', spec: '特殊', sync: '拍組' };
+  const GUARD_ZH = { crit: '要害防禦', status: '異常狀態防禦' };
   function groupText(g) {
     if (!g.length) return '沒有效果';
     const parts = g.map(ef => ef.op === 'stat' ? `${WHO_ZH[ef.who] || ''}${STAT_ZH[ef.stat]}${ef.n > 0 ? '+' : ''}${ef.n}`
@@ -832,6 +833,7 @@
                   : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%`
                     : ef.op === 'gaugeAccelField' ? '我方場地變成招式計量槽加速狀態'
                       : ef.op === 'statGuardField' ? '我方場地變成能力下降防禦狀態'
+                        : ef.op === 'guardField' ? `我方場地變成${GUARD_ZH[ef.kind]}狀態`
                         : ef.op === 'reductionField' ? `我方場地變成減輕${UP_ZH[ef.cat]}傷害狀態`
                           : ef.op === 'note' ? ef.text : null);
     return parts.every(Boolean) ? parts.join('、') : null;
@@ -962,7 +964,7 @@
         ef = { ...ef, n };
       }
       if (ef.byOwnDrop && !effN(state, ef, actor, ctx)) continue;   // 自己這項能力沒有降低：沒有效果，也不寫紀錄
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', reductionField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', guardField: 'other', reductionField: 'other', noRaiseField: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -1125,6 +1127,15 @@
         case 'statusReflectField': {
           state.field.statusReflect = { until: state.t + state.cfg.fieldSec };
           note(state, `${src}我方場地變成異常狀態反彈狀態`);
+          break;
+        }
+        // 我方場地變成要害防禦／異常狀態防禦狀態（critGuard／statusGuard）：異常狀態防禦擋下對手給的異常狀態（hitUs）；
+        // 要害防禦只給條件用，引擎不算我方受到的傷害。已經是這個狀態時留下剩餘時間較長的那一個（照 PasioNavi）
+        case 'guardField': {
+          const key = ef.kind + 'Guard';
+          const sec = state.cfg.fieldSec + fieldExt(state, key);
+          if (!(state.field[key]?.until >= state.t + sec)) state.field[key] = { until: state.t + sec };
+          note(state, `${src}我方場地變成${GUARD_ZH[ef.kind]}狀態（${secText(state.field[key].until - state.t)}）`);
           break;
         }
         // 我方場地變成減輕物理／特殊傷害狀態：引擎不算我方受到的傷害，只給條件用（physDR／specDR）。
@@ -1426,9 +1437,8 @@
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
       case 'physDR': case 'specDR': return state.field[c.k]?.until > state.t;
-      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這五種，
-      // 要害防禦、異常狀態防禦等狀態沒有記錄，只靠它們的時候算不到
-      case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'statusReflect', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
+      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這七種
+      case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'statusReflect', 'critGuard', 'statusGuard', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
       case 'anyField': return [state.field.weather, state.field.terrain, state.field.zone].some(f => liveField(state, f));
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
@@ -2643,6 +2653,9 @@
       if (usImmune(state, u, k)) return `${u.name}不會陷入${STATUS_ZH[k]}`;
       if (usLive(u, state.t).includes(k)) return null;
       if (fam === 'abnormal' && usLive(u, state.t).some(x => ABNORMAL.includes(x))) return null;   // 已經有異常狀態就不會再中別的
+      // 我方場地的異常狀態防禦狀態：只擋對手給的異常狀態，畏縮、混亂、束縛不擋（照 PasioNavi）。
+      // 自己造成的不擋、比異常狀態反彈先處理（中不了的不反彈），沒有資料，是推測
+      if (foe && fam === 'abnormal' && state.field.statusGuard?.until > state.t) return `異常狀態防禦狀態：${u.name}不會陷入${STATUS_ZH[k]}`;
       // 我方場地的異常狀態反彈狀態：這一組中得了的異常狀態（不免疫、還沒有異常狀態）不會陷入，改由出招的對手陷入；
       // 中不了的不反彈（使用者決定）。畏縮、混亂、束縛不算
       if (foe && fam === 'abnormal' && state.field.statusReflect?.until > state.t) return `異常狀態反彈狀態：${reflectStatus(state, foe, k)}`;
@@ -2890,6 +2903,10 @@
     if (f.statGuard && state.t >= f.statGuard.until) { note(state, '能力下降防禦狀態結束了'); f.statGuard = null; }
     if (f.statusReflect && state.t >= f.statusReflect.until) { note(state, '異常狀態反彈狀態結束了'); f.statusReflect = null; }
     if (f.oppNoRaise && state.t >= f.oppNoRaise.until) { note(state, '對手場地的能力無法提升狀態結束了'); f.oppNoRaise = null; }
+    for (const kind of ['crit', 'status']) {
+      const key = kind + 'Guard';
+      if (f[key] && state.t >= f[key].until) { note(state, `我方場地的${GUARD_ZH[kind]}狀態結束了`); f[key] = null; }
+    }
     for (const cat of ['phys', 'spec']) {
       const key = cat + 'DR';
       if (f[key] && state.t >= f[key].until) { note(state, `我方場地的減輕${UP_ZH[cat]}傷害狀態結束了`); f[key] = null; }

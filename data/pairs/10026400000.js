@@ -172,6 +172,10 @@
         "target": "field",
         "onUse": [
           {
+            "op": "guardField",
+            "kind": "crit"
+          },
+          {
             "op": "gaugeAccelField"
           },
           {
@@ -205,7 +209,7 @@
             }
           }
         ],
-        "notes": "「讓我方場地變成要害防禦狀態」引擎沒有對應機制，未模擬。選擇此招式時依自己的「招式計量槽填充」剩餘次數換場地：剩２次青草場地、剩１次精神場地、剩０次電氣場地，以 usesLeft 條件編碼；場地持續時間用引擎預設。"
+        "notes": "選擇此招式時依自己的「招式計量槽填充」剩餘次數換場地：剩２次青草場地、剩１次精神場地、剩０次電氣場地，以 usesLeft 條件編碼；場地持續時間用引擎預設。"
       }
     ],
     "sync": {
@@ -1247,7 +1251,7 @@
       "Trainer 表 role 3、exRole：Trainer 表沒有 exRole／EX 欄位，採 PoMaTools meta.exRole 2（這組拍組在 v2.70 之後才有 EX 體系；exRoleDate 2026-07-07）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role tech、exRole support。",
       "分類 seasonal：Trainer 表 exclusivity 是 3、scoutMethod 是 1，和 PoMaTools meta.exclusivity 3 一致。首次推出日期 2022-12-16 取自 PoMaTools sync_meta_list 的 meta._startDate（UTC 06:00，2022-12-16 06:00:00Z），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化或超覺醒資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive、megaScale 皆無。",
-      "要嗨翻天囉！：選擇此招式時依「招式計量槽填充」的剩餘次數換場地（２次青草、１次精神、０次電氣），並讓場地變成招式計量槽加速狀態（gaugeAccelField）；「要害防禦狀態」引擎沒有對應機制，未模擬。",
+      "要嗨翻天囉！：選擇此招式時依「招式計量槽填充」的剩餘次數換場地（２次青草、１次精神、０次電氣），並讓我方場地變成要害防禦狀態（guardField）和招式計量槽加速狀態（gaugeAccelField）。",
       "拍組招式「讓你幸福個夠之一般衝擊」只有在場地變化時提高威力，資料表沒有倍率：以 anyTerrain 條件、×2（既有拍組檔對無明確倍率的條件威力的慣例）編成 powerIf，這是推測。石盤「場地變化時拍組招式威力提升９」同樣依 anyTerrain，依官方效果資料是 +90%。兩者的官方日文都是「フィールドが変化しているときだけ」（英文 「when a terrain is in effect」），指場上有場地的期間，包含已經存在的場地。",
       "機率效果：頭錘畏縮（30%）、石盤「招式後招式計量槽增加３」（40%）、「對手中招後賦予混亂４」（50%）、「招式後招式次數回復２」（30%）都依「有機率的追加效果」設定（預設當作沒發生）。「妨害機率提升１」依官方效果資料（statusChanceMultiplier = 2，頭錘畏縮 30% 變 60%）。",
       "沒有模擬的被動：青草／精神／電氣場地時ＨＰ回復１（HP 回復不影響輸出）、木角的吸取 HP。石盤「首次拍組招式後招式次數回復１」沒有指明是哪一招，有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）。",
