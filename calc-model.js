@@ -52,7 +52,7 @@
     const strike = (u.slot.ex6 && /^strike/.test(u.role)) || (u.slot.exRole && /^strike/.test(u.exRole || ''));
     return out.map(o => {
       const attack = o.move.cat === 'phys' || o.move.cat === 'spec';
-      const all = o.move.target === 'oppAll' || (o.kind === 'max' && u.passives.some(p => p.maxTargetsAll)) || (o.kind === 'sync' && strike) || (attack && E.targetsAllByPassive(u, o.move));
+      const all = o.move.target === 'oppAll' || (o.kind === 'max' && u.passives.some(p => p.maxTargetsAll)) || (o.kind === 'sync' && strike) || E.targetsAllByPassive(u, o.move);
       return { ...o, name: o.move.name, group: GROUP_ZH[o.move.group] || '招式', attack, canMiss: o.kind === 'move' && o.move.acc > 0 && (attack || o.move.target === 'oppAll' || o.move.target === 'opp1') && !u.passives.some(p => p.sureHit), pickFoe: o.move.target === 'opp1' && !all, pickAlly: o.move.target === 'ally1' };
     });
   }
