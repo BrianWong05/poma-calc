@@ -244,7 +244,8 @@
           "paralysis",
           "burn"
         ],
-        "notes": "以 syncStatus 表示：對手的招式或被動讓自己陷入這 4 種狀態時，出招的對手也陷入同一種（對手免疫、無效化或已經有異常狀態時不會）；我方自己造成的不算（PoMaTools、PasioNavi 線上拍組資料 mirrors_trigger_status、100% 一致，2026-12-20 核對）。陷入後馬上解除（cureFirst）的也算陷入過，兩站都沒寫，是推測。"
+        "syncStatusIf": "notMega",
+        "notes": "以 syncStatus 表示：對手的招式或被動讓自己陷入這 4 種狀態時，出招的對手也陷入同一種（對手免疫、無效化或已經有異常狀態時不會）；我方自己造成的不算（PoMaTools、PasioNavi 線上拍組資料 mirrors_trigger_status、100% 一致，2026-12-20 核對）。陷入後馬上解除（cureFirst）的也算陷入過，兩站都沒寫，是推測。超級進化後換成「妖精屬性威力提升５」（MonsterVariation form 1 的 passive3Id），所以只在超級進化前有效。"
       },
       {
         "id": 13014405,

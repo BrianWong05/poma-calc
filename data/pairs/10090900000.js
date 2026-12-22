@@ -321,6 +321,7 @@
         "triggers": [
           {
             "on": "hitByMove",
+            "if": "notMega",
             "do": [
               {
                 "op": "healMaxHp",
@@ -330,7 +331,26 @@
             ]
           }
         ],
-        "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
+        "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。超級進化後換成「被攻擊時ＨＰ回復Ｇ９」，所以只在超級進化前有效。"
+      },
+      {
+        "id": 11011109,
+        "name": "被攻擊時ＨＰ回復Ｇ９",
+        "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。",
+        "triggers": [
+          {
+            "on": "hitByMove",
+            "if": "mega",
+            "do": [
+              {
+                "op": "healMaxHp",
+                "who": "allies",
+                "percent": 6.25
+              }
+            ]
+          }
+        ],
+        "notes": "只有超級進化後才有（MonsterVariation form 1 的 passive5Id）。說明沒有寫回復多少；最大 HP 的 6.25%（1/16）是 PasioNavi 同一個技能（11011109）的數值，沒有在遊戲裡實測。"
       }
     ],
     "saPassive": null,
