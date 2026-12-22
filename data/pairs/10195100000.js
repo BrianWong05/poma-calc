@@ -304,7 +304,7 @@
           }
         ],
         "damageMultiplier": { "cat": "phys", "value": 1.2 },
-        "notes": "「增加對手受到物理招式、物理拍組招式或物理拍組極巨化招式攻擊時造成的傷害」：遊戲資料沒有倍率。PoMaTools（DamageMultiplier 0.2，套用全隊）和 PasioNavi 線上拍組資料（independent_damage_multiplier，all_allies，給予傷害，寶可夢／拍組／拍組極巨化招式 ×1.2）一致（2026-12-19 核對）：自己在場上時，我方全體的物理攻擊傷害另外 ×1.2，不和威力加成相加。被動的物理追加傷害也乘：PasioNavi 把追加傷害當寶可夢招式（p）算，所以也套上；沒有實機驗證。"
+        "notes": "「增加對手受到物理招式、物理拍組招式或物理拍組極巨化招式攻擊時造成的傷害」：官方效果資料 13086401 是 +20%。PoMaTools（DamageMultiplier 0.2，套用全隊）和 PasioNavi 線上拍組資料（independent_damage_multiplier，all_allies，給予傷害，寶可夢／拍組／拍組極巨化招式 ×1.2）一致（2026-12-19 核對）：自己在場上時，我方全體的物理攻擊傷害另外 ×1.2，不和威力加成相加。被動的物理追加傷害也乘：PasioNavi 把追加傷害當寶可夢招式（p）算，所以也套上；沒有實機驗證。"
       }
     ],
     "saPassive": {

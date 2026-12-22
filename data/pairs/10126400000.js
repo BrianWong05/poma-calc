@@ -844,7 +844,7 @@
               "byOwnHp": true
             }
           ],
-          "notes": "「自己所剩ＨＰ的比例越高，招式的威力就提高得越多」：HP 全滿時 +15%（等級 ３ × 5%），HP 超過 50% 加一半，34%～50% 加四分之一，不到 34% 不加。依據：Bulbapedia（HP Advantage）、brybry-pokemas-enhancer 和 PoMaTools 一致，遊戲資料沒有數字。只加寶可夢招式（含同步招式）。"
+          "notes": "「自己所剩ＨＰ的比例越高，招式的威力就提高得越多」：HP 全滿時 +15%（等級 ３ × 5%），HP 超過 50% 加一半，34%～50% 加四分之一，不到 34% 不加。依據：Bulbapedia（HP Advantage）、brybry-pokemas-enhancer 和 PoMaTools 一致；官方效果資料 13011003 三段是 +15%／+8%／+4%。只加寶可夢招式（含同步招式）。"
         },
         "encoded": true,
         "desc": "自己所剩ＨＰ的比例越高，招式的威力就提高得越多。"

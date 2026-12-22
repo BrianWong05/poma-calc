@@ -1038,7 +1038,7 @@
         "effect": {
           "statusChanceMultiplier": 2,
           "statusFamily": "abnormal",
-          "notes": "資料表未提供倍率，依「階級＋1」推測為 ×2。"
+          "notes": "依官方效果資料 22010101，成功率變成 2 倍。"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"

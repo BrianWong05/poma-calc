@@ -322,7 +322,8 @@
             "value": 0.5
           }
         ],
-        "alwaysCritScope": "moveAndSync"
+        "alwaysCritScope": "moveAndSync",
+        "notes": "「會多使用１條招式計量槽，並提高招式的威力」：遊戲資料沒有倍率數字，威力 +50% 是估算；多用的計量槽以 gaugeCostDown: −1 表示。"
       },
       {
         "id": 99026601,
