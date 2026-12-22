@@ -145,14 +145,14 @@ const GearScan = (() => {
         const i = (y * width + x) * 4;
         if (data[i] > 75 && data[i] < (pale?200:175) && data[i+1] > 198 && data[i+2] > 170 && data[i+2] < 235) count++;
       }
-      return count * 3 > width * .45;
+      return count * 3 > width * .4;
     });
     for (let y = 0; y < height; y++) {
       if (!strip[y] || strip[y-1] || y + 198 * scale >= height || (cards.length && y - cards.at(-1) <= 205 * scale)) continue;
       // The rim of a title bar can blend into one mint-like row 6 units above
-      // the edge itself.
-      const next = Math.ceil(4*scale);
-      if (!strip.slice(y+1,y+next).includes(true) && strip.slice(y+next,y+2*next).includes(true)) continue;
+      // the edge itself, which is thicker.
+      const next = Math.ceil(4*scale), edge = strip.indexOf(true,y+1);
+      if (edge >= y+next && edge < y+2*next && strip[edge+1]) continue;
       if (upperEdge(y)) cards.push(y);
     }
     // Keep the original mint-strip alignment when the two methods agree.

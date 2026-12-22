@@ -72,6 +72,25 @@ test('a mint-like row where a title bar begins is not a mint edge', () => {
   }
   assert.deepEqual(scan.locate(image),[40,330]);
 });
+test('a stray mint row below the edge does not hide the edge', () => {
+  // On small screenshots the edge is one row thick and a second row can follow.
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  for(const top of [40,330]){
+    mintCard(image,top,{edges:[50]});
+    for(const y of [top,top+5])for(let x=235;x<879;x++)image.data.set([144,233,214,255],4*(y*width+x));
+  }
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('a mint edge partly hidden by compression still locates its card', () => {
+  for(const [share,tops] of [[.43,[40,330]],[.37,[]]]){
+    const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+    for(const top of [40,330]){
+      mintCard(image,top,{edges:[]});
+      for(let y=top;y<top+6;y++)for(let x=235;x<235+width*share;x++)image.data.set([144,233,214,255],4*(y*width+x));
+    }
+    assert.deepEqual(scan.locate(image),tops,String(share));
+  }
+});
 test('the lower mint edge alone does not make a card one row too low', () => {
   const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
   mintCard(image,40,{edges:[50]});
