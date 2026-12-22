@@ -302,11 +302,11 @@
     // 先退場、再一次設定三組的 HP：輸入的是被動回復之前的 HP，和拍組的順序無關
     E.faintAllies(st, alliesIn.flatMap((a, i) => a && startsFainted(a) ? [i] : []));
     const openHp = st.units.flatMap((u, i) => u && !u.ko && Number.isFinite(alliesIn[i]?.hpPct) ? [[u, alliesIn[i].hpPct]] : []);
-    const openSpec = st.units.map(u => u && u.upNext.spec);
+    const openUp = st.units.map(u => u && { ...u.upNext });
     E.setAlliesHp(st, openHp);
     for (const [u, typed] of openHp) {
-      const spec = u.upNext.spec - openSpec[u.idx];
-      if (u.hpPct > typed || spec) base.allies[u.idx].hpResult = { hp: u.hpPct, spec };
+      const [phys, spec] = ['phys', 'spec'].map(k => u.upNext[k] - openUp[u.idx][k]);
+      if (u.hpPct > typed || phys || spec) base.allies[u.idx].hpResult = { hp: u.hpPct, phys, spec };
     }
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};

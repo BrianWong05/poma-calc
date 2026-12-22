@@ -695,8 +695,18 @@ function readFoes(value) {
   }));
 }
 const currentFoes = (d = S) => d.mode === 'tower' ? d.tower.foes : d.mode === 'sparring' ? d.sparring.foes : d.foes;
+// 舊存檔：消耗次數的「剩下一半以下時」以前和「首次ＨＰ減半時」共用「開場前已觸發」，現在是自己的「不要發動」
+function readAlly(a, t, i) {
+  a = obj(a);
+  if (!a.halfHpUsed || !t) return a;
+  const triggers = E.buildUnit(PAIRS[t.pairId], t, i).passives.flatMap(p => p.triggers || []);
+  if (triggers.some(x => x.on === 'firstHalfHp') || !triggers.some(x => x.on === 'hpDrop' && !x.firstForTrigger)) return a;
+  const { halfHpUsed, ...rest } = a;
+  return { ...rest, hpDropUsed: true };
+}
 function shape(d) {
   d = obj(d);
+  const team = [0, 1, 2].map(i => { const t = arr(d.team)[i]; return t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null; });
   return {
     mode: ['challenge', 'sparring', 'tower'].includes(d.mode) ? d.mode : 'gym',
     sparring: {
@@ -722,9 +732,9 @@ function shape(d) {
     // 特殊規則：null＝照這一輪；seMode：null＝照設定（預設加算）
     rules: Array.isArray(d.rules) ? RULE_ORDER.filter(c => d.rules.includes(c)) : null,
     seMode: d.seMode === 'additive' || d.seMode === 'multiply' ? d.seMode : null,
-    team: [0, 1, 2].map(i => { const t = arr(d.team)[i]; return t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null; }),
+    team,
     foes: readFoes(d.foes),
-    allies: [0, 1, 2].map(i => obj(arr(d.allies)[i])),
+    allies: [0, 1, 2].map(i => readAlly(arr(d.allies)[i], team[i], i)),
     field: (({ circlePhys, circleSpec, circleDef, ...f }) => (f.circles == null ? f : { ...f, circles: arr(f.circles)
       .filter(c => c && M.REGIONS.some(r => r[1] === c.region) && M.CIRCLE_CAT[c.cat])
       .map(c => ({ region: c.region, cat: c.cat, level: Math.min(3, Math.max(1, Number(c.level) || 1)) })) }))(obj(d.field)),
@@ -1503,13 +1513,13 @@ function allyCard(R, i) {
     h('strong', { class: 'setting-label' }, '常用設定'),
     pairSel,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
-    // 「我方陷入危機時」沒有寫首次，還有次數就會再發動，所以是整場關掉
-    [['hpDropUsed', 'hpDrop', '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
+    // 「我方陷入危機時」和消耗次數的「剩下一半以下時」沒有寫首次，還有次數就會再發動，所以是整場關掉
+    [['hpDropUsed', 'hpDrop', u.passives.some(p => p.triggers?.some(t => t.on === 'hpDrop' && !t.firstForTrigger)) ? '不要發動' : '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
       const names = hpPassives(on);
       return names ? chk(`ally:${i}:${k}`, [changedDot(!!o[k]), label + names], !!o[k], v => { o[k] = v; }) : null;
     }),
     b.hpResult
-      ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), b.hpResult.spec ? `，下次特殊招式威力增強 +${b.hpResult.spec} 階` : null) : null,
+      ? h('small', null, '被動發動後 ', hpBadge(b.hpResult.hp), [['phys', '物理'], ['spec', '特殊']].map(([k, t]) => b.hpResult[k] ? `，下次${t}招式威力增強 +${b.hpResult[k]} 階` : null)) : null,
     chk(`ally:${i}:ko`, [changedDot(!!o.ko || o.hpPct === 0), '行動前已瀕死'], !!o.ko || o.hpPct === 0, v => { o.ko = v; if (!v && o.hpPct === 0) delete o.hpPct; }),
     h('div', { class: 'chips' }, h('span', { class: 'chip' }, typeLabel(pair.type)), h('span', { class: 'chip' }, PairPicker.roleIcon(h, pair.role, E.ROLE_ZH[pair.role])), pair.exRole ? h('span', { class: 'chip' }, 'EX', PairPicker.exRoleIcon(h, pair.exRole, E.ROLE_ZH[pair.exRole])) : null),
     h('div', { class: 'stats' }, [['hp', 'HP'], ['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, t]) => h('span', null, t + ' ', h('b', null, fmt(stat(k)))))),
@@ -2488,7 +2498,7 @@ function settingRows(R, current) {
     gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'暫停', moves:'招式',
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', ruleSet:'規則組', rules:'特殊規則', seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
-    weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時已觸發', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
+    weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'關閉 HP 降低時的被動', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
     ally:'我方目標', miss:'沒命中', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
   const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
   function label(path) {
