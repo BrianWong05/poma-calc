@@ -917,7 +917,7 @@
         "effect": {
           "power": [
             {
-              "scope": "sync",
+              "scope": "moveAndSync",
               "value": 0.3,
               "cond": {
                 "k": "zone",
