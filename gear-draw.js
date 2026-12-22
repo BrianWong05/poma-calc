@@ -1,6 +1,6 @@
 // Compare a field with each caption drawn in the game's own lettering. The
-// reader (gear-rec.js) and this comparison make different mistakes, so where
-// they name the same caption it is right.
+// reader (gear-rec.js) and this comparison make different mistakes, so a
+// caption both name is rarely wrong.
 const GearDraw=(()=>{
   const font=typeof module!=='undefined'?require('./data/gear-font'):gearFont;
   // Pixels per em in the stored glyphs, and in the resampled field.
@@ -56,11 +56,14 @@ const GearDraw=(()=>{
   }
   // White plaques and blue effects show in red alone. Orange lettering and
   // its white outline differ most in brightness, which compression keeps best.
+  // A drawing names a caption by itself from the fit least. The few letters of
+  // a tag are the easiest to mistake: with the wrong language chosen, wrong
+  // tags fitted up to .935 on the sample screenshots.
   const STYLES={
-    tag:{level:(r,g,b)=>r},
-    blue:{level:(r,g,b)=>r},
-    violet:{level:(r,g,b)=>g},
-    orange:{level:(r,g,b)=>.299*r+.587*g+.114*b,ring:true},
+    tag:{level:(r,g,b)=>r,least:.95},
+    blue:{level:(r,g,b)=>r,least:.8},
+    violet:{level:(r,g,b)=>g,least:.8},
+    orange:{level:(r,g,b)=>.299*r+.587*g+.114*b,ring:true,least:.8},
   };
   // The field around the centre of its box, resampled to EM pixels per em.
   function observe(image,box,em,wide,high,level){
@@ -107,9 +110,12 @@ const GearDraw=(()=>{
   }
   const steps=(from,to,by)=>Array.from({length:Math.floor((to-from)/by+1e-6)+1},(_,i)=>Math.round(from+i*by));
   // The twelve captions that fit best, each with the correlation (0 to 1)
-  // between the field and the drawing. box.em is the size the lettering should have.
+  // between the field and the drawing. The list also carries least, the fit its
+  // style needs, and the width of the first caption in sight, in pixels of the
+  // picture but at most EM per letter. box.em is the size the lettering should
+  // have.
   function rank(image,box,lang,style,captions){
-    const {level,ring=false}=STYLES[style],wide=.985*box.w,high=Math.round(1.3*EM);
+    const {level,least,ring=false}=STYLES[style],wide=.985*box.w,high=Math.round(1.3*EM);
     const fields=new Map(),drawings=new Map();
     const at=(text,scale,dx,dy,sigma)=>explained(
       once(fields,scale,()=>observe(image,box,box.em*scale,Math.round(wide/(box.em*scale)*EM),high,level)),
@@ -145,23 +151,32 @@ const GearDraw=(()=>{
       }
       return near;
     }).sort((a,b)=>b.fit-a.fit);
-    return rough.slice(0,12).map(({id,text,dx})=>{
+    const ranked=rough.slice(0,12).map(({id,text,dx})=>{
       let fit=0;
       for(const y of [-1,0,1])for(const x of [-3,-2,-1,0,1,2,3])fit=Math.max(fit,at(text,best.scale,dx+x,best.dy+y,best.sigma));
-      return {id,fit:Math.sqrt(fit)};
+      return {id,text,fit:Math.sqrt(fit)};
     }).sort((a,b)=>b.fit-a.fit);
+    const letters=Math.min([...ranked[0].text].length,wide/box.em);
+    return Object.assign(ranked,{least,width:letters*Math.min(box.em,EM)});
   }
   // How far fit a leads fit b: what b leaves unexplained against a.
   const lead=(a,b)=>Math.log((1-b*b)/(1-a*a));
   // Settle a field from the reader's ranking and the drawings. settled is
   // the caption the reader is sure of and known one from elsewhere, or ''.
+  // Captions often differ in one letter, whose share of the lead falls with
+  // their length, and small letters tell less, so the lead counts times the
+  // width of the caption. On the sample screenshots, shrunk, enlarged and
+  // compressed, a wrong caption the reader left open led by 3.1 at most where
+  // the reader ranked it near its first, and by 1.9 divided by the reader's
+  // lead where that named it too. In the wrong language a first the reader
+  // itself lost much on (ranked.fit from 4.3) fitted up to .83.
   function settle(ranked,drawn,settled,known=''){
     const [best,next]=drawn,gap=ranked[0].score-ranked.find(r=>r.id===best.id).score;
-    const clear=lead(best.fit,next.fit);
-    if(!settled && (best.fit>=.8 && clear>=.1 && gap<4 ||
-      best.fit>=.6 && best.id===ranked[0].id && clear*(ranked[0].score-ranked[1].score)>=.05))return best.id;
+    const clear=lead(best.fit,next.fit)*drawn.width;
+    if(!settled && (best.fit>=drawn.least && clear>=5 && gap<4 ||
+      best.fit>=(ranked.fit>4?.85:.6) && best.id===ranked[0].id && clear*(ranked[0].score-ranked[1].score)>=3))return best.id;
     const id=settled||known,own=drawn.find(d=>d.id===id)?.fit||0;
-    return best.fit>=.7 && lead(best.fit,own)>=.05?'':id;
+    return best.fit>=.7 && lead(best.fit,own)>=.04?'':id;
   }
   return {rank,settle};
 })();

@@ -189,10 +189,11 @@ const GearOCR=(()=>{
     const ranked=Object.entries(iconColours).map(([id,ref])=>{
       const gap=rgb[2]-rgb[1];
       // Attack is a purer yellow than Defense: darkened, or with stronger
-      // colours, one can come as light as the other but keeps its hue.
-      const yellow=rgb[0]<rgb[1]*1.09;
+      // colours, one can come as light as the other but keeps its hue. With
+      // paler colours Attack comes closer to Defense's, but not as red.
+      const yellow=rgb[0]<rgb[1]*1.09,pure=rgb[0]<rgb[1]*1.02;
       const incompatible=(id==='s' && gap>24) || (id==='r' && gap<24) ||
-        (id==='a' && !yellow) || (id==='d' && yellow && gap<-80);
+        (id==='a' && !yellow) || (id==='d' && (yellow && gap<-80 || pure && gap<-66));
       return [id,incompatible?Infinity:Math.hypot(...rgb.map((v,i)=>v-ref[i]))];
     }).sort((a,b)=>a[1]-b[1]);
     // Sp. Atk is at most 16 bluer than it is green on clean screenshots, and
@@ -219,8 +220,7 @@ const GearOCR=(()=>{
   // The gear detail dialog has one layout: its fields sit at fixed offsets
   // from the first effect bar, in units of the bar's width. A filled stat row
   // is yellow and a filled tag is a white plaque; filled is null when a row
-  // is neither clearly filled nor clearly empty. The header above the first
-  // stat is not yellow, which tells the first bar from a later one.
+  // is neither clearly filled nor clearly empty.
   function dialog(image,bars){
     // The padlock right of a bar turns as cyan as the bar itself in some
     // colour conversions. A bar ends at the first column without cyan.
@@ -232,7 +232,9 @@ const GearOCR=(()=>{
       }
       return b.w;
     };
-    const w=Math.max(...bars.map(length)),left=Math.min(...bars.map(b=>b.x)),middle=bars[0].y+bars[0].h/2;
+    bars=bars.map(b=>({...b,w:length(b)}));
+    const w=Math.max(...bars.map(b=>b.w)),left=Math.min(...bars.map(b=>b.x));
+    let middle=bars[0].y+bars[0].h/2;
     const box=(from,to,offset,height)=>({x:Math.round(left+from*w),y:Math.round(middle+(offset-height/2)*w),
       w:Math.round((to-from)*w),h:Math.round(height*w)});
     const filled=({x,y,w,h},test)=>{
@@ -244,13 +246,13 @@ const GearOCR=(()=>{
       return count>w*h*.3?true:count<w*h*.05?false:null;
     };
     const yellow=(r,g,b)=>r>215&&g>195&&b<175&&r-b>55,white=(r,g,b)=>r>235&&g>235&&b>235;
-    // Lettering is far darker than its row. An edited picture can make a
-    // plaque look unfilled, but an empty row has no lettering at all.
     const levels=({x,y,w,h},channel)=>{
       const light=[];
       for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)light.push(image.data[4*(j*image.width+i)+channel]);
       return light.sort((a,b)=>a-b);
     };
+    // Lettering is far darker than its row. An edited picture can make a
+    // plaque look unfilled, but an empty row has no lettering at all.
     const lettered=area=>{
       const light=levels(area,1),middle=light[light.length>>1];
       return light.filter(v=>v<middle-60).length>light.length*.015;
@@ -259,18 +261,23 @@ const GearOCR=(()=>{
       const full=filled(area,white);
       return full===false && lettered(area)?null:full;
     };
-    // The panel shows through where an effect row is empty.
-    const bare=area=>{
-      if(area.y+area.h>image.height)return false;
-      const light=levels(area,0),middle=light[light.length>>1];
-      return middle>180 && light.filter(v=>Math.abs(v-middle)>12).length<light.length*.01;
-    };
+    // Where an effect row is empty, the panel seen between the bars shows.
+    const bare=area=>area.y+area.h<=image.height && [0,1,2].every(channel=>{
+      const gap=levels(box(0,1,-.065,.02),channel),panel=gap[gap.length>>1];
+      return levels(area,channel).filter(v=>Math.abs(v-panel)>12).length<area.w*area.h*.01;
+    });
     const tag=i=>box(.56,.98,-1.017+.129*i,.075),name=i=>box(.085,.5,-.4755+.1015*i,.07);
-    if(tag(0).y<0 || left+1.04*w>image.width)return null;
-    if(!filled(name(0),yellow) || filled(name(-1),yellow)!==false)return null;
+    // The header above the first stat is not yellow, which tells the first
+    // effect row from a later one. Its bar can be missed in an edited picture.
+    const first=()=>filled(name(0),yellow) && filled(name(-1),yellow)===false;
+    for(let i=bars.length;i<3 && !first();i++)middle-=.13*w;
+    if(!first() || tag(0).y<0 || left+1.04*w>image.width)return null;
     return {tags:[0,1,2].map(i=>({...tag(i),filled:plaque(tag(i))})),
       stats:[0,1,2].map(i=>({name:name(i),value:box(.86,1.04,-.4755+.1015*i,.07),filled:filled(name(i),yellow)})),
-      empty:[0,1,2].map(i=>i>=bars.length && bare(box(0,1,.13*i,.07)))};
+      skills:[0,1,2].map(i=>{
+        const row=box(0,1,.13*i,.07),bar=bars.find(b=>Math.abs(b.y+b.h/2-middle-.13*i*w)<.04*w);
+        return bar?{...bar,filled:true}:{...row,filled:bare(row)?false:null};
+      })};
   }
   // The feather result screen shows the gear before a roll on the left and
   // after it on the right, under three section headers: tags, stats and

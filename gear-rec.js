@@ -86,17 +86,18 @@ const GearRec=(()=>{
     const fits=[];
     if(rows.length)for(const slot of Object.keys(ROLLS))for(const types of lists(slot,rows.length)){
       if(complete && !types.includes(MAIN[slot]))continue;
-      let loss=0;
-      for(const [i,{names,candidates}] of rows.entries()){
+      const losses=rows.map(({names,candidates},i)=>{
         const match=candidates.find(x=>values(slot,types[i]).includes(x.id));
-        loss+=match?names[0].score-(names.find(x=>x.id===types[i])?.score??-Infinity)+candidates[0].score-match.score:Infinity;
-      }
-      fits.push({slot,types,loss});
+        return match?names[0].score-(names.find(x=>x.id===types[i])?.score??-Infinity)+candidates[0].score-match.score:Infinity;
+      });
+      fits.push({slot,types,losses,loss:losses.reduce((a,b)=>a+b)});
     }
     fits.sort((a,b)=>a.loss-b.loss);
     const best=fits[0];
     if(!(best?.loss<4))return {slot:'',types:rows.map(row=>settle(row.names))};
-    const clear=same=>!fits.some(fit=>fit.loss-best.loss<4 && !same(fit));
+    // Small doubts about several rows do not add up: they can have one cause.
+    const rival=fit=>fit.loss-best.loss<4 || fit.losses.every((loss,i)=>loss-best.losses[i]<4);
+    const clear=same=>!fits.some(fit=>rival(fit) && !same(fit));
     return {slot:best.types.includes(MAIN[best.slot]) && clear(fit=>fit.slot===best.slot)?best.slot:'',
       types:best.types.map((type,i)=>clear(fit=>fit.types[i]===type)?type:'')};
   }

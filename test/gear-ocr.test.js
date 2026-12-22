@@ -68,7 +68,9 @@ test('Attack and Defense icons keep their hue in edited pictures',()=>{
   const image={width:923,height:220,data:new Uint8ClampedArray(923*220*4)};
   // The third is Attack darkened by 15%, nearer to Defense in plain colour
   // distance. The last is Defense with 30% more saturation, nearer to Attack.
-  for(const [rgb,type] of [[[239,228,122],'a'],[[224,197,128],'d'],[[211,199,101],''],[[204,194,141],'d'],[[246,210,107],'']]){
+  // Then Attack with 20% less saturation, and pale Defense icons of small pictures.
+  for(const [rgb,type] of [[[239,228,122],'a'],[[224,197,128],'d'],[[211,199,101],''],[[204,194,141],'d'],[[246,210,107],''],
+    [[210,215,145],''],[[214,213,142],''],[[210,213,150],'d'],[[216,210,140],'d']]){
     for(let y=68;y<100;y++)for(let x=243;x<279;x++)image.data.set(rgb,4*(y*923+x));
     assert.equal(o.statIcon(image,0,0),type,rgb.join());
   }
@@ -192,7 +194,7 @@ test('locked cyan result is recovered only when aligned with violet effects',()=
 });
 test('detail dialog rows are found from the first effect bar',()=>{
   const width=600,height=900,data=new Uint8ClampedArray(width*height*4).fill(200);
-  const image={width,height,data},bars=[{x:60,y:700,w:430,h:32},{x:60,y:754,w:430,h:32}];
+  const image={width,height,data},bars=[{x:60,y:700,w:430,h:32},{x:60,y:756,w:430,h:32}];
   const paint=({x,y,w,h},colour)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)data.set(colour,4*(j*width+i));};
   for(const bar of bars)paint(bar,[42,208,235]);
   // Nothing is yellow where the first stat belongs: not the dialog.
@@ -205,21 +207,39 @@ test('detail dialog rows are found from the first effect bar',()=>{
   assert.deepEqual(found.stats.map(row=>row.filled),[true,true,false]);
   assert.deepEqual(found.tags.map(row=>row.filled),[true,false,false]);
   assert.deepEqual(found.stats[1].value,{x:430,y:540,w:77,h:30});
+  assert.deepEqual(found.stats.map(({name:{x,y,w,h}})=>[x,y,w,h]),[[97,496,178,30],[97,540,178,30],[97,584,178,30]]);
+  assert.deepEqual(found.tags.map(({x,y,w,h})=>[x,y,w,h]),[[301,263,181,32],[301,318,181,32],[301,374,181,32]]);
+  // The layout is as wide as the widest bar.
+  assert.deepEqual(o.dialog(image,[bars[0],{...bars[1],x:66,w:424}]).stats,found.stats);
+  assert.deepEqual(found.skills.slice(0,2),bars.map(b=>({...b,filled:true})));
   // Nothing but the panel lies where the third effect belongs. A bar or a
-  // caption there was missed, and a picture cut off there does not tell.
-  assert.deepEqual(found.empty,[false,false,true]);
-  const third={x:60,y:808,w:430,h:32},row=[...data];
-  for(const [area,colour] of [[third,[42,208,235]],[{...third,w:60},[90,110,120]],[third,[150,160,160]]]){
+  // caption there was missed. A picture cut off there does not tell, nor does
+  // one with something else pasted below the cut.
+  const effects=(...given)=>o.dialog(...given).skills.map(row=>row.filled);
+  assert.deepEqual(effects(image,bars),[true,true,false]);
+  const third={x:60,y:810,w:430,h:36},row=[...data];
+  for(const [area,colour] of [[third,[42,208,235]],[{...third,x:430,w:20},[90,110,120]],[third,[215,200,200]],[third,[200,215,200]],
+    [{...third,w:215},[175,200,200]],[{x:0,y:800,w:600,h:100},[255,255,255]]]){
     paint(area,colour);
-    assert.deepEqual(o.dialog(image,bars).empty,[false,false,false]);
+    assert.deepEqual(effects(image,bars),[true,true,null]);
     data.set(row);
   }
-  assert.deepEqual(o.dialog({...image,height:830},bars).empty,[false,false,false]);
-  // From the second bar every row would be read one line too low.
-  assert.equal(o.dialog(image,bars.slice(1)),null);
-  // The tags lie above a screenshot cut off at the stats.
-  assert.equal(o.dialog(image,bars.map(b=>({...b,y:b.y-300}))),null);
-  // A padlock as cyan as the bar beside it does not widen the layout.
+  assert.deepEqual(effects({...image,height:830},bars),[true,true,null]);
+  // Where a bar was missed the others keep their rows.
+  const last={x:60,y:812,w:430,h:32};
+  paint(last,[42,208,235]);
+  for(const [rows,filled] of [[[bars[1],last],[null,true,true]],[[last],[null,null,true]],[[bars[1]],[null,true,null]],[[bars[0],last],[true,null,true]]]){
+    const seen=o.dialog(image,rows);
+    assert.deepEqual([seen.skills,seen.stats,seen.tags].map(list=>list.map(x=>x.filled)),[filled,[true,true,false],[true,false,false]]);
+    assert.ok(Math.abs(seen.stats[0].name.y-496)<=1);
+  }
+  data.set(row);
+  // The tags lie above a screenshot cut off at the stats, or the stats end
+  // right of one cut there.
+  assert.equal(o.dialog({width,height:580,data:data.slice(4*width*320)},bars.map(b=>({...b,y:b.y-320}))),null);
+  assert.equal(o.dialog(cut(image,{x:0,y:0,w:500,h:height}),bars),null);
+  // A padlock as cyan as the bar beside it does not widen the layout, and
+  // is not left in the bar.
   for(const bar of bars)paint({x:502,y:bar.y+4,w:24,h:24},[42,208,235]);
   assert.deepEqual(o.dialog(image,bars.map(b=>({...b,w:466}))),found);
   // Lettering on a plaque that lost its white, as in a darkened picture,
@@ -228,6 +248,17 @@ test('detail dialog rows are found from the first effect bar',()=>{
   assert.equal(o.dialog(image,bars).tags[0].filled,false);
   paint({x:380,y:270,w:20,h:16},[90,110,120]);
   assert.equal(o.dialog(image,bars).tags[0].filled,null);
+  // On a white plaque it does not matter.
+  paint({x:300,y:262,w:182,h:34},[255,255,255]);
+  paint({x:360,y:270,w:60,h:16},[90,110,120]);
+  assert.equal(o.dialog(image,bars).tags[0].filled,true);
+  // A stat row yellow in part is unclear, and so is the header above.
+  for(const [w,filled] of [[27,null],[71,true]]){
+    paint({x:97,y:584,w,h:30},[255,238,102]);
+    assert.equal(o.dialog(image,bars).stats[2].filled,filled);
+  }
+  paint({x:97,y:452,w:27,h:30},[255,238,102]);
+  assert.equal(o.dialog(image,bars),null);
 });
 
 const blank=(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)});
@@ -500,7 +531,7 @@ test('a detail dialog is read even when its frame passes for two team cards',asy
       GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:200,w:200,h:30}],orange:()=>false,dialog:()=>dialog}});
     return (await supplement(blank(400,300),{lang:'zh-TW',cards:[card(),card()]})).cards.map(c=>!!c.full);
   };
-  assert.deepEqual(await run({tags:[],stats:[]}),[true]);
+  assert.deepEqual(await run({tags:[],stats:[],skills:[]}),[true]);
   assert.deepEqual(await run(null),[false,false]);
 });
 
@@ -516,7 +547,7 @@ test('a detail dialog names the slot from Attack alone only when no stat row is 
       read:async()=>(lang,kind,ids)=>kind==='stat'?[{id:'a',score:0},{id:'h',score:-10}]:
         kind==='value'?values.filter(x=>!ids || ids.includes(x.id)):skills.map((id,i)=>({id,score:-i})),
       GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:200,w:200,h:30}],orange:()=>false,
-        dialog:()=>({tags:[],stats})}});
+        dialog:()=>({tags:[],stats,skills:[]})}});
     const card=(await supplement(blank(400,300),null)).cards[0];
     return [card.slot,card.stats];
   };
@@ -559,14 +590,16 @@ test('team cards re-read a Traditional Chinese stat value the reader left open o
 });
 
 test('fields the reader leaves open are compared with captions drawn at the size of their screen',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec'),GearDraw=require('../gear-draw');
   const id=(kind,text,lang)=>Object.keys(d[kind]).find(k=>d[kind][k][lang]===text);
   const ink=[70,90,100],white=[255,255,255];
   const paint=(image,{x,y,w,h},colour)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)image.data.set([...colour,255],4*(j*image.width+i));};
-  // The first tag and effect of a screen, and the name of its second stat,
-  // written at a share of their box. The reader is 1 behind on each.
+  // Reads the first tag and effect of a screen and the name of its second
+  // stat, written at a share of their box. tag, skill and stat list what the
+  // reader ranks: the caption written, which it puts at score lead, then the
+  // one it puts first. pattern holds the tag and effect of stored patterns.
   const run=async(screen,{lang='zh-TW',width=923,tag=['關都','城都'],skill=['水屬性招式威力提升2％','冰屬性招式威力提升2％'],
-    stat=['r','d'],written=[tag[0],skill[0]],lead=-1,pattern='',orange=false}={})=>{
+    stat=['r','d'],written=[tag[0],skill[0]],font=lang,lead=-1,fit,extra,pattern=[],orange=false}={})=>{
     const share={team:[.1418,.0526],feather:[.0791,.0696,.1565],dialog:[.096,.041,.0935]}[screen];
     let image=blank(width,Math.round(width*.24)),boxes,layout;
     if(screen==='team')boxes={tag:o.tagBox(image,0,0),skill:o.rowBox(image,0,0)};
@@ -581,50 +614,168 @@ test('fields the reader leaves open are compared with captions drawn at the size
     }else{
       image=blank(700,900);
       boxes={tag:{x:300,y:20,w:300,h:50},skill:{x:50,y:800,w:560,h:40},stat:{x:50,y:300,w:300,h:50}};
-      layout={tags:[{...boxes.tag,filled:true},{filled:false},{filled:false}],empty:[false,true,true],
+      layout={tags:[{...boxes.tag,filled:true},{filled:false},{filled:false}],skills:[{...boxes.skill,filled:true},{filled:false},{filled:false}],
         stats:[{name:{x:50,y:240,w:300,h:50},value:{x:400,y:240,w:90,h:50},filled:true},{name:boxes.stat,value:{x:400,y:300,w:90,h:50},filled:true},{filled:false}]};
     }
     paint(image,boxes.tag,white);
-    letter(image,boxes.tag,lang,written[0],boxes.tag.w*share[0],ink);
+    letter(image,boxes.tag,font,written[0],boxes.tag.w*share[0],ink);
+    // Orange lettering stands out from this bar in brightness, not in red.
     paint(image,boxes.skill,orange?[232,232,232]:cyan);
-    letter(image,boxes.skill,lang,written[1],boxes.skill.w*share[1],orange?[240,120,30]:white);
-    if(boxes.stat){
+    letter(image,boxes.skill,lang,written[1],boxes.skill.w*share[1],orange?[232,120,30]:white);
+    if(boxes.stat && lang!=='en'){
       paint(image,boxes.stat,yellow);
       const em=boxes.stat.w*share[2],text=GearRec.STATS[stat[0]][lang];
       letter(image,{...boxes.stat,x:boxes.stat.x+Math.round(.13*em),w:Math.round(em*[...text].length)},lang,text,em,ink);
     }
-    const near=([own,other],rest)=>[{id:other,score:0},{id:own,score:lead},...rest.filter(k=>k!==own && k!==other).map(k=>({id:k,score:-20}))].sort((a,b)=>b.score-a.score);
+    const near=([own,other,third],rest)=>Object.assign([[other,0],[own,lead],...third?[[third,-5]]:[],...rest.filter(k=>![own,other,third].includes(k)).map(k=>[k,-20])]
+      .map(([id,score])=>({id,score})).sort((a,b)=>b.score-a.score),{fit,extra});
+    const sizes=[];
     const {supplement}=createPipeline({GearScan,GearRec,names:d,bank:{},getMode:()=>lang,
+      GearDraw:{...GearDraw,rank(source,box,...rest){sizes.push(box.em);return GearDraw.rank(source,box,...rest);}},
       GearOCR:{...o,comparisonRows:()=>[],orange:()=>orange,lines:()=>screen==='dialog'?[boxes.skill]:[],...screen==='dialog'?{feather:()=>null,dialog:()=>layout}:{}},
       read:async(source,box)=>(l,kind,ids)=>{
         if(kind==='tag')return near(tag.map(t=>id('tags',t,lang)),Object.keys(d.tags));
         if(kind==='skill')return near(skill.map(t=>id('skills',t,lang)),ids||Object.keys(d.skills));
-        if(kind==='stat')return box.y===layout.stats[0].name.y?[{id:'h',score:0},{id:'a',score:-20}]:near(stat,Object.keys(GearRec.STATS));
+        if(kind==='stat')return near(box.y===layout.stats[0].name.y?['a','h']:stat,Object.keys(GearRec.STATS));
         return [box.y===layout?.stats[0].value.y?'50':'15','10'].map((value,i)=>({id:value,score:-20*i}));
       }});
-    const card={top:0,slot:'胸針',tags:[pattern && id('tags',pattern,lang),null,null],stats:[null,null,null],skills:[{id:'',orange},null,null]};
+    const card={top:0,slot:'胸針',tags:[pattern[0]?id('tags',pattern[0],lang):'',null,null],stats:[null,null,null],
+      skills:[{id:pattern[1]?id('skills',pattern[1],lang):'',orange},null,null]};
     const got=(await supplement(image,screen==='team'?{lang,cards:[card]}:null)).cards[0];
-    return [d.tags[got.tags[0]]?.[lang],d.skills[got.skills[0].id]?.[lang],got.stats[1]?.type,got.skills.slice(1)];
+    assert.deepEqual([got.tags.slice(1),got.skills.slice(1)],[[null,null],[null,null]]);
+    // Every caption is drawn at the size it was written in.
+    const expected=Object.values(boxes).map((box,i)=>box.w*share[i]);
+    for(const em of sizes)assert.ok(expected.some(size=>Math.abs(em/size-1)<.01),`${screen} ${em} ${expected}`);
+    return [d.tags[got.tags[0]]?.[lang],d.skills[got.skills[0].id]?.[lang],...got.stats[1]?[got.stats[1].type]:[]];
   };
-  const empty=[null,null];
-  assert.deepEqual(await run('team'),['關都','水屬性招式威力提升2％',undefined,empty]);
-  assert.deepEqual(await run('feather'),['關都','水屬性招式威力提升2％','r',empty]);
-  // On a dialog, effect rows known to be empty are not left open.
-  assert.deepEqual(await run('dialog'),['關都','水屬性招式威力提升2％','r',empty]);
+  const [water,ice]=['水屬性招式威力提升2％','冰屬性招式威力提升2％'];
+  assert.deepEqual(await run('team'),['關都',water]);
+  assert.deepEqual(await run('feather'),['關都',water,'r']);
+  assert.deepEqual(await run('dialog'),['關都',water,'r']);
   const ja={lang:'ja',tag:['カントー','ジョウト'],skill:['みず技威力上昇2％','こおり技威力上昇2％']};
-  assert.deepEqual((await run('team',ja)).slice(0,2),[ja.tag[0],ja.skill[0]]);
-  // There are no English letters to draw, and small ones are not compared.
+  assert.deepEqual(await run('team',ja),[ja.tag[0],ja.skill[0]]);
+  assert.deepEqual(await run('dialog',ja),[ja.tag[0],ja.skill[0],'r']);
+  // Lettering this small is not compared. A pattern stays unless the reader
+  // is sure of another caption.
+  assert.deepEqual(await run('team',{width:270}),['關都',water]);
+  assert.deepEqual(await run('team',{width:220}),[undefined,undefined]);
+  assert.deepEqual(await run('team',{width:220,pattern:['關都',water]}),['關都',water]);
+  assert.deepEqual(await run('team',{width:220,pattern:['關都',water],lead:-9}),['城都',ice]);
+  // Nor are English captions, for which there are no letters to draw.
   const en={lang:'en',tag:['Kanto','Johto'],skill:['Water Moves ↑ 2%','Ice Moves ↑ 2%'],written:['','']};
-  assert.deepEqual((await run('team',en)).slice(0,2),[undefined,undefined]);
-  assert.deepEqual((await run('team',{width:270})).slice(0,2),['關都','水屬性招式威力提升2％']);
-  assert.deepEqual((await run('team',{width:220})).slice(0,2),[undefined,undefined]);
-  // The reader is sure of another caption than the one written, or a stored
-  // pattern gave one.
-  assert.deepEqual((await run('team',{lead:-9,written:['關都','水屬性招式威力提升2％']})).slice(0,2),[undefined,undefined]);
-  assert.deepEqual((await run('team',{pattern:'合眾',lead:-4})).slice(0,1),[undefined]);
-  assert.deepEqual((await run('team',{pattern:'合眾',written:['合眾','']})).slice(0,1),['合眾']);
-  assert.deepEqual((await run('team',{lead:9})).slice(0,2),['關都','水屬性招式威力提升2％']);
+  assert.deepEqual(await run('team',en),[undefined,undefined]);
+  assert.deepEqual(await run('team',{...en,pattern:[en.tag[0],en.skill[0]]}),[en.tag[0],en.skill[0]]);
+  assert.deepEqual(await run('dialog',en),[undefined,undefined,'']);
+  // The reader is sure of another caption than the one written, even if that
+  // is only its third choice, or a stored pattern gave another one.
+  assert.deepEqual(await run('team',{lead:-9}),[undefined,undefined]);
+  assert.equal((await run('team',{lead:-6,skill:[water,ice,'火屬性招式威力提升2％']}))[1],undefined);
+  assert.equal((await run('team',{lead:-6,written:['關都','草屬性招式威力提升2％']}))[1],undefined);
+  // So does one glyph more than the runner-up, on a small lead.
+  const glyph={...ja,skill:['みず技威力上昇2％','みずＢ技威力上昇2％'],lead:-2};
+  assert.equal((await run('team',glyph))[1],glyph.skill[0]);
+  assert.equal((await run('team',{...glyph,extra:true}))[1],undefined);
+  // The drawing can replace a pattern where the reader is not sure.
+  assert.deepEqual(await run('team',{pattern:['城都',ice]}),['關都',water]);
+  assert.deepEqual(await run('team',{pattern:['城都',ice],lead:-4}),[undefined,undefined]);
+  assert.deepEqual(await run('team',{pattern:['合眾',ice],written:['合眾',ice],lead:-2}),['合眾',ice]);
+  assert.deepEqual(await run('team',{lead:9}),['關都',water]);
+  // A reader that recognises next to nothing of its best effect does not
+  // back the drawing: the picture may be in another language.
+  assert.equal((await run('team',{lead:1,fit:5.8}))[1],undefined);
+  assert.equal((await run('team',{lead:1,fit:5.6}))[1],water);
+  // Tags have no such limit, but have to fit better.
+  assert.equal((await run('team',{fit:9}))[0],'關都');
+  assert.equal((await run('team',{...ja,width:462,tag:['悪の組織','カントー'],written:['道館館主',ja.skill[0]],font:'zh-TW'}))[0],undefined);
+  // Nor is a stat name taken from it: the slot and the values decide.
+  assert.equal((await run('dialog',{fit:5.9}))[2],'r');
+  assert.equal((await run('dialog',{fit:6.1,stat:['r','h'],lead:-9}))[2],'');
+  // On a small bar a caption that fits badly does not replace a pattern.
+  assert.equal((await run('team',{width:210,pattern:['',water],lead:-5,fit:1.5}))[1],water);
   // Orange lettering.
   const best=['水屬性招式威力提升3％','冰屬性招式威力提升3％'];
   assert.equal((await run('team',{skill:best,orange:true}))[1],best[0]);
+  assert.equal((await run('team',{skill:best,orange:true,pattern:['',best[1]]}))[1],best[0]);
+});
+
+test('bars without a card are compared at the size of the screen they come from',async()=>{
+  const id=text=>Object.keys(d.skills).find(k=>d.skills[k]['zh-TW']===text),[water,ice]=['水屬性招式威力提升2％','冰屬性招式威力提升2％'].map(id);
+  const run=async(share,height,bar,compared=false)=>{
+    const image=blank(460,height),box={x:10,y:40,w:442,h:40,...bar};
+    for(let y=40;y<80;y++)for(let x=10;x<452;x++)image.data.set([...bar?[255,132,255]:cyan,255],4*(y*460+x));
+    letter(image,box,'zh-TW',d.skills[water]['zh-TW'],442*share,[255,255,255]);
+    const {supplement}=createPipeline({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
+      GearOCR:{...o,feather:()=>null,comparisonRows:()=>compared?[box]:[],orange:()=>false,lines:()=>[box]},
+      read:async()=>(lang,kind,ids)=>[[ice,0],[water,-1],...ids.filter(k=>k!==ice && k!==water).map(k=>[k,-20])].map(([id,score])=>({id,score}))});
+    return (await supplement(image,null)).cards[0].skills[0].id;
+  };
+  // A strip of a team card, of a detail dialog, and two feather results whose
+  // headers are out of sight.
+  assert.equal(await run(.0526,120),water);
+  assert.equal(await run(.041,120),water);
+  assert.equal(await run(.0696,400,{violet:true}),water);
+  assert.equal(await run(.0696,400,undefined,true),water);
+});
+
+test('stats that contradict each other are not used to name another',async()=>{
+  // The Sp. Atk tile of a picture with stronger colours passes for Sp. Def,
+  // which the next row shows too.
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec'),values=['80','15','10'];
+  const run=async colours=>{
+    const {supplement}=createPipeline({GearScan,GearRec,names:d,bank:{},getMode:()=>'en',
+      GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[],statIcon:(image,top,i)=>colours[i]},
+      read:async(image,box)=>()=>{const i=Math.round((box.y-66)/48);return [{id:values[i],score:0},{id:'95',score:-20}];}});
+    const card={top:0,slot:'胸針',tags:[null,null,null],stats:['h','s','r'].map((type,i)=>({type,value:values[i]})),skills:[null,null,null]};
+    return (await supplement(blank(923,220),{lang:'en',cards:[card]})).cards[0].stats.map(stat=>stat.type).join();
+  };
+  assert.equal(await run(['h','s','r']),'h,s,r');
+  assert.equal(await run(['h','r','r']),'h,,');
+});
+
+test('a feather result is read in its own numbers and rows',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const run=async(filled,names,values)=>{
+    const {image,paint}=featherScreen({W:600}),layout=o.feather(image);
+    for(const box of [...layout.tags.map(tagIcon),...layout.skills])paint(box,slate);
+    layout.stats.forEach((row,i)=>filled[i]===null || statRow(paint,row,yellow,filled[i]?pale:yellow));
+    const {supplement}=createPipeline({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',GearOCR:o,read:async(source,box)=>(lang,kind)=>{
+      const i=layout.stats.findIndex(row=>row.name.y===box.y);
+      // Read as a number with a plus sign, 60 is another one.
+      const list=kind==='stat'?names[i]:lang==='en'?values[i]:[...values[i]].reverse();
+      return [...list].map((id,k)=>({id,score:-20*k}));
+    }});
+    const card=(await supplement(image,null)).cards[0];
+    return [card.slot,card.stats.map(stat=>stat && stat.type+stat.value)];
+  };
+  assert.deepEqual(await run([true,true,false],['ha','ah'],[['20','90'],['60','15']]),['手繩',['h20','a60',null]]);
+  // An unclear first row does not move the others up.
+  assert.deepEqual(await run([null,true,true],['','ah','dh'],[[],['60','15'],['20','90']]),['手繩',['','a60','d20']]);
+});
+
+test('stored captions that disagree about a bar do not help the reader',async()=>{
+  const id=text=>Object.keys(d.skills).find(k=>d.skills[k]['zh-TW']===text),[water,ice]=['水屬性招式威力提升2％','冰屬性招式威力提升2％'].map(id);
+  const image=blank(923,220),row=o.rowBox(image,0,0);
+  const run=async bar=>{
+    const {supplement}=createPipeline({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
+      GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{...row,x:row.x-1}],caption:(source,box)=>box.x===row.x?ice:bar,
+        lookupCaption:id=>({id,same:false,score:9})},
+      // Close at first, sure in the crops of a retry.
+      read:async(source,box,variant)=>(lang,kind,ids)=>[ice,water,...ids.filter(k=>k!==ice && k!==water)].map((id,i)=>({id,score:!i?0:i===1?variant?-5:-1:-20}))});
+    const card={top:0,slot:'胸針',tags:[null,null,null],stats:[null,null,null],skills:[{id:'',orange:false},null,null]};
+    return (await supplement(image,{lang:'zh-TW',cards:[card]})).cards[0].skills[0].id;
+  };
+  assert.equal(await run(ice),ice);
+  assert.equal(await run(water),'');
+});
+
+test('the page and the offline page load the reader in a working order',()=>{
+  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+  const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'gear-scan.html'),'utf8');
+  const files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(file=>!/gear-rec-(runtime|model)|gear-scan-ui/.test(file));
+  const page=vm.createContext({window:{}});
+  vm.runInContext(files.map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n'),page);
+  assert.deepEqual(vm.runInContext('[typeof GearDraw.rank,typeof createGearPipeline]',page).join(),'function,function');
+  assert.match(fs.readFileSync(path.join(root,'gear-scan-ui.js'),'utf8'),/createGearPipeline\(\{[^}]*GearDraw/);
+  const offline=require('node:child_process').execFileSync('node',[path.join(root,'scripts/build-gear-scan.cjs')],{maxBuffer:1e8,encoding:'utf8'});
+  assert.ok(!offline.includes('<script src='));
 });

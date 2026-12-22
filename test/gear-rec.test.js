@@ -149,7 +149,7 @@ test('the order of a slot\'s stats fills the types left open',()=>{
   assert.deepEqual(rec.types('領巾',['s','']),['s','r']);
   assert.deepEqual(rec.types('領巾',['','s']),['h','s']);
   assert.deepEqual(rec.types('手繩',['']),['a']);
-  // Two stats can start with HP or not, and a pin has four pairs to pick from.
+  // Two stats can start with HP or not, and a pin has five pairs to pick from.
   assert.deepEqual(rec.types('手繩',['','']),['','']);
   assert.deepEqual(rec.types('胸針',['','']),['h','']);
   // A pin always starts with HP, and Speed comes last.
@@ -304,12 +304,33 @@ test('the rows of a gear settle its slot and stats together',()=>{
   // The slot left must still fit the reading; the name alone is kept.
   assert.deepEqual(read([row('a',['15',0],['75',9])],true),['','a']);
   // A close name is settled by the value, the order and the other rows.
-  const close=(first,second)=>rank([first,0],[second,.5],...[...'hadsrv'].filter(c=>c!==first && c!==second).map(c=>[c,20]));
-  assert.deepEqual(read([row('h',['20',0],['90',9]),row(close('s','a'),['75',0],['15',9]),row('d',['25',0],['75',9])]),['手繩','h,a,d']);
-  assert.deepEqual(read([row('h',['85',0],['25',9]),row('s',['15',0],['75',9]),row(close('d','r'),['20',0],['10',9])]),['胸針','h,s,r']);
+  const names=(first,second,gap)=>rank([first,0],[second,gap],...[...'hadsrv'].filter(c=>c!==first && c!==second).map(c=>[c,20]));
+  assert.deepEqual(read([row('h',['20',0],['90',9]),row(names('s','a',.5),['75',0],['15',9]),row('d',['25',0],['75',9])]),['手繩','h,a,d']);
+  assert.deepEqual(read([row('h',['85',0],['25',9]),row('s',['15',0],['75',9]),row(names('d','r',.5),['20',0],['10',9])]),['胸針','h,s,r']);
   // A pin can follow HP with either of these.
-  assert.deepEqual(read([row('h',['85',0],['25',9]),row(close('d','r'),['20',0],['10',9])]),['胸針','h,']);
-  // No row is read, or two rows show one stat.
+  assert.deepEqual(read([row('h',['85',0],['25',9]),row(names('d','r',.5),['20',0],['10',9])]),['胸針','h,']);
+  // A name up to 4 behind can be corrected by the other rows.
+  const three=gap=>read([row('h',['20',0],['90',20]),row(names('s','a',gap),['75',0],['15',20]),row('d',['25',0],['75',20])]);
+  assert.deepEqual(three(3.9),['手繩','h,a,d']);
+  assert.deepEqual(three(4),['','h,s,d']);
+  // Two rows in doubt do not settle each other: a bracelet's Attack and
+  // Defense against a bandanna's Sp. Atk and Sp. Def.
+  const two=gap=>read([row(names('a','s',gap),['60',0],['10',20]),row(names('d','r',gap),['20',0],['80',20])],true);
+  assert.deepEqual(two(3.9),['',',']);
+  assert.deepEqual(two(4),['手繩','a,d']);
+  // Nor do two rows that each contradict the only slot left by 3.
+  assert.deepEqual(read([row(names('a','h',3),['20',0]),row(names('h','a',3),['75',0])]),['',',']);
+  // A slot that fits one row 5 or 6.5 worse but the other 3 better is still
+  // less than 4 behind.
+  const pin=gap=>read([row('h',['20',0],['90',gap]),row(names('v','a',3),['15',0],['75',0])]);
+  assert.deepEqual([pin(5),pin(6.5),pin(7.1)],[['','h,'],['','h,'],['手繩','h,a']]);
+  // The value the slot can roll may come third, and real scores do not start
+  // at 0.
+  assert.deepEqual(read([row('h',['95',0],['90',1],['20',2]),row('a',['75',0],['15',9])]),['手繩','h,a']);
+  const lower=({names,candidates})=>({names:names.map(r=>({...r,score:r.score-7})),candidates:candidates.map(r=>({...r,score:r.score-7}))});
+  assert.deepEqual(read([row('h',['20',0],['90',9]),row('a',['75',0],['15',9])].map(lower),true),['手繩','h,a']);
+  // No row is read, or two rows show one stat: only sure names are kept.
   assert.deepEqual(read([]),['','']);
   assert.deepEqual(read([row('h',['85',0],['25',9]),row('h',['85',0],['25',9])]),['','h,h']);
+  assert.deepEqual(read([row('h',['85',0],['25',9]),row(names('h','d',.5),['85',0],['25',9])]),['','h,']);
 });
