@@ -20,6 +20,7 @@ const GearOCR=(()=>{
     }
     return rows.length===3 && rows.slice(1).every((r,i)=>Math.abs(r.y-rows[i].y-w*.084)<w*.008)?rows:[];
   }
+  const cyanBar=(data,i)=>data[i+1]>156 && data[i+2]>180 && data[i+1]-data[i]>90 && data[i+2]-data[i]>110;
   // Find long runs of cyan (gear cards) or violet (new feather effects).
   function lines({width:w,height:h,data}){
     const boxes=[];
@@ -29,7 +30,7 @@ const GearOCR=(()=>{
         let n=0,left=w,right=0;
         if(y<h)for(let x=Math.floor(w*(violet?.54:.06));x<w*(violet?.895:.97);x++){
           const i=4*(y*w+x),r=data[i],g=data[i+1],b=data[i+2];
-          if(violet?b>185&&b-g>55&&b-r>48&&g>72:g>156&&b>180&&g-r>90&&b-r>110){
+          if(violet?b>185&&b-g>55&&b-r>48&&g>72:cyanBar(data,i)){
             left=Math.min(left,x);right=x;n++;
           }
         }
@@ -187,9 +188,16 @@ const GearOCR=(()=>{
     // Special Defense remains bluer than Sp. Atk even in washed-out captures.
     const ranked=Object.entries(iconColours).map(([id,ref])=>{
       const gap=rgb[2]-rgb[1];
-      const incompatible=(id==='s' && gap>24) || (id==='r' && gap<24);
+      // Attack is a purer yellow than Defense: darkened, or with stronger
+      // colours, one can come as light as the other but keeps its hue.
+      const yellow=rgb[0]<rgb[1]*1.09;
+      const incompatible=(id==='s' && gap>24) || (id==='r' && gap<24) ||
+        (id==='a' && !yellow) || (id==='d' && yellow && gap<-80);
       return [id,incompatible?Infinity:Math.hypot(...rgb.map((v,i)=>v-ref[i]))];
     }).sort((a,b)=>a[1]-b[1]);
+    // Sp. Atk is at most 16 bluer than it is green on clean screenshots, and
+    // compression can bring Sp. Def down to 17.
+    if(ranked[0][0]==='s' && rgb[2]-rgb[1]>=17)return '';
     return ranked[0][1]<32 && ranked[0][1]<ranked[1][1]*.75?ranked[0][0]:'';
   }
   // On small JPEGs the cyan strip can split into pieces around the text.
@@ -214,7 +222,17 @@ const GearOCR=(()=>{
   // is neither clearly filled nor clearly empty. The header above the first
   // stat is not yellow, which tells the first bar from a later one.
   function dialog(image,bars){
-    const w=Math.max(...bars.map(b=>b.w)),left=Math.min(...bars.map(b=>b.x)),middle=bars[0].y+bars[0].h/2;
+    // The padlock right of a bar turns as cyan as the bar itself in some
+    // colour conversions. A bar ends at the first column without cyan.
+    const length=b=>{
+      for(let x=b.x+Math.round(b.w*.85);x<b.x+b.w;x++){
+        let y=b.y;
+        while(y<b.y+b.h && !cyanBar(image.data,4*(y*image.width+x)))y++;
+        if(y===b.y+b.h)return x-b.x;
+      }
+      return b.w;
+    };
+    const w=Math.max(...bars.map(length)),left=Math.min(...bars.map(b=>b.x)),middle=bars[0].y+bars[0].h/2;
     const box=(from,to,offset,height)=>({x:Math.round(left+from*w),y:Math.round(middle+(offset-height/2)*w),
       w:Math.round((to-from)*w),h:Math.round(height*w)});
     const filled=({x,y,w,h},test)=>{
@@ -226,10 +244,22 @@ const GearOCR=(()=>{
       return count>w*h*.3?true:count<w*h*.05?false:null;
     };
     const yellow=(r,g,b)=>r>215&&g>195&&b<175&&r-b>55,white=(r,g,b)=>r>235&&g>235&&b>235;
+    // Lettering is far darker than its row. An edited picture can make a
+    // plaque look unfilled, but an empty row has no lettering at all.
+    const lettered=({x,y,w,h})=>{
+      const light=[];
+      for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)light.push(image.data[4*(j*image.width+i)+1]);
+      const middle=light.slice().sort((a,b)=>a-b)[light.length>>1];
+      return light.filter(v=>v<middle-60).length>light.length*.015;
+    };
+    const plaque=area=>{
+      const full=filled(area,white);
+      return full===false && lettered(area)?null:full;
+    };
     const tag=i=>box(.56,.98,-1.017+.129*i,.075),name=i=>box(.085,.5,-.4755+.1015*i,.07);
     if(tag(0).y<0 || left+1.04*w>image.width)return null;
     if(!filled(name(0),yellow) || filled(name(-1),yellow)!==false)return null;
-    return {tags:[0,1,2].map(i=>({...tag(i),filled:filled(tag(i),white)})),
+    return {tags:[0,1,2].map(i=>({...tag(i),filled:plaque(tag(i))})),
       stats:[0,1,2].map(i=>({name:name(i),value:box(.86,1.04,-.4755+.1015*i,.07),filled:filled(name(i),yellow)}))};
   }
   // The feather result screen shows the gear before a roll on the left and

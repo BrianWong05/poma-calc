@@ -55,6 +55,68 @@ test('colour fallback distinguishes pale blue icons and ignores neutral tiles',(
     assert.equal(o.statIcon(image,0,0),type);
   }
 });
+test('a blue icon between Sp. Atk and Sp. Def stays open',()=>{
+  const image={width:923,height:220,data:new Uint8ClampedArray(923*220*4)};
+  for(const [gap,type] of [[16,'s'],[17,''],[25,'r']]){
+    for(let y=68;y<100;y++)for(let x=243;x<279;x++)image.data.set([155,190,190+gap],4*(y*923+x));
+    assert.equal(o.statIcon(image,0,0),type,'blue '+gap+' above green');
+  }
+});
+test('Attack and Defense icons keep their hue in edited pictures',()=>{
+  const image={width:923,height:220,data:new Uint8ClampedArray(923*220*4)};
+  // The third is Attack darkened by 15%, nearer to Defense in plain colour
+  // distance. The last is Defense with 30% more saturation, nearer to Attack.
+  for(const [rgb,type] of [[[239,228,122],'a'],[[224,197,128],'d'],[[211,199,101],''],[[204,194,141],'d'],[[246,210,107],'']]){
+    for(let y=68;y<100;y++)for(let x=243;x<279;x++)image.data.set(rgb,4*(y*923+x));
+    assert.equal(o.statIcon(image,0,0),type,rgb.join());
+  }
+});
+test('team cards check what the patterns filled against the reader and the icon colour',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const image=blank(923,220),id=(kind,text)=>Object.keys(d[kind]).find(k=>d[kind][k]['zh-TW']===text);
+  const ice=id('skills','冰屬性招式威力提升1％'),water=id('skills','水屬性招式威力提升2％');
+  const run=async(lead,{mode='zh-TW',colour='',type='s'}={})=>{
+    let reads=0;
+    const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>mode,
+      read:async()=>{reads++;return (lang,kind,ids)=>{
+        if(kind==='tag')return [{id:id('tags','合眾'),score:0},{id:id('tags','神奧'),score:-lead}];
+        if(kind==='skill'){assert.ok(ids.includes(ice) && ids.every(k=>!d.skills[k].isBest));return [{id:ice,score:0},{id:water,score:-lead}];}
+        return [{id:'15',score:0},{id:'75',score:-9}];
+      };},
+      GearOCR:{...o,lines:()=>[],statIcon:()=>colour}});
+    const card={top:0,slot:'胸針',tags:[id('tags','神奧'),null,null],stats:[{type,value:'15'}],skills:[{id:water,orange:false}]};
+    const got=(await supplement(image,{lang:'zh-TW',cards:[card]})).cards[0];
+    return [d.tags[got.tags[0]]['zh-TW'],d.skills[got.skills[0].id]['zh-TW'],got.stats[0].type,reads];
+  };
+  // Only a caption the reader settles on replaces a pattern.
+  assert.deepEqual(await run(4),['合眾','冰屬性招式威力提升1％','s',3]);
+  assert.deepEqual(await run(3.9),['神奧','水屬性招式威力提升2％','s',3]);
+  // Sp. Def is what the pattern mistakes for Sp. Atk; any other clear
+  // disagreement leaves the stat open.
+  assert.equal((await run(0,{colour:'r'}))[2],'r');
+  assert.equal((await run(0,{colour:'r',type:'h'}))[2],'');
+  assert.equal((await run(0,{colour:'h'}))[2],'');
+  // The patterns-only mode has no reader.
+  assert.equal((await run(4,{mode:'off'}))[1],'水屬性招式威力提升2％');
+});
+test('evenly spaced team cards are not taken for a cut feather screen',async()=>{
+  const GearRec=require('../gear-rec'),image=blank(923,1400),warnings=[];
+  const run=async tops=>{
+    const {scanPanels}=require('../gear-pipeline')({GearRec,names:d,bank:{},read:async()=>()=>[],
+      GearScan:{panels:()=>[image],locate:()=>tops,read:()=>({lang:'en',cards:tops.map(top=>({top,slot:'',tags:[],stats:[],skills:[]}))})},
+      GearOCR:{...o,lines:()=>[],feather:()=>({incomplete:true})}});
+    warnings.length=0;
+    const result=await scanPanels(image,text=>warnings.push(text));
+    return [result?.cards.length??0,warnings.length];
+  };
+  assert.deepEqual(await run([300,590,880]),[3,0]);
+  assert.deepEqual(await run([300,602,889]),[3,0]);
+  assert.deepEqual(await run([300,880]),[2,0]);
+  // Distances found on cut feather screens.
+  for(const gap of [223,324,562,649,1160])assert.deepEqual(await run([100,100+gap]),[0,1],String(gap));
+  assert.deepEqual(await run([300]),[0,1]);
+  assert.deepEqual(await run([]),[0,1]);
+});
 test('locked cyan result is recovered only when aligned with violet effects',()=>{
   const width=540,height=1080,data=new Uint8ClampedArray(width*height*4);
   function fill(x,y,colour){
@@ -74,6 +136,7 @@ test('detail dialog rows are found from the first effect bar',()=>{
   const width=600,height=900,data=new Uint8ClampedArray(width*height*4).fill(200);
   const image={width,height,data},bars=[{x:60,y:700,w:430,h:32},{x:60,y:754,w:430,h:32}];
   const paint=({x,y,w,h},colour)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)data.set(colour,4*(j*width+i));};
+  for(const bar of bars)paint(bar,[42,208,235]);
   // Nothing is yellow where the first stat belongs: not the dialog.
   assert.equal(o.dialog(image,bars),null);
   // Rows of 44 pixels: two stats, then one tag of the three.
@@ -88,6 +151,15 @@ test('detail dialog rows are found from the first effect bar',()=>{
   assert.equal(o.dialog(image,bars.slice(1)),null);
   // The tags lie above a screenshot cut off at the stats.
   assert.equal(o.dialog(image,bars.map(b=>({...b,y:b.y-300}))),null);
+  // A padlock as cyan as the bar beside it does not widen the layout.
+  for(const bar of bars)paint({x:502,y:bar.y+4,w:24,h:24},[42,208,235]);
+  assert.deepEqual(o.dialog(image,bars.map(b=>({...b,w:466}))),found);
+  // Lettering on a plaque that lost its white, as in a darkened picture,
+  // keeps the row from counting as empty.
+  paint({x:300,y:262,w:182,h:34},[215,215,215]);
+  assert.equal(o.dialog(image,bars).tags[0].filled,false);
+  paint({x:380,y:270,w:20,h:16},[90,110,120]);
+  assert.equal(o.dialog(image,bars).tags[0].filled,null);
 });
 
 test('local glyph evidence confirms only a matching first character with an unambiguous suffix',()=>{
@@ -268,9 +340,10 @@ test('team cards try Bug ink only on pending Traditional Chinese tags',async()=>
     });
     const card={top:bug.top,slot:'',tags:['','20020008',''],stats:[],skills:[]};
     const result=await supplement(image,{lang,cards:[card]});
-    // Each open tag is read once. In Traditional Chinese the one the glyph
-    // checks leave open, the blank first tag, is read three more times.
-    assert.equal(reads,lang==='zh-TW'?5:2);
+    // Every tag is read once, the filled one to check the pattern. In
+    // Traditional Chinese the one the glyph checks leave open, the blank
+    // first tag, is read three more times.
+    assert.equal(reads,lang==='zh-TW'?6:3);
     assert.deepEqual(result.cards[0].tags,['','20020008',lang==='zh-TW'?rank[0].id:'']);
   }
 });
@@ -798,6 +871,20 @@ test('the gear detail dialog does not try glyph checks, tag re-reads or the tier
   // The effect is left open too, with the reader's two candidates.
   assert.deepEqual([result.cards[0].skills[0].id,result.cards[0].skills[0].suggestions],['',skills]);
   assert.equal(checks,0);
+});
+
+test('a detail dialog is read even when its frame passes for two team cards',async()=>{
+  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const card=()=>({top:0,slot:'胸針',tags:[null,null,null],stats:[null,null,null],skills:[null,null,null]});
+  const skills=Object.keys(d.skills).slice(0,2);
+  const run=async dialog=>{
+    const {supplement}=require('../gear-pipeline')({GearScan,GearRec,names:d,bank:{},getMode:()=>'zh-TW',
+      read:async()=>()=>skills.map((id,i)=>({id,score:-i})),
+      GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{x:0,y:200,w:200,h:30}],orange:()=>false,dialog:()=>dialog}});
+    return (await supplement(blank(400,300),{lang:'zh-TW',cards:[card(),card()]})).cards.map(c=>!!c.full);
+  };
+  assert.deepEqual(await run({tags:[],stats:[]}),[true]);
+  assert.deepEqual(await run(null),[false,false]);
 });
 
 test('a detail dialog names the slot from Attack alone only when no stat row is unclear',async()=>{

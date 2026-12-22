@@ -14,12 +14,31 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         return text.length>1 || GearOCR.oneGlyph(image,box,text);
       });
   }
+  // The title bars of a shrunken team screenshot can lie as far apart as the
+  // headers of a feather screen cut at its sides. Team cards rule that out:
+  // they lie 286 to 302 units apart, or twice that around a plain gear. Cut
+  // feather screens also give false cards, but the nearest distances seen
+  // were 324 and 562.
+  function featherScreen(image){
+    const feather=GearOCR.feather(image);
+    if(!feather?.incomplete)return feather;
+    const tops=GearScan.locate(image),scale=image.width/923;
+    const team=tops.length>1 && tops.slice(1).every((y,i)=>
+      [290,580].some(gap=>Math.abs((y-tops[i])/scale-gap)<14));
+    return team?null:feather;
+  }
+  // The patterns were taken from a few screenshots, so another size or
+  // compression can turn one caption into another. A caption the reader
+  // settles on wins.
+  async function crossCheck(image,box,lang,kind,id,ids){
+    return box && GearRec.settle((await read(image,box))(lang,kind,ids)) || id;
+  }
   async function supplement(image,result){
     const mode=getMode();
     const templatesOnly=mode==='off';
     // A feather result screen replaces whatever result the caller passes.
     // One cropped too closely has no reliable field positions.
-    const feather=GearOCR.feather(image);
+    const feather=featherScreen(image);
     if(feather?.incomplete)return null;
     const comparison=feather?[]:GearOCR.comparisonRows(image);
     const lines=GearOCR.lines(image);
@@ -48,7 +67,10 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         stats:feather.stats.map(row=>row.filled===false?null:{type:'',value:''}),
         skills:feather.skills.map(box=>box.filled===false?null:{id:''})}]};
     }
-    else if(detail.length>0 && detail.length<=3 && (comparison.length || !result || result.cards.length===1)){
+    // The title and the button of a small detail dialog can pass for two team
+    // cards, but no team card has the dialog's rows.
+    else if(detail.length>0 && detail.length<=3 && (comparison.length || !result || result.cards.length===1 ||
+      GearOCR.dialog(image,detail))){
       let lang=mode==='auto'?await language(detail.slice(0,2)):mode;
       if(templatesOnly){
         const hashes=detail.map(box=>GearOCR.caption(image,box)).filter(Boolean);
@@ -104,6 +126,15 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       if(card.full||templatesOnly)continue;
       for(const [i,stat] of card.stats.entries()){
         if(!stat)continue;
+        // Compression can turn the Sp. Def pattern into Sp. Atk, while the
+        // tile's colour still tells them apart. Any other clear disagreement
+        // between pattern and colour leaves the stat open.
+        const colour=stat.type && GearOCR.statIcon(image,card.top,i);
+        if(colour && colour!==stat.type){
+          const misread=stat.type==='s' && colour==='r';
+          stat.type=misread?'r':'';
+          if(!misread)continue;
+        }
         // Duplicate icons can result from a near match between the two blue tiles.
         if(!stat.type || card.stats.slice(0,i).some(prev=>prev?.type===stat.type)){
           const type=GearOCR.statIcon(image,card.top,i);
@@ -146,7 +177,12 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       const scale=image.width/923;
       for(let i=0;i<3;i++){
         const item=card.skills[i];
-        if(!item||item.id)continue;
+        if(!item)continue;
+        if(item.id && !card.full && !templatesOnly){
+          item.id=await crossCheck(image,GearOCR.rowBox(image,card.top,i),lang,'skill',item.id,
+            Object.keys(names.skills).filter(id=>names.skills[id].isBest===item.orange));
+        }
+        if(item.id)continue;
         const box=card.full?detail[i]:lines.find(b=>Math.abs(b.y+b.h/2-card.top-(84+i*48)*scale)<20*scale);
         const row=!card.full && GearOCR.rowBox(image,card.top,i);
         const region=box || row;
@@ -197,8 +233,9 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       }
       if(card.full||templatesOnly)continue;
       for(let i=0;i<3;i++){
-        if(card.tags[i]!=='')continue;
-        card.tags[i]=await readTag(image,GearOCR.tagBox(image,card.top,i),lang,true);
+        const box=GearOCR.tagBox(image,card.top,i);
+        if(card.tags[i])card.tags[i]=await crossCheck(image,box,lang,'tag',card.tags[i]);
+        else if(card.tags[i]==='')card.tags[i]=await readTag(image,box,lang,true);
       }
     }
     return result;
@@ -218,7 +255,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       let result;
       // The template matcher takes a feather screen for a team card, so its
       // reading is never used there, even if OCR fails.
-      const feather=GearOCR.feather(part);
+      const feather=featherScreen(part);
       if(feather?.incomplete){
         warn('第 '+(i+1)+' 欄像是羽毛結果，但截得不完整或與其他圖拼在一起。請單獨匯入完整截圖，需包含標籤、基礎能力、追加效果三個標題。');
         continue;
