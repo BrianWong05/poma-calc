@@ -6880,6 +6880,15 @@ t('異常狀態防禦狀態（娜姿「神秘防守」）：場地狀態期間�
   both.units[0].cureFirst = new Set(['abnormal']);
   blizzard(both);
   assert.deepStrictEqual([frozen(both), !!both.units[0].cureUsed.abnormal], [[[false, false], false], false]);
+  // 每一種狀態，由館主被動給的：異常狀態都擋，畏縮、混亂、束縛都不擋
+  const lands = kind => {
+    const x = reflectTeam('blue', ['10114400000', '10242410001']);
+    x.field.statusGuard = { until: Infinity };
+    x.mech = { onUs: [{ name: '測試', from: 1, on: 'attack', fx: [{ status: kind }] }] };
+    E.act(x, { kind: 'foe', foe: 'center', slot: 1, move: { zh: '測試招式', cat: '特殊', target: '單體', typeKey: 'normal', acc: null } });
+    return !!x.units[1].status[kind];
+  };
+  assert.deepStrictEqual(['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze', 'flinch', 'confusion', 'trap'].filter(lands), ['flinch', 'confusion', 'trap']);
   // 自己讓自己陷入的不擋
   const self = battle(testPair({ id: 2, name: '自燃', group: 'move', type: 'fire', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'self', onUse: [{ op: 'status', who: 'self', kind: 'burn' }] }),
     { config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
@@ -6941,7 +6950,11 @@ t('要害防禦狀態：50 秒，麗棗在場時延長 50 秒；再設定一次�
   const alone = squad([WINTER, '10090000000']), t0 = alone.t;
   set(alone);
   assert.strictEqual(alone.field.critGuard.until, t0 + 50);
-  alone.t = t0 + 50;
+  // 快結束時再設定：重新算 50 秒
+  alone.t = t0 + 49;
+  set(alone);
+  assert.strictEqual(alone.field.critGuard.until, t0 + 99);
+  alone.t = t0 + 99;
   const end = E.act(alone, { slot: 1, kind: 'move', moveId: alone.units[1].moves.find(m => m.power > 0).id, target: 'center' });
   assert.ok(end.events.includes('我方場地的要害防禦狀態結束了'), String(end.events));
   assert.strictEqual(alone.field.critGuard, null);
@@ -6949,6 +6962,11 @@ t('要害防禦狀態：50 秒，麗棗在場時延長 50 秒；再設定一次�
   const guard = squad(['10114400000', LEAR]), g0 = guard.t;
   trainerMove(guard, 19870);
   assert.strictEqual(guard.field.statusGuard.until, g0 + 50);
+  // 秒數照設定；動畫算一筆「其他效果」
+  const short = squad(['10114400000', '10090000000']), s0 = short.t;
+  short.cfg.fieldSec = 20;
+  assert.strictEqual(trainerMove(short, 19870).animParts.parts.other, 1);
+  assert.strictEqual(short.field.statusGuard.until, s0 + 20);
 });
 
 t('對手行動：枇琶的友愛之憤怒之拳照累計的次數提高', () => {
