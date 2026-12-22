@@ -23,8 +23,9 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
     const feather=GearOCR.feather(image);
     if(!feather?.incomplete)return feather;
     const tops=GearScan.locate(image),scale=image.width/923;
-    const team=tops.length>1 && tops.slice(1).every((y,i)=>
-      [290,580].some(gap=>Math.abs((y-tops[i])/scale-gap)<14));
+    // In a collage a column can hold two screenshots, with a longer gap between.
+    const gaps=tops.slice(1).map((y,i)=>(y-tops[i])/scale);
+    const team=gaps.filter(gap=>Math.abs(gap-290)<14 || Math.abs(gap-580)<14).length>gaps.length/2;
     return team?null:feather;
   }
   // The patterns were taken from a few screenshots, so another size or

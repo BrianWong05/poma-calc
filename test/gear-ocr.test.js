@@ -112,6 +112,9 @@ test('evenly spaced team cards are not taken for a cut feather screen',async()=>
   assert.deepEqual(await run([300,590,880]),[3,0]);
   assert.deepEqual(await run([300,602,889]),[3,0]);
   assert.deepEqual(await run([300,880]),[2,0]);
+  // Two screenshots in one column of a collage.
+  assert.deepEqual(await run([300,590,880,1500,1790,2080]),[6,0]);
+  assert.deepEqual(await run([100,390,800]),[0,1]);
   // Distances found on cut feather screens.
   for(const gap of [223,324,562,649,1160])assert.deepEqual(await run([100,100+gap]),[0,1],String(gap));
   assert.deepEqual(await run([300]),[0,1]);

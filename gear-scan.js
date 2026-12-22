@@ -27,31 +27,36 @@ const GearScan = (() => {
         if(locate(panel).length===3)return [panel];
       }
     }
-    if(width<height*.8)return [image];
-    for(const count of [3,2]){
+    // Phone screenshots side by side, in one row or two.
+    for(const count of [4,3,2]){
       const span=width/count;
-      if(height/span<.8 || height/span>2.5)continue;
+      if(height/span<.8 || height/span>5)continue;
       const parts=[];
       for(let col=0;col<count;col++){
         const base=Math.round(col*span);
-        let first=-1,last=0,active=0;
-        for(let x=0;x<Math.floor(span);x++){
+        // The bars start 47% into a screenshot. Icons further left can turn
+        // the same cyan in edited pictures.
+        // A bar is more than one column wide.
+        let first=-1,last=0,active=0,wide=false;
+        for(let x=Math.floor(span*.4);x<Math.floor(span);x++){
           let hits=0;
           for(let i=4*(base+x);i<data.length;i+=4*width){
             const r=data[i],g=data[i+1],b=data[i+2];
             if(g>150 && b>180 && g-r>90 && b-r>110)hits++;
           }
-          if(hits>height*.025){
-            if(first<0)first=x;
-            last=x;active++;
+          const bar=hits>height*.025;
+          if(bar){
+            if(wide){if(first<0)first=x-1;last=x;}
+            active++;
           }
+          wide=bar;
         }
         // A menu or inventory can occupy the other half of a side-by-side capture.
-        if(count===2 && active<span*.05)continue;
+        if(count===2 && active<span*.05 && width>=height*.8)continue;
         // Compression can hide the bars behind their lettering. Few active
         // columns then need two located cards.
         const thin=active<span*.29;
-        if(first<span*.40 || first>span*.52 || last<span*.86 || active<span*.15)break;
+        if(first<span*.41 || first>span*.52 || last<span*.86 || active<span*.15)break;
         const clipped=last-first>span*.51 && last>span*.96;
         const scale=(last-first+1)/442;
         const w=clipped?Math.floor(span):Math.min(Math.round(923*scale),Math.floor(span));

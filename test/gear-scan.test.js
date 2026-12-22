@@ -156,6 +156,44 @@ test('adjacent teams are separated without splitting a single team',()=>{
   assert.equal(parts[0].clipped,false);
   assert.equal(scan.panels(parts[0]).length,1);
 });
+// Phone screenshots of 300 units side by side, each with effect bars at the
+// given heights.
+function collage(columns,height,bars){
+  const width=300*columns,data=new Uint8ClampedArray(width*height*4).fill(255);
+  const paint=(x,y,w,h)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)data.set([42,208,235,255],4*(j*width+i));};
+  for(let col=0;col<columns;col++)for(const y of bars)paint(300*col+140,y,144,14);
+  return {width,height,data,paint};
+}
+test('collages of two to four columns are split, in one row or two',()=>{
+  const row=[330,424,518];
+  for(const columns of [2,3,4])for(const [height,bars] of [[650,row],[1300,[...row,...row.map(y=>y+650)]]]){
+    const parts=scan.panels(collage(columns,height,bars));
+    assert.deepEqual(parts.map(p=>p.left),[...Array(columns).keys()].map(col=>300*col),`${columns} x ${height}`);
+  }
+});
+test('a single tall screenshot is not split',()=>{
+  const image=collage(1,650,[330,424,518]);
+  assert.deepEqual(scan.panels(image),[image]);
+});
+test('one half of a page is read alone only when the page is not a tall screenshot',()=>{
+  for(const [height,left] of [[700,300],[1000,0]]){
+    const image=collage(2,height,[]);
+    for(const top of [100,194]){
+      image.paint(440,top+22,144,14);
+      for(let y=top;y<top+2;y++)for(let x=376;x<586;x++)image.data.set([144,233,214,255],4*(y*600+x));
+    }
+    const parts=scan.panels(image);
+    assert.deepEqual([parts.length,parts[0].left??0,parts[0].width],[1,left,left?300:600],String(height));
+  }
+});
+test('cyan left of the effect bars does not stop a collage from being split',()=>{
+  const image=collage(3,650,[330,424,518]);
+  for(const col of [0,1,2]){
+    image.paint(300*col+60,100,24,60);
+    image.paint(300*col+121,100,1,60);
+  }
+  assert.deepEqual(scan.panels(image).map(p=>p.left),[0,300,600]);
+});
 test('cropped grids merge adjacent divider pixels and keep the last cell',()=>{
   const width=500,height=750,data=new Uint8ClampedArray(width*height*4).fill(255);
   for(const y of [248,250,498,500,749])data.fill(0,y*width*4,(y+1)*width*4);
