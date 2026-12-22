@@ -100541,8 +100541,7 @@
               }
             ]
           }
-        ],
-        "notes": "拍組太晶化後取代「首次上場時草屬性拍組太晶化」的被動（MonsterVariation form 7 的 passive1Id）；開場即太晶化，所以一直有效。"
+        ]
       }
     ],
     "saPassive": {
