@@ -156,6 +156,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/pairs-all.js" charset="utf-8"></script>
 <script src="team-io.js" charset="utf-8"></script>
 <script src="grid-budget.js"></script>
+<script src="redraw-later.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
@@ -215,6 +216,8 @@ const hexSeen = {}, hexScroll = {};  // 每一欄最後點的格子、盤面捲�
 
 // 欄位一改就存
 const edit = () => { save(); render(); };
+// 打完數字或名稱：先存檔，等按著的那一下放開再重畫（redraw-later.js）
+const typed = () => { save(); redrawDue = true; redrawSoon(); };
 // 一次改掉一整隊的動作可以復原。where：提示放在哪裡（list＝隊伍列，edit＝這一隊上面，add＝加入隊伍裡）
 function change(where, id, text, fn) {
   const before = JSON.stringify(teams);
@@ -226,7 +229,11 @@ function change(where, id, text, fn) {
 }
 function undo() {
   const d = U.done;
-  teams = JSON.parse(d.before);
+  // 只退回那一次改動，之後打的數字、名稱留著
+  teams = JSON.parse(d.before).map(t => {
+    const now = teams.find(x => x.id === t.id);
+    return now ? { ...now, team: t.id === d.id ? t.team : now.team } : t;
+  });
   save();
   U.done = null;
   if (d.where !== 'add') U.sel = d.id;
@@ -272,7 +279,7 @@ function copyCode(code) {
 const fld = (label, control) => h('label', { class: 'fld' }, h('span', null, label), control);
 function numIn(fk, label, value, min, max, on) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'decimal', 'aria-label': label, min, max, value: value == null ? '' : value, 'data-fk': fk,
-    onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Number(e.target.value)))); edit(); } });
+    onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Number(e.target.value)))); typed(); } });
 }
 // 選項＝[值, 文字, 停用]，或一組 { label, items: [選項] }
 function sel(fk, label, value, options, on, cls) {
@@ -335,7 +342,7 @@ function column(x, i) {
       h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)]),
     // 石盤和計算頁一樣預設收起：三組並排時三個盤面全開，頁面太長
     more(`ed:${i}:grid`, '石盤', `${on.size} 格・能量 ${used}/${gridBudget(t)}`, () => [
-      h('div', { class: 'fld' }, h('span', null, '能量預算（自訂）'), budgetControl(h, t, `ed:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, edit)),
+      h('div', { class: 'fld' }, h('span', null, '能量預算（自訂）'), budgetControl(h, t, `ed:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, edit, typed)),
       gridBoard(x, t, pair, i)]));
 }
 // 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
@@ -382,7 +389,7 @@ function editor(x, cur) {
   return h('section', { class: 'sec', 'aria-label': `隊伍「${x.name}」` },
     h('div', { class: 'ed-h card' },
       h('input', { class: 'inp', type: 'text', maxlength: 40, value: x.name, 'aria-label': '隊伍名稱', 'data-fk': 'ed:name',
-        onchange: e => { x.name = e.target.value.trim() || autoName(x.team) || '新隊伍'; edit(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
+        onchange: e => { x.name = e.target.value.trim() || autoName(x.team) || '新隊伍'; typed(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
       h('div', { class: 'tbtn' },
         h('a', { class: 'btn is-main', href: useHref(x.id), 'data-fk': 'ed:use' }, '套用到計算器'),
         h('button', { type: 'button', class: 'btn', 'aria-label': `把「${x.name}」換成計算器現在的隊伍`, 'data-fk': 'ed:update', disabled: !cur.some(Boolean),
@@ -393,7 +400,7 @@ function editor(x, cur) {
       code ? h('div', { class: 'tcode' },
         h('textarea', { class: 'inp is-code', rows: 3, readonly: true, 'aria-label': `「${x.name}」的隊伍代碼`, 'data-fk': 'ed:code', onfocus: e => e.target.select() }, code),
         h('div', { class: 'line' },
-          h('button', { type: 'button', class: 'btn', 'data-fk': 'ed:copy', onclick: () => copyCode(code) }, U.copied === true ? '已複製' : '複製'),
+          h('button', { type: 'button', class: 'btn', 'data-fk': 'ed:copy', onclick: () => copyCode(T.encodeTeam(x.name, x.team, PAIRS)) }, U.copied === true ? '已複製' : '複製'),
           h('span', { class: 'note' }, U.copied === false ? '沒辦法自動複製，請選取上面的代碼自己複製。' : '到另一台裝置的「匯入」貼上。'))) : null),
     doneNote('edit'),
     WIDE.matches ? null : strip(x),
@@ -402,6 +409,7 @@ function editor(x, cur) {
 }
 
 function render() {
+  redrawDue = false;
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   focusNext = null;
   for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];

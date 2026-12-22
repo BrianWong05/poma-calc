@@ -1,0 +1,171 @@
+// Run from the repository root with Playwright and Chrome installed.
+// Uses isolated browser contexts, never the user's saved calculator data.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    for (const width of [390, 1440]) {
+      const phone = width < 960;
+      const p = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone });
+      const errors = [];
+      p.on('pageerror', (e) => {
+        errors.push(e.message);
+        console.log(e.message);
+      });
+      p.setDefaultTimeout(4000);
+      await p.route('https://**', (r) => r.abort());
+      const go = (file) => p.goto(pathToFileURL(file + '.html').href);
+      const click = (name) => p.getByRole('button', { name, exact: true }).click();
+      const fk = (key) => p.locator(`[data-fk="${key}"]`);
+      const focused = () => p.evaluate(() => document.activeElement.dataset.fk || document.activeElement.id || document.activeElement.tagName);
+      const focus = (key) => p.waitForFunction((key) => document.activeElement.dataset.fk === key, key);
+      // 手機用手指點；電腦按下和放開之間隔一下，和真的滑鼠一樣
+      const press = async (target) => {
+        await target.scrollIntoViewIfNeeded();
+        if (phone) return target.tap();
+        const b = await target.boundingBox();
+        await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        await p.mouse.down();
+        await p.waitForTimeout(60);
+        await p.mouse.up();
+      };
+      const slot = (pairId, more) => ({ pairId, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: false, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [], ...more });
+      const team = [slot('10356000000'), slot('10090000000'), slot('10000100000')];
+
+      // ── 我的隊伍：打完數字後的第一下就有作用 ──
+      await go('index');
+      await p.evaluate((team) => {
+        localStorage.clear();
+        localStorage.setItem('gym5-calc-v1', JSON.stringify({ team }));
+        localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'a', name: '甲', team }, { id: 'b', name: '乙', team }]));
+      }, team);
+      await go('teams');
+      const saved = (want) => p.waitForFunction((want) => {
+        const t = JSON.parse(localStorage.getItem('gym5-calc-teams-v1')).find((x) => x.id === 'a');
+        return Object.entries(want).every(([k, v]) => (k === 'name' ? t.name : t.team[0][k]) === v);
+      }, want);
+      const level = fk('ed:0:level');
+      await fk('det:ed:0:build').click();
+      await level.fill('150');
+      await press(fk('ed:0:ex6'));
+      await saved({ level: 150, ex6: false });
+      await level.fill('145');
+      await press(fk('det:ed:0:grid'));
+      await fk('ed:0:budget').fill('40');
+      await press(fk('ed:0:budget:+'));
+      await saved({ level: 145, gridBudget: 41 });
+      await level.fill('140');
+      await press(p.locator('.pair-trigger').first());
+      await saved({ level: 140 });
+      assert.equal(await p.locator('.pair-dialog').first().isVisible(), true);
+      await p.waitForTimeout(400);
+      assert.equal(await p.locator('.pair-dialog').first().isVisible(), true);
+      await click('關閉');
+      // Tab、Shift+Tab 照樣走到下一格、上一格
+      await level.fill('135');
+      await p.keyboard.press('Tab');
+      await focus('ed:0:potential');
+      await level.fill('130');
+      await p.keyboard.press('Shift+Tab');
+      await p.waitForTimeout(100);
+      assert.match(await focused(), /^ed-(move|awakening)-level-0-\d$/);
+      // 重畫之後接著打字：數字欄是換掉整個數字，名稱欄接在原來的位置
+      await fk('ed:0:ex:atk').fill('11');
+      await p.keyboard.press('Tab');
+      await p.waitForFunction(() => !redrawDue);
+      await p.keyboard.type('7');
+      await p.keyboard.press('Enter');
+      await p.waitForFunction(() => teams[0].team[0].extra.spa === 7);
+      await level.fill('128');
+      await fk('ed:name').evaluate((el) => { el.focus(); el.setSelectionRange(1, 1); });
+      await p.waitForFunction(() => !redrawDue);
+      await p.keyboard.type('隊');
+      assert.equal(await fk('ed:name').inputValue(), '甲隊');
+      // 隊伍名稱也一樣；代碼開著的時候，打完數字直接按「複製」，複製的是新的數字
+      await fk('ed:name').fill('新名');
+      await press(fk('ed:export'));
+      await fk('ed:copy').waitFor();
+      await saved({ name: '新名' });
+      await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (code) => { window.copied = code; } } }));
+      await level.fill('120');
+      await press(fk('ed:copy'));
+      await p.getByRole('button', { name: '已複製' }).waitFor();
+      assert.equal(await p.evaluate(() => T.parseImport(copied, PAIRS).team[0].level), 120);
+      // 「復原」只退回提示說的那一隊，剛打的數字留著
+      await fk('pick:b').click();
+      await fk('ed:del').click();
+      await level.fill('110');
+      await press(fk('undo'));
+      await p.waitForFunction(() => teams.length === 2);
+      await saved({ level: 110 });
+      assert.deepEqual(await p.evaluate(() => [teams.map((x) => x.id), U.sel, U.done]), [['a', 'b'], 'b', null]);
+      await fk('pick:a').click();
+      await fk('ed:update').click();
+      await saved({ level: 200, ex6: true });
+      await level.fill('190');
+      await press(fk('undo'));
+      await saved({ level: 110, ex6: false });
+      // 直接套用到計算器，帶過去的是新的數字
+      await level.fill('105');
+      await press(fk('ed:use'));
+      await p.waitForURL(/index\.html/);
+      assert.equal(await p.evaluate(() => S.team[0].level), 105);
+
+      // ── 裝備比較 ──
+      await go('gear');
+      const gear = (fn, arg) => p.waitForFunction(fn, arg);
+      await fk('duel:0:move').fill('10');
+      await press(fk('duel:1:sync'));
+      await gear(() => D.duel.sets[0].move === 10 && JSON.parse(localStorage.getItem('gym5-gear-v1')).duel.sets[0].move === 10);
+      await p.getByText('A 套強').waitFor();
+      await focus('duel:1:sync');
+      await p.waitForFunction(() => !redrawDue);
+      await p.keyboard.type('5');
+      await press(fk('mode:full'));
+      await gear(() => D.mode === 'full' && D.duel.sets[1].sync === 5);
+      await fk('det:build:0').click();
+      await fk('b:0:level').fill('150');
+      await press(fk('b:0:ex6'));
+      await gear(() => D.over.calc[0].level === 150 && D.over.calc[0].ex6 === true);
+      for (const n of [1, 2]) {
+        await fk('add:bracelet').click();
+        await gear((n) => D.gear.bracelet.length === n, n);
+      }
+      const [one, two] = await p.evaluate(() => D.gear.bracelet.map((g) => g.id));
+      await fk(`g:${one}:name`).fill('甲');
+      await press(fk(`g:${one}:move`));
+      await p.waitForFunction(() => !redrawDue);
+      await focus(`g:${one}:move`);
+      await fk(`g:${one}:move`).fill('7');
+      await press(fk('add:pin'));
+      await gear(() => D.gear.pin.length === 1 && D.gear.bracelet[0].name === '甲' && D.gear.bracelet[0].move === 7);
+      // 「復原」只退回提示說的那一件、那一格，剛打的數字留著
+      await fk(`g:${two}:del`).click();
+      await fk(`g:${one}:move`).fill('9');
+      await press(fk('undo'));
+      await gear(() => D.gear.bracelet.length === 2 && D.gear.bracelet[0].move === 9 && !U.done);
+      await fk('revert:0').click();
+      await fk('b:0:level').fill('140');
+      await press(fk('undo'));
+      await gear(() => D.over.calc[0].level === 150);
+      await fk('revert:0').click();
+      await fk(`g:${one}:move`).fill('11');
+      await press(fk('undo'));
+      await gear(() => D.over.calc[0].level === 150 && D.gear.bracelet[0].move === 11);
+      await fk('revert:0').click();
+      await fk('slot:1').click();
+      await fk('det:build:1').click();
+      await fk('b:1:level').fill('130');
+      await press(fk('undo'));
+      await gear(() => D.over.calc[0].level === 150 && D.over.calc[1].level === 130);
+
+      assert.deepEqual(errors, []);
+      await p.context().close();
+      console.log(width + 'px teams and gear passed');
+    }
+  } finally {
+    await browser.close();
+  }
+})();
