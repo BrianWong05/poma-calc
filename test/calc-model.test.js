@@ -260,7 +260,7 @@ t('行動放出同地區同類的鬥陣時取代手動設定的，等級照隊�
 
 const many = n => Array.from({ length: n }, () => ({ slot: 1, key: 'm223', target: 'center' }));
 
-t('不算時間和計量槽：行動再多都算進合計', () => {
+t('不算時間、計量槽每次都補滿：行動再多都算進合計', () => {
   const r = M.run(ctx({ tickets: 1, actions: many(40) }));
   assert.ok(r.steps.every(s => s.dmg > 0 && !('late' in s) && !('hitAt' in s)));
   assert.strictEqual(r.total, r.steps.reduce((a, s) => a + s.dmg, 0));
@@ -764,7 +764,7 @@ t('真的擲骰：同一個種子算出來一樣，換這一筆的種子會重�
 });
 
 t('真的擲骰：抽到計量槽的效果也列出抽到什麼（莉莉艾（洋裝）「茶會時間！」、珠貝（表演服）的被動）', () => {
-  // 這一頁不算計量槽：抽到時只列抽到的結果，不再列一次變化
+  // 這一頁每次行動前計量槽都是滿的：抽到時只列抽到的結果，不再列一次變化
   for (const [id, key, want] of [
     ['10118410000', 'm11189', '隨機抽選，擲骰抽到「我方場地變成招式計量槽加速狀態」（機率 19%）'],
     ['10285400000', 'm841', '［攻擊時下次不消耗計量槽或賦予特殊增強(１)］隨機抽選，擲骰抽到「下次計量槽消耗０」（共 2 組）'],
@@ -1304,6 +1304,56 @@ t('全體攻擊逐一保留取整後亂數、倍率、溢出與場地紀錄', ()
     assert.equal(hit.dealt + hit.overkill, hit.min);
   }
   assert.ok(step.hits.center.overkill > 0);
+});
+
+// 每次行動前計量槽都是滿的：6 格，特殊規則「我方計量槽上限－2」（C）時 4 格
+const gaugeHits = (id, keys, over) => {
+  const pair = require(path.join(root, 'data', 'pairs', id + '.js'));
+  const r = M.run(ctx({ pairs: { [id]: pair }, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], leader: 'misty', round: 1, rules: [],
+    actions: keys.map(key => ({ slot: 0, key, target: 'center' })), ...over }));
+  return r.steps.map(s => s.hits.center);
+};
+const gaugeLines = (...args) => gaugeHits(...args).map(h => h?.lines.map(l => l[1]).join('｜').match(/計量槽 \S+ 格）? \+[\d.]+%|消耗 \S+ 格計量槽 ×[\d.]+/)?.[0]);
+t('看計量槽格數的威力：每次行動前計量槽都是滿的，有規則 C 時少 2 格', () => {
+  const [LANCE, SONIA, ASH] = ['10111400000', '10259400000', '10264000000'];
+  // 破壞光線消耗 4 格：連用兩次，第二次出招前也是滿的
+  assert.deepStrictEqual(gaugeLines(LANCE, ['m63', 'm63']), ['計量槽 6 格） +30%', '計量槽 6 格） +30%']);
+  assert.deepStrictEqual(gaugeLines(LANCE, ['m63', 'm63'], { rules: ['C'] }), ['計量槽 4 格） +20%', '計量槽 4 格） +20%']);
+  assert.deepStrictEqual([[], ['C']].map(rules => gaugeLines(SONIA, ['sync'], { rules })[0]), ['計量槽 6 格） +100%', '計量槽 4 格） +66.67%']);
+  // 友情十萬伏特用掉剩下的計量槽
+  assert.deepStrictEqual([[], ['C']].map(rules => gaugeLines(ASH, ['m6001'], { rules })[0]), ['消耗 6 格計量槽 ×2.500', '消耗 4 格計量槽 ×2.000']);
+  // 這一輪本來就有規則 C（小霞第 5 輪）；自己拿掉之後是 6 格
+  assert.deepStrictEqual([null, []].map(rules => gaugeLines(LANCE, ['m63'], { round: 5, rules })[0]), ['計量槽 4 格） +20%', '計量槽 6 格） +30%']);
+  // 沒改過規則時（rules: null）第一筆也是滿的。破壞光線要等到 4 格才放得出來，看不出有沒有補滿，所以用拍組招式
+  assert.deepStrictEqual([1, 5].map(round => gaugeLines(SONIA, ['sync'], { round, rules: null })[0]), ['計量槽 6 格） +100%', '計量槽 4 格） +66.67%']);
+  // 傷害也照格數變：6 格和 4 格的比例
+  for (const [id, key, ratio] of [[LANCE, 'm63', 1.3 / 1.2], [SONIA, 'sync', 2 / (1 + 4 / 6)], [ASH, 'm6001', 2.5 / 2]]) {
+    const [full, less] = [[], ['C']].map(rules => gaugeHits(id, [key], { rules })[0].avg);
+    assert.ok(Math.abs(full / less - ratio) < 0.01, `${id} ${full}／${less}`);
+  }
+  // 從模擬器帶過來的「計量槽上限」設定不影響這一頁
+  assert.deepStrictEqual([2, 8].map(gaugeMax => gaugeLines(LANCE, ['m63'], { config: { gaugeMax } })[0]), ['計量槽 6 格） +30%', '計量槽 6 格） +30%']);
+});
+
+t('每個拍組的每個攻擊招式：石盤點滿時，傷害算式裡沒有無限大，也沒有頂到單發傷害上限', () => {
+  const fs = require('fs'), dir = path.join(root, 'data', 'pairs'), attack = m => m && m.cat !== 'status';
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f)), learnable = pair.learnable || [];
+    const slot = { pairId: pair.id, level: 150, moveLevel: 5, grid: pair.grid.map(c => c.cell), moves: [...pair.moves, ...learnable].map(m => m.id) };
+    const keys = [...[...pair.moves, ...learnable, ...(pair.formMoves || []), pair.teraMove, pair.followUpMove].filter(attack).map(m => 'm' + m.id),
+      ...(attack(pair.sync) ? ['sync'] : []), ...(attack(pair.max) ? ['max'] : []), ...(pair.otherMax || []).filter(attack).map(m => 'max' + m.id)];
+    for (const key of keys) {
+      // 有些招式要先用過拍組招式或其他招式、換了型態、多等一次才打得出來：前後都用，至少要打中一次
+      const actions = [key, 'sync', ...pair.moves.map(m => 'm' + m.id), key, key].map(k => ({ slot: 0, key: k }));
+      const { steps } = M.run(ctx({ pairs: { [pair.id]: pair }, team: [slot, null, null], leader: 'misty', round: 1, rules: [], actions }));
+      const hits = steps.filter(s => s.opt.key === key).flatMap(s => Object.values(s.hits));
+      assert.ok(hits.length, `${pair.name} ${key} 沒有打中`);
+      for (const h of hits) {
+        assert.doesNotMatch(JSON.stringify(h.lines), /Infinity|NaN|∞/, `${pair.name} ${key}`);
+        assert.ok(h.max < 9999999, `${pair.name} ${key} ${h.max}`);
+      }
+    }
+  }
 });
 
 t('暫停保留原位，跳過我方傷害、退場和對手行動，恢復後重新計算', () => {
