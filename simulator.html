@@ -643,10 +643,12 @@ function renderRotation(P) {
   // 開場狀態
   P.append(startEditor());
 }
+// 這一步打到的每一下：招式本身，再加上另外列的追加傷害、反擊和招式後的大爆炸（有 name）
+const allHits = s => [...s.hits, ...(s.extra || [])];
 function stepDetail(s, st) {
   const box = h('div', { class: 'detail' });
-  for (const x of s.hits) {
-    box.append(h('div', null, h('b', null, `對${x.mon}：`), x.d.zero ? h('span', { class: 'chip warn' }, x.d.zero) : `${fmt(x.d.min)}–${fmt(x.d.max)}（平均 ${fmt(x.d.avg)}${x.d.pCrit > 0 && x.d.pCrit < 1 ? `，要害機率 ${Math.round(x.d.pCrit * 100)}%` : ''}）${x.overkill > 0 ? `，溢出 ${fmt(x.overkill)}` : ''}`));
+  for (const x of allHits(s)) {
+    box.append(h('div', null, h('b', null, `${x.name ? x.name + '・' : ''}對${x.mon}：`), x.d.zero ? h('span', { class: 'chip warn' }, x.d.zero) : `${fmt(x.d.min)}–${fmt(x.d.max)}（平均 ${fmt(x.d.avg)}${x.d.pCrit > 0 && x.d.pCrit < 1 ? `，要害機率 ${Math.round(x.d.pCrit * 100)}%` : ''}）${x.overkill > 0 ? `，溢出 ${fmt(x.overkill)}` : ''}`));
     if (!x.d.zero) box.append(h('dl', { class: 'bd' }, x.d.lines.map(([k, v]) => [h('dt', null, k), h('dd', null, v)])));
   }
   if (s.animParts) box.append(h('div', null, h('b', null, '時間：'), animText(s.animParts), s.waits > 0.05 ? `；出招前等計量槽 ${s.waits.toFixed(1)} 秒` : ''));
@@ -718,7 +720,7 @@ function renderPlay(P) {
 
   // 對手（點一下選目標）
   const lastHit = {};
-  if (anim && last) for (const x of last.hits) lastHit[x.pos] = x;
+  if (anim && last) for (const x of allHits(last)) if (x.d.zero || x.dealt) lastHit[x.pos] = (lastHit[x.pos] || 0) + x.dealt;
   const foes = h('div', { class: 'foes' }, ['left', 'center', 'right'].map(p => {
     const e = st.enemies[p], es = snap.enemies[p];
     const pctHp = e.hp / e.maxHp * 100;
@@ -737,7 +739,7 @@ function renderPlay(P) {
         es.stages.def ? h('span', { class: 'chip' }, `防禦${es.stages.def > 0 ? '+' : ''}${es.stages.def}`) : null,
         es.stages.spd ? h('span', { class: 'chip' }, `特防${es.stages.spd > 0 ? '+' : ''}${es.stages.spd}`) : null,
         Object.entries(es.rebuff || {}).filter(([, v]) => v).map(([t, v]) => h('span', { class: 'chip' }, `${E.TYPE_ZH[t]}抵抗${v}`))),
-      hit && !hit.d.zero && hit.dealt ? h('span', { class: 'pop' }, '−' + fmt(hit.dealt)) : hit && hit.d.zero ? h('span', { class: 'pop' }, '0') : null);
+      hit != null ? h('span', { class: 'pop' }, hit ? '−' + fmt(hit) : '0') : null);
   }));
 
   // 結果／紀錄
@@ -747,7 +749,7 @@ function renderPlay(P) {
     : timeUp ? h('div', { class: 'banner' }, h('b', null, '時間到'), h('span', null, `時間內傷害 ${fmt(SIM.total)}（三隻總和的 ${pct(SIM.total, SIM.totalMax).toFixed(1)}%）・分數 ${fmt(score)}`)) : null;
   const who = s => s.action.slot != null && st.units[s.action.slot] ? st.units[s.action.slot].name : '';
   const what = s => s.action.kind === 'faint' ? '瀕死退場' : s.action.kind === 'wait' ? `等待 ${s.action.seconds} 秒` : s.action.kind === 'max' ? `極巨化 → ${s.move ? s.move.name : ''}` : s.action.kind === 'sync' ? `拍組招式「${s.move ? s.move.name : ''}」` : (s.move ? s.move.name : '') + (s.move && s.move.target === 'ally1' && s.action.allyTarget != null && st.units[s.action.allyTarget] ? ` → ${st.units[s.action.allyTarget].name}` : '');
-  const dmgText = s => s.hits.length ? s.hits.map(x => `${x.mon} ${x.d.zero ? '0' : fmt(x.dealt)}`).join('、') : '';
+  const dmgText = s => allHits(s).map(x => `${x.name ? x.name + '・' : ''}${x.mon} ${x.d.zero ? '0' : fmt(x.dealt)}`).join('、');
   const nowLine = h('div', { class: 'blog now', 'aria-live': 'polite' },
     last ? [h('b', null, `${who(last)} ${what(last)}`), last.waits > 0.05 ? h('span', { class: 'muted' }, `（先等計量槽 ${last.waits.toFixed(1)} 秒）`) : null, dmgText(last) ? '：' + dmgText(last) : '',
       last.animParts ? h('span', { class: 'muted', style: 'display:block;font-size:12px' }, animText(last.animParts)) : null,

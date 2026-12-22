@@ -10309,6 +10309,12 @@ t('石盤「ＨＰ回復量０」：不會被傷藥回復，第 2 次葉綠爆�
     return [healed, st.units[0].ko];
   };
   assert.deepStrictEqual([run([]), run([1028210010])], [[90, false], [50, true]]);
+  // 迷你傷藥Ｇ：其他隊友照樣回復，紀錄也不寫「我方全體」
+  const st = squad(['10282100000', '18000020711', '10126400000'], { grid: [1028210010] });
+  for (const slot of [0, 1, 2]) setHp(st, 50, slot);
+  const { events } = E.act(st, { slot: 1, kind: 'trainer', moveId: 19001, target: 'center' });
+  assert.deepStrictEqual(st.units.map(u => u.hpPct), [50, 70, 70]);
+  assert.deepStrictEqual(events.filter(x => x.includes('回復最大 HP')), [`${st.units[1].name}、${st.units[2].name} 回復最大 HP 的 20%`]);
 });
 
 t('飛膝踢：沒命中時扣最大ＨＰ的 50%，命中不扣；小優（競技服）從 80% 降到危機，「危機時威力提升３」成立', () => {
@@ -10322,6 +10328,9 @@ t('飛膝踢：沒命中時扣最大ＨＰ的 50%，命中不扣；小優（競�
   const may = squad(['10126400000']);
   E.megaEvolve(may, may.units[0]);
   assert.deepStrictEqual([hp(may, false), hp(may, true)], [100, 50]);
+  const sure = squad(['10243810000']);   // 對手無法閃避：勾了沒命中也會打中
+  sure.enemies.center.states.noEvade = { until: Infinity, acts: Infinity };
+  assert.strictEqual(hp(sure, true), 100);
 });
 
 t('小優（2021夏季）石盤「惡之波動：擊中要害時妨害率提升１」：擊中要害時畏縮 20% 變 40%，只判定一次', () => {

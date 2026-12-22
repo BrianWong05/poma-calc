@@ -978,10 +978,10 @@
           break;
         }
         case 'healMaxHp': {
-          const targets = unitsFor(state, actor, ef.who || 'self', ctx).filter(u => !u.passives.some(p => p.noHeal));   // 「ＨＰ回復量變成０」
+          const all = unitsFor(state, actor, ef.who || 'self', ctx), targets = all.filter(u => !u.passives.some(p => p.noHeal));   // 「ＨＰ回復量變成０」
           if (!targets.length) break;
           const percent = ef.percent + (ef.perMoveLevel || 0) * (actor.moveLevel - 1);
-          note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${percent}%`);
+          note(state, `${src}${ef.who === 'allies' && targets.length === all.length ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${percent}%`);
           for (const u of targets) setAllyHp(state, u, u.hpPct + percent);
           break;
         }
