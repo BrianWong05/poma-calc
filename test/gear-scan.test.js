@@ -32,7 +32,8 @@ test('unknown dense Japanese tag is distinct from an absent third tag', () => {
   const plaque = {white:2726, ink:1100, hash};
   assert.equal(scan.readTag(plaque, {}), '');
   assert.equal(scan.readTag(plaque, ja), '20030011');
-  assert.equal(scan.readTag({white:0, ink:1100, hash}, ja), null);
+  assert.equal(scan.readTag({white:0, plain:0, ink:1100, hash}, ja), null);
+  assert.equal(scan.readTag({white:0, plain:2400, ink:1100, hash}, ja), '');
 });
 test('a single Dragon glyph cannot fall back to Electric when Dragon is missing', () => {
   const tags = bank.languages['zh-TW'].tags;
@@ -45,9 +46,72 @@ test('inventory list locates four complete rows and ignores a clipped fifth row'
   const width=923,height=1100,data=new Uint8ClampedArray(width*height*4);
   for(const y of [30,272,514,756,998]){
     for(let x=235;x<879;x++)data.set([130,220,205,255],4*(y*width+x));
-    for(let x=431;x<873;x++)data.set([42,208,235,255],4*((y+69)*width+x));
+    for(let row=y+66;row<Math.min(height,y+106);row++)for(let x=431;x<873;x++)data.set([42,208,235,255],4*(row*width+x));
   }
   assert.deepEqual(scan.locate({width,height,data}),[30,272,514,756]);
+});
+// A skill gear card as the locator sees it: a mint edge above the tags,
+// another 50 units below it, and a cyan effect bar 66 to 106 units down.
+// Ink hides that part of the bar's rows between inkFrom and inkTo.
+function mintCard({width,data},top,{inkFrom=0,inkTo=0,mint=[144,233,214],edges=[0,50]}={}){
+  for(const edge of edges)for(let y=top+edge;y<top+edge+6;y++)for(let x=235;x<879;x++)data.set([...mint,255],4*(y*width+x));
+  for(let y=top+66;y<top+106;y++)for(let x=431;x<873;x++)
+    data.set(y>=top+inkFrom && y<top+inkTo?[40,60,120,255]:[42,208,235,255],4*(y*width+x));
+}
+test('a caption that covers one row of the effect bar does not move a card down to its second mint edge', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  mintCard(image,40,{inkFrom:68,inkTo:80});
+  mintCard(image,330);
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('a mint-like row where a title bar begins is not a mint edge', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  for(const top of [40,330]){
+    for(let x=40;x<880;x++)image.data.set([151,201,208,255],4*((top-6)*width+x));
+    mintCard(image,top);
+  }
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('a stray mint row below the edge does not hide the edge', () => {
+  // On small screenshots the edge is one row thick and a second row can follow.
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  for(const top of [40,330]){
+    mintCard(image,top,{edges:[50]});
+    for(const y of [top,top+5])for(let x=235;x<879;x++)image.data.set([144,233,214,255],4*(y*width+x));
+  }
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('a mint edge partly hidden by compression still locates its card', () => {
+  for(const [share,tops] of [[.43,[40,330]],[.37,[]]]){
+    const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+    for(const top of [40,330]){
+      mintCard(image,top,{edges:[]});
+      for(let y=top;y<top+6;y++)for(let x=235;x<235+width*share;x++)image.data.set([144,233,214,255],4*(y*width+x));
+    }
+    assert.deepEqual(scan.locate(image),tops,String(share));
+  }
+});
+test('the lower mint edge alone does not make a card one row too low', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  mintCard(image,40,{edges:[50]});
+  mintCard(image,330);
+  assert.deepEqual(scan.locate(image),[330]);
+});
+test('mint edges converted from a wide-gamut screenshot still locate their cards', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  mintCard(image,40,{mint:[92,236,214]});
+  mintCard(image,330,{mint:[92,236,214]});
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('a plain gear among three title bars is not taken for a skill gear', () => {
+  // Its mint edge is there, but no effect bar follows.
+  const width=923,height=1400,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  for(const top of [300,590,880]){
+    for(let y=top-48;y<top-2;y++)for(let x=40;x<880;x++)image.data.set([70,145,160,255],4*(y*width+x));
+    if(top>300)mintCard(image,top);
+    else for(let x=235;x<879;x++)image.data.set([144,233,214,255],4*(top*width+x));
+  }
+  assert.deepEqual(scan.locate(image),[590,880]);
 });
 test('cropped teams use title bars when the mint strip is compressed', () => {
   const width=740,height=720,data=new Uint8ClampedArray(width*height*4);
@@ -110,6 +174,52 @@ test('adjacent teams are separated without splitting a single team',()=>{
   assert.equal(parts[1].left-parts[0].left,600);
   assert.equal(parts[0].clipped,false);
   assert.equal(scan.panels(parts[0]).length,1);
+});
+// Phone screenshots of 300 units side by side, each with effect bars at the
+// given heights.
+function collage(columns,height,bars){
+  const width=300*columns,data=new Uint8ClampedArray(width*height*4).fill(255);
+  const paint=(x,y,w,h)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)data.set([42,208,235,255],4*(j*width+i));};
+  for(let col=0;col<columns;col++)for(const y of bars)paint(300*col+140,y,144,14);
+  return {width,height,data,paint};
+}
+test('collages of two to four columns are split, in one row or two',()=>{
+  const row=[330,424,518];
+  for(const columns of [2,3,4])for(const [height,bars] of [[650,row],[1300,[...row,...row.map(y=>y+650)]]]){
+    const parts=scan.panels(collage(columns,height,bars));
+    assert.deepEqual(parts.map(p=>p.left),[...Array(columns).keys()].map(col=>300*col),`${columns} x ${height}`);
+  }
+});
+test('a single tall screenshot is not split',()=>{
+  const image=collage(1,650,[330,424,518]);
+  assert.deepEqual(scan.panels(image),[image]);
+});
+test('one half of a page is read alone only when the page is not a tall screenshot',()=>{
+  for(const [height,left] of [[700,300],[1000,0]]){
+    const image=collage(2,height,[]);
+    for(const top of [100,194]){
+      image.paint(440,top+22,144,14);
+      for(let y=top;y<top+2;y++)for(let x=376;x<586;x++)image.data.set([144,233,214,255],4*(y*600+x));
+    }
+    const parts=scan.panels(image);
+    assert.deepEqual([parts.length,parts[0].left??0,parts[0].width],[1,left,left?300:600],String(height));
+  }
+});
+test('bars that reach the right edge are cropped cells only without whole cards',()=>{
+  const rows=[330,424,518],image=collage(3,650,rows);
+  for(const col of [0,1,2])for(const y of rows)image.paint(300*col+284,y,14,14);
+  assert.deepEqual(scan.panels(image).map(p=>p.clipped),[true,true,true]);
+  for(const col of [0,1,2])for(const y of rows)for(let x=300*col+76;x<300*col+286;x++)
+    for(const edge of [22,21])image.data.set([144,233,214,255],4*((y-edge)*900+x));
+  assert.deepEqual(scan.panels(image).map(p=>[p.left,p.clipped]),[[0,false],[300,false],[600,false]]);
+});
+test('cyan left of the effect bars does not stop a collage from being split',()=>{
+  const image=collage(3,650,[330,424,518]);
+  for(const col of [0,1,2]){
+    image.paint(300*col+60,100,24,60);
+    image.paint(300*col+121,100,1,60);
+  }
+  assert.deepEqual(scan.panels(image).map(p=>p.left),[0,300,600]);
 });
 test('cropped grids merge adjacent divider pixels and keep the last cell',()=>{
   const width=500,height=750,data=new Uint8ClampedArray(width*height*4).fill(255);

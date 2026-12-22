@@ -65,6 +65,50 @@ test('a lone digit decides a tier only when the caption is whole',()=>{
   assert.equal(rec.settle(ranked),'30010102');
   assert.equal(rec.settle([{id:'a',score:-1},{id:'b',score:-4}]),'');
 });
+test('a skill caption must fit the bar, not only lead',async()=>{
+  // Every frame shows some other character, as on a bar too small to read;
+  // blur sets how much of each frame is still left to the caption's glyphs.
+  const text='水屬性招式威力提升2％',glyphs=[...text],id=Object.keys(names.skills).find(k=>names.skills[k]['zh-TW']===text);
+  const vocab=['',...new Set(Object.values(names.skills).flatMap(x=>[...x['zh-TW']])),'?'];
+  const reader=rec.reader(vocab,names),T=2*glyphs.length;
+  const rank=(share,kind='skill')=>{
+    const probs=new Float32Array(T*vocab.length);
+    for(let t=0;t<T;t++){
+      const at=t*vocab.length;
+      if(t%2)probs[at]=1;
+      else{probs[at+vocab.indexOf(glyphs[t/2])]=share;probs[at+vocab.indexOf('?')]=1-share;}
+    }
+    return reader.rank(probs,T,'zh-TW',kind);
+  };
+  const clear=rank(Math.exp(-2.4)),faint=rank(Math.exp(-2.6));
+  for(const ranked of [clear,faint]){
+    assert.equal(ranked[0].id,id);
+    assert.ok(ranked[0].score-ranked[1].score>=4);
+  }
+  assert.equal(rec.settle(clear),id);
+  assert.equal(rec.settle(faint),'');
+  // A re-read of the same bar must not settle it either.
+  const again=await rec.resolve(async()=>()=>faint,{height:99},{x:0,y:9,w:90,h:14},'zh-TW','skill',undefined,{id});
+  assert.equal(again.id,'');
+});
+test('on a small bar or plaque a caption that fits less well needs a longer lead',async()=>{
+  const settle=(kind,fit,lead,h)=>rec.settle(rec.wary(Object.assign([{id:'a',score:0},{id:'b',score:-lead}],{fit}),{h},kind));
+  // Under 15 pixels the lead grows with the misfit, up to 21 it is 6.
+  for(const [kind,fit,lead,h] of [['tag',2.1,8.5,14],['tag',2.1,6,15],['skill',1.1,6.7,14],['skill',1.1,6,15]]){
+    assert.equal(settle(kind,fit,lead,h),'a');
+    assert.equal(settle(kind,fit,lead-.2,h),'');
+    assert.equal(settle(kind,fit,4,22),'a');
+  }
+  // A caption that fits well, and other fields, keep the usual lead.
+  for(const [kind,fit] of [['tag',2],['skill',1],['value',9]])assert.equal(settle(kind,fit,4,12),'a');
+  assert.ok(Math.abs(setup('zh-TW')('合眾','tag').fit)<.01);
+  // Re-reads of the same small bar do not settle it either.
+  const row=Object.assign([{id:'a',score:0},{id:'b',score:-5}],{fit:2.2});
+  const resolve=(kind,h)=>rec.resolve(async()=>()=>Object.assign([...row],{fit:row.fit}),{height:99},{x:0,y:9,w:60,h},'zh-TW',kind,undefined,{id:'a'});
+  assert.equal((await resolve('skill',18)).id,'');
+  assert.equal((await resolve('tag',18)).id,'');
+  assert.equal((await resolve('skill',22)).id,'a');
+});
 test('values are read whole, with or without the plus sign',()=>{
   assert.equal(rec.settle(setup('zh-TW')('+15','value')),'15');
   assert.equal(rec.settle(setup('en')('100','value')),'100');
@@ -105,11 +149,17 @@ test('the stat order of a bracelet or bandanna fills the types left open',()=>{
   assert.deepEqual(rec.types('領巾',['s','']),['s','r']);
   assert.deepEqual(rec.types('領巾',['','s']),['h','s']);
   assert.deepEqual(rec.types('手繩',['']),['a']);
-  // Two stats can start with HP or not, a pin has no fixed order, and a
-  // known stat that does not fit is left alone.
+  // Two stats can start with HP or not, and a pin has no fixed order.
   assert.deepEqual(rec.types('手繩',['','']),['','']);
   assert.deepEqual(rec.types('胸針',['h','']),['h','']);
-  assert.deepEqual(rec.types('手繩',['s','','']),['s','','']);
+  // One stat out of order was misread, and it is not known which.
+  assert.deepEqual(rec.types('手繩',['h','s','']),['','','']);
+  assert.deepEqual(rec.types('手繩',['d']),['']);
+  // Only the main stat of these slots rolls 40 or more.
+  assert.deepEqual(rec.types('領巾',['',''],['80','30']),['s','r']);
+  assert.deepEqual(rec.types('領巾',['',''],['30','80']),['h','s']);
+  assert.deepEqual(rec.types('手繩',['',''],['','20']),['a','d']);
+  assert.deepEqual(rec.types('手繩',['h',''],['30','20']),['','']);
   assert.deepEqual(rec.types('',['h','']),['h','']);
 });
 test('one glyph more than the runner-up settles on a small lead',()=>{
