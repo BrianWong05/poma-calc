@@ -474,9 +474,44 @@
         "kind": "passive",
         "name": "我方引發天氣／場地／領域時閃避率提升Ｇ９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "id": 18107809,
+          "triggers": [
+            {
+              "on": "teamSetWeather",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            },
+            {
+              "on": "teamSetTerrain",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            },
+            {
+              "on": "teamSetZone",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當我方使天氣、場地或領域生效時，會提高我方全體拍組的閃避率１階段。"
       },
       {

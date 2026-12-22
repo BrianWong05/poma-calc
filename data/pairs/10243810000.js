@@ -157,7 +157,13 @@
         "acc": 90,
         "gauge": 3,
         "uses": 0,
-        "target": "opp1"
+        "target": "opp1",
+        "onMiss": [
+          {
+            "op": "loseMaxHp",
+            "percent": 50
+          }
+        ]
       },
       {
         "id": 12437,
@@ -855,7 +861,7 @@
         "effect": {
           "statusChanceMultiplier": 3,
           "statusFamily": "abnormal",
-          "notes": "異常機率提升２：資料表沒有給倍率，沿用本專案其他拍組既有的「等級＋1」約定（２階 ×3，火焰球的灼傷 10% 變 30%）；這是推測。"
+          "notes": "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍（火焰球的灼傷 10% 變 30%）。"
         },
         "encoded": true,
         "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
@@ -1014,7 +1020,8 @@
             {
               "scope": "move",
               "value": 0.3,
-              "cond": "superEffective"
+              "cond": "superEffective",
+              "moveId": 340
             }
           ]
         },

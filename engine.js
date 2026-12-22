@@ -674,7 +674,7 @@
     return false;
   }
 
-  function chanceOf(actor, ef, ctx) {
+  function chanceOf(state, actor, ef, ctx) {
     const base = ef.chance ?? 1;
     if (base >= 1 || ctx.source || !ctx.move || kindOf(ctx.move) !== 'move') return base;
     const sign = Math.sign(ef.n ?? ef.sign ?? 1);
@@ -687,6 +687,7 @@
     for (const p of actor.passives) {
       if (!p[field] || (p.moveId && p.moveId !== ctx.move.id)) continue;
       if (family && p.statusFamily && p.statusFamily !== family) continue;
+      if (p.cond && !checkCond(state, actor, p.cond, ctx)) continue;
       extra += p[field] - 1;
     }
     return Math.min(1, base * (1 + extra));
@@ -931,7 +932,7 @@
         if (baseCtx.spreadDrops) ef = { ...ef, who: 'opps' };
       }
       // 有機率的效果：依設定當作沒發生、發生或擲骰（status 自己處理，提示文字比較清楚）
-      const chance = ef.chance != null ? chanceOf(actor, ef, ctx) : 1;
+      const chance = ef.chance != null ? chanceOf(state, actor, ef, ctx) : 1;
       if (ef.op !== 'status' && chance < 1) {
         const hit = chanceHappens(state, chance);
         if (state.cfg.chanceAssume === 'roll') note(state, `${src}${Math.round(chance * 100)}% 機率的效果，擲骰${hit ? '發生了' : '沒有發生'}`);
@@ -967,11 +968,20 @@
           setAllyHp(state, actor, actor.hpPct * (100 - ef.percent) / 100);
           note(state, `${actor.name} 剩餘 HP ${+actor.hpPct.toFixed(2)}%`);
           break;
+        case 'loseMaxHp': {   // 「受到自己最大ＨＰ的Ｎ％的傷害」；「反衝傷害無效」不受傷
+          if (actor.passives.some(p => p.noRecoil && (!p.moveId || p.moveId === ctx.move?.id))) break;
+          note(state, `${actor.name} 消耗最大 HP 的 ${ef.percent}%`);
+          const hp = actor.hpPct - ef.percent;
+          if (hp <= 0) { faintAllies(state, [actor.idx], ctx.res); break; }
+          setAllyHp(state, actor, hp);
+          note(state, `${actor.name} 剩餘 HP ${+actor.hpPct.toFixed(2)}%`);
+          break;
+        }
         case 'healMaxHp': {
-          const targets = unitsFor(state, actor, ef.who || 'self', ctx);
+          const all = unitsFor(state, actor, ef.who || 'self', ctx), targets = all.filter(u => !u.passives.some(p => p.noHeal));   // 「ＨＰ回復量變成０」
           if (!targets.length) break;
           const percent = ef.percent + (ef.perMoveLevel || 0) * (actor.moveLevel - 1);
-          note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${percent}%`);
+          note(state, `${src}${ef.who === 'allies' && targets.length === all.length ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${percent}%`);
           for (const u of targets) setAllyHp(state, u, u.hpPct + percent);
           break;
         }
@@ -1280,8 +1290,10 @@
         // 對手場地的傷害場地（隱形岩等）：只記種類，持續傷害和持續時間不模擬
         case 'hazard': state.field.hazard = ef.type; note(state, `${src}對手場地變成${TYPE_ZH[ef.type]}傷害場地`); fx('field'); break;
         case 'resistance': {
-          actor.resistance[ef.type] = clamp((actor.resistance[ef.type] || 0) + ef.n, -3, 3);
-          note(state, `${src}${actor.name}${TYPE_ZH[ef.type]}屬性抵抗 ${actor.resistance[ef.type]}`);
+          for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
+            u.resistance[ef.type] = clamp((u.resistance[ef.type] || 0) + ef.n, -3, 3);
+            note(state, `${src}${u.name}${TYPE_ZH[ef.type]}屬性抵抗 ${u.resistance[ef.type]}`);
+          }
           break;
         }
         case 'tera': {
@@ -1312,8 +1324,8 @@
         case 'explosion': {
           if (!ctx.res) break;
           note(state, `${src}${actor.name}使出${EXPLOSION.name}`);
-          const tg = targetsOf(state, EXPLOSION, {}, actor);
-          for (const pos of tg) strikeFoe(state, ctx.res, actor, EXPLOSION, pos, { nTargets: tg.length });
+          const tg = targetsOf(state, EXPLOSION, {}, actor), aside = ctx.res.hits.length > 0;
+          for (const pos of tg) strikeFoe(state, ctx.res, actor, EXPLOSION, pos, { nTargets: tg.length, aside });
           break;
         }
         case 'extraDamage': {
@@ -2113,8 +2125,8 @@
     if (!live.length) return [];
     let t = move.target;
     if (move.group === 'max' && unit && unit.passives.some(p => p.maxTargetsAll)) t = 'oppAll';
-    // 「攻擊對象會變成全體」的被動：原本打單體的攻擊改打全體，威力不分攤（spreadAll 只看招式原本的目標）
-    if (t === 'opp1' && unit && move.cat !== 'status' && targetsAllByPassive(unit, move)) t = 'oppAll';
+    // 「招式的對象會變成全體」的被動：原本以１隻對手為對象的招式（含變化招式）改成全體，威力不分攤（spreadAll 只看招式原本的目標）
+    if (t === 'opp1' && unit && targetsAllByPassive(unit, move)) t = 'oppAll';
     // 6★EX 攻擊型：拍組招式攻擊對手全體，威力不會降低（拍組招式本來就沒有多目標減傷）
     if (move.group === 'sync' && unit && (hasExRole(unit, 'strikeP') || hasExRole(unit, 'strikeS'))) t = 'oppAll';
     if (t === 'oppAll') return live;
@@ -2193,8 +2205,8 @@
     const e = state.enemies[pos];
     const damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
     const dealt = Math.min(e.hp, damage);
-    // 被動的追加傷害另外記，計算頁才不會蓋掉招式本身打同一隻的結果
-    if (opts.extraDamage || opts.counter) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx } : {}), d, dealt, overkill: damage - dealt });
+    // 被動的追加傷害、招式讓自己瀕死時的大爆炸另外記，計算頁才不會蓋掉招式本身打同一隻的結果
+    if (opts.extraDamage || opts.counter || opts.aside) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx } : {}), d, dealt, overkill: damage - dealt });
     else res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
@@ -2437,9 +2449,11 @@
 
     // 招式效果
     const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const restores = move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx);   // 看招式效果發揮之前的樣子（木子果會被這一招用掉）
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
+    if (move.onMiss && missed) applyEffects(state, u, move.onMiss, ctx);
     if (bonusHit && ctx.hit) applyEffects(state, u, move.chanceBonus.onHit, ctx);
     if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
@@ -2452,9 +2466,7 @@
     }
     if (move.uses && !releasingProtect) {
       spendUse(state, u, move, ctx);
-      if (move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx)) {
-        applyEffects(state, u, [{ op: 'restoreUse', moveId: move.id }], ctx);
-      }
+      if (restores) applyEffects(state, u, [{ op: 'restoreUse', moveId: move.id }], ctx);
     }
     u.casts = u.casts || {}; u.casts[move.id] = (u.casts[move.id] || 0) + 1;
     if (move.resetsCast != null) {   // 「在使出招式後，威力會恢復原狀」：記下那一招現在的次數，cast 條件從這裡重新算

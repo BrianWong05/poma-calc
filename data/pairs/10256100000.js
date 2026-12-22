@@ -227,7 +227,14 @@
             ]
           }
         ],
-        "notes": "「首次使出招式攻擊成功時，會將場地變成電氣場地」以 afterAttackHit first 表示。「場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間」：資料表（PassiveSkillChild）沒有子技能，也沒有階級數字，不編造秒數，未編碼。"
+        "extends": [
+          {
+            "field": "terrain",
+            "key": "electric",
+            "sec": 30
+          }
+        ],
+        "notes": "「首次使出招式攻擊成功時，會將場地變成電氣場地」以 afterAttackHit first 表示。「場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間」：延長 30 秒（官方效果資料 99014101）。"
       },
       {
         "id": 12011903,
@@ -1226,7 +1233,7 @@
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeS、EX 體系 support（2023-11-02 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
       "寶可夢名稱：Monster 表的 monsterBaseId 是 2008491200，MonsterBase 的 formId 80013（monster_form：低調的樣子），名稱用 monsterNameId 2008491200（顫弦蠑螈）查。訓練家名稱用 trainer_verbose_name（美極套裝聶梓）。",
       "主題技能：「電」是電屬性攻擊主題（40020004，電屬性攻擊的攻擊／特攻 30），其餘四個主題是攻擊／特攻（40030001）；等級 4 的數值與 PoMaTools 的 themes 相同。沒有極巨化形態（MonsterVariation 沒有這組的列）。",
-      "被動「哀愁低調的歌聲」：首次使出招式攻擊成功時把場地變成電氣場地，以 afterAttackHit first 表示；「延長電氣場地的持續時間」資料表沒有秒數，不編造，未編碼。",
+      "被動「哀愁低調的歌聲」：首次使出招式攻擊成功時把場地變成電氣場地，以 afterAttackHit first 表示；電氣場地延長 30 秒（官方效果資料 99014101）。",
       "哀響破音：開放條件以 requires: anyField 表示；「當對手陷入異常狀態時，威力會變成１．２倍」以 powerIf targetAilment ×1.2 表示；「當領域為劇毒領域時，會減少使用２條招式計量槽」以 gaugeCostDownIf 表示（劇毒領域時 2 條，其他時候 4 條）。",
       "演唱會開始！：把領域變成劇毒領域、自己特攻和擊中要害率各＋２。",
       "超覺醒被動「從前的尖釘鎮」（TrainerSpecialAwaking 32013601，超覺醒 5 解鎖）：訓練家首次出招後拍組倒數 −２（afterTrainer firstForTrigger）、電氣場地時拍組招式威力 +50%（等級 5 × 10%）、首次危機時回復最大 HP 的 40%（firstPinch）。",

@@ -820,7 +820,8 @@
                     "eva"
                   ],
                   "n": -1,
-                  "chance": 0.4
+                  "chance": 0.4,
+                  "perHit": true
                 }
               ]
             }

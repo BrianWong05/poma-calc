@@ -65,6 +65,25 @@ t('actionsOf：列出招式和拍組招式，攻擊招式有標記', () => {
   assert.ok(sync && sync.kind === 'sync' && sync.attack);
 });
 
+t('actionsOf：「招式的對象會變成全體」的拍組，鬼火也不用選對手', () => {
+  const pick = id => {
+    const p = require(path.join(root, 'data', 'pairs', id + '.js'));
+    const st = E.createBattle({ gym: G, leader: 'brock', round: 1, tickets: 3, team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], pairs: { [id]: p } });
+    return M.actionsOf(st.units[0]).find(a => a.key === 'm261').pickFoe;
+  };
+  assert.deepStrictEqual(['10091000002', '10149000001', '10108100000'].map(pick), [false, false, true]);
+});
+
+t('葉綠爆震用完自己的ＨＰ：同一筆同時列出葉綠爆震和大爆炸，加起來等於這一筆的傷害；葉綠爆震被規則擋成 0 時也一樣', () => {
+  const id = '10282100000', pairs = { [id]: require(path.join(root, 'data', 'pairs', id + '.js')) };
+  const second = over => M.run(ctx({ pairs, team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key: 'm835' }, { slot: 0, key: 'm835' }], ...over })).steps[1];
+  for (const [step, blocked] of [[second({ rules: [] }), false], [second(), true]]) {
+    assert.deepStrictEqual([Object.keys(step.hits), step.extra.map(x => x.name)], [['center'], ['大爆炸', '大爆炸', '大爆炸']]);
+    assert.strictEqual(!!step.hits.center.zero, blocked);
+    assert.strictEqual([...Object.values(step.hits), ...step.extra].reduce((sum, x) => sum + x.dealt, 0), step.dmg);
+  }
+});
+
 t('短短一串行動：和引擎在對手不行動時算出來的一樣（拿掉的只有時間）', () => {
   const actions = [{ slot: 1, key: 'm8221' }, { slot: 1, key: 'm12508' }, { slot: 1, key: CROSS }, { slot: 1, key: 'm223', target: 'center' }, { slot: 2, key: 'sync', target: 'center' }, { slot: 1, key: CROSS }];
   const r = M.run(ctx({ actions }));

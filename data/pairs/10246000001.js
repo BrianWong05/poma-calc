@@ -444,7 +444,7 @@
         "name": "擊中要害時速度提升２",
         "effect": {
           "id": 18040302,
-          "notes": "寶可夢招式與拍組招式擊中要害時都會觸發。",
+          "notes": "寶可夢招式、拍組招式與拍組極巨化招式擊中要害時都會觸發。",
           "triggers": [
             {
               "on": "afterAttackHit",
@@ -460,6 +460,18 @@
             },
             {
               "on": "afterSync",
+              "if": "crit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 2
+                }
+              ]
+            },
+            {
+              "on": "afterMax",
               "if": "crit",
               "do": [
                 {
