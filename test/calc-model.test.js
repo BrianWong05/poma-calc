@@ -1405,4 +1405,14 @@ t('未指定招式時，暫停保留我方及對手的預設招式名稱', () =>
   }
 });
 
+t('挑戰模式的對手 HP 沒有上限，當作 HP 全滿：鹽水不加倍，捏碎不降低；道館模式照對手的 HP %', () => {
+  const lines = (id, key, over) => Object.fromEntries(soloRun(id, [{ slot: 0, key, target: 'center' }], over).steps[0].hits.center.lines);
+  const challenge = { mode: 'challenge', challenge: { count: 1, weak: 'water', def: 83, spd: 83 } }, half = { foes: { center: { hpPct: 50 } } };
+  const BRINE = ['10018100000', 'm362'], CRUSH = ['10134000000', 'm462'];
+  assert.strictEqual(lines(...BRINE, challenge)['招式條件'], undefined);
+  assert.match(lines(...BRINE, half)['招式條件'], /對手 HP 一半以下 ×2/);
+  assert.match(lines(...CRUSH, challenge)['招式條件'], /對手剩餘 HP 100% ×1$/);
+  assert.match(lines(...CRUSH, half)['招式條件'], /對手剩餘 HP 50% ×0\.7$/);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

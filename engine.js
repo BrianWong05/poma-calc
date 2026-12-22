@@ -1394,6 +1394,8 @@
   const liveField = (state, f) => (f && !(f.until <= state.t) ? f : null);
 
   // ───────────────────────── 條件 ─────────────────────────
+  // 對手所剩 HP 的 %。計算頁挑戰／對練模式和裝備比較的對手 HP 沒有上限，當作全滿
+  const foeHpPct = e => (e.maxHp > 0 && e.maxHp < Infinity ? e.hp * 100 / e.maxHp : 100);
   function checkCond(state, unit, cond, ctx) {
     if (!cond || cond === 'always') return true;
     const c = typeof cond === 'string' ? { k: cond } : cond;
@@ -1405,7 +1407,7 @@
       case 'hpAtMost': return (ctx.actor === unit && ctx.hpPct !== undefined ? ctx.hpPct : unit.hpPct) <= c.n;
       case 'hpAtLeastHalf': return unit.hpPct >= 50;
       case 'hpAtLeast': return unit.hpPct >= c.n;
-      case 'targetHpHalf': return !!tgt && tgt.hp <= tgt.maxHp / 2;
+      case 'targetHpHalf': return !!tgt && foeHpPct(tgt) <= 50;
       case 'superEffective': return !!ctx.superEffective;
       case 'crit': return !!ctx.crit;
       case 'tera': return !!unit.tera;
@@ -1761,7 +1763,7 @@
       }
       if (move.powerByHp) {
         const self = move.powerByHp.who !== 'target';
-        const hp = self ? unit.hpPct : e.maxHp > 0 ? e.hp * 100 / e.maxHp : 100;
+        const hp = self ? unit.hpPct : foeHpPct(e);
         const step = move.powerByHp.steps.find(([min]) => hp >= min);
         const mult = step ? step[1] : 1;
         modifier *= mult;
