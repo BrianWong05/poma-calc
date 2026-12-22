@@ -5391,21 +5391,30 @@ t('剩一半以下時消耗招式次數回復：還有次數就每次都發動�
     const st = healTeam(id, { hp: 100 }), u = st.units[0], uses = u.moves.find(m => m.id === moveId).uses, before = cat && u.upNext[cat];
     E.setAllyHp(st, u, 51);
     assert.deepStrictEqual([u.hpPct, u.uses[moveId] || 0], [51, 0], id + ' 還沒到一半');
+    const mates = JSON.stringify(st.units.slice(1).map(x => x.upNext));
     for (let k = 1; k <= uses; k++) {
-      E.setAllyHp(st, u, 30);
-      assert.deepStrictEqual([u.hpPct, u.uses[moveId]], [Math.min(100, 30 + heal), k], `${id} 第 ${k} 次`);
+      const to = k === 1 ? 50 : 30;   // 剛好一半也算
+      E.setAllyHp(st, u, to);
+      assert.deepStrictEqual([u.hpPct, u.uses[moveId]], [Math.min(100, to + heal), k], `${id} 第 ${k} 次`);
       if (cat) assert.strictEqual(u.upNext[cat] - before, Math.min(10 - before, k * n), `${id} 第 ${k} 次增強`);
     }
+    assert.strictEqual(JSON.stringify(st.units.slice(1).map(x => x.upNext)), mates, id + ' 只增強自己');
     E.setAllyHp(st, u, 30);
     assert.deepStrictEqual([u.hpPct, u.uses[moveId]], [30, uses], id + ' 次數用完');
+    const off = healTeam(id, { hp: 100 }), v = off.units[0];
+    v.hpDropUsed = true;
+    E.setAllyHp(off, v, 30);
+    assert.deepStrictEqual([v.hpPct, v.uses[moveId] || 0], [30, 0], id + ' 不要發動');
   }
   const team = healTeam('10317000000');   // 派帕老哥的活力象徵：全體 30%，自己再 20%
   E.setAllyHp(team, team.units[0], 5);
   assert.deepStrictEqual(hpOf(team), [55, 40, 40]);
-  // 樹果的三組看的是「被打之後在一半以下」：回復後還在一半以下，再被打也會發動
-  const low = healTeam('10242400000', { hp: 100 }), g = low.units[0];
-  E.setAllyHp(low, g, 5); assert.strictEqual(g.hpPct, 45);
-  E.setAllyHp(low, g, 40); assert.deepStrictEqual([g.hpPct, g.uses[18500]], [80, 2]);
+  // 樹果看的是「被打之後在一半以下」：小勝、天桐只回復 40%，回復後還在一半以下時再被打也會發動
+  for (const id of ['10242400000', '10107000000']) {
+    const low = healTeam(id, { hp: 100 }), g = low.units[0];
+    E.setAllyHp(low, g, 5); assert.strictEqual(g.hpPct, 45, id);
+    E.setAllyHp(low, g, 40); assert.deepStrictEqual([g.hpPct, g.uses[18500]], [80, 2], id);
+  }
 });
 
 t('赤紅＆卡比獸 ＨＰ減半時防禦提升Ｇ１：每次從一半以上降到一半以下，我方全體防禦 +1', () => {

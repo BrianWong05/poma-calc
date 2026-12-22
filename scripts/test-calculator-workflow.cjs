@@ -78,6 +78,11 @@ const { pathToFileURL } = require('node:url');
         return [editingPlan() === 'A' ? row.a : row.b, skill.name];
       });
       assert.equal(lucky[0], lucky[1]);
+      // 舊存檔的「開場前已觸發」：小青、小勝的轉成「不要發動」；有「首次ＨＰ減半時」格子的、阿渡的照舊
+      const half = (pairId, name) => p.evaluate(([pairId, name]) => shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }],
+        allies: [{ hpPct: 40, halfHpUsed: true }] }).allies[0], [pairId, name]);
+      const moved = { hpPct: 40, hpDropUsed: true }, kept = { hpPct: 40, halfHpUsed: true };
+      assert.deepEqual([await half('10287400000'), await half('10242400000'), await half('10242400000', '首次ＨＰ減半時閃避率提升２'), await half('10111000000', '首次ＨＰ６０％時ＨＰ回復4')], [moved, moved, kept, kept]);
       await click('移除方案 A');
       await click('保留方案 B 並結束比較');
       await click('↶ 復原');
@@ -99,6 +104,21 @@ const { pathToFileURL } = require('node:url');
         await go(file);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       }
+      // 消耗次數的「剩下一半以下時」：開場可以整場關掉；首次的仍是「開場前已觸發」
+      await go('index');
+      if (width < 960) await click('我方隊伍');
+      const open = (pairId, name) => p.evaluate(([pairId, name]) => {
+        adopt(shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }], allies: [{ hpPct: 40 }] }));
+        S.open.ally = 0;
+        render();
+      }, [pairId, name]);
+      await open('10111000000', '首次ＨＰ６０％時ＨＰ回復4');
+      assert.equal(await p.getByText('開場前已觸發「首次ＨＰ６０％時ＨＰ回復4」').count(), 1);
+      await open('10287400000');
+      assert.equal(await p.getByText('被動發動後').count(), 1);
+      await p.getByText('不要發動「太晶化的甲殼」').click();
+      assert.deepEqual(await p.evaluate(() => S.allies[0]), { hpPct: 40, hpDropUsed: true });
+      assert.equal(await p.getByText('被動發動後').count(), 0);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px workflow passed');
