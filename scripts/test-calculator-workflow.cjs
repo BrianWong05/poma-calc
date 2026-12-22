@@ -157,12 +157,20 @@ const { pathToFileURL } = require('node:url');
       const lost = p.locator('.act').getByText(/原本選的「剛強破壞之十字劈」要重選/);
       assert.equal(await lost.count(), 3);
       // 最佳排軸和收益不受要重選的提示影響，每一列也不重複它
-      await fk('opt:grid').click();
-      await p.locator('.opt-row').first().waitFor();
-      assert.equal(await p.locator('.opt-row').getByText(/要重選/).count(), 0);
+      for (const mode of ['grid', 'orders']) {
+        await fk('opt:' + mode).click();
+        await p.locator('.opt-row').first().waitFor();
+        assert.equal(await p.locator('.opt-row').getByText(/要重選/).count(), 0);
+      }
       await p.locator('.act .action-trigger[aria-label^="第 1 筆・招式"]').click();
       await p.locator(':popover-open [aria-pressed="true"]').click();
       assert.equal(await lost.count(), 2);
+      // 要重選的那一筆換了順序才多出來的警告（尚未開放）照樣排除
+      await seed('10146000000', { actions: ['m8212', KICK].map((key) => ({ slot: 0, key, target: 'center' })) });
+      assert.deepEqual(await p.evaluate(() => runPlan(S).steps.map((s) => s.warn.length)), [0, 1]);
+      await fk('opt:orders').click();
+      await p.getByText(/排除新增警告或招式不符的 1 組/).waitFor();
+      assert.equal(await p.locator('.opt-row').count(), 0);
       // 套用存起來的一隊：說出有幾筆要重選
       await p.evaluate(() => {
         localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'x', name: '新隊', team: [{ pairId: '10012900000' }, null, null] }]));
@@ -263,6 +271,19 @@ const { pathToFileURL } = require('node:url');
       await level.fill('100');
       await press(p.locator('.notice', { hasText: '測試清空。' }).getByRole('button', { name: '復原' }));
       await p.waitForFunction(() => S.actions.length === 2 && S.team[0].level === 110);
+      // 打完數字後的第一下也能打開算式；兩個數字之後，提示裡的「復原」照樣退回它說的那一步
+      await tab('行動計算');
+      await p.evaluate(() => { const { id } = S.actions[0]; S.det = { [`act:${id}`]: true, [`act:${id}:actor`]: true }; render(); });
+      const hp = p.locator('.act').first().getByRole('spinbutton').first();
+      await hp.fill('44');
+      await press(p.locator('.formula-detail summary').first());
+      await p.waitForFunction(() => !redrawDue);
+      assert.equal(await p.locator('.formula-detail').first().evaluate((el) => el.open), true);
+      await tab('我方隊伍');
+      await reopen();
+      await p.evaluate(() => undoable('team', '測試清空。', () => { S.actions = []; }));
+      await p.evaluate(() => { for (const level of [90, 80]) { S.team[0].level = level; renderTyped(); } app.querySelector('[data-fk="undo"]').click(); });
+      assert.deepEqual(await p.evaluate(() => [S.actions.length, S.team[0].level]), [2, 110]);
       // 打完數字直接按配置優化、＋我方行動，用的是新的數字
       if (!phone) {
         await reopen();

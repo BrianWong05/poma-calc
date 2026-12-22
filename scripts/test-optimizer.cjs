@@ -61,6 +61,13 @@ const { pathToFileURL } = require('node:url');
       assert.match(await box.innerText(), /拍組倒數/);
       // Phones scroll the page, not a box behind the sticky action bar.
       if (width < 640) assert.equal(await box.locator('.opt-list').evaluate(e => getComputedStyle(e).maxHeight), 'none');
+      // Applying gear right after typing the extra speed keeps the typed speed.
+      await run('裝備推薦');
+      await p.evaluate(() => { const t = S.team[optimizerSlot]; t.extra = { ...t.extra, spe: 123 }; });
+      await box.locator('.opt-row').first().getByText('套用').click();
+      const extra = await p.evaluate(() => S.team[optimizerSlot].extra);
+      assert.equal(extra.spe, 123);
+      assert.ok(extra.atk > 0);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px optimizer passed');

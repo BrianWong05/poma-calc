@@ -798,6 +798,7 @@ function recordEdit(snap) {
   const log = editHistory();
   if (log.current === snap) return;
   log.past.push(log.current);
+  if (S.undo) S.undo.steps = (S.undo.steps || 0) + 1;
   if (log.past.length > 50) log.past.shift();
   log.current = snap;
   log.future.length = 0;
@@ -904,8 +905,7 @@ function batchEditor(R) {
 
 const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, S.undo.text),
   h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: () => {
-    if (S.undo.after !== pack()) travel(false);   // 剛打完、還沒重畫的數字也是一步，先退掉才輪到這裡說的那一步
-    travel(false);
+    for (let n = S.undo.steps; n > 0; n--) travel(false);   // 剛打完、還沒重畫的數字也各是一步，先退掉才輪到這裡說的那一步
   } }, '復原')) : null);
 // 重設＝全部清空：隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。
 // 比較中只清正在編輯的方案，另一個方案留著（按 × 選擇移除哪一份）
@@ -1295,6 +1295,9 @@ function more(key, title, hint, build, defOpen) {
   return h('details', { class: 'more', open: open || null, ontoggle: e => { if (open !== e.target.open) { S.det[key] = e.target.open; render(); } } },
     h('summary', { 'data-fk': 'det:' + key }, h('span', null, title), hint ? h('small', null, hint) : null), open ? h('div', { class: 'in' }, build()) : null);
 }
+// 內容一直都在、按了不用重畫的收合：開關也記在 S.det，之後整頁重畫才會照樣
+const foldOut = (key, cls, defOpen, title, ...kids) => h('details', { class: cls, open: (S.det[key] ?? defOpen) || null },
+  h('summary', { onclick: e => { S.det[key] = !e.currentTarget.parentElement.open; } }, title), kids);
 // 標題位置固定的收合鈕：開關和 more() 共用 S.det，內容由呼叫的地方放在下面
 // short：手機上只寫前面這幾個字（例如「場上狀態」寫「場上」），讀出來的名稱仍是完整的
 const toggle = (key, title, hint, short) => h('button', { type: 'button', class: 'toggle', 'aria-expanded': String(!!S.det[key]), 'data-fk': 'det:' + key,
@@ -1531,7 +1534,7 @@ function allyCard(R, i) {
   const body = [
     h('strong', { class: 'setting-label' }, '常用設定'),
     pairSel,
-    repick.length ? h('p', { class: 'notice is-warn', role: 'status' }, `有 ${repick.length} 筆行動的招式要到行動清單重選，現在先照「${repick[0].opt.name}」計算。`) : null,
+    repick.length ? h('p', { class: 'notice is-warn', role: 'status' }, `有 ${repick.length} 筆行動的招式要到行動清單重選，現在先用別的招式計算。`) : null,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
     // 「我方陷入危機時」和消耗次數的「剩下一半以下時」沒有寫首次，還有次數就會再發動，所以是整場關掉
     [['hpDropUsed', 'hpDrop', u.passives.some(p => p.triggers?.some(t => t.on === 'hpDrop' && !t.firstForTrigger)) ? '不要發動' : '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
@@ -2279,14 +2282,14 @@ function actRow(R, s, idx) {
       actionFoes(R, s, idx),
       { key: `act:${a.id}`, title: '算式與經過', hint: s.events.length ? `${s.events.length} 個變化` : null, build: () => [
         s.events.length ? h('ul', { class: 'evs' }, s.events.map(t => h('li', null, t))) : h('p', { class: 'note' }, '這一筆沒有造成其他變化。'),
-        hitPos.map(p => hitDetails(R, p, s.hits[p])),
-        extras.map(hit => hitDetails(R, hit.pos, hit)),
+        hitPos.map(p => hitDetails(R, p, s.hits[p], a.id)),
+        extras.map(hit => hitDetails(R, hit.pos, hit, a.id)),
       ] },
     ].filter(Boolean)));
 }
 
 // ── 底部：每隻對手的累計 ──
-function hitDetails(R, pos, hit) {
+function hitDetails(R, pos, hit, id) {
   const title = [hit.name, POS_ZH[pos] + '・' + R.foes[pos].mon].filter(Boolean).join(' → ');
   const info = hit.analysis;
   if (!info) return h('p', { class: 'note' }, title + '：' + (hit.zero || fmt(hit.min)));
@@ -2304,7 +2307,7 @@ function hitDetails(R, pos, hit) {
     h('div', { class: 'stat-line' }, h('span', null, '實際扣血 ' + fmt(hit.dealt)), h('span', null, '溢出傷害 ' + fmt(hit.overkill))),
     h('p', { class: 'note' }, '依本次命中、要害與攻擊前 HP，按 11 種等機率亂數估算。追加傷害分開計算。',
       variable && '連擊次數等機率，整招共用一次亂數。主計算仍採平均次數。'),
-    h('details', { class: 'formula-detail' }, h('summary', null, '倍率拆解與完整算式'),
+    foldOut(`act:${id}:formula:${pos}:${hit.name || ''}`, 'formula-detail', false, '倍率拆解與完整算式',
       group('威力加算', info.additive, sgn(+info.bonus.toFixed(2)) + '%'),
       group('傷害乘算', info.factors, '×' + +info.multiplier.toFixed(4)),
       h('dl', { class: 'bd', 'aria-label': title + '的傷害算式' },
@@ -2456,12 +2459,12 @@ function optimizer(R) {
             row.warnings.length > 0 && h('p', { class: 'warn' }, row.warnings.join('、'))),
           h('button', { type: 'button', class: 'btn', onclick: () => undoable('acts', '已套用：' + row.label, () => {
             if (order) { S.actions = row.actions; S.det = { 'acts:optimize': true }; }
-            else Object.assign(slot, row.patch);
+            else Object.assign(slot, row.patch, gear && { extra: { ...slot.extra, atk: row.patch.extra.atk, spa: row.patch.extra.spa } });   // 額外速度照現在的
           }) }, '套用'));
       })));
   }
   return h('div', { class: 'optimizer card' },
-    h('details', { open: notes.length > 0 }, h('summary', null, '配置檢查・' + notes.length + ' 項提示'),
+    foldOut('acts:issues', '', notes.length > 0, '配置檢查・' + notes.length + ' 項提示',
       notes.length ? h('ul', null, notes.map(text => h('li', null, text))) : h('p', { class: 'note' }, '未發現已知問題。')),
     picker, h('div', { class: 'opt-buttons' }, buttons, stop), status, output);
 }

@@ -1446,8 +1446,10 @@ t('換了拍組：行動記的是別組的招式時說出原本的名稱、標�
   }
   // 學院拍組沒帶的招式也要重選
   const [academy, move] = from(p => p.learnable?.find(m => !(p.defaultMoves || []).includes(m.id)));
-  const left = soloRun(academy.id, [{ slot: 0, key: 'm' + move.id }]).steps[0];
-  assert.deepStrictEqual([left.repick, left.lost], [true, `原本選的「${move.name}」要重選，先照「${left.opt.name}」計算`]);
+  for (const [m, moves] of [[move], [academy.moves[0], academy.learnable.slice(0, 4).map(x => x.id)]]) {
+    const left = soloRun(academy.id, [{ slot: 0, key: 'm' + m.id }], { team: [{ pairId: academy.id, level: 200, moveLevel: 5, moves }, null, null] }).steps[0];
+    assert.deepStrictEqual([left.repick, left.lost], [true, `原本選的「${m.name}」要重選，先照「${left.opt.name}」計算`]);
+  }
 });
 
 t('改打別隻：選的對手不在場或已經倒下時說出實際打的那一隻；全體招式、打得到、沒有對手時沒有', () => {
@@ -1469,7 +1471,12 @@ t('改打別隻：選的對手不在場或已經倒下時說出實際打的那�
   // 單體挑戰只有中央那一隻，存著的目標不算
   assert.strictEqual(last({ mode: 'challenge', challenge: { count: 1, weak: 'fire', def: 100, spd: 100 }, actions: [{ slot: 1, key, target: 'left' }] }).redirect, null);
   // 揮指抽到全體招式、或當作沒造成傷害時沒有「改打哪一隻」；抽到單體的有
-  const spin = config => soloRun('10106400000', [0, 1, 2, 3, 4, 5, 6, 7].map(seed => ({ slot: 0, key: 'm118', target: 'center', seed })), { rules: [], foes: { center: gone }, config }).steps;
+  const spin = config => {
+    const r = soloRun('10106400000', [0, 1, 2, 3, 4, 5, 6, 7].map(seed => ({ slot: 0, key: 'm118', target: 'center', seed })), { rules: [], foes: { center: gone }, config });
+    assert.strictEqual(r.total, r.steps.reduce((sum, s) => sum + s.dmg, 0));   // 每一下只算進累計一次
+    return r.steps;
+  };
+  assert.ok(spin({ randomAssume: 'best' }).every(s => s.dmg > 0));
   assert.ok(spin({ randomAssume: 'skip' }).every(s => s.redirect === null));
   const drawn = spin({ randomAssume: 'roll' }).map(s => [Object.keys(s.hits).length, s.redirect?.to]);
   assert.ok(drawn.some(([n]) => n === 2) && drawn.some(([n]) => n === 1));
