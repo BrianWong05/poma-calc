@@ -9855,20 +9855,23 @@ t('美極套裝彼特：石盤「對手場上１隻寶可夢時…」在對手�
   assert.strictEqual(none[2], false);
 });
 
-t('「依特攻升幅拍組招式↑」（16014401）：依官方逐階倍率計算鎯琊和阿渡的拍組招式', () => {
+t('「依特攻升幅拍組招式↑」（16014401）：石盤、被動和超覺醒都用官方逐階倍率', () => {
   // PassiveSkillElement 16014401 的 +2 為 133（+33%），PasioNavi 顯示 +34%。
-  const name = '依特攻升幅拍組招式↑';
-  for (const [id, cell] of [['10066100000', 1006610044], ['10111000001', 1011100132]]) {
-    const st = clearField(squad([id], { grid: [cell] })), at = n => { st.units[0].stages.spa = n; return Math.round(bonusOf(st, 0, 'sync', name)); };
+  const name = '依特攻升幅拍組招式↑', TABLE = [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1];
+  for (const [id, opts, skill = name] of [
+    ['10066100000', { grid: [1006610044] }], ['10111000001', { grid: [1011100132] }],
+    ['10112100000', {}], ['10365000000', {}, '臉頰之放電'],   // 被動
+    ['10158000000', { sa: 5 }, '卡洛斯的大明星'], ['10296000000', { sa: 5 }, '電電★直播主'],   // 超覺醒
+  ]) {
+    const st = clearField(squad([id], opts)), at = n => { st.units[0].stages.spa = n; return bonusOf(st, 0, 'sync', skill); };
     assert.deepStrictEqual([-2, 0, 1, 2, 3, 4, 5, 6].map(at), [0, 0, 17, 33, 50, 67, 84, 100], id);
-    at(6);
-    assert.strictEqual(bonusOf(st, 0, 'move', name), 0, id);
+    assert.strictEqual(bonusOf(st, 0, 'move', skill), 0, id);
   }
   let seen = 0;
   for (const id of require('../data/pairs/order.json')) for (const g of realPair(id).grid) {
     if (g.name !== name) continue;
     seen++;
-    assert.deepStrictEqual(g.effect.power.map(p => [p.scope, p.who || 'self', p.stat, p.byStage]), [['sync', 'self', 'spa', [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]]], `${id} ${g.cell}`);
+    assert.deepStrictEqual(g.effect.power, [{ scope: 'sync', stat: 'spa', byStage: TABLE }], `${id} ${g.cell}`);
   }
   assert.ok(seen >= 40, String(seen));
 });
