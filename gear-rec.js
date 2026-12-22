@@ -171,6 +171,11 @@ const GearRec=(()=>{
       const ranked=(ids||Object.keys(seqs)).map(id=>({id,score:ctc(logp,T,C,seqs[id],hidden)}))
         .sort((a,b)=>b.score-a.score);
       ranked.clipped=hidden!==Infinity && ranked[0].score-ctc(logp,T,C,seqs[ranked[0].id])>hidden;
+      // On a bar a few pixels high some caption always leads, however badly
+      // it fits. On the sample screenshots, resized and compressed, wrong
+      // captions scored -3.1 or worse per glyph and 7,398 of 7,407 right ones
+      // -2.5 or better. Tags are left out: a right one can score far lower.
+      ranked.poor=kind==='skill' && ranked[0].score<-2.5*seqs[ranked[0].id].length;
       ranked.tiers=kind==='skill' && ranked[0].id.slice(0,6)===ranked[1].id.slice(0,6);
       const [long,short]=ranked.slice(0,2).map(r=>seqs[r.id]),at=short.findIndex((c,i)=>c!==long[i]);
       ranked.extra=kind!=='value' && long.length===short.length+1 &&
@@ -186,7 +191,7 @@ const GearRec=(()=>{
   // against 技) a small lead settles it: where the glyph is absent, the
   // longer caption trails by 10 or more.
   function settle(ranked){
-    return ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
+    return !ranked.poor && ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
   }
   // Candidates still in contention when the caption is not settled.
   function near(ranked){
@@ -223,7 +228,7 @@ const GearRec=(()=>{
     const run=async (variant,area=box)=>(await read(image,area,variant))(lang,kind,ids);
     const ranked=await run();
     const id=settle(ranked);
-    if(id || ranked.clipped || ranked.tiers)return {id,ranked};
+    if(id || ranked.poor || ranked.clipped || ranked.tiers)return {id,ranked};
     const best=ranked[0].id;
     const margin=ranked[0].score-ranked[1].score;
     const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;

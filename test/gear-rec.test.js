@@ -65,6 +65,32 @@ test('a lone digit decides a tier only when the caption is whole',()=>{
   assert.equal(rec.settle(ranked),'30010102');
   assert.equal(rec.settle([{id:'a',score:-1},{id:'b',score:-4}]),'');
 });
+test('a skill caption must fit the bar, not only lead',async()=>{
+  // Every frame shows some other character, as on a bar too small to read;
+  // blur sets how much of each frame is still left to the caption's glyphs.
+  const text='水屬性招式威力提升2％',glyphs=[...text],id=Object.keys(names.skills).find(k=>names.skills[k]['zh-TW']===text);
+  const vocab=['',...new Set(Object.values(names.skills).flatMap(x=>[...x['zh-TW']])),'?'];
+  const reader=rec.reader(vocab,names),T=2*glyphs.length;
+  const rank=(share,kind='skill')=>{
+    const probs=new Float32Array(T*vocab.length);
+    for(let t=0;t<T;t++){
+      const at=t*vocab.length;
+      if(t%2)probs[at]=1;
+      else{probs[at+vocab.indexOf(glyphs[t/2])]=share;probs[at+vocab.indexOf('?')]=1-share;}
+    }
+    return reader.rank(probs,T,'zh-TW',kind);
+  };
+  const clear=rank(Math.exp(-2.4)),faint=rank(Math.exp(-2.6));
+  for(const ranked of [clear,faint]){
+    assert.equal(ranked[0].id,id);
+    assert.ok(ranked[0].score-ranked[1].score>=4);
+  }
+  assert.equal(rec.settle(clear),id);
+  assert.equal(rec.settle(faint),'');
+  // A re-read of the same bar must not settle it either.
+  const again=await rec.resolve(async()=>()=>faint,{height:99},{x:0,y:9,w:90,h:14},'zh-TW','skill',undefined,{id});
+  assert.equal(again.id,'');
+});
 test('values are read whole, with or without the plus sign',()=>{
   assert.equal(rec.settle(setup('zh-TW')('+15','value')),'15');
   assert.equal(rec.settle(setup('en')('100','value')),'100');
