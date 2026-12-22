@@ -1502,8 +1502,8 @@
   // ───────────────────────── 傷害 ─────────────────────────
   function kindOf(move) { return move.group === 'sync' ? 'sync' : move.group === 'max' ? 'max' : move.group === 'trainer' || move.group === 'item' ? 'trainer' : 'move'; }
 
-  // 「威力隨ＨＰ提升」的分段：HP 全滿 1、超過 50% 一半、34%～50% 四分之一、不到 34% 沒有
-  function hpTier(hpPct) { return hpPct >= 100 ? 1 : hpPct > 50 ? 0.5 : hpPct >= 34 ? 0.25 : 0; }
+  // 「威力隨ＨＰ提升」的分段：HP 全滿 1、超過 50% 一半、34%～50% 四分之一、不到 34% 沒有；% 無條件進位（官方效果資料 13011001～13011005，例如 25／13／7）
+  function hpTierBonus(value, hpPct) { return Math.ceil(+(value * 100 * (hpPct >= 100 ? 1 : hpPct > 50 ? 0.5 : hpPct >= 34 ? 0.25 : 0)).toFixed(4)) / 100; }
 
   function scopeMatches(scope, kind) {
     switch (scope) {
@@ -1630,8 +1630,8 @@
               const total = keys.reduce((n, k) => n + Math.max(0, pw.target === 'enemy' ? -(stages[k] || 0) : stages[k] || 0), 0);
               v = Math.min(pw.cap, pw.perTotalStage * total);
             }
-            // 「威力隨ＨＰ提升Ｎ」：value 是 HP 全滿時的加成（等級 × 5%），依被動持有者剩餘 HP 分段（Bulbapedia HP Advantage、PoMaTools）
-            if (pw.byOwnHp) v = pw.value * hpTier(u.hpPct);
+            // 「威力隨ＨＰ提升Ｎ」：value 是 HP 全滿時的加成（等級 × 5%），依被動持有者剩餘 HP 分段
+            if (pw.byOwnHp) v = hpTierBonus(pw.value, u.hpPct);
             // 「威力隨招式計量槽提升Ｎ」：選擇招式時每格計量槽 perGauge（Bulbapedia Power Flux：格數 × 等級 / 100），只算整格
             if (pw.perGauge) v = Math.min(pw.cap ?? Infinity, pw.perGauge * gaugeBars);
             // 「自己的下次物理招式威力增強提高得越多，…威力就提高得越多」：每階 perBoost，沒有上限（PoMaTools BoostScaling）；看這一擊用掉之前的階數

@@ -2957,6 +2957,9 @@ t('威力隨ＨＰ提升：HP 全滿加滿，超過 50% 加一半，34%～50% �
   assert.deepStrictEqual([100, 80, 50.5, 50, 34, 33.9].map(at), [120, 110, 110, 105, 105, 100]);
   st.units[0].hpPct = 100;
   assert.strictEqual(scaleLines(st, scaleSync)['威力加算區'], '無');
+  // 官方效果資料 13011001～13011005 的三段：不是整數的 % 無條件進位
+  const steps = n => { const b = scaleBattle([{ name: '威力隨ＨＰ提升', power: [{ scope: 'move', value: n * 0.05, byOwnHp: true }] }]); return [100, 80, 40].map(hp => { b.units[0].hpPct = hp; return scalePower(b); }); };
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(steps), [[105, 103, 102], [110, 105, 103], [115, 108, 104], [120, 110, 105], [125, 113, 107]]);
 });
 
 t('威力隨招式計量槽提升：選擇招式時每格 +N%，只算整格；出招時看付出消耗前的格數', () => {
@@ -8775,7 +8778,7 @@ t('小優（競技服）：極巨飛衝後換成飛行型態、極巨拳鬥後�
   assert.deepStrictEqual([tile(7050, '用華麗招式進攻之飛行衝擊：威力+50'), tile(7007, '用華麗招式進攻之飛行衝擊：威力+50'), tile(7005, '奪下勝利之格鬥衝擊：威力+50')], [false, true, true]);
 });
 
-// 被動的追加傷害（extraDamage）：威力取自 PoMaTools、PasioNavi（遊戲資料沒有）
+// 被動的追加傷害（extraDamage）：招式等級 1 的威力依官方效果資料，隨等級的提升取自 PoMaTools、PasioNavi
 const TATE_S23 = '10031400000', DAWN_NY23 = '10116410000', DARKRAI_CYRUS = '10194100000';   // 小楓（2023夏季）、小光（2023新春）、美極套裝赤日
 const extraOf = r => (r.extra || []).map(x => [x.name, x.pos]);
 const extraPower = r => r.extra[0].d.lines.find(([k]) => k === '基本威力')[1];
@@ -10351,6 +10354,29 @@ t('美月（英雄）金屬子彈拳：超級進化後使用次數先扣再回�
     return [1, 2].map(() => { useMove(st, 6056); return 3 - (u.uses[6056] || 0); });
   };
   assert.deepStrictEqual([left(true), left(false)], [[3, 3], [2, 1]]);
+});
+
+t('阿渡（2021新春）石盤「彈跳：下雨時招式瞄準要害２」：下雨時彈跳的要害率 +2 階，其他招式不變', () => {
+  const crit = (id, grid, rain) => {
+    const st = squad(['10111400000'], { grid }), u = st.units[0];
+    st.field.weather = rain ? { key: 'rain', until: Infinity } : null;
+    return E.calcDamage(st, u, u.moves.find(m => m.id === id), 'center', {}).pCrit;
+  };
+  const other = realPair('10111400000').moves.find(m => m.power && m.id !== 340).id, T = [1011140026];
+  const plusTwo = (st => { const u = st.units[0]; u.stages.crit = 2; return E.calcDamage(st, u, u.moves.find(m => m.id === 340), 'center', {}).pCrit; })(squad(['10111400000']));
+  assert.deepStrictEqual([crit(340, T, true), crit(340, T, false), crit(other, T, true)], [plusTwo, crit(340, [], true), crit(other, [], true)]);
+  assert.ok(plusTwo > crit(340, [], true));
+});
+
+t('消耗樹果次數的被動：樹果用完後，物理增強（波琵）和拍組倒數 −1（派帕）也不發動', () => {
+  // 波琵（2025新春）：文柚果 3 次，攻擊成功第 4 次起不再提高我方全體的下次物理招式威力增強
+  const poppy = squad(['10303400000', '10090000000']), hit = poppy.units[0].moves.find(m => m.group === 'move' && m.cat === 'phys').id;
+  const gains = [1, 2, 3, 4, 5].map(() => { poppy.gauge = 6; poppy.units[1].upNext.phys = 0; useMove(poppy, hit); return [poppy.units[1].upNext.phys, poppy.units[0].uses[18500]]; });
+  assert.deepStrictEqual(gains, [[1, 1], [1, 2], [1, 3], [0, 3], [0, 3]]);
+  // 派帕（2025冬季）：木子果 3 次，隊友使出拍組招式第 4 次起倒數不再 −1
+  const run = spent => { const st = squad(['10317400000', '10090000000']); st.units[0].uses[18501] = spent; st.syncCd = 0; E.act(st, { slot: 1, kind: 'sync', target: 'center' }); return [st.syncCd, st.units[0].uses[18501]]; };
+  const [full, left1, none] = [0, 2, 3].map(run);
+  assert.deepStrictEqual([full[1], left1, none], [1, [full[0], 3], [full[0] + 1, 3]]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
