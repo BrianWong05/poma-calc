@@ -160,13 +160,14 @@ const GearScan = (() => {
   function features({data, width}, top, dx=0, scale=width/923) {
     function patch(x,y,w,h,step,kind) {
       const cells = [];
-      let orange = 0, cyan = 0, ink = 0, white = 0;
+      let orange = 0, cyan = 0, ink = 0, white = 0, plain = 0;
       for (let j=0;j<h;j+=step) for (let i=0;i<w;i+=step) {
         let sum = 0;
         for (let b=0;b<step;b++) for (let a=0;a<step;a++) {
           const p = 4 * (Math.round(top+(y+j+b)*scale)*width + Math.round((x+i+a)*scale+dx));
           const r=data[p], g=data[p+1], blue=data[p+2];
           if (r>215 && g>225 && blue>220) white++;
+          if (Math.min(r,g,blue)>150 && g-r<40) plain++;
           if (r>205 && g<170 && blue<140) orange++;
           if (r<165 && g>155 && blue>180) cyan++;
           if (kind==='skill') sum += Math.min(1,Math.abs(g-210)/95 + Math.max(0,r-90)/210);
@@ -176,7 +177,7 @@ const GearScan = (() => {
         ink += sum;
         cells.push(Math.round(15*sum/(step*step)).toString(16));
       }
-      return {hash:cells.join(''),orange:orange>35,cyan,ink,white};
+      return {hash:cells.join(''),orange:orange>35,cyan,ink,white,plain};
     }
     const rows = [0,1,2];
     return {
@@ -296,6 +297,9 @@ const GearScan = (() => {
   }
   // A filled tag has a white plaque even when its text is dense or unfamiliar.
   // Reserve null for absent plaques and the empty string for unrecognized text.
+  // A darkened plaque is no longer white, but still light and not mint: on the
+  // sample screenshots, darkened by 15% too, over 2400 of its 4680 pixels
+  // against none of an empty tag's.
   // Align the glyphs independently of the plaque border and icon. Normalizing
   // ink energy limits the effect of blur and differences in screenshot contrast.
   function tagVector(hash){
@@ -356,7 +360,7 @@ const GearScan = (() => {
     return best>(lang==='zh-TW' ? .96 : .94) && best-next>.035?id:'';
   }
   function readTag(p,templates,lang) {
-    if(p.white<450) return null;
+    if(p.white<450) return p.plain>1500 ? '' : null;
     if(lang==='en'||lang==='zh-TW'){
       const exact=Object.keys(templates).filter(id=>templates[id].includes(p.hash));
       if(exact.length)return exact.length===1?exact[0]:'';

@@ -32,7 +32,8 @@ test('unknown dense Japanese tag is distinct from an absent third tag', () => {
   const plaque = {white:2726, ink:1100, hash};
   assert.equal(scan.readTag(plaque, {}), '');
   assert.equal(scan.readTag(plaque, ja), '20030011');
-  assert.equal(scan.readTag({white:0, ink:1100, hash}, ja), null);
+  assert.equal(scan.readTag({white:0, plain:0, ink:1100, hash}, ja), null);
+  assert.equal(scan.readTag({white:0, plain:2400, ink:1100, hash}, ja), '');
 });
 test('a single Dragon glyph cannot fall back to Electric when Dragon is missing', () => {
   const tags = bank.languages['zh-TW'].tags;
