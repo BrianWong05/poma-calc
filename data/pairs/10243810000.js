@@ -157,7 +157,13 @@
         "acc": 90,
         "gauge": 3,
         "uses": 0,
-        "target": "opp1"
+        "target": "opp1",
+        "onMiss": [
+          {
+            "op": "loseMaxHp",
+            "percent": 50
+          }
+        ]
       },
       {
         "id": 12437,

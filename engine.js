@@ -674,7 +674,7 @@
     return false;
   }
 
-  function chanceOf(actor, ef, ctx) {
+  function chanceOf(state, actor, ef, ctx) {
     const base = ef.chance ?? 1;
     if (base >= 1 || ctx.source || !ctx.move || kindOf(ctx.move) !== 'move') return base;
     const sign = Math.sign(ef.n ?? ef.sign ?? 1);
@@ -687,6 +687,7 @@
     for (const p of actor.passives) {
       if (!p[field] || (p.moveId && p.moveId !== ctx.move.id)) continue;
       if (family && p.statusFamily && p.statusFamily !== family) continue;
+      if (p.cond && !checkCond(state, actor, p.cond, ctx)) continue;
       extra += p[field] - 1;
     }
     return Math.min(1, base * (1 + extra));
@@ -931,7 +932,7 @@
         if (baseCtx.spreadDrops) ef = { ...ef, who: 'opps' };
       }
       // 有機率的效果：依設定當作沒發生、發生或擲骰（status 自己處理，提示文字比較清楚）
-      const chance = ef.chance != null ? chanceOf(actor, ef, ctx) : 1;
+      const chance = ef.chance != null ? chanceOf(state, actor, ef, ctx) : 1;
       if (ef.op !== 'status' && chance < 1) {
         const hit = chanceHappens(state, chance);
         if (state.cfg.chanceAssume === 'roll') note(state, `${src}${Math.round(chance * 100)}% 機率的效果，擲骰${hit ? '發生了' : '沒有發生'}`);
@@ -977,7 +978,7 @@
           break;
         }
         case 'healMaxHp': {
-          const targets = unitsFor(state, actor, ef.who || 'self', ctx);
+          const targets = unitsFor(state, actor, ef.who || 'self', ctx).filter(u => !u.passives.some(p => p.noHeal));   // 「ＨＰ回復量變成０」
           if (!targets.length) break;
           const percent = ef.percent + (ef.perMoveLevel || 0) * (actor.moveLevel - 1);
           note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${percent}%`);
@@ -1323,8 +1324,8 @@
         case 'explosion': {
           if (!ctx.res) break;
           note(state, `${src}${actor.name}使出${EXPLOSION.name}`);
-          const tg = targetsOf(state, EXPLOSION, {}, actor);
-          for (const pos of tg) strikeFoe(state, ctx.res, actor, EXPLOSION, pos, { nTargets: tg.length });
+          const tg = targetsOf(state, EXPLOSION, {}, actor), aside = ctx.res.hits.length > 0;
+          for (const pos of tg) strikeFoe(state, ctx.res, actor, EXPLOSION, pos, { nTargets: tg.length, aside });
           break;
         }
         case 'extraDamage': {
@@ -2204,8 +2205,8 @@
     const e = state.enemies[pos];
     const damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
     const dealt = Math.min(e.hp, damage);
-    // 被動的追加傷害另外記，計算頁才不會蓋掉招式本身打同一隻的結果
-    if (opts.extraDamage || opts.counter) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx } : {}), d, dealt, overkill: damage - dealt });
+    // 被動的追加傷害、招式讓自己瀕死時的大爆炸另外記，計算頁才不會蓋掉招式本身打同一隻的結果
+    if (opts.extraDamage || opts.counter || opts.aside) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx } : {}), d, dealt, overkill: damage - dealt });
     else res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
@@ -2452,6 +2453,7 @@
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
+    if (move.onMiss && missed) applyEffects(state, u, move.onMiss, ctx);
     if (bonusHit && ctx.hit) applyEffects(state, u, move.chanceBonus.onHit, ctx);
     if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
     if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);

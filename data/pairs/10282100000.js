@@ -548,9 +548,10 @@
         "kind": "passive",
         "name": "ＨＰ回復量０",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "id": 11016401,
+          "noHeal": true
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "ＨＰ回復量變成０。"
       },
       {

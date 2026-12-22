@@ -74,6 +74,13 @@ t('actionsOf：「招式的對象會變成全體」的拍組，鬼火也不用�
   assert.deepStrictEqual(['10091000002', '10149000001', '10108100000'].map(pick), [false, false, true]);
 });
 
+t('葉綠爆震用完自己的ＨＰ：同一筆同時列出葉綠爆震和大爆炸，加起來等於這一筆的傷害', () => {
+  const id = '10282100000', pairs = { [id]: require(path.join(root, 'data', 'pairs', id + '.js')) };
+  const step = M.run(ctx({ pairs, rules: [], team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key: 'm835' }, { slot: 0, key: 'm835' }] })).steps[1];
+  assert.deepStrictEqual([Object.keys(step.hits), step.extra.map(x => x.name)], [['center'], ['大爆炸', '大爆炸', '大爆炸']]);
+  assert.strictEqual([...Object.values(step.hits), ...step.extra].reduce((sum, x) => sum + x.dealt, 0), step.dmg);
+});
+
 t('短短一串行動：和引擎在對手不行動時算出來的一樣（拿掉的只有時間）', () => {
   const actions = [{ slot: 1, key: 'm8221' }, { slot: 1, key: 'm12508' }, { slot: 1, key: CROSS }, { slot: 1, key: 'm223', target: 'center' }, { slot: 2, key: 'sync', target: 'center' }, { slot: 1, key: CROSS }];
   const r = M.run(ctx({ actions }));

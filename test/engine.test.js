@@ -2314,7 +2314,7 @@ t('彼特（冠軍）：石盤「招式後賦予物理／特殊增強(１)Ｇ９
   assert.deepStrictEqual(diff({ kind: 'trainer', moveId: 12469 }), [1, 1, 1, 1]); // 追求榮耀的執著
 });
 
-t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組招式每階 +6.67% 上限 +120%，水蓮每階 +1% 上限 +30%', () => {
+t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組招式每階 +6.7% 上限 +120%，水蓮每階 +1% 上限 +30%', () => {
   const STATS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
   const foeCells = [
     ['10002100000', 1000210045], ['10017900000', 1001790044], ['10089900000', 1800100189], ['10114900000', 1011490049],
@@ -2333,11 +2333,12 @@ t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組�
     return m ? +m[1] : 0;
   };
   const check = (label, got, want) => { if (got !== want) bad.push(`${label}：${got}%，應為 ${want}%`); };
-  // 對手能力降得越多：降 0 階沒有、3 階 20%、18 階 120%、24 階仍是 120%（上限）
+  // 對手能力降得越多：降 0 階沒有、3 階 20%、17 階 114%、18 階 120%、24 階仍是 120%（上限）
   for (const [id, cell] of foeCells) {
     const sync = p => p.sync;
     check(`${id} 降 0 階`, pct(id, cell, sync, () => {}), 0);
     check(`${id} 降 3 階`, pct(id, cell, sync, (u, e) => { e.stages.def = -2; e.stages.eva = -1; }), 20);
+    check(`${id} 降 17 階`, pct(id, cell, sync, (u, e) => { e.stages.atk = e.stages.def = -6; e.stages.spd = -5; }), 114);
     check(`${id} 降 18 階`, pct(id, cell, sync, (u, e) => { e.stages.atk = e.stages.def = e.stages.spd = -6; }), 120);
     check(`${id} 降 24 階`, pct(id, cell, sync, (u, e) => { e.stages.atk = e.stages.def = e.stages.spd = e.stages.spe = -6; }), 120);
     check(`${id} 對手能力上升不算`, pct(id, cell, sync, (u, e) => { e.stages.def = 6; }), 0);
@@ -2374,6 +2375,8 @@ t('烏栗：被動「依對手能力降幅拍組招式威力提升」對手所�
   assert.strictEqual(bonus(), 20);
   Object.assign(e.stages, { atk: 2 });          // 對手上升的不算
   assert.strictEqual(bonus(), 20);
+  Object.assign(e.stages, { def: -6, spd: -2 });
+  assert.strictEqual(bonus(), 54);
   Object.assign(e.stages, { atk: -6, def: -6, spa: -6, spd: -6 });
   assert.strictEqual(bonus(), 120);
 });
@@ -10217,7 +10220,7 @@ t('延長天氣、場地、領域的秒數：全部拍組都和官方效果資�
 t('每次命中各判定的機率效果：次數不固定的連續招式都有 perHit', () => {
   for (const id of require('../data/pairs/order.json')) {
     const p = realPair(id);
-    if (!p.moves.some(m => m.hitRange)) continue;
+    if (![...p.moves, ...(p.learnable || [])].some(m => m.hitRange)) continue;
     const named = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...p.grid.map(g => ({ ...g.effect, desc: g.desc, name: g.name }))].filter(Boolean);
     for (const x of named) if (/連續效果的招式/.test(x.desc || '')) for (const tr of x.triggers || []) if (tr.on === 'afterAttackHit') {
       for (const ef of tr.do) assert.ok(ef.perHit, `${id} ${x.name}`);
@@ -10234,6 +10237,7 @@ t('每次命中各判定的機率效果：次數不固定的連續招式都有 p
   assert.strictEqual(drops('10100900000', [1010090044, 1010090016], 799, 'atk') - drops('10100900000', [], 799, 'atk'), -5);
   const rain = st => { st.field.weather = { key: 'rain', until: Infinity }; };
   assert.strictEqual(drops('10130900000', [1013090045], 594, 'spd', rain) - drops('10130900000', [], 594, 'spd', rain), -5);
+  assert.ok(realPair('10130900000').grid.find(g => g.cell === 1013090045).effect.triggers.every(tr => tr.do.every(ef => ef.perHit)));   // 每一下各擲一次
 });
 
 t('做個快樂的夢！：每次扣最大ＨＰ的 30%，第 2 次降到一半以下，發動「ＨＰ減半時」的石盤和超覺醒', () => {
@@ -10265,8 +10269,9 @@ t('葉綠爆震：第 2 次用完自己的ＨＰ，瀕死前使出大爆炸、�
   const r = useMove(st, 835);
   assert.deepStrictEqual([u.ko, u.hpPct], [true, 0]);
   assert.strictEqual(st.syncCd, 20 - 9 - 1);
-  assert.deepStrictEqual(SIDES.map(pos => r.hits.filter(h => h.pos === pos).length), [1, 2, 1]);   // 葉綠爆震打中央，大爆炸打全體
-  assert.strictEqual(r.dmg, r.hits.reduce((sum, h) => sum + h.dealt, 0));
+  const at = list => SIDES.map(pos => list.filter(h => h.pos === pos).length);
+  assert.deepStrictEqual([at(r.hits), at(r.extra)], [[0, 1, 0], [1, 1, 1]]);   // 葉綠爆震打中央，大爆炸打全體（另外列）
+  assert.strictEqual(r.dmg, [...r.hits, ...r.extra].reduce((sum, h) => sum + h.dealt, 0));
   assert.ok(useMove(st, 835).warn.length);
 });
 
@@ -10292,6 +10297,51 @@ t('美極套裝水蓮石盤「精神場地時使出招式時招式計量槽增�
   };
   const extra = (...a) => Math.round(gain([1016010033], ...a) - gain([], ...a));   // 不計觸發提示那段時間累積的 0.08 條
   assert.deepStrictEqual([extra('trainer', 11601, 'psychic'), extra('move', 585, 'psychic'), extra('trainer', 11601, 'electric')], [1, 1, 0]);
+});
+
+t('石盤「ＨＰ回復量０」：不會被傷藥回復，第 2 次葉綠爆震照樣瀕死；沒點時回復後還活著', () => {
+  const run = grid => {
+    const st = squad(['10282100000', '10126400000'], { grid });
+    useMove(st, 835);
+    E.act(st, { slot: 1, kind: 'trainer', moveId: 19000, target: 'center', allyTarget: 0 });
+    const healed = st.units[0].hpPct;
+    useMove(st, 835);
+    return [healed, st.units[0].ko];
+  };
+  assert.deepStrictEqual([run([]), run([1028210010])], [[90, false], [50, true]]);
+});
+
+t('飛膝踢：沒命中時扣最大ＨＰ的 50%，命中不扣；小優（競技服）從 80% 降到危機，「危機時威力提升３」成立', () => {
+  const hp = (st, miss) => { E.act(st, { slot: 0, kind: 'move', moveId: 136, target: 'center', miss }); return st.units[0].hpPct; };
+  const gloria = squad(['10243810000'], { grid: [1024381039] });
+  setHp(gloria, 80);
+  assert.deepStrictEqual([hp(gloria, false), bonusOf(gloria, 0, 136, '危機時威力提升３')], [80, 0]);
+  assert.deepStrictEqual([hp(gloria, true), bonusOf(gloria, 0, 136, '危機時威力提升３')], [30, 30]);
+  hp(gloria, true);
+  assert.strictEqual(gloria.units[0].ko, true);
+  const may = squad(['10126400000']);
+  E.megaEvolve(may, may.units[0]);
+  assert.deepStrictEqual([hp(may, false), hp(may, true)], [100, 50]);
+});
+
+t('小優（2021夏季）石盤「惡之波動：擊中要害時妨害率提升１」：擊中要害時畏縮 20% 變 40%，只判定一次', () => {
+  const rates = (grid, crit) => {
+    const st = squad(['10243400000'], { grid });
+    st.cfg.critAssume = 'miss';
+    st.units[0].critNext = crit;
+    return JSON.stringify(useMove(st, 399)).match(/畏縮機率 \d+%/g);
+  };
+  assert.deepStrictEqual([rates([1024340034], true), rates([1024340034], false), rates([], true)], [['畏縮機率 40%'], ['畏縮機率 20%'], ['畏縮機率 20%']]);
+});
+
+t('美月（英雄）金屬子彈拳：超級進化後使用次數先扣再回復，每次使出後都還是 3 次', () => {
+  const left = mega => {
+    const st = squad(['10123400000']), u = st.units[0];
+    st.field.zone = { type: 'steel', ex: false, until: Infinity };
+    if (mega) E.megaEvolve(st, u);
+    return [1, 2].map(() => { useMove(st, 6056); return 3 - (u.uses[6056] || 0); });
+  };
+  assert.deepStrictEqual([left(true), left(false)], [[3, 3], [2, 1]]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

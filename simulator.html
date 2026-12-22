@@ -590,7 +590,7 @@ function renderRotation(P) {
     const u = s.action.slot != null ? st.units[s.action.slot] : null;
     const over = !!s.late;
     const open = S.open['step' + i];
-    const tgt = s.move && s.hits.length === 1 && s.move.target === 'opp1' && s.action.kind !== 'max' ? POS_ZH[s.hits[0].pos] : s.move && s.move.target === 'opp1' && s.action.kind !== 'max' && !s.hits.length ? POS_ZH[s.action.target || 'center'] : s.move && (s.move.target === 'oppAll' || s.action.kind === 'max') && s.hits.length > 1 ? '全體' : s.action.allyTarget != null && s.move && s.move.target === 'ally1' ? '→ ' + (st.units[s.action.allyTarget] ? st.units[s.action.allyTarget].name : '') : '';
+    const tgt = s.move && s.hits.length === 1 && s.move.target === 'opp1' && s.action.kind !== 'max' ? POS_ZH[s.hits[0].pos] : s.move && s.move.target === 'opp1' && s.action.kind !== 'max' && !s.hits.length ? (E.targetsAllByPassive(u, s.move) ? '全體' : POS_ZH[s.action.target || 'center']) : s.move && (s.move.target === 'oppAll' || s.action.kind === 'max') && s.hits.length > 1 ? '全體' : s.action.allyTarget != null && s.move && s.move.target === 'ally1' ? '→ ' + (st.units[s.action.allyTarget] ? st.units[s.action.allyTarget].name : '') : '';
     const row = h('div', { class: 'step' + (s.warn.some(w => !w.startsWith('對') && !w.startsWith('命中')) ? ' warn' : '') + (over ? ' over' : '') },
       h('div', { class: 'main', onclick: () => { S.open['step' + i] = !open; render(); } },
         h('span', { class: 'no' }, i + 1),
