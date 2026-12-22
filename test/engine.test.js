@@ -9919,7 +9919,7 @@ t('美極套裝小悠 溫柔之心的湛藍雙翼：超級進化後「上場時�
 });
 
 t('新精神利刃、哀響破音（gaugeCostDownIf）：精神場地／劇毒領域時少用 2 條計量槽（4 → 2），其他場地或領域照用 4 條', () => {
-  const SS_LANA = '10160100000', SS_PIERS = '10256100000';   // 美極套裝水蓮、美極套裝聶梓
+  const SS_LANA = '10160100000', SS_GIACOMO = '10256100000';   // 美極套裝水蓮、美極套裝聶梓
   const psychic = { terrain: { type: 'psychic', until: Infinity } }, electric = { terrain: { type: 'electric', until: Infinity } };
   const poison = { zone: { type: 'poison', ex: false, until: Infinity } }, ice = { zone: { type: 'ice', ex: false, until: Infinity } };
   const use = (id, moveId, field, gauge) => {
@@ -9932,11 +9932,11 @@ t('新精神利刃、哀響破音（gaugeCostDownIf）：精神場地／劇毒�
   };
   const two = (...a) => use(...a).slice(0, 2);
   assert.deepStrictEqual([two(SS_LANA, 6018, psychic, 2), two(SS_LANA, 6018, electric, 2)], [[2, 'no wait'], [4, 'waited']]);
-  assert.deepStrictEqual([two(SS_PIERS, 6036, poison, 2), two(SS_PIERS, 6036, ice, 2)], [[2, 'no wait'], [4, 'waited']]);
+  assert.deepStrictEqual([two(SS_GIACOMO, 6036, poison, 2), two(SS_GIACOMO, 6036, ice, 2)], [[2, 'no wait'], [4, 'waited']]);
   // 時間到了但還沒清掉的場地／領域（拍組招式後不會清）不算
   const rain = { weather: { key: 'rain', until: Infinity } };
   assert.deepStrictEqual(two(SS_LANA, 6018, st => ({ ...rain, terrain: { type: 'psychic', until: st.t } }), 2), [4, 'waited']);
-  assert.deepStrictEqual(two(SS_PIERS, 6036, st => ({ ...electric, zone: { type: 'poison', ex: false, until: st.t } }), 2), [4, 'waited']);
+  assert.deepStrictEqual(two(SS_GIACOMO, 6036, st => ({ ...electric, zone: { type: 'poison', ex: false, until: st.t } }), 2), [4, 'waited']);
   // 等計量槽的途中精神場地結束：要等到 4 條（美極套裝水蓮的計量槽速度不受這些場地影響，所以是 2 條的 2 倍時間）
   const stays = use(SS_LANA, 6018, psychic, 0)[2], ends = use(SS_LANA, 6018, st => ({ ...rain, terrain: { type: 'psychic', until: st.t + 1 } }), 0)[2];
   assert.ok(Math.abs(ends - 2 * stays) < 0.01, `${ends} vs 2 × ${stays}`);
@@ -10723,8 +10723,28 @@ t('通用幸運技能：攻擊時、出招後有機率改變能力（２０％�
     assert.deepStrictEqual(after('apply', st => useMove(st, attack)), [diff], key);
     assert.deepStrictEqual(after('skip', st => useMove(st, attack)), [], key);
     assert.deepStrictEqual(after('apply', st => trainerMove(st, support)), [], key);
-    if (onHit) assert.deepStrictEqual(after('apply', st => E.act(st, { slot: 0, kind: 'move', moveId: attack, target: 'center', miss: true })), [], key);
+    // 寫「攻擊成功時」的沒打中就沒有；寫「使出招式時」的照樣發動
+    assert.deepStrictEqual(after('apply', st => E.act(st, { slot: 0, kind: 'move', moveId: attack, target: 'center', miss: true })), onHit ? [] : [diff], key);
   }
+});
+
+t('通用幸運技能「攻擊時防禦下降」「攻擊時特防下降」：全體招式打到的對手都會降', () => {
+  for (const [key, stat] of [['defenseCrush1', 'def'], ['defenseCrush2', 'def'], ['mindGames2', 'spd']]) {
+    const st = duo('10000000000', { lucky: key }), foes = Object.values(st.enemies);
+    st.cfg.chanceAssume = 'apply'; st.gauge = 6;
+    for (const e of foes) { e.defDropImmune = false; for (const k in e.stages) e.stages[k] = 0; }
+    useMove(st, st.units[0].moves.find(m => m.target === 'oppAll' && m.power).id);
+    assert.deepStrictEqual(foes.map(e => e.stages[stat]), [-1, -1, -1], key);
+  }
+});
+
+t('通用幸運技能「混亂無效」「命中率下降無效」：會影響靠混亂、能力下降發動的石盤', () => {
+  // Ｎ（捷克羅姆）的逆鱗會讓自己混亂，石盤「逆鱗：混亂時威力提升３」要混亂才有
+  const N = '10089000000', outrage = lucky => { const st = duo(N, { lucky, grid: cellsOf(N, '逆鱗：混亂時威力提升３') }); st.gauge = 6; useMove(st, 200); return ['confusion' in st.units[0].status, (fxLines(st, moveOf(st, 200))['威力加算區'] || '').includes('混亂時威力提升３')]; };
+  assert.deepStrictEqual([outrage(''), outrage('clearheaded')], [[true, true], [false, false]]);
+  // 皮拿的石盤「能力下降時賦予物理增強」：命中率被濁流降低也算
+  const GIACOMO = '10327000000', muddy = lucky => { const st = duo(GIACOMO, { lucky, grid: [1032700032] }), was = st.units[0].upNext.phys; st.cfg.chanceAssume = 'apply'; E.act(st, foeHit({ move: gymMove('misty', 'left', '濁流'), all: undefined })); return [st.units[0].stages.acc, st.units[0].upNext.phys > was]; };
+  assert.deepStrictEqual([muddy(''), muddy('acuity')], [[-1, true], [0, false]]);
 });
 
 t('通用幸運技能：招式後（３０％）、被攻擊時（５０％）招式計量槽增加 1 條', () => {
@@ -10752,11 +10772,11 @@ t('通用幸運技能：能力下降無效、異常／妨害狀態無效，道�
     if (move && suffer(l.key, pos, move, sync, '').length) cases.push([l.key, pos, move, sync]);
   }
   const seen = new Set(cases.flatMap(c => suffer(...c, '')));
-  for (const k of ['poison', 'toxic', 'burn', 'paralysis', 'freeze', 'flinch', 'confusion', 'def', 'spa', 'spd', 'spe']) assert.ok(seen.has(k), k);
+  for (const k of ['poison', 'toxic', 'burn', 'paralysis', 'freeze', 'flinch', 'confusion', 'def', 'spa', 'spd', 'spe', 'acc']) assert.ok(seen.has(k), k);
   for (const [key, blocked] of Object.entries({
-    antitoxin: ['poison', 'toxic'], flameproof: ['burn'], lithe: ['paralysis'], antifreeze: ['freeze'], unflappable: ['flinch'],
+    antitoxin: ['poison', 'toxic'], flameproof: ['burn'], lithe: ['paralysis'], antifreeze: ['freeze'], clearheaded: ['confusion'], unflappable: ['flinch'],
     interferenceImmunity: ['flinch', 'confusion', 'trap'], statusImmunity: ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'],
-    unbending: ['def'], dauntless: ['spa'], stalwart: ['spd'], haste: ['spe'],
+    unbending: ['def'], dauntless: ['spa'], stalwart: ['spd'], haste: ['spe'], acuity: ['acc'],
   })) {
     assert.ok(E.LUCKY[key], key);
     for (const c of cases) assert.deepStrictEqual(suffer(...c, key), suffer(...c, '').filter(k => !blocked.includes(k)), `${key} ${c[2].zh}`);

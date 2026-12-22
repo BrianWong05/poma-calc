@@ -104,6 +104,25 @@ const { pathToFileURL } = require('node:url');
         await go(file);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       }
+      // 四個頁面的幸運技能選單：存檔選的技能是選取狀態，專屬的排在第一組
+      const slot = (pairId, lucky) => ({ pairId, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: false, potential: 0, lucky, gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
+      await p.evaluate((team) => {
+        localStorage.setItem('gym5-calc-v1', JSON.stringify({ team }));
+        localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 't', name: '測試', team }]));
+        localStorage.setItem('gym5-sim-v2', JSON.stringify({ team, isSample: false, tab: 'team' }));
+      }, [slot('10356000000', 'arcLucky17087303'), slot('10090000000', 'haste'), slot('10000100000', '')]);
+      for (const file of ['index', 'teams', 'gear', 'simulator']) {
+        await go(file);
+        if (file === 'index') await p.evaluate(() => { S.open.ally = 0; S.det['ally:0:build'] = true; render(); });
+        if (file === 'gear') {
+          await click('詳細');
+          await p.locator('summary', { hasText: '培養' }).click();
+        }
+        const menu = p.locator('select', { has: p.locator('option[value="superPowered3"]') }).first();
+        await menu.waitFor({ state: 'attached' });
+        assert.deepEqual(await menu.evaluate((s) => [s.value, s.querySelector('optgroup').label, s.querySelectorAll('optgroup').length]), ['arcLucky17087303', '專屬', 5], file);
+      }
+      await p.evaluate(() => localStorage.clear());
       // 消耗次數的「剩下一半以下時」：開場可以整場關掉；首次的仍是「開場前已觸發」
       await go('index');
       if (width < 960) await click('我方隊伍');
