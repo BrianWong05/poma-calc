@@ -437,7 +437,6 @@
         if (tr.foeMoveCat && tr.foeMoveCat !== ctx.foeMoveCat) continue;   // 「受到物理招式攻擊時」
         // 「下次…威力增強首次變成Ｎ階段以上時」：這次提高才跨過 N 階的才算
         if (tr.boost && !(tr.boost === ctx.boost && ctx.from < tr.reach && unit.upNext[tr.boost] >= tr.reach)) continue;
-        if (tr.otherOnly && ctx.self) continue;
         if (tr.if && !checkCond(state, unit, tr.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
         let hitTargets = ctx.hitTargets;
         if (tr.hitTargetIf) {
@@ -487,11 +486,21 @@
     }
     const survivors = state.units.filter(alive);
     if (survivors.length === 1) survivors[0].lastSurvivor = true;
-    for (const actor of fallen) fireAll(state, 'allyFainted', { actor });
+    for (const actor of fallen) {
+      fireAll(state, 'allyFainted', { actor });
+      fireAll(state, 'otherFainted', { actor });
+    }
+    foesFainted(state);   // 瀕死前的大爆炸打倒的對手
+  }
+
+  // 「當自己以外的拍組陷入瀕死狀態時」也算對手，倒下一隻發動一次。strikeFoe 只記倒下幾隻，招式處理完才發動，
+  // 所以同一招打多隻時，提高的攻擊不會算進這一招對其他對手的傷害
+  function foesFainted(state) {
+    for (; state.foesDown > 0; state.foesDown--) fireAll(state, 'otherFainted', {});
   }
 
   function fireAll(state, on, ctx) {
-    for (const u of state.units) if (u) fire(state, u, on, { ...ctx, self: ctx.actor === u });
+    for (const u of state.units) if (u) fire(state, u, on, ctx);
   }
 
   // ───────────────────────── 效果 ─────────────────────────
@@ -2185,7 +2194,7 @@
     else res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
-      if (e.hp <= 0) { e.hp = 0; e.ko = true; note(state, `${e.mon}倒下了`); }
+      if (e.hp <= 0) { e.hp = 0; e.ko = true; state.foesDown = (state.foesDown || 0) + 1; note(state, `${e.mon}倒下了`); }
     }
     return d;
   }
@@ -2515,6 +2524,7 @@
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）。
     // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3、拍組極巨化招式是 u8=4，對照 51704011 和 51704021）
     if (kos && kind !== 'sync' && kind !== 'max') fire(state, u, 'afterKO', ctx);
+    foesFainted(state);
     if (kind === 'move') countRestrained(state, u);
 
     // 對手行動：我方每 enemyEvery 次行動（拍組招式、極巨化不計），對手依 中央→右→中央→左 行動一次
@@ -2755,6 +2765,7 @@
     u.firstAttackHitDone = true;
     fireAll(state, 'teamAttackHit', ctx);
     if (e.ko) fire(state, u, 'afterKO', ctx);   // 「打倒對手時」；ownHits／teamHits 不加（不是出招）
+    foesFainted(state);
   }
   function foeNext(state, pos, e) {
     if (pos === 'center' && e.sync && state.foeSyncPending) return e.sync.zh + '（拍組招式）';

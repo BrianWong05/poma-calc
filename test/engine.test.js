@@ -6450,6 +6450,66 @@ t('皮拿：我方瀕死時下次物理招式威力增強 +1，自己瀕死不�
   assert.strictEqual(up(), start + 2);
 });
 
+// 官方說明是「當自己以外的拍組」（ja 自分以外が，en another Pokémon on the field of play），遊戲資料的條件值和「我方」不同
+const HILBERT_FALL = '10020400000';
+const oneHp = (st, ...at) => { for (const pos of at) Object.assign(st.enemies[pos], { hp: 1 }); return st; };
+t('鬥也（2020秋季）：自己以外的拍組瀕死時攻擊 +1、計量槽 +4，我方和對手都算，倒下幾隻就發動幾次', () => {
+  const run = (ids, slot, action, kos) => {
+    const [ko, plain] = [kos, []].map(at => {
+      const st = oneHp(squad(ids), ...at), u = st.units[slot];
+      Object.assign(st, { gauge: 3, syncCd: 0 });
+      const atk = u.stages.atk;
+      E.act(st, { target: 'center', ...action });
+      return { atk: u.stages.atk - atk, gauge: st.gauge };
+    });
+    return [ko.atk - plain.atk, Math.round(ko.gauge - plain.gauge)];   // 效果提示的時間也會累積一點計量槽
+  };
+  const alone = [HILBERT_FALL], bite = { slot: 0, kind: 'move', moveId: 242 };
+  assert.deepStrictEqual(run(alone, 0, bite, ['center']), [1, 4]);
+  assert.deepStrictEqual(run(alone, 0, bite, ['left']), [0, 0]);   // 沒打到，還在場上
+  assert.strictEqual(run(alone, 0, { slot: 0, kind: 'sync' }, ['center'])[0], 1);   // 看有沒有瀕死，不看用什麼打倒
+  // 隊友打倒的也算
+  assert.strictEqual(run(['10143000000', HILBERT_FALL], 1, { slot: 0, kind: 'move', moveId: 499 }, ['center'])[0], 1);
+  assert.strictEqual(run(['10247100000', HILBERT_FALL], 1, { slot: 0, kind: 'max' }, ['center'])[0], 1);   // 美極套裝丹帝的極巨化招式
+  assert.strictEqual(run(['10194100000', HILBERT_FALL], 1, { slot: 0, kind: 'move', moveId: 464 }, SIDES)[0], 3);   // 美極套裝赤日：暗黑洞讓對手睡著，被動的追加傷害打倒三隻
+  // 隊友瀕死 +1；瀕死前的大爆炸再打倒三隻對手，各 +1
+  assert.strictEqual(run(['10143000000', HILBERT_FALL], 1, { slot: 0, kind: 'faint' }, SIDES)[0], 3);
+  const st = squad(['10143000000', HILBERT_FALL]);
+  E.act(st, { slot: 0, kind: 'faint' });
+  assert.strictEqual(st.units[1].stages.atk, 1);
+});
+
+t('鬥也（2020秋季）：打倒一隻只發動那一次，之後沒打倒的行動不會再發動', () => {
+  const st = oneHp(squad([HILBERT_FALL]), 'center');
+  const atk = ['center', 'left', 'left'].map(target => { E.act(st, { slot: 0, kind: 'move', moveId: 242, target }); return st.units[0].stages.atk; });
+  assert.deepStrictEqual(atk, [1, 1, 1]);
+});
+
+t('鬥也（2020秋季）：同一招打倒一隻時提高的攻擊，不算進這一招對其他對手的傷害', () => {
+  const dealt = (...at) => {
+    const st = oneHp(squad([HILBERT_FALL], { ex6: true }), ...at);
+    st.syncCd = 0;
+    const r = E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+    return { left: r.hits.find(h => h.pos === 'left').d.avg, atk: st.units[0].stages.atk };
+  };
+  const plain = dealt(), ko = dealt('center');
+  assert.deepStrictEqual([ko.left, ko.atk - plain.atk], [plain.left, 1]);
+});
+
+t('阿渡（2021新春）：石盤「其他拍組瀕死時攻擊↑１」打倒對手時也 +1；皮拿的「我方瀕死時」不算對手', () => {
+  const LANCE = '10111400000', GIACOMO = '10327000000';
+  const atk = (grid, at) => {
+    const st = oneHp(squad([LANCE], { grid }), ...at);
+    E.act(st, { slot: 0, kind: 'move', moveId: 63, target: 'center' });
+    return st.units[0].stages.atk;
+  };
+  const cell = cellsOf(LANCE, '其他拍組瀕死時攻擊↑１');
+  assert.deepStrictEqual([atk(cell, ['center']), atk(cell, []), atk([], ['center'])], [1, 0, 0]);
+  const st = squad([GIACOMO, LANCE], { grid: [] }), before = st.units[0].upNext.phys;
+  E.act(oneHp(st, 'center'), { slot: 1, kind: 'move', moveId: 63, target: 'center' });
+  assert.deepStrictEqual([st.enemies.center.ko, st.units[0].upNext.phys], [true, before]);
+});
+
 t('望羅：非效果絕佳時威力提升２，打弱點時沒有', () => {
   const st = gridBattle('10297000000', cellsOf('10297000000', '非效果絕佳時威力提升２')), move = attackOf(st);
   const added = weak => { st.enemies.center.weak = weak; return fxLines(st, move)['威力加算區'].includes('非效果絕佳時威力提升２ +20%'); };
@@ -9328,6 +9388,17 @@ t('古魯夏（浩大鯨）絕冰雪崩：防禦中被打到時那一招無效�
   // 全體招式擋下並反擊
   const all = E.act(st, foeHit({ slot: 0, all: undefined, foe: 'right' }, { target: '全體' }));
   assert.deepStrictEqual([u.protecting, (all.extra || []).map(x => x.pos)], [null, ['right']]);
+});
+
+t('鬥也（2020秋季）：隊友反擊打倒對手時也 +1', () => {
+  const atk = (...at) => {
+    const st = squad([GRUSHA, HILBERT_FALL]);
+    avalanche(st);
+    const r = E.act(oneHp(st, ...at), foeHit({ slot: 0 }));
+    assert.strictEqual(r.extra.length, 1);
+    return st.units[1].stages.atk;
+  };
+  assert.deepStrictEqual([atk(), atk('left')], [0, 1]);
 });
 
 t('古魯夏（浩大鯨）絕冰雪崩：反擊用掉下次物理招式威力增強；防禦中防禦降到 0 也還能解除', () => {
