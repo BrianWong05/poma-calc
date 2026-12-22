@@ -270,11 +270,20 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         continue;
       }
       if(!feather)try{result=GearScan.read(part,bank,names);}catch{}
+      let failed=false;
       try{result=await supplement(part,result);}catch(e){
+        failed=true;
         warn((feather?'OCR 未完成，無法讀取羽毛結果。':'OCR 未完成，請核對範本結果。')+e.message);
       }
       if(!result){
         if(!feather)warn('第 '+(i+1)+' 欄無法辨識，請單獨匯入。');
+        continue;
+      }
+      // Other screens of the game have parts that pass for cards or effect
+      // bars, but nothing on them reads as gear.
+      if(!result.feather && getMode()!=='off' && !failed && !result.cards.some(card=>card.slot ||
+        card.stats.some(stat=>stat?.type && stat.value) || card.skills.some(skill=>skill?.id))){
+        warn('第 '+(i+1)+' 欄讀不到裝備內容，可能不是裝備畫面，或圖片太小。');
         continue;
       }
       if(result.feather){

@@ -131,11 +131,32 @@ test('a badly fitting tag on a small card neither replaces the pattern nor is re
     assert.equal(reads,2);
   }
 });
+test('a picture on which nothing reads as gear shows no cards',async()=>{
+  const image=blank(923,1400),empty={type:'',value:''},tag=Object.keys(d.tags)[0],skill=Object.keys(d.skills)[0];
+  const run=async(fields,{mode='auto',fail=false}={})=>{
+    const warnings=[],card={top:300,slot:'',tags:['','',''],stats:[{...empty},null,null],skills:[{id:''},null,null],...fields};
+    const {scanPanels}=require('../gear-pipeline')({GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>mode,
+      read:async()=>{if(fail)throw Error('x');return (lang,kind)=>(d[kind+'s']?Object.keys(d[kind+'s']):['10','15']).slice(0,2).map(id=>({id,score:0}));},
+      GearScan:{panels:()=>[image],locate:()=>[300],read:()=>({lang:'ja',cards:[card]})},
+      GearOCR:{...o,lines:()=>[],feather:()=>null,statIcon:()=>''}});
+    const result=await scanPanels(image,text=>warnings.push(text));
+    return [result?.cards.length??0,warnings.length];
+  };
+  assert.deepEqual(await run({}),[0,1]);
+  assert.deepEqual(await run({tags:[tag,'','']}),[0,1]);
+  assert.deepEqual(await run({slot:'胸針'}),[1,0]);
+  assert.deepEqual(await run({stats:[{type:'h',value:'50'},null,null]}),[1,0]);
+  assert.deepEqual(await run({stats:[{type:'h',value:''},null,null]}),[0,1]);
+  assert.deepEqual(await run({skills:[{id:skill},null,null]}),[1,0]);
+  // Without the reader an empty card says nothing about the picture.
+  assert.deepEqual(await run({},{mode:'off'}),[1,0]);
+  assert.deepEqual(await run({},{fail:true}),[1,1]);
+});
 test('evenly spaced team cards are not taken for a cut feather screen',async()=>{
   const GearRec=require('../gear-rec'),image=blank(923,1400),warnings=[];
   const run=async tops=>{
     const {scanPanels}=require('../gear-pipeline')({GearRec,names:d,bank:{},read:async()=>()=>[],
-      GearScan:{panels:()=>[image],locate:()=>tops,read:()=>({lang:'en',cards:tops.map(top=>({top,slot:'',tags:[],stats:[],skills:[]}))})},
+      GearScan:{panels:()=>[image],locate:()=>tops,read:()=>({lang:'en',cards:tops.map(top=>({top,slot:'胸針',tags:[],stats:[],skills:[]}))})},
       GearOCR:{...o,lines:()=>[],feather:()=>({incomplete:true})}});
     warnings.length=0;
     const result=await scanPanels(image,text=>warnings.push(text));
