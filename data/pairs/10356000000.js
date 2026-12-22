@@ -535,7 +535,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterSync",
+              "on": "teamSync",
               "do": [
                 {
                   "op": "upNext",

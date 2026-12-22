@@ -169,7 +169,7 @@
             "n": 1,
             "cat": "sync",
             "who": "self",
-            "if": {
+            "hitTargetIf": {
               "k": "targetStatusKind",
               "kind": "trap"
             }

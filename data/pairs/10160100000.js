@@ -882,7 +882,7 @@
           "id": 12022209,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveOrTrainer",
               "if": {
                 "k": "terrain",
                 "type": "psychic"
@@ -895,7 +895,7 @@
               ]
             }
           ],
-          "notes": "「使出招式時」以每次使出寶可夢招式（afterMove）計算。"
+          "notes": "「使出招式時」沒有指名是誰的招式，寶可夢招式、訓練家招式和道具都算（afterMoveOrTrainer）。"
         },
         "encoded": true,
         "desc": "當場地為精神場地且使出招式時，會幫自己增加１條招式計量槽。"

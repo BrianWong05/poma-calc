@@ -2359,7 +2359,7 @@ t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組�
   assert.deepStrictEqual(bad, []);
 });
 
-t('烏栗：被動「依對手能力降幅拍組招式威力提升」對手所有能力降低的階數加總，每階 +6.67%，最多 +120%', () => {
+t('烏栗：被動「依對手能力降幅拍組招式威力提升」對手所有能力降低的階數加總，每階 +6.7%，最多 +120%', () => {
   const pair = require('../data/pairs/10357000000.js');
   const st = rosterBattle('10357000000');
   const e = st.enemies.center;
@@ -2378,7 +2378,7 @@ t('烏栗：被動「依對手能力降幅拍組招式威力提升」對手所�
   assert.strictEqual(bonus(), 120);
 });
 
-for (const id of ['10090500000', '10012100000']) t(`${realPair(id).short}：含要害率的 45 階升幅，只增強寶可夢招式`, () => {
+for (const id of ['10090500000', '10012100000']) t(`${realPair(id).short}：能力升幅合計每階 +2.6%、最多 +110%（含要害率），只增強寶可夢招式`, () => {
   const pair = realPair(id);
   const st = rosterBattle(id);
   const u = st.units[0];
@@ -2389,10 +2389,10 @@ for (const id of ['10090500000', '10012100000']) t(`${realPair(id).short}：含�
   Object.assign(u.stages, { atk: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0, def: -6 });
   assert.strictEqual(bonus(pair.moves[0]), 0);
   u.stages.spe = 6;
-  assert.strictEqual(bonus(pair.moves[0]), 15);
-  assert.strictEqual(bonus(pair.moves[2]), 15);
+  assert.strictEqual(bonus(pair.moves[0]), 16);
+  assert.strictEqual(bonus(pair.moves[2]), 16);
   for (const k of ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva']) u.stages[k] = 6;
-  assert.strictEqual(bonus(pair.moves[0]), 103);
+  assert.strictEqual(bonus(pair.moves[0]), 109);
   u.stages.crit = 3;
   assert.strictEqual(bonus(pair.moves[0]), 110);
   assert.strictEqual(bonus(pair.sync), 0);
@@ -2408,7 +2408,7 @@ for (const [id, cell] of [['10109400000'], ['10004100000', 1000410022], ['100121
   };
   const raise = stages => Object.assign(u.stages, { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 }, stages);
   for (const [stages, expected] of [[{}, 0], [{ spe: -6 }, 0], [{ atk: 6 }, 40], [{ def: 6 }, 40], [{ crit: 3 }, 20],
-    [{ atk: 6, def: 6, crit: 3, spd: -6 }, 100], [{ atk: 6, def: 6, spe: 6 }, 120], [{ atk: 6, def: 6, spe: 6, crit: 3 }, 120]]) {
+    [{ atk: 6, def: 6, crit: 3, spd: -6 }, 101], [{ atk: 6, def: 6, spe: 6 }, 120], [{ atk: 6, def: 6, spe: 6, crit: 3 }, 120]]) {
     raise(stages);
     assert.strictEqual(bonus(pair.sync), expected, JSON.stringify(stages));
     assert.strictEqual(bonus(pair.moves[0]), 0);
@@ -2477,12 +2477,12 @@ t('依對手能力降幅威力↑：艾莉絲（冠軍）、小光（2021春季�
       assert.strictEqual(bonus(move), 0, label);
       for (const k of STATS) {
         lower({ [k]: -6 });
-        assert.strictEqual(bonus(move), 15, `${label} ${k}`);
+        assert.strictEqual(bonus(move), 16, `${label} ${k}`);
       }
       lower({ atk: -6, spe: -6, eva: -6, def: 6 });
-      assert.strictEqual(bonus(move), 46, label);
+      assert.strictEqual(bonus(move), 47, label);
       lower(Object.fromEntries(STATS.map(k => [k, -6])));
-      assert.strictEqual(bonus(move), 108, label);
+      assert.strictEqual(bonus(move), 109, label);
     }
     assert.strictEqual(bonus(pair.sync), 0, id);
   }
@@ -5493,7 +5493,7 @@ t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：�
 const GUARD_WHEN = [
   [/^當?場地為(電氣|青草|精神)場地時$/, (f, m) => { f.terrain = { type: { 電氣: 'electric', 青草: 'grass', 精神: 'psychic' }[m[1]] }; }],
   [/^當天氣為(日照強烈|下雨|冰雹|沙暴)時$/, (f, m) => { f.weather = { key: { 日照強烈: 'sunny', 下雨: 'rain', 冰雹: 'hail', 沙暴: 'sandstorm' }[m[1]] }; }],
-  [/^當領域為(.+)領域時$/, (f, m) => { f.zone = { type: { 妖精: 'fairy', 鋼鐵: 'steel', 岩石: 'rock', 惡顏: 'dark', 玉蟲: 'bug', 龍之: 'dragon', 冰柱: 'ice', 劇毒: 'poison', 大地: 'ground', 妖怪: 'ghost', 淨空: 'flying' }[m[1]] }; }],
+  [/^當領域為(.+)領域時$/, (f, m) => { f.zone = { type: { 妖精: 'fairy', 鋼鐵: 'steel', 岩石: 'rock', 惡顏: 'dark', 玉蟲: 'bug', 龍之: 'dragon', 冰柱: 'ice', 劇毒: 'poison', 大地: 'ground', 妖怪: 'ghost', 淨空: 'normal' }[m[1]] }; }],
   [/^當我方場地為任一鬥陣時$/, f => { f.circles.kanto_phys = { key: 'kanto_phys' }; }],
   [/^當我方場地為帕希歐鬥陣（防禦）時$/, f => { f.circles.pasio_def = { key: 'pasio_def' }; }],
   [/^當我方場地為招式計量槽加速狀態時$/, f => { f.gaugeAccel = {}; }],
@@ -9972,6 +9972,326 @@ t('依單一能力升幅／降幅的拍組招式加成：12 種技能都用官�
   }), [17, 84, 0]);
   const sa = clearField(squad(['10091000000'], { sa: 5 }));   // 超覺醒「生於神和的求知之心」裡的依速度升幅拍組招式↑（16010501）
   assert.deepStrictEqual([0, 1, 5, 6].map(n => { sa.units[0].stages.spe = n; return bonusOf(sa, 0, 'sync', '生於神和的求知之心'); }), [0, 17, 84, 100]);
+});
+
+// ── 拍組資料：條件、對象、延長秒數、每次命中（對照官方效果資料） ──
+const setHp = (st, hp, slot = 0) => { E.setAllyHp(st, st.units[slot], hp); return st; };
+const abnormalOf = (st, kind) => SIDES.filter(pos => st.enemies[pos].status[kind]);
+
+t('「招式的對象會變成全體」也包括變化招式：鬼火讓三隻對手都灼傷，戰吼讓三隻都降低攻擊和特攻', () => {
+  for (const id of ['10091000002', '10149000001']) {
+    const st = squad([id]);
+    useMove(st, 261);
+    assert.deepStrictEqual(abnormalOf(st, 'burn'), SIDES, id);
+  }
+  const roar = squad(['10089400000']);
+  useMove(roar, 568);
+  assert.deepStrictEqual(SIDES.map(pos => [roar.enemies[pos].stages.atk, roar.enemies[pos].stages.spa]), [[-1, -1], [-1, -1], [-1, -1]]);
+  const plain = squad(['10108100000']);   // 沒有這個被動的鬼火還是只有一隻
+  useMove(plain, 261);
+  assert.deepStrictEqual(abnormalOf(plain, 'burn'), ['center']);
+});
+
+t('打對手全體的招式：束縛、草屬性抵抗、混亂都落在每一隻被打中的對手', () => {
+  const lugia = squad(['10112100000']);
+  useMove(lugia, 250);
+  assert.deepStrictEqual(abnormalOf(lugia, 'trap'), SIDES);
+  const gogoat = squad(['10136400000']), spread = realPair('10136400000').moves.find(m => m.target === 'oppAll' && m.power);
+  Object.keys(gogoat.units[0].stages).forEach(k => { gogoat.units[0].stages[k] = 6; });
+  E.act(gogoat, { slot: 0, kind: 'move', moveId: spread.id, target: 'center' });
+  assert.deepStrictEqual(SIDES.map(pos => gogoat.enemies[pos].rebuff.grass), [-1, -1, -1]);
+  const mudkip = squad(['10019400000'], { grid: [1001940088], moves: [89] });   // 地震
+  useMove(mudkip, 89);
+  assert.deepStrictEqual(abnormalOf(mudkip, 'confusion'), SIDES);
+});
+
+t('地震・破天：打中的任何一隻對手在束縛中，下次拍組招式威力增強 +1（只加一次）', () => {
+  const use = trapped => {
+    const st = squad(['10091900000']);
+    st.field.weather = { key: 'sandstorm', until: Infinity };
+    for (const pos of trapped) st.enemies[pos].status.trap = { until: Infinity, acts: Infinity };
+    useMove(st, 6076);
+    return st.units[0].upNext.sync;
+  };
+  assert.deepStrictEqual([use([]), use(['center']), use(['left']), use(SIDES)], [0, 1, 1, 1]);
+});
+
+t('草屬性的研究成果：我方全體草屬性抵抗 +1，同隊小春（2026週年慶）的蒼翠萬頃之棘藤棒威力跟著提高', () => {
+  const st = squad(['10136400000', '10286400000']), club = realPair('10286400000').moves.find(m => m.id === 6183);
+  const avg = () => E.calcDamage(st, st.units[1], club, 'left', { forceCrit: true }).avg;
+  const hit = realPair('10136400000').moves.find(m => m.power && !m.requires && !m.requiresRaisedStat);
+  for (let i = 0; i < 2; i++) useMove(st, hit.id);   // 只有首次
+  assert.deepStrictEqual(st.units.slice(0, 2).map(u => u.resistance.grass), [1, 1]);
+  const raised = avg();
+  st.units[1].resistance = {};
+  assert.ok(Math.abs(raised / avg() - 1.5) < 0.01, String(raised / avg()));
+});
+
+t('南廈：雷電牙的麻痺 10% 依官方倍率變成 10 倍，必定發生', () => {
+  const st = squad(['10109100000']), fang = realPair('10109100000').moves.find(m => m.onHit?.some(e => e.kind === 'paralysis'));
+  assert.strictEqual(fang.onHit.find(e => e.kind === 'paralysis').chance, 0.1);
+  st.cfg.chanceAssume = 'skip';
+  useMove(st, fang.id);
+  assert.deepStrictEqual(abnormalOf(st, 'paralysis'), ['center']);
+});
+
+t('歐尼奧（2022秋季）的禍不單行：異常狀態才 ×2，混亂、畏縮、束縛不算', () => {
+  const mult = kind => {
+    const st = squad(['10251400000']), move = moveOf(st, 506), base = fxAvg(st, move);
+    inflict(kind)(st);
+    return Math.round(fxAvg(st, move) / base * 10) / 10;
+  };
+  assert.deepStrictEqual(['burn', 'sleep', 'confusion', 'flinch', 'trap'].map(mult), [2, 2, 1, 1, 1]);
+});
+
+t('小優（競技服）「彈跳：效果絕佳時威力提升３」只加彈跳', () => {
+  const st = squad(['10243810000'], { grid: [1024381028] });
+  const plus = id => {
+    const move = moveOf(st, id);
+    st.enemies.center.weak = move.type;
+    return bonusOf(st, 0, id, '彈跳：效果絕佳時威力提升３');
+  };
+  const attacks = st.units[0].moves.filter(m => m.power).map(m => m.id);
+  assert.ok(attacks.includes(340) && attacks.length > 1);
+  for (const id of attacks) assert.strictEqual(plus(id), id === 340 ? 30 : 0, String(id));
+});
+
+t('小智：首次使出拍組招式時，兩個訓練家招式都回復 1 次', () => {
+  const run = grid => {
+    const st = squad(['10264000000'], { grid }), u = st.units[0];
+    for (const id of [12640, 12649]) trainerMove(st, id);
+    st.syncCd = 0;
+    E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+    return [u.uses[12640], u.uses[12649]];
+  };
+  assert.deepStrictEqual([run([]), run([1026400027])], [[1, 1], [0, 0]]);
+});
+
+t('精神強念・曙光：木子果剩最後 1 次時也會回復，3 個木子果可以連用 4 次', () => {
+  const st = squad(['10188000000']), u = st.units[0], seen = [];
+  for (let i = 0; i < 4; i++) {
+    u.stages.spa = 6;
+    const r = useMove(st, 6089);
+    seen.push([u.uses[18501] || 0, u.uses[6089] || 0, r.warn.length]);
+  }
+  assert.deepStrictEqual(seen, [[1, 0, 0], [2, 0, 0], [3, 0, 0], [3, 1, 0]]);
+});
+
+t('丹瑜「隊伍使出拍組招式後賦予物理／特殊增強(１)Ｇ９」：隊友使出拍組招式也發動', () => {
+  const run = (grid, slot) => {
+    const st = squad(['10356000000', '10090000000'], { grid });
+    st.syncCd = 0;
+    E.act(st, { slot, kind: 'sync', target: 'center' });
+    return st.units.slice(0, 2).map(u => [u.upNext.phys, u.upNext.spec]);
+  };
+  for (const slot of [0, 1]) {
+    const with_ = run([1035600011], slot), without = run([], slot);
+    assert.deepStrictEqual(with_.map((x, i) => x.map((n, k) => n - without[i][k])), [[1, 1], [1, 1]], `第 ${slot + 1} 格使出`);
+  }
+});
+
+t('阿米「淨空領域時全種類↓無效Ｇ」：看淨空領域（一般屬性），不是飛行領域', () => {
+  const p = realPair('10311000000').passives.find(x => x.id === 18022501);
+  assert.deepStrictEqual(p.immuneIf, { k: 'zone', type: 'normal' });
+});
+
+t('「在訓練家使出招式時」沒有指名招式：道具類招式也算，全部拍組都不綁招', () => {
+  for (const id of require('../data/pairs/order.json')) {
+    const p = realPair(id), all = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...p.grid.filter(g => !g.moveId).map(g => ({ ...g.effect, desc: g.desc, name: g.name }))].filter(Boolean);
+    if (!p.moves.some(m => m.group === 'item')) continue;   // 沒有道具的拍組，綁不綁招都一樣
+    for (const x of all) if (/(^|。)在訓練家使出招式時/.test(x.desc || '')) {
+      const trainer = (x.triggers || []).filter(tr => tr.on === 'afterTrainer');
+      assert.ok(!trainer.length || trainer.some(tr => !tr.moveId), `${id} ${x.name}`);
+    }
+  }
+  const boost = (id, itemId, opts, read) => {
+    const st = squad([id, '10090000000'], opts), before = read(st);
+    trainerMove(st, itemId);
+    return read(st) - before;
+  };
+  assert.strictEqual(boost('10091010000', 19030, { sa: 5 }, st => st.units[0].upNext.spec), 1);
+  assert.strictEqual(boost('10021010000', 19021, { sa: 5 }, st => st.units[1].upNext.phys), 1);
+  assert.strictEqual(boost('10119100000', 19052, { grid: [1011910044] }, st => st.units[0].upNext.spec), 1);
+  assert.strictEqual(boost('10247100000', 19082, { grid: [1024710052] }, st => st.units[0].upNext.spec), 1);
+  assert.strictEqual(boost('10318000000', 19070, { grid: [1031800011] }, st => st.units[1].upNext.phys), 1);
+  assert.strictEqual(boost('10318000000', 19070, {}, st => (st.field.gaugeAccel ? 1 : 0)), 1);
+  assert.strictEqual(boost('10067010001', 19001, {}, st => st.units[1].stages.spa), 1);
+  assert.strictEqual(boost('10095400000', 19021, { lucky: 'ex18102809' }, st => st.units[1].stages.crit), 1);
+  assert.strictEqual(boost('10124400000', 19083, { lucky: 'ex18095409' }, st => st.units[1].stages.spd), 1);
+  assert.strictEqual(boost('10028400000', 19021, {}, st => (st.units[1].freeNext ? 1 : 0)), 1);
+});
+
+t('克拉韋爾：閃避強化是道具類招式，閃避率 +2，不會加倍', () => {
+  const st = squad(['10318000000']);
+  trainerMove(st, 19070);
+  assert.strictEqual(st.units[0].stages.eva, 2);
+});
+
+t('「擊中對手要害時」：拍組招式、拍組極巨化招式擊中要害也發動', () => {
+  const run = (id, cell, kind, crit, read) => {
+    const st = squad([id], { grid: cell ? [cell] : [] });
+    st.syncCd = 0;
+    st.cfg.critAssume = 'miss';
+    st.units[0].critNext = crit;   // 必中要害，打完就用掉
+    E.act(st, { slot: 0, kind, target: 'center' });
+    return read(st.units[0]);
+  };
+  const critNext = u => !!u.critNext, spe = u => u.stages.spe;
+  assert.deepStrictEqual([run('10140000001', 1014000114, 'sync', true, critNext), run('10140000001', 1014000114, 'sync', false, critNext), run('10140000001', 0, 'sync', true, critNext)], [true, false, false]);
+  for (const kind of ['sync', 'max']) {
+    const [hit, miss, none] = [run('10246000001', 1024600110, kind, true, spe), run('10246000001', 1024600110, kind, false, spe), run('10246000001', 0, kind, true, spe)];
+    assert.deepStrictEqual([hit - none, miss - none], [2, 0], kind);
+  }
+});
+
+t('美極套裝水蓮「精神場地時使出招式時招式計量槽增加９」：訓練家招式也 +1', () => {
+  const gauge = (grid, terrain) => {
+    const st = clearField(squad(['10160100000'], { grid }));
+    if (terrain) st.field.terrain = { type: 'psychic', until: Infinity };
+    st.gauge = 0;
+    trainerMove(st, 11601);
+    return st.gauge;
+  };
+  assert.strictEqual(Math.round(gauge([1016010033], true) - gauge([], true)), 1);
+  assert.strictEqual(Math.round(gauge([1016010033], false) - gauge([], false)), 0);
+});
+
+t('小遙（2021春季）的毛茸茸無敵可愛：超級進化前後的效果二選一', () => {
+  const use = mega => {
+    const st = squad(['10126400000', '10090000000']), u = st.units[0];
+    u.mega = mega;
+    trainerMove(st, 11264);
+    return [u.stages.spe, st.units[1].stages.spe, u.stages.eva, u.stages.acc];
+  };
+  assert.deepStrictEqual([use(false), use(true)], [[2, 2, 2, 0], [0, 0, 3, 1]]);
+});
+
+t('閃避率提升：天氣、場地、領域各觸發一次，首次危機、首次ＨＰ減半只有一次', () => {
+  const cell = 1800101489, st = clearField(squad(['10106110000', '10090000000'], { grid: [cell] })), eva = () => st.units.slice(0, 2).map(u => u.stages.eva);
+  const effect = realPair('10106110000').grid.find(g => g.cell === cell).effect;
+  assert.deepStrictEqual(effect.triggers.map(x => x.on), ['teamSetWeather', 'teamSetTerrain', 'teamSetZone']);
+  const setter = realPair('10106110000').moves.find(m => (m.onUse || m.onHit || []).some(e => ['weather', 'terrain', 'zone'].includes(e.op)));
+  const start = eva();
+  E.act(st, { slot: 0, kind: setter.group === 'trainer' ? 'trainer' : 'move', moveId: setter.id, target: 'center' });
+  assert.deepStrictEqual(eva().map((n, i) => n - start[i]), [1, 1]);
+  for (const [id, opts, hp, n] of [['10328000000', { grid: [1032800029] }, 33, 2], ['10356800000', { grid: [1035680049] }, 33, 1], ['10002410001', { grid: [1000241121] }, 33, 2], ['10317000000', { lucky: 'ex18041402' }, 50, 2]]) {
+    const b = squad([id], opts), u = b.units[0], from = u.stages.eva;
+    setHp(b, hp + 10);
+    assert.strictEqual(u.stages.eva, from, id);
+    setHp(b, hp); setHp(b, 100); setHp(b, hp);
+    assert.strictEqual(u.stages.eva, from + n, id);
+  }
+});
+
+t('延長天氣、場地、領域的秒數：全部拍組都和官方效果資料一致', () => {
+  const OWN = {   // 沒有「時間延長Ｎ」子技能的被動：PassiveSkillElement 1130 的 u8
+    99016201: 50, 99012501: 50, 99013201: 50, 99029001: 50, 99014001: 30, 99014101: 30,
+  };
+  const seen = new Set();
+  for (const id of require('../data/pairs/order.json')) {
+    const p = realPair(id);
+    for (const x of [...p.passives, ...p.grid.map(g => g.effect)].filter(Boolean)) if (OWN[x.id]) {
+      seen.add(x.id);
+      assert.deepStrictEqual((x.extends || []).map(e => e.sec), [OWN[x.id]], `${id} ${x.id}`);
+    }
+  }
+  assert.strictEqual(seen.size, Object.keys(OWN).length);
+  const ext = (id, opts, field, act) => {
+    const st = clearField(squad([id], opts));
+    const r = act(st);
+    return Math.round(st.field[field].until - r.time - st.cfg.fieldSec);
+  };
+  const zone = (type, field = 'zone') => st => {   // 使出第一個寶可夢攻擊招式，另外設定場地
+    const u = st.units[0], move = u.moves.find(m => m.power && m.group === 'move');
+    u.moves = u.moves.map(m => m === move ? { ...m, acc: 0, onHit: [{ op: field, type, ex: false }] } : m);
+    return E.act(st, { slot: 0, kind: 'move', moveId: move.id, target: 'center' });
+  };
+  assert.strictEqual(ext('10000900000', { grid: [1000090048] }, 'zone', zone('ice')), 30);
+  assert.strictEqual(ext('10000900000', { grid: [] }, 'zone', zone('ice')), 0);
+  assert.strictEqual(ext('10303400000', {}, 'zone', zone('steel')), 30);
+  assert.strictEqual(ext('10011100000', {}, 'zone', zone('poison')), 30);
+  assert.strictEqual(ext('10011100000', {}, 'zone', zone('dark')), 0);
+  assert.strictEqual(ext('10256100000', {}, 'terrain', zone('electric', 'terrain')), 30);
+});
+
+t('每次命中各判定的機率效果：次數不固定的連續招式都有 perHit', () => {
+  for (const id of require('../data/pairs/order.json')) {
+    const p = realPair(id);
+    if (!p.moves.some(m => m.hitRange)) continue;
+    const named = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...p.grid.map(g => ({ ...g.effect, desc: g.desc, name: g.name }))].filter(Boolean);
+    for (const x of named) if (/連續效果的招式/.test(x.desc || '')) for (const tr of x.triggers || []) if (tr.on === 'afterAttackHit') {
+      for (const ef of tr.do) assert.ok(ef.perHit, `${id} ${x.name}`);
+    }
+  }
+  const drops = (id, grid, moveId, stat, setup) => {
+    const st = squad([id], { grid }), before = st.enemies.center.stages[stat] || 0;
+    st.cfg.chanceAssume = 'apply';
+    if (setup) setup(st);
+    useMove(st, moveId);
+    return (st.enemies.center.stages[stat] || 0) - before;
+  };
+  assert.strictEqual(drops('10100900000', [1010090044], 799, 'atk') - drops('10100900000', [], 799, 'atk'), -3);   // 2～5 次平均 3.5，無條件捨去
+  assert.strictEqual(drops('10100900000', [1010090044, 1010090016], 799, 'atk') - drops('10100900000', [], 799, 'atk'), -5);
+  const rain = st => { st.field.weather = { key: 'rain', until: Infinity }; };
+  assert.strictEqual(drops('10130900000', [1013090045], 594, 'spd', rain) - drops('10130900000', [], 594, 'spd', rain), -5);
+});
+
+t('做個快樂的夢！：每次扣最大ＨＰ的 30%，第 2 次降到一半以下，發動「ＨＰ減半時」的石盤和超覺醒', () => {
+  const st = squad(['10116100000', '10090000000'], { sa: 5, grid: [1011610034, 1011610035, 1011610036] }), u = st.units[0];
+  st.syncCd = 9;
+  trainerMove(st, 11161);
+  assert.deepStrictEqual([u.hpPct, st.syncCd, u.freeNext], [70, 9 - (st.cfg.trainerMoveCountsCd ? 1 : 0), false]);
+  const boost = st.units[1].upNext.phys, cd = st.syncCd;
+  trainerMove(st, 11161);
+  assert.strictEqual(u.hpPct, 40);
+  assert.strictEqual(st.syncCd, cd - 2 - (st.cfg.trainerMoveCountsCd ? 1 : 0));   // 兩格「計數加速」
+  assert.deepStrictEqual(st.units.slice(0, 2).map(x => x.freeNext), [true, true]);
+  assert.strictEqual(st.units[1].upNext.phys - boost, 3);   // 訓練家招式 +1、ＨＰ減半 +2
+});
+
+t('葉綠爆震：扣最大ＨＰ的 50%，能量球的「ＨＰ減少時威力提升９」成立；石盤「反衝傷害無效９」點了不扣', () => {
+  const run = (grid, opts) => {
+    const st = squad(['10282100000'], { grid });
+    E.act(st, { slot: 0, kind: 'move', moveId: 835, target: 'center', ...opts });
+    return [st.units[0].hpPct, bonusOf(st, 0, 412, '能量球：ＨＰ減少時威力提升９')];
+  };
+  assert.deepStrictEqual([run([1028210049]), run([1028210049, 1028210011]), run([1028210049], { miss: true })], [[50, 90], [100, 0], [100, 0]]);
+});
+
+t('葉綠爆震：第 2 次用完自己的ＨＰ，瀕死前使出大爆炸、拍組倒數 −9，傷害算在同一筆，之後不能行動', () => {
+  const st = squad(['10282100000', '10090000000']), u = st.units[0];
+  useMove(st, 835);
+  st.syncCd = 20;
+  const r = useMove(st, 835);
+  assert.deepStrictEqual([u.ko, u.hpPct], [true, 0]);
+  assert.strictEqual(st.syncCd, 20 - 9 - 1);
+  assert.deepStrictEqual(SIDES.map(pos => r.hits.filter(h => h.pos === pos).length), [1, 2, 1]);   // 葉綠爆震打中央，大爆炸打全體
+  assert.strictEqual(r.dmg, r.hits.reduce((sum, h) => sum + h.dealt, 0));
+  assert.ok(useMove(st, 835).warn.length);
+});
+
+t('冠絕天下！：扣所剩ＨＰ的 33%，降到危機時拍組倒數 −1', () => {
+  const run = (hp, grid) => {
+    const st = squad(['10111400000'], { grid });
+    setHp(st, hp); st.syncCd = 9;
+    trainerMove(st, 11114);
+    return [Math.round(st.units[0].hpPct * 10) / 10, st.syncCd];
+  };
+  const [[hp1, cd1], [hp2, cd2], [, cd0]] = [run(100, [1011140035]), run(45, [1011140035]), run(45, [])];
+  assert.deepStrictEqual([hp1, hp2], [67, 30.2]);
+  assert.deepStrictEqual([cd1, cd2], [cd0, cd0 - 1]);
+});
+
+t('美極套裝水蓮石盤「精神場地時使出招式時招式計量槽增加９」：訓練家招式也算，沒有精神場地時不算', () => {
+  const gain = (grid, kind, moveId, terrain) => {
+    const st = squad(['10160100000'], { grid });
+    st.field.terrain = { type: terrain, until: Infinity };
+    st.gauge = 3;
+    E.act(st, { slot: 0, kind, moveId, target: 'center' });
+    return st.gauge;
+  };
+  const extra = (...a) => Math.round(gain([1016010033], ...a) - gain([], ...a));   // 不計觸發提示那段時間累積的 0.08 條
+  assert.deepStrictEqual([extra('trainer', 11601, 'psychic'), extra('move', 585, 'psychic'), extra('trainer', 11601, 'electric')], [1, 1, 0]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

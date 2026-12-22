@@ -112,12 +112,12 @@
         "target": "opp1",
         "powerIf": [
           {
-            "cond": "targetStatus",
+            "cond": "targetAilment",
             "mult": 2,
             "label": "對手異常狀態"
           }
         ],
-        "notes": "「當對手陷入異常狀態時，威力會變成２倍」以 powerIf ×2 表示。"
+        "notes": "「當對手陷入異常狀態時，威力會變成２倍」以 powerIf ×2 表示；異常狀態只有麻痺、中毒、劇毒、灼傷、睡眠、冰凍（targetAilment），畏縮、混亂、束縛不算。"
       },
       {
         "id": 19021,
@@ -1168,7 +1168,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 輔助型（Trainer.role 2）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 場地型（引擎 field）取自 PoMaTools（meta.exRole 5，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2022-10-19 取自 PoMaTools 的 _startDate（UTC 06:00），資料版本 brybry（2026-12-14 取得）。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組；PoMaTools features 都是 false），所以 max、saPassive 為 null。拍組招式「同款面具嚇你一跳之幽靈光線」沒有追加效果，只有威力 250。",
       "「防禦強化Ｇ」在遊戲資料裡是寶可夢使用的道具類招式（Move.user Pokemon、u3=2，不耗計量槽，使用次數 2 次），引擎歸為 item：石盤上掛在它身上的「招式後招式次數回復２」依規則用 afterTrainer 加 moveId。「禍不單行」「萬聖夜」是一般寶可夢招式（各耗 2 條計量槽，萬聖夜使用次數 2 次）。「敬請期待……！」是訓練家招式（不耗計量槽，使用次數 1 次，對象我方全體）：擊中要害率 +3 必定發生；「從各種追加效果當中，隨機發動０～５種追加效果」依日文 Wiki 編成五個各 20% 的獨立效果（見招式 notes）。",
-      "「萬聖夜」降低對手的幽靈屬性抵抗１階段，以 rebuff（ghost, −1）編碼。「禍不單行」對手異常狀態時威力 ×2 以 powerIf（targetStatus）編碼。",
+      "「萬聖夜」降低對手的幽靈屬性抵抗１階段，以 rebuff（ghost, −1）編碼。「禍不單行」對手異常狀態時威力 ×2 以 powerIf（targetAilment）編碼。",
       "沒有模擬的效果：使出招式時 HP 回復、無傷上場時附帶回復／挺住、減輕物理傷害２。這些都只影響我方 HP 或生存，不影響這個計算器的輸出。",
       "「對手中招後賦予混亂２」30%、「招式後招式計量槽增加３」40%、「招式後招式次數回復２」30%、「寶可夢出招後解除異常狀態Ｇ４」50%、「訓練家出招後賦予特殊增強(１)Ｇ２」30%、「敬請期待……！」的五個追加效果各 20% 都依「有機率的追加效果」設定表示（預設當作沒發生）；「攻擊時賦予麻痺９」視為必定發動。「在訓練家使出招式時」依既有編碼視為本拍組的訓練家招式和道具類招式（afterTrainer），遊戲是否把道具類招式算進去這裡沒有驗證。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。主題技能只有 HP 加成（TeamSkillEffect 40010001）。專屬幸運技能（PotentialItem 540000000381，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。"

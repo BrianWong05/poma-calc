@@ -1214,9 +1214,22 @@
         "kind": "passive",
         "name": "首次危機時閃避率提升１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "id": 18042601,
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "首次陷入危機時，會提高自己的閃避率１階段。"
       },
       {

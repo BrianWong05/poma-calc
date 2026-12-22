@@ -1014,7 +1014,8 @@
             {
               "scope": "move",
               "value": 0.3,
-              "cond": "superEffective"
+              "cond": "superEffective",
+              "moveId": 340
             }
           ]
         },

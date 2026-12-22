@@ -124,7 +124,14 @@
         "acc": 95,
         "gauge": 4,
         "uses": 0,
-        "target": "opp1"
+        "target": "opp1",
+        "onHit": [
+          {
+            "op": "loseMaxHp",
+            "percent": 50
+          }
+        ],
+        "notes": "「受到自己最大ＨＰ的５０％的傷害」用 loseMaxHp 表示，命中才扣；石盤「葉綠爆震：反衝傷害無效９」點了就不扣。HP 不夠扣時會瀕死，瀕死前的大爆炸和拍組倒數減少照常發動（自傷可以讓自己瀕死是推測，沒有在遊戲裡實測）。"
       },
       {
         "id": 6168,
@@ -558,9 +565,10 @@
         "kind": "passive",
         "name": "葉綠爆震：反衝傷害無效９",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "id": 13070101,
+          "noRecoil": true
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "當使出的招式有反衝效果時，不會受到反衝對自己所造成的傷害。"
       },
       {
