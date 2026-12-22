@@ -205,6 +205,14 @@ test('one half of a page is read alone only when the page is not a tall screensh
     assert.deepEqual([parts.length,parts[0].left??0,parts[0].width],[1,left,left?300:600],String(height));
   }
 });
+test('bars that reach the right edge are cropped cells only without whole cards',()=>{
+  const rows=[330,424,518],image=collage(3,650,rows);
+  for(const col of [0,1,2])for(const y of rows)image.paint(300*col+284,y,14,14);
+  assert.deepEqual(scan.panels(image).map(p=>p.clipped),[true,true,true]);
+  for(const col of [0,1,2])for(const y of rows)for(let x=300*col+76;x<300*col+286;x++)
+    for(const edge of [22,21])image.data.set([144,233,214,255],4*((y-edge)*900+x));
+  assert.deepEqual(scan.panels(image).map(p=>[p.left,p.clipped]),[[0,false],[300,false],[600,false]]);
+});
 test('cyan left of the effect bars does not stop a collage from being split',()=>{
   const image=collage(3,650,[330,424,518]);
   for(const col of [0,1,2]){

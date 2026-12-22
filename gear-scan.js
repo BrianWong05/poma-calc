@@ -57,17 +57,20 @@ const GearScan = (() => {
         // columns then need two located cards.
         const thin=active<span*.29;
         if(first<span*.41 || first>span*.52 || last<span*.86 || active<span*.15)break;
-        const clipped=last-first>span*.51 && last>span*.96;
         const scale=(last-first+1)/442;
-        const w=clipped?Math.floor(span):Math.min(Math.round(923*scale),Math.floor(span));
+        const w=Math.min(Math.round(923*scale),Math.floor(span));
         const left=base+Math.max(0,Math.min(Math.floor(span)-w,Math.round(first-431*scale)));
         const pixels=new Uint8ClampedArray(w*height*4);
         for(let y=0;y<height;y++){
           const i=4*(y*width+left);
           pixels.set(data.subarray(i,i+4*w),y*w*4);
         }
-        const part={width:w,height,data:pixels,left,clipped};
-        if(thin && (clipped || locate(part).length<2))break;
+        const part={width:w,height,data:pixels,left},tops=locate(part);
+        // Bars that reach the right edge belong to cropped cells, unless whole
+        // cards follow each other at their usual distance.
+        const clipped=part.clipped=last-first>span*.51 && last>span*.96 &&
+          !tops.some((y,i)=>Math.abs((y-tops[i-1])*923/w-290)<14);
+        if(thin && (clipped || tops.length<2))break;
         parts.push(part);
       }
       if(count===2 && parts.length===1 && !parts[0].clipped &&
