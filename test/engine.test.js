@@ -2954,7 +2954,7 @@ const scalePower = (st, move) => Number(scaleLines(st, move)['最終威力']);
 t('威力隨ＨＰ提升：HP 全滿加滿，超過 50% 加一半，34%～50% 加四分之一，不到 34% 不加', () => {
   const st = scaleBattle([{ name: '威力隨ＨＰ提升４', power: [{ scope: 'move', value: 0.2, byOwnHp: true }] }]);
   const at = hp => { st.units[0].hpPct = hp; return scalePower(st); };
-  assert.deepStrictEqual([100, 80, 50.5, 50, 34, 33.9].map(at), [120, 110, 110, 105, 105, 100]);
+  assert.deepStrictEqual([100, 99, 80, 50.5, 50, 34, 33.9].map(at), [120, 110, 110, 110, 105, 105, 100]);
   st.units[0].hpPct = 100;
   assert.strictEqual(scaleLines(st, scaleSync)['威力加算區'], '無');
   // 官方效果資料 13011001～13011005 的三段：不是整數的 % 無條件進位
