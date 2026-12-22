@@ -140,6 +140,83 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await p.getByText('被動發動後').count(), 0);
       await open('10015900000');
       assert.match(await p.getByText('被動發動後').textContent(), /，下次物理招式威力增強 \+2 階$/);
+      // 換拍組：行動卡和我方卡都說出要重選；再選一次現在顯示的招式就是選定它
+      const phone = width < 960, fk = (key) => p.locator(`[data-fk="${key}"]`), tab = (name) => phone ? click(name) : null;
+      const seed = (first) => p.evaluate((first) => {
+        adopt(shape({ team: [{ pairId: first }, { pairId: '10012900000' }], actions: [{ slot: 0, key: 'm6244', target: 'center' }, { slot: 0, key: 'm6244', target: 'center' }] }));
+        S.open.ally = 0;
+        render();
+      }, first);
+      await seed('10015900000');
+      await tab('我方隊伍');
+      assert.equal(await p.getByText(/^有 2 筆行動選的招式這一組沒有/).count(), 1);
+      await tab('行動計算');
+      const lost = p.getByText(/這一組沒有「剛強破壞之十字劈」/);
+      assert.equal(await lost.count(), 2);
+      await p.locator('.act .action-trigger[aria-label^="第 1 筆・招式"]').click();
+      await p.locator(':popover-open [aria-pressed="true"]').click();
+      assert.equal(await lost.count(), 1);
+      // 選的對手不在場：說出改打哪一隻；全部不在場時說出 0 的原因
+      await p.evaluate(() => {
+        adopt(shape({ team: [{ pairId: '10250800000' }], actions: [{ slot: 0, key: 'm' + PAIRS['10250800000'].moves.find((m) => m.name === '爆裂拳').id, target: 'center' }], foes: { center: { present: false } } }));
+        render();
+      });
+      assert.equal(await p.getByText(/^中央 .+不在場，改打左 /).count(), 1);
+      await p.evaluate(() => { for (const at of ['left', 'right']) S.foes[at].present = false; render(); });
+      assert.equal(await p.getByText('傷害是 0（場上已經沒有對手）').count(), 1);
+      // 打完數字後的第一下就有作用（按下和放開之間隔一下，和真的滑鼠、手指一樣），數字和那一下各是一步復原
+      const press = async (target) => {
+        await target.scrollIntoViewIfNeeded();
+        const b = await target.boundingBox();
+        await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        await p.mouse.down();
+        await p.waitForTimeout(60);
+        await p.mouse.up();
+      };
+      await seed('10250800000');
+      await tab('我方隊伍');
+      const build = () => p.evaluate(() => { S.det['ally:0:build'] = true; render(); });   // 復原會把細節收起來
+      await build();
+      await fk('ally:0:level').fill('150');
+      await press(fk('ally:0:ex6'));
+      await p.waitForFunction(() => S.team[0].level === 150 && S.team[0].ex6 === false);
+      await click('↶ 復原');
+      assert.deepEqual(await p.evaluate(() => [S.team[0].level, S.team[0].ex6]), [150, true]);
+      await click('↶ 復原');
+      assert.equal(await p.evaluate(() => S.team[0].level), 200);
+      // 那一下打開的視窗不會被重畫關掉，關起來之後數字才更新到畫面上
+      await build();
+      await fk('ally:0:level').fill('140');
+      await press(p.locator('.pair-trigger').first());
+      await p.waitForTimeout(100);
+      assert.equal(await p.locator('.pair-dialog').isVisible(), true);
+      // 搜尋的結果不用捲就看得到；窄的視窗篩選先收起來，寬的一直顯示
+      const box = p.locator('.pair-dialog');
+      await box.getByRole('searchbox').fill('小勝');
+      assert.equal(await box.locator('.pair-tile:visible').first().evaluate((el) => el.getBoundingClientRect().bottom < innerHeight), true);
+      assert.deepEqual([await box.locator('.pair-fold').isVisible(), await box.locator('.pair-filters').isVisible()], [phone, !phone]);
+      if (phone) {
+        await box.locator('.pair-fold').click();
+        await box.locator('.pair-filters button').nth(1).click();
+        assert.equal(await box.locator('.pair-fold').textContent(), '篩選（1）');
+      }
+      await click('關閉');
+      await p.waitForFunction(() => !redrawDue);
+      // 打開下一張我方卡，剛按的標題留在原處
+      const head = fk('head:ally:1');
+      await head.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const y = (await head.boundingBox()).y;
+      await head.click();
+      assert.ok(Math.abs((await head.boundingBox()).y - y) < 2);
+      // 手機版三個分頁都看得到總傷害
+      if (phone) for (const name of ['對手設定', '我方隊伍', '行動計算']) {
+        await click(name);
+        for (const at of [0, 1e6]) {
+          await p.evaluate((top) => scrollTo(0, top), at);
+          const b = await p.locator('.tally').boundingBox();
+          assert.ok(b.y >= 0 && b.y + b.height <= 901, `${name} 的總傷害在畫面外`);
+        }
+      }
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px workflow passed');

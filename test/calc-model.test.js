@@ -1430,4 +1430,33 @@ t('挑戰模式的對手 HP 沒有上限，當作 HP 全滿：鹽水不加倍，
   assert.match(lines(...CRUSH, half)['招式條件'], /對手剩餘 HP 50% ×0\.7$/);
 });
 
+t('換了拍組：行動記的是別組的招式時說出原本的名稱，標成 foreign；自己的招式暫時不能用不算', () => {
+  const step = (slot, key) => one({ actions: [{ slot, key }] }).steps[0];
+  const swapped = step(2, CROSS);
+  assert.deepStrictEqual([swapped.foreign, swapped.warn[0]], [true, `這一組沒有「剛強破壞之十字劈」，先照「${swapped.opt.name}」計算`]);
+  assert.strictEqual(step(2, 'max').warn[0], `這一組沒有「極巨化招式」，先照「${swapped.opt.name}」計算`);
+  assert.strictEqual(step(2, 'm0').warn[0], `這一組沒有「原本的招式」，先照「${swapped.opt.name}」計算`);
+  for (const key of [CROSS, '']) assert.strictEqual(step(1, key).foreign, false);
+  const own = soloRun('10090100000', [{ slot: 0, key: 'm354' }]).steps[0];   // 換型態之後才有的招式
+  assert.deepStrictEqual([own.foreign, own.warn], [false, ['這時沒有「精神突進」可以用，先照「試試看吧！」計算']]);
+});
+
+t('改打別隻：選的對手不在場或已經倒下時說出實際打的那一隻；全體招式、打得到、沒有對手時沒有', () => {
+  const PUNCH = PAIRS[BEA].moves.find(m => m.name === '爆裂拳'), key = 'm' + PUNCH.id;
+  const last = over => one({ actions: [{ slot: 1, key, target: 'center' }], ...over }).steps.at(-1);
+  const gone = { present: false };
+  assert.strictEqual(last().redirect, null);
+  const absent = last({ foes: { center: gone } });
+  assert.deepStrictEqual([absent.redirect, Object.keys(absent.hits)], [{ from: 'center', to: 'left' }, ['left']]);
+  assert.deepStrictEqual(last({ foes: { center: gone, left: gone } }).redirect, { from: 'center', to: 'right' });
+  // 沒選目標的是中央
+  assert.deepStrictEqual(last({ foes: { center: gone }, actions: [{ slot: 1, key }] }).redirect, { from: 'center', to: 'left' });
+  // 前一筆打倒了中央
+  const hit = { slot: 1, key, target: 'center' }, fainted = one({ foes: { center: { hpPct: 0.01 } }, actions: [hit, hit] }).steps;
+  assert.deepStrictEqual(fainted.map(s => s.redirect), [null, { from: 'center', to: 'left' }]);
+  assert.strictEqual(last({ foes: { center: gone }, actions: [{ slot: 1, key: CROSS, target: 'center' }] }).redirect, null);
+  const none = last({ foes: { left: gone, center: gone, right: gone } });
+  assert.deepStrictEqual([none.redirect, none.dmg], [null, 0]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

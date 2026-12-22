@@ -509,11 +509,20 @@ window.PairPicker = (() => {
             const on = !picked[key].delete(value);
             if (on) picked[key].add(value);
             chip.setAttribute('aria-pressed', String(on));
+            const n = Object.values(picked).reduce((sum, set) => sum + set.size, 0);
+            fold.textContent = n ? `篩選（${n}）` : '篩選';
             filter();
           } }, key === 'category' ? text(value) : h('img', { src: `data/${key}s/${value}.png`, alt: '' }));
           return chip;
         }));
       const status = h('p', { role: 'status' });
+      // 窄或矮的視窗：三組篩選先收起來，搜尋的結果才看得到；寬的視窗一直顯示（這顆按鈕由 CSS 藏起來）
+      const filters = h('div', { class: 'pair-filters' }, chips('屬性', 'type', Object.keys(types), type => types[type]),
+        chips('體系', 'role', [...new Set(Object.keys(roles).map(roleKey))], role => role === 'strike' ? '攻擊型' : roles[role]),
+        chips('分類', 'category', Object.keys(CATEGORY_ZH), category => CATEGORY_ZH[category]));
+      const fold = h('button', { type: 'button', class: 'btn pair-fold', 'aria-expanded': 'false', onclick: () => {
+        fold.setAttribute('aria-expanded', String(filters.classList.toggle('is-open')));
+      } }, '篩選');
       const grid = h('div', { class: 'pair-grid' }, cards.map(card => card.tile));
       const views = ['全部', '最近使用', '收藏'].map(name => h('button', { type: 'button', class: 'btn',
         'aria-pressed': String(name === view), onclick: () => {
@@ -526,12 +535,10 @@ window.PairPicker = (() => {
       dialog.replaceChildren(
         h('header', { class: 'pair-head' }, h('h2', { id: titleId }, `選擇拍組（${position}）`),
           h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, '關閉')),
-        h('div', { class: 'pair-body' }, search, h('div', { class: 'pair-views' }, views), chips('屬性', 'type', Object.keys(types), type => types[type]),
-          chips('體系', 'role', [...new Set(Object.keys(roles).map(roleKey))], role => role === 'strike' ? '攻擊型' : roles[role]),
-          chips('分類', 'category', Object.keys(CATEGORY_ZH), category => CATEGORY_ZH[category]),
-          grid,
+        h('div', { class: 'pair-body' }, search, h('div', { class: 'pair-views' }, views, fold), filters,
           h('div', { class: 'pair-foot' }, status, h('button', { type: 'button', class: 'btn',
-            'aria-pressed': String(!selected), onclick: () => choose('') }, '設為空位'))));
+            'aria-pressed': String(!selected), onclick: () => choose('') }, '設為空位')),
+          grid));
       filter();
       dialog.showModal();
 

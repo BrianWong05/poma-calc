@@ -44,6 +44,14 @@
       (foe ? opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊') : opts[0]) || null;
   }
 
+  // 行動清單記的是招式的 key：從拍組資料找回名稱，找不到是 undefined
+  function moveName(pairs, key) {
+    for (const p of pairs) {
+      const m = [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.followUpMove].find(x => x && 'm' + x.id === key) || (p.otherMax || []).find(x => 'max' + x.id === key);
+      if (m) return m.name;
+    }
+  }
+
   function actionsOf(u) {
     const out = u.moves.map(m => ({ key: 'm' + m.id, kind: 'move', moveId: m.id, move: E.moveInForm(u, m) }));
     if (u.sync) out.push({ key: 'sync', kind: 'sync', move: E.moveInForm(u, u.sync) });
@@ -392,8 +400,10 @@
       const formEvents = st.events;
       const opts = alive[a.slot] ? actionsOf(u) : [];
       let opt = selectMove(opts, a.key, false);
-      // 選好的招式這時不存在（例如前面換型態的那一筆被刪掉或移走了）：照第一個招式算，但要說出來
-      const lost = a.key && opt && opt.key !== a.key && [...u.pair.moves, ...(u.pair.formMoves || [])].find(m => 'm' + m.id === a.key);
+      // 選好的招式不能用：照第一個招式算，但要說出來。自己的招式是這時不存在（例如前面換型態的那一筆被刪掉或移走了），
+      // 不是自己的是換了拍組（foreign）：行動清單記的還是原本那一組的招式，換回去就會恢復
+      const lost = !!a.key && !!opt && opt.key !== a.key, own = lost && moveName([u.pair], a.key), foreign = lost && !own;
+      const lostName = own || (foreign && (moveName(Object.values(ctx.pairs), a.key) || (a.key === 'max' ? '極巨化招式' : '原本的招式')));
       const beforeField = readField(st);
       if (opt && a.field) applyField(st, a.field);
       if (challenge || tower) st.cheer = false;
@@ -450,8 +460,10 @@
       if (opt?.canMiss && E.sureHitNow(st, u, opt.move)) opt = { ...opt, canMiss: false };
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
+      const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
+        foreign, redirect: opt?.pickFoe && res.target && res.target !== aim ? { from: aim, to: res.target } : null,
+        warn: [...(lost ? [`${foreign ? '這一組' : '這時'}沒有「${lostName}」${foreign ? '' : '可以用'}，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
     }
     st.cfg.critAssume = critDefault;
 

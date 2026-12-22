@@ -2460,6 +2460,7 @@
     const tg = protectEntry ? [] : targetsOf(state, move, action, u);
     // 選定的目標（全體招式也是，條件和「對手」單體效果都看它）；選的已經倒下就用第一個打得到的
     const target = tg.includes(action.target) ? action.target : tg[0] || action.target;
+    res.target = tg.length ? target : null;   // 實際打的那一隻（計算頁：和選的不同時要說出來）
     move = moveAgainst(u, move, state.enemies[target]);
     const n = tg.length;
     const isAttack = move.cat === 'phys' || move.cat === 'spec';
