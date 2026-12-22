@@ -9832,11 +9832,10 @@ t('馬力全開吧！（spentGauge）：用滿 3 條計量槽時我方全體下�
 });
 
 // ── 官方效果資料（PassiveSkillElement）有數字或條件，之前漏編或編錯的七組 ──
-// 威力加算區裡這個被動的加成（%，同名的全部加總，重複編碼也看得出來），沒有就是 0；forceCrit 不影響這一區
+// 沒擊中要害時，威力加算區裡這個被動的加成（%，同名的全部加總，重複編碼也看得出來），沒有就是 0。kind：'sync'、'move'（第一個攻擊招式）或招式 id
 const bonusOf = (st, slot, kind, name) => {
   const u = st.units[slot], mv = kind === 'sync' ? u.sync : u.moves.find(m => m.id === kind || (kind === 'move' && m.power > 0));
-  const zone = String(E.calcDamage(st, u, mv, 'center', { forceCrit: false }).lines.find(l => l[0] === '威力加算區')?.[1]);
-  return zone.split(name + ' +').slice(1).reduce((sum, x) => sum + parseFloat(x), 0);
+  return String(dmgLines(st, slot, mv)['威力加算區']).split(name + ' +').slice(1).reduce((sum, x) => sum + parseFloat(x), 0);
 };
 const clearField = st => { Object.assign(st.field, { weather: null, terrain: null, zone: null, circles: {} }); return st; };
 
@@ -9915,14 +9914,14 @@ t('冰雹、冰柱領域、電氣場地時招式計量槽加速３：珠貝、�
 });
 
 t('赤紅的鬥焰：場地變成電氣場地時延長 50 秒，其他場地不延長', () => {
-  const left = pick => {
+  const setTerrain = pick => {   // 使出電氣場地（604），或把它換成別種場地：[場地, 比預設多幾秒]
     const st = clearField(squad(['10000100000']));
     if (pick) st.units[0].moves = st.units[0].moves.map(m => m.id === 604 ? { ...m, onUse: m.onUse.map(e => ({ ...e, type: pick })) } : m);
     const r = E.act(st, { slot: 0, kind: 'move', moveId: 604, target: 'center' });
-    return [st.field.terrain.type, st.field.terrain.until - r.time - st.cfg.fieldSec];
+    return [st.field.terrain.type, Math.round(st.field.terrain.until - r.time - st.cfg.fieldSec)];
   };
-  assert.deepStrictEqual(left().map(x => typeof x === 'number' ? Math.round(x) : x), ['electric', 50]);
-  assert.deepStrictEqual(left('grass').map(x => typeof x === 'number' ? Math.round(x) : x), ['grass', 0]);
+  assert.deepStrictEqual(setTerrain(), ['electric', 50]);
+  assert.deepStrictEqual(setTerrain('grass'), ['grass', 0]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
