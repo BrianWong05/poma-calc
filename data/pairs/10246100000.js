@@ -507,6 +507,10 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": {
+                "k": "enemyCount",
+                "n": 1
+              },
               "do": [
                 {
                   "op": "freeNext",
@@ -802,6 +806,10 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": {
+                "k": "enemyCount",
+                "n": 1
+              },
               "do": [
                 {
                   "op": "upNext",

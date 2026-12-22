@@ -9831,4 +9831,101 @@ t('馬力全開吧！（spentGauge）：用滿 3 條計量槽時我方全體下�
   assert.deepStrictEqual([r.waits, st.units[1].freeNext, st.units[0].freeNext], [0, false, true]);
 });
 
+// ── 官方效果資料（PassiveSkillElement）有數字或條件，之前漏編或編錯的七組 ──
+// 沒擊中要害時，威力加算區裡這個被動的加成（%，同名的全部加總，重複編碼也看得出來），沒有就是 0。kind：'sync'、'move'（第一個攻擊招式）或招式 id
+const bonusOf = (st, slot, kind, name) => {
+  const u = st.units[slot], mv = kind === 'sync' ? u.sync : u.moves.find(m => m.id === kind || (kind === 'move' && m.power > 0));
+  return String(dmgLines(st, slot, mv)['威力加算區']).split(name + ' +').slice(1).reduce((sum, x) => sum + parseFloat(x), 0);
+};
+const clearField = st => { Object.assign(st.field, { weather: null, terrain: null, zone: null, circles: {} }); return st; };
+
+t('美極套裝彼特：石盤「對手場上１隻寶可夢時…」在對手有 3 隻時不發動，只剩 1 隻時發動', () => {
+  const use = (grid, alone) => {
+    const st = duo('10246100000', { grid });
+    if (alone) st.enemies.left.ko = st.enemies.right.ko = true;
+    useMove(st, 370);   // 近身戰
+    const [u, ally] = st.units;
+    assert.deepStrictEqual([ally.upNext.phys || 0, ally.upNext.spec || 0, !!ally.freeNext], [0, 0, false]);
+    return [u.upNext.phys, u.upNext.spec, !!u.freeNext];
+  };
+  const both = [1800101543, 1800101556], none = use([], false);
+  assert.deepStrictEqual(use([], true), none);
+  assert.deepStrictEqual(use(both, false), none);
+  assert.deepStrictEqual(use(both, true), [none[0] + 1, none[1] + 1, true]);
+  assert.strictEqual(none[2], false);
+});
+
+t('「依特攻升幅拍組招式↑」（16014401）：石盤、被動和超覺醒都用官方逐階倍率', () => {
+  // PassiveSkillElement 16014401 的 +2 為 133（+33%），PasioNavi 顯示 +34%。
+  const name = '依特攻升幅拍組招式↑', TABLE = [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1];
+  for (const [id, opts, skill = name] of [
+    ['10066100000', { grid: [1006610044] }], ['10111000001', { grid: [1011100132] }],
+    ['10112100000', {}], ['10365000000', {}, '臉頰之放電'],   // 被動
+    ['10158000000', { sa: 5 }, '卡洛斯的大明星'], ['10296000000', { sa: 5 }, '電電★直播主'],   // 超覺醒
+  ]) {
+    const st = clearField(squad([id], opts)), at = n => { st.units[0].stages.spa = n; return bonusOf(st, 0, 'sync', skill); };
+    assert.deepStrictEqual([-2, 0, 1, 2, 3, 4, 5, 6].map(at), [0, 0, 17, 33, 50, 67, 84, 100], id);
+    assert.strictEqual(bonusOf(st, 0, 'move', skill), 0, id);
+  }
+  let seen = 0;
+  for (const id of require('../data/pairs/order.json')) for (const g of realPair(id).grid) {
+    if (g.name !== name) continue;
+    seen++;
+    assert.deepStrictEqual(g.effect.power, [{ scope: 'sync', stat: 'spa', byStage: TABLE }], `${id} ${g.cell}`);
+  }
+  assert.ok(seen >= 40, String(seen));
+});
+
+t('王家的財力：帕希歐鬥陣（防禦）時我方全體的招式和拍組招式威力 +40%', () => {
+  const st = clearField(duo('10066100000')), got = () => [0, 1].flatMap(slot => ['move', 'sync'].map(k => bonusOf(st, slot, k, '王家的財力')));
+  assert.deepStrictEqual(got(), [0, 0, 0, 0]);
+  st.field.circles.unova_def = { key: 'unova_def', name: '合眾鬥陣（防禦）', until: Infinity };
+  assert.deepStrictEqual(got(), [0, 0, 0, 0]);
+  st.field.circles.pasio_def = { key: 'pasio_def', name: '帕希歐鬥陣（防禦）', until: Infinity };
+  assert.deepStrictEqual(got(), [40, 40, 40, 40]);
+});
+
+t('辛俐（2026春季）：石盤「大地領域時寶可夢／拍組招式↑３」對自己的招式和拍組招式都 +30%', () => {
+  const st = clearField(duo('10302400000', { grid: [1030240036] })), name = '大地領域時寶可夢／拍組招式↑３';
+  const got = () => [bonusOf(st, 0, 6177, name), bonusOf(st, 0, 'sync', name), bonusOf(st, 1, 'move', name)];
+  assert.deepStrictEqual(got(), [0, 0, 0]);
+  inZone('rock')(st);
+  assert.deepStrictEqual(got(), [0, 0, 0]);
+  inZone('ground')(st);
+  assert.deepStrictEqual(got(), [30, 30, 0]);
+});
+
+t('洗翠廣闊的空間：冰雹時我方全體的招式威力 +20%（拍組招式不算）', () => {
+  const st = clearField(duo('10285000000')), got = () => [0, 1].flatMap(slot => ['move', 'sync'].map(k => bonusOf(st, slot, k, '洗翠廣闊的空間')));
+  assert.deepStrictEqual(got(), [0, 0, 0, 0]);
+  st.field.weather = { key: 'rain', until: Infinity };
+  assert.deepStrictEqual(got(), [0, 0, 0, 0]);
+  st.field.weather = { key: 'hail', until: Infinity };
+  assert.deepStrictEqual(got(), [20, 0, 20, 0]);
+});
+
+t('冰雹、冰柱領域、電氣場地時招式計量槽加速３：珠貝、古魯夏、美極套裝赤紅（異裝）', () => {
+  for (const [id, field, other] of [
+    ['10285000000', { weather: { key: 'hail', until: Infinity } }, { weather: { key: 'rain', until: Infinity } }],
+    ['10294000000', { zone: { type: 'ice', until: Infinity } }, { zone: { type: 'water', until: Infinity } }],
+    ['10000100000', { terrain: { type: 'electric', until: Infinity } }, { terrain: { type: 'grass', until: Infinity } }],
+  ]) for (const [st, size] of [[squad([id]), 1], [duo(id), 2]]) {
+    const rate = f => { Object.assign(clearField(st).field, f); return E.gaugeRate(st); };
+    const plain = rate({});
+    assert.strictEqual(rate(other), plain, id);
+    assert.ok(Math.abs(rate(field) / plain - (1 + 0.75 / size)) < 1e-9, `${id} ${size}`);
+  }
+});
+
+t('赤紅的鬥焰：場地變成電氣場地時延長 50 秒，其他場地不延長', () => {
+  const setTerrain = pick => {   // 使出電氣場地（604），或把它換成別種場地：[場地, 比預設多幾秒]
+    const st = clearField(squad(['10000100000']));
+    if (pick) st.units[0].moves = st.units[0].moves.map(m => m.id === 604 ? { ...m, onUse: m.onUse.map(e => ({ ...e, type: pick })) } : m);
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 604, target: 'center' });
+    return [st.field.terrain.type, Math.round(st.field.terrain.until - r.time - st.cfg.fieldSec)];
+  };
+  assert.deepStrictEqual(setTerrain(), ['electric', 50]);
+  assert.deepStrictEqual(setTerrain('grass'), ['grass', 0]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
