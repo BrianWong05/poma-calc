@@ -434,12 +434,6 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 
 // ───────────── 隊伍 ─────────────
 function pairList() { return Object.values(PAIRS).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant')); }
-function luckyOptions(pair) {
-  const opts = [['', '（無）']];
-  for (const [k, v] of Object.entries(E.LUCKY)) if (v) opts.push([k, v.name]);
-  for (const x of (pair && pair.luckyExclusive) || []) opts.push([x.key, '專屬：' + x.name]);
-  return opts;
-}
 function unitPreview(slot) {
   const pair = PAIRS[slot.pairId];
   if (!pair) return null;
@@ -473,7 +467,8 @@ function slotCard(slot, i) {
   card.append(h('div', { class: 'row' },
     h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: slot.ex6, onchange: e => set('ex6', e.target.checked) }), '6★EX'),
     pair.exRole ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: slot.exRole, onchange: e => set('exRole', e.target.checked) }), 'EX體系已解放') : null));
-  card.append(h('label', { class: 'f' }, '幸運技能', h('select', { onchange: e => set('lucky', e.target.value) }, luckyOptions(pair).map(([k, v]) => h('option', { value: k, selected: (slot.lucky || '') === k }, v)))));
+  card.append(h('label', { class: 'f' }, '幸運技能', h('select', { onchange: e => set('lucky', e.target.value) }, h('option', { value: '' }, '（無）'),
+    E.luckyMenu(pair).map(g => h('optgroup', { label: g.label }, g.items.map(([k, v]) => h('option', { value: k, selected: slot.lucky === k }, v)))))));
   // 學院拍組：選 4 招
   if (pair.learnable) {
     const pool = pair.moves.concat(pair.learnable);

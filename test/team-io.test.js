@@ -131,12 +131,27 @@ t('看不懂的輸入：給看得懂的錯誤', () => {
   err(T.encodeTeam('x', [null, null, null], PAIRS).slice(0, 20), /隊伍代碼不完整/);
 });
 
-t('幸運技能編號對照的 key 都在引擎裡', () => {
-  for (const [id, key] of Object.entries(T.LUCKY_ID)) assert.ok(E.LUCKY[key], `${id} → ${key}`);
-});
-
-t('通用幸運技能 Weathered Warrior 3 和 Supreme Entry 匯入後不再當作沒有', () => {
-  assert.deepStrictEqual([T.LUCKY_ID[13016303], T.LUCKY_ID[17043701]], ['weathered3', 'supremeEntry']);
+t('通用幸運技能的編號、名稱和等級：匯入時每一個都對得上', () => {
+  assert.deepStrictEqual(T.LUCKY_ID, {
+    13016401: 'superPowered1', 13016402: 'superPowered2', 13016403: 'superPowered3', 13010401: 'superduper1', 13010402: 'superduper2', 13010403: 'superduper3',
+    13010601: 'critStrike1', 13010602: 'critStrike2', 13010603: 'critStrike3', 13016303: 'weathered3', 15010101: 'headStart1', 15010301: 'adrenaline1', 17043701: 'supremeEntry',
+    13010101: 'powerReserves1', 13010102: 'powerReserves2', 13010201: 'surgingSand1', 13010202: 'surgingSand2', 13010203: 'surgingSand3',
+    13010301: 'gritty1', 13010302: 'gritty2', 13010303: 'gritty3', 13010501: 'powerFlux1', 13010502: 'powerFlux2', 13010503: 'powerFlux3',
+    18045901: 'fierceEntry1', 18045902: 'fierceEntry2', 18045101: 'grandEntry1', 18045102: 'grandEntry2', 18045601: 'sentryEntry1', 18045602: 'sentryEntry2',
+    18046601: 'wiseEntry1', 18046602: 'wiseEntry2', 18041801: 'speedyEntry1', 18041802: 'speedyEntry2', 18041901: 'sharpEntry1', 18090102: 'pinpointEntry2',
+    18040601: 'madStrength1', 18040602: 'madStrength2', 18097902: 'wittyHit2', 18040701: 'defenseCrush1', 18040702: 'defenseCrush2', 18046402: 'mindGames2',
+    18040501: 'fastTrack1', 18040502: 'fastTrack2', 18040801: 'stoic1', 18040802: 'stoic2', 12020102: 'moveGaugeRefresh2', 12020404: 'revengeBoost4',
+    18020101: 'headstrong', 18020201: 'unbending', 18020301: 'dauntless', 18020401: 'stalwart', 18020501: 'haste', 18020601: 'acuity',
+    17010101: 'antitoxin', 17010201: 'flameproof', 17010301: 'lithe', 17010401: 'antifreeze', 17010701: 'clearheaded', 17010801: 'unflappable',
+    17011201: 'interferenceImmunity', 17011701: 'statusImmunity',
+  });
+  for (const [key, x] of Object.entries(E.LUCKY).filter(([, x]) => x)) {
+    const n = key.match(/\d$/)?.[0];
+    assert.strictEqual(x.key, key);
+    if (n) assert.ok(x.name.includes(`${'０１２３４５'[n]}（`) && x.name.endsWith(` ${n}）`), `${key} ${x.name}`);
+  }
+  const r = T.parseImport('?data=' + pack([snap({ cookie: 18045102 })]), PAIRS);
+  assert.deepStrictEqual([r.team.find(Boolean).lucky, r.notes.filter(n => n.includes('幸運技能'))], ['grandEntry2', []]);
 });
 
 t('匯入的培養可以直接交給引擎', () => {

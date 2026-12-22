@@ -9919,7 +9919,7 @@ t('美極套裝小悠 溫柔之心的湛藍雙翼：超級進化後「上場時�
 });
 
 t('新精神利刃、哀響破音（gaugeCostDownIf）：精神場地／劇毒領域時少用 2 條計量槽（4 → 2），其他場地或領域照用 4 條', () => {
-  const SS_LANA = '10160100000', SS_PIERS = '10256100000';   // 美極套裝水蓮、美極套裝聶梓
+  const SS_LANA = '10160100000', SS_GIACOMO = '10256100000';   // 美極套裝水蓮、美極套裝聶梓
   const psychic = { terrain: { type: 'psychic', until: Infinity } }, electric = { terrain: { type: 'electric', until: Infinity } };
   const poison = { zone: { type: 'poison', ex: false, until: Infinity } }, ice = { zone: { type: 'ice', ex: false, until: Infinity } };
   const use = (id, moveId, field, gauge) => {
@@ -9932,11 +9932,11 @@ t('新精神利刃、哀響破音（gaugeCostDownIf）：精神場地／劇毒�
   };
   const two = (...a) => use(...a).slice(0, 2);
   assert.deepStrictEqual([two(SS_LANA, 6018, psychic, 2), two(SS_LANA, 6018, electric, 2)], [[2, 'no wait'], [4, 'waited']]);
-  assert.deepStrictEqual([two(SS_PIERS, 6036, poison, 2), two(SS_PIERS, 6036, ice, 2)], [[2, 'no wait'], [4, 'waited']]);
+  assert.deepStrictEqual([two(SS_GIACOMO, 6036, poison, 2), two(SS_GIACOMO, 6036, ice, 2)], [[2, 'no wait'], [4, 'waited']]);
   // 時間到了但還沒清掉的場地／領域（拍組招式後不會清）不算
   const rain = { weather: { key: 'rain', until: Infinity } };
   assert.deepStrictEqual(two(SS_LANA, 6018, st => ({ ...rain, terrain: { type: 'psychic', until: st.t } }), 2), [4, 'waited']);
-  assert.deepStrictEqual(two(SS_PIERS, 6036, st => ({ ...electric, zone: { type: 'poison', ex: false, until: st.t } }), 2), [4, 'waited']);
+  assert.deepStrictEqual(two(SS_GIACOMO, 6036, st => ({ ...electric, zone: { type: 'poison', ex: false, until: st.t } }), 2), [4, 'waited']);
   // 等計量槽的途中精神場地結束：要等到 4 條（美極套裝水蓮的計量槽速度不受這些場地影響，所以是 2 條的 2 倍時間）
   const stays = use(SS_LANA, 6018, psychic, 0)[2], ends = use(SS_LANA, 6018, st => ({ ...rain, terrain: { type: 'psychic', until: st.t + 1 } }), 0)[2];
   assert.ok(Math.abs(ends - 2 * stays) < 0.01, `${ends} vs 2 × ${stays}`);
@@ -10663,6 +10663,139 @@ t('通用幸運技能「上場時下次效果絕佳威力提升」：開場自�
   assert.strictEqual(duo('10356000000').units[0].seNext, false);
   const mega = lucky => { const b = squad(['10090000000'], { lucky }); b.units[0].seNext = false; b.syncCd = 0; E.act(b, { slot: 0, kind: 'sync', target: 'center' }); return [b.units[0].mega, b.units[0].seNext]; };
   assert.deepStrictEqual([mega('supremeEntry'), mega()], [[true, true], [true, false]]);
+});
+
+// ── 通用幸運技能（通用潛能餅乾，每對拍組都抽得到）：用快龍當例子，數值照官方 PassiveSkillElement ──
+const LUCKY_PAIR = '10090000000';
+// 有、沒有這個幸運技能各開一場，做同一件事；回傳兩場的戰鬥
+const luckyVs = (key, run, opts) => { assert.ok(E.LUCKY[key], key); return [{ lucky: key }, {}].map(o => { const st = duo(LUCKY_PAIR, { ...opts, ...o }); run?.(st); return st; }); };
+// 有幸運技能那一場多出來的能力階段：me 自己、ally 隊友、foe 中央的對手
+const luckyDiff = ([a, b]) => {
+  const out = [], cmp = (who, x, y) => { for (const k in x) if (x[k] !== y[k]) out.push(`${who} ${k}${x[k] > y[k] ? '+' : ''}${x[k] - y[k]}`); };
+  cmp('me', a.units[0].stages, b.units[0].stages); cmp('ally', a.units[1].stages, b.units[1].stages); cmp('foe', a.enemies.center.stages, b.enemies.center.stages);
+  return out;
+};
+
+t('通用幸運技能：危機、沙暴、異常狀態時威力提升，只加寶可夢招式，條件不成立就沒有', () => {
+  const pinch = st => E.setAllyHp(st, st.units[0], 33), ill = st => { st.units[0].status.burn = { until: Infinity, acts: Infinity }; };
+  const weather = key => st => { st.field.weather = { key, ex: false, until: Infinity }; };
+  for (const [family, pcts, on, off] of [
+    ['powerReserves', [10, 20], pinch, st => E.setAllyHp(st, st.units[0], 34)],
+    ['surgingSand', [10, 20, 30], weather('sandstorm'), weather('rain')],
+    ['gritty', [10, 20, 30], ill, st => { st.units[0].status.flinch = { until: Infinity, acts: Infinity }; }],
+  ]) pcts.forEach((pct, i) => {
+    const key = family + (i + 1), { name } = E.LUCKY[key];
+    const has = (setup, pick) => { const st = duo(LUCKY_PAIR, { lucky: key }); setup?.(st); return (fxLines(st, pick(st))['威力加算區'] || '').includes(`${name} +${pct}%`); };
+    const move = st => st.units[0].moves.find(m => m.group === 'move' && m.power), sync = st => st.units[0].sync;
+    assert.deepStrictEqual([has(on, move), has(on, sync), has(null, move), has(off, move)], [true, false, false, false], key);
+  });
+});
+
+t('通用幸運技能「威力隨招式計量槽提升」：每格 +1／2／3%', () => {
+  for (const [key, n] of [['powerFlux1', 1], ['powerFlux2', 2], ['powerFlux3', 3]]) for (const gauge of [6, 4.5]) {
+    const st = duo(LUCKY_PAIR, { lucky: key }), bars = Math.floor(gauge);
+    st.gauge = gauge;
+    const line = m => fxLines(st, m)['威力加算區'] || '';
+    assert.ok(line(st.units[0].moves.find(m => m.group === 'move' && m.power)).includes(`${E.LUCKY[key].name}（計量槽 ${bars} 格） +${n * bars}%`), `${key} ${gauge}`);
+    assert.ok(!line(st.units[0].sync).includes(E.LUCKY[key].name), key);
+  }
+});
+
+t('通用幸運技能：上場時提升自己的能力，隊友沒有', () => {
+  const want = { fierceEntry: 'atk', grandEntry: 'spa', sentryEntry: 'def', wiseEntry: 'spd', speedyEntry: 'spe' };
+  for (const [key, stat] of Object.entries(want)) for (const n of [1, 2]) assert.deepStrictEqual(luckyDiff(luckyVs(key + n)), [`me ${stat}+${n}`], key + n);
+  assert.deepStrictEqual([luckyDiff(luckyVs('sharpEntry1')), luckyDiff(luckyVs('pinpointEntry2'))], [['me crit+1'], ['me acc+2']]);
+});
+
+t('通用幸運技能：攻擊時、出招後有機率改變能力（２０％或３０％）；假設沒發生、沒打中時沒有', () => {
+  const pair = realPair(LUCKY_PAIR), attack = pair.moves.find(m => m.group === 'move' && m.power).id, support = pair.moves.find(m => m.group === 'trainer').id;
+  for (const [key, chance, diff, onHit] of [
+    ['madStrength1', 0.2, 'me atk+1', true], ['madStrength2', 0.3, 'me atk+1', true], ['wittyHit2', 0.3, 'me spa+1', true],
+    ['defenseCrush1', 0.2, 'foe def-1', true], ['defenseCrush2', 0.3, 'foe def-1', true], ['mindGames2', 0.3, 'foe spd-1', true],
+    ['fastTrack1', 0.2, 'me spe+1'], ['fastTrack2', 0.3, 'me spe+1'], ['stoic1', 0.2, 'me def+1'], ['stoic2', 0.3, 'me def+1'],
+  ]) {
+    assert.deepStrictEqual(E.LUCKY[key]?.triggers.map(tr => tr.do.map(d => d.chance)), [[chance]], key);
+    const after = (assume, act) => luckyDiff(luckyVs(key, st => {
+      st.cfg.chanceAssume = assume; st.gauge = 6; st.enemies.center.defDropImmune = false;   // 小剛中央的對手防禦不會降低
+      for (const x of [...st.units.filter(Boolean), st.enemies.center]) for (const k in x.stages) x.stages[k] = 0;
+      act(st);
+    }));
+    assert.deepStrictEqual(after('apply', st => useMove(st, attack)), [diff], key);
+    assert.deepStrictEqual(after('skip', st => useMove(st, attack)), [], key);
+    assert.deepStrictEqual(after('apply', st => trainerMove(st, support)), [], key);
+    // 寫「攻擊成功時」的沒打中就沒有；寫「使出招式時」的照樣發動
+    assert.deepStrictEqual(after('apply', st => E.act(st, { slot: 0, kind: 'move', moveId: attack, target: 'center', miss: true })), onHit ? [] : [diff], key);
+  }
+});
+
+t('通用幸運技能「攻擊時防禦下降」「攻擊時特防下降」：全體招式打到的對手都會降', () => {
+  for (const [key, stat] of [['defenseCrush1', 'def'], ['defenseCrush2', 'def'], ['mindGames2', 'spd']]) {
+    const st = duo('10000000000', { lucky: key }), foes = Object.values(st.enemies);
+    st.cfg.chanceAssume = 'apply'; st.gauge = 6;
+    for (const e of foes) { e.defDropImmune = false; for (const k in e.stages) e.stages[k] = 0; }
+    useMove(st, st.units[0].moves.find(m => m.target === 'oppAll' && m.power).id);
+    assert.deepStrictEqual(foes.map(e => e.stages[stat]), [-1, -1, -1], key);
+  }
+});
+
+t('通用幸運技能「混亂無效」「命中率下降無效」：會影響靠混亂、能力下降發動的石盤', () => {
+  // Ｎ（捷克羅姆）的逆鱗會讓自己混亂，石盤「逆鱗：混亂時威力提升３」要混亂才有
+  const N = '10089000000', outrage = lucky => { const st = duo(N, { lucky, grid: cellsOf(N, '逆鱗：混亂時威力提升３') }); st.gauge = 6; useMove(st, 200); return ['confusion' in st.units[0].status, (fxLines(st, moveOf(st, 200))['威力加算區'] || '').includes('混亂時威力提升３')]; };
+  assert.deepStrictEqual([outrage(''), outrage('clearheaded')], [[true, true], [false, false]]);
+  // 皮拿的石盤「能力下降時賦予物理增強」：命中率被濁流降低也算
+  const GIACOMO = '10327000000', muddy = lucky => { const st = duo(GIACOMO, { lucky, grid: [1032700032] }), was = st.units[0].upNext.phys; st.cfg.chanceAssume = 'apply'; E.act(st, foeHit({ move: gymMove('misty', 'left', '濁流'), all: undefined })); return [st.units[0].stages.acc, st.units[0].upNext.phys > was]; };
+  assert.deepStrictEqual([muddy(''), muddy('acuity')], [[-1, true], [0, false]]);
+});
+
+t('通用幸運技能：招式後（３０％）、被攻擊時（５０％）招式計量槽增加 1 條', () => {
+  const pair = realPair(LUCKY_PAIR), id = g => pair.moves.find(m => m.group === g && (g === 'trainer' || m.power)).id;
+  const gain = (key, assume, act) => { const [a, b] = luckyVs(key, st => { st.cfg.chanceAssume = assume; st.gauge = 4; act(st); }); return Math.round(a.gauge - b.gauge); };   // 效果提示多花的時間會多回一點點
+  const use = (kind, extra) => st => E.act(st, { slot: 0, kind, moveId: id(kind), target: 'center', ...extra }), hit = slot => st => E.act(st, foeHit({ slot }));
+  const refresh = (...a) => gain('moveGaugeRefresh2', ...a), revenge = (...a) => gain('revengeBoost4', ...a);
+  assert.deepStrictEqual([refresh('apply', use('move')), refresh('apply', use('trainer')), refresh('apply', use('move', { miss: true })), refresh('skip', use('move'))], [1, 1, 0, 0]);
+  assert.deepStrictEqual([revenge('apply', hit(0)), revenge('apply', hit(1)), revenge('skip', hit(0))], [1, 0, 0]);
+  assert.deepStrictEqual(['moveGaugeRefresh2', 'revengeBoost4'].map(k => E.LUCKY[k].triggers[0].do[0].chance), [0.3, 0.5]);
+});
+
+t('通用幸運技能：能力下降無效、異常／妨害狀態無效，道館對手的每一招都只擋寫到的那幾種', () => {
+  // 每一招打在這對拍組身上會造成的狀態和能力下降（先拿掉牠自己的免疫）
+  const pair = realPair(LUCKY_PAIR), bare = { ...pair, passives: pair.passives.filter(p => !p.immune && !p.statImmune), saPassive: null };
+  const suffer = (leader, pos, move, sync, lucky) => {
+    const st = battle(null, { leader, round: 7, team: [{ pairId: LUCKY_PAIR, level: 150, moveLevel: 5, lucky }, null, null], pairs: { [LUCKY_PAIR]: bare }, config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, chanceAssume: 'apply' } });
+    const u = st.units[0];
+    for (const k in u.stages) u.stages[k] = 0;
+    E.act(st, { kind: 'foe', foe: pos, slot: 0, move, sync });
+    return [...Object.keys(u.status), ...Object.keys(u.stages).filter(k => u.stages[k] < 0)].sort();
+  };
+  const cases = [];
+  for (const l of G.leaders) for (const pos of ['left', 'center', 'right']) for (const [move, sync] of [...l.npcs[pos].moves.map(m => [m, false]), [l.npcs[pos].sync, true]]) {
+    if (move && suffer(l.key, pos, move, sync, '').length) cases.push([l.key, pos, move, sync]);
+  }
+  const seen = new Set(cases.flatMap(c => suffer(...c, '')));
+  for (const k of ['poison', 'toxic', 'burn', 'paralysis', 'freeze', 'flinch', 'confusion', 'def', 'spa', 'spd', 'spe', 'acc']) assert.ok(seen.has(k), k);
+  for (const [key, blocked] of Object.entries({
+    antitoxin: ['poison', 'toxic'], flameproof: ['burn'], lithe: ['paralysis'], antifreeze: ['freeze'], clearheaded: ['confusion'], unflappable: ['flinch'],
+    interferenceImmunity: ['flinch', 'confusion', 'trap'], statusImmunity: ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'],
+    unbending: ['def'], dauntless: ['spa'], stalwart: ['spd'], haste: ['spe'], acuity: ['acc'],
+  })) {
+    assert.ok(E.LUCKY[key], key);
+    for (const c of cases) assert.deepStrictEqual(suffer(...c, key), suffer(...c, '').filter(k => !blocked.includes(k)), `${key} ${c[2].zh}`);
+  }
+  // 道館沒有束縛、睡眠和攻擊下降
+  assert.deepStrictEqual([E.LUCKY.interferenceImmunity.immune, E.LUCKY.statusImmunity.immune, E.LUCKY.headstrong.statImmune], [['flinch', 'confusion', 'trap'], ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'], ['atk']]);
+});
+
+t('幸運技能選單：專屬的排最前面，通用的分成四組，每個都剛好出現一次', () => {
+  const pair = realPair('10356000000'), menu = E.luckyMenu(pair), generic = Object.values(E.LUCKY).filter(Boolean);
+  assert.deepStrictEqual(menu.map(g => g.label), ['專屬', '威力提升', '上場時', '戰鬥中', '能力下降、狀態無效']);
+  assert.deepStrictEqual(menu[0].items, pair.luckyExclusive.map(x => [x.key, '專屬：' + x.name]));
+  assert.deepStrictEqual(menu.slice(1).flatMap(g => g.items).sort(), generic.map(x => [x.key, x.name]).sort());
+  const groupOf = key => menu.find(g => g.items.some(([k]) => k === key)).label;
+  assert.deepStrictEqual(['critStrike3', 'powerFlux3', 'headStart1', 'grandEntry2', 'adrenaline1', 'madStrength2', 'revengeBoost4', 'haste', 'statusImmunity'].map(groupOf),
+    ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效']);
+  // 沒有專屬技能的拍組不列空的一組；名稱可以換一種寫法
+  assert.deepStrictEqual(E.luckyMenu({}).map(g => g.label), menu.slice(1).map(g => g.label));
+  assert.deepStrictEqual(E.luckyMenu({}, n => n.replace(/（.*/, ''))[0].items[0], ['superPowered1', '寶可夢招式及拍組招式效果絕佳時威力↑１']);
 });
 
 t('丹瑜 北上風格的款待：我方任何人每次使出拍組招式後，全隊下次物理／特殊威力增強 +1、回復最大 HP 的 20%；極巨化招式不算', () => {

@@ -9,14 +9,8 @@
 
   const PREFIX = 'PoMaCalc1:';
   const SLOT_ZH = ['左', '中央', '右'];
-  // PoMaTools 存的幸運技能編號（遊戲的被動技能編號）→ 引擎 LUCKY 的 key；引擎沒收錄的不列
-  const LUCKY_ID = {
-    13016401: 'superPowered1', 13016402: 'superPowered2', 13016403: 'superPowered3',
-    13010401: 'superduper1', 13010402: 'superduper2', 13010403: 'superduper3',
-    13010601: 'critStrike1', 13010602: 'critStrike2', 13010603: 'critStrike3',
-    15010101: 'headStart1', 15010301: 'adrenaline1',
-    13016303: 'weathered3', 17043701: 'supremeEntry',
-  };
+  // PoMaTools 存的幸運技能編號（遊戲的被動技能編號）→ 引擎 LUCKY 的 key；引擎沒收錄的不在裡面
+  const LUCKY_ID = Object.fromEntries(Object.values(E.LUCKY).filter(Boolean).map(x => [x.id, x.key]));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
   const toB64 = bytes => btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

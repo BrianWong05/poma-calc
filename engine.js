@@ -278,26 +278,89 @@
     };
   }
 
-  // 通用幸運技能（只收錄跟傷害或節奏有關的）
+  // 通用幸運技能（只收錄跟傷害或節奏有關的）；id 是遊戲的被動技能編號，匯入 PoMaTools 連結時用
   const LUCKY = {
     none: null,
     // 13016401–03「寶可夢招式及拍組招式效果絕佳時威力↑N」（Super Powered N）：寶可夢招式和拍組招式
-    superPowered1: { key: 'superPowered1', name: '寶可夢招式及拍組招式效果絕佳時威力↑１（Super Powered 1）', power: [{ scope: 'moveAndSync', value: 0.1, cond: 'superEffective' }] },
-    superPowered2: { key: 'superPowered2', name: '寶可夢招式及拍組招式效果絕佳時威力↑２（Super Powered 2）', power: [{ scope: 'moveAndSync', value: 0.2, cond: 'superEffective' }] },
-    superPowered3: { key: 'superPowered3', name: '寶可夢招式及拍組招式效果絕佳時威力↑３（Super Powered 3）', power: [{ scope: 'moveAndSync', value: 0.3, cond: 'superEffective' }] },
+    superPowered1: { id: 13016401, key: 'superPowered1', name: '寶可夢招式及拍組招式效果絕佳時威力↑１（Super Powered 1）', power: [{ scope: 'moveAndSync', value: 0.1, cond: 'superEffective' }] },
+    superPowered2: { id: 13016402, key: 'superPowered2', name: '寶可夢招式及拍組招式效果絕佳時威力↑２（Super Powered 2）', power: [{ scope: 'moveAndSync', value: 0.2, cond: 'superEffective' }] },
+    superPowered3: { id: 13016403, key: 'superPowered3', name: '寶可夢招式及拍組招式效果絕佳時威力↑３（Super Powered 3）', power: [{ scope: 'moveAndSync', value: 0.3, cond: 'superEffective' }] },
     // 13010401–03「效果絕佳時威力提升N」（Superduper Effective N）：只有寶可夢招式
-    superduper1: { key: 'superduper1', name: '效果絕佳時威力提升１（Superduper Effective 1）', power: [{ scope: 'move', value: 0.1, cond: 'superEffective' }] },
-    superduper2: { key: 'superduper2', name: '效果絕佳時威力提升２（Superduper Effective 2）', power: [{ scope: 'move', value: 0.2, cond: 'superEffective' }] },
-    superduper3: { key: 'superduper3', name: '效果絕佳時威力提升３（Superduper Effective 3）', power: [{ scope: 'move', value: 0.3, cond: 'superEffective' }] },
-    critStrike1: { key: 'critStrike1', name: '擊中要害時威力提升１（Critical Strike 1）', power: [{ scope: 'all', value: 0.1, cond: 'crit' }] },
-    critStrike2: { key: 'critStrike2', name: '擊中要害時威力提升２（Critical Strike 2）', power: [{ scope: 'all', value: 0.2, cond: 'crit' }] },
-    critStrike3: { key: 'critStrike3', name: '擊中要害時威力提升３（Critical Strike 3）', power: [{ scope: 'all', value: 0.3, cond: 'crit' }] },
+    superduper1: { id: 13010401, key: 'superduper1', name: '效果絕佳時威力提升１（Superduper Effective 1）', power: [{ scope: 'move', value: 0.1, cond: 'superEffective' }] },
+    superduper2: { id: 13010402, key: 'superduper2', name: '效果絕佳時威力提升２（Superduper Effective 2）', power: [{ scope: 'move', value: 0.2, cond: 'superEffective' }] },
+    superduper3: { id: 13010403, key: 'superduper3', name: '效果絕佳時威力提升３（Superduper Effective 3）', power: [{ scope: 'move', value: 0.3, cond: 'superEffective' }] },
+    critStrike1: { id: 13010601, key: 'critStrike1', name: '擊中要害時威力提升１（Critical Strike 1）', power: [{ scope: 'all', value: 0.1, cond: 'crit' }] },
+    critStrike2: { id: 13010602, key: 'critStrike2', name: '擊中要害時威力提升２（Critical Strike 2）', power: [{ scope: 'all', value: 0.2, cond: 'crit' }] },
+    critStrike3: { id: 13010603, key: 'critStrike3', name: '擊中要害時威力提升３（Critical Strike 3）', power: [{ scope: 'all', value: 0.3, cond: 'crit' }] },
     // 13016303：「天氣變化時」指有任何一種天氣的期間（官方日文「天気が変化しているときだけ」），和奇巴納的石盤格子同一個技能
-    weathered3: { key: 'weathered3', name: '天氣變化時寶可夢招式及拍組招式↑３（Weathered Warrior 3）', desc: '只有在天氣變化時，會提高招式的威力。只有在天氣變化時，會提高拍組招式的威力。', power: [{ scope: 'moveAndSync', value: 0.3, cond: { k: 'weather' } }] },
-    headStart1: { key: 'headStart1', name: '首次上場時計數加速１（Head Start 1）', desc: '首次上場時，發動拍組招式所需的行動數會減少１次。', triggers: [{ on: 'battleStart', do: [{ op: 'syncCd', n: -1 }] }] },
-    adrenaline1: { key: 'adrenaline1', name: '首次拍組招式後計數加速１（Adrenaline 1）', desc: '首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。', triggers: [{ on: 'afterSync', first: true, do: [{ op: 'syncCd', n: -1 }] }] },
-    supremeEntry: { key: 'supremeEntry', name: '上場時下次效果絕佳威力提升（Supreme Entry）', desc: '上場時，會讓自己變成下次效果絕佳威力提升狀態。', triggers: [{ on: 'battleStart', do: [{ op: 'seNext', who: 'self' }] }] },
+    weathered3: { id: 13016303, key: 'weathered3', name: '天氣變化時寶可夢招式及拍組招式↑３（Weathered Warrior 3）', desc: '只有在天氣變化時，會提高招式的威力。只有在天氣變化時，會提高拍組招式的威力。', power: [{ scope: 'moveAndSync', value: 0.3, cond: { k: 'weather' } }] },
+    headStart1: { id: 15010101, key: 'headStart1', name: '首次上場時計數加速１（Head Start 1）', desc: '首次上場時，發動拍組招式所需的行動數會減少１次。', triggers: [{ on: 'battleStart', do: [{ op: 'syncCd', n: -1 }] }] },
+    adrenaline1: { id: 15010301, key: 'adrenaline1', name: '首次拍組招式後計數加速１（Adrenaline 1）', desc: '首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。', triggers: [{ on: 'afterSync', first: true, do: [{ op: 'syncCd', n: -1 }] }] },
+    supremeEntry: { id: 17043701, key: 'supremeEntry', name: '上場時下次效果絕佳威力提升（Supreme Entry）', desc: '上場時，會讓自己變成下次效果絕佳威力提升狀態。', triggers: [{ on: 'battleStart', do: [{ op: 'seNext', who: 'self' }] }] },
+    // 威力：危機、沙暴、異常狀態時，和招式計量槽每格 +N%（Power Flux），都只加寶可夢招式
+    powerReserves1: { id: 13010101, key: 'powerReserves1', name: '危機時威力提升１（Power Reserves 1）', desc: '在陷入危機時，會提高招式的威力。', power: [{ scope: 'move', value: 0.1, cond: 'pinch' }] },
+    powerReserves2: { id: 13010102, key: 'powerReserves2', name: '危機時威力提升２（Power Reserves 2）', desc: '在陷入危機時，會提高招式的威力。', power: [{ scope: 'move', value: 0.2, cond: 'pinch' }] },
+    surgingSand1: { id: 13010201, key: 'surgingSand1', name: '沙暴時威力提升１（Surging Sand 1）', desc: '當天氣為沙暴時，會提高招式的威力。', power: [{ scope: 'move', value: 0.1, cond: { k: 'weather', key: 'sandstorm' } }] },
+    surgingSand2: { id: 13010202, key: 'surgingSand2', name: '沙暴時威力提升２（Surging Sand 2）', desc: '當天氣為沙暴時，會提高招式的威力。', power: [{ scope: 'move', value: 0.2, cond: { k: 'weather', key: 'sandstorm' } }] },
+    surgingSand3: { id: 13010203, key: 'surgingSand3', name: '沙暴時威力提升３（Surging Sand 3）', desc: '當天氣為沙暴時，會提高招式的威力。', power: [{ scope: 'move', value: 0.3, cond: { k: 'weather', key: 'sandstorm' } }] },
+    gritty1: { id: 13010301, key: 'gritty1', name: '異常狀態時威力提升１（Gritty 1）', desc: '當自己陷入異常狀態時，會提高招式的威力。', power: [{ scope: 'move', value: 0.1, cond: 'selfAilment' }] },
+    gritty2: { id: 13010302, key: 'gritty2', name: '異常狀態時威力提升２（Gritty 2）', desc: '當自己陷入異常狀態時，會提高招式的威力。', power: [{ scope: 'move', value: 0.2, cond: 'selfAilment' }] },
+    gritty3: { id: 13010303, key: 'gritty3', name: '異常狀態時威力提升３（Gritty 3）', desc: '當自己陷入異常狀態時，會提高招式的威力。', power: [{ scope: 'move', value: 0.3, cond: 'selfAilment' }] },
+    powerFlux1: { id: 13010501, key: 'powerFlux1', name: '威力隨招式計量槽提升１（Power Flux 1）', desc: '選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。', power: [{ scope: 'move', perGauge: 0.01 }] },
+    powerFlux2: { id: 13010502, key: 'powerFlux2', name: '威力隨招式計量槽提升２（Power Flux 2）', desc: '選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。', power: [{ scope: 'move', perGauge: 0.02 }] },
+    powerFlux3: { id: 13010503, key: 'powerFlux3', name: '威力隨招式計量槽提升３（Power Flux 3）', desc: '選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。', power: [{ scope: 'move', perGauge: 0.03 }] },
+    // 上場時提升自己的能力
+    fierceEntry1: { id: 18045901, key: 'fierceEntry1', name: '上場時攻擊提升１（Fierce Entry 1）', desc: '上場時，會提高自己的攻擊１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 1 }] }] },
+    fierceEntry2: { id: 18045902, key: 'fierceEntry2', name: '上場時攻擊提升２（Fierce Entry 2）', desc: '上場時，會提高自己的攻擊２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 2 }] }] },
+    grandEntry1: { id: 18045101, key: 'grandEntry1', name: '上場時特攻提升１（Grand Entry 1）', desc: '上場時，會提高自己的特攻１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spa', n: 1 }] }] },
+    grandEntry2: { id: 18045102, key: 'grandEntry2', name: '上場時特攻提升２（Grand Entry 2）', desc: '上場時，會提高自己的特攻２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spa', n: 2 }] }] },
+    sentryEntry1: { id: 18045601, key: 'sentryEntry1', name: '上場時防禦提升１（Sentry Entry 1）', desc: '上場時，會提高自己的防禦１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1 }] }] },
+    sentryEntry2: { id: 18045602, key: 'sentryEntry2', name: '上場時防禦提升２（Sentry Entry 2）', desc: '上場時，會提高自己的防禦２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'def', n: 2 }] }] },
+    wiseEntry1: { id: 18046601, key: 'wiseEntry1', name: '上場時特防提升１（Wise Entry 1）', desc: '上場時，會提高自己的特防１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spd', n: 1 }] }] },
+    wiseEntry2: { id: 18046602, key: 'wiseEntry2', name: '上場時特防提升２（Wise Entry 2）', desc: '上場時，會提高自己的特防２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spd', n: 2 }] }] },
+    speedyEntry1: { id: 18041801, key: 'speedyEntry1', name: '上場時速度提升１（Speedy Entry 1）', desc: '上場時，會提高自己的速度１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 1 }] }] },
+    speedyEntry2: { id: 18041802, key: 'speedyEntry2', name: '上場時速度提升２（Speedy Entry 2）', desc: '上場時，會提高自己的速度２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 2 }] }] },
+    sharpEntry1: { id: 18041901, key: 'sharpEntry1', name: '上場時擊中要害率提升１（Sharp Entry 1）', desc: '上場時，會提高自己的擊中要害率１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'crit', n: 1 }] }] },
+    pinpointEntry2: { id: 18090102, key: 'pinpointEntry2', name: '上場時命中率提升２（Pinpoint Entry 2）', desc: '上場時，會提高自己的命中率２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'acc', n: 2 }] }] },
+    // 攻擊時、出招後、被攻擊時有機率發生的
+    madStrength1: { id: 18040601, key: 'madStrength1', name: '攻擊時攻擊提升１（Mad Strength 1）', desc: '使出招式攻擊成功時，有２０％的機率會提高自己的攻擊１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 1, chance: 0.2 }] }] },
+    madStrength2: { id: 18040602, key: 'madStrength2', name: '攻擊時攻擊提升２（Mad Strength 2）', desc: '使出招式攻擊成功時，有３０％的機率會提高自己的攻擊１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 1, chance: 0.3 }] }] },
+    wittyHit2: { id: 18097902, key: 'wittyHit2', name: '攻擊時特攻提升２（Witty Hit 2）', desc: '使出招式攻擊成功時，有３０％的機率會提高自己的特攻１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'self', stat: 'spa', n: 1, chance: 0.3 }] }] },
+    defenseCrush1: { id: 18040701, key: 'defenseCrush1', name: '攻擊時防禦下降１（Defense Crush 1）', desc: '使出招式攻擊成功時，有２０％的機率會降低對手的防禦１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'hitTargets', stat: 'def', n: -1, chance: 0.2 }] }] },
+    defenseCrush2: { id: 18040702, key: 'defenseCrush2', name: '攻擊時防禦下降２（Defense Crush 2）', desc: '使出招式攻擊成功時，有３０％的機率會降低對手的防禦１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'hitTargets', stat: 'def', n: -1, chance: 0.3 }] }] },
+    mindGames2: { id: 18046402, key: 'mindGames2', name: '攻擊時特防下降２（Mind Games 2）', desc: '使出招式攻擊成功時，有３０％的機率會降低對手的特防１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'hitTargets', stat: 'spd', n: -1, chance: 0.3 }] }] },
+    fastTrack1: { id: 18040501, key: 'fastTrack1', name: '寶可夢出招後速度↑１（Fast-Track 1）', desc: '在寶可夢使出招式時，有２０％的機率會提高自己的速度１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 1, chance: 0.2 }] }] },
+    fastTrack2: { id: 18040502, key: 'fastTrack2', name: '寶可夢出招後速度↑２（Fast-Track 2）', desc: '在寶可夢使出招式時，有３０％的機率會提高自己的速度１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 1, chance: 0.3 }] }] },
+    stoic1: { id: 18040801, key: 'stoic1', name: '寶可夢出招後防禦↑１（Stoic 1）', desc: '在寶可夢使出招式時，有２０％的機率會提高自己的防禦１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1, chance: 0.2 }] }] },
+    stoic2: { id: 18040802, key: 'stoic2', name: '寶可夢出招後防禦↑２（Stoic 2）', desc: '在寶可夢使出招式時，有３０％的機率會提高自己的防禦１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1, chance: 0.3 }] }] },
+    moveGaugeRefresh2: { id: 12020102, key: 'moveGaugeRefresh2', name: '招式後招式計量槽增加２（Move Gauge Refresh 2）', desc: '招式成功時，有３０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'afterMoveOrTrainer', requireHit: true, do: [{ op: 'gauge', n: 1, chance: 0.3 }] }] },
+    revengeBoost4: { id: 12020404, key: 'revengeBoost4', name: '被攻擊時招式計量槽增加４（Revenge Boost 4）', desc: '受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'hitByMove', do: [{ op: 'gauge', n: 1, chance: 0.5 }] }] },
+    // 自己的能力不會降低、不會陷入異常／妨害狀態。睡眠無效（17010601）、束縛無效（17010901）沒有收錄：道館對手和我方拍組都不會讓我方陷入這兩種狀態
+    headstrong: { id: 18020101, key: 'headstrong', name: '攻擊下降無效（Headstrong）', desc: '攻擊不會降低。', statImmune: ['atk'] },
+    unbending: { id: 18020201, key: 'unbending', name: '防禦下降無效（Unbending）', desc: '防禦不會降低。', statImmune: ['def'] },
+    dauntless: { id: 18020301, key: 'dauntless', name: '特攻下降無效（Dauntless）', desc: '特攻不會降低。', statImmune: ['spa'] },
+    stalwart: { id: 18020401, key: 'stalwart', name: '特防下降無效（Stalwart）', desc: '特防不會降低。', statImmune: ['spd'] },
+    haste: { id: 18020501, key: 'haste', name: '速度下降無效（Haste）', desc: '速度不會降低。', statImmune: ['spe'] },
+    acuity: { id: 18020601, key: 'acuity', name: '命中率下降無效（Acuity）', desc: '命中率不會降低。', statImmune: ['acc'] },
+    antitoxin: { id: 17010101, key: 'antitoxin', name: '中毒無效（Antitoxin）', desc: '不會陷入中毒狀態和劇毒狀態。', immune: ['poison', 'toxic'] },
+    flameproof: { id: 17010201, key: 'flameproof', name: '灼傷無效（Flameproof）', desc: '不會陷入灼傷狀態。', immune: ['burn'] },
+    lithe: { id: 17010301, key: 'lithe', name: '麻痺無效（Lithe）', desc: '不會陷入麻痺狀態。', immune: ['paralysis'] },
+    antifreeze: { id: 17010401, key: 'antifreeze', name: '冰凍無效（Antifreeze）', desc: '不會陷入冰凍狀態。', immune: ['freeze'] },
+    clearheaded: { id: 17010701, key: 'clearheaded', name: '混亂無效（Clearheaded）', desc: '不會陷入混亂狀態。', immune: ['confusion'] },
+    unflappable: { id: 17010801, key: 'unflappable', name: '畏縮無效（Unflappable）', desc: '不會陷入畏縮狀態。', immune: ['flinch'] },
+    interferenceImmunity: { id: 17011201, key: 'interferenceImmunity', name: '妨害狀態無效（Interference Immunity）', desc: '不會陷入畏縮狀態、混亂狀態或束縛狀態。', immune: ['flinch', 'confusion', 'trap'] },
+    statusImmunity: { id: 17011701, key: 'statusImmunity', name: '異常無效（Status Immunity）', desc: '不會陷入異常狀態。', immune: ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'] },
   };
+  /** 幸運技能的選單：[{ label, items: [[key, 名稱]] }]，專屬的排最前面；nameOf 可以把通用技能的名稱換一種寫法 */
+  function luckyMenu(pair, nameOf = name => name) {
+    const group = label => ({ label, items: [] });
+    const own = group('專屬'), power = group('威力提升'), entry = group('上場時'), battle = group('戰鬥中'), guard = group('能力下降、狀態無效');
+    for (const x of pair.luckyExclusive || []) own.items.push([x.key, '專屬：' + x.name]);
+    for (const x of Object.values(LUCKY)) {
+      if (x) (x.power ? power : !x.triggers ? guard : x.triggers[0].on === 'battleStart' ? entry : battle).items.push([x.key, nameOf(x.name)]);
+    }
+    return [own, power, entry, battle, guard].filter(g => g.items.length);
+  }
 
   // 可重現的亂數（mulberry32）：同一個種子每次抽到的結果都一樣
   function makeRng(seed) {
@@ -3025,7 +3088,7 @@
   }
 
   return {
-    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
+    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, makeRng, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };

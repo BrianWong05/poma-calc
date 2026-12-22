@@ -1507,7 +1507,7 @@ function allyCard(R, i) {
   const n = (k, label, min, max) => fld(label, numIn(`ally:${i}:${k}`, `${SLOT_ZH[i]}・${label}`, slot[k] || 0, min, max, v => set(k, v)));
   const ex = slot.extra, potMax = E.potentialMax(pair, slot);
   const cells = pair.grid || [], on = new Set(slot.grid);
-  const lucky = [['', '（無）'], ...Object.entries(E.LUCKY).filter(x => x[1]).map(([k, v]) => [k, v.name]), ...(pair.luckyExclusive || []).map(x => [x.key, '專屬：' + x.name])];
+  const lucky = [['', '（無）'], ...E.luckyMenu(pair)];
   const hpPassives = on => u.passives.filter(p => p.triggers?.some(t => t.on === on)).map(p => `「${p.name}」`).join('');
   const body = [
     h('strong', { class: 'setting-label' }, '常用設定'),
