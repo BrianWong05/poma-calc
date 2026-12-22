@@ -400,10 +400,11 @@
       const formEvents = st.events;
       const opts = alive[a.slot] ? actionsOf(u) : [];
       let opt = selectMove(opts, a.key, false);
-      // 選好的招式不能用：照第一個招式算，但要說出來。自己的招式是這時不存在（例如前面換型態的那一筆被刪掉或移走了），
-      // 不是自己的是換了拍組（foreign）：行動清單記的還是原本那一組的招式，換回去就會恢復
-      const lost = !!a.key && !!opt && opt.key !== a.key, own = lost && moveName([u.pair], a.key), foreign = lost && !own;
-      const lostName = own || (foreign && (moveName(Object.values(ctx.pairs), a.key) || (a.key === 'max' ? '極巨化招式' : '原本的招式')));
+      // 選好的招式不能用：照第一個招式算，但要說出來。自己的招式是這時不存在（例如前面換型態的那一筆被刪掉或移走了）；
+      // 換了拍組，或學院拍組沒帶那一招的，要重選（repick）：行動清單記的還是原本那一招，換回去就會恢復
+      const lost = !!a.key && !!opt && opt.key !== a.key, own = lost && moveName([{ ...u.pair, learnable: null }], a.key), repick = lost && !own;
+      const was = repick && (moveName(Object.values(ctx.pairs), a.key) || (a.key === 'max' ? '極巨化招式' : ''));
+      const lostText = lost ? (own ? `這時沒有「${own}」可以用` : `原本選的${was ? `「${was}」` : '招式'}要重選`) + `，先照「${opt.name}」計算` : null;
       const beforeField = readField(st);
       if (opt && a.field) applyField(st, a.field);
       if (challenge || tower) st.cheer = false;
@@ -462,8 +463,9 @@
       still();
       const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        foreign, redirect: opt?.pickFoe && res.target && res.target !== aim ? { from: aim, to: res.target } : null,
-        warn: [...(lost ? [`${foreign ? '這一組' : '這時'}沒有「${lostName}」${foreign ? '' : '可以用'}，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
+        repick, lost: lostText, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
+        // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
+        redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || Object.keys(readHits(res)).length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
     }
     st.cfg.critAssume = critDefault;
 

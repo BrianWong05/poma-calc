@@ -467,6 +467,7 @@ button.hex:focus-visible::before { inset: 4px; }
   .calc-layout { display: flex; flex-direction: column; }
   /* 三個分頁都要看得到總傷害：這一層不成為框，底部那一列才會貼著整個版面，而不是只在行動清單裡 */
   .action-column { display: contents; }
+  @media print { .action-dock { position: static; } }
   .calc-tabs { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--color-paper); padding-block: .5rem; }
   .calc-tabs button { min-height: 44px; border: 0; border-bottom: 3px solid var(--color-rule); background: transparent; color: var(--color-muted); font-weight: 600; cursor: pointer; }
   .calc-tabs [aria-pressed=true] { color: var(--color-accent); border-color: currentColor; }
@@ -828,7 +829,7 @@ const buildsKey = 'poma-calc-builds-v1';
 function workflow() {
   const log = editHistory();
   const note = h('span', { class: 'note', role: 'status' });
-  const input = h('input', { class: 'inp', maxlength: 60, placeholder: '配置名稱', 'aria-label': '配置名稱', 'data-fk': 'builds:name' });
+  const input = h('input', { class: 'inp', maxlength: 60, placeholder: '配置名稱', 'aria-label': '配置名稱' });
   const list = h('div', { class: 'build-list' });
   const read = () => arr(readJSON(buildsKey)).filter(b => typeof b?.name === 'string' && Array.isArray(b.data?.team) && Array.isArray(b.data.actions));
   function write(items, message) {
@@ -902,7 +903,10 @@ function batchEditor(R) {
 }
 
 const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, S.undo.text),
-  h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: () => travel(false) }, '復原')) : null);
+  h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: () => {
+    if (S.undo.after !== pack()) travel(false);   // 剛打完、還沒重畫的數字也是一步，先退掉才輪到這裡說的那一步
+    travel(false);
+  } }, '復原')) : null);
 // 重設＝全部清空：隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。
 // 比較中只清正在編輯的方案，另一個方案留著（按 × 選擇移除哪一份）
 const reset = () => undoable('top', () => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。'), () => adopt(shape(null)));
@@ -1492,8 +1496,8 @@ function useSaved(id, where) {
   const x = savedTeams().find(t => t.id === id);
   if (x) useTeam([0, 1, 2].map(i => copySlot(x.team[i])), () => {
     let n = 0;
-    try { n = runPlan(S).steps.filter(s => s.foreign).length; } catch {}
-    return `已套用「${x.name}」：只換了三格的拍組和培養，對手、場上${n ? `沒動。有 ${n} 筆行動選的招式新的拍組沒有，要重選。` : '、行動清單沒動。'}`;
+    try { n = runPlan(S).steps.filter(s => s.repick).length; } catch {}
+    return `已套用「${x.name}」：只換了三格的拍組和培養，對手、場上${n ? `沒動。有 ${n} 筆行動的招式要重選。` : '、行動清單沒動。'}`;
   }, where);
   return !!x;
 }
@@ -1523,11 +1527,11 @@ function allyCard(R, i) {
   const cells = pair.grid || [], on = new Set(slot.grid);
   const lucky = [['', '（無）'], ...E.luckyMenu(pair)];
   const hpPassives = on => u.passives.filter(p => p.triggers?.some(t => t.on === on)).map(p => `「${p.name}」`).join('');
-  const foreign = R.steps.filter(s => s.foreign && s.action.slot === i);
+  const repick = R.steps.filter(s => s.repick && s.action.slot === i);
   const body = [
     h('strong', { class: 'setting-label' }, '常用設定'),
     pairSel,
-    foreign.length ? h('p', { class: 'notice is-warn', role: 'status' }, `有 ${foreign.length} 筆行動選的招式這一組沒有，先照「${foreign[0].opt.name}」計算，請到行動清單重選。`) : null,
+    repick.length ? h('p', { class: 'notice is-warn', role: 'status' }, `有 ${repick.length} 筆行動的招式要到行動清單重選，現在先照「${repick[0].opt.name}」計算。`) : null,
     hpField(`ally:${i}:hp`, SLOT_ZH[i], '開場剩餘 HP %', o.ko ? 0 : (o.hpPct ?? 100), v => { o.hpPct = v; delete o.ko; }),
     // 「我方陷入危機時」和消耗次數的「剩下一半以下時」沒有寫首次，還有次數就會再發動，所以是整場關掉
     [['hpDropUsed', 'hpDrop', u.passives.some(p => p.triggers?.some(t => t.on === 'hpDrop' && !t.firstForTrigger)) ? '不要發動' : '開場前已觸發'], ['halfHpUsed', 'firstHalfHp', '開場前已觸發'], ['pinchUsed', 'firstPinch', '開場前已觸發'], ['teamPinchOff', 'teamPinch', '不要發動']].map(([k, on, label]) => {
@@ -2395,8 +2399,10 @@ function optimizer(R) {
     const order = mode === 'orders', gear = mode === 'equipment', grid = mode === 'grid';
     const turns = S.actions.filter(a => !a.foe && !a.paused).length;
     const originalKeys = new Map(R.steps.map((step, index) => [S.actions[index], step.opt?.key]));
+    // 招式要重選的提示在配置檢查列過了，和這裡比較的配置無關
+    const warned = s => s.warn.filter(w => w !== s.lost);
     // 目前排軸已有警告的行動，換順序後仍有警告不算新問題；只排除多出警告的排軸
-    const originalWarned = new Set(R.steps.flatMap((step, index) => step.warn.length ? [S.actions[index]] : []));
+    const originalWarned = new Set(R.steps.flatMap((step, index) => warned(step).length ? [S.actions[index]] : []));
     const description = order ? (turns <= 6 ? '固定對手與暫停行動的位置，全排列我方行動。' : '固定對手與暫停行動的位置，搜尋所有兩筆互換。') :
       gear ? '讀取裝備比較頁的候選與勾選條件，逐招判斷屬性、分類及場地。替換所選拍組的攻擊、特攻與裝備加成。' :
       grid ? '每次只切換一格，未檢查連線與能量上限。已選格顯示移除後的差值。' : '其他配置保持不變，依整隊總傷害排序。';
@@ -2417,11 +2423,11 @@ function optimizer(R) {
       count++;
       const d = order ? { ...S, actions: candidate.actions } : { ...S, team: S.team.map((t, k) => k === i ? { ...slot, ...candidate.patch } : t) };
       const result = runPlan(d);
-      if (order && result.steps.some((s, j) => !s.action.paused && ((s.warn.length && !originalWarned.has(candidate.actions[j])) || !s.opt || originalKeys.get(candidate.actions[j]) !== s.opt.key))) {
+      if (order && result.steps.some((s, j) => !s.action.paused && ((warned(s).length && !originalWarned.has(candidate.actions[j])) || !s.opt || originalKeys.get(candidate.actions[j]) !== s.opt.key))) {
         skipped++; continue;
       }
       rows.push({ ...candidate, total: result.total, delta: result.total - R.total,
-        warnings: result.steps.flatMap(s => s.warn) });
+        warnings: result.steps.flatMap(warned) });
       if ((gear || order) && rows.length > 10) {
         rows.sort((a, b) => b.total - a.total);
         rows.length = 10;
@@ -2740,29 +2746,42 @@ function render() {
   try { draw(); } catch (err) { draw(err); }
 }
 // 數字欄要離開才算改完，這時滑鼠或手指可能正按著別的按鈕：馬上重畫會把那顆按鈕換掉，那一下就沒有作用。
-// 所以先記進編輯紀錄（和接下來那一下分成兩步復原），等放開、焦點也移過去之後再重畫。
-// 那一下打開的選單、視窗和下拉選單也不能換掉，關起來才重畫；選了東西就會照一般的方式重畫。
+// 所以先記進編輯紀錄（和接下來那一下分成兩步復原）、存檔、更新總傷害，其他的等放開、焦點也移過去之後再重畫。
+// 那一下打開的選單和視窗也不能換掉，關起來才重畫。下拉選單關起來時頁面不會知道，等下一次點擊或按鍵。
 let redrawDue = false, pressing = false;
 function renderTyped() {
-  if (view?.own == null) recordEdit(pack());
+  if (view?.own == null) {
+    const snap = pack();
+    recordEdit(snap);
+    try { app.querySelector('.tally')?.replaceWith(tally(runPlan(S))); store(snap); } catch {}   // 算不出來的不存，重畫時會說明
+  }
   redrawDue = true;
   redrawSoon();
 }
-function redrawSoon() {
+function redrawSoon(wait = 0) {
   setTimeout(() => {
     if (!redrawDue || pressing || document.querySelector('dialog[open], :popover-open')) return;
-    const drawer = app.querySelector('.build-drawer[open]');
+    // 正在用的「配置存檔」整塊留著：打到一半的名稱、按了一次的刪除、剛出現的訊息才不會不見
+    const drawer = app.querySelector('.build-drawer[open]'), at = drawer?.contains(document.activeElement) && document.activeElement;
     render();
-    if (drawer) app.querySelector('.build-drawer').open = true;
-  });
+    if (drawer) app.querySelector('.build-drawer').replaceWith(drawer);
+    if (at) at.focus({ preventScroll: true });
+  }, wait);
 }
 for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'toggle', 'close']) {
   addEventListener(type, e => {
-    if (type === 'pointerdown') pressing = true;
+    if (type === 'pointerdown') { pressing = true; return; }
     // 下拉選單是按下去就打開，放開之後還開著
-    else if (type.startsWith('pointer') ? !e.target.closest?.('select') : type === 'keydown') pressing = false;
-    if (redrawDue) redrawSoon();
+    if (type === 'pointerup' ? !e.target.closest?.('select') : type === 'pointercancel' || type === 'keydown') pressing = false;
+    // 觸控的 click 在放開之後才來：太早重畫，手指下面會變成別的按鈕
+    if (redrawDue) redrawSoon(type === 'pointerup' && e.pointerType !== 'mouse' ? 350 : 0);
   }, true);
+}
+// 存到這台裝置
+function store(snap) {
+  if (snap === savedSnap) return;
+  savedSnap = snap;
+  try { if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap); saveFailed = false; } catch (e) { saveFailed = true; }
 }
 function draw(failed) {
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
@@ -2921,11 +2940,8 @@ function draw(failed) {
     if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
   }
   // 整頁畫好了才存檔：資料有問題、畫到一半出錯時，這台裝置上原本存的計算不會被蓋掉
-  if (snap !== savedSnap) {
-    savedSnap = snap;
-    try { if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap); saveFailed = false; } catch (e) { saveFailed = true; }
-    saveNote.hidden = !saveFailed;
-  }
+  store(snap);
+  saveNote.hidden = !saveFailed;
 }
 // 從「我的隊伍」按「套用到計算器」過來：index.html?team=<id>。套用完把網址改回來，重新整理不會再套一次
 let teamMissing = false;

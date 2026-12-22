@@ -1430,15 +1430,24 @@ t('挑戰模式的對手 HP 沒有上限，當作 HP 全滿：鹽水不加倍，
   assert.match(lines(...CRUSH, half)['招式條件'], /對手剩餘 HP 50% ×0\.7$/);
 });
 
-t('換了拍組：行動記的是別組的招式時說出原本的名稱，標成 foreign；自己的招式暫時不能用不算', () => {
+t('換了拍組：行動記的是別組的招式時說出原本的名稱、標成要重選；自己的招式這時不能用的不算', () => {
   const step = (slot, key) => one({ actions: [{ slot, key }] }).steps[0];
-  const swapped = step(2, CROSS);
-  assert.deepStrictEqual([swapped.foreign, swapped.warn[0]], [true, `這一組沒有「剛強破壞之十字劈」，先照「${swapped.opt.name}」計算`]);
-  assert.strictEqual(step(2, 'max').warn[0], `這一組沒有「極巨化招式」，先照「${swapped.opt.name}」計算`);
-  assert.strictEqual(step(2, 'm0').warn[0], `這一組沒有「原本的招式」，先照「${swapped.opt.name}」計算`);
-  for (const key of [CROSS, '']) assert.strictEqual(step(1, key).foreign, false);
+  const swapped = step(2, CROSS), text = name => `原本選的${name}要重選，先照「${swapped.opt.name}」計算`;
+  assert.deepStrictEqual([swapped.repick, swapped.lost, swapped.warn[0]], [true, text('「剛強破壞之十字劈」'), text('「剛強破壞之十字劈」')]);
+  assert.deepStrictEqual([step(2, 'max').lost, step(2, 'm0').lost], [text('「極巨化招式」'), text('招式')]);
+  for (const key of [CROSS, '']) assert.deepStrictEqual([step(1, key).repick, step(1, key).lost], [false, null]);
   const own = soloRun('10090100000', [{ slot: 0, key: 'm354' }]).steps[0];   // 換型態之後才有的招式
-  assert.deepStrictEqual([own.foreign, own.warn], [false, ['這時沒有「精神突進」可以用，先照「試試看吧！」計算']]);
+  assert.deepStrictEqual([own.repick, own.warn], [false, ['這時沒有「精神突進」可以用，先照「試試看吧！」計算']]);
+  // 每一種來源的招式都找得到名稱
+  const fs = require('fs'), dir = path.join(root, 'data', 'pairs'), all = fs.readdirSync(dir).filter(n => n.endsWith('.js')).map(n => require(path.join(dir, n)));
+  const from = pick => { const pair = all.find(p => pick(p)); return [pair, pick(pair)]; };
+  for (const [prefix, [pair, move]] of [['m', from(p => p.teraMove)], ['m', from(p => p.followUpMove)], ['m', from(p => p.formMoves?.[0])], ['m', from(p => p.learnable?.[0])], ['max', from(p => p.otherMax?.[0])]]) {
+    assert.strictEqual(one({ pairs: { ...PAIRS, [pair.id]: pair }, actions: [{ slot: 2, key: prefix + move.id }] }).steps[0].lost, text(`「${move.name}」`));
+  }
+  // 學院拍組沒帶的招式也要重選
+  const [academy, move] = from(p => p.learnable?.find(m => !(p.defaultMoves || []).includes(m.id)));
+  const left = soloRun(academy.id, [{ slot: 0, key: 'm' + move.id }]).steps[0];
+  assert.deepStrictEqual([left.repick, left.lost], [true, `原本選的「${move.name}」要重選，先照「${left.opt.name}」計算`]);
 });
 
 t('改打別隻：選的對手不在場或已經倒下時說出實際打的那一隻；全體招式、打得到、沒有對手時沒有', () => {
@@ -1457,6 +1466,14 @@ t('改打別隻：選的對手不在場或已經倒下時說出實際打的那�
   assert.strictEqual(last({ foes: { center: gone }, actions: [{ slot: 1, key: CROSS, target: 'center' }] }).redirect, null);
   const none = last({ foes: { left: gone, center: gone, right: gone } });
   assert.deepStrictEqual([none.redirect, none.dmg], [null, 0]);
+  // 單體挑戰只有中央那一隻，存著的目標不算
+  assert.strictEqual(last({ mode: 'challenge', challenge: { count: 1, weak: 'fire', def: 100, spd: 100 }, actions: [{ slot: 1, key, target: 'left' }] }).redirect, null);
+  // 揮指抽到全體招式、或當作沒造成傷害時沒有「改打哪一隻」；抽到單體的有
+  const spin = config => soloRun('10106400000', [0, 1, 2, 3, 4, 5, 6, 7].map(seed => ({ slot: 0, key: 'm118', target: 'center', seed })), { rules: [], foes: { center: gone }, config }).steps;
+  assert.ok(spin({ randomAssume: 'skip' }).every(s => s.redirect === null));
+  const drawn = spin({ randomAssume: 'roll' }).map(s => [Object.keys(s.hits).length, s.redirect?.to]);
+  assert.ok(drawn.some(([n]) => n === 2) && drawn.some(([n]) => n === 1));
+  for (const [n, to] of drawn) assert.strictEqual(to, n === 1 ? 'left' : undefined);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
