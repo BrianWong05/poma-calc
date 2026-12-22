@@ -148,8 +148,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,GearDraw,names,bank,read,g
       for(const [i,box] of dialog.skills.entries())if(box.filled===false)card.skills[i]=null;
     }
     // An unclear effect is not read at all.
-    const rows=feather||dialog;
-    const bars=rows?rows.skills.map(box=>box.filled && box):detail;
+    const bars=dialog?dialog.skills.map(box=>box.filled && box):detail;
     for(const card of result.cards){
       if(card.full||templatesOnly)continue;
       for(const [i,stat] of card.stats.entries()){
@@ -172,7 +171,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,GearDraw,names,bank,read,g
           const type=GearOCR.statIcon(image,card.top,i);
           stat.type=type && !card.stats.some(other=>other!==stat && other?.type===type)?type:'';
           // Either of the two can be the misread one.
-          if(twin && !stat.type)twin.type='';
+          if(twin)twin.type='';
         }
         // Special Defense follows Defense on pins. A pale shield can look
         // like the Sp. Atk spiral in a compressed image.

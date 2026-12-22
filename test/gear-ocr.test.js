@@ -558,6 +558,16 @@ test('a detail dialog names the slot from Attack alone only when no stat row is 
   assert.deepEqual(await run([true,false,null]),['',[{type:'a',value:''},null,{type:'',value:''}]]);
 });
 
+test('an effect bar missed on a detail dialog does not move the others up',async()=>{
+  const id=Object.keys(d.skills)[0],bar=y=>({x:0,y,w:200,h:15});
+  const {supplement}=createPipeline({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
+    read:async()=>(lang,kind,ids)=>ids.map(k=>({id:k,score:k===id?0:-20})),
+    GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[bar(230)],orange:()=>d.skills[id].isBest,
+      dialog:()=>({tags:[],stats:[],skills:[{...bar(204),filled:null},{...bar(230),filled:true},{...bar(256),filled:false}]})}});
+  const card=(await supplement(blank(400,300),null)).cards[0];
+  assert.deepEqual(card.skills.map(skill=>skill && skill.id),['',id,null]);
+});
+
 test('team cards re-read a Traditional Chinese stat value the reader left open or contradicted',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   const image=blank(923,220),open=[{id:'45',score:0},{id:'15',score:-.5}];
