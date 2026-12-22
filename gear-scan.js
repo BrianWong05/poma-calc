@@ -48,7 +48,10 @@ const GearScan = (() => {
         }
         // A menu or inventory can occupy the other half of a side-by-side capture.
         if(count===2 && active<span*.05)continue;
-        if(first<span*.40 || first>span*.52 || last<span*.86 || active<span*.29)break;
+        // Compression can hide the bars behind their lettering. Few active
+        // columns then need two located cards.
+        const thin=active<span*.29;
+        if(first<span*.40 || first>span*.52 || last<span*.86 || active<span*.15)break;
         const clipped=last-first>span*.51 && last>span*.96;
         const scale=(last-first+1)/442;
         const w=clipped?Math.floor(span):Math.min(Math.round(923*scale),Math.floor(span));
@@ -58,7 +61,9 @@ const GearScan = (() => {
           const i=4*(y*width+left);
           pixels.set(data.subarray(i,i+4*w),y*w*4);
         }
-        parts.push({width:w,height,data:pixels,left,clipped});
+        const part={width:w,height,data:pixels,left,clipped};
+        if(thin && (clipped || locate(part).length<2))break;
+        parts.push(part);
       }
       if(count===2 && parts.length===1 && !parts[0].clipped &&
          width<height*1.22 && locate(parts[0]).length>=2)return parts;
@@ -83,6 +88,23 @@ const GearScan = (() => {
 
   function locate({data, width, height}, pale=false) {
     const cards = [], scale = width / 923;
+    // Share of cyan effect bar, colour changes included, between two offsets.
+    const cyan=(top,from,to)=>{
+      let count=0,total=0;
+      for (let y=Math.round(top+from*scale);y<Math.round(top+to*scale);y++)for (let x=465;x<860;x+=4) {
+        const i = (y * width + Math.round(x * scale)) * 4, r=data[i], g=data[i+1], b=data[i+2];
+        total++;
+        if (r < 165 && g > 140 && b > 170 && b > g && b-r > 65) count++;
+      }
+      return count/total;
+    };
+    // A skill gear has a mint edge above its tags and another 50 units lower,
+    // where its effect bars begin. Under the upper edge the tag row comes
+    // first, which holds no cyan: at most .02 on the sample screenshots,
+    // resized, compressed and recoloured, against .14 or more under the
+    // lower edge. The bar is measured over its upper half, because single
+    // rows of it can disappear behind the lettering.
+    const upperEdge=y=>cyan(y,20,44)<.08 && cyan(y,68,86)>.12;
     // Cropped team panels retain the dark title bars but sometimes lose
     // the thin mint line to compression. Follow the bottom of each title.
     let headers;
@@ -103,27 +125,30 @@ const GearScan = (() => {
       }
       if(cards.length===3){
         if(height<width*1.18)return cards;
+        // Old plain gear sits under the same title bar but has no effects.
+        const skill=cards.filter(y=>cyan(y,68,150)>.05);
+        if(skill.length && skill.length<3)return skill;
         if(cards.slice(1).every((y,i)=>Math.abs(y-cards[i]-287*scale)<18*scale))headers=cards.slice();
       }
       cards.length=0;
     }
-    let previous = false;
-    for (let y = 0; y < height; y++) {
+    // Mint's red is about 145, and near 100 once a wide-gamut screenshot has
+    // been converted to sRGB.
+    const strip=Array.from({length:height},(_,y)=>{
       let count = 0;
       for (let x = 0; x < width; x += 3) {
         const i = (y * width + x) * 4;
-        if (data[i] > 95 && data[i] < (pale?200:175) && data[i+1] > 198 && data[i+2] > 170 && data[i+2] < 235) count++;
+        if (data[i] > 75 && data[i] < (pale?200:175) && data[i+1] > 198 && data[i+2] > 170 && data[i+2] < 235) count++;
       }
-      const strip = count * 3 > width * .45;
-      if (strip && !previous && y + 198 * scale < height && (!cards.length || y - cards.at(-1) > 205 * scale)) {
-        let cyan = 0;
-        for (let x = 465; x < 860; x += 4) {
-          const i = (Math.round(y + 69 * scale) * width + Math.round(x * scale)) * 4;
-          if (data[i] < (pale?165:110) && data[i+1] > 150 && data[i+2] > 180) cyan++;
-        }
-        if (cyan > 45) cards.push(y);
-      }
-      previous = strip;
+      return count * 3 > width * .45;
+    });
+    for (let y = 0; y < height; y++) {
+      if (!strip[y] || strip[y-1] || y + 198 * scale >= height || (cards.length && y - cards.at(-1) <= 205 * scale)) continue;
+      // The rim of a title bar can blend into one mint-like row 6 units above
+      // the edge itself.
+      const next = Math.ceil(4*scale);
+      if (!strip.slice(y+1,y+next).includes(true) && strip.slice(y+next,y+2*next).includes(true)) continue;
+      if (upperEdge(y)) cards.push(y);
     }
     // Keep the original mint-strip alignment when the two methods agree.
     if(headers && (cards.length!==3 || headers.some((y,i)=>Math.abs(y-cards[i])>3)))return headers;

@@ -45,9 +45,53 @@ test('inventory list locates four complete rows and ignores a clipped fifth row'
   const width=923,height=1100,data=new Uint8ClampedArray(width*height*4);
   for(const y of [30,272,514,756,998]){
     for(let x=235;x<879;x++)data.set([130,220,205,255],4*(y*width+x));
-    for(let x=431;x<873;x++)data.set([42,208,235,255],4*((y+69)*width+x));
+    for(let row=y+66;row<Math.min(height,y+106);row++)for(let x=431;x<873;x++)data.set([42,208,235,255],4*(row*width+x));
   }
   assert.deepEqual(scan.locate({width,height,data}),[30,272,514,756]);
+});
+// A skill gear card as the locator sees it: a mint edge above the tags,
+// another 50 units below it, and a cyan effect bar 66 to 106 units down.
+// Ink hides that part of the bar's rows between inkFrom and inkTo.
+function mintCard({width,data},top,{inkFrom=0,inkTo=0,mint=[144,233,214],edges=[0,50]}={}){
+  for(const edge of edges)for(let y=top+edge;y<top+edge+6;y++)for(let x=235;x<879;x++)data.set([...mint,255],4*(y*width+x));
+  for(let y=top+66;y<top+106;y++)for(let x=431;x<873;x++)
+    data.set(y>=top+inkFrom && y<top+inkTo?[40,60,120,255]:[42,208,235,255],4*(y*width+x));
+}
+test('a caption that covers one row of the effect bar does not move a card down to its second mint edge', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  mintCard(image,40,{inkFrom:68,inkTo:80});
+  mintCard(image,330);
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('a mint-like row where a title bar begins is not a mint edge', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  for(const top of [40,330]){
+    for(let x=40;x<880;x++)image.data.set([151,201,208,255],4*((top-6)*width+x));
+    mintCard(image,top);
+  }
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('the lower mint edge alone does not make a card one row too low', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  mintCard(image,40,{edges:[50]});
+  mintCard(image,330);
+  assert.deepEqual(scan.locate(image),[330]);
+});
+test('mint edges converted from a wide-gamut screenshot still locate their cards', () => {
+  const width=923,height=700,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  mintCard(image,40,{mint:[92,236,214]});
+  mintCard(image,330,{mint:[92,236,214]});
+  assert.deepEqual(scan.locate(image),[40,330]);
+});
+test('a plain gear among three title bars is not taken for a skill gear', () => {
+  // Its mint edge is there, but no effect bar follows.
+  const width=923,height=1400,image={width,height,data:new Uint8ClampedArray(width*height*4)};
+  for(const top of [300,590,880]){
+    for(let y=top-48;y<top-2;y++)for(let x=40;x<880;x++)image.data.set([70,145,160,255],4*(y*width+x));
+    if(top>300)mintCard(image,top);
+    else for(let x=235;x<879;x++)image.data.set([144,233,214,255],4*(top*width+x));
+  }
+  assert.deepEqual(scan.locate(image),[590,880]);
 });
 test('cropped teams use title bars when the mint strip is compressed', () => {
   const width=740,height=720,data=new Uint8ClampedArray(width*height*4);
