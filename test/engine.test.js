@@ -9855,11 +9855,12 @@ t('美極套裝彼特：石盤「對手場上１隻寶可夢時…」在對手�
   assert.strictEqual(none[2], false);
 });
 
-t('「依特攻升幅拍組招式↑」（16014401）：每階 +16.7%、特攻 +6 時 +100%，每一組都一樣；鎯琊和阿渡也是', () => {
+t('「依特攻升幅拍組招式↑」（16014401）：依官方逐階倍率計算鎯琊和阿渡的拍組招式', () => {
+  // PassiveSkillElement 16014401 的 +2 為 133（+33%），PasioNavi 顯示 +34%。
   const name = '依特攻升幅拍組招式↑';
   for (const [id, cell] of [['10066100000', 1006610044], ['10111000001', 1011100132]]) {
     const st = clearField(squad([id], { grid: [cell] })), at = n => { st.units[0].stages.spa = n; return Math.round(bonusOf(st, 0, 'sync', name)); };
-    assert.deepStrictEqual([0, 1, 3, 6, -2].map(at), [0, 17, 50, 100, 0], id);
+    assert.deepStrictEqual([-2, 0, 1, 2, 3, 4, 5, 6].map(at), [0, 0, 17, 33, 50, 67, 84, 100], id);
     at(6);
     assert.strictEqual(bonusOf(st, 0, 'move', name), 0, id);
   }
@@ -9867,7 +9868,7 @@ t('「依特攻升幅拍組招式↑」（16014401）：每階 +16.7%、特攻 +
   for (const id of require('../data/pairs/order.json')) for (const g of realPair(id).grid) {
     if (g.name !== name) continue;
     seen++;
-    assert.deepStrictEqual(g.effect.power.map(p => [p.scope, p.who || 'self', p.stat, Math.round(p.perStage * 6 * 100), p.cap]), [['sync', 'self', 'spa', 100, 1]], `${id} ${g.cell}`);
+    assert.deepStrictEqual(g.effect.power.map(p => [p.scope, p.who || 'self', p.stat, p.byStage]), [['sync', 'self', 'spa', [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]]], `${id} ${g.cell}`);
   }
   assert.ok(seen >= 40, String(seen));
 });

@@ -264,7 +264,8 @@ Chance-up passives (`statusChanceMultiplier`, `statDropChanceMultiplier`, `statU
 - 異常 = paralysis poison toxic burn sleep freeze; 妨害 = confusion flinch trap. 下降 covers `stat` with negative `n` on target/opps/hitTargets; 提升 covers positive `n` on the user's side.
 - Several sources add their increases (×2 and ×3 = ×4), including two tiles with the same name. The final chance is capped at 100%; below 100% the 「有機率的追加效果」 setting decides.
 
-PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, stat, target, byOwnHp, perGauge, syncPowerFlux, perBoost, boost }`
+PowerUp: `{ scope, value, cond, who, cat, type, moveId, perTag, perTagN?, tag, cap, perSyncBuff, perStage, byStage, stat, target, byOwnHp, perGauge, syncPowerFlux, perBoost, boost }`
+- `byStage` lists additive bonuses for the user's stat at stages 0 through +6. Negative stages use entry 0. Use this instead of `perStage` for non-linear tables such as PassiveSkillElement 16014401.
 - per-stage scaling: `perStage: 0.05, stat: 'atk', cap: 0.3` (own raised stages) or `target: 'enemy'` to count the target's lowered stages
 - Pasionavi sync scaling: `syncByTotalStages: "self"` sums positive ranks including critical-hit rate. `"enemy"` sums the current target’s drops. Both use `1 + min(total, 18) / 15`. For one stat, `powerByStatStage` with `statStageDivisor: 6` adds exactly one sixth per raised rank up to ×2.
 - Move power uses `powerByTargetDrops` to sum the listed stat drops on each target. By default, dropping all listed stats by six stages doubles power. A move can override this with `targetDropBonus: { perStage: 0.1, cap: 3 }` for a multiplier of `1 + min(3, drops × 0.1)` (精神強念・神識; 幽魂流星光束 6074 is `{ perStage: 0.05, cap: 0.3 }`, PoMaTools).

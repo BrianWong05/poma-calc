@@ -1607,6 +1607,7 @@
             if (pw.perTag) v = Math.min(pw.cap || 9, pw.value + pw.perTag * (teamTagCount(state, pw.tag) - 1));
             if (pw.perSyncBuff) v = Math.min(pw.cap, pw.perSyncBuff * state.syncBuff);
             // 「自己的攻擊提高得越多，威力就越大」：每階 perStage，上限 cap（招式每階 5% 上限 30%；拍組招式每階 16.7% 上限 100%）
+            if (pw.byStage) v = pw.byStage[Math.max(0, unit.stages[pw.stat])];
             if (pw.perStage) v = Math.min(pw.cap, pw.perStage * Math.max(0, (pw.target === 'enemy' ? -((ctx.targetEnemy && ctx.targetEnemy.stages[pw.stat]) || 0) : unit.stages[pw.stat])));
             // 「依能力升幅／降幅」把所有能力的階數加總：每階 perTotalStage，上限 cap。
             // target:'enemy' 看這個目標對手降低的階數，否則看這個被動持有者自己提升的階數（降低的不算）。
