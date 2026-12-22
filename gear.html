@@ -353,8 +353,17 @@ function slotForEdit(base, i) {
 const U = { det: {}, done: null };
 const hexSeen = {}, hexScroll = {};   // 每一格最後點的石盤格子、盤面捲到哪裡
 const edit = () => { save(); render(); };
-// 打完數字或名稱：先存檔，等按著的那一下放開再重畫（redraw-later.js）
-const typed = () => { save(); redrawDue = true; redrawSoon(); };
+// 打完數字或名稱：先存檔、更新比較的結果，其他的等按著的那一下放開再重畫（redraw-later.js）
+function typed() {
+  save();
+  const next = h('div', null, D.mode === 'simple' ? duelView() : fullView());
+  for (const part of ['.duel-out', '.bc .big', '.bc .combo', '.gear .res']) {
+    const fresh = next.querySelectorAll(part);
+    app.querySelectorAll(part).forEach((el, i) => el.replaceWith(fresh[i]));
+  }
+  redrawDue = true;
+  redrawSoon();
+}
 const snapshot = () => JSON.stringify({ gear: D.gear, over: D.over });
 function change(where, back, text, fn) {
   const before = snapshot();
@@ -753,7 +762,11 @@ function render() {
     HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
     [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
   }
-  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+  if (fk) {
+    const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+    if (el) el.focus({ preventScroll: true });
+    if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
+  }
 }
 function fullView() {
   const teams = loadTeams();

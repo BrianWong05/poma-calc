@@ -445,7 +445,11 @@ function render() {
     HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
     [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
   }
-  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+  if (fk) {
+    const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+    if (el) el.focus({ preventScroll: true });
+    if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
+  }
 }
 // 另一個分頁改了隊伍或計算器、從計算器按上一頁回來：重新讀
 window.addEventListener('storage', e => { if (e.key === TEAMS_KEY || e.key === null) teams = load(); render(); });

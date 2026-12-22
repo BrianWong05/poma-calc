@@ -5,23 +5,24 @@
 let redrawDue = false, pressing = false;
 function redrawSoon(wait = 0) {
   setTimeout(() => {
-    if (!redrawDue || pressing || document.querySelector('dialog[open], :popover-open')) return;
+    // 包在 :is() 裡：不認得 :popover-open 的舊瀏覽器會略過它，不會整行出錯
+    if (!redrawDue || pressing || document.querySelector(':is(dialog[open], :popover-open)')) return;
     // 正在用的「配置存檔」整塊留著：打到一半的名稱、按了一次的刪除、剛出現的訊息才不會不見
     const drawer = app.querySelector('.build-drawer[open]'), at = drawer?.contains(document.activeElement) && document.activeElement;
     const was = document.activeElement, from = was?.selectionStart, to = was?.selectionEnd;
     render();
     if (drawer) app.querySelector('.build-drawer').replaceWith(drawer);
     if (at) at.focus({ preventScroll: true });
-    // 換成新的欄位之後游標會跑到最前面，接著打的字會插在舊的數字前面：數字欄改成全選（用 Tab 移過來時本來就會全選），名稱欄照原來的位置
+    // 換成新的欄位之後游標會跑到最前面：文字欄放回原來的位置（數字欄在 render() 裡全選，隊伍代碼自己會全選）
     const now = document.activeElement;
-    if (now !== was && now?.matches('input')) from == null ? now.select() : now.setSelectionRange(from, to);
+    if (now !== was && from != null && now?.matches('input, textarea') && !now.readOnly) now.setSelectionRange(from, to);
   }, wait);
 }
-for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'toggle', 'close']) {
+for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'dragend', 'keydown', 'toggle', 'close']) {
   addEventListener(type, e => {
     if (type === 'pointerdown') { pressing = true; return; }
-    // 下拉選單是按下去就打開，放開之後還開著
-    if (type === 'pointerup' ? !e.target.closest?.('select') : type === 'pointercancel' || type === 'keydown') pressing = false;
+    // 下拉選單是按下去就打開，放開之後還開著。Safari 拖曳圖片、連結時只有 dragend，沒有 pointerup
+    if (type === 'pointerup' ? !e.target.closest?.('select') : ['pointercancel', 'dragend', 'keydown'].includes(type)) pressing = false;
     // 觸控的 click 在放開之後才來：太早重畫，手指下面會變成別的按鈕
     if (redrawDue) redrawSoon(type === 'pointerup' && e.pointerType !== 'mouse' ? 350 : 0);
   }, true);

@@ -2754,6 +2754,8 @@ function renderTyped() {
   if (view?.own == null) {
     const snap = pack();
     recordEdit(snap);
+    const undoButton = app.querySelector('[data-fk="history:undo"]');
+    if (undoButton) undoButton.disabled = !editHistory().past.length;   // 接下來那一下可能就是按復原
     try { app.querySelector('.tally')?.replaceWith(tally(runPlan(S))); store(snap); } catch {}   // 算不出來的不存，重畫時會說明
   }
   redrawDue = true;
@@ -2919,6 +2921,7 @@ function draw(failed) {
     let el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
     if (el && !el.getClientRects().length) el = app.querySelector(`[data-fk="${CSS.escape(fk.replace(/:(fold|copy|del)$/, ':more'))}"]`) || el;
     if (el) el.focus({ preventScroll: true });
+    if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
   }
   // 整頁畫好了才存檔：資料有問題、畫到一半出錯時，這台裝置上原本存的計算不會被蓋掉
   store(snap);
