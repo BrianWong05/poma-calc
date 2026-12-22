@@ -248,8 +248,7 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1",
-      "powerBySyncBoost": true
+      "target": "opp1"
     },
     "max": null,
     "passives": [

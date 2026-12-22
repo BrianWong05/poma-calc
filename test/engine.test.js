@@ -9522,6 +9522,8 @@ t('依下次威力增強提升威力（perBoost）：黑連（冠軍）每階物
   assert.doesNotMatch(bonus('10000900000', 'spec', 4, st => moveOf(st, 59)), /真新的啟程/);   // 只有拍組招式
   assert.match(bonus('10196110000', 'sync', 10, sync), /熊熊燃燒的信念之火（下次拍組招式威力增強 10 階） \+200%/);   // 沒有上限
   assert.match(bonus('10196110000', 'sync', 10, sync), /下次拍組招式威力增強 10 階 \+100%/);   // 增強本身另外照算
+  const st = fxBattle('10196110000'), power = n => { st.units[0].upNext.sync = n; return Number(fxLines(st, sync(st))['最終威力'].replace(/,/g, '')); };
+  assert.strictEqual(power(10) / power(0), 4);   // 只有加算區的 +300%，沒有另外的倍率
 });
 
 t('黑連（冠軍）：物理招式看用掉之前的物理增強，打完增強歸零、加成跟著沒了', () => {
@@ -10377,6 +10379,26 @@ t('消耗樹果次數的被動：樹果用完後，物理增強（波琵）和�
   const run = spent => { const st = squad(['10317400000', '10090000000']); st.units[0].uses[18501] = spent; st.syncCd = 0; E.act(st, { slot: 1, kind: 'sync', target: 'center' }); return [st.syncCd, st.units[0].uses[18501]]; };
   const [full, left1, none] = [0, 2, 3].map(run);
   assert.deepStrictEqual([full[1], left1, none], [1, [full[0], 3], [full[0] + 1, 3]]);
+});
+
+t('卡露妮（鎧甲）的三個能力吸收：自己只提高對手真的降低的階數', () => {
+  const run = setup => {
+    const st = duo('10158400000'), [u, mate] = st.units, e = st.enemies.center;
+    e.defDropImmune = false;
+    setup(e);
+    useMove(st, 396);
+    assert.deepStrictEqual([mate.stages.def, mate.stages.spd, mate.stages.spe], [0, 0, 0]);   // 只提高自己
+    return ['def', 'spd', 'spe'].map(k => [e.stages[k] || 0, u.stages[k]]);
+  };
+  assert.deepStrictEqual(run(() => {}), [[-1, 1], [-1, 1], [-1, 1]]);
+  assert.deepStrictEqual(run(e => { e.defDropImmune = true; }), [[0, 0], [-1, 1], [-1, 1]]);   // 小剛的對手：防禦下降無效
+  assert.deepStrictEqual(run(e => { Object.assign(e.stages, { def: -6, spd: -6, spe: -6 }); }), [[-6, 0], [-6, 0], [-6, 0]]);
+  assert.deepStrictEqual(run(e => { e.hp = 1; }), [[0, 0], [0, 0], [0, 0]]);   // 這一招打倒了對手：沒有降低，自己也不提高
+});
+
+t('嘉德麗雅（2021秋季）：減輕物理／特殊傷害場地是超級進化後的被動，開場不會發動', () => {
+  const st = squad(['10095400000']);
+  assert.deepStrictEqual([!!st.field.gaugeAccel, !!st.field.physDR, !!st.field.specDR], [true, false, false]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
