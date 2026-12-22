@@ -361,6 +361,7 @@ Passive tiles attached to a move (Ability.type 8) must restrict themselves to th
 ## Magnitudes
 
 - Generic ranked power passives: rank × 10% (rank = last digit of the passive id; PassiveSkillName digit). Examples: 擊中要害時威力提升２ = +20% on crit; 效果絕佳時威力提升３ = +30% when super effective.
+- These percentages are official: look the passive (or its PassiveSkillChild parts) up in PassiveSkillElement. Own power is code 1006 (`u7` − 100), super effective 1035 (`u6` ÷ 10 − 100), critical hits 1048 and 1174 (`u5` ÷ 1.5 − 100), power per gauge bar 1084 (`u6` ÷ 10), team-wide power 1128, 1148, 1150, 1159, 1162, 1163, 1168 and 1169 (`u9` − 100), and gauge acceleration 1085 (`u5` − 100 = N × 25). In `notes` write 「依官方效果資料」, not 推測. Passives with no number there stay estimates and say so: 計量槽消耗增加威力提升 (13014505, 13014509), 百聞不如一見 (99020301) and 小智的熱忱 (99011401). The conditions and stages written on a move or sync move itself are not in this table either.
 - `passive_skill_and_move_number` / MoveAndPassiveSkillDigit give explicit numbers where the text has them.
 - PassiveSkillChild decomposes many unique passives into generic children with ranks; use it.
 - The MIT-licensed rules in github.com/charlie5188/brybry-pokemas-enhancer (src/data/power-multipliers.js) give rank → magnitude by passive-id family.
