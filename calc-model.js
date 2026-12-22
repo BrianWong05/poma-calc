@@ -1,6 +1,6 @@
 /* 傷害計算頁（calc.html）的計算層：隊伍＋對手＋開場狀態＋一串行動 → 引擎逐筆執行 → 每筆的結果和每隻對手的累計。
  * 沒有 DOM，瀏覽器和 node 都能用。計算全部交給 engine.js（createBattle、act），這裡只負責接線。
- * 這是傷害計算，不是對戰模擬：時間不走、計量槽不用等、對手不會自己行動。
+ * 這是傷害計算，不是對戰模擬：時間不走、每次行動前計量槽都是滿的、對手不會自己行動。
  * 前面行動帶來的能力、狀態、場地變化會留到後面；有時間長度的效果（領域、鬥陣、畏縮…）不會自己結束。 */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
@@ -146,7 +146,7 @@
     applyStates(u, overrides, () => ({ until: Infinity, acts: st.cfg.restrainedActs }));
   }
 
-  // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁不算計量槽，只講計量槽的那幾行不列（隨機抽到什麼還是要列）；「模擬」的說法換掉
+  // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁每次行動前計量槽都是滿的，只講計量槽增減的那幾行不列（隨機抽到什麼還是要列）；「模擬」的說法換掉
   const plain = list => (list || []).filter(t => !/計量槽/.test(t.replace(/^［[^］]*］/, '')) || /隨機抽選，/.test(t))
     .map(t => t.replace(/模擬當作/g, '這裡當作').replace(/未模擬/g, '這裡不算'));
   // 命中率、要害機率寫在「沒命中」「擊中要害」旁邊（step.acc、hits[pos].pCrit），不另外列成注意事項；文字照 engine.js 的 res.warn
@@ -265,8 +265,9 @@
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet,
       team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
-    // 時間不走、計量槽用不完：每次引擎動過之後都撥回去
-    const still = () => { st.t = 0; st.gauge = st.gaugeMax = Infinity; };
+    // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
+    // 上限不看從模擬器帶過來的「計量槽上限」設定：這一頁看不到也改不了它
+    const still = () => { st.t = 0; st.gauge = st.gaugeMax = E.gaugeCap(E.DEFAULT_CONFIG, st.rules); };
     still();
     const profile = profileOf(st.units, Object.values(st.enemies));
 
@@ -285,7 +286,7 @@
     // 手動調整
     const zeroHp = a => Number.isFinite(a?.hpPct) && a.hpPct <= 0;
     const startsFainted = a => a.ko || zeroHp(a);
-    if (Array.isArray(ctx.rules)) st.rules = new Set(ctx.rules);
+    if (Array.isArray(ctx.rules)) { st.rules = new Set(ctx.rules); still(); }   // 規則 C 會改計量槽上限
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};
       if (!u) return;

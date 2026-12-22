@@ -311,6 +311,8 @@
   const chanceHappens = (state, chance) => state.cfg.chanceAssume === 'apply' || (state.cfg.chanceAssume === 'roll' && roll(state) < chance);
 
   // ───────────────────────── 戰鬥狀態 ─────────────────────────
+  function gaugeCap(cfg, rules) { return cfg.gaugeMax - (rules.has('C') ? 2 : 0); }
+
   function createBattle(setup) {
     const cfg = { ...DEFAULT_CONFIG, ...(setup.config || {}) };
     if (cfg.enemyMode === 'time') cfg.enemyMode = 'gauge';   // 舊版「每隔固定秒數」改成對手計量槽
@@ -328,7 +330,7 @@
       syncBuff: Number(tk.buff) || 0,
       cheer: !!setup.cheer,
       t: 0,
-      gaugeMax: cfg.gaugeMax - (rules.has('C') ? 2 : 0),
+      gaugeMax: gaugeCap(cfg, rules),
       gauge: 0,
       syncCd: cfg.syncCdStart,
       syncCount: 0,
@@ -2989,6 +2991,6 @@
   return {
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, makeRng, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, makeRng, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

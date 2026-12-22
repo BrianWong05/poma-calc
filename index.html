@@ -1357,7 +1357,7 @@ function rulesLine(R) {
     }) : h('span', null, '無'),
     rest.length ? sel('rules:add', '加一條特殊規則', '', [['', '加一條規則'], ...rest.map(c => [c, zh(c)])], v => { if (v) set([...cur, v]); }, true) : null,
     S.rules ? h('small', null, `這一輪原本是 ${b.length ? b.map(zh).join('、') : '無'}`) : null,
-    cur.includes('C') ? h('span', null, '計量槽上限不影響這一頁的傷害。') : null));
+    cur.includes('C') ? h('span', null, '這一頁每次行動前計量槽都是滿的，有這條規則時少 2 格，只影響看計量槽格數的威力和效果。') : null));
 }
 
 // ── 對手一欄 ──
@@ -2804,7 +2804,7 @@ function draw(failed) {
           h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !!batch || !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
           // 分享選單：連結、圖片和展示模式。複製好了按鈕本身也變色，手指按的地方就看得到
           shareMenu()),
-        S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間和計量槽。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
+        S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間，每次行動前計量槽都當作是滿的。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害，對手身上的狀態也不會因此結束）。') : null),
       shareDone(),
       luckRow(R),
       legacyBoostNotice(),
