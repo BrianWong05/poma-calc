@@ -105,6 +105,18 @@ test('team cards check what the patterns filled against the reader and the icon 
   // The patterns-only mode has no reader.
   assert.equal((await run(4,{mode:'off'}))[1],'水屬性招式威力提升2％');
 });
+test('stat values settle the types the icons leave open',async()=>{
+  const {supplement}=require('../gear-pipeline')({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'ja',
+    read:async()=>()=>[{id:'75',score:0},{id:'20',score:0}],GearOCR:{...o,lines:()=>[],statIcon:()=>''}});
+  const run=async(slot,stats)=>{
+    const card={top:0,slot,tags:[null,null,null],stats:stats.map(([type,value])=>({type,value})),skills:[null,null,null]};
+    return (await supplement(blank(923,220),{lang:'ja',cards:[card]})).cards[0].stats.map(stat=>stat.type);
+  };
+  assert.deepEqual(await run('手繩',[['','75'],['','20']]),['a','d']);
+  // The Defense icon does not fit 75.
+  assert.deepEqual(await run('手繩',[['d','75'],['','20']]),['a','d']);
+  assert.deepEqual(await run('胸針',[['h','75'],['','20']]),['h','']);
+});
 test('a badly fitting tag on a small card neither replaces the pattern nor is re-read',async()=>{
   const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
   const id=text=>Object.keys(d.tags).find(k=>d.tags[k]['zh-TW']===text);

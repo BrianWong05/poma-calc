@@ -98,11 +98,13 @@ const GearRec=(()=>{
     return rows.some(row=>row.type===MAIN[name])?name:'';
   }
   // A bracelet or bandanna shows its stats in the order above, so the ones
-  // already known can leave one choice for the rest.
-  function types(slot,known){
+  // already known can leave one choice for the rest. So can the values read:
+  // only the main stat rolls 40 or more there.
+  function types(slot,known,read=[]){
     const order=slot==='胸針'?'':Object.keys(ROLLS[slot]||{}).join('');
     const fits=[order,order.slice(0,2),order.slice(1),order.slice(1,2)].filter(seq=>
-      seq.length===known.length && known.every((type,i)=>!type||type===seq[i]));
+      seq.length===known.length && known.every((type,i)=>(!type||type===seq[i]) &&
+        (!read[i]||values(slot,seq[i]).includes(read[i]))));
     // Types in an order the slot never shows hold a misread one.
     if(order && !fits.length)return known.map(()=>'');
     return fits.length===1?[...fits[0]]:known;

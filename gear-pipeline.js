@@ -178,6 +178,8 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         // The slot never rolls this value for this stat: the stat was misread.
         if(rolls && stat.value && !rolls.includes(stat.value))stat.type='';
       }
+      const types=GearRec.types(card.slot,shown.map(stat=>stat.type),shown.map(stat=>stat.value));
+      if(types.every(Boolean))types.forEach((type,i)=>shown[i].type=type);
       if(!card.slot)card.slot=GearRec.slot(shown);
     }
     for(const card of result.cards){

@@ -155,6 +155,11 @@ test('the stat order of a bracelet or bandanna fills the types left open',()=>{
   // One stat out of order was misread, and it is not known which.
   assert.deepEqual(rec.types('手繩',['h','s','']),['','','']);
   assert.deepEqual(rec.types('手繩',['d']),['']);
+  // Only the main stat of these slots rolls 40 or more.
+  assert.deepEqual(rec.types('領巾',['',''],['80','30']),['s','r']);
+  assert.deepEqual(rec.types('領巾',['',''],['30','80']),['h','s']);
+  assert.deepEqual(rec.types('手繩',['',''],['','20']),['a','d']);
+  assert.deepEqual(rec.types('手繩',['h',''],['30','20']),['','']);
   assert.deepEqual(rec.types('',['h','']),['h','']);
 });
 test('one glyph more than the runner-up settles on a small lead',()=>{
