@@ -144,14 +144,20 @@ test('only an effect that reaches an end of its bar can be cut off',()=>{
   const foe=Object.keys(names.tags).find(id=>names.tags[id].en==='Battle Facility Foe');
   assert.equal(rec.settle(setup('en')('Battle Facility','tag',undefined,4)),foe);
 });
-test('the stat order of a bracelet or bandanna fills the types left open',()=>{
+test('the order of a slot\'s stats fills the types left open',()=>{
   assert.deepEqual(rec.types('手繩',['h','','']),['h','a','d']);
   assert.deepEqual(rec.types('領巾',['s','']),['s','r']);
   assert.deepEqual(rec.types('領巾',['','s']),['h','s']);
   assert.deepEqual(rec.types('手繩',['']),['a']);
-  // Two stats can start with HP or not, and a pin has no fixed order.
+  // Two stats can start with HP or not, and a pin has five pairs to pick from.
   assert.deepEqual(rec.types('手繩',['','']),['','']);
-  assert.deepEqual(rec.types('胸針',['h','']),['h','']);
+  assert.deepEqual(rec.types('胸針',['','']),['h','']);
+  // A pin always starts with HP, and Speed comes last.
+  assert.deepEqual(rec.types('胸針',['','r','']),['h','r','v']);
+  assert.deepEqual(rec.types('胸針',['','','d']),['h','a','d']);
+  assert.deepEqual(rec.types('胸針',['','','r']),['h','','r']);
+  assert.deepEqual(rec.types('胸針',['h','v','a']),['','','']);
+  assert.deepEqual(rec.types('胸針',['v']),['']);
   // One stat out of order was misread, and it is not known which.
   assert.deepEqual(rec.types('手繩',['h','s','']),['','','']);
   assert.deepEqual(rec.types('手繩',['d']),['']);
@@ -220,40 +226,6 @@ test('ambiguous tags and skills without matching captions stay pending without r
   await retryCase({kind:'tag',gaps:{base:4},expected:'a'});
 });
 
-test('a tag retry needs every crop to rank it first, two to settle it and a plaque that fits',async()=>{
-  const image={},box={x:5,y:10,w:80,h:15},first=[{id:'a',score:.1},{id:'b',score:0}];
-  const run=async(gaps,{fits=()=>true,clipped}={})=>{
-    const seen=[];
-    const id=await rec.retryTag(async(source,area,variant)=>{
-      assert.deepEqual([source,area],[image,box]);
-      seen.push(variant);
-      const gap=gaps[variant];
-      const row=[{id:gap<0?'b':'a',score:Math.abs(gap)},{id:'other',score:0}];
-      if(variant===clipped)row.clipped=true;
-      return (lang,kind)=>{
-        assert.deepEqual([lang,kind],['zh-TW','tag']);
-        return row;
-      };
-    },image,box,first,fits);
-    return [id,seen.join()];
-  };
-  assert.deepEqual(await run({tight:4,medium:4,contrast:.1}),['a','tight,medium,contrast']);
-  assert.deepEqual(await run({tight:.1,medium:4,contrast:4}),['a','tight,medium,contrast']);
-  // One crop alone has settled 電 on a real 龍.
-  assert.deepEqual(await run({tight:4,medium:3.99,contrast:3.99}),['','tight,medium,contrast']);
-  // As the crops do with 電 ahead of a real 蟲, agreement alone is not
-  // enough; a crop that disagrees or sees the tag cut off ends the retry.
-  assert.deepEqual(await run({tight:-6,medium:6,contrast:6}),['','tight']);
-  assert.deepEqual(await run({tight:6,medium:6,contrast:6},{clipped:'medium'}),['','tight,medium']);
-  // The plaque must fit the tag the crops settle.
-  const asked=[];
-  assert.deepEqual(await run({tight:6,medium:6,contrast:6},{fits:id=>{asked.push(id);return false;}}),['','tight,medium,contrast']);
-  assert.deepEqual(asked,['a']);
-  // A tag cut off in the first reading is not read again.
-  const cut=Object.assign([...first],{clipped:true});
-  assert.equal(await rec.retryTag(async()=>assert.fail('read'),image,box,cut,()=>true),'');
-});
-
 test('a close caption and tight crop alone cannot confirm a skill',async()=>{
   const calls=['base','tight','contrast'];
   await retryCase({gaps:{base:.5,tight:4,contrast:4},calls,expected:'a'});
@@ -278,31 +250,6 @@ test('tight and contrast OCR variants preserve source pixels',()=>{
   assert.ok(rec.input(image,box,'tight').width>medium.width && medium.width>base.width);
   assert.ok(rec.input(image,box,'contrast').data[0]>base.data[0]);
   assert.ok(image.data.every(v=>v===180));
-});
-
-test('slot inference keeps close cross-slot readings open until another row separates them',()=>{
-  const row=(type,a,b,gap)=>({type,candidates:[{id:a,score:0},{id:b,score:-gap}]});
-  const hp=row('h','40','20',.2);
-  assert.equal(rec.rankedSlot([hp]),'');
-  assert.equal(rec.rankedSlot([hp,row('a','15','60',.3)]),'');
-  assert.equal(rec.rankedSlot([hp,row('a','60','15',9)]),'手繩');
-  assert.equal(rec.rankedSlot([hp,row('a','15','60',9)]),'胸針');
-  assert.equal(rec.rankedSlot([row('h','40','20',4)]),'胸針');
-  assert.equal(rec.rankedSlot([row('h','40','20',3.9)]),'');
-  assert.equal(rec.rankedSlot([row('h','20','40',5)]),'');
-  // Attack of 15 fits only a pin, which always shows HP: no slot without it.
-  assert.equal(rec.rankedSlot([row('a','15','60',9)]),'');
-  // A slot that fits only through a runner-up 4 or more behind is not chosen.
-  const spAtk=gap=>({type:'s',candidates:[{id:'30',score:0},{id:'50',score:-gap},{id:'10',score:-12}]});
-  assert.equal(rec.rankedSlot([spAtk(3.9)]),'領巾');
-  assert.equal(rec.rankedSlot([spAtk(4)]),'');
-  // When the other rows are known to be empty, a slot whose main stat is
-  // missing is not a rival: Attack alone is a bracelet's, HP alone a pin's.
-  assert.equal(rec.rankedSlot([row('a','75','15',3.9)]),'');
-  assert.equal(rec.rankedSlot([row('a','75','15',3.9)],true),'手繩');
-  assert.equal(rec.rankedSlot([row('h','75','15',3.9)],true),'胸針');
-  // The slot left must still fit the reading.
-  assert.equal(rec.rankedSlot([row('a','15','75',9)],true),'');
 });
 
 test('value retries need the same first reading, ahead of every number the slot rolls',async()=>{
@@ -332,42 +279,58 @@ test('value retries need the same first reading, ahead of every number the slot 
   assert.equal(await run(null,null,undefined,pair('10',.49)),'');
 });
 
-test('a clipped feather tier requires a legible matching digit and a stable caption',async()=>{
-  const id='30023202',other='30023203';
-  // Two tiers of one skill, the first ahead by lead, the caption cut off.
-  const pair=(lead,first=id)=>Object.assign([{id:first,score:0},{id:first===id?other:id,score:-lead}],{tiers:true,clipped:true});
-  const run=({digit='2',score=-.1,next=-8,medium=pair(6),base=pair(6),h=57}={})=>rec.featherTier(
-    async(_,box,v)=>(lang,kind,ids)=>{
-      if(kind==='skill'){
-        assert.equal(v,'medium');
-        assert.deepEqual(ids,[id,other]);
-        return medium;
-      }
-      assert.equal(kind,'digit');
-      // The digit is the last glyph before the cut-off sign: the crop is
-      // .63 of the bar's height wide, at the bar's right end.
-      assert.deepEqual([box.x+box.w,box.w],[500,Math.round(h*.63)]);
-      assert.equal(v,'tight');
-      return [{id:digit,score},{id:'0',score:next}];
-    },{},{x:37,w:463,h},base,names.skills,[id,other]);
-  assert.equal(await run(),id);
-  // A bar 24 px high is read, a smaller one is left pending.
-  assert.equal(await run({h:24}),id);
-  assert.equal(await run({h:23}),'');
-  // Another digit, a faint one, or one not 4 ahead of the next digit.
-  assert.equal(await run({digit:'3'}),'');
-  assert.equal(await run({score:-2}),'');
-  assert.equal(await run({score:0,next:-4}),id);
-  assert.equal(await run({score:0,next:-3.9}),'');
-  // Both readings of the caption must put the same skill 4 ahead.
-  assert.equal(await run({base:pair(4)}),id);
-  assert.equal(await run({base:pair(3.9)}),'');
-  assert.equal(await run({medium:pair(4)}),id);
-  assert.equal(await run({medium:pair(3.9)}),'');
-  assert.equal(await run({medium:pair(6,other)}),'');
-  // A whole caption, or one whose close rival is another skill, is not
-  // settled by its last digit.
-  assert.equal(await run({base:Object.assign(pair(6),{clipped:false})}),'');
-  assert.equal(await run({base:Object.assign(pair(6),{tiers:false})}),'');
-  assert.equal(rec.settle(setup('en')('3','digit')),'3');
+test('the rows of a gear settle its slot and stats together',()=>{
+  // The reader's ranking of a row's name and value: pairs of id and distance
+  // from the first.
+  const rank=(...pairs)=>pairs.map(([id,gap])=>({id,score:-gap}));
+  const row=(name,...value)=>({names:typeof name==='string'?rank([name,0],...[...'hadsrv'].filter(c=>c!==name).map(c=>[c,20])):name,candidates:rank(...value)});
+  const read=(rows,complete)=>{const {slot,types}=rec.statRows(rows,complete);return [slot,types.join()];};
+  const hp=row('h',['40',0],['20',.2]);
+  // 40 fits a pin, 20 the other two slots: another row separates them.
+  assert.deepEqual(read([hp]),['','h']);
+  assert.deepEqual(read([hp,row('a',['15',0],['60',.3])]),['','h,a']);
+  assert.deepEqual(read([hp,row('a',['60',0],['15',9])]),['手繩','h,a']);
+  assert.deepEqual(read([hp,row('a',['15',0],['60',9])]),['胸針','h,a']);
+  assert.deepEqual(read([row('h',['40',0],['20',4])]),['胸針','h']);
+  assert.deepEqual(read([row('h',['40',0],['20',3.9])]),['','h']);
+  assert.deepEqual(read([row('h',['20',0],['40',5])]),['','h']);
+  // Attack of 15 fits only a pin, which always shows HP: no slot without it.
+  assert.deepEqual(read([row('a',['15',0],['60',9])]),['','a']);
+  // When the other rows are known to be empty, a slot whose main stat is
+  // missing is not a rival: Attack alone is a bracelet's, HP alone a pin's.
+  assert.deepEqual(read([row('a',['75',0],['15',3.9])]),['','a']);
+  assert.deepEqual(read([row('a',['75',0],['15',3.9])],true),['手繩','a']);
+  assert.deepEqual(read([row('h',['75',0],['15',3.9])],true),['胸針','h']);
+  // The slot left must still fit the reading; the name alone is kept.
+  assert.deepEqual(read([row('a',['15',0],['75',9])],true),['','a']);
+  // A close name is settled by the value, the order and the other rows.
+  const names=(first,second,gap)=>rank([first,0],[second,gap],...[...'hadsrv'].filter(c=>c!==first && c!==second).map(c=>[c,20]));
+  assert.deepEqual(read([row('h',['20',0],['90',9]),row(names('s','a',.5),['75',0],['15',9]),row('d',['25',0],['75',9])]),['手繩','h,a,d']);
+  assert.deepEqual(read([row('h',['85',0],['25',9]),row('s',['15',0],['75',9]),row(names('d','r',.5),['20',0],['10',9])]),['胸針','h,s,r']);
+  // A pin can follow HP with either of these.
+  assert.deepEqual(read([row('h',['85',0],['25',9]),row(names('d','r',.5),['20',0],['10',9])]),['胸針','h,']);
+  // A name up to 4 behind can be corrected by the other rows.
+  const three=gap=>read([row('h',['20',0],['90',20]),row(names('s','a',gap),['75',0],['15',20]),row('d',['25',0],['75',20])]);
+  assert.deepEqual(three(3.9),['手繩','h,a,d']);
+  assert.deepEqual(three(4),['','h,s,d']);
+  // Two rows in doubt do not settle each other: a bracelet's Attack and
+  // Defense against a bandanna's Sp. Atk and Sp. Def.
+  const two=gap=>read([row(names('a','s',gap),['60',0],['10',20]),row(names('d','r',gap),['20',0],['80',20])],true);
+  assert.deepEqual(two(3.9),['',',']);
+  assert.deepEqual(two(4),['手繩','a,d']);
+  // Nor do two rows that each contradict the only slot left by 3.
+  assert.deepEqual(read([row(names('a','h',3),['20',0]),row(names('h','a',3),['75',0])]),['',',']);
+  // A slot that fits one row 5 or 6.5 worse but the other 3 better is still
+  // less than 4 behind.
+  const pin=gap=>read([row('h',['20',0],['90',gap]),row(names('v','a',3),['15',0],['75',0])]);
+  assert.deepEqual([pin(5),pin(6.5),pin(7.1)],[['','h,'],['','h,'],['手繩','h,a']]);
+  // The value the slot can roll may come third, and real scores do not start
+  // at 0.
+  assert.deepEqual(read([row('h',['95',0],['90',1],['20',2]),row('a',['75',0],['15',9])]),['手繩','h,a']);
+  const lower=({names,candidates})=>({names:names.map(r=>({...r,score:r.score-7})),candidates:candidates.map(r=>({...r,score:r.score-7}))});
+  assert.deepEqual(read([row('h',['20',0],['90',9]),row('a',['75',0],['15',9])].map(lower),true),['手繩','h,a']);
+  // No row is read, or two rows show one stat: only sure names are kept.
+  assert.deepEqual(read([]),['','']);
+  assert.deepEqual(read([row('h',['85',0],['25',9]),row('h',['85',0],['25',9])]),['','h,h']);
+  assert.deepEqual(read([row('h',['85',0],['25',9]),row(names('h','d',.5),['85',0],['25',9])]),['','h,']);
 });

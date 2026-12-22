@@ -1,19 +1,39 @@
 // Shared by browser imports and Node evaluations. The caller supplies the OCR backend.
-function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()=>'auto'}){
-  // A Traditional Chinese tag the OCR could not settle gets the glyph checks,
-  // then a re-read with more crops, which a one-glyph tag must also fit.
-  // Both have been tried on feather screens and team cards, not on the
-  // gear detail dialog.
-  async function readTag(image,box,lang,checked){
+function createGearPipeline({GearScan,GearOCR,GearRec,GearDraw,names,bank,read,getMode=()=>'auto'}){
+  // The size of the lettering as a share of its box's width. The bars of a
+  // strip can be cut from a team card or from a dialog.
+  const EM={team:{tag:[.1418],skill:[.0526]},feather:{tag:[.0791],skill:[.0696],stat:.1565},
+    dialog:{tag:[.096],skill:[.041],stat:.0935},strip:{skill:[.0526,.041]}};
+  // Compare a tag or an effect with its captions drawn in the game's
+  // lettering. settled is the caption the reader is sure of, known one a
+  // stored pattern gave.
+  function check(image,box,screen,lang,style,ranked,settled,known){
+    const kind=style==='tag'?'tag':'skill',sizes=EM[screen][kind].map(share=>box.w*share).filter(em=>em>=6);
+    // Where a picture was read in the wrong language, the drawing would fill
+    // effects whose best reading scored -5.86 per glyph or worse. This limit
+    // stops them and left 60 of 4,351 right ones open on the sample screenshots.
+    if(lang==='en' || !sizes.length || kind==='skill' && ranked.fit>5.7)return settled||known;
+    const captions=ranked.map(({id})=>({id,text:names[kind+'s'][id][lang]}));
+    const [drawn]=sizes.map(em=>GearDraw.rank(image,{...box,em},lang,style,captions)).sort((a,b)=>b[0].fit-a[0].fit);
+    return GearDraw.settle(ranked,drawn,settled,known);
+  }
+  // The name of a stat row. Its lettering starts at the left of the box and
+  // every name but HP has the same length.
+  async function readStat(image,box,screen,lang){
+    const ranked=(await read(image,box))(lang,'stat');
+    // The best name of right readings scored -3.0 or better per glyph. In the
+    // wrong language HP came out first, at -9.3 or worse: no name is read then.
+    if(ranked.fit>6)return ranked.map(r=>({...r,score:0}));
+    const {a}=GearRec.STATS,em=box.w*EM[screen].stat,w=em*a[lang].length;
+    if(lang==='en' || em<6 || ranked[0].id==='h' || GearRec.settle(ranked))return ranked;
+    const drawn=GearDraw.rank(image,{...box,x:box.x+.13*em,w,em},lang,'tag',ranked.filter(r=>r.id!=='h').map(({id})=>({id,text:GearRec.STATS[id][lang]})));
+    const id=GearDraw.settle(ranked,drawn,'');
+    // The drawing puts the name as far ahead as a reader that is sure of it.
+    return id?[{id,score:ranked[0].score+4},...ranked.filter(r=>r.id!==id)]:ranked;
+  }
+  async function readTag(image,box,screen,lang,known=''){
     const {id,ranked}=await GearRec.resolve(read,image,box,lang,'tag');
-    // Re-reads of a plaque under 15 pixels high repeat the same mistake.
-    if(id || lang!=='zh-TW' || !checked || box.h<15)return id;
-    return GearOCR.verifyTypeTag(image,box,ranked,names.tags) ||
-      GearOCR.verifyKantoTag(image,box,ranked,names.tags) ||
-      await GearRec.retryTag(read,image,box,ranked,tag=>{
-        const text=names.tags[tag]['zh-TW'];
-        return text.length>1 || GearOCR.oneGlyph(image,box,text);
-      });
+    return check(image,box,screen,lang,'tag',ranked,id,known);
   }
   // The title bars of a shrunken team screenshot can lie as far apart as the
   // headers of a feather screen cut at its sides. Team cards rule that out:
@@ -30,10 +50,12 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
     return team?null:feather;
   }
   // The patterns were taken from a few screenshots, so another size or
-  // compression can turn one caption into another. A caption the reader
-  // settles on wins.
-  async function crossCheck(image,box,lang,kind,id,ids){
-    return box && GearRec.settle(GearRec.wary((await read(image,box))(lang,kind,ids),box,kind)) || id;
+  // compression can turn one caption into another. The reader and the drawing
+  // check it, and either can overrule it.
+  async function crossCheck(image,box,lang,item,ids){
+    if(!box)return item.id;
+    const ranked=GearRec.wary((await read(image,box))(lang,'skill',ids),box,'skill');
+    return check(image,box,'team',lang,item.orange?'orange':'blue',ranked,GearRec.settle(ranked),item.id);
   }
   async function supplement(image,result){
     const mode=getMode();
@@ -46,8 +68,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
     const lines=GearOCR.lines(image);
     // A cropped single card can lose its mint header and still have readable effects.
     const strip=!result && image.height<image.width*.45 && lines.length<=3;
-    // An unclear feather effect is not read at all.
-    const detail=feather?feather.skills.map(box=>box.filled && box):comparison.length?comparison:
+    const detail=comparison.length?comparison:
       (strip || lines.some(b=>b.violet))?lines:lines.filter(b=>b.x<image.width*.23);
     // The right language's best caption scores far above any caption of another.
     async function language(boxes,kind='skill'){
@@ -107,13 +128,14 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         if(row.filled===false)card.stats[i]=null;
         if(!row.filled)continue;
         const rank=await read(image,row.value);
-        rows.push({i,rank,type:GearRec.settle((await read(image,row.name))(lang,'stat')),candidates:rank(digits,'value')});
+        rows.push({i,rank,names:await readStat(image,row.name,feather?'feather':'dialog',lang),candidates:rank(digits,'value')});
       }
       // The title is a name the player can change, so the stats tell the slot.
       // Rows left unclear may hold the main stat.
-      card.slot=GearRec.rankedSlot(rows,dialog.stats.every(row=>row.filled!==null));
-      for(const {i,rank,type} of rows){
-        const value=GearRec.settle(rank(digits,'value',GearRec.values(card.slot,type)||undefined));
+      const {slot,types}=GearRec.statRows(rows,dialog.stats.every(row=>row.filled!==null));
+      card.slot=slot;
+      for(const [n,{i,rank}] of rows.entries()){
+        const type=types[n],value=GearRec.settle(rank(digits,'value',GearRec.values(slot,type)||undefined));
         // A feather stat read only in part may come from a row that is
         // really empty, so it stays pending as a whole.
         card.stats[i]=feather && !(type && value)?{type:'',value:''}:{type,value};
@@ -121,9 +143,12 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       for(const [i,box] of dialog.tags.entries()){
         if(box.filled===false)card.tags[i]=null;
         if(!box.filled)continue;
-        card.tags[i]=await readTag(image,box,lang,!!feather);
+        card.tags[i]=await readTag(image,box,feather?'feather':'dialog',lang);
       }
+      for(const [i,box] of dialog.skills.entries())if(box.filled===false)card.skills[i]=null;
     }
+    // An unclear effect is not read at all.
+    const bars=dialog?dialog.skills.map(box=>box.filled && box):detail;
     for(const card of result.cards){
       if(card.full||templatesOnly)continue;
       for(const [i,stat] of card.stats.entries()){
@@ -141,9 +166,12 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         // compressed screenshots were another stat.
         if(!colour && stat.type==='s')stat.type='';
         // Duplicate icons can result from a near match between the two blue tiles.
-        if(!stat.type || card.stats.slice(0,i).some(prev=>prev?.type===stat.type)){
+        const twin=stat.type && card.stats.slice(0,i).find(prev=>prev?.type===stat.type);
+        if(!stat.type || twin){
           const type=GearOCR.statIcon(image,card.top,i);
           stat.type=type && !card.stats.some(other=>other!==stat && other?.type===type)?type:'';
+          // Either of the two can be the misread one.
+          if(twin)twin.type='';
         }
         // Special Defense follows Defense on pins. A pale shield can look
         // like the Sp. Atk spiral in a compressed image.
@@ -188,11 +216,11 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
         const item=card.skills[i];
         if(!item)continue;
         if(item.id && !card.full && !templatesOnly){
-          item.id=await crossCheck(image,GearOCR.rowBox(image,card.top,i),lang,'skill',item.id,
+          item.id=await crossCheck(image,GearOCR.rowBox(image,card.top,i),lang,item,
             Object.keys(names.skills).filter(id=>names.skills[id].isBest===item.orange));
         }
         if(item.id)continue;
-        const box=card.full?detail[i]:lines.find(b=>Math.abs(b.y+b.h/2-card.top-(84+i*48)*scale)<20*scale);
+        const box=card.full?bars[i]:lines.find(b=>Math.abs(b.y+b.h/2-card.top-(84+i*48)*scale)<20*scale);
         const row=!card.full && GearOCR.rowBox(image,card.top,i);
         const region=box || row;
         if(!region)continue;
@@ -212,26 +240,16 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
           const area=row || region;
           // The detected bar can omit pixels that are present in the OCR crop.
           // Conflicting templates must not authorise a retry.
-          let conflict=false;
           if(area!==region && (area.x!==region.x || area.y!==region.y || area.w!==region.w || area.h!==region.h || !!area.violet!==!!region.violet)){
             const fixed=GearOCR.lookupCaption(GearOCR.caption(image,area),bank.captions?.[lang]);
-            conflict=!!(fixed && pattern && pattern.id!==fixed.id);
-            if(fixed)pattern=conflict?null:fixed;
+            if(fixed)pattern=pattern && pattern.id!==fixed.id?null:fixed;
           }
           const ids=Object.keys(names.skills).filter(allowed);
           const resolved=await GearRec.resolve(read,image,area,lang,'skill',ids,pattern);
           ranked=resolved.ranked;
-          item.id=resolved.id;
-          if(!item.id && feather && lang==='zh-TW' && !orange && !region.violet &&
-             (!pattern || pattern.id===ranked[0].id)){
-            item.id=await GearRec.featherTier(read,image,area,ranked,names.skills,ids);
-            if(item.id)item.source='digit';
-          }
-          if(!item.id && lang==='zh-TW' && (!card.full || feather) && !region.violet && !conflict &&
-             (!pattern || pattern.id===ranked[0].id)){
-            item.id=GearOCR.verifyType(image,area,orange,ranked,names.skills);
-            if(item.id)item.source='glyph';
-          }
+          // A feather result without its headers still has the feather's bars.
+          const screen=!card.full?'team':feather || comparison.length || lines.some(b=>b.violet)?'feather':strip?'strip':'dialog';
+          item.id=check(image,area,screen,lang,region.violet?'violet':orange?'orange':'blue',ranked,resolved.id,'');
           // An orange effect is always the highest tier of its skill, so the
           // condition settles a percentage that is not visible. A blue effect
           // can be any lower tier: its tiers tie and it stays pending.
@@ -243,8 +261,7 @@ function createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode=()
       if(card.full||templatesOnly)continue;
       for(let i=0;i<3;i++){
         const box=GearOCR.tagBox(image,card.top,i);
-        if(card.tags[i])card.tags[i]=await crossCheck(image,box,lang,'tag',card.tags[i]);
-        else if(card.tags[i]==='')card.tags[i]=await readTag(image,box,lang,true);
+        if(card.tags[i]!==null)card.tags[i]=await readTag(image,box,'team',lang,card.tags[i]);
       }
     }
     return result;

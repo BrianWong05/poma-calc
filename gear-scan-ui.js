@@ -219,7 +219,7 @@ async function read(image,box,variant){
   return (lang,kind,ids)=>reader.rank(output.data,output.dims[1],lang,kind,ids);
 }
 function scanPanels(image,warn){
-  return createGearPipeline({GearScan,GearOCR,GearRec,names,bank,read,getMode:()=>$('ocr').value}).scanPanels(image,warn);
+  return createGearPipeline({GearScan,GearOCR,GearRec,GearDraw,names,bank,read,getMode:()=>$('ocr').value}).scanPanels(image,warn);
 }
 
 async function scan(files){

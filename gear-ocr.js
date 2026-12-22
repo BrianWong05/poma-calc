@@ -189,10 +189,11 @@ const GearOCR=(()=>{
     const ranked=Object.entries(iconColours).map(([id,ref])=>{
       const gap=rgb[2]-rgb[1];
       // Attack is a purer yellow than Defense: darkened, or with stronger
-      // colours, one can come as light as the other but keeps its hue.
-      const yellow=rgb[0]<rgb[1]*1.09;
+      // colours, one can come as light as the other but keeps its hue. With
+      // paler colours Attack comes closer to Defense's, but not as red.
+      const yellow=rgb[0]<rgb[1]*1.09,pure=rgb[0]<rgb[1]*1.02;
       const incompatible=(id==='s' && gap>24) || (id==='r' && gap<24) ||
-        (id==='a' && !yellow) || (id==='d' && yellow && gap<-80);
+        (id==='a' && !yellow) || (id==='d' && (yellow && gap<-80 || pure && gap<-66));
       return [id,incompatible?Infinity:Math.hypot(...rgb.map((v,i)=>v-ref[i]))];
     }).sort((a,b)=>a[1]-b[1]);
     // Sp. Atk is at most 16 bluer than it is green on clean screenshots, and
@@ -219,8 +220,7 @@ const GearOCR=(()=>{
   // The gear detail dialog has one layout: its fields sit at fixed offsets
   // from the first effect bar, in units of the bar's width. A filled stat row
   // is yellow and a filled tag is a white plaque; filled is null when a row
-  // is neither clearly filled nor clearly empty. The header above the first
-  // stat is not yellow, which tells the first bar from a later one.
+  // is neither clearly filled nor clearly empty.
   function dialog(image,bars){
     // The padlock right of a bar turns as cyan as the bar itself in some
     // colour conversions. A bar ends at the first column without cyan.
@@ -232,7 +232,9 @@ const GearOCR=(()=>{
       }
       return b.w;
     };
-    const w=Math.max(...bars.map(length)),left=Math.min(...bars.map(b=>b.x)),middle=bars[0].y+bars[0].h/2;
+    bars=bars.map(b=>({...b,w:length(b)}));
+    const w=Math.max(...bars.map(b=>b.w)),left=Math.min(...bars.map(b=>b.x));
+    let middle=bars[0].y+bars[0].h/2;
     const box=(from,to,offset,height)=>({x:Math.round(left+from*w),y:Math.round(middle+(offset-height/2)*w),
       w:Math.round((to-from)*w),h:Math.round(height*w)});
     const filled=({x,y,w,h},test)=>{
@@ -244,23 +246,38 @@ const GearOCR=(()=>{
       return count>w*h*.3?true:count<w*h*.05?false:null;
     };
     const yellow=(r,g,b)=>r>215&&g>195&&b<175&&r-b>55,white=(r,g,b)=>r>235&&g>235&&b>235;
+    const levels=({x,y,w,h},channel)=>{
+      const light=[];
+      for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)light.push(image.data[4*(j*image.width+i)+channel]);
+      return light.sort((a,b)=>a-b);
+    };
     // Lettering is far darker than its row. An edited picture can make a
     // plaque look unfilled, but an empty row has no lettering at all.
-    const lettered=({x,y,w,h})=>{
-      const light=[];
-      for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)light.push(image.data[4*(j*image.width+i)+1]);
-      const middle=light.slice().sort((a,b)=>a-b)[light.length>>1];
+    const lettered=area=>{
+      const light=levels(area,1),middle=light[light.length>>1];
       return light.filter(v=>v<middle-60).length>light.length*.015;
     };
     const plaque=area=>{
       const full=filled(area,white);
       return full===false && lettered(area)?null:full;
     };
+    // Where an effect row is empty, the panel seen between the bars shows.
+    const bare=area=>area.y+area.h<=image.height && [0,1,2].every(channel=>{
+      const gap=levels(box(0,1,-.065,.02),channel),panel=gap[gap.length>>1];
+      return levels(area,channel).filter(v=>Math.abs(v-panel)>12).length<area.w*area.h*.01;
+    });
     const tag=i=>box(.56,.98,-1.017+.129*i,.075),name=i=>box(.085,.5,-.4755+.1015*i,.07);
-    if(tag(0).y<0 || left+1.04*w>image.width)return null;
-    if(!filled(name(0),yellow) || filled(name(-1),yellow)!==false)return null;
+    // The header above the first stat is not yellow, which tells the first
+    // effect row from a later one. Its bar can be missed in an edited picture.
+    const first=()=>filled(name(0),yellow) && filled(name(-1),yellow)===false;
+    for(let i=bars.length;i<3 && !first();i++)middle-=.13*w;
+    if(!first() || tag(0).y<0 || left+1.04*w>image.width)return null;
     return {tags:[0,1,2].map(i=>({...tag(i),filled:plaque(tag(i))})),
-      stats:[0,1,2].map(i=>({name:name(i),value:box(.86,1.04,-.4755+.1015*i,.07),filled:filled(name(i),yellow)}))};
+      stats:[0,1,2].map(i=>({name:name(i),value:box(.86,1.04,-.4755+.1015*i,.07),filled:filled(name(i),yellow)})),
+      skills:[0,1,2].map(i=>{
+        const row=box(0,1,.13*i,.07),bar=bars.find(b=>Math.abs(b.y+b.h/2-middle-.13*i*w)<.04*w);
+        return bar?{...bar,filled:true}:{...row,filled:bare(row)?false:null};
+      })};
   }
   // The feather result screen shows the gear before a roll on the left and
   // after it on the right, under three section headers: tags, stats and
@@ -406,310 +423,7 @@ const GearOCR=(()=>{
       }),
     };
   }
-  const glyphs=typeof module!=='undefined'?require('./data/gear-glyphs'):gearGlyphs;
-  const tagGlyphs=typeof module!=='undefined'?require('./data/gear-tag-glyphs'):gearTagGlyphs;
-  // Ink that varies less than this (standard deviation, 0-255 scale) is
-  // background, not a letter.
-  const INK_SPREAD=15;
   const inside=(image,{x,y,w,h})=>x>=0 && y>=0 && x+w<=image.width && y+h<=image.height;
-  // Mean-centred reference pixels and their vector length, for correlation.
-  const references={};
-  function reference(letter,size){
-    const key=letter+size;
-    if(!references[key]){
-      const ref=Array.from(glyphs[letter][size],c=>parseInt(c,16));
-      const mean=ref.reduce((a,b)=>a+b)/ref.length;
-      const values=ref.map(v=>v-mean);
-      references[key]={values,norm:Math.sqrt(values.reduce((a,b)=>a+b*b,0))};
-    }
-    return references[key];
-  }
-  // Compare the first glyph of a centred Traditional Chinese type caption.
-  // Colour separation removes the white outline around orange lettering.
-  function glyphScores(image,box,orange){
-    const {x,y,w,h}=box;
-    const size=Math.round(w*20/442);
-    if(size<7 || size>14 || !inside(image,box))return [];
-    const ink=(i,j)=>{
-      const k=4*((y+j)*image.width+x+i);
-      return Math.max(0,orange?image.data[k]-image.data[k+1]-12:image.data[k]-95);
-    };
-    let left=Math.ceil(w*.06);
-    for(;left<w*.32;left++){
-      let count=0;
-      for(let j=1;j<h-2;j++)if(ink(left,j)>35)count++;
-      if(count>=2)break;
-    }
-    if(left>=w*.32)return [];
-    const scores=[];
-    for(const letter of Object.keys(glyphs)){
-      const {values:ref,norm}=reference(letter,size),n=ref.length;
-      let best=0;
-      for(let dx=-1;dx<=1;dx+=.5)for(let dy=1;dy+size<h;dy+=.5){
-        let sum=0,sq=0,dot=0;
-        for(let i=0;i<n;i++){
-          // Half-pixel alignment compensates for resampling in small screenshots.
-          const u=left+dx+i%size,t=dy+Math.floor(i/size);
-          const a=Math.floor(u),b=Math.floor(t),c=Math.ceil(u),d=Math.ceil(t);
-          const v=(ink(a,b)+ink(a,d)+ink(c,b)+ink(c,d))/4;
-          sum+=v;sq+=v*v;dot+=v*ref[i];
-        }
-        const variance=sq-sum*sum/n;
-        if(variance>n*INK_SPREAD**2)best=Math.max(best,dot/(norm*Math.sqrt(variance)));
-      }
-      scores.push({letter,score:best});
-    }
-    return scores.sort((a,b)=>b.score-a.score);
-  }
-  // Mean ink of n x n blocks over a box whose edges may fall between pixels.
-  // Each pixel counts by the share of it inside the block, so a glyph
-  // smaller than n pixels still fills every block.
-  function blocks(ink,left,top,width,height,n){
-    const values=new Float32Array(n*n);
-    for(let j=0;j<n;j++){
-      const y0=top+j*height/n,y1=top+(j+1)*height/n;
-      for(let i=0;i<n;i++){
-        const x0=left+i*width/n,x1=left+(i+1)*width/n;
-        let sum=0;
-        for(let v=Math.floor(y0);v<y1;v++){
-          const share=Math.min(v+1,y1)-Math.max(v,y0);
-          for(let u=Math.floor(x0);u<x1;u++)sum+=share*(Math.min(u+1,x1)-Math.max(u,x0))*ink(u,v);
-        }
-        values[j*n+i]=sum/((x1-x0)*(y1-y0));
-      }
-    }
-    return values;
-  }
-  // Large skill bars and white tag plaques have opposite contrast.
-  // Isolate the first character, average it into 14x14 blocks and compare it
-  // with the same reference set. Use this for skill bars and tags. Returns
-  // the correlation with letter and the best one with any other type glyph,
-  // or null where no single square glyph is found.
-  function glyphMatch(image,box,tag,letter,orange){
-    const {x,y,w,h}=box;
-    // Plaques from 16 px and bars from 20 px were measured (see below).
-    // Smaller plaques stay pending; smaller skill bars are left to the
-    // sliding comparison in glyphScores.
-    if(h<(tag?16:20) || !inside(image,box))return null;
-    // Lettering is dark on white plaques and light on blue bars. Orange
-    // lettering has a white outline, which colour separation removes. Above
-    // 45 counts as lettering rather than background or blur.
-    const ink=(i,j)=>{
-      const k=4*((y+j)*image.width+x+i);
-      return Math.max(0,tag?210-image.data[k]:orange?image.data[k]-image.data[k+1]-12:image.data[k]-120);
-    };
-    // Skip the top and bottom edges of the plaque or bar.
-    const above=Math.floor(h*.1),below=h*.91;
-    const marked=i=>{
-      for(let j=above;j<below;j++)if(ink(i,j)>45)return true;
-      return false;
-    };
-    // A one-glyph tag sits in the middle half of its plaque, clear of the
-    // plaque's edges. A skill caption can start right after the bar's light
-    // left edge, so scanning begins at the first empty column after that
-    // edge: starting further in could skip the first glyph and read the
-    // second, as in 玉蟲領域時.
-    let start=Math.round(w*.25);
-    const end=w-Math.round(w*(tag?.25:.09));
-    if(!tag){
-      start=0;
-      while(start<w*.03 && marked(start))start++;
-      if(start>=w*.03)return null;
-    }
-    let left=w,right=0,top=h,bottom=0;
-    for(let j=above;j<below;j++)for(let i=start;i<end;i++){
-      if(ink(i,j)<=45)continue;
-      left=Math.min(left,i);right=Math.max(right,i+1);
-      top=Math.min(top,j);bottom=Math.max(bottom,j+1);
-    }
-    // Glyphs are square and fill about half the height. A tag must be a
-    // single glyph; a skill's first glyph is followed by the rest of its
-    // caption, at least six glyphs long and starting in the left third.
-    const height=bottom-top,width=tag?right-left:height;
-    if(height<h*.42 || height>h*.75 || width<height*.8 || width>height*1.2 ||
-       (!tag && (left>w*.32 || right-left<height*6)))return null;
-    // A resize can spread a stroke over two rows and leave the outer one
-    // too faint to count, which shifts every block by a pixel. Move each
-    // edge out by the share of the strongest ink found in the last row or
-    // column and the one beyond it, so the box keeps the same place on the
-    // glyph whatever the size.
-    let peak=0;
-    for(let j=top;j<bottom;j++)for(let i=left;i<Math.min(right,left+width);i++)peak=Math.max(peak,ink(i,j));
-    const column=i=>{
-      if(i<start || i>=end)return 0;
-      let most=0;
-      for(let j=top;j<bottom;j++)most=Math.max(most,ink(i,j));
-      return Math.min(1,most/peak);
-    };
-    const row=j=>{
-      if(j<above || j>=below)return 0;
-      let most=0;
-      for(let i=left;i<right;i++)most=Math.max(most,ink(i,j));
-      return Math.min(1,most/peak);
-    };
-    const x0=left+1-column(left)-column(left-1),y0=top+1-row(top)-row(top-1);
-    const size=bottom-1+row(bottom-1)+row(bottom)-y0;
-    // A skill's first glyph is taken as square: the next one follows it.
-    const across=tag?right-1+column(right-1)+column(right)-x0:size;
-    const values=blocks(ink,x0,y0,across,size,14);
-    const mean=values.reduce((a,b)=>a+b)/196;
-    const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
-    if(!(norm>=Math.sqrt(196)*INK_SPREAD))return null;
-    let target=0,other=0;
-    for(const key of Object.keys(glyphs)){
-      const ref=reference(key,14);
-      let dot=0;
-      for(let i=0;i<196;i++)dot+=(values[i]-mean)*ref.values[i];
-      const score=dot/(norm*ref.norm);
-      if(key===letter)target=score;
-      else other=Math.max(other,score);
-    }
-    return {target,other};
-  }
-  // For single-character tags check the OCR leader against all type glyphs.
-  function matchesGlyph(image,box,tag,letter,lead,orange=false){
-    const match=glyphMatch(image,box,tag,letter,orange);
-    if(!match)return false;
-    const {target,other}=match;
-    // Measured on the tuning screenshots (feather screens and team cards),
-    // each also resized to several widths (410 to 1170 px and 400 to 540
-    // px). 216 蟲 plaques (23 screenshots, 16 to 54 px high) scored .58-.73
-    // as 蟲 and .17 or more above the next glyph; 2399 other one-glyph
-    // plaques scored at most .63 as 蟲 and never had it as the best match.
-    // 30 blue 蟲 bars (20 to 60 px high) scored .58 or more and .16 or more
-    // above the next glyph; where 蟲 was the best match on 442 other blue
-    // bars it led by .02 at most. Orange 蟲 bars led by only .15-.28 and
-    // other orange bars had 蟲 ahead by up to .11, too close to tell apart,
-    // so orange captions take the general rule below. Under it no other
-    // glyph on 3806 blue and 2586 orange bars scored above .61 or led by
-    // more than .08.
-    if(letter==='蟲' && !orange && target>=.55 && target-other>=.16)return true;
-    // Feather plaques can lose fine strokes. Require a larger separation
-    // from every competing shape and a clear OCR lead in this case.
-    return lead>=2 && target>=.68 && target-other>=.30;
-  }
-  function verifyTypeTag(image,box,ranked,tags){
-    if(ranked.length<2 || ranked.clipped)return '';
-    const lead=ranked[0].score-ranked[1].score;
-    const id=ranked[0].id,letter=tags[id]['zh-TW'];
-    if(glyphs[letter] && matchesGlyph(image,box,true,letter,lead))return id;
-    // On plaques about 20 px high the OCR can rank 電 up to .7 ahead of a
-    // real 蟲. The 蟲 check does not rest on the OCR's lead, so it may
-    // also settle 蟲 from close behind the first reading.
-    const bug=ranked.find(r=>tags[r.id]['zh-TW']==='蟲');
-    if(!bug || ranked[0].score-bug.score>=1)return '';
-    return matchesGlyph(image,box,true,'蟲',0)?bug.id:'';
-  }
-  // Whether a plaque shows one square glyph that looks more like letter
-  // than like any other type glyph. This is no proof of the letter. It
-  // rules out a longer tag the OCR read as one glyph, and a glyph that
-  // plainly looks like another.
-  function oneGlyph(image,box,letter){
-    const match=glyphMatch(image,box,true,letter);
-    return !!match && match.target>match.other;
-  }
-  // On feather screens the OCR ranks 關都 first but leaves it pending,
-  // because 城都, which differs only in the first glyph, stays close behind.
-  // Averaged into 7x7 blocks, the first glyph of the caption tells the two
-  // apart: at that scale the parts of the glyph decide (the two posts of 門
-  // against 土 beside 成), not the details where the game's font differs
-  // from the reference font. It does not tell 關 or 城 from other glyphs.
-  const kantoRefs=['關','城'].map(letter=>{
-    const ref=Array.from(tagGlyphs[letter],c=>parseInt(c,16));
-    const mean=ref.reduce((a,b)=>a+b)/49,values=ref.map(v=>v-mean);
-    return {values,norm:Math.sqrt(values.reduce((a,b)=>a+b*b,0))};
-  });
-  // Correlation of the first glyph on a white plaque with 關 and with 城.
-  function kantoScores(image,box){
-    const {x,y,w,h}=box;
-    // Plaques under 16 px have not been checked and are left pending.
-    if(h<16 || !inside(image,box))return null;
-    const ink=(i,j)=>Math.max(0,210-image.data[4*((y+j)*image.width+x+i)]);
-    // The caption sits in the middle half, clear of the icon and the
-    // plaque's edges.
-    const above=Math.floor(h*.1),below=h*.91,start=Math.round(w*.25),end=w-start;
-    let left=w,right=0,top=h,bottom=0;
-    for(let j=above;j<below;j++)for(let i=start;i<end;i++){
-      if(ink(i,j)<=45)continue;
-      left=Math.min(left,i);right=Math.max(right,i+1);
-      top=Math.min(top,j);bottom=Math.max(bottom,j+1);
-    }
-    // Two square glyphs side by side, not cut by the scanned area.
-    const height=bottom-top,span=right-left;
-    if(height<h*.42 || height>h*.75 || span<height*1.8 || span>height*2.5 ||
-       left===start || right===end)return null;
-    // The glyphs part at the column with the least ink near the middle, and
-    // the first one ends at the last marked column before it. A single
-    // faint pixel in a one-column gap must not count as the first glyph:
-    // at 740 px that widened 關 by two columns and it scored as 城.
-    let gap=0,least=Infinity;
-    for(let i=Math.round(left+span/2-height/4);i<=Math.round(left+span/2+height/4);i++){
-      let sum=0;
-      for(let j=top;j<bottom;j++)sum+=ink(i,j);
-      if(sum<least){least=sum;gap=i;}
-    }
-    let width=gap-left;
-    const marked=i=>{
-      for(let j=top;j<bottom;j++)if(ink(i,j)>45)return true;
-      return false;
-    };
-    while(width>1 && !marked(left+width-1))width--;
-    const values=new Float32Array(49);
-    for(let j=0;j<7;j++)for(let i=0;i<7;i++){
-      let count=0,sum=0;
-      for(let v=Math.round(j*height/7);v<Math.round((j+1)*height/7);v++)
-        for(let u=Math.round(i*width/7);u<Math.round((i+1)*width/7);u++){
-          sum+=ink(left+u,top+v);count++;
-        }
-      values[j*7+i]=sum/count;
-    }
-    const mean=values.reduce((a,b)=>a+b)/49;
-    const norm=Math.sqrt(values.reduce((a,b)=>a+(b-mean)**2,0));
-    if(!(norm>=7*INK_SPREAD))return null;
-    return kantoRefs.map(ref=>{
-      let dot=0;
-      for(let i=0;i<49;i++)dot+=(values[i]-mean)*ref.values[i];
-      return dot/(norm*ref.norm);
-    });
-  }
-  // Settle 關都 when the OCR's only close rival is 城都 and the first glyph
-  // is 關. Other tags are ruled out by the OCR itself: they trail by its
-  // settle margin of 4. A blurred 關 can look like 城 but no 城 has looked
-  // like 關, so 城都 is left to the OCR, which settled it on every
-  // screenshot seen.
-  function verifyKantoTag(image,box,ranked,tags){
-    if(ranked.length<3 || ranked.clipped || ranked[0].score-ranked[1].score<.25 ||
-       ranked[0].score-ranked[2].score<4)return '';
-    if(tags[ranked[0].id]['zh-TW']!=='關都' || tags[ranked[1].id]['zh-TW']!=='城都')return '';
-    const scores=kantoScores(image,box);
-    // Measured on the tuning screenshots, each also resized to several
-    // widths (feather screens 410 to 1170 px, team cards 400 to 540 px),
-    // with every edge of the box also moved in by up to 2 px. On plaques
-    // at least 32 px high all 關 (70 plaques) passed at .66 or more, and no
-    // 城 (103 plaques) scored above .17 as 關. On plaques 16 to 28 px high
-    // 196 of 216 關 passed with the box as found; the rest (17 px feather,
-    // 16 to 21 px team card) stayed pending. No 城 (276 plaques) scored
-    // above .23 as 關 or came within .27 of its score as 城. None of these
-    // copies had plaques 29 to 31 px high. A 關 blurred by enlarging a
-    // smaller screenshot can score far lower; it is then left pending.
-    return scores && scores[0]>=.5 && scores[0]-scores[1]>=.25?ranked[0].id:'';
-  }
-  function verifyType(image,box,orange,ranked,skills){
-    if(ranked.length<2 || ranked.clipped || ranked.tiers ||
-       ranked[0].score-ranked[1].score<.25)return '';
-    const text=skills[ranked[0].id]['zh-TW'];
-    if(!glyphs[text[0]] || !text.startsWith('屬性',1))return '';
-    // A leading glyph cannot establish the rest of the caption or its tier.
-    for(const candidate of ranked.slice(1)){
-      if(ranked[0].score-candidate.score>=4)break;
-      const alt=skills[candidate.id]['zh-TW'];
-      if(!glyphs[alt[0]] || alt[0]===text[0] || alt.slice(1)!==text.slice(1))return '';
-    }
-    if(matchesGlyph(image,box,false,text[0],ranked[0].score-ranked[1].score,orange))return ranked[0].id;
-    const [best,next]=glyphScores(image,box,orange);
-    return best?.letter===text[0] && best.score>=.78 && best.score-next.score>=.15
-      ? ranked[0].id : '';
-  }
-  return {verifyTypeTag,oneGlyph,verifyKantoTag,verifyType,orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
+  return {orange,statIcon,comparisonRows,caption,lookupCaption,rowBox,tagBox,valueBox,dialog,feather,lines};
 })();
 if(typeof module!=='undefined')module.exports=GearOCR;
