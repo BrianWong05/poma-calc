@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
       const errors = [];
       const open = async () => {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-        await ctx.route('https://**', route => route.abort());
+        await ctx.route('https://**/*', route => route.abort());
         const p = await ctx.newPage();
         p.setDefaultTimeout(6000);
         p.on('pageerror', e => errors.push(e.message));
@@ -69,6 +69,16 @@ const server = http.createServer((req, res) => {
       });
       assert.ok(sizes[0] > sizes[1] + 5000, 'portraits drawn: ' + sizes);
       assert.equal(await p.locator('#share-menu').getByText('A/B 比較圖片').count(), 0);
+
+      // A foe action names whom it hits: everyone, nobody, or the first pair still standing when the chosen one has fainted.
+      assert.deepEqual(await p.evaluate(() => {
+        const team = [0, 1, 2].map(i => blankSlot(Object.keys(PAIRS)[i]));
+        const note = (key, more, ...before) => {
+          const plan = { ...S, leader: 'blue', team, actions: [...before, { slot: 1, foe: 'center', key, ...more }] };
+          return resultSummary(plan, runPlan(plan)).steps.at(-1).note;
+        };
+        return [note('惡之波動'), note('岩崩'), note('力量強化Ｇ'), note('拍組惡之衝擊'), note('拍組惡之衝擊', { all: false }), note('惡之波動', {}, { slot: 1, key: M.FAINT.key })];
+      }), ['打我方中央', '打我方全體', '', '打我方全體', '打我方中央', '打我方左']);
 
       // A/B image: plan B adds one more action.
       await click(p, 'A/B 比較');

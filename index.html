@@ -652,7 +652,7 @@ button.hex:focus-visible::before { inset: 4px; }
 const E = window.GymEngine, G = window.GYM5, PAIRS = window.PAIRS || {}, M = window.CalcModel;
 const POS = M.POS, POS_ZH = { left: '左', center: '中央', right: '右' }, SLOT_ZH = ['左', '中央', '右'];
 const MODE_ZH = { gym: '道館對戰', challenge: '傷害挑戰', sparring: '激鬥訓練', tower: '帕希歐塔' };
-const fmt = n => Math.round(n).toLocaleString('en-US');
+const fmt = n => (Math.round(n) + 0).toLocaleString('en-US');   // + 0：-0 變成 0，不寫「-0」
 const wan = n => (n >= 1e8 ? (n / 1e8).toFixed(2) + ' 億' : n >= 1e4 ? (n / 1e4).toFixed(1) + ' 萬' : fmt(n));
 const sgn = v => (v > 0 ? '+' : '') + v;
 const pct = x => (x * 100).toFixed(1) + '%';
@@ -1063,7 +1063,9 @@ function resultSummary(d, R) {
     team: teamSummary(d),
     steps: R.steps.map((s, i) => {
       const a = s.action, hits = POS.filter(p => s.hits[p]);
-      const target = s.foe ? (s.all ? '打我方全體' : '打我方' + SLOT_ZH[a.slot]) : hits.length ? '打' + hits.map(p => POS_ZH[p]).join('、') : '';
+      // 對手的招式：有的打全體，有的不打我方；指定的那一格瀕死時，和引擎一樣改打最前面還在場的
+      const aimed = s.foe && (s.all || s.opt?.aim === 'all' ? '全體' : s.opt?.aim ? SLOT_ZH[s.alive[a.slot] ? a.slot : s.alive.indexOf(true)] : '');
+      const target = s.foe ? (aimed ? '打我方' + aimed : '') : hits.length ? '打' + hits.map(p => POS_ZH[p]).join('、') : '';
       // 沒有傷害時寫出原因（和行動卡片一樣用引擎的 zero）
       const zero = new Set(hits.map(p => s.hits[p].zero).filter(Boolean));
       // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；沒有對象的（對手的招式、變化招式）看勾選，而且要這時有勾選框（下雨時必中的就沒有）

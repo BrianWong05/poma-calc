@@ -268,10 +268,11 @@
       enemyStart[p] = { hpPct: challenge ? (p === 'center' || challenge.count === 3 ? 100 : 0) : (f.present === false ? 0 : (f.hpPct ?? 100)), stages: { def: 0, spd: 0 }, status: [] };
     }
     const seed = (Number(ctx.config?.randomSeed) || 0) >>> 0;
-    // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放
+    // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放。
+    // 場地的持續秒數不看從模擬器帶過來的設定：設得比一筆行動還短，領域、天氣、鬥陣會在那一筆的動畫裡就結束
     const st = E.createBattle({
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), fieldSec: E.DEFAULT_CONFIG.fieldSec, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
     // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
     // 上限不看從模擬器帶過來的「計量槽上限」設定：這一頁看不到也改不了它
@@ -469,7 +470,7 @@
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         repick, lost: lostText, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
         // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
-        redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
+        redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: E.snapshot(st), fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
     }
     st.cfg.critAssume = critDefault;
 

@@ -411,6 +411,7 @@ t('禁止替換、無法閃避：開場和逐筆都能設，規則「異常／�
   assert.ok(r.steps[1].warn.includes('大岩蛇無法閃避：「沒命中」對它不算，照樣命中'), r.steps[1].warn.join('｜'));
   const actor = one({ rules: [], actions: [{ ...punch, actor: { restrained: true } }, punch, punch, punch, punch, punch] });
   assert.deepStrictEqual(actor.steps.map(s => s.beforeActor.states), [[], ['restrained'], ['restrained'], ['restrained'], ['restrained'], []]);
+  assert.deepStrictEqual(actor.steps.map(s => s.after.units[1].states), [['restrained'], ['restrained'], ['restrained'], ['restrained'], [], []]);   // 狀態時間軸照這個列
 });
 
 t('計量槽加速可在開場設定、逐招解除或重新開啟', () => {
@@ -1265,6 +1266,15 @@ t('對手行動：我方的異常狀態妨害賦予無效狀態不會因為對�
   assert.deepStrictEqual([last([foe]), last([{ slot: 0, key: 'm12160' }, foe, foe])], [[false, ['flinch']], [true, []]]);
 });
 
+t('對手行動：我方場地的異常狀態防禦、異常狀態反彈狀態不會因為前面的行動而結束', () => {
+  const heat = { slot: 0, foe: 'center', key: '熱風' };   // 夏伯：我方全體灼傷（當作發生）
+  const burned = (id, acts) => runWith(id, acts, { leader: 'blaine', team: [{ pairId: id }, { pairId: KORRINA }, null], config: { chanceAssume: 'apply' } }).steps.at(-1).after.units.slice(0, 2).map(u => u.status.map(s => s.k));
+  for (const [id, key] of [['10178000000', 'm11780'], ['10246000000', 'm12460']]) {   // 莉拉（防禦）、彼特（反彈）
+    assert.deepStrictEqual(burned(id, [heat]), [['burn'], ['burn']], id);
+    assert.deepStrictEqual(burned(id, [{ slot: 0, key }, { slot: 1, key: 'm6185', target: 'center' }, heat, heat]), [[], []], id);
+  }
+});
+
 t('對手行動可以勾沒命中：發動「對手攻擊失敗時」的效果；必中的招式、拍組招式、訓練家招式不給勾', () => {
   const id = '10318000000', kick = { slot: 0, key: 'm' + require(`../data/pairs/${id}.js`).moves.find(m => m.cat === 'phys' && m.group === 'move').id, target: 'center' };   // 克拉韋爾：下次物理招式威力增強 +2
   const grid = [require(`../data/pairs/${id}.js`).grid.find(c => c.name === '對手失敗時賦予物理增強(２)９').cell], foe = { slot: 0, foe: 'left', key: '咬住' };
@@ -1521,6 +1531,21 @@ t('改打別隻：選的對手不在場或已經倒下時說出實際打的那�
   const drawn = spin({ randomAssume: 'roll' }).map(s => [Object.keys(s.hits).length, s.redirect?.to]);
   assert.ok(drawn.some(([n]) => n === 2) && drawn.some(([n]) => n === 1));
   for (const [n, to] of drawn) assert.strictEqual(to, n === 1 ? 'left' : undefined);
+});
+
+t('時間不走：每一筆之後列出的狀態，和下一筆出招前的一樣（一筆行動超過 16 秒，對手的畏縮也不會列成解除）', () => {
+  const id = '10019900000', team = [{ pairId: id }, { pairId: BEA }, { pairId: KORRINA }];   // 小悠（冠軍）的斷崖之劍・紅：畏縮；可爾妮的波導彈・神氣：約 20 秒
+  const { steps } = runWith(id, [{ slot: 0, key: 'm6109', target: 'center' }, { slot: 2, key: 'm6185', target: 'center' }, { slot: 1, key: CROSS }], { team });
+  assert.deepStrictEqual(steps.slice(1).map(s => s.beforeFoes.center.status), [['flinch'], ['flinch']]);
+  assert.deepStrictEqual(steps.map(s => s.after.enemies.center.status), [['flinch'], ['flinch'], ['flinch']]);
+});
+
+t('時間不走：場地效果的持續秒數照預設，不看從模擬器帶過來的設定（這一頁看不到也改不了）', () => {
+  const id = '10019900000', team = [{ pairId: id }, { pairId: BEA }, null];   // 小悠（冠軍）的豐緣的熱情：豐緣鬥陣（物理）
+  const dmg = (acts, config) => runWith(id, [...acts, { slot: 1, key: 'm223', target: 'center' }], { team, config }).steps.at(-1).dmg;
+  const passion = [{ slot: 0, key: 'm8206' }], plain = dmg(passion, {});
+  assert.ok(plain > dmg([], {}));
+  assert.deepStrictEqual([5, 10, 300].map(fieldSec => dmg(passion, { fieldSec })), [plain, plain, plain]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

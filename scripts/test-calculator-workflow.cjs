@@ -14,7 +14,7 @@ const { pathToFileURL } = require('node:url');
         console.log(e.message);
       });
       p.setDefaultTimeout(4000);
-      await p.route('https://**', (r) => r.abort());
+      await p.route('https://**/*', (r) => r.abort());
       const go = (file) => p.goto(pathToFileURL(file + '.html').href);
       const click = (name) => p.getByRole('button', { name, exact: true }).click();
       const count = async (n) => assert.equal(await p.locator('.act').count(), n);

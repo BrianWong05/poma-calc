@@ -3075,7 +3075,7 @@
       field: deep(state.field),
       units: state.units.map(u => u && { ko: u.ko, stages: { ...u.stages }, upNext: { ...u.upNext }, critNext: u.critNext, seNext: u.seNext, freeNext: u.freeNext, mega: u.mega,
         status: usLive(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })),
-        nullified: u.nullUntil > state.t }),
+        states: liveStates(u, state.t), nullified: u.nullUntil > state.t }),
       enemies: Object.fromEntries(Object.entries(state.enemies).map(([k, e]) => [k, {
         hp: e.hp, ko: e.ko, stages: { ...e.stages }, rebuff: { ...e.rebuff },
         status: liveStatus(e, state.t), states: liveStates(e, state.t),

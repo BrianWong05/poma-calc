@@ -11,7 +11,7 @@ const { pathToFileURL } = require('node:url');
       p.setDefaultTimeout(4000);
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
-      await p.route('https://**', route => route.abort());
+      await p.route('https://**/*', route => route.abort());
       await p.goto(pathToFileURL('index.html').href);
       const click = name => p.getByRole('button', { name, exact: true }).click();
       if (width < 960) await click('行動計算');
@@ -61,6 +61,11 @@ const { pathToFileURL } = require('node:url');
       assert.match(await box.innerText(), /拍組倒數/);
       // Phones scroll the page, not a box behind the sticky action bar.
       if (width < 640) assert.equal(await box.locator('.opt-list').evaluate(e => getComputedStyle(e).maxHeight), 'none');
+      // A picked tile that adds no damage contributes 0, not -0.
+      await p.evaluate(() => { const t = S.team[1]; t.grid = [PAIRS[t.pairId].grid.find(c => c.stat === 'hp').cell]; render(); });
+      await run('石盤收益');
+      assert.match(await box.innerText(), /此格貢獻 0/);
+      assert.doesNotMatch(await box.innerText(), /-0(?![\d.])/);
       // Applying gear right after typing the extra speed keeps the typed speed.
       await run('裝備推薦');
       await p.evaluate(() => { const t = S.team[optimizerSlot]; t.extra = { ...t.extra, spe: 123 }; });

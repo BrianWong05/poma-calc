@@ -11120,4 +11120,37 @@ t('古茲馬（鎧甲）「命中率提升無效」：命中率不會提高，�
   assert.deepStrictEqual([tile.effect.noRaise, tile.encoded], [['acc'], true]);
 });
 
+t('美極套裝小銀「命中時閃避率提升９」：連續攻擊的每一擊各提高一次，青木（度假服）也算 3 次', () => {
+  const SILVER = '10133100000', MATE = '10304400000';   // 青木（度假服）「我方能力↑時賦予拍組招式增強(１)9」：每提高一次，下次拍組招式威力增強 +1
+  const run = moveId => {
+    const st = squad([SILVER, MATE], { grid: cellsOf(SILVER, '命中時閃避率提升９') }), u = st.units[0], was = u.upNext.sync;
+    u.open[moveId] = true;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return [u.stages.eva, u.upNext.sync - was];
+  };
+  assert.deepStrictEqual([813, 6022].map(run), [[3, 3], [3, 3]]);   // 三旋擊、三旋擊・碎
+});
+
+t('snapshot：我方的禁止替換和對手一樣列在 states，解除後就沒有', () => {
+  const ARVEN = '10317000000', st = squad([ARVEN]), u = st.units[0];   // 派帕「重振旗鼓之緊咬不放」：對手和自己都變成禁止替換
+  u.hasUsedMove = true;
+  const states = () => { const s = E.act(st, { slot: 0, kind: 'move', moveId: 6072, target: 'center' }).after; return [s.units[0].states, s.enemies.center.states]; };
+  assert.deepStrictEqual(E.snapshot(st).units[0].states, []);
+  assert.deepStrictEqual(states(), [['restrained'], ['restrained']]);
+  u.states.restrained.acts = 0;
+  assert.deepStrictEqual(E.snapshot(st).units[0].states, []);
+});
+
+t('對手的異常／妨害解除後，無效化的秒數照設定，從解除的那一刻算起', () => {
+  for (const nullSec of [48, 20]) {
+    const st = squad(['10090000000']), e = st.enemies.center, end = st.t + 1;
+    st.cfg.nullSec = nullSec;
+    e.status.flinch = { until: end, acts: Infinity };
+    st.t += 5;
+    trainerMove(st, realPair('10090000000').moves.find(m => m.group === 'trainer').id);
+    assert.strictEqual(e.nullUntil, end + nullSec);
+    assert.deepStrictEqual([end + nullSec - 0.1, end + nullSec].map(t => { st.t = t; return E.snapshot(st).enemies.center.nullified; }), [true, false]);
+  }
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
