@@ -497,6 +497,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .stage-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; flex-basis: 100%; font-size: var(--text-sm); color: var(--color-muted); }
 .stage-summary span { padding: .125rem .5rem; border-radius: var(--radius-pill); background: var(--color-fill); }
 .stage-summary .ignored { color: var(--color-muted); }
+.stage-summary .field { color: var(--color-ink); }
 .up { color: var(--color-accent); }
 .down { color: var(--color-warn); }
 .grip { display: grid; place-items: center; width: 2rem; min-height: var(--ctl-h); font-size: 1.4rem; color: var(--color-muted); cursor: grab; touch-action: none; user-select: none; }
@@ -1818,18 +1819,31 @@ const stageLabels = { atk: '攻擊', spa: '特攻', def: '防禦', spd: '特防'
 const foeStatIcon = (key, n) => statusIcon(`${key}-${n > 0 || key === 'crit' ? 'raise' : 'lower'}`);
 const stageOptions = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => [min + i, sgn(min + i)]);
 const foeStatRange = (foe, key) => key === 'crit' ? [0, 3] : [key === 'def' && foe.defDropImmune ? 0 : -6, 6];
+// 天氣、場地、領域、鬥陣的名稱：「出招前」和狀態時間軸共用
+function fieldLabels(field) {
+  const [type, ex] = field.zone.split('+');
+  return [M.WEATHER[field.weather], M.TERRAIN[field.terrain],
+    type !== 'none' && (ex ? 'EX ' : '') + E.TYPE_ZH[type] + '領域',
+    ...field.circles.map(c => c.region + M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level)].filter(t => t && t !== '無');
+}
+const BREAKS = { brkPhys: '物理爆擊狀態', brkSpec: '特殊爆擊狀態' };
 function stageSummary(stages) {
   if (!stages) return null;
-  const chips = [];
+  const chips = fieldLabels(stages.field).map(t => h('span', { class: 'field' }, t));
   // why：要害或招式效果讓公式沒算這個階段，照列但改成灰色並註明
   function add(who, label, n, why) {
-    if (n) chips.push(h('span', { class: why ? 'ignored' : n < 0 ? 'down' : 'up' }, who + ' ' + label + (n < 0 ? ' ↓' : ' ↑') + Math.abs(n) + (why ? ` ${why}不計` : '')));
+    if (n === true) chips.push(h('span', { class: 'down' }, who + ' ' + label));   // 爆擊、異常、妨害等狀態沒有階段
+    else if (n) chips.push(h('span', { class: why ? 'ignored' : n < 0 ? 'down' : 'up' }, who + ' ' + label + (n < 0 ? ' ↓' : ' ↑') + Math.abs(n) + (why ? ` ${why}不計` : '')));
   }
   for (const [key, label] of Object.entries(stageLabels)) add('我方', label, stages.actor[key], stages.ignored.actor[key]);
+  const conditions = list => list.map(k => ({ label: E.STATUS_ZH[k] || E.OTHER_STATES[k], n: true }));
+  for (const { label, n } of conditions(stages.actor.status)) add('我方', label, n);
   const foes = Object.keys(stages.foes);
   const lines = foes.flatMap(p => [
     ...Object.entries(stageLabels).map(([key, label]) => ({ p, label, n: stages.foes[p][key], why: stages.ignored.foes[p]?.[key] })),
-    ...Object.entries(stages.foes[p].rebuff).map(([type, n]) => ({ p, label: E.TYPE_ZH[type] + '抵抗', n }))]);
+    ...Object.entries(stages.foes[p].rebuff).map(([type, n]) => ({ p, label: E.TYPE_ZH[type] + '抵抗', n })),
+    ...Object.entries(BREAKS).map(([key, label]) => ({ p, label, n: stages.foes[p][key] })),
+    ...conditions(stages.foes[p].status).map(x => ({ p, ...x }))]);
   // 場上每一隻對手都一樣的只寫一個「對手全體」
   for (const { p, label, n, why } of lines) {
     const all = foes.length > 1 && lines.filter(x => x.label === label && x.n === n && x.why === why).length === foes.length;
@@ -2408,8 +2422,8 @@ function timeline(R) {
       for (const [type, n] of Object.entries(state.rebuff || {})) {
         if (n) result[name + '・' + E.TYPE_ZH[type] + '抵抗'] = sgn(n);
       }
-      const effects = [...state.status.map(x => E.STATUS_ZH[x.k || x] || x.k || x),
-        ...(state.states || []).map(k => E.OTHER_STATES[k] || k), ...(state.nullified ? ['異常／妨害無效'] : [])];
+      const effects = [state.brk?.phys && BREAKS.brkPhys, state.brk?.spec && BREAKS.brkSpec, ...state.status.map(x => E.STATUS_ZH[x.k || x] || x.k || x),
+        ...(state.states || []).map(k => E.OTHER_STATES[k] || k), ...(state.nullified ? ['異常／妨害無效'] : [])].filter(Boolean);
       if (effects.length) result[name + '・狀態'] = effects.join('、');
     }
     snapshot.units.forEach((u, i) => add('我方' + SLOT_ZH[i], u));
@@ -2421,10 +2435,7 @@ function timeline(R) {
     const current = states(snapshot);
     const changes = settingChanges(previous, current);
     previous = current;
-    const [type, ex] = field.zone.split('+');
-    const effects = [M.WEATHER[field.weather], M.TERRAIN[field.terrain],
-      type !== 'none' && (ex ? 'EX ' : '') + E.TYPE_ZH[type] + '領域',
-      ...field.circles.map(c => c.region + M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level)].filter(t => t && t !== '無');
+    const effects = fieldLabels(field);
     return h('li', null, h('div', { class: 'stat-line' }, h('strong', null, title), h('b', null, '氣魄 ' + field.syncBuff)),
       h('div', { class: 'chips' }, effects.length ? effects.map(t => h('span', { class: 'chip' }, t)) : h('small', null, '無天氣、場地或領域')),
       changes.map(([[label], before, after]) => h('div', { class: 'stat-line' }, label,

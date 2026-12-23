@@ -676,6 +676,10 @@
   function liveStatus(e, t) { return Object.keys(e.status).filter(k => e.status[k] && e.status[k].until > t && e.status[k].acts > 0); }
   function liveStates(x, t) { return Object.keys(x.states || {}).filter(k => x.states[k].until > t && x.states[k].acts > 0); }
   const statusOrState = (x, t) => liveStatus(x, t).concat(liveStates(x, t));
+  // 這時的能力階段、異常／妨害等狀態、對手的爆擊狀態和場上狀態（計算頁的「出招前」）
+  const stagesNow = (state, u) => ({ actor: { ...u.stages, status: statusOrState(u, state.t) },
+    foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: statusOrState(e, state.t) }])),
+    field: { ...state.field, circles: { ...state.field.circles } } });
   // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、null 可以
   function statusBlock(state, e, kind) {
     if (e.statusImmune.has(kind) || (state.rules.has('I') && [...ABNORMAL, ...INTERFERENCE].includes(kind))) return 'immune';
@@ -2518,8 +2522,8 @@
     }
     // 「…後攻擊」：這些效果在傷害之前發揮（奪走對手提高的能力後攻擊），沒命中的對手不算
     if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: tg.filter(p => !missedAt(p)), hit: !missed, missed });
-    // 傷害當下的能力階段（等計量槽時對手出招、beforeHit 都可能改過），計算頁的「出招前」照這個列
-    res.stagesAtHit = { actor: { ...u.stages }, foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff } }])) };
+    // 傷害當下的樣子（等計量槽時對手出招、beforeHit、拍組招式之前設的場地效果都可能改過），計算頁的「出招前」照這個列
+    res.stagesAtHit = stagesNow(state, u);
     // 「有Ｎ％的機率還會再發揮下列所有效果」（chanceBonus）：每次使出只判定一次，威力倍率和 onHit 一起發生或一起不發生
     let bonusHit = false;
     if (move.chanceBonus && isAttack && n && !missed) {
@@ -3129,7 +3133,7 @@
 
   return {
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
-    statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, gaugeRate, foeGaugeRate, foePeek,
+    statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, makeRng, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });

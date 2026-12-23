@@ -1184,6 +1184,26 @@ const runWith = (id, actions, over = {}) => {
   return M.run(ctx({ leader: 'blue', rules: [], ...over, pairs, team: over.team || [{ pairId: id, level: 150, moveLevel: 5, ...over.slot }, null, null], actions }));
 };
 
+t('出招前階段：對手的爆擊狀態和場上狀態也照傷害當下的（6★EX 場地型在拍組招式之前設的領域算在內），等待攻擊的那一次也列', () => {
+  const field = { terrain: 'grass', weather: 'rain', circles: [{ region: '帕底亞', cat: 'phys', level: 2 }] }, foes = { center: { brkPhys: true } };
+  const shown = (id, action, slot) => {
+    const s = runWith(id, [{ slot: 0, target: 'center', field, foes, ...action }], { slot }).steps[0], { field: f, foes: { center, left } } = s.activeStages;
+    return [s.beforeField.zone, f.zone, f.terrain, f.weather, f.circles, center.brkPhys, center.brkSpec, left.brkPhys];
+  };
+  const rest = ['grass', 'rain', field.circles, true, false, false], ex = { ex6: true, exRole: true };
+  assert.deepStrictEqual(shown('10335000000', { key: 'sync' }, ex), ['none', 'dragon', ...rest]);   // 八朔
+  assert.deepStrictEqual(shown('10335000000', { key: 'm43' }, ex), ['none', 'none', ...rest]);
+  assert.deepStrictEqual(shown('10359000000', { key: 'm6147' }), ['none', 'none', ...rest]);   // 望羅（馴化師）的毀壞世界之暗影潛襲：等待攻擊，還沒打
+  assert.deepStrictEqual(shown('10335000000', { key: 'sync', field: { ...field, zone: 'poison+ex' }, foes: { center: { brkPhys: true }, left: { brkPhys: false } } }), ['none', 'poison+ex', ...rest]);
+});
+
+t('出招前階段：我方和對手的異常、妨害、禁止替換、無法閃避也列；自己的畏縮和冰凍輪到行動時就解除，不列；規則「異常／妨害無效」時對手的不列', () => {
+  const shown = (actor, center, over) => { const { actor: us, foes } = runWith('10250800000', [{ slot: 0, key: 'm223', target: 'center', actor, foes: { center } }], over).steps[0].activeStages; return [us.status, foes.center.status, foes.left.status]; };
+  assert.deepStrictEqual(shown({ ailment: 'burn', confusion: true, restrained: true }, { ailment: 'toxic', flinch: true, noEvade: true }), [['burn', 'confusion', 'restrained'], ['toxic', 'flinch', 'noEvade'], []]);
+  assert.deepStrictEqual(shown({ ailment: 'freeze', flinch: true, trap: true }, {}), [['trap'], [], []]);
+  assert.deepStrictEqual(shown({}, { ailment: 'burn', noEvade: true }, { rules: ['I'] }), [[], ['noEvade'], []]);
+});
+
 t('對手行動：這一筆不造成傷害，之後的招式吃得到被打到時的效果，前面的不受影響', () => {
   const id = '10002410000', move = 'm' + require(`../data/pairs/${id}.js`).moves.find(m => m.cat === 'phys').id;   // 琴音（隊員・小小象）：我方全體攻擊 +1
   const atk = { slot: 0, key: move, target: 'center' }, foe = { slot: 0, foe: 'left', key: '咬住' };

@@ -171,19 +171,24 @@
   // 逐筆的聲援記在 field 的哪一項：道館對戰和傷害挑戰分開存，切換模式互不影響；激鬥訓練和塔沒有聲援
   const cheerKey = mode => (mode === 'challenge' ? 'challengeCheer' : mode === 'sparring' || mode === 'tower' ? null : 'cheer');
 
-  function readField(st) {
+  function readZones(field) {
     const fieldValue = (effect, key) => effect ? effect[key] + (effect.ex ? '+ex' : '') : 'none';
     return {
+      zone: fieldValue(field.zone, 'type'),
+      weather: fieldValue(field.weather, 'key'),
+      terrain: fieldValue(field.terrain, 'type'),
+      circles: Object.values(field.circles).map(c => ({ region: c.tag, cat: c.cat, level: Math.min(3, c.level || 1) })),
+    };
+  }
+  function readField(st) {
+    return {
+      ...readZones(st.field),
       cheer: st.cheer, challengeCheer: st.cheer,
       syncBuff: st.syncBuff,
-      zone: fieldValue(st.field.zone, 'type'),
-      weather: fieldValue(st.field.weather, 'key'),
-      terrain: fieldValue(st.field.terrain, 'type'),
       gaugeAccel: E.hasGaugeAccel(st),
       physDR: st.field.physDR?.until > st.t, specDR: st.field.specDR?.until > st.t,
       oppPhysDR: st.field.oppPhysDR, oppSpecDR: st.field.oppSpecDR, oppSyncBuff: st.foeSyncBuff > 0,
       oppNoRaise: st.field.oppNoRaise?.until > st.t,
-      circles: Object.values(st.field.circles).map(c => ({ region: c.tag, cat: c.cat, level: Math.min(3, c.level || 1) })),
     };
   }
 
@@ -233,12 +238,12 @@
    * }
    * foes／allies／field 裡沒填（null）的欄位照開場狀態，含首次上場時的被動。 */
   // 每一筆行動自己的亂數種子：整頁的種子混合這一筆的種子
-  // 行動卡片「出招前」的階段：打到對手的招式照傷害當下的（等計量槽時對手出招、奪走能力後攻擊都會改），
+  // 行動卡片「出招前」的階段和場上狀態：打到對手的招式照傷害當下的（等計量槽時對手出招、奪走能力後攻擊都會改），
   // 再標出公式沒算的：要害不算對手提高的防禦和自己下降的攻擊，招式效果無視對手提高的防禦
-  function shownStages(before, res) {
+  function shownStages(before, present, res) {
     if (!before) return null;
-    const at = res.stagesAtHit;
-    const out = at ? { actor: at.actor, foes: Object.fromEntries(Object.keys(before.foes).map(p => [p, at.foes[p]])) } : { actor: before.actor, foes: before.foes };
+    const at = res.stagesAtHit || before;
+    const out = { actor: at.actor, foes: Object.fromEntries(present.map(p => [p, at.foes[p]])), field: readZones(at.field) };
     const ignored = { actor: {}, foes: {} };
     const used = res.hits.map(hh => [hh.pos, hh.d.usedStages]).filter(([, x]) => x);
     for (const [p, x] of used) {
@@ -462,13 +467,7 @@
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }
       // 套用手動設定後、招式改變能力前的階段；有打到對手時改用傷害當下的（shownStages）
-      const activeStages = opt && {
-        actor: { ...u.stages },
-        foes: Object.fromEntries(Object.keys(beforeFoes).map(p => {
-          const e = st.enemies[p];
-          return [p, { ...e.stages, rebuff: { ...e.rebuff } }];
-        })),
-      };
+      const activeStages = opt && E.stagesNow(st, u);
       // 時間不走：畏縮、冰凍不用等，輪到自己行動就解除。讓引擎等的話，對手身上的畏縮會先過期
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
       // 這時的天氣讓它必中（下雨時的打雷、枯葉風暴這類 sureHitIf）：和對手的招式一樣，不給勾「沒命中」
@@ -476,7 +475,7 @@
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
       still();
       const aim = only ? 'center' : a.target || 'center';
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, Object.keys(beforeFoes), res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         repick, lost: lostText, accMax: res.accMax ?? null, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
         // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
         redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: E.snapshot(st), fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, missed: !!res.missed, charging: !!res.charging, protecting: !!res.protectEntry });
