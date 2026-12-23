@@ -363,7 +363,9 @@ button.hex:focus-visible::before { inset: 4px; }
 .is-all .hit b { font-size: var(--text-num); }
 .is-all .is-sum { grid-column: 1 / -1; display: flex; gap: var(--space-2xs); padding-top: var(--space-3xs); border-top: 1px solid var(--color-rule); }
 .is-all .is-sum b { font-size: var(--text-num-l); color: var(--color-accent); }
+.is-all .portion { grid-column: 1 / -1; place-self: center start; }   /* 窄的時候一欄放不下，自己一行 */
 @media (min-width: 40rem) {
+  .is-all .portion { grid-column: auto; }
   .hits.is-all { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: var(--space-xs); }
   .is-all .hit { min-width: 5.5rem; }
   .is-all .hit b, .is-all .is-sum b { font-size: 1.25rem; }
@@ -387,10 +389,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .cell { display: grid; gap: var(--space-3xs); min-width: 0; padding: var(--space-2xs); border-radius: var(--radius-row); background: var(--color-paper); }
 .cell > small { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
 .foe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-2xs); }
-/* 對手狀態一格最窄 16rem：圖示放在名稱旁邊，選單才夠寬，能力排得成兩欄 */
+/* 單筆行動的狀態：圖示放在名稱旁邊，選單才夠寬，「沿用（+6）」不會被切掉；對手一格最窄 16rem，能力排得成兩欄 */
 .cell .foe-fields { grid-template-columns: repeat(auto-fit, minmax(min(7.25rem, 100%), 1fr)); }
-.cell .stat-field > :first-child { grid-area: 1 / 2; }
-.cell .stat-field > .sel { grid-column: 1 / -1; }
+.panel .stat-field > :first-child { grid-area: 1 / 2; }
+.panel .stat-field > .sel { grid-column: 1 / -1; }
 .notes { display: grid; gap: var(--space-4xs); font-size: var(--text-sm); color: var(--color-muted); }
 .notes .warn { color: var(--color-warn); }
 .evs { padding-inline-start: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
@@ -1472,7 +1474,7 @@ function foeCard(R, p) {
     body.push(more(`foe:${p}:start`, '進階設定・開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
       const rows = [];
       const stage = (key, label, min, hint) => {
-        const value = o[key] ?? b[key];
+        const value = Math.max(min, o[key] ?? b[key]);   // 換成不會降防禦的對手（小剛）之後，留著的負數不算
         const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${key}-${value > 0 ? 'raise' : 'lower'}`), label);
         rows.push(ovRow(title, o[key] != null, sgn(b[key]),
           stageControl(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}`, value, min, v => ovSet(o, key, v, b[key])), hint));
@@ -1483,13 +1485,14 @@ function foeCard(R, p) {
       };
       if (defs.includes('def')) stage('def', '防禦階段', f.defDropImmune ? 0 : -6, f.defDropImmune ? '不會下降' : null);
       if (defs.includes('spd')) stage('spd', '特防階段', -6);
-      for (const t of R.profile.types) {
+      // 隊伍現在用不到、但已經改過的抵抗和爆擊也要列：換了拍組之後還在算，才改得回來
+      for (const t of new Set([...R.profile.types, ...Object.keys(reb)])) {
         const bv = b.rebuff[t] || 0;
         const current = reb[t] ?? bv;
         rows.push(ovRow(typeLabel(t, '抵抗', current), reb[t] != null, sgn(bv),
           stepper(`foe:${p}:reb:${t}`, `${POS_ZH[p]}・${E.TYPE_ZH[t]}抵抗`, current, -3, 3, v => ovSet(reb, t, v, bv), { signed: true })));
       }
-      rows.push(h('div', { class: 'line' }, cats.includes('phys') ? flag('brkPhys', '物理爆擊狀態') : null, cats.includes('spec') ? flag('brkSpec', '特殊爆擊狀態') : null));
+      rows.push(h('div', { class: 'line' }, cats.includes('phys') || o.brkPhys != null ? flag('brkPhys', '物理爆擊狀態') : null, cats.includes('spec') || o.brkSpec != null ? flag('brkSpec', '特殊爆擊狀態') : null));
       rows.push(h('div', { class: 'foe-fields' }, Object.entries(stageLabels).filter(([key]) => !defs.includes(key)).map(([key, label]) => {
         const value = o[key] ?? b[key];
         return statField([label, o[key] != null ? h('small', null, changedDot(true), `開場是 ${sgn(b[key])}`) : null], foeStatIcon(key, value),
@@ -1953,7 +1956,8 @@ function actionFoeStatus(R, s, idx, p) {
     }
   }
   function control(key, label, current, choices, group) {
-    const value = group ? overrides[group]?.[key] : overrides[key];
+    const stored = group ? overrides[group]?.[key] : overrides[key];
+    const value = stored == null ? stored : Math.max(stored, choices[0][0]);   // 同 foeCard：低過選單最小的當作最小的
     const stage = value ?? current;
     const icon = group === 'rebuff' ? typeIcon(key, stage || -1) : foeStatIcon(key, stage);
     return statField(label, icon, sel(`act:${a.id}:${p}:${key}`, `第 ${idx + 1} 筆・${name}・${label}`, value ?? 'inherit',
@@ -1974,7 +1978,7 @@ function actionFoeStatus(R, s, idx, p) {
   if (group === 'defense') {
     fields = [
       ...Object.entries(stageLabels).map(([key, label]) => control(key, label, before[key], stageOptions(...foeStatRange(R.foes[p], key)))),
-      ...R.profile.types.map(t => control(t, E.TYPE_ZH[t] + '抵抗', before.rebuff[t] || 0, stageOptions(-3, 3), 'rebuff'))];
+      ...[...new Set([...R.profile.types, ...Object.keys(overrides.rebuff || {})])].map(t => control(t, E.TYPE_ZH[t] + '抵抗', before.rebuff[t] || 0, stageOptions(-3, 3), 'rebuff'))];
   } else if (group === 'break') {
     fields = [h('div', { class: 'status-options crit-options', role: 'group', 'aria-label': `${name}・爆擊狀態` },
       flag('brkPhys', '物理爆擊狀態', before.brkPhys),

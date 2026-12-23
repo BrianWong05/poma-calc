@@ -402,7 +402,7 @@ const { pathToFileURL } = require('node:url');
         await p.waitForFunction(() => document.querySelector('.cell').offsetWidth < 270);
         assert.deepEqual(await p.locator('.cell .stat-field').first().evaluate((el) => {
           const [name, icon, menu] = [...el.children].map((x) => x.getBoundingClientRect());
-          return [getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length, name.top < icon.bottom, name.width > 60, Math.round(menu.width) === el.offsetWidth];
+          return [getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length, icon.top < name.bottom, name.width > 60, Math.round(menu.width) === el.offsetWidth];
         }), [2, true, true, true]);
         await p.setViewportSize({ width, height: 900 });
         await fk(`act:${first}:center:spe`).selectOption('-6');
@@ -452,6 +452,47 @@ const { pathToFileURL } = require('node:url');
         await fk('foe:center:atk').selectOption('0');
         assert.deepEqual([await fk('foe:center:atk').inputValue(), await p.getByText('開場是 -2').count(), await p.getByText('改了 3 項').count()], ['0', 1, 1]);
         assert.match(await p.locator('.stat-field', { has: fk('foe:center:eva') }).locator('img').getAttribute('src'), /eva-raise/);
+        // 換了拍組之後，隊伍用不到、但已經改過的抵抗和爆擊照樣列出來，改回去就不列；我方狀態的選單也和欄位一樣寬
+        await seed('10141000000', { mode: 'challenge', challenge: { weak: 'dark', count: 3 }, team: [{ pairId: '10141000000' }], foes: { center: { rebuff: { poison: -1 }, brkSpec: true } }, actions: [{ ...sync, foes: { left: { rebuff: { poison: -3 } } } }] });
+        const [id, { types, cats }] = await p.evaluate(() => {
+          const { id } = S.actions[0], key = `act:${id}`;
+          S.open.foe = 'center';
+          Object.assign(S.det, { 'foe:center:start': true, [key + ':foes']: true, [key + ':foes:left:group']: 'defense', [key + ':foes:center:group']: 'defense', [key + ':actor']: true });
+          render();
+          return [id, runPlan(S).profile];
+        });
+        assert.deepEqual([types.includes('poison'), cats], [false, ['phys']]);
+        assert.deepEqual([await fk('foe:center:brkSpec').count(), await fk(`act:${id}:center:poison`).count()], [1, 0]);
+        await fk('foe:center:reb:poison:+').click();
+        await fk('foe:center:brkSpec').click();
+        assert.deepEqual([await p.evaluate(() => S.foes.center), await fk('foe:center:reb:poison:+').count(), await fk('foe:center:brkSpec').count()], [{ rebuff: {} }, 0, 0]);
+        await tab('行動計算');
+        assert.deepEqual(await fk(`act:${id}:actor:atk`).evaluate((el) => { const f = el.closest('.stat-field'), [name, icon] = [...f.children].map((x) => x.getBoundingClientRect()); return [icon.top < name.bottom, el.offsetWidth === f.offsetWidth]; }), [true, true]);
+        await fk(`act:${id}:left:poison`).selectOption('inherit');
+        assert.deepEqual([await p.evaluate(() => S.actions[0].foes), await fk(`act:${id}:left:poison`).count()], [undefined, 0]);
+        // 換成防禦不會下降的對手（小剛）之後，之前選的負數顯示成實際在算的 0；選的值還留著，換回來照用
+        await seed('10141000000', { mode: 'challenge', challenge: { weak: 'dark', count: 1 }, team: [{ pairId: '10141000000' }], foes: { center: { def: -3 } }, actions: [{ ...sync, foes: { center: { def: 2 } } }, { ...sync, foes: { center: { def: -3 } } }] });
+        const defs = (mode) => p.evaluate((mode) => {
+          Object.assign(S, { mode, leader: 'brock' });
+          Object.assign(S.det, { 'foe:center:start': true });
+          S.open.foe = 'center';
+          for (const a of S.actions) Object.assign(S.det, { [`act:${a.id}:foes`]: true, [`act:${a.id}:foes:center:group`]: 'defense' });
+          render();
+          return [document.querySelector('[data-fk="foe:center:def:+"]').parentElement.querySelector('output').textContent, ...S.actions.map((a) => document.querySelector(`[data-fk="act:${a.id}:center:def"]`).selectedOptions[0].textContent)];
+        }, mode);
+        assert.deepEqual([await defs('challenge'), await defs('gym'), await defs('challenge')], [['-3', '+2', '-3'], ['0', '+2', '0'], ['-3', '+2', '-3']]);
+        // 給對手的變化招式也寫沒命中的機率
+        await seed('10101900000', { actions: [{ slot: 0, key: 'm47', target: 'center' }] });
+        assert.equal(await miss(), '沒命中55%');
+        // 打好幾隻時，「佔總傷害」和自己的文字一樣大，不會被格子拉高或擠窄；窄的畫面自己一行，寬的和傷害同一行
+        for (const present of [true, false]) {
+          await seed('10012900000', { foes: { left: { present } }, actions: [{ slot: 0, key: 'm6186', target: 'center' }] });
+          assert.deepEqual(await p.locator('.is-all .portion').evaluate((el) => {
+            const size = () => [el.offsetWidth, el.offsetHeight], now = size(), below = el.getBoundingClientRect().top >= el.previousElementSibling.getBoundingClientRect().bottom;
+            el.style.position = 'absolute';
+            return [below, ...now.map((n, i) => n - size()[i])];
+          }), [phone, 0, 0]);
+        }
       }
       // 復原、重做不收起打開的石盤和細節，焦點留在剛改的那一格；勾選、選單、滑桿、打好的數字改完直接按 Ctrl＋Z 就有作用
       const settled = () => p.waitForFunction(() => !redrawDue), focused = () => p.evaluate(() => document.activeElement.dataset.fk);
