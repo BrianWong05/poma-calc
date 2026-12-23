@@ -1081,6 +1081,154 @@
         "kind": "power",
         "moveId": 82700,
         "value": 25
+      },
+      {
+        "cell": 1011140048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1011140049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 9,
+        "orbs": 108,
+        "moveLevel": 4,
+        "name": "冠絕天下！：招式後攻擊特攻提升２階段９",
+        "kind": "passive",
+        "moveId": 11114,
+        "effect": {
+          "id": 18113009,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11114,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，會提高自己的攻擊和特攻２階段。"
+      },
+      {
+        "cell": 1011140050,
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "上場時擊中要害率提升３",
+        "kind": "passive",
+        "effect": {
+          "id": 18041903,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "crit",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "上場時，會提高自己的擊中要害率３階段。"
+      },
+      {
+        "cell": 1011140051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "攻擊+20",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 20
+      },
+      {
+        "cell": 1011140052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "冠絕天下！：招式後賦予特殊增強(５)９",
+        "kind": "passive",
+        "moveId": 11114,
+        "effect": {
+          "id": 17101309,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11114,
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "spec",
+                  "n": 5
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，會提高自己的下次特殊招式威力增強５階段。"
+      },
+      {
+        "cell": 1011140053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "拍組招式威力隨招式計量槽提升",
+        "kind": "passive",
+        "effect": {
+          "id": 16013701,
+          "power": [
+            {
+              "scope": "sync",
+              "syncPowerFlux": true
+            }
+          ],
+          "notes": "「選擇拍組招式時，招式計量槽的剩餘量越多，拍組招式的威力就提高得越多」：官方效果資料 16013701 是選招時 1～6 格 +17%／+33%／+50%／+67%／+84%／+100%；引擎照 Pasionavi 以完整格數 ÷ 6 計算，和官方差不到 1 個百分點。"
+        },
+        "encoded": true,
+        "desc": "選擇拍組招式時，招式計量槽的剩餘量越多，拍組招式的威力就提高得越多。"
       }
     ],
     "luckyExclusive": [
@@ -1150,7 +1298,8 @@
       "「招式後招式計量槽增加２／３」「招式後招式次數回復１／２」分別是 30％／40％／20％／30％ 機率，依「有機率的追加效果」設定（預設當作沒發生）；「冠絕天下！」為訓練家招式，其「招式後招式次數回復２」用 afterTrainer。",
       "「下雨時拍組招式提升５」「下雨時威力提升２」「對手麻痺時威力提升１」的百分比依官方效果資料；「彈跳：下雨時招式瞄準要害２」依官方效果資料 18050502 以 +2 階要害編碼。",
       "「其他拍組瀕死時攻擊↑１」以 otherFainted 編碼：我方和對手都算，倒下一隻自己攻擊 +1（官方日文是「自分以外が」、英文是「another Pokémon on the field of play」，遊戲資料的條件值 u4=25 u5=4 也和「我方」的 u5=2 不同）；「上場時攻擊下降Ｇ１」以 battleStart 對對手全體攻擊 −1 編碼。",
-      "專屬幸運技能：「效果絕佳時威力提升５」「擊中要害時威力提升３」「首次上場時賦予物理／特殊增強２」為塔專用潛能餅乾１（itemId 540000000285，PotentialLot 707004，三選一）。"
+      "專屬幸運技能：「效果絕佳時威力提升５」「擊中要害時威力提升３」「首次上場時賦予物理／特殊增強２」為塔專用潛能餅乾１（itemId 540000000285，PotentialLot 707004，三選一）。",
+      "石盤 cellId 1011140048–1011140053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

@@ -1022,6 +1022,149 @@
         "kind": "power",
         "moveId": 82800,
         "value": 25
+      },
+      {
+        "cell": 1011840048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "防禦+20",
+        "kind": "stat",
+        "stat": "def",
+        "value": 20
+      },
+      {
+        "cell": 1011840049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成玉蟲領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19062301,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "bug",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成玉蟲領域。（玉蟲領域會提高蟲屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1011840050,
+        "x": -2,
+        "y": 5,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "玉蟲領域時間延長３",
+        "kind": "passive",
+        "effect": {
+          "id": 19052703,
+          "extends": [
+            {
+              "field": "zone",
+              "key": "bug",
+              "sec": 30
+            }
+          ],
+          "notes": "延長３ = 階級 3 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "領域變成玉蟲領域的瞬間在場上時，會延長玉蟲領域的持續時間。"
+      },
+      {
+        "cell": 1011840051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "HP+40",
+        "kind": "stat",
+        "stat": "hp",
+        "value": 40
+      },
+      {
+        "cell": 1011840052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "攻擊時下次不消耗計量槽９",
+        "kind": "passive",
+        "effect": {
+          "id": 17044809,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "freeNext",
+                  "who": "self"
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
+      },
+      {
+        "cell": 1011840053,
+        "x": -2,
+        "y": -3,
+        "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "對手失敗時賦予物理／特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17076209,
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 1
+                },
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
       }
     ],
     "luckyExclusive": [
@@ -1099,7 +1242,8 @@
       "「拍組招式後附帶回復Ｇ」「ＨＰ回復招式回復量增加１」「無傷上場時挺住」都只影響我方 HP 或受傷，未模擬。",
       "「招式後招式計量槽增加３」為 40％ 機率、「招式後招式次數回復２」為 30％ 機率，依「有機率的追加效果」設定（預設當作沒發生）；「要害攻擊Ｇ＋」「招式計量槽填充」是道具、「新年阿羅拉！」是訓練家招式，其「招式後招式次數回復２」用 afterTrainer。",
       "「睡眠無效」「閃避率下降無效」「妨害狀態無效」（畏縮、混亂、束縛）以 immune／statImmune 編碼。",
-      "專屬幸運技能：「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000284，PotentialLot 707005，三選一）。"
+      "專屬幸運技能：「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000284，PotentialLot 707005，三選一）。",
+      "石盤 cellId 1011840048–1011840053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

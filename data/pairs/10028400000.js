@@ -943,6 +943,153 @@
         "kind": "power",
         "moveId": 104700,
         "value": 25
+      },
+      {
+        "cell": 1002840048,
+        "x": 0, "y": 2, "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "防禦+20",
+        "kind": "stat",
+        "stat": "def",
+        "value": 20
+      },
+      {
+        "cell": 1002840049,
+        "x": 0, "y": 4, "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "攻擊時攻擊特攻下降９",
+        "kind": "passive",
+        "effect": {
+          "id": 18116209,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "atk",
+                  "n": -1
+                },
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 = 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      },
+      {
+        "cell": 1002840050,
+        "x": -2, "y": 5, "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "防禦強化Ｇ：招式後特防提升Ｇ２",
+        "kind": "passive",
+        "moveId": 19021,
+        "effect": {
+          "id": 18048702,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 19021,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spd",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "防禦強化Ｇ是道具類招式（group item），只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，會提高我方全體拍組的特防２階段。"
+      },
+      {
+        "cell": 1002840051,
+        "x": 0, "y": -2, "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1002840052,
+        "x": 0, "y": -4, "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成龍之領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19058201,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "dragon",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1002840053,
+        "x": -2, "y": -3, "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "訓練家出招後賦予物理／特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17077209,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 1
+                },
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（和被動「訓練家招式後下次不消耗計量槽Ｇ９」相同）。階級 9 = 必定發動。"
+        },
+        "encoded": true,
+        "desc": "在訓練家使出招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
       }
     ],
     "luckyExclusive": [
@@ -1020,7 +1167,8 @@
       "「妨害機率提升１」「異常機率提升１」依官方效果資料成功率 ×２，龍捲風的畏縮 20% 變 40%、龍息的麻痺 30% 變 60%。",
       "「天氣場地領域變化時威力提升Ｇ２」依官方日文「変化しているときだけ」指場上有天氣、場地或領域的期間（anyField），+20% 依官方效果資料，作用在我方全體的寶可夢招式。",
       "沒有模擬的被動：攻擊時 HP 回復、麻痺中對手 HP 回復、被動「被攻擊時無視天氣場地領域威力提昇」「草屬性防守」，這些都不影響這個計算器的輸出或引擎沒有對應設定。石盤「ＨＰ減半時招式次數回復至多一次９」沒有指明是哪一招，有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000467，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000467，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。",
+      "石盤 cellId 1002840048–1002840053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

@@ -66025,10 +66025,27 @@
           }
         ],
         "key": "arcLucky16030702"
+      },
+      {
+        "id": 16014804,
+        "name": "攻擊提升時拍組招式威力提升４",
+        "desc": "當自己的攻擊提高時，會提高拍組招式的威力。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.4,
+            "cond": {
+              "k": "selfStatUp",
+              "stat": "atk"
+            }
+          }
+        ],
+        "key": "arcLucky16014804"
       }
     ],
     "notes": [
-      "精確 HP、受傷減輕、部分隨機或防禦效果尚未模擬；石盤保留了未模擬格子的原始說明。道館模擬使用預設招式時間。"
+      "精確 HP、受傷減輕、部分隨機或防禦效果尚未模擬；石盤保留了未模擬格子的原始說明。道館模擬使用預設招式時間。",
+      "專屬幸運技能「攻擊提升時拍組招式威力提升４」取自遊戲 2.76：專用潛能餅乾（itemId 540000000705，PotentialLot 812002），等級 4 → +40%（官方效果資料 16014804）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -85914,10 +85931,27 @@
           }
         ],
         "key": "arcLucky17085605"
+      },
+      {
+        "id": 16013304,
+        "name": "特攻提升時拍組招式威力提升４",
+        "desc": "當自己的特攻提高時，會提高拍組招式的威力。",
+        "power": [
+          {
+            "scope": "sync",
+            "value": 0.4,
+            "cond": {
+              "k": "selfStatUp",
+              "stat": "spa"
+            }
+          }
+        ],
+        "key": "arcLucky16013304"
       }
     ],
     "notes": [
-      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。"
+      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
+      "專屬幸運技能「特攻提升時拍組招式威力提升４」取自遊戲 2.76：專用潛能餅乾（itemId 540000000707，PotentialLot 812004），等級 4 → +40%（官方效果資料 16013304）。"
     ],
     "category": "pokefair"
   };
@@ -120812,6 +120846,177 @@
         "moveId": 201502,
         "value": 25,
         "name": "憶起金黃搏鬥之太晶爆發：威力+25"
+      },
+      {
+        "cell": 1016040048,
+        "energy": 4,
+        "orbs": 48,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "moveLevel": 2,
+        "kind": "stat",
+        "stat": "hp",
+        "value": 40,
+        "name": "HP+40"
+      },
+      {
+        "cell": 1016040049,
+        "energy": 10,
+        "orbs": 120,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "moveLevel": 4,
+        "kind": "passive",
+        "name": "首次危機時ＨＰ回復４",
+        "effect": {
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      },
+      {
+        "cell": 1016040050,
+        "energy": 10,
+        "orbs": 120,
+        "x": -2,
+        "y": 5,
+        "z": -3,
+        "moveLevel": 5,
+        "kind": "passive",
+        "name": "首次上場時７種能力↑Ｇ１",
+        "effect": {
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "atk",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "def",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spa",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spd",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spe",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "acc",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率１階段。"
+      },
+      {
+        "cell": 1016040051,
+        "energy": 4,
+        "orbs": 48,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "moveLevel": 2,
+        "kind": "stat",
+        "stat": "def",
+        "value": 20,
+        "name": "防禦+20"
+      },
+      {
+        "cell": 1016040052,
+        "energy": 10,
+        "orbs": 120,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "moveLevel": 4,
+        "kind": "passive",
+        "name": "首次上場時拍組招式增強Ｇ５",
+        "effect": {
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "sync",
+                  "n": 5
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強５階段。"
+      },
+      {
+        "cell": 1016040053,
+        "energy": 10,
+        "orbs": 120,
+        "x": -2,
+        "y": -3,
+        "z": 5,
+        "moveLevel": 5,
+        "kind": "passive",
+        "name": "首次拍組招式後計數加速２",
+        "effect": {
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -2
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少２次。"
       }
     ],
     "luckyExclusive": [
@@ -120887,7 +121092,8 @@
       }
     ],
     "notes": [
-      "道館模擬使用預設招式時間。"
+      "道館模擬使用預設招式時間。",
+      "石盤 cellId 1016040048–1016040053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ],
     "category": "seasonal",
     "teraMove": {
@@ -287571,6 +287777,26 @@
           }
         ],
         "notes": "專屬幸運技能（itemId 540000000469，PotentialLot 707005 三選一之一）。"
+      },
+      {
+        "id": 17072401,
+        "name": "首次拍組招式後物理增強Ｇ１",
+        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強１階段。",
+        "key": "ex17072401",
+        "triggers": [
+          {
+            "on": "afterSync",
+            "first": true,
+            "do": [
+              {
+                "op": "upNext",
+                "who": "allies",
+                "cat": "phys",
+                "n": 1
+              }
+            ]
+          }
+        ]
       }
     ],
     "notes": [
@@ -287585,7 +287811,8 @@
       "「異常狀態妨害機率提升２」依官方效果資料（×３），冰凍牙的畏縮、冰凍 10% 變 30%（掛在冰凍牙上）；有機率的效果依「有機率的追加效果」設定（預設當作沒發生）。石盤「招式後招式計量槽增加３ 40%」「招式後招式次數回復２ 30%」同樣依該設定。",
       "訓練家招式與道具類招式的石盤（我來冷卻你的腦袋吧、要害攻擊Ｇ＋）依規則用 afterTrainer 加 moveId；「首次拍組招式後訓練家招式次數回復１」只對唯一的訓練家招式我來冷卻你的腦袋吧。",
       "未編碼（只影響我方受到的傷害、HP、對手的行動選擇或引擎沒有對應機制）：屬性防守、冰雹無效、附帶回復、萬眾矚目、冰柱領域時使出招式回復 HP、擊中要害無效。「全種類下降無效」編成自己的 statImmune。",
-      "專屬幸運技能：塔專用潛能餅乾三選一（被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３，itemId 540000000469，PotentialLot 707005）。"
+      "專屬幸運技能：塔專用潛能餅乾三選一（被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３，itemId 540000000469，PotentialLot 707005）。",
+      "專屬幸運技能「首次拍組招式後物理增強Ｇ１」取自遊戲 2.76：專用潛能餅乾（itemId 540000000710，PotentialLot 812007）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -410902,6 +411129,154 @@
         "kind": "power",
         "moveId": 82700,
         "value": 25
+      },
+      {
+        "cell": 1011140048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1011140049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 9,
+        "orbs": 108,
+        "moveLevel": 4,
+        "name": "冠絕天下！：招式後攻擊特攻提升２階段９",
+        "kind": "passive",
+        "moveId": 11114,
+        "effect": {
+          "id": 18113009,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11114,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，會提高自己的攻擊和特攻２階段。"
+      },
+      {
+        "cell": 1011140050,
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "上場時擊中要害率提升３",
+        "kind": "passive",
+        "effect": {
+          "id": 18041903,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "crit",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "上場時，會提高自己的擊中要害率３階段。"
+      },
+      {
+        "cell": 1011140051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "攻擊+20",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 20
+      },
+      {
+        "cell": 1011140052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "冠絕天下！：招式後賦予特殊增強(５)９",
+        "kind": "passive",
+        "moveId": 11114,
+        "effect": {
+          "id": 17101309,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 11114,
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "spec",
+                  "n": 5
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，會提高自己的下次特殊招式威力增強５階段。"
+      },
+      {
+        "cell": 1011140053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "拍組招式威力隨招式計量槽提升",
+        "kind": "passive",
+        "effect": {
+          "id": 16013701,
+          "power": [
+            {
+              "scope": "sync",
+              "syncPowerFlux": true
+            }
+          ],
+          "notes": "「選擇拍組招式時，招式計量槽的剩餘量越多，拍組招式的威力就提高得越多」：官方效果資料 16013701 是選招時 1～6 格 +17%／+33%／+50%／+67%／+84%／+100%；引擎照 Pasionavi 以完整格數 ÷ 6 計算，和官方差不到 1 個百分點。"
+        },
+        "encoded": true,
+        "desc": "選擇拍組招式時，招式計量槽的剩餘量越多，拍組招式的威力就提高得越多。"
       }
     ],
     "luckyExclusive": [
@@ -410971,7 +411346,8 @@
       "「招式後招式計量槽增加２／３」「招式後招式次數回復１／２」分別是 30％／40％／20％／30％ 機率，依「有機率的追加效果」設定（預設當作沒發生）；「冠絕天下！」為訓練家招式，其「招式後招式次數回復２」用 afterTrainer。",
       "「下雨時拍組招式提升５」「下雨時威力提升２」「對手麻痺時威力提升１」的百分比依官方效果資料；「彈跳：下雨時招式瞄準要害２」依官方效果資料 18050502 以 +2 階要害編碼。",
       "「其他拍組瀕死時攻擊↑１」以 otherFainted 編碼：我方和對手都算，倒下一隻自己攻擊 +1（官方日文是「自分以外が」、英文是「another Pokémon on the field of play」，遊戲資料的條件值 u4=25 u5=4 也和「我方」的 u5=2 不同）；「上場時攻擊下降Ｇ１」以 battleStart 對對手全體攻擊 −1 編碼。",
-      "專屬幸運技能：「效果絕佳時威力提升５」「擊中要害時威力提升３」「首次上場時賦予物理／特殊增強２」為塔專用潛能餅乾１（itemId 540000000285，PotentialLot 707004，三選一）。"
+      "專屬幸運技能：「效果絕佳時威力提升５」「擊中要害時威力提升３」「首次上場時賦予物理／特殊增強２」為塔專用潛能餅乾１（itemId 540000000285，PotentialLot 707004，三選一）。",
+      "石盤 cellId 1011140048–1011140053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -412001,6 +412377,149 @@
         "kind": "power",
         "moveId": 82800,
         "value": 25
+      },
+      {
+        "cell": 1011840048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "防禦+20",
+        "kind": "stat",
+        "stat": "def",
+        "value": 20
+      },
+      {
+        "cell": 1011840049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成玉蟲領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19062301,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "bug",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成玉蟲領域。（玉蟲領域會提高蟲屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1011840050,
+        "x": -2,
+        "y": 5,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "玉蟲領域時間延長３",
+        "kind": "passive",
+        "effect": {
+          "id": 19052703,
+          "extends": [
+            {
+              "field": "zone",
+              "key": "bug",
+              "sec": 30
+            }
+          ],
+          "notes": "延長３ = 階級 3 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "領域變成玉蟲領域的瞬間在場上時，會延長玉蟲領域的持續時間。"
+      },
+      {
+        "cell": 1011840051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "HP+40",
+        "kind": "stat",
+        "stat": "hp",
+        "value": 40
+      },
+      {
+        "cell": 1011840052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "攻擊時下次不消耗計量槽９",
+        "kind": "passive",
+        "effect": {
+          "id": 17044809,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "freeNext",
+                  "who": "self"
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
+      },
+      {
+        "cell": 1011840053,
+        "x": -2,
+        "y": -3,
+        "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "對手失敗時賦予物理／特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17076209,
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 1
+                },
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
       }
     ],
     "luckyExclusive": [
@@ -412078,7 +412597,8 @@
       "「拍組招式後附帶回復Ｇ」「ＨＰ回復招式回復量增加１」「無傷上場時挺住」都只影響我方 HP 或受傷，未模擬。",
       "「招式後招式計量槽增加３」為 40％ 機率、「招式後招式次數回復２」為 30％ 機率，依「有機率的追加效果」設定（預設當作沒發生）；「要害攻擊Ｇ＋」「招式計量槽填充」是道具、「新年阿羅拉！」是訓練家招式，其「招式後招式次數回復２」用 afterTrainer。",
       "「睡眠無效」「閃避率下降無效」「妨害狀態無效」（畏縮、混亂、束縛）以 immune／statImmune 編碼。",
-      "專屬幸運技能：「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000284，PotentialLot 707005，三選一）。"
+      "專屬幸運技能：「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000284，PotentialLot 707005，三選一）。",
+      "石盤 cellId 1011840048–1011840053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -424464,6 +424984,162 @@
         "kind": "power",
         "moveId": 86700,
         "value": 25
+      },
+      {
+        "cell": 1011440048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1011440049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "被攻擊時賦予特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17079709,
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "受到招式攻擊時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      },
+      {
+        "cell": 1011440050,
+        "x": -2,
+        "y": 5,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次攻擊時變成精神場地",
+        "kind": "passive",
+        "effect": {
+          "id": 19071201,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "terrain",
+                  "type": "psychic",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將場地變成精神場地。"
+      },
+      {
+        "cell": 1011440051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "HP+40",
+        "kind": "stat",
+        "stat": "hp",
+        "value": 40
+      },
+      {
+        "cell": 1011440052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "攻擊時攻擊特攻下降９",
+        "kind": "passive",
+        "effect": {
+          "id": 18116209,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "atk",
+                  "n": -1
+                },
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      },
+      {
+        "cell": 1011440053,
+        "x": -2,
+        "y": -3,
+        "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次上場時防禦特防↑Ｇ３",
+        "kind": "passive",
+        "effect": {
+          "id": 18126703,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "def",
+                  "n": 3
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spd",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高我方全體拍組的防禦和特防３階段。"
       }
     ],
     "luckyExclusive": [
@@ -424537,7 +425213,8 @@
       "「特攻強化Ｇ」「神秘防守」在遊戲資料裡是寶可夢使用的道具類招式（Move.user Pokemon、u3=2，不耗計量槽，使用次數各 2 次），引擎歸為 item：石盤上掛在它們身上的招式後效果依規則用 afterTrainer 加 moveId。「沉澱心靈……」是訓練家招式（不耗計量槽，使用次數 2 次），對象是我方單體。",
       "沒有模擬的效果：「沉澱心靈……」的挺住狀態、精神場地時減輕受到的傷害、HP 全滿上場時附帶回復、回復量提升只影響我方 HP 或受到的傷害。",
       "「訓練家出招後賦予特殊增強(１)Ｇ２」「攻擊時要害率提升Ｇ２」「念力：招式後我方全體速度提升」「招式後次數回復」等有機率的效果都依「有機率的追加效果」設定表示（預設當作沒發生）。「妨害機率提升４」依官方效果資料（×５）；「招式後招式計量槽增加９」視為必定發動。「精神場地時招式計量槽加速１」的加速值 1 沿用階級 = 加速值的既有寫法。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000342，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000342，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。",
+      "石盤 cellId 1011440048–1011440053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -425680,6 +426357,133 @@
         "kind": "power",
         "moveId": 86800,
         "value": 25
+      },
+      {
+        "cell": 1011540048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "速度+20",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 20
+      },
+      {
+        "cell": 1011540049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 9,
+        "orbs": 108,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成電氣場地",
+        "kind": "passive",
+        "effect": {
+          "id": 19066401,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "terrain",
+                  "type": "electric",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將場地變成電氣場地。"
+      },
+      {
+        "cell": 1011540050,
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "energy": 9,
+        "orbs": 108,
+        "moveLevel": 5,
+        "name": "電氣場地時間延長３",
+        "kind": "passive",
+        "effect": {
+          "id": 19026603,
+          "extends": [
+            {
+              "field": "terrain",
+              "key": "electric",
+              "sec": 30
+            }
+          ],
+          "notes": "延長３ = 階級 3 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
+      },
+      {
+        "cell": 1011540051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1011540052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "效果絕佳時威力提升５",
+        "kind": "passive",
+        "effect": {
+          "id": 13010405,
+          "power": [
+            {
+              "scope": "move",
+              "value": 0.5,
+              "cond": "superEffective"
+            }
+          ],
+          "notes": "階級 5 × 10% = +50%（官方效果資料 13010405）。"
+        },
+        "encoded": true,
+        "desc": "當效果絕佳時，會提高該招式的威力。"
+      },
+      {
+        "cell": 1011540053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "拍組招式效果絕佳時威力↑９",
+        "kind": "passive",
+        "effect": {
+          "id": 16010309,
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.9,
+              "cond": "superEffective"
+            }
+          ],
+          "notes": "階級 9 × 10% = +90%（官方效果資料 16010309）。"
+        },
+        "encoded": true,
+        "desc": "當效果絕佳時，會提高該拍組招式的威力。"
       }
     ],
     "luckyExclusive": [
@@ -425743,7 +426547,8 @@
       "「特攻強化」在遊戲資料裡是寶可夢使用的道具類招式（Move.user Pokemon、u3=2，不耗計量槽，使用次數 2 次），引擎歸為 item，石盤上掛在它身上的「招式後次數回復２」依規則用 afterTrainer 加 moveId。「來場興奮的對戰！」是訓練家招式（不耗計量槽，使用次數 2 次，對象自己）：提高自己的速度２階段、命中率１階段和擊中要害率１階段。",
       "沒有模擬的效果：電氣場地時 HP 回復。「當招式的效果絕佳時…」的被動和石盤以 afterAttackHit 加 if: superEffective 表示。",
       "「放電」「打雷」的麻痺 30%、「招式後招式計量槽增加２」30%、「招式後次數回復２」30% 都依「有機率的追加效果」設定表示（預設當作沒發生）。「招式後速度提升９」視為必定發動。「依速度升幅威力提升」依官方效果資料 13012301，招式每階 +5%、最多 +30%；「對手麻痺時威力提升２」「對手麻痺時拍組招式威力」「拍組招式效果絕佳時威力↑３」用階級 × 10%（FORMAT.md 的規則）。「打雷」下雨時必中以 sureHitIf 表示。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。石盤有兩格「打雷：命中率+10」（Ability.type 10，kind accuracy）。專屬幸運技能（PotentialItem 540000000343，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時賦予物理／特殊增強２。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。石盤有兩格「打雷：命中率+10」（Ability.type 10，kind accuracy）。專屬幸運技能（PotentialItem 540000000343，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時賦予物理／特殊增強２。",
+      "石盤 cellId 1011540048–1011540053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -436516,6 +437321,179 @@
         "kind": "power",
         "moveId": 95300,
         "value": 25
+      },
+      {
+        "cell": 1011641048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1011641049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 8,
+        "orbs": 96,
+        "moveLevel": 4,
+        "name": "上場時擊中要害率提升１",
+        "kind": "passive",
+        "effect": {
+          "id": 18041901,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "上場時，會提高自己的擊中要害率１階段。"
+      },
+      {
+        "cell": 1011641050,
+        "x": 0,
+        "y": 5,
+        "z": -5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次上場時７種能力↑２",
+        "kind": "passive",
+        "effect": {
+          "id": 18119002,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "def",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spd",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "acc",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率２階段。"
+      },
+      {
+        "cell": 1011641051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "速度+20",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 20
+      },
+      {
+        "cell": 1011641052,
+        "x": -1,
+        "y": -3,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成妖怪領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19057401,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "ghost",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成妖怪領域。（妖怪領域會提高幽靈屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1011641053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "妖怪領域時間延長３",
+        "kind": "passive",
+        "effect": {
+          "id": 19029103,
+          "extends": [
+            {
+              "field": "zone",
+              "key": "ghost",
+              "sec": 30
+            }
+          ],
+          "notes": "延長３ = 階級 3 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。"
       }
     ],
     "luckyExclusive": [
@@ -436574,7 +437552,8 @@
       "被動「給予對手幽靈屬性特殊分類的追加傷害」用 extraDamage 編碼，招式等級 1 的威力依官方效果資料 14010301（Move 9610），每級 +5% 取自 PoMaTools 和 PasioNavi。",
       "拍組招式的「自己的能力提高得越多」以 syncByTotalStages 計算所有能力的升幅；「依對手攻擊降幅威力↑」依官方效果資料 13014101，招式每階 +5%、最多 +30%；「對手陷入畏縮、混亂或束縛時拍組招式威力提升５」+50%、「招式後招式計量槽增加２」30%、「招式後招式次數回復２」30% 都依官方效果資料（16014505、12020102、13060202）。「在寶可夢使出變化招式時增加 4 條計量槽」只算羽毛舞、搖晃舞。",
       "「超完美舞步！」是訓練家招式（Move.user Trainer，不耗計量槽，使用次數 2 次，對象自己）；石盤上掛在它身上的招式後效果依規則用 afterTrainer 加 moveId。搖晃舞的 Move 表屬性為一般（1），羽毛舞為飛行（10），已照表填寫。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000398，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000398，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。",
+      "石盤 cellId 1011641048–1011641053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -437689,6 +438668,117 @@
         "kind": "power",
         "moveId": 95200,
         "value": 25
+      },
+      {
+        "cell": 1021540048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "攻擊+20",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 20
+      },
+      {
+        "cell": 1021540049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 4,
+        "name": "心跳不已☆美夢成真之妖精衝擊：威力+50",
+        "kind": "power",
+        "moveId": 95200,
+        "value": 50
+      },
+      {
+        "cell": 1021540050,
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次攻擊時變成妖精領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19063701,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "fairy",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1021540051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "速度+20",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 20
+      },
+      {
+        "cell": 1021540052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 4,
+        "name": "終極衝擊：威力+25",
+        "kind": "power",
+        "moveId": 416,
+        "value": 25
+      },
+      {
+        "cell": 1021540053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "攻擊時賦予物理增強(１)９",
+        "kind": "passive",
+        "effect": {
+          "id": 17069009,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "phys",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
       }
     ],
     "luckyExclusive": [
@@ -437753,7 +438843,8 @@
       "沒有模擬的效果：可減輕受到龍屬性招式的傷害。",
       "「電光一閃」「要害攻擊＋」是 Move 表的限次招式：電光一閃（QuickMove，快攻，使用次數 3 次，不耗計量槽），要害攻擊＋是寶可夢使用的道具類招式（Move.user Pokemon、u3=2，不耗計量槽，使用次數 2 次，引擎歸為 item）；「舞台就是我的擂台！」是訓練家招式（使用次數 1 次，對象自己）。石盤上掛在道具類招式和訓練家招式上的招式後效果依規則用 afterTrainer 加 moveId。",
       "「招式後招式計量槽增加３」40%、「招式後次數回復２」30% 依「有機率的追加效果」設定表示（預設當作沒發生）；「在寶可夢使出招式時速度提升９」「使出招式攻擊成功時降低防禦９」「招式成功時下次效果絕佳威力提升９」視為必定發動；「依速度升幅威力提升」依官方效果資料 13012301，招式每階 +5%、最多 +30%；「妖精領域時招式計量槽加速２」「精神場地時招式計量槽加速２」的加速值沿用階級 = 加速值的既有寫法；精神場地時招式威力 +10%、效果絕佳時威力 +30%、攻擊提高時拍組招式威力 +30% 為階級 × 10%。「依速度升幅拍組招式↑」依官方效果資料 16010501 逐階計算。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000397，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時物理／特殊增強２。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000397，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時物理／特殊增強２。",
+      "石盤 cellId 1021540048–1021540053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -447588,6 +448679,153 @@
         "kind": "power",
         "moveId": 104700,
         "value": 25
+      },
+      {
+        "cell": 1002840048,
+        "x": 0, "y": 2, "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "防禦+20",
+        "kind": "stat",
+        "stat": "def",
+        "value": 20
+      },
+      {
+        "cell": 1002840049,
+        "x": 0, "y": 4, "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "攻擊時攻擊特攻下降９",
+        "kind": "passive",
+        "effect": {
+          "id": 18116209,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "atk",
+                  "n": -1
+                },
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 = 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      },
+      {
+        "cell": 1002840050,
+        "x": -2, "y": 5, "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "防禦強化Ｇ：招式後特防提升Ｇ２",
+        "kind": "passive",
+        "moveId": 19021,
+        "effect": {
+          "id": 18048702,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "moveId": 19021,
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spd",
+                  "n": 2
+                }
+              ]
+            }
+          ],
+          "notes": "防禦強化Ｇ是道具類招式（group item），只會觸發 afterTrainer。"
+        },
+        "encoded": true,
+        "desc": "招式成功時，會提高我方全體拍組的特防２階段。"
+      },
+      {
+        "cell": 1002840051,
+        "x": 0, "y": -2, "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1002840052,
+        "x": 0, "y": -4, "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成龍之領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19058201,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "dragon",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1002840053,
+        "x": -2, "y": -3, "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "訓練家出招後賦予物理／特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17077209,
+          "triggers": [
+            {
+              "on": "afterTrainer",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 1
+                },
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（和被動「訓練家招式後下次不消耗計量槽Ｇ９」相同）。階級 9 = 必定發動。"
+        },
+        "encoded": true,
+        "desc": "在訓練家使出招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
       }
     ],
     "luckyExclusive": [
@@ -447665,7 +448903,8 @@
       "「妨害機率提升１」「異常機率提升１」依官方效果資料成功率 ×２，龍捲風的畏縮 20% 變 40%、龍息的麻痺 30% 變 60%。",
       "「天氣場地領域變化時威力提升Ｇ２」依官方日文「変化しているときだけ」指場上有天氣、場地或領域的期間（anyField），+20% 依官方效果資料，作用在我方全體的寶可夢招式。",
       "沒有模擬的被動：攻擊時 HP 回復、麻痺中對手 HP 回復、被動「被攻擊時無視天氣場地領域威力提昇」「草屬性防守」，這些都不影響這個計算器的輸出或引擎沒有對應設定。石盤「ＨＰ減半時招式次數回復至多一次９」沒有指明是哪一招，有使用次數限制的招式各回復 1 次（和 PasioNavi 一樣）。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000467，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000467，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。",
+      "石盤 cellId 1002840048–1002840053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -448731,6 +449970,128 @@
         "kind": "power",
         "moveId": 104800,
         "value": 25
+      },
+      {
+        "cell": 1012740048,
+        "x": 0, "y": -2, "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1012740049,
+        "x": 0, "y": -4, "z": 4,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 4,
+        "name": "攻擊時下次不消耗計量槽４",
+        "kind": "passive",
+        "effect": {
+          "id": 17044804,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "freeNext",
+                  "who": "self",
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      },
+      {
+        "cell": 1012740050,
+        "x": 0, "y": -5, "z": 5,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 5,
+        "name": "拍組招式後賦予特殊增強(５)４",
+        "kind": "passive",
+        "effect": {
+          "id": 17096404,
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "spec",
+                  "n": 5,
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        "encoded": true,
+        "desc": "使出拍組招式後，有５０％的機率會提高自己的下次特殊招式威力增強５階段。"
+      },
+      {
+        "cell": 1012740051,
+        "x": 0, "y": 2, "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1012740052,
+        "x": -1, "y": 4, "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "晴天時拍組招式威力提升５",
+        "kind": "passive",
+        "effect": {
+          "id": 16010405,
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.5,
+              "cond": "sunny"
+            }
+          ],
+          "notes": "等級 5 → +50%（官方效果資料 16010405）。"
+        },
+        "encoded": true,
+        "desc": "當天氣為日照強烈時，會提高拍組招式的威力。"
+      },
+      {
+        "cell": 1012740053,
+        "x": 1, "y": 3, "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "晴天時間延長５",
+        "kind": "passive",
+        "effect": {
+          "id": 19020805,
+          "extends": [
+            {
+              "field": "weather",
+              "key": "sunny",
+              "sec": 50
+            }
+          ],
+          "notes": "延長５ = 階級 5 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
       }
     ],
     "luckyExclusive": [
@@ -448790,7 +450151,8 @@
       "「招式後招式計量槽增加２／３／５」的 30%／40%／60%、「招式後招式次數回復２」30%、「攻擊時賦予混亂４」50%、暗影球降低特防 20% 都依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "「依特攻升幅拍組招式↑」依官方效果資料 16014401 逐階計算；「晴天時威力提升３」用階級 × 10% = +30%（FORMAT.md 的規則）；「晴天時招式計量槽加速２」沿用等級 = 加速值的既有寫法。",
       "沒有模擬的被動：晴天時 HP 回復。這不影響這個計算器的輸出或引擎沒有對應設定。暗影球的「下降機率提升２」依官方效果資料編成 ×３（暗影球降特防 20% → 60%）。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000468，PotentialLot 707008 三選一）：天氣場地領域變化時計量槽加速２、擊中要害時威力提升３、天氣場地領域變化時拍組招式↑Ｇ２。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000468，PotentialLot 707008 三選一）：天氣場地領域變化時計量槽加速２、擊中要害時威力提升３、天氣場地領域變化時拍組招式↑Ｇ２。",
+      "石盤 cellId 1012740048–1012740053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -457765,6 +459127,125 @@
         "kind": "power",
         "moveId": 114100,
         "value": 25
+      },
+      {
+        "cell": 1025741048,
+        "x": 0, "y": 2, "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1025741049,
+        "x": 0, "y": 4, "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "對手失敗時賦予物理／特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17076209,
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 1
+                },
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 = 必定發動。"
+        },
+        "encoded": true,
+        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      },
+      {
+        "cell": 1025741050,
+        "x": -2, "y": 5, "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "沙暴時間延長５",
+        "kind": "passive",
+        "effect": {
+          "id": 19021905,
+          "extends": [
+            {
+              "field": "weather",
+              "key": "sandstorm",
+              "sec": 50
+            }
+          ],
+          "notes": "延長５ = 階級 5 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "天氣變成沙暴的瞬間在場上時，會延長沙暴的持續時間。"
+      },
+      {
+        "cell": 1025741051,
+        "x": 0, "y": -2, "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "防禦+20",
+        "kind": "stat",
+        "stat": "def",
+        "value": 20
+      },
+      {
+        "cell": 1025741052,
+        "x": 0, "y": -4, "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "無傷上場時挺住",
+        "kind": "passive",
+        "effect": {
+          "id": 17040201,
+          "notes": "在ＨＰ全滿時上場會變成挺住狀態：引擎沒有追蹤挺住狀態，未模擬。"
+        },
+        "encoded": false,
+        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      },
+      {
+        "cell": 1025741053,
+        "x": -2, "y": -3, "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "沙暴時威力↑Ｇ２",
+        "kind": "passive",
+        "effect": {
+          "id": 13082602,
+          "power": [
+            {
+              "scope": "move",
+              "who": "allies",
+              "value": 0.2,
+              "cond": {
+                "k": "weather",
+                "key": "sandstorm"
+              }
+            }
+          ],
+          "notes": "等級 2 → +20%（官方效果資料 13082602）；範圍是我方全體拍組的招式。"
+        },
+        "encoded": true,
+        "desc": "當天氣為沙暴時，會提高我方全體拍組的招式的威力。"
       }
     ],
     "luckyExclusive": [
@@ -457864,7 +459345,8 @@
       "「妨害機率提升１」依官方效果資料成功率 ×２，岩崩的畏縮 30% 變 60%。",
       "「麻痺中的對手失敗率提升５」「沙暴時ＨＰ回復１」都和對手行動失敗或 HP 回復有關，未編碼；「解除妨害狀態」「解除異常狀態」「麻痺無效」只在對手的效果打到我方時才有意義，依既有編碼（cureFirst、immune）。",
       "「招式後招式計量槽增加３」（40%）為機率效果，依「有機率的追加效果」設定（預設當作沒發生）；「招式後招式計量槽增加９」是必定發動。",
-      "專屬幸運技能：「首次拍組招式後ＨＰ中回復Ｇ１」為奇巴納（２０２５新春）專用潛能餅乾１（itemId 540000000093，PotentialLot 60109）；「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000534，PotentialLot 707005，三選一；PoMaTools 顯示的塔餅乾 itemId 是 540000000139，這裡以遊戲資料的 PotentialItem 為準）。"
+      "專屬幸運技能：「首次拍組招式後ＨＰ中回復Ｇ１」為奇巴納（２０２５新春）專用潛能餅乾１（itemId 540000000093，PotentialLot 60109）；「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000534，PotentialLot 707005，三選一；PoMaTools 顯示的塔餅乾 itemId 是 540000000139，這裡以遊戲資料的 PotentialItem 為準）。",
+      "石盤 cellId 1025741048–1025741053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -458970,6 +460452,137 @@
         "kind": "power",
         "moveId": 64600,
         "value": 30
+      },
+      {
+        "cell": 1030340051,
+        "x": 0, "y": -2, "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "攻擊+20",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 20
+      },
+      {
+        "cell": 1030340052,
+        "x": 0, "y": -4, "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "上場時物理增強Ｇ２",
+        "kind": "passive",
+        "effect": {
+          "id": 17100102,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "上場時，會提高我方全體拍組的下次物理招式威力增強２階段。"
+      },
+      {
+        "cell": 1030340053,
+        "x": 0, "y": -5, "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次樹果次數為０時計數加速２",
+        "kind": "passive",
+        "effect": {
+          "id": 15013302,
+          "triggers": [
+            {
+              "on": "firstDepleteMove",
+              "moveId": 18500,
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -2
+                }
+              ]
+            }
+          ],
+          "notes": "「有樹果效果的招式」＝文柚果；它的使用次數首次變成 0 時（使用它或「攻擊時消耗樹果次數」都算）發動。"
+        },
+        "encoded": true,
+        "desc": "當自己有樹果效果的招式的使用次數首次變成０時，會讓發動拍組招式所需的行動數減少２次。"
+      },
+      {
+        "cell": 1030340054,
+        "x": 0, "y": 2, "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "速度+20",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 20
+      },
+      {
+        "cell": 1030340055,
+        "x": -1, "y": 4, "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成鋼鐵領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19075001,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "steel",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成鋼鐵領域。（鋼鐵領域會提高鋼屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1030340056,
+        "x": 1, "y": 3, "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "攻擊時防禦下降２階段９",
+        "kind": "passive",
+        "effect": {
+          "id": 18100509,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "def",
+                  "n": -2
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 = 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會降低對手的防禦２階段。"
       }
     ],
     "luckyExclusive": [
@@ -459036,7 +460649,8 @@
       "「妨害機率提升１」（石盤，不綁招式）依官方效果資料（×２，金剛之鐵頭畏縮 30% → 60%），套用到所有寶可夢招式的妨害追加效果。「招式後招式計量槽增加３」（40%）、鐵尾降防（30%）、金剛之鐵頭畏縮（30%）都依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "依官方效果資料：攻擊提升時拍組招式威力提升３ = +30%（16014803）、攻擊提升時威力提升５ = +50%（13018305）、鋼鐵領域時拍組招式威力提升９ = +90%（16014309）、鋼鐵領域時招式計量槽加速２ = +50%（12011302，加速值 2）；「硬梆梆的喔～！」的鋼鐵領域時間延長３ = 30 秒。",
       "石盤最外側三格（cellId 1800102792–1800102794，座標 x = −4，0 能量、5 寶數）是延伸石盤，拍組招式威力 +30，已一併收錄。其餘每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。石盤 cell 1030340010 是「鐵尾：命中率+15」（Ability.type 10），以 kind accuracy 表示。",
-      "專屬幸運技能：波琵（２０２５新春）專用潛能餅乾（PotentialItem 540000000094，PotentialLot 60110）無傷上場時挺住；專用潛能餅乾（PotentialItem 540000000535，PotentialLot 707008 三選一）天氣場地領域變化時計量槽加速２、擊中要害時威力提升３、天氣場地領域變化時拍組招式↑Ｇ２。"
+      "專屬幸運技能：波琵（２０２５新春）專用潛能餅乾（PotentialItem 540000000094，PotentialLot 60110）無傷上場時挺住；專用潛能餅乾（PotentialItem 540000000535，PotentialLot 707008 三選一）天氣場地領域變化時計量槽加速２、擊中要害時威力提升３、天氣場地領域變化時拍組招式↑Ｇ２。",
+      "石盤 cellId 1030340051–1030340056 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。資料表把它們排在 1800102792–1800102794 前面，這裡接在最後，以前匯出的隊伍代碼才會對到同一格；PoMaTools 連結也是用順序記格子，它的順序要等開放後拿實際連結核對。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

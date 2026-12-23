@@ -1058,6 +1058,128 @@
         "kind": "power",
         "moveId": 104800,
         "value": 25
+      },
+      {
+        "cell": 1012740048,
+        "x": 0, "y": -2, "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1012740049,
+        "x": 0, "y": -4, "z": 4,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 4,
+        "name": "攻擊時下次不消耗計量槽４",
+        "kind": "passive",
+        "effect": {
+          "id": 17044804,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "freeNext",
+                  "who": "self",
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      },
+      {
+        "cell": 1012740050,
+        "x": 0, "y": -5, "z": 5,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 5,
+        "name": "拍組招式後賦予特殊增強(５)４",
+        "kind": "passive",
+        "effect": {
+          "id": 17096404,
+          "triggers": [
+            {
+              "on": "afterSync",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "spec",
+                  "n": 5,
+                  "chance": 0.5
+                }
+              ]
+            }
+          ],
+          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        "encoded": true,
+        "desc": "使出拍組招式後，有５０％的機率會提高自己的下次特殊招式威力增強５階段。"
+      },
+      {
+        "cell": 1012740051,
+        "x": 0, "y": 2, "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1012740052,
+        "x": -1, "y": 4, "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "晴天時拍組招式威力提升５",
+        "kind": "passive",
+        "effect": {
+          "id": 16010405,
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.5,
+              "cond": "sunny"
+            }
+          ],
+          "notes": "等級 5 → +50%（官方效果資料 16010405）。"
+        },
+        "encoded": true,
+        "desc": "當天氣為日照強烈時，會提高拍組招式的威力。"
+      },
+      {
+        "cell": 1012740053,
+        "x": 1, "y": 3, "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "晴天時間延長５",
+        "kind": "passive",
+        "effect": {
+          "id": 19020805,
+          "extends": [
+            {
+              "field": "weather",
+              "key": "sunny",
+              "sec": 50
+            }
+          ],
+          "notes": "延長５ = 階級 5 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
       }
     ],
     "luckyExclusive": [
@@ -1117,7 +1239,8 @@
       "「招式後招式計量槽增加２／３／５」的 30%／40%／60%、「招式後招式次數回復２」30%、「攻擊時賦予混亂４」50%、暗影球降低特防 20% 都依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "「依特攻升幅拍組招式↑」依官方效果資料 16014401 逐階計算；「晴天時威力提升３」用階級 × 10% = +30%（FORMAT.md 的規則）；「晴天時招式計量槽加速２」沿用等級 = 加速值的既有寫法。",
       "沒有模擬的被動：晴天時 HP 回復。這不影響這個計算器的輸出或引擎沒有對應設定。暗影球的「下降機率提升２」依官方效果資料編成 ×３（暗影球降特防 20% → 60%）。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000468，PotentialLot 707008 三選一）：天氣場地領域變化時計量槽加速２、擊中要害時威力提升３、天氣場地領域變化時拍組招式↑Ｇ２。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000468，PotentialLot 707008 三選一）：天氣場地領域變化時計量槽加速２、擊中要害時威力提升３、天氣場地領域變化時拍組招式↑Ｇ２。",
+      "石盤 cellId 1012740048–1012740053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

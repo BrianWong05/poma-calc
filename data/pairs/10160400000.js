@@ -1113,6 +1113,177 @@
         "moveId": 201502,
         "value": 25,
         "name": "憶起金黃搏鬥之太晶爆發：威力+25"
+      },
+      {
+        "cell": 1016040048,
+        "energy": 4,
+        "orbs": 48,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "moveLevel": 2,
+        "kind": "stat",
+        "stat": "hp",
+        "value": 40,
+        "name": "HP+40"
+      },
+      {
+        "cell": 1016040049,
+        "energy": 10,
+        "orbs": 120,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "moveLevel": 4,
+        "kind": "passive",
+        "name": "首次危機時ＨＰ回復４",
+        "effect": {
+          "triggers": [
+            {
+              "on": "firstPinch",
+              "do": [
+                {
+                  "op": "healMaxHp",
+                  "percent": 40
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      },
+      {
+        "cell": 1016040050,
+        "energy": 10,
+        "orbs": 120,
+        "x": -2,
+        "y": 5,
+        "z": -3,
+        "moveLevel": 5,
+        "kind": "passive",
+        "name": "首次上場時７種能力↑Ｇ１",
+        "effect": {
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "atk",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "def",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spa",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spd",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spe",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "acc",
+                  "n": 1
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "eva",
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率１階段。"
+      },
+      {
+        "cell": 1016040051,
+        "energy": 4,
+        "orbs": 48,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "moveLevel": 2,
+        "kind": "stat",
+        "stat": "def",
+        "value": 20,
+        "name": "防禦+20"
+      },
+      {
+        "cell": 1016040052,
+        "energy": 10,
+        "orbs": 120,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "moveLevel": 4,
+        "kind": "passive",
+        "name": "首次上場時拍組招式增強Ｇ５",
+        "effect": {
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "sync",
+                  "n": 5
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強５階段。"
+      },
+      {
+        "cell": 1016040053,
+        "energy": 10,
+        "orbs": 120,
+        "x": -2,
+        "y": -3,
+        "z": 5,
+        "moveLevel": 5,
+        "kind": "passive",
+        "name": "首次拍組招式後計數加速２",
+        "effect": {
+          "triggers": [
+            {
+              "on": "afterSync",
+              "first": true,
+              "do": [
+                {
+                  "op": "syncCd",
+                  "n": -2
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少２次。"
       }
     ],
     "luckyExclusive": [
@@ -1188,7 +1359,8 @@
       }
     ],
     "notes": [
-      "道館模擬使用預設招式時間。"
+      "道館模擬使用預設招式時間。",
+      "石盤 cellId 1016040048–1016040053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ],
     "category": "seasonal",
     "teraMove": {

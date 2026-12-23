@@ -1135,6 +1135,133 @@
         "kind": "power",
         "moveId": 86800,
         "value": 25
+      },
+      {
+        "cell": 1011540048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "速度+20",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 20
+      },
+      {
+        "cell": 1011540049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 9,
+        "orbs": 108,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成電氣場地",
+        "kind": "passive",
+        "effect": {
+          "id": 19066401,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "terrain",
+                  "type": "electric",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將場地變成電氣場地。"
+      },
+      {
+        "cell": 1011540050,
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "energy": 9,
+        "orbs": 108,
+        "moveLevel": 5,
+        "name": "電氣場地時間延長３",
+        "kind": "passive",
+        "effect": {
+          "id": 19026603,
+          "extends": [
+            {
+              "field": "terrain",
+              "key": "electric",
+              "sec": 30
+            }
+          ],
+          "notes": "延長３ = 階級 3 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
+      },
+      {
+        "cell": 1011540051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1011540052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "效果絕佳時威力提升５",
+        "kind": "passive",
+        "effect": {
+          "id": 13010405,
+          "power": [
+            {
+              "scope": "move",
+              "value": 0.5,
+              "cond": "superEffective"
+            }
+          ],
+          "notes": "階級 5 × 10% = +50%（官方效果資料 13010405）。"
+        },
+        "encoded": true,
+        "desc": "當效果絕佳時，會提高該招式的威力。"
+      },
+      {
+        "cell": 1011540053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "拍組招式效果絕佳時威力↑９",
+        "kind": "passive",
+        "effect": {
+          "id": 16010309,
+          "power": [
+            {
+              "scope": "sync",
+              "value": 0.9,
+              "cond": "superEffective"
+            }
+          ],
+          "notes": "階級 9 × 10% = +90%（官方效果資料 16010309）。"
+        },
+        "encoded": true,
+        "desc": "當效果絕佳時，會提高該拍組招式的威力。"
       }
     ],
     "luckyExclusive": [
@@ -1198,7 +1325,8 @@
       "「特攻強化」在遊戲資料裡是寶可夢使用的道具類招式（Move.user Pokemon、u3=2，不耗計量槽，使用次數 2 次），引擎歸為 item，石盤上掛在它身上的「招式後次數回復２」依規則用 afterTrainer 加 moveId。「來場興奮的對戰！」是訓練家招式（不耗計量槽，使用次數 2 次，對象自己）：提高自己的速度２階段、命中率１階段和擊中要害率１階段。",
       "沒有模擬的效果：電氣場地時 HP 回復。「當招式的效果絕佳時…」的被動和石盤以 afterAttackHit 加 if: superEffective 表示。",
       "「放電」「打雷」的麻痺 30%、「招式後招式計量槽增加２」30%、「招式後次數回復２」30% 都依「有機率的追加效果」設定表示（預設當作沒發生）。「招式後速度提升９」視為必定發動。「依速度升幅威力提升」依官方效果資料 13012301，招式每階 +5%、最多 +30%；「對手麻痺時威力提升２」「對手麻痺時拍組招式威力」「拍組招式效果絕佳時威力↑３」用階級 × 10%（FORMAT.md 的規則）。「打雷」下雨時必中以 sureHitIf 表示。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。石盤有兩格「打雷：命中率+10」（Ability.type 10，kind accuracy）。專屬幸運技能（PotentialItem 540000000343，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時賦予物理／特殊增強２。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。石盤有兩格「打雷：命中率+10」（Ability.type 10，kind accuracy）。專屬幸運技能（PotentialItem 540000000343，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時賦予物理／特殊增強２。",
+      "石盤 cellId 1011540048–1011540053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
