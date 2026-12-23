@@ -287,7 +287,7 @@
     // 秒數不看從模擬器帶過來的設定：開場或一筆行動的動畫比場地的持續秒數還長時，領域、天氣、鬥陣會在裡面就結束；無效狀態的設成 0，就不會變成那個狀態
     const seconds = Object.fromEntries(E.CONFIG_META.filter(m => m.label.includes('秒')).map(m => [m.key, m.def]));
     const st = E.createBattle({
-      gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet,
+      gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet, rules: ctx.rules,
       team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), ...seconds, animOverrides: {}, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
     // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
@@ -298,7 +298,7 @@
 
     // 開場狀態（還沒套用手動調整）：畫面上的預設值。場地和對手的在下面，要套用它們自己的手動調整之前才讀
     const base = {
-      rules: [...st.rules],
+      rules: [...E.rulesFor(ctx.gym, st.leader, ctx.round, ctx.ruleSet)],
       allies: st.units.map(u => u && { atk: u.stages.atk, spa: u.stages.spa, upPhys: u.upNext.phys, upSpec: u.upNext.spec, upSync: u.upNext.sync, seNext: u.seNext,
         tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u), foeForm: foeForm(u) }),
     };
@@ -306,7 +306,6 @@
     // 手動調整
     const zeroHp = a => Number.isFinite(a?.hpPct) && a.hpPct <= 0;
     const startsFainted = a => a.ko || zeroHp(a);
-    if (Array.isArray(ctx.rules)) { st.rules = new Set(ctx.rules); still(); }   // 規則 C 會改計量槽上限
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};
       if (!u) return;
