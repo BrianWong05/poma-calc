@@ -55,6 +55,12 @@
     const [lo, hi] = IMPLIED[cond] || [];
     return conds.includes(cond) || conds.some(c => c >= lo && c <= hi);
   }
+  // 勾著的條件裡，這些裝備上還有的（減傷技能的條件編號是另一套，不看）。裝備刪掉後，它的條件畫面上看不到，留著的勾就不算
+  const onGear = (conds, gear) => conds.filter(c => SLOTS.some(s => (gear[s.key] || []).some(g => (g?.skills || []).some(id => { const k = skillOf(id); return k.kind && k.cond === c; }))));
+  // 同時只會有一種的條件：對手的異常狀態、天氣、場地、領域、自己的危機和無傷（HP）。同一類的只留最後一個
+  const KINDS = [[4, 8], [15, 18], [19, 21], [22, 34], [54, 55]];
+  const kindOf = cond => KINDS.find(([lo, hi]) => cond >= lo && cond <= hi) || cond;
+  const oneOfEach = conds => conds.filter((c, i) => !conds.slice(i + 1).some(x => kindOf(x) === kindOf(c)));
   /* 截圖來的裝備 g 的技能 id，對這一招（act）算不算。env = { tags: 拍組的標籤（中文）, labels: { 標籤 id: 中文 }, conds: [成立的條件] }
    * 'on' 算；'tag' 裝備和拍組沒有相同的標籤（技能都不發動）；'move' 這一招的分類或屬性不合；'cond' 條件沒勾；
    * null 跟這一招無關（減傷技能，或招式的技能碰上拍組招式） */
@@ -154,7 +160,7 @@
       }
       return memo.get(key);
     }
-    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: [...(ctx.conds || []), ...fieldConds(info.field)] };
+    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: oneOfEach([...(ctx.conds || []), ...fieldConds(info.field)]) };
     const lists = SLOTS.map(s => (gear[s.key] && gear[s.key].length ? gear[s.key] : [null]));
     function rank(act) {
       if (!act) return null;
@@ -199,5 +205,5 @@
     return { win: r.mid > 0 ? 1 : r.mid < 0 ? 0 : null, ...r, flip };
   }
 
-  return { SLOTS, STAT_ZH, DEF, TYPICAL, duel, statOptions, skillOf, fromScan, holds, fires, ZONE_TYPES: Object.keys(FIELD_COND.zone), fieldConds, sum, neutralGym, attacksOf, compare };
+  return { SLOTS, STAT_ZH, DEF, TYPICAL, duel, statOptions, skillOf, fromScan, holds, onGear, oneOfEach, fires, ZONE_TYPES: Object.keys(FIELD_COND.zone), fieldConds, sum, neutralGym, attacksOf, compare };
 });

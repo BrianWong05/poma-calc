@@ -39,12 +39,25 @@ test('equipment enumerates all choices and checks tag, move class and weather on
   const inventory = { gear: { bracelet: [scanned, { name: 'B', atk: 70 }], pin: [{ atk: 10 }, { atk: 20 }] } };
   const rows = [...O.equipment(slot, inventory, GM)];
   assert.equal(rows.length, 4);
+  // ticks the gear page does not show as on: no gear left with 下雨 (16), or its own field has other weather
+  const kept = (more) => [...O.equipment(slot, { ...inventory, ...more }, GM)][0].patch.gearSet.conds;
+  assert.deepEqual(kept({ conds: [15, 16] }), [15]);
+  assert.deepEqual(kept({ conds: [15], field: { weather: 'rain' } }), []);
   const equipped = { ...slot, ...rows[0].patch };
   assert.deepEqual(equipped.extra, { atk: 70, spa: 0, spe: 12 });
   for (const [weather, gearPct] of [['sunny', 7], ['rain', 3]]) {
     assert.equal(run(equipped, { weather }).total, run({ ...slot, extra: equipped.extra, gearPct }, { weather }).total);
   }
   assert.equal([...O.equipment(slot, null, GM)].length, 0);
+});
+
+test('only one ticked condition of a kind counts, and the live field wins over it', () => {
+  const pick = { bracelet: { name: '手繩', atk: 60, tags: ['tag'], skills: ['30011504', '30011603'] } };   // 晴天 4%、下雨 3%
+  const extra = { atk: 60 }, plain = (gearPct, field) => run({ ...slot, extra, gearPct }, field).total;
+  const equipped = (conds, field) => run({ ...slot, extra, gearSet: { pick, conds } }, field).total;
+  assert.equal(equipped([15, 16]), plain(3));
+  assert.equal(equipped([15]), plain(4));
+  assert.equal(equipped([15], { weather: 'rain' }), plain(3, { weather: 'rain' }));
 });
 
 test('turns are permuted without moving opponents, losing seeds or editing source', () => {

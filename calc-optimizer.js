@@ -37,7 +37,9 @@ const CalculatorOptimizer = (() => {
       return items.length ? items : [null];
     });
     if (lists.every(list => !list[0])) return;
-    const conds = inventory.conds || [];
+    // 那一頁沒打勾的不算：裝備已經刪掉的，還有和那一頁的「場上」同類的
+    const ticks = model.onGear(inventory.conds || [], inventory.gear), shown = model.oneOfEach([...ticks, ...model.fieldConds(inventory.field || {})]);
+    const conds = ticks.filter(c => shown.includes(c));
     for (const bracelet of lists[0]) for (const bandana of lists[1]) for (const pin of lists[2]) {
       const pick = { bracelet, bandana, pin };
       const names = [], extra = { ...slot.extra, atk: 0, spa: 0 };
@@ -54,7 +56,7 @@ const CalculatorOptimizer = (() => {
   function gearBonus(model, labels, unit, move, kind, type, field) {
     const { pick, conds = [] } = unit.slot.gearSet;
     const active = model.fieldConds({ weather: field.weather?.key, terrain: field.terrain?.type, zone: field.zone?.type });
-    const env = { labels, tags: unit.pair.tags || [], conds: [...conds, ...active] };
+    const env = { labels, tags: unit.pair.tags || [], conds: model.oneOfEach([...conds, ...active]) };
     return model.sum(pick, { kind, type, cat: move.cat }, env)[kind];
   }
 
