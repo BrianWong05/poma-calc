@@ -383,6 +383,76 @@ const { pathToFileURL } = require('node:url');
       await p.emulateMedia({ media: 'print' });
       if (phone) assert.equal(await p.locator('.action-dock').evaluate((el) => getComputedStyle(el).position), 'static');
       await p.emulateMedia({ media: null });
+      // 對手的八項能力都能改：單筆改的會沿用到下一筆，算進傷害、寫在「出招前」，選「沿用」就還原；開場狀態也能改
+      {
+        const sync = { slot: 0, key: 'sync', target: 'center' }, dmg = () => p.evaluate(() => runPlan(S).steps.map((s) => s.dmg));
+        await seed('10141000000', { mode: 'challenge', challenge: { weak: 'dark', count: 3 }, actions: [sync, { ...sync }] });   // 阿波羅的拍組招式：對手的速度降得越低越強（降 6 階 2 倍），打完再降 2 階
+        await tab('行動計算');
+        const [first, second] = await p.evaluate(() => {
+          S.open.foe = 'center';
+          for (const a of S.actions) { S.det[`act:${a.id}:foes`] = true; for (const at of POS) S.det[`act:${a.id}:foes:${at}:group`] = 'defense'; }
+          render();
+          return S.actions.map((a) => a.id);
+        });
+        const was = await dmg(), doubled = async () => (await dmg()).map((n, i) => Math.round(n / was[i] * 10) / 10), chips = p.locator('.act').nth(1).locator('.stage-summary');
+        assert.deepEqual((await p.locator('.cell').first().locator('.stat-field > :first-child').allTextContents()).slice(0, 9), ['攻擊', '特攻', '防禦', '特防', '速度', '命中率', '閃避率', '要害等級', '惡抵抗']);
+        assert.equal(await p.locator('.cell select').nth(2).evaluate((s) => s.options[1].value), '-6');   // 只有「防禦不會下降」的對手從 0 開始
+        // 一格最窄的時候：排成兩欄，圖示在名稱旁邊，選單和格子一樣寬
+        await p.setViewportSize({ width: phone ? 320 : 1000, height: 900 });
+        await p.waitForFunction(() => document.querySelector('.cell').offsetWidth < 270);
+        assert.deepEqual(await p.locator('.cell .stat-field').first().evaluate((el) => {
+          const [name, icon, menu] = [...el.children].map((x) => x.getBoundingClientRect());
+          return [getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length, name.top < icon.bottom, name.width > 60, Math.round(menu.width) === el.offsetWidth];
+        }), [2, true, true, true]);
+        await p.setViewportSize({ width, height: 900 });
+        await fk(`act:${first}:center:spe`).selectOption('-6');
+        assert.deepEqual([await doubled(), await fk(`act:${second}:center:spe`).locator('option:checked').textContent()], [[2, 1.5], '沿用（-6）']);
+        assert.match(await chips.textContent(), /中央 速度 ↓6/);
+        for (const at of ['left', 'right']) await fk(`act:${first}:${at}:spe`).selectOption('-6');
+        assert.match(await chips.textContent(), /^(?!.*中央).*對手全體 速度 ↓6/);
+        for (const at of ['left', 'center', 'right']) await fk(`act:${first}:${at}:spe`).selectOption('inherit');
+        assert.deepEqual([await dmg(), await p.evaluate(() => S.actions[0].foes)], [was, undefined]);
+        await tab('對手設定');
+        await p.evaluate(() => { S.det['foe:center:start'] = true; render(); });
+        await fk('foe:center:spe').selectOption('-6');
+        assert.deepEqual([await doubled(), await p.getByText('改了 1 項').isVisible(), await p.getByText('開場是 0').isVisible()], [[2, 1.5], true, true]);
+        await fk('foe:center:spe').selectOption('0');
+        assert.deepEqual([await dmg(), await p.evaluate(() => S.foes.center)], [was, { rebuff: {} }]);
+        // 對手的閃避率算進「沒命中」旁邊的機率
+        await seed('10250800000', { actions: [{ ...punch, foes: { center: { eva: 6 } } }] });
+        await tab('行動計算');
+        const miss = () => p.locator('.act').getByText('沒命中').textContent();
+        assert.equal(await miss(), '沒命中75%');
+        // 選單的範圍和圖示：小剛的對手防禦最低 0，要害等級 0～3
+        await p.evaluate(() => { S.det[`act:${S.actions[0].id}:foes`] = true; render(); });
+        await p.getByRole('button', { name: '能力／抵抗' }).nth(1).click();
+        const cell = p.locator('.cell').nth(1);
+        assert.deepEqual(await cell.locator('select').evaluateAll((list) => list.map((s) => s.options[1].value + '~' + s.options[s.length - 1].value)), ['-6~6', '-6~6', '0~6', '-6~6', '-6~6', '-6~6', '-6~6', '0~3', '-3~3']);
+        await p.waitForFunction(() => [...document.querySelectorAll('.cell .status-icon')].every((i) => i.complete));
+        assert.deepEqual(await cell.locator('.status-icon').evaluateAll((list) => list.map((i) => i.naturalWidth > 0 && i.src.match(/(\w+-\w+)\.png$/)[1])), ['atk-lower', 'spa-lower', 'def-lower', 'spd-lower', 'spe-lower', 'acc-lower', 'eva-raise', 'crit-raise', 'fighting-lower']);
+        await cell.locator('select').last().selectOption('-3');
+        assert.deepEqual(await p.evaluate(() => S.actions[0].foes.center), { eva: 6, rebuff: { fighting: -3 } });
+        // 全體招式：各對手的機率不同時寫範圍
+        await seed('10012900000', { actions: [{ slot: 0, key: 'm6186', target: 'center', foes: { center: { eva: 6 }, left: { eva: -6 } } }] });
+        assert.equal(await miss(), '沒命中0–50%');
+        // 「對手全體」：場上每一隻的數值和「不計」都一樣才合寫；只有一隻時照寫位置
+        const all = (foe) => ({ left: foe, center: foe, right: foe }), one = { mode: 'challenge', challenge: { weak: 'dark', count: 1, rule: 'I' } };
+        const chipsOf = async (id, over) => { await seed(id, over); return p.locator('.stage-summary span').allTextContents(); };
+        assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, crit: '1', foes: all({ def: 2 }) }] }), ['左 防禦 ↑2', '對手全體 格鬥抵抗 ↓1', '中央 防禦 ↑2 要害不計', '右 防禦 ↑2']);
+        assert.deepEqual(await chipsOf('10141000000', { foes: { left: { present: false } }, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), ['對手全體 速度 ↓6', '對手全體 格鬥抵抗 ↓1']);
+        assert.deepEqual(await chipsOf('10141000000', { ...one, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), ['中央 速度 ↓6', '中央 格鬥抵抗 ↓1']);
+        // 規則「對手不會陷入異常…」的那一句佔一整列，不會擠成一欄
+        await p.evaluate(() => { S.det[`act:${S.actions[0].id}:foes`] = true; render(); });
+        assert.ok(await p.locator('.cell .foe-fields > p').evaluate((el) => el.offsetWidth === el.parentElement.clientWidth));
+        // 開場狀態的選單：拍組開場就降低的能力（小悠＆暴飛龍）從那個數值開始，也能改回 0；防禦已經有加減鈕，不重複給
+        await seed('10019000002', { team: [{ pairId: '10019000002' }], foes: { center: { eva: 1, crit: 2 } } });
+        await tab('對手設定');
+        await p.evaluate(() => { S.open.foe = 'center'; S.det['foe:center:start'] = true; render(); });
+        assert.deepEqual(await p.locator('.unit-b .foe-fields select').evaluateAll((list) => list.map((s) => [s.getAttribute('aria-label'), s.value, s.length].join())), ['攻擊,-2,13', '特攻,-2,13', '特防,0,13', '速度,0,13', '命中率,0,13', '閃避率,1,13', '要害等級,2,4'].map((x) => '對手中央・' + x));
+        await fk('foe:center:atk').selectOption('0');
+        assert.deepEqual([await fk('foe:center:atk').inputValue(), await p.getByText('開場是 -2').count(), await p.getByText('改了 3 項').count()], ['0', 1, 1]);
+        assert.match(await p.locator('.stat-field', { has: fk('foe:center:eva') }).locator('img').getAttribute('src'), /eva-raise/);
+      }
       // 復原、重做不收起打開的石盤和細節，焦點留在剛改的那一格；勾選、選單、滑桿、打好的數字改完直接按 Ctrl＋Z 就有作用
       const settled = () => p.waitForFunction(() => !redrawDue), focused = () => p.evaluate(() => document.activeElement.dataset.fk);
       const undoKey = (mod = 'Control') => p.keyboard.press(mod + '+z'), past = () => p.evaluate(() => editHistory().past.length);

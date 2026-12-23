@@ -387,6 +387,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .cell { display: grid; gap: var(--space-3xs); min-width: 0; padding: var(--space-2xs); border-radius: var(--radius-row); background: var(--color-paper); }
 .cell > small { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
 .foe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-2xs); }
+/* 對手狀態一格最窄 16rem：圖示放在名稱旁邊，選單才夠寬，能力排得成兩欄 */
+.cell .foe-fields { grid-template-columns: repeat(auto-fit, minmax(min(7.25rem, 100%), 1fr)); }
+.cell .stat-field > :first-child { grid-area: 1 / 2; }
+.cell .stat-field > .sel { grid-column: 1 / -1; }
 .notes { display: grid; gap: var(--space-4xs); font-size: var(--text-sm); color: var(--color-muted); }
 .notes .warn { color: var(--color-warn); }
 .evs { padding-inline-start: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
@@ -1464,7 +1468,7 @@ function foeCard(R, p) {
     if (S.mode === 'tower' || S.mode === 'sparring') body.push(h('div', { class: 'facts' }, '防禦 ' + f.def + '　特防 ' + f.spd));
     if (Number.isFinite(f.maxHp)) body.push(h('div', { class: 'rowc' }, h('span', { class: 'lab' }, changedDot(o.hpPct != null && o.hpPct !== 100), '開場時的 HP %'), numIn(`foe:${p}:hp`, `${POS_ZH[p]}開場時的 HP %`, o.hpPct == null ? 100 : o.hpPct, 1, 100, v => { o.hpPct = v; }, 0.1)));
     const reb = o.rebuff;
-    const changed = ['def', 'spd', 'brkPhys', 'brkSpec', 'ailment', ...E.INTERFERENCE, ...M.STATES].filter(k => o[k] != null).length + Object.keys(reb).length;
+    const changed = [...Object.keys(stageLabels), 'brkPhys', 'brkSpec', 'ailment', ...E.INTERFERENCE, ...M.STATES].filter(k => o[k] != null).length + Object.keys(reb).length;
     body.push(more(`foe:${p}:start`, '進階設定・開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
       const rows = [];
       const stage = (key, label, min, hint) => {
@@ -1486,6 +1490,11 @@ function foeCard(R, p) {
           stepper(`foe:${p}:reb:${t}`, `${POS_ZH[p]}・${E.TYPE_ZH[t]}抵抗`, current, -3, 3, v => ovSet(reb, t, v, bv), { signed: true })));
       }
       rows.push(h('div', { class: 'line' }, cats.includes('phys') ? flag('brkPhys', '物理爆擊狀態') : null, cats.includes('spec') ? flag('brkSpec', '特殊爆擊狀態') : null));
+      rows.push(h('div', { class: 'foe-fields' }, Object.entries(stageLabels).filter(([key]) => !defs.includes(key)).map(([key, label]) => {
+        const value = o[key] ?? b[key];
+        return statField([label, o[key] != null ? h('small', null, changedDot(true), `開場是 ${sgn(b[key])}`) : null], foeStatIcon(key, value),
+          sel(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}`, value, stageOptions(...foeStatRange(f, key)), v => ovSet(o, key, Number(v), b[key])));
+      })));
       // 禁止替換、無法閃避不是異常／妨害狀態：規則「異常／妨害無效」時也能設
       const others = () => grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・其他狀態` }, M.STATES.map(k => {
         const base = b.states.includes(k);
@@ -1802,6 +1811,10 @@ function legacyBoostNotice() {
 }
 
 const stageLabels = { atk: '攻擊', spa: '特攻', def: '防禦', spd: '特防', spe: '速度', acc: '命中率', eva: '閃避率', crit: '要害等級' };
+// 對手的能力：0 階時用降低的圖示（要害等級只有提高的）；要害等級 0～3，防禦不會下降的對手最低 0
+const foeStatIcon = (key, n) => statusIcon(`${key}-${n > 0 || key === 'crit' ? 'raise' : 'lower'}`);
+const stageOptions = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => [min + i, sgn(min + i)]);
+const foeStatRange = (foe, key) => key === 'crit' ? [0, 3] : [key === 'def' && foe.defDropImmune ? 0 : -6, 6];
 function stageSummary(stages) {
   if (!stages) return null;
   const chips = [];
@@ -1810,9 +1823,14 @@ function stageSummary(stages) {
     if (n) chips.push(h('span', { class: why ? 'ignored' : n < 0 ? 'down' : 'up' }, who + ' ' + label + (n < 0 ? ' ↓' : ' ↑') + Math.abs(n) + (why ? ` ${why}不計` : '')));
   }
   for (const [key, label] of Object.entries(stageLabels)) add('我方', label, stages.actor[key], stages.ignored.actor[key]);
-  for (const [p, foe] of Object.entries(stages.foes)) {
-    for (const key of ['def', 'spd']) add(POS_ZH[p], stageLabels[key], foe[key], stages.ignored.foes[p]?.[key]);
-    for (const [type, n] of Object.entries(foe.rebuff)) add(POS_ZH[p], E.TYPE_ZH[type] + '抵抗', n);
+  const foes = Object.keys(stages.foes);
+  const lines = foes.flatMap(p => [
+    ...Object.entries(stageLabels).map(([key, label]) => ({ p, label, n: stages.foes[p][key], why: stages.ignored.foes[p]?.[key] })),
+    ...Object.entries(stages.foes[p].rebuff).map(([type, n]) => ({ p, label: E.TYPE_ZH[type] + '抵抗', n }))]);
+  // 場上每一隻對手都一樣的只寫一個「對手全體」
+  for (const { p, label, n, why } of lines) {
+    const all = foes.length > 1 && lines.filter(x => x.label === label && x.n === n && x.why === why).length === foes.length;
+    if (!all || p === foes[0]) add(all ? '對手全體' : POS_ZH[p], label, n, why);
   }
   return chips.length ? h('div', { class: 'stage-summary' }, '出招前', chips) : null;
 }
@@ -1937,7 +1955,7 @@ function actionFoeStatus(R, s, idx, p) {
   function control(key, label, current, choices, group) {
     const value = group ? overrides[group]?.[key] : overrides[key];
     const stage = value ?? current;
-    const icon = group === 'rebuff' ? typeIcon(key, stage || -1) : statusIcon(`${key}-${stage > 0 ? 'raise' : 'lower'}`);
+    const icon = group === 'rebuff' ? typeIcon(key, stage || -1) : foeStatIcon(key, stage);
     return statField(label, icon, sel(`act:${a.id}:${p}:${key}`, `第 ${idx + 1} 筆・${name}・${label}`, value ?? 'inherit',
       [['inherit', `沿用（${sgn(current)}）`], ...choices], v => setOverride(key, v === 'inherit' ? null : choices.find(([option]) => String(option) === v)[0], group)));
   }
@@ -1950,15 +1968,13 @@ function actionFoeStatus(R, s, idx, p) {
         'aria-label': `第 ${idx + 1} 筆・${name}・沿用${label}`,
         onclick: () => { setOverride(key, null); focusNext = fk; render(); } }, '沿用') : null);
   }
-  const stages = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => [min + i, sgn(min + i)]);
   const fk = `act:${a.id}:foes:${p}:group`;
   const group = S.det[fk] || 'status';
   let fields;
   if (group === 'defense') {
     fields = [
-      control('def', '防禦階段', before.def, stages(R.foes[p].defDropImmune ? 0 : -6, 6)),
-      control('spd', '特防階段', before.spd, stages(-6, 6)),
-      ...R.profile.types.map(t => control(t, E.TYPE_ZH[t] + '抵抗', before.rebuff[t] || 0, stages(-3, 3), 'rebuff'))];
+      ...Object.entries(stageLabels).map(([key, label]) => control(key, label, before[key], stageOptions(...foeStatRange(R.foes[p], key)))),
+      ...R.profile.types.map(t => control(t, E.TYPE_ZH[t] + '抵抗', before.rebuff[t] || 0, stageOptions(-3, 3), 'rebuff'))];
   } else if (group === 'break') {
     fields = [h('div', { class: 'status-options crit-options', role: 'group', 'aria-label': `${name}・爆擊狀態` },
       flag('brkPhys', '物理爆擊狀態', before.brkPhys),
@@ -1966,7 +1982,7 @@ function actionFoeStatus(R, s, idx, p) {
   } else {
     const others = grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・其他狀態` },
       M.STATES.map(k => flag(k, E.OTHER_STATES[k], before.states.includes(k), STATE_ICONS[k]))));
-    if (R.base.rules.includes('I')) fields = [E.RULE_ZH.I, others];
+    if (R.base.rules.includes('I')) fields = [h('p', { class: 'field-picker' }, E.RULE_ZH.I), others];
     else {
       const inherited = before.status.find(k => M.AILMENTS.includes(k));
       fields = [
@@ -1978,7 +1994,7 @@ function actionFoeStatus(R, s, idx, p) {
     }
   }
   return h('div', { class: 'cell' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`, changed ? `・已改 ${changed} 項` : null),
-    seg(fk, `${name}・設定類別`, group, [['status', '狀態'], ['defense', '防禦／抵抗'], ['break', '爆擊']], v => { S.det[fk] = v; }),
+    seg(fk, `${name}・設定類別`, group, [['status', '狀態'], ['defense', '能力／抵抗'], ['break', '爆擊']], v => { S.det[fk] = v; }),
     h('div', { class: 'foe-fields' }, fields));
 }
 
@@ -2270,7 +2286,7 @@ function actRow(R, s, idx) {
   const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
     : chk(`act:${a.id}:crit`, ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
   // 必中的招式、拍組招式、極巨化招式不會沒命中，只進入等待攻擊的那一筆不會攻擊，都不給勾
-  const miss = o && o.canMiss && !s.charging && !s.protecting ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
+  const miss = o && o.canMiss && !s.charging && !s.protecting ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${s.accMax > s.acc ? 100 - s.accMax + '–' : ''}${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
   const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
   if (s.foeMovePhys) foeTypes.push(chk(`act:${a.id}:foePhys`, '物理招式', a.foeMovePhys === true, v => { if (v) a.foeMovePhys = true; else delete a.foeMovePhys; }));

@@ -7786,6 +7786,15 @@ t('禁止替換、無法閃避：另外記在 states，不算異常／妨害（�
   assert.ok(max() > before * 4);
 });
 
+t('命中率的提示：自己的命中率 ÷ 對象的閃避率，命中 100 的招式也算；全體招式各對手不同時寫範圍', () => {
+  const st = pinBattle([pinMove(64, [], 'opps', { acc: 80 }), pinMove(65, [], 'opps', { acc: 100, target: 'oppAll' })]);
+  const own = st.units[0].stages, foe = st.enemies.center.stages;
+  const warn = (moveId, acc, eva) => { own.acc = acc; foe.eva = eva; return use(st, moveId).warn.filter(w => w.startsWith('命中率約')); };
+  const text = odds => [`命中率約 ${odds}%（模擬當作命中）`];
+  assert.deepStrictEqual([warn(64, 0, 0), warn(64, 0, 2), warn(64, 1, 1), warn(64, 0, -2)], [text(80), text(60), text(80), []]);
+  assert.deepStrictEqual([warn(65, 0, 0), warn(65, 0, 3), warn(65, -1, 0), warn(65, -1, 3)], [[], text('67–100'), text(86), text('57–86')]);
+});
+
 t('讓自己禁止替換：使出寶可夢招式 5 次後解除（讓自己陷入的那一招算第 1 次，蓄力也算；拍組招式、訓練家招式不算），再陷入一次重新計算；selfStatusKind 看得到，selfAilment 看不到', () => {
   const SELF = pinMove(62, ['restrained'], 'self'), CHARGE = pinMove(67, [], 'opps', { chargeUnless: 'rain' });
   const TRAINER = { id: 69, name: '訓練家招式', group: 'trainer', type: null, cat: 'status', power: 0, acc: 0, gauge: 0, target: 'allyAll' };
