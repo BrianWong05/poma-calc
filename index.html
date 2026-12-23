@@ -1063,13 +1063,13 @@ function resultSummary(d, R) {
     team: teamSummary(d),
     steps: R.steps.map((s, i) => {
       const a = s.action, hits = POS.filter(p => s.hits[p]);
-      // 對手的招式：有的打全體，有的不打我方；指定的那一格瀕死時，和引擎一樣改打最前面還在場的
-      const aimed = s.foe && (s.all || s.opt?.aim === 'all' ? '全體' : s.opt?.aim ? SLOT_ZH[s.alive[a.slot] ? a.slot : s.alive.indexOf(true)] : '');
+      // 對手的招式：有的打全體，有的不打我方；指定的那一格瀕死時，和引擎一樣改打最前面還在場的。對手沒有行動（不在場、我方都瀕死）就沒有 foeAct
+      const aimed = s.foeAct && (s.all || s.opt?.aim === 'all' ? '全體' : s.opt?.aim ? SLOT_ZH[s.alive[a.slot] ? a.slot : s.alive.indexOf(true)] : '');
       const target = s.foe ? (aimed ? '打我方' + aimed : '') : hits.length ? '打' + hits.map(p => POS_ZH[p]).join('、') : '';
       // 沒有傷害時寫出原因（和行動卡片一樣用引擎的 zero）
       const zero = new Set(hits.map(p => s.hits[p].zero).filter(Boolean));
-      // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；沒有對象的（對手的招式、變化招式）看勾選，而且要這時有勾選框（下雨時必中的就沒有）
-      const missed = a.miss && !hits.length && s.opt?.canMiss && !s.charging && !s.protecting;
+      // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；對手的招式看引擎的紀錄（被防禦狀態擋下的不算）；沒有對象的變化招式看勾選，而且要這時有勾選框（下雨時必中的就沒有）
+      const missed = s.foe ? s.foeAct?.fx.includes('沒命中') : a.miss && !hits.length && s.opt?.canMiss && !s.charging && !s.protecting;
       const note = a.paused ? '' : [target, hits.length && a.crit === '1' ? '擊中要害' : null, missed ? '沒命中' : null, s.foeMovePhys && a.foeMovePhys ? '物理招式' : null,
         (s.extra || []).some(x => x.dealt) ? '含' + [...new Set(s.extra.filter(x => x.dealt).map(x => x.name))].join('、') : null, ...zero, ...s.warn].filter(Boolean).join('・');
       return { n: i + 1, foe: !!s.foe, actor: s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : R.units[a.slot]?.name || SLOT_ZH[a.slot],

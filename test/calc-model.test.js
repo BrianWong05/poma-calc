@@ -1271,7 +1271,7 @@ t('對手行動：我方場地的異常狀態防禦、異常狀態反彈狀態�
   const burned = (id, acts) => runWith(id, acts, { leader: 'blaine', team: [{ pairId: id }, { pairId: KORRINA }, null], config: { chanceAssume: 'apply' } }).steps.at(-1).after.units.slice(0, 2).map(u => u.status.map(s => s.k));
   for (const [id, key] of [['10178000000', 'm11780'], ['10246000000', 'm12460']]) {   // 莉拉（防禦）、彼特（反彈）
     assert.deepStrictEqual(burned(id, [heat]), [['burn'], ['burn']], id);
-    assert.deepStrictEqual(burned(id, [{ slot: 0, key }, { slot: 1, key: 'm6185', target: 'center' }, heat, heat]), [[], []], id);
+    assert.deepStrictEqual(burned(id, [{ slot: 0, key }, ...Array(3).fill({ slot: 1, key: 'm6185', target: 'center' }), heat, heat]), [[], []], id);   // 時間會走的話，第二次熱風時已經超過狀態的 50 秒
   }
 });
 
@@ -1540,12 +1540,13 @@ t('時間不走：每一筆之後列出的狀態，和下一筆出招前的一�
   assert.deepStrictEqual(steps.map(s => s.after.enemies.center.status), [['flinch'], ['flinch'], ['flinch']]);
 });
 
-t('時間不走：場地效果的持續秒數照預設，不看從模擬器帶過來的設定（這一頁看不到也改不了）', () => {
+t('時間不走：場地效果、異常狀態妨害賦予無效狀態的秒數照預設，不看從模擬器帶過來的設定（這一頁看不到也改不了）', () => {
   const id = '10019900000', team = [{ pairId: id }, { pairId: BEA }, null];   // 小悠（冠軍）的豐緣的熱情：豐緣鬥陣（物理）
   const dmg = (acts, config) => runWith(id, [...acts, { slot: 1, key: 'm223', target: 'center' }], { team, config }).steps.at(-1).dmg;
   const passion = [{ slot: 0, key: 'm8206' }], plain = dmg(passion, {});
   assert.ok(plain > dmg([], {}));
   assert.deepStrictEqual([5, 10, 300].map(fieldSec => dmg(passion, { fieldSec })), [plain, plain, plain]);
+  assert.strictEqual(runWith('10216000000', [{ slot: 0, key: 'm12160' }], { config: { nullSec: 0 } }).steps[0].after.units[0].nullified, true);   // 水京
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

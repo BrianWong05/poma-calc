@@ -71,14 +71,17 @@ const server = http.createServer((req, res) => {
       assert.equal(await p.locator('#share-menu').getByText('A/B 比較圖片').count(), 0);
 
       // A foe action names whom it hits: everyone, nobody, or the first pair still standing when the chosen one has fainted.
+      // A foe that did nothing (nobody left to hit, or not on the field) names nobody, and a move that a guard blocked did not miss.
       assert.deepEqual(await p.evaluate(() => {
-        const team = [0, 1, 2].map(i => blankSlot(Object.keys(PAIRS)[i]));
-        const note = (key, more, ...before) => {
-          const plan = { ...S, leader: 'blue', team, actions: [...before, { slot: 1, foe: 'center', key, ...more }] };
+        const ids = Object.keys(PAIRS), team = [ids[0], '10336000000', ids[2]].map(blankSlot);
+        const faint = slot => ({ slot, key: M.FAINT.key }), miss = { miss: true };
+        const note = (key, more, before = [], foes = {}) => {
+          const plan = { ...S, leader: 'blue', team, foes, actions: [...before, { slot: 1, foe: 'center', key, ...more }] };
           return resultSummary(plan, runPlan(plan)).steps.at(-1).note;
         };
-        return [note('惡之波動'), note('岩崩'), note('力量強化Ｇ'), note('拍組惡之衝擊'), note('拍組惡之衝擊', { all: false }), note('惡之波動', {}, { slot: 1, key: M.FAINT.key })];
-      }), ['打我方中央', '打我方全體', '', '打我方全體', '打我方中央', '打我方左']);
+        return [note('惡之波動'), note('岩崩'), note('力量強化Ｇ'), note('拍組惡之衝擊'), note('拍組惡之衝擊', { all: false }), note('惡之波動', {}, [faint(1)]),
+          note('惡之波動', miss), note('惡之波動', miss, [{ slot: 1, key: 'm623' }]), note('岩崩', miss, [0, 1, 2].map(faint)), note('岩崩', miss, [], { center: { present: false } })];
+      }), ['打我方中央', '打我方全體', '', '打我方全體', '打我方中央', '打我方左', '打我方中央・沒命中', '打我方中央', '', '班基拉斯不在場上，不能行動']);
 
       // A/B image: plan B adds one more action.
       await click(p, 'A/B 比較');

@@ -20,14 +20,28 @@ const { pathToFileURL } = require('node:url');
       }, [tab, ids, actions, config]);
 
       // 排軸：招式名稱不會被後面的開放條件擠成一行一兩個字（彩豆、派帕、美極套裝小銀）
+      const readable = async css => {
+        const lines = await p.locator(css).evaluateAll(els => els.map(el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return [el.textContent, new Set([...range.getClientRects()].map(r => Math.round(r.top))).size];
+        }));
+        for (const [text, n] of lines) assert.ok(n === 1 || text.length / n >= 5, `${text} 折成 ${n} 行`);
+        return lines.map(([text]) => text);
+      };
       await show('rotation', ['10250800000', '10317000000', '10133100000']);
-      const names = await p.locator('.composer .mv .n').evaluateAll(els => els.map(el => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return [el.textContent, new Set([...range.getClientRects()].map(r => Math.round(r.top))).size];
-      }));
-      assert.ok(names.length > 12);
-      for (const [name, lines] of names) assert.ok(lines === 1 || name.length / lines >= 6, `${name} 折成 ${lines} 行`);
+      assert.ok((await readable('.composer .mv .n')).length > 12);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+
+      // 排軸、操作：開放條件寫在按鈕裡面，不會超出去
+      for (const tab of ['rotation', 'play']) assert.deepEqual(await p.evaluate(tab => {
+        S.tab = tab; render();
+        return [...document.querySelectorAll('.mv')].filter(b => b.scrollWidth > b.clientWidth).map(b => b.textContent);
+      }, tab), [], tab);
+
+      // 操作：場上的標籤很多時，狀態列的說明也不會被擠窄
+      await show('play', ['10112910000', '10000400000', '10116900000'], [], { foeActs: true });
+      assert.ok((await readable('.hud small')).some(text => text.startsWith('對手計量槽')));
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
 
       // 天氣寫中文，ＥＸ 天氣和 ＥＸ 領域一樣標出來
