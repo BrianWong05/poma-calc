@@ -356,6 +356,7 @@ const edit = () => { save(); render(); };
 // 打完數字或名稱：先存檔、更新比較的結果，其他的等按著的那一下放開再重畫（redraw-later.js）
 function typed() {
   save();
+  app.firstChild.style.minHeight = app.firstChild.offsetHeight + 'px';   // 結果少一行時頁面不能變短，按著的按鈕才不會移開
   const next = h('div', null, D.mode === 'simple' ? duelView() : fullView());
   for (const part of ['.duel-out', '.bc .big', '.bc .combo', '.gear .res']) {
     const fresh = next.querySelectorAll(part);

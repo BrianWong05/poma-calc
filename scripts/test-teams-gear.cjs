@@ -147,6 +147,18 @@ const { pathToFileURL } = require('node:url');
       await focus('duel:1:sync');
       await settled();
       await p.keyboard.type('5');
+      await p.keyboard.press('Enter');
+      await gear(() => D.duel.sets[1].sync === 5 && !redrawDue);
+      // 結果的文字少一行時，按著的按鈕不能跟著頁面變短而移開
+      await p.evaluate(() => { D.duel.sets = [{ main: 60, pin: 0, move: 10, sync: 5 }, { main: 80, pin: 20, move: 0, sync: 0 }]; edit(); });
+      await type(fk('duel:0:sync'), '0');
+      const tall = () => p.evaluate(() => app.firstChild.offsetHeight), height = await tall();
+      await p.evaluate(() => app.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+      await fk('duel:0:sync').blur();
+      assert.equal(await tall(), height);
+      await p.evaluate(() => app.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' })));
+      await settled();
+      if (phone) assert.ok(await tall() < height);
       // 打完數字打開下拉選單、什麼都沒選：選單不會被換掉，結果已經是新的
       const same = (part) => p.evaluate((part) => {
         const now = [...app.querySelectorAll(part)].map((el) => el.textContent);
@@ -161,7 +173,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await same('.duel-out'), true);
       await p.keyboard.press('Escape');
       await press(fk('mode:full'));
-      await gear(() => D.mode === 'full' && D.duel.sets[1].sync === 5);
+      await gear(() => D.mode === 'full' && D.duel.sets[0].move === 12);
       await fk('det:build:0').click();
       await type(fk('b:0:level'), '150');
       await press(fk('b:0:ex6'));
