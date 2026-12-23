@@ -11131,6 +11131,33 @@ t('美極套裝小銀「命中時閃避率提升９」：連續攻擊的每一�
   assert.deepStrictEqual([813, 6022].map(run), [[3, 3], [3, 3]]);   // 三旋擊、三旋擊・碎
 });
 
+t('「則提高Ｎ階段」取代前面較小的階數，「發揮Ｎ次」每次各提高一次：青木（度假服）照次數算', () => {
+  const run = (id, moveId, prep, config) => {
+    const st = squad([id, '10304400000']), u = st.units[0], was = { ...u.stages }, boost = u.upNext.sync;
+    Object.assign(st.field, { zone: null, weather: null });
+    Object.assign(st.cfg, config);
+    prep?.(st, u);
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return [Object.keys(was).map(k => u.stages[k] - was[k]).filter(n => n > 0), u.upNext.sync - boost];
+  };
+  const sand = st => { st.field.weather = { key: 'sandstorm', until: Infinity }; };
+  for (const [id, moveId, on, normal, more] of [
+    ['10091100000', 10919, inZone('fighting'), [[4, 4], 2], [[6, 6], 2]],   // 美極套裝竹蘭（異裝２）：防禦、特防
+    ['10311000000', 13110, inZone('normal'), [[3, 3], 2], [[6, 6], 2]],   // 阿米：防禦、特防
+    ['10091000000', 10910, sand, [[1, 1], 1], [[2, 2], 1]],   // 竹蘭：速度、擊中要害率（不算能力提高）
+    ['10002400000', 10024, (st, u) => ail(u, 'sleep'), [[1, 1], 2], [[2, 2], 2]],   // 琴音（2020夏季）：攻擊、特攻
+    ['10020400000', 10204, (st, u) => ail(u, 'poison'), [[2, 2], 1], [[6, 2], 1]],   // 鬥也（2020秋季）：速度、擊中要害率
+  ]) assert.deepStrictEqual([run(id, moveId), run(id, moveId, on)], [normal, more], id);
+  // 琴音的招式計量槽「增加２條…則增加４條」也是取代
+  const gauge = prep => { const st = squad(['10002400000']); prep?.(st.units[0]); return trainerMove(st, 10024).events.filter(x => x.startsWith('計量槽')); };
+  assert.deepStrictEqual([gauge(), gauge(u => ail(u, 'sleep'))], [['計量槽+2'], ['計量槽+4']]);
+  // 水蓮（2026新春）的太晶爆發・青金：發揮 5 次，一次 1 階
+  for (const randomAssume of ['best', 'roll']) {
+    const [up, boost] = run('10160400000', 4049, null, { randomAssume });
+    assert.deepStrictEqual([up.reduce((a, b) => a + b, 0), boost], [5, 5], randomAssume);
+  }
+});
+
 t('snapshot：我方的禁止替換和對手一樣列在 states，解除後就沒有', () => {
   const ARVEN = '10317000000', st = squad([ARVEN]), u = st.units[0];   // 派帕「重振旗鼓之緊咬不放」：對手和自己都變成禁止替換
   u.hasUsedMove = true;

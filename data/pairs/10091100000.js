@@ -192,19 +192,21 @@
             "op": "stat",
             "who": "allies",
             "stat": "def",
-            "n": 4
+            "n": 4,
+            "if": { "k": "not", "of": { "k": "zone", "type": "fighting" } }
           },
           {
             "op": "stat",
             "who": "allies",
             "stat": "spd",
-            "n": 4
+            "n": 4,
+            "if": { "k": "not", "of": { "k": "zone", "type": "fighting" } }
           },
           {
             "op": "stat",
             "who": "allies",
             "stat": "def",
-            "n": 2,
+            "n": 6,
             "if": {
               "k": "zone",
               "type": "fighting"
@@ -214,14 +216,14 @@
             "op": "stat",
             "who": "allies",
             "stat": "spd",
-            "n": 2,
+            "n": 6,
             "if": {
               "k": "zone",
               "type": "fighting"
             }
           }
         ],
-        "notes": "「當領域為拳頭領域時，則提高６階段」：引擎沒有「取代」寫法，改成先提高４階段，拳頭領域時再追加２階段（合計６階段，上限 +6）。"
+        "notes": "「當領域為拳頭領域時，則提高６階段」取代４階段：兩個階數用相反的條件分開寫，每項能力只算一次能力提高（allyStatUp）。"
       }
     ],
     "sync": {
@@ -1251,7 +1253,7 @@
       "Trainer 表 role 2、PoMaTools exRole 4：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role support、exRole sprint。",
       "分類 master（PoMaTools exclusivity 999）：Trainer 表的 exclusivity 是 2，ScoutPickup 把這組拍組列為精選的搜尋（5 個 scoutId）的 includePairTypes 都是只有 MasterFair 一種。",
       "超級進化：拍組招式「對戰見分曉之波導彈」會讓路卡利歐超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：防禦、特防 ×1.2，其餘 ×1）；超級進化後「上場時」類的石盤（登場時物理／特殊增強Ｇ２）會再觸發一次，「首次上場時」類不會。",
-      "「還沒完呢！」遊戲是「拳頭領域時提高６階段」取代４階段；引擎沒有取代寫法，編成先提高４階段、拳頭領域時追加２階段。",
+      "「還沒完呢！」拳頭領域時提高６階段，取代４階段（不是再追加２階段）。",
       "回復 HP 的效果（攻擊時ＨＰ回復Ｇ３、傷藥回復量增加）和受傷減輕、下次傷害防禦、沙暴無效都不影響輸出，未模擬或只記錄。",
       "石盤「招式後招式次數回復２」（30%）、「招式後招式計量槽增加３」（40%）、「攻擊時賦予混亂／麻痺４」（50%）都是有機率的效果，依「有機率的追加效果」設定（預設當作沒發生）。",
       "石盤「依防禦升幅威力提升」依官方效果資料 13012401，招式每階 +5%、最多 +30%。",

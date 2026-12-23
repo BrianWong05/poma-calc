@@ -154,22 +154,35 @@
         "onUse": [
           {
             "op": "gauge",
-            "n": 2
+            "n": 2,
+            "if": { "k": "not", "of": { "k": "selfStatusKind", "kind": "sleep" } }
           },
           {
             "op": "stat",
             "who": "self",
             "stat": "atk",
-            "n": 1
+            "n": 1,
+            "if": { "k": "not", "of": { "k": "selfStatusKind", "kind": "sleep" } }
           },
           {
             "op": "stat",
             "who": "self",
             "stat": "spa",
-            "n": 1
+            "n": 1,
+            "if": { "k": "not", "of": { "k": "selfStatusKind", "kind": "sleep" } }
           },
           {
             "op": "gauge",
+            "n": 4,
+            "if": {
+              "k": "selfStatusKind",
+              "kind": "sleep"
+            }
+          },
+          {
+            "op": "stat",
+            "who": "self",
+            "stat": "atk",
             "n": 2,
             "if": {
               "k": "selfStatusKind",
@@ -179,18 +192,8 @@
           {
             "op": "stat",
             "who": "self",
-            "stat": "atk",
-            "n": 1,
-            "if": {
-              "k": "selfStatusKind",
-              "kind": "sleep"
-            }
-          },
-          {
-            "op": "stat",
-            "who": "self",
             "stat": "spa",
-            "n": 1,
+            "n": 2,
             "if": {
               "k": "selfStatusKind",
               "kind": "sleep"

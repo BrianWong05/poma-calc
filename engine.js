@@ -875,13 +875,13 @@
       }
       return;
     }
-    const n = effN(state, ef, actor, ctx) * (times || 1);
+    const n = effN(state, ef, actor, ctx);
     if (n <= 0) { note(state, `${src}${NONE}`); return; }
     const raise = (stat, units, c, extra, name) => {
       if (!randomStat.includes(stat)) { note(state, `${src}${NONE}`); return; }
       if (units.every(u => u.stages[stat] >= 6)) { note(state, `${src}${name}${STAT_ZH[stat]}已經 +6，${NONE}`); return; }
       note(state, `${src}隨機抽選，當作抽到${STAT_ZH[stat]}`);
-      applyEffects(state, actor, [{ ...rest, ...extra, stat, n, skipCapped: true }], c);
+      applyEffects(state, actor, Array(times || 1).fill({ ...rest, ...extra, stat, n, skipCapped: true }), c);   // 「發揮Ｎ次」：每次各算一次能力提高（allyStatUp）
     };
     if (ef.who === 'self' || sameStat) {
       raise(ef.who === 'self' ? ownAttackStat(actor) : mainAttackStat(mainAttacker(state)), unitsFor(state, actor, ef.who, ctx), ctx, {}, '');
@@ -951,7 +951,7 @@
       const count = {};
       for (const x of drawn) count[x] = (count[x] || 0) + 1;
       for (const [stat, m] of Object.entries(count)) {
-        applyEffects(state, actor, [{ ...rest, who, stat, n: n * m }], c);
+        applyEffects(state, actor, foes ? [{ ...rest, who, stat, n: n * m }] : Array(m).fill({ ...rest, who, stat, n }), c);   // 我方的每次各算一次能力提高（allyStatUp）
       }
     }
   }
