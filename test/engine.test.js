@@ -1984,7 +1984,7 @@ t('「天氣場地領域變化時」的兩個幸運技能：每組拍組都以�
       try { want[l.name](l); } catch { bad.push(`${pair.short} ${l.name}`); }
     }
   }
-  assert.strictEqual(seen, 90); // 45 組拍組各帶這兩個
+  assert.strictEqual(seen, 92); // 46 組拍組各帶這兩個
   assert.deepStrictEqual(bad, []);
 });
 
@@ -2548,7 +2548,7 @@ t('阿爾套裝娜姿：精神強念・神識按目標降幅每階增加 10%，�
 
 t('Pasionavi：拍組招式依自己能力升幅或目標降幅，18 階達到 2.2 倍', () => {
   const ids = ['10090100000', '10142000000', '10017900000', '10089400000', '10130900000',
-    '10024400000', '10092800000', '10106800000', '10116400000', '10247800000', '10263000000'];
+    '10024400000', '10092800000', '10106800000', '10116400000', '10247800000', '10263000000', '10369000001'];
   for (const id of ids) {
     const st = rosterBattle(id);
     const sync = require('../data/pairs/' + id + '.js').sync;
@@ -2573,8 +2573,8 @@ t('Pasionavi：拍組招式依自己能力升幅或目標降幅，18 階達到 2
   }
 });
 
-t('Pasionavi：阿渡特攻和冬季莉莉艾速度每階增加六分之一', () => {
-  for (const [id, key] of [['10111000004', 'spa'], ['10118420000', 'spe']]) {
+t('Pasionavi：阿渡特攻、冬季莉莉艾速度和新春赫普攻擊每階增加六分之一', () => {
+  for (const [id, key] of [['10111000004', 'spa'], ['10118420000', 'spe'], ['10244400000', 'atk']]) {
     const st = rosterBattle(id);
     const sync = require('../data/pairs/' + id + '.js').sync;
     for (const rank of [-2, 3, 6]) {
@@ -3566,6 +3566,8 @@ t('隨機階段、二選一的拍組：照「隨機抽選的效果」設定', ()
   const spec = (...a) => both(m => { const [id, moveId, cells, setup] = a; return run(id, moveId, m, cells, setup).units[0].upNext.spec; });
   // 派帕（2025冬季）：同步招式、石盤拍組招式後
   assert.deepStrictEqual(spec('10317400000', 6165, [], (st, u) => { u.hasUsedMove = true; u.open[6165] = true; }), [1, 4]);
+  // 赫普（2027新春）：同步招式
+  assert.deepStrictEqual(spec('10244400000', 6258, [], (st, u) => { u.open[6258] = true; }), [1, 3]);
   const sync = cells => spec('10317400000', null, cells, st => { st.syncCd = 0; });
   const plain = sync([]);
   assert.deepStrictEqual(sync([1031740045]).map((n, i) => n - plain[i]), [1, 4]);
@@ -4049,6 +4051,7 @@ t('超覺醒的威力加成：條件成立才加，標「Ｇ」的隊友也有',
     ['10212000000', '突破難關的強者', 20, 'sync', inZone('bug'), true],
     ['10302000000', '打頭陣的帕底亞四天王', 20, 'move', inflict('toxic'), true],
     ['10352000000', '礦山大王的千金', 50, 'sync', accel, false],
+    ['10369000000', '守護城市的無法無天之人', 20, 'sync', st => { st.field.circles.paldea_def = { key: 'paldea_def', name: '帕底亞鬥陣（防禦）', cat: 'def', tag: '帕底亞', level: 1, until: Infinity }; }, true],
   ]) {
     const st = duo(id, { sa: 5 }), off = duo(id, { sa: 5 });
     off.field.zone = null;
@@ -4601,7 +4604,7 @@ t('首次達到Ｎ階：變成２倍跨過去也算，已經在Ｎ階以上再�
 const EXPLOSION = { id: 153, name: '大爆炸', group: 'move', type: 'normal', cat: 'phys', power: 350, acc: 100, target: 'oppAll' };
 const faintNow = st => E.act(st, { slot: 0, kind: 'faint' });
 t('瀕死時爆炸：退場前對所有對手使出大爆炸，傷害算在這一筆', () => {
-  for (const id of ['10282100000', '10143000000', '10206000000', '18000020521', '18000020711']) {
+  for (const id of ['10282100000', '10143000000', '10206000000', '18000020521', '18000020711', '10369000001']) {
     const st = tough(fxBattle(id)), u = st.units[0];
     const want = SIDES.map(pos => E.calcDamage(st, u, EXPLOSION, pos, { nTargets: 3 }).avg);
     const r = faintNow(st);
@@ -11118,6 +11121,136 @@ t('古茲馬（鎧甲）「命中率提升無效」：命中率不會提高，�
   assert.deepStrictEqual([own([]), own(cellsOf('10125400000', '命中率提升無效'))], [2, 0]);
   const tile = realPair('10125400000').grid.find(c => c.cell === 1012540038);
   assert.deepStrictEqual([tile.effect.noRaise, tile.encoded], [['acc'], true]);
+});
+
+// ── v2.76.0 新增的拍組：數字照遊戲說明和官方效果資料手算 ──
+const useFull = (st, moveId) => { st.gauge = 6; return E.act(st, { slot: 0, kind: moveOf(st, moveId).group === 'trainer' ? 'trainer' : 'move', moveId, target: 'center' }); };
+const isOpen = (st, moveId) => E.availableActions(st, 0).find(a => a.move.id === moveId).ok;
+const mateSync = st => { st.syncCd = 0; st.gauge = 0; E.act(st, { slot: 1, kind: 'sync', target: 'center' }); };
+
+t('烏羽＆蜈蚣王：有卡洛斯鬥陣才能使出劇毒垃圾射擊，首次命中變成 EX 毒領域；首次設鬥陣計數−3；超級進化後「上場時」再提高能力', () => {
+  const st = tough(fxBattle('10369000000', { sa: 5 })), u = st.units[0];
+  assert.deepStrictEqual([u.stages.atk, u.stages.crit, st.syncCd, isOpen(st, 6257)], [6, 3, 8, false]);
+  useFull(st, 8215);   // 卡洛斯的熱情：這次行動 −1，首次設鬥陣 −3
+  assert.deepStrictEqual([st.syncCd, isOpen(st, 6257), u.upNext.phys], [4, true, 1]);
+  useFull(st, 6257);
+  assert.deepStrictEqual([st.field.zone.type, st.field.zone.ex], ['poison', true]);
+  assert.deepStrictEqual(SIDES.map(pos => [st.enemies[pos].stages.def, !!st.enemies[pos].status.poison]), [[-3, true], [-3, true], [-3, true]]);
+  useFull(st, 8215);
+  assert.strictEqual(st.syncCd, 2);
+  // 首次拍組招式：超級進化 → 能力再提高；超覺醒：計數−1、變成卡洛斯鬥陣（物理）
+  st.field.circles = {}; u.stages.atk = u.stages.crit = 0;
+  syncNow(st);
+  assert.deepStrictEqual([u.mega, u.stages.atk, u.stages.crit, Object.keys(st.field.circles), st.syncCd], [true, 6, 3, ['kalos_phys'], 8]);
+  // 毒擊威力 3 倍；使出時計量槽 +3，沒命中也算
+  assert.match(fxLines(st, moveOf(st, 398))['威力加算區'], /對戰的樂趣所在 \+200%/);
+  for (const miss of [false, true]) assert.ok(E.act(st, { slot: 0, kind: 'move', moveId: 398, target: 'center', miss }).events.includes('［對戰的樂趣所在］計量槽+3'), String(miss));
+  // 只有毒擊有 3 倍和計量槽；EX 毒領域只在首次命中；任一卡洛斯鬥陣都能開放，其他地區的不行
+  assert.doesNotMatch(String(fxLines(st, moveOf(st, 6257))['威力加算區']), /對戰的樂趣所在/);
+  st.field.zone = null;
+  assert.ok(!useFull(st, 6257).events.some(e => e.includes('對戰的樂趣所在')));
+  assert.strictEqual(st.field.zone, null);
+  for (const [key, open] of [['kalos_spec', true], ['kalos_def', true], ['paldea_phys', false]]) {
+    st.field.circles = { [key]: { key, name: key, cat: key.split('_')[1], level: 1, until: Infinity } };
+    assert.strictEqual(isOpen(st, 6257), open, key);
+  }
+  // 共熙先設的鬥陣也延長 30 秒，但不算「自己首次」
+  const two = squad(['10369000000', '10368000000']); two.gauge = 6;
+  const set = E.act(two, { slot: 1, kind: 'trainer', moveId: 8215, target: 'center' }), cd = two.syncCd;
+  assert.strictEqual(two.field.circles.kalos_phys.until - set.time, 80);
+  useFull(two, 8215);
+  assert.strictEqual(cd - two.syncCd, 4);
+});
+
+t('烏羽＆灰塵山：異常機率提升３讓垃圾射擊必定中毒；打中中毒的對手時隨機一種能力 −2', () => {
+  const st = tough(fxBattle('10369000001', { config: { randomAssume: 'best' } }));
+  useFull(st, 441);
+  assert.deepStrictEqual([!!st.enemies.center.status.poison, st.enemies.center.stages.def, st.enemies.left.stages.def], [true, -2, 0]);
+});
+
+t('赫普（2027新春）：隊伍使出拍組招式後扣 1 次招式計量槽填充，計數−3、計量槽 +6；次數用完就不發動；石盤首次用完時回復 1 次', () => {
+  const run = grid => {
+    const st = duo('10244400000', { grid }), out = [];
+    assert.strictEqual(isOpen(st, 6258), false);
+    for (let i = 0; i < 4; i++) { mateSync(st); out.push([st.syncCd, st.gauge, st.units[0].uses[19100]]); }
+    assert.strictEqual(isOpen(st, 6258), true);
+    return out;
+  };
+  assert.deepStrictEqual(run([]), [[6, 6, 1], [6, 6, 2], [9, 0, 2], [9, 0, 2]]);
+  assert.deepStrictEqual(run(cellsOf('10244400000', '招式計量槽填充：首次次數為０時招式次數回復１')), [[6, 6, 1], [6, 6, 1], [6, 6, 2], [9, 0, 2]]);
+  // 招式成功後下次不消耗計量槽；沒命中就沒有
+  const st = duo('10244400000'), free = miss => { st.units[0].freeNext = false; st.gauge = 6; E.act(st, { slot: 0, kind: 'move', moveId: 38, target: 'center', miss }); return st.units[0].freeNext; };
+  assert.deepStrictEqual([free(false), free(true)], [true, false]);
+  const all = duo('10244400000'); syncNow(all); useFull(all, 6258);   // 同步招式的增強給我方全體
+  assert.deepStrictEqual(all.units.slice(0, 2).map(x => [x.upNext.phys, x.upNext.spec]), [[1, 1], [1, 1]]);
+});
+
+t('阿爾套裝烏栗：拍組招式扣文柚果的次數換威力 3 倍，扣完就沒有；首次拍組招式後特殊爆擊、青草場地；能量球・聖命 50% 機率威力 1.5 倍', () => {
+  const st = duo('10357900000'), u = st.units[0], bonus = () => fxLines(st, u.sync)['威力加算區'].includes('出大絕招前先吃飽 +200%');
+  assert.deepStrictEqual([u.stages.spa, isOpen(st, 6255), isOpen(st, 6256)], [6, true, false]);
+  assert.strictEqual(whyLocked(st, 6256), '尚未開放（我方隊伍使出１次拍組招式時）');
+  assert.doesNotMatch(fxLines(st, moveOf(st, 6255))['威力加算區'], /出大絕招前先吃飽/);   // 3 倍只給拍組招式
+  const seen = [];
+  for (let i = 0; i < 4; i++) {
+    const had = bonus();
+    syncNow(st);
+    seen.push([had, u.uses[18500], SIDES.map(pos => st.enemies[pos].brk.spec), st.field.terrain?.type]);
+    st.field.terrain = null;
+    for (const e of Object.values(st.enemies)) e.brk.spec = 0;
+  }
+  assert.deepStrictEqual(seen, [[true, 1, [2, 2, 2], 'grass'], [true, 2, [0, 0, 0], undefined], [true, 3, [0, 0, 0], undefined], [false, 3, [0, 0, 0], undefined]]);
+  assert.strictEqual(isOpen(st, 6256), true);
+  const dealt = chanceAssume => useFull(tough(fxBattle('10357900000', { config: { chanceAssume } })), 6255).dmg;
+  assert.ok(Math.abs(dealt('apply') / dealt('skip') - 1.5) < 0.01);
+});
+
+t('阿爾套裝烏栗的碧綠制裁：首次上場時我方全體草屬性抵抗 +1、對手 −1，同隊小春（2026週年慶）的蒼翠萬頃之棘藤棒威力跟著提高', () => {
+  const st = squad(['10357900000', '10286400000']), club = st.units[1].moves.find(m => m.id === 6183);
+  assert.deepStrictEqual(st.units.slice(0, 2).map(u => u.resistance.grass), [1, 1]);
+  assert.deepStrictEqual(SIDES.map(pos => st.enemies[pos].rebuff.grass), [-1, -1, -1]);
+  assert.match(Object.fromEntries(E.calcDamage(st, st.units[1], club, 'left', { forceCrit: true }).lines)['招式條件'], /依屬性抵抗提升威力 ×1\.50/);
+});
+
+t('阿爾套裝古魯夏：冰凍光束・聖冷首次命中變成 EX 冰領域並帶出冰雹（都延長 30 秒），領域和冰雹各讓全隊下次增強 +1；冰雹時全隊拍組招式 +50%', () => {
+  const st = duo('10294900000'), boost = () => st.units.slice(0, 2).map(u => [u.upNext.phys, u.upNext.spec]);
+  assert.deepStrictEqual([isOpen(st, 6253), isOpen(st, 6254)], [true, false]);
+  st.units[0].stages.spd = 1; assert.strictEqual(isOpen(st, 6254), false); st.units[0].stages.spd = 0;   // 看的是防禦
+  useFull(st, 6253);   // 我方防禦、特防 +2 → 開放冰凍光束・聖冷
+  assert.strictEqual(isOpen(st, 6254), true);
+  const cd = st.syncCd, r = useFull(st, 6254);
+  assert.deepStrictEqual([st.field.zone.type, st.field.zone.ex, st.field.weather.key, st.field.weather.ex], ['ice', true, 'hail', false]);
+  assert.deepStrictEqual([st.field.zone.until - r.time, st.field.weather.until - r.time], [80, 80]);
+  assert.deepStrictEqual([cd - st.syncCd, boost()], [2, [[4, 4], [4, 4]]]);   // 招式 +2，領域、冰雹各 +1
+  for (const x of st.units.slice(0, 2)) assert.match(E.calcDamage(st, x, x.sync, 'center', { forceCrit: false }).lines.find(l => l[0] === '威力加算區')[1], /開拓未來的熱情 \+50%/);
+  for (const x of st.units) if (x) x.upNext = { phys: 0, spec: 0, sync: 0 };
+  useFull(st, 6254);   // 第二次命中不再設領域
+  assert.deepStrictEqual(boost(), [[2, 2], [2, 2]]);
+  // +50% 只給拍組招式、只在冰雹時
+  assert.doesNotMatch(fxLines(st, moveOf(st, 6254))['威力加算區'], /開拓未來的熱情/);
+  st.field.weather = null;
+  assert.doesNotMatch(String(fxLines(st, st.units[0].sync)['威力加算區']), /開拓未來的熱情/);
+  // 蟲領域、精神場地：增強 +1，不變冰雹
+  for (const [mate, moveId] of [['10039400000', 19620], ['10126500000', 19720]]) {
+    const s = squad(['10294900000', mate]); s.gauge = 6;
+    E.act(s, { slot: 1, kind: 'trainer', moveId, target: 'center' });
+    assert.deepStrictEqual([s.field.weather, s.units[0].upNext.phys, s.units[0].upNext.spec], [null, 1, 1], mate);
+  }
+});
+
+t('阿蜜＆咩利羊：打中麻痺的對手時全隊攻擊、特攻 +1；被打時讓對方麻痺；石盤的變化招式效果分「首次」和「每次」', () => {
+  const id = '10113000002', st = duo(id, { grid: cellsOf(id, '異常機率提升９', '寶可夢首次使出變化招式後攻擊特攻提升Ｇ２', '寶可夢使出變化招式時攻擊下降Ｇ９', '寶可夢首次使出變化招式時場地招式計量槽加速') });
+  const team = () => st.units.slice(0, 2).map(u => [u.stages.atk, u.stages.spa]), foes = () => SIDES.map(pos => st.enemies[pos].stages.atk);
+  const plain = duo(id); useFull(plain, 84);   // 對手沒有麻痺：不提高
+  assert.deepStrictEqual(plain.units.slice(0, 2).map(u => [u.stages.atk, u.stages.spa]), [[0, 0], [0, 0]]);
+  useFull(st, 84);   // 電擊的麻痺 10% × 10 倍 → 必定發生
+  assert.deepStrictEqual([!!st.enemies.center.status.paralysis, team()], [true, [[1, 1], [1, 1]]]);
+  useFull(st, 45);   // 叫聲 −1、石盤 −1；首次使出變化招式：全隊 +2、計量槽加速
+  assert.deepStrictEqual([team(), foes(), !!st.field.gaugeAccel], [[[3, 3], [3, 3]], [-2, -2, -2], true]);
+  st.field.gaugeAccel = null;
+  useFull(st, 45);
+  assert.deepStrictEqual([team(), foes(), !!st.field.gaugeAccel], [[[3, 3], [3, 3]], [-4, -4, -4], false]);
+  E.act(st, { kind: 'foe', foe: 'left', slot: 0, move: { zh: '測試招式', cat: '物理', target: '單體', typeKey: 'normal', acc: null } });
+  assert.deepStrictEqual(SIDES.map(pos => !!st.enemies[pos].status.paralysis), [true, true, false]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
