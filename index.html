@@ -643,6 +643,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="calc-optimizer.js"></script>
 <script src="calc-card.js" charset="utf-8"></script>
 <script src="grid-budget.js"></script>
+<script src="redraw-later.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
@@ -2748,37 +2749,17 @@ function render() {
   redrawDue = false;
   try { draw(); } catch (err) { draw(err); }
 }
-// 數字欄要離開才算改完，這時滑鼠或手指可能正按著別的按鈕：馬上重畫會把那顆按鈕換掉，那一下就沒有作用。
-// 所以先記進編輯紀錄（和接下來那一下分成兩步復原）、存檔、更新總傷害，其他的等放開、焦點也移過去之後再重畫。
-// 那一下打開的選單和視窗也不能換掉，關起來才重畫。下拉選單關起來時頁面不會知道，等下一次點擊或按鍵。
-let redrawDue = false, pressing = false;
+// 打完數字：先記進編輯紀錄（和接下來那一下分成兩步復原）、存檔、更新總傷害，其他的等放開再重畫（redraw-later.js）。
 function renderTyped() {
   if (view?.own == null) {
     const snap = pack();
     recordEdit(snap);
+    const undoButton = app.querySelector('[data-fk="history:undo"]');
+    if (undoButton) undoButton.disabled = !editHistory().past.length;   // 接下來那一下可能就是按復原
     try { app.querySelector('.tally')?.replaceWith(tally(runPlan(S))); store(snap); } catch {}   // 算不出來的不存，重畫時會說明
   }
   redrawDue = true;
   redrawSoon();
-}
-function redrawSoon(wait = 0) {
-  setTimeout(() => {
-    if (!redrawDue || pressing || document.querySelector('dialog[open], :popover-open')) return;
-    // 正在用的「配置存檔」整塊留著：打到一半的名稱、按了一次的刪除、剛出現的訊息才不會不見
-    const drawer = app.querySelector('.build-drawer[open]'), at = drawer?.contains(document.activeElement) && document.activeElement;
-    render();
-    if (drawer) app.querySelector('.build-drawer').replaceWith(drawer);
-    if (at) at.focus({ preventScroll: true });
-  }, wait);
-}
-for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'toggle', 'close']) {
-  addEventListener(type, e => {
-    if (type === 'pointerdown') { pressing = true; return; }
-    // 下拉選單是按下去就打開，放開之後還開著
-    if (type === 'pointerup' ? !e.target.closest?.('select') : type === 'pointercancel' || type === 'keydown') pressing = false;
-    // 觸控的 click 在放開之後才來：太早重畫，手指下面會變成別的按鈕
-    if (redrawDue) redrawSoon(type === 'pointerup' && e.pointerType !== 'mouse' ? 350 : 0);
-  }, true);
 }
 // 存到這台裝置
 function store(snap) {

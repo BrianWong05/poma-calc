@@ -245,6 +245,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="data/gear-labels.js" charset="utf-8"></script>
 <script src="gear-model.js" charset="utf-8"></script>
+<script src="redraw-later.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
@@ -352,6 +353,18 @@ function slotForEdit(base, i) {
 const U = { det: {}, done: null };
 const hexSeen = {}, hexScroll = {};   // 每一格最後點的石盤格子、盤面捲到哪裡
 const edit = () => { save(); render(); };
+// 打完數字或名稱：先存檔、更新比較的結果，其他的等按著的那一下放開再重畫（redraw-later.js）
+function typed() {
+  save();
+  app.firstChild.style.minHeight = app.firstChild.offsetHeight + 'px';   // 結果少一行時頁面不能變短，按著的按鈕才不會移開
+  const next = h('div', null, D.mode === 'simple' ? duelView() : fullView());
+  for (const part of ['.duel-out', '.bc .big', '.bc .combo', '.gear .res']) {
+    const fresh = next.querySelectorAll(part);
+    app.querySelectorAll(part).forEach((el, i) => el.replaceWith(fresh[i]));
+  }
+  redrawDue = true;
+  redrawSoon();
+}
 const snapshot = () => JSON.stringify({ gear: D.gear, over: D.over });
 function change(where, back, text, fn) {
   const before = snapshot();
@@ -362,8 +375,12 @@ function change(where, back, text, fn) {
   render();
 }
 function undo() {
-  const d = U.done, s = JSON.parse(d.before);
-  D.gear = s.gear; D.over = s.over;
+  const d = U.done, was = JSON.parse(d.before), after = JSON.parse(d.after);
+  // 只退回那一次改動，之後打的數字、名稱留著
+  for (const k in was.gear) D.gear[k] = was.gear[k].map(g => D.gear[k].find(x => x.id === g.id) || g);
+  for (const [src, o] of Object.entries(was.over)) o.forEach((t, i) => {
+    if (JSON.stringify(t) !== JSON.stringify(after.over[src][i])) D.over[src][i] = t;
+  });
   save();
   U.done = null;
   focusNext = d.back;
@@ -399,7 +416,7 @@ function takeScan() {
 const fld = (label, control) => h('label', { class: 'fld' }, h('span', null, label), control);
 function numIn(fk, label, value, min, max, on) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'numeric', 'aria-label': label, min, max, value, 'data-fk': fk,
-    onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Math.round(Number(e.target.value))))); edit(); } });
+    onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Math.round(Number(e.target.value))))); typed(); } });
 }
 // 選項＝[值, 文字, 停用]，或一組 { label, items: [選項] }
 function sel(fk, label, value, options, on) {
@@ -653,7 +670,7 @@ function resCell(R, kind, s, g) {
 }
 const gearHead = (s, g) => h('div', { class: 'gear-h' },
   h('input', { class: 'inp', type: 'text', maxlength: 20, value: g.name, 'aria-label': `${s.zh}的名稱`, 'data-fk': `g:${g.id}:name`,
-    onchange: e => { g.name = e.target.value.trim() || g.name; edit(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
+    onchange: e => { g.name = e.target.value.trim() || g.name; typed(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
   h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除${s.zh} ${g.name}`, 'data-fk': `g:${g.id}:del`,
     onclick: () => change(s.key, `add:${s.key}`, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕'));
 // 截圖加入的裝備，技能這次不算的原因（GM.fires）
@@ -730,6 +747,7 @@ function duelView() {
 }
 
 function render() {
+  redrawDue = false;
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   focusNext = null;
   for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];
@@ -745,7 +763,11 @@ function render() {
     HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
     [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
   }
-  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+  if (fk) {
+    const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+    if (el) el.focus({ preventScroll: true });
+    if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
+  }
 }
 function fullView() {
   const teams = loadTeams();

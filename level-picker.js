@@ -23,6 +23,7 @@ function levelPicker(h, id, position, label, labelIcon, levels, selected, image,
       const buttonId = `${id}-${level}`;
       return h('button', {
         id: buttonId,
+        'data-fk': buttonId,
         type: 'button',
         'aria-label': levelLabel(level),
         'aria-pressed': String(level === selected),

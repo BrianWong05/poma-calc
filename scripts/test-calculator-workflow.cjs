@@ -279,11 +279,23 @@ const { pathToFileURL } = require('node:url');
       await press(p.locator('.formula-detail summary').first());
       await p.waitForFunction(() => !redrawDue);
       assert.equal(await p.locator('.formula-detail').first().evaluate((el) => el.open), true);
+      // 「恢復沿用」把焦點放回數字欄，接著打字是換掉整個數字
+      await p.locator('.act').first().locator('[data-fk$=":hpPct:reset"]').click();
+      await p.keyboard.type('30');
+      await p.keyboard.press('Enter');
+      await p.waitForFunction(() => !redrawDue);
+      assert.equal(await hp.inputValue(), '30');
       await tab('我方隊伍');
       await reopen();
       await p.evaluate(() => undoable('team', '測試清空。', () => { S.actions = []; }));
       await p.evaluate(() => { for (const level of [90, 80]) { S.team[0].level = level; renderTyped(); } app.querySelector('[data-fk="undo"]').click(); });
       assert.deepEqual(await p.evaluate(() => [S.actions.length, S.team[0].level]), [2, 110]);
+      // 第一次修改就是打數字：直接按「復原」也有作用
+      await p.evaluate(() => { histories.clear(); render(); });
+      await reopen();
+      await level.fill('100');
+      await press(fk('history:undo'));
+      await p.waitForFunction(() => S.team[0].level === 110);
       // 打完數字直接按配置優化、＋我方行動，用的是新的數字
       if (!phone) {
         await reopen();
