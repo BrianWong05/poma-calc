@@ -183,7 +183,7 @@
             "n": 2
           }
         ],
-        "notes": "算一次能力提高（allyStatUp）。"
+        "notes": "攻擊、命中率各算一次能力提高（allyStatUp），擊中要害率不算。"
       }
     ],
     "sync": {

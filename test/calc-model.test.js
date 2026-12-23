@@ -934,6 +934,13 @@ t('揮指：可以改物理、特殊兩種下次增強和下次效果絕佳，�
   assert.strictEqual(run('skip', { phys: 5, spec: 5, seNext: true }).dmg, 0);
 });
 
+t('揮指：沒有「沒命中」可以勾，換招式前留下的勾選不算', () => {
+  const look = (key, miss) => { const s = soloRun('10106400000', [{ slot: 0, key, miss }], { rules: [], config: { randomAssume: 'best' } }).steps[0]; return [s.opt.canMiss, s.missed, s.dmg]; };
+  const [, , dmg] = look('m118', false);
+  assert.ok(dmg > 0);
+  assert.deepStrictEqual([look('m118', true), look('m19', true)], [[false, false, dmg], [true, true, 0]]);   // 小菊兒（2023春季）的揮指、飛翔
+});
+
 t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後分類跟著變', () => {
   const run = boosts => soloRun('10272000000', [{ slot: 0, key: 'm6066', boosts }], { rules: [] }).steps[0];
   const cat = s => s.opt.move.cat, up = { phys: 0, spec: 0 };
