@@ -3051,6 +3051,12 @@ t('石盤格「暗影之光：威力隨招式計量槽提升３」只加暗影�
 const SEVEN = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
 const rndMove = { id: 51, name: '測試招式', group: 'move', type: 'fighting', cat: 'phys', power: 10, acc: 100, gauge: 1, target: 'opp1' };
 const onHit = (...effects) => ({ name: '攻擊時隨機', triggers: [{ on: 'afterAttackHit', do: effects }] });
+// 招式和拍組招式都改成特殊；能力值太小時傷害都是 0 或 1，看不出高低，所以特攻一起設
+const toSpecial = (u, spa) => {
+  u.base.spa = spa;
+  u.moves = u.moves.map(m => ({ ...m, cat: 'spec' }));
+  u.sync = { ...u.sync, cat: 'spec' };
+};
 function rndAct(passives, opts) {
   const a = testPair(rndMove, { id: 'a', passives });
   const pairs = { a }, team = [{ pairId: 'a', level: 1, moveLevel: 1 }, null, null];
@@ -3216,10 +3222,140 @@ t('隨機一種能力：當作最有利時一次一次決定，超過 −6 的�
   assert.match(all.events, new RegExp(all.st.enemies.left.mon + '特防已經 −6'));
 });
 
-t('隨機一種能力：當作最有利時，攻擊或特攻已經 +6 就不套用', () => {
+t('隨機一種能力：當作最有利時，攻擊或特攻已經 +6，提高別的傷害也不會變高就不套用', () => {
   const r = rndAct([onHit({ op: 'stat', who: 'self', randomStat: SEVEN, n: 1 })], { setup: st => { st.units[0].stages.atk = 6; } });
   assert.deepStrictEqual(SEVEN.map(k => r.u.stages[k] || 0), [6, 0, 0, 0, 0, 0, 0]);
   assert.match(r.events, /攻擊已經 \+6，隨機抽選的效果沒有對傷害有利的選項/);
+});
+
+t('隨機一種能力：當作最有利時，照基礎能力選的那一項現在不會讓傷害變高，就改選會變得最高的', () => {
+  const specialOnly = st => { toSpecial(st.units[0], 400); st.units[0].base.atk = 500; };
+  const drop = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 })], { setup: specialOnly });
+  assert.deepStrictEqual(SEVEN.map(k => drop.e.stages[k] || 0), [0, 0, 0, -1, 0, 0, 0]);
+  assert.match(drop.events, /隨機抽選，當作抽到特防( |$)/);
+  // 防禦已經 −6 時先看隊伍條件最常用到的（這裡是速度），對傷害沒有幫助就一樣改選；紀錄也不寫「隊伍條件用得到」
+  const heal = { name: '對手速度下降時回復', triggers: [1, 2].map(() => ({ on: 'afterAttackHit', cond: { k: 'targetStatDown', stat: 'spe' }, do: [{ op: 'healMaxHp', who: 'self', percent: 10 }] })) };
+  const atkCond = { name: '對手攻擊下降時', power: [{ scope: 'move', value: 0.5, cond: { k: 'targetStatDown', stat: 'atk' } }] };
+  const cond = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 }), heal, atkCond], { setup: st => { st.units[0].base.atk = 500; st.enemies.center.stages.def = -6; } });
+  assert.deepStrictEqual(SEVEN.map(k => cond.e.stages[k] || 0), [-1, -6, 0, 0, 0, 0, 0]);
+  assert.match(cond.events, /防禦已經 −6，當作抽到攻擊( |$)/);
+  // 每一次都重新選：對手防禦下降的條件成立以後，再降防禦就沒有幫助，不等降滿就改降特防
+  const defCond = { name: '對手防禦下降時', power: [{ scope: 'moveAndSync', value: 3, cond: { k: 'targetStatDown', stat: 'def' } }] };
+  const again = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 3 }), defCond], { setup: specialOnly });
+  assert.deepStrictEqual(SEVEN.map(k => again.e.stages[k] || 0), [0, -1, 0, -2, 0, 0, 0]);
+  // 中央那一隻被這一招打倒了，照還在場的對手算
+  const raise = rndAct([onHit({ op: 'stat', who: 'self', randomStat: SEVEN, n: 1 })], { setup: st => { specialOnly(st); st.enemies.center.hp = 1; } });
+  assert.deepStrictEqual([raise.e.ko, SEVEN.map(k => raise.u.stages[k] || 0)], [true, [0, 0, 1, 0, 0, 0, 0]]);
+  // 降防禦、提高攻擊有幫助就不改，就算隊友的特殊招式會變高更多
+  const mate = effect => rndAct([onHit({ op: 'stat', randomStat: SEVEN, sameStat: true, ...effect })], { ally: {}, setup(st) {
+    st.units[0].base.atk = 200;
+    toSpecial(st.units[1], 190);
+    st.units[1].moves[0].power = 200;
+  } });
+  assert.deepStrictEqual(Object.values(mate({ who: 'opps', n: -1 }).st.enemies).map(e => [e.stages.def || 0, e.stages.spd || 0]), [[-1, 0], [-1, 0], [-1, 0]]);
+  assert.deepStrictEqual(mate({ who: 'allies', n: 1 }).st.units.slice(0, 2).map(u => [u.stages.atk, u.stages.spa]), [[1, 0], [1, 0]]);
+});
+
+t('隨機一種能力：當作最有利時，能力升降的總階數會提高威力就繼續抽別項', () => {
+  const sync = (who, setup) => st => { st.units[0].sync = { ...st.units[0].sync, syncByTotalStages: who }; setup(st); };
+  const drop = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -2, times: 2 })], { setup: sync('enemy', st => { st.units[0].base.atk = 500; st.enemies.center.stages.def = -4; }) });
+  assert.deepStrictEqual(SEVEN.map(k => drop.e.stages[k] || 0), [-2, -6, 0, 0, 0, 0, 0]);
+  assert.match(drop.events, /當作抽到防禦、攻擊( |$)/);
+  // 「降低階段會變成２倍」的一次降 2 階，也是一次就到 −6
+  const twice = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 2 }), { name: '能力下降效果２倍', doublesFoeDrops: true }], { setup: sync('enemy', st => { st.units[0].base.atk = 500; st.enemies.center.stages.def = -4; }) });
+  assert.deepStrictEqual(SEVEN.map(k => twice.e.stages[k] || 0), [-2, -6, 0, 0, 0, 0, 0]);
+  // 攻擊從 −5 只能再降 1 階，特攻可以降 2 階；依照命中率降低的階段發揮相同次數時，一次一次選
+  for (const [stages, ef, expected] of [
+    [{ def: -6, atk: -5 }, { n: -2 }, [-5, -6, -2, 0, 0, 0, 0]],
+    [{ def: -4, acc: -4 }, { byTargetDrop: { stat: 'acc', amounts: [0, -1, -2, -3, -4, -5, -6] } }, [-2, -6, 0, 0, 0, -4, 0]],
+  ]) {
+    const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, ...ef })], { setup: sync('enemy', st => { st.units[0].base.atk = 500; Object.assign(st.enemies.center.stages, stages); }) });
+    assert.deepStrictEqual(SEVEN.map(k => r.e.stages[k] || 0), expected);
+  }
+  // 我方最多 +6：防禦只能再加 1 階，特攻可以加 2 階；攻擊已經 +6，吸收攻擊也不會變多
+  for (const [times, extra] of [[2, []], [1, [{ name: '自身能力提升效果２倍', doublesOwnRaises: true }]]]) {
+    const raise = rndAct([onHit({ op: 'stat', who: 'self', randomStat: SEVEN, n: 1, times }), ...extra], { setup: sync('self', st => { st.units[0].base.atk = 500; Object.assign(st.units[0].stages, { atk: 6, def: 5 }); }) });
+    assert.deepStrictEqual(SEVEN.map(k => raise.u.stages[k] || 0), [6, 5, 2, 0, 0, 0, 0]);
+    assert.match(raise.events, /攻擊已經 \+6，當作抽到特攻( |$)/);
+  }
+  // 每一種能力都會試
+  for (const stat of ['spd', 'spe', 'acc', 'eva']) {
+    const down = rndAct([onHit({ op: 'stat', who: 'target', randomStat: ['def', stat], n: -1 })], { setup: sync('enemy', st => { st.units[0].base.atk = 500; st.enemies.center.stages.def = -6; }) });
+    const up = rndAct([onHit({ op: 'stat', who: 'self', randomStat: ['atk', stat], n: 1 })], { setup: sync('self', st => { st.units[0].base.atk = 500; st.units[0].stages.atk = 6; }) });
+    assert.deepStrictEqual([down.e.stages[stat], up.u.stages[stat]], [-1, 1], stat);
+  }
+  const steal = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN.slice(0, 5), n: -2, gain: 'self' })], { setup: sync('self', st => { st.units[0].base.atk = 500; st.units[0].stages.atk = 6; st.enemies.center.stages.def = -6; }) });
+  assert.deepStrictEqual(SEVEN.map(k => steal.u.stages[k] || 0), [6, 0, 2, 0, 0, 0, 0]);
+});
+
+t('隨機一種能力：當作最有利時，等量提高我方的也算進傷害', () => {
+  // 只有一組的攻擊夠高：自己（已經 +5，只能再加 1 階）、隊友
+  for (const [gain, atk] of [['self', [6, 0]], ['allies', [2, 2]]]) {
+    const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN.slice(0, 5), n: -2, gain })], { ally: {}, setup(st) {
+      const [me, mate] = st.units;
+      (gain === 'self' ? me : mate).base.atk = 500;
+      if (gain === 'self') me.stages.atk = 5;
+      st.enemies.center.stages.def = -6;
+    } });
+    assert.deepStrictEqual([SEVEN.map(k => r.e.stages[k] || 0), r.st.units.filter(Boolean).map(u => u.stages.atk)], [[-2, -6, 0, 0, 0, 0, 0], atk]);
+  }
+  // 只看打被降低的那一隻的傷害：特攻提高 1 階打另外兩隻（防禦 +6）比攻擊好，打中央那一隻是攻擊好
+  const center = rndAct([onHit({ op: 'stat', who: 'opps', randomStat: SEVEN.slice(0, 5), n: -1, gain: 'allies' })], { ally: {}, setup(st) {
+    st.units[0].base.atk = 500;
+    toSpecial(st.units[1], 450);
+    Object.assign(st.enemies.center.stages, { def: -6, spd: -6 });
+    for (const p of ['left', 'right']) st.enemies[p].stages.def = 6;
+  } });
+  assert.deepStrictEqual(SEVEN.map(k => center.e.stages[k] || 0), [-1, -6, 0, -6, 0, 0, 0]);
+});
+
+t('隨機一種能力：當作最有利時，大家提高相同能力就看全隊的傷害，各自提高時紀錄寫是哪一組', () => {
+  // 主力的基礎攻擊最高，但只有特殊招式；另一組打物理，所以提高攻擊有幫助
+  for (const special of [0, 1]) {
+    const r = rndAct([onHit({ op: 'stat', who: 'allies', randomStat: SEVEN, n: 1, sameStat: true })], { ally: {}, setup(st) {
+      toSpecial(st.units[special], 100);
+      st.units[special].base.atk = 500;
+      st.units[1 - special].base.atk = 400;
+    } });
+    assert.deepStrictEqual(r.st.units.filter(Boolean).map(u => [u.stages.atk, u.stages.spa]), [[1, 0], [1, 0]]);
+  }
+  const each = rndAct([onHit({ op: 'stat', who: 'allies', randomStat: SEVEN, n: 1 })], { ally: {}, setup(st) {
+    const mate = st.units[1];
+    mate.name = '隊友';
+    mate.base.atk = 500;
+    mate.stages.atk = 6;
+    mate.sync = { ...mate.sync, syncByTotalStages: 'self' };
+  } });
+  assert.match(each.events, /隨機抽選，隊友攻擊已經 \+6，當作抽到防禦( |$)/);
+});
+
+t('隨機一種能力：當作最有利時照沒擊中要害比，才看得出降低對手提高過的能力、補回自己降低的能力有幫助', () => {
+  // 要害會無視對手提高和自己降低的能力：必定擊中要害的話，特防 +2 → +1、攻擊 −2 → −1 現在的傷害都不變，繼續升降下去才會變高
+  const crit = { name: '必定擊中要害', alwaysCritScope: 'moveAndSync' };
+  const atkCond = { name: '對手攻擊下降時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatDown', stat: 'atk' } }] };
+  const drop = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1, times: 4 }), crit, atkCond], { setup: st => { toSpecial(st.units[0], 500); st.enemies.center.stages.spd = 2; } });
+  assert.deepStrictEqual(SEVEN.map(k => drop.e.stages[k] || 0), [0, 0, 0, -2, 0, 0, 0]);
+  const raise = rndAct([onHit({ op: 'stat', who: 'self', randomStat: SEVEN, n: 1 }), crit], { setup(st) {
+    const u = st.units[0];
+    u.base.atk = 500;
+    u.stages.atk = -2;
+    u.sync = { ...u.sync, syncByTotalStages: 'self' };
+  } });
+  assert.deepStrictEqual(SEVEN.map(k => raise.u.stages[k] || 0), [-1, 0, 0, 0, 0, 0, 0]);
+});
+
+t('隨機一種能力：當作最有利時，規則讓傷害都是 0 就照原本的規則選', () => {
+  // 規則 B：對手還沒有異常、妨害狀態，每一種都是 0，分不出高低
+  const speCond = { name: '對手速度下降時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatDown', stat: 'spe' } }] };
+  for (const [extra, spd, expected] of [[[], 0, [0, -1, 0]], [[], -6, [-1, -6, 0]], [[speCond], -6, [0, -6, -1]]]) {
+    const r = rndAct([onHit({ op: 'stat', who: 'target', randomStat: SEVEN, n: -1 }), ...extra], { ally: {}, setup(st) {
+      st.rules.add('B');
+      toSpecial(st.units[0], 500);
+      st.units[1].base.atk = 400;
+      st.enemies.center.stages.spd = spd;
+    } });
+    assert.deepStrictEqual(['def', 'spd', 'spe'].map(k => r.e.stages[k] || 0), expected);
+  }
 });
 
 t('隨機一種能力：有機率的效果先看機率設定，沒發生就不抽', () => {
@@ -3235,6 +3371,63 @@ t('隨機妨害狀態：當作最有利時，選隊伍條件用得到的那一�
   assert.deepStrictEqual(kinds(), ['confusion']);
   assert.deepStrictEqual(kinds([{ name: '對手束縛時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatusKind', kind: 'trap' } }] }]), ['trap']);
   assert.deepStrictEqual(kinds([{ name: '對手畏縮時', power: [{ scope: 'move', value: 0.1, cond: 'targetFlinched' }] }]), ['flinch']);
+});
+
+t('隨機狀態：當作最有利時比較全隊招式的傷害，不是只數有幾個條件用得到', () => {
+  const when = (kind, value) => ({ name: `對手${kind}時`, power: [{ scope: 'moveAndSync', value, cond: { k: 'targetStatusKind', kind } }] });
+  const ef = onHit({ op: 'status', who: 'opps', randomKind: ['flinch', 'confusion', 'trap'] });
+  const r = rndAct([ef, when('flinch', 0.1), when('flinch', 0.1), when('trap', 0.5)], { setup: st => { st.units[0].base.atk = 500; } });
+  assert.deepStrictEqual(Object.values(r.st.enemies).map(e => Object.keys(e.status)), [['trap'], ['trap'], ['trap']]);
+  // 對手原本的狀態留著
+  const kept = rndAct([ef, when('flinch', 0.1), when('flinch', 0.1), when('trap', 0.5), when('confusion', 0.5)], { setup(st) {
+    st.units[0].base.atk = 500;
+    for (const e of Object.values(st.enemies)) e.status.confusion = { until: Infinity, acts: Infinity };
+  } });
+  assert.deepStrictEqual(Object.values(kept.st.enemies).map(e => Object.keys(e.status)), [['confusion', 'trap'], ['confusion', 'trap'], ['confusion', 'trap']]);
+  // 只有一隻陷入得了的那一種，比不上三隻都會陷入的
+  for (const [few, many] of [['trap', 'flinch'], ['flinch', 'trap']]) {
+    const three = rndAct([ef, when(few, 0.5), when(many, 0.3)], { setup(st) {
+      st.units[0].base.atk = 500;
+      for (const p of ['left', 'right']) st.enemies[p].statusImmune.add(few);
+    } });
+    assert.deepStrictEqual(Object.values(three.st.enemies).map(e => Object.keys(e.status)), [[many], [many], [many]]);
+  }
+  // 規則 B：沒有異常、妨害狀態的對手不受傷害，所以三隻都陷入哪一種都比一隻被束縛好；一樣好就照原本的順序選混亂
+  const rule = rndAct([ef, when('trap', 0.5)], { setup(st) {
+    st.units[0].base.atk = 500;
+    st.rules.add('B');
+    for (const p of ['left', 'right']) st.enemies[p].statusImmune.add('trap');
+  } });
+  assert.deepStrictEqual(Object.values(rule.st.enemies).map(e => Object.keys(e.status)), [['confusion'], ['confusion'], ['confusion']]);
+});
+
+t('隨機狀態：當作最有利時，揮指、換型態才有威力的招式和有機率的威力加成也算進傷害', () => {
+  // 自己的招式看對手畏縮，隊友的看束縛
+  const when = kind => ({ name: `對手${kind}時`, power: [{ scope: 'move', value: 0.5, cond: { k: 'targetStatusKind', kind } }] });
+  const kind = (move, { atk = 300, syncBuff = 0, chanceAssume = 'skip' } = {}) => Object.keys(rndAct([onHit({ op: 'status', who: 'target', randomKind: ['flinch', 'trap'] }), when('flinch')], {
+    ally: { passives: [when('trap')] }, config: { chanceAssume }, setup(st) {
+      const [me, mate] = st.units;
+      st.syncBuff = syncBuff;
+      me.base.atk = 200;
+      Object.assign(mate, { mega: true, moves: [move] });
+      mate.base.atk = atk;
+    } }).e.status)[0];
+  // 揮指和超級進化後才是攻擊招式的道具，在資料裡都是威力 0；揮指當作抽到傷害最高的那一招
+  const status = { ...rndMove, cat: 'status', power: 0 };
+  assert.deepStrictEqual([kind(status), kind({ ...status, id: 118 })], ['flinch', 'trap']);
+  // 只算最高的那一招，不是加總：揮指抽得到的特殊招式比較多，但攻擊比特攻高三成時，最高的是物理的鐵尾
+  const byCat = (kind, cat) => ({ name: `對手${kind}時${cat}`, power: [{ scope: 'move', value: 0.5, cat, cond: { k: 'targetStatusKind', kind } }] });
+  const strongest = rndAct([onHit({ op: 'status', who: 'target', randomKind: ['flinch', 'trap'] })], { ally: { passives: [byCat('flinch', 'spec'), byCat('trap', 'phys')] }, setup(st) {
+    st.units[1].moves = [{ ...status, id: 118 }];
+    Object.assign(st.units[1].base, { atk: 520, spa: 400 });
+  } });
+  assert.deepStrictEqual(Object.keys(strongest.e.status), ['trap']);
+  // 那個道具（小遙（2021春季）的飛膝踢）要當作寶可夢招式算，和自己的招式一樣吃得到氣魄
+  const form = { ...status, group: 'item', overrideIf: { cond: 'mega', set: { group: 'move', cat: 'phys', power: 10 } } };
+  assert.deepStrictEqual([0, 4].map(syncBuff => kind(form, { atk: 240, syncBuff })), ['trap', 'trap']);
+  // 50% 機率威力變成 3 倍：照「有機率的追加效果」的設定
+  const bonus = { ...rndMove, chanceBonus: { chance: 0.5, powerMult: 3 } };
+  assert.deepStrictEqual(['skip', 'apply'].map(chanceAssume => kind(bonus, { atk: 150, chanceAssume })), ['flinch', 'trap']);
 });
 
 t('隨機異常狀態：當作最有利時跳過對手免疫的，照隊伍條件，沒有就取清單第一個', () => {
@@ -7027,7 +7220,7 @@ t('受到招式攻擊時：28 組的被動、石盤、超覺醒、幸運技能�
     ['琴音', 'all atk+1'], ['鬥子', 'all atk+1'], ['風露', ''], ['青綠', both], ['竹蘭', ''], ['艾莉絲', ''], ['阿蜜', ''],
     ['小銀', 'all atk+2,foe atk-2,foe spa-2'],   // 我方全體提高「相同能力」
     ['莎娜', 'foe spd-1,me spd+1'],              // 吸收
-    ['亞堤', ''], ['朝蜜', ''], ['阿球', 'all atk+1,foe poison'], ['麗棗', ''], ['秋明', ''],
+    ['亞堤', ''], ['朝蜜', ''], ['阿球', 'ally atk+1,foe poison,me spa+1'], ['麗棗', ''], ['秋明', ''],
     ['奧爾迪加', up], ['奧爾迪加', 'all 下次phys+2,all 下次spec+2', { foeMoveType: 'fire' }], ['奧爾迪加', up, { foeMoveType: 'fire', sync: true }], ['奧爾迪加', '', { sync: true }],
     ['赫普', ''], ['奇樹', 'all 下次spec+1,all 消耗０'], ['青木', ''], ['青木', up, { sync: true }],
     ['皮拿', 'me 下次sync+1'], ['皮拿', 'me 下次sync+1', { sync: true }], ['皮拿', 'me 下次sync+1', { slot: 1 }],
@@ -7041,7 +7234,7 @@ t('受到招式攻擊時：28 組的被動、石盤、超覺醒、幸運技能�
     ['竹蘭', '被攻擊時５種能力中提升１種Ｇ９', 'ally atk+1,me spa+1'], ['艾莉絲', '被攻擊時攻擊提升３', 'me atk+1'],
     ['阿蜜', '被攻擊時賦予對手麻痺９', 'foe paralysis'], ['阿蜜', '被攻擊時攻擊特攻提升Ｇ４', both], ['小銀', '幸運：被攻擊時速度提升Ｇ４', 'all spe+1'],
     ['莎娜', '被攻擊時吸收５種能力中其中１種９', 'foe spd-2,me spd+2'], ['亞堤', '被攻擊時特攻提升４', 'me spa+1'], ['朝蜜', '被攻擊時攻擊特攻提升Ｇ４', both],
-    ['阿球', '被攻擊時５種能力中提升１種Ｇ９', 'all atk+2'],
+    ['阿球', '被攻擊時５種能力中提升１種Ｇ９', 'ally atk+2,me spa+2'],
     ['麗棗', '被攻擊時特攻提升Ｇ9', 'all spa+1'], ['麗棗', '被攻擊時攻擊提升Ｇ9', 'all atk+1'], ['麗棗', '被攻擊時特防提升９', 'me spd+1'], ['麗棗', '被攻擊時防禦提升９', 'me def+1'],
     ['秋明', '被攻擊時攻擊特攻提升Ｇ９', both], ['奧爾迪加', '被攻擊時攻擊提升Ｇ９', 'all atk+1'], ['奧爾迪加', '被攻擊時特攻提升Ｇ９', 'all spa+1'],
     ['奧爾迪加', 'sa', 'all 下次sync+1'], ['奧爾迪加', '幸運：被攻擊時招式計量槽增加９', '計量槽+1'],
@@ -11257,6 +11450,15 @@ t('烏羽＆灰塵山：異常機率提升３讓垃圾射擊必定中毒；打�
   const st = tough(fxBattle('10369000001', { config: { randomAssume: 'best' } }));
   useFull(st, 441);
   assert.deepStrictEqual([!!st.enemies.center.status.poison, st.enemies.center.stages.def, st.enemies.left.stages.def], [true, -2, 0]);
+});
+
+t('烏羽＆灰塵山：對手的防禦已經 −6 時改抽別項能力，拍組招式的威力看對手降低的總階數', () => {
+  const st = tough(fxBattle('10369000001', { config: { randomAssume: 'best' } })), e = st.enemies.center;
+  Object.assign(e, { status: { poison: { until: Infinity, acts: Infinity } } }); e.stages.def = -6;
+  const before = fxAvg(st, st.units[0].sync);
+  useFull(st, 441);
+  assert.deepStrictEqual([e.stages.def, SEVEN.reduce((n, k) => n + (e.stages[k] || 0), 0)], [-6, -8]);
+  assert.ok(fxAvg(st, st.units[0].sync) > before);
 });
 
 t('赫普（2027新春）：隊伍使出拍組招式後扣 1 次招式計量槽填充，計數−3、計量槽 +6；次數用完就不發動；石盤首次用完時回復 1 次', () => {
