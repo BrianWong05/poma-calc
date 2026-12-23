@@ -89,6 +89,16 @@ const { pathToFileURL } = require('node:url');
         a.field = field;
         return labels.filter((l) => /cheer|rule|聲援|效果絕佳/i.test(l)).sort();
       }), ['對戰・效果絕佳的傷害＋50%', '對戰・聲援', '行動・第 1 筆・場地效果・聲援（傷害挑戰）'].sort());
+      // 氣魄（開場、逐筆）列在我方，不列在場地效果
+      assert.deepEqual(await p.evaluate(() => {
+        const a = S.actions[0], { field } = S, own = a.field;
+        S.field = { ...field, syncBuff: 9 };
+        a.field = { syncBuff: 8 };
+        const labels = settingRows(runPlan(S), editingPlan()).map((r) => r.label);
+        S.field = field;
+        a.field = own;
+        return labels.filter((l) => /syncBuff|氣魄/.test(l)).sort();
+      }), ['我方・氣魄', '行動・第 1 筆・我方・氣魄']);
       // 舊存檔的「開場前已觸發」：小青、小勝的轉成「不要發動」；有「首次ＨＰ減半時」格子的、阿渡的照舊
       const half = (pairId, name) => p.evaluate(([pairId, name]) => shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }],
         allies: [{ hpPct: 40, halfHpUsed: true }] }).allies[0], [pairId, name]);
@@ -486,6 +496,21 @@ const { pathToFileURL } = require('node:url');
           return [document.querySelector('[data-fk="foe:center:def:+"]').parentElement.querySelector('output').textContent, ...S.actions.map((a) => document.querySelector(`[data-fk="act:${a.id}:center:def"]`).selectedOptions[0].textContent)];
         }, mode);
         assert.deepEqual([await defs('challenge'), await defs('gym'), await defs('challenge')], [['-3', '+2', '-3'], ['0', '+2', '0'], ['-3', '+2', '-3']]);
+        // 氣魄是我方狀態，不在場上狀態裡：開場的在我方那一區，逐筆的在「我方狀態」，項數也算在那裡；存檔的位置不變
+        await seed('10141000000', { field: { syncBuff: 3 }, actions: [{ ...sync, field: { syncBuff: 7, weather: 'rain' } }] });
+        await tab('我方隊伍');
+        assert.deepEqual([await p.locator('.strip [data-fk^="field:syncBuff"]').count(), await p.locator('.spirit output').textContent()], [0, '3']);
+        await fk('field:syncBuff:+').click();
+        assert.equal(await p.evaluate(() => S.field.syncBuff), 4);
+        await tab('行動計算');
+        const own = await p.evaluate(() => { const key = `act:${S.actions[0].id}`; Object.assign(S.det, { [key + ':actor']: true, [key + ':field']: true }); render(); return key; });
+        const spirit = fk(own + ':actor:syncBuff'), edited = () => Promise.all(['actor', 'field'].map((k) => fk(`det:${own}:${k}`).locator('small').allTextContents()));
+        assert.deepEqual([await fk(own + ':field:syncBuff').count(), await spirit.inputValue(), await spirit.locator('option').count(), await edited()], [0, '7', 21, [['已改 1 項'], ['已改 1 項']]]);
+        await spirit.selectOption('5');
+        await p.evaluate(() => { S.field.syncBuff = 5; render(); });
+        assert.deepEqual([await spirit.locator('option:checked').textContent(), await p.evaluate(() => S.actions[0].field)], ['固定 5', { syncBuff: 5, weather: 'rain' }]);
+        await spirit.selectOption('inherit');
+        assert.deepEqual([await spirit.locator('option:checked').textContent(), await p.evaluate(() => S.actions[0].field), await edited()], ['沿用（5）', { weather: 'rain' }, [[], ['已改 1 項']]]);
         // 給對手的變化招式也寫沒命中的機率
         await seed('10101900000', { actions: [{ slot: 0, key: 'm47', target: 'center' }] });
         assert.equal(await miss(), '沒命中55%');
