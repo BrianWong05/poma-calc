@@ -269,10 +269,11 @@
     }
     const seed = (Number(ctx.config?.randomSeed) || 0) >>> 0;
     // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放。
-    // 場地、異常狀態妨害賦予無效狀態的秒數不看從模擬器帶過來的設定：場地的設得比一筆行動還短，領域、天氣、鬥陣會在那一筆的動畫裡就結束；無效狀態的設成 0，就不會變成那個狀態
+    // 秒數不看從模擬器帶過來的設定：開場或一筆行動的動畫比場地的持續秒數還長時，領域、天氣、鬥陣會在裡面就結束；無效狀態的設成 0，就不會變成那個狀態
+    const seconds = Object.fromEntries(E.CONFIG_META.filter(m => m.label.includes('秒')).map(m => [m.key, m.def]));
     const st = E.createBattle({
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), fieldSec: E.DEFAULT_CONFIG.fieldSec, nullSec: E.DEFAULT_CONFIG.nullSec, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), ...seconds, animOverrides: {}, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
     // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
     // 上限不看從模擬器帶過來的「計量槽上限」設定：這一頁看不到也改不了它

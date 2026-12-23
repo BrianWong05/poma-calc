@@ -1547,13 +1547,15 @@ t('時間不走：每一筆之後列出的狀態，和下一筆出招前的一�
   assert.deepStrictEqual(steps.map(s => s.after.enemies.center.status), [['flinch'], ['flinch'], ['flinch']]);
 });
 
-t('時間不走：場地效果、異常狀態妨害賦予無效狀態的秒數照預設，不看從模擬器帶過來的設定（這一頁看不到也改不了）', () => {
-  const id = '10019900000', team = [{ pairId: id }, { pairId: BEA }, null];   // 小悠（冠軍）的豐緣的熱情：豐緣鬥陣（物理）
-  const dmg = (acts, config) => runWith(id, [...acts, { slot: 1, key: 'm223', target: 'center' }], { team, config }).steps.at(-1).dmg;
-  const passion = [{ slot: 0, key: 'm8206' }], plain = dmg(passion, {});
-  assert.ok(plain > dmg([], {}));
-  assert.deepStrictEqual([5, 10, 300].map(fieldSec => dmg(passion, { fieldSec })), [plain, plain, plain]);
-  assert.strictEqual(runWith('10216000000', [{ slot: 0, key: 'm12160' }], { config: { nullSec: 0 } }).steps[0].after.units[0].nullified, true);   // 水京
+t('時間不走：秒數設定照預設，不看從模擬器帶過來的（這一頁看不到也改不了）', () => {
+  // 青木、竹蘭（2025夏季）、吉娜石盤全開：開場觸發 10 個被動，提示或場地動畫調長，吉娜的冰領域在開場就結束；自訂 60 秒的招式也一樣
+  const trio = ['10304000000', '10091400000', '10187000000'], pairs = Object.fromEntries(trio.map(id => [id, require(`../data/pairs/${id}.js`)]));
+  const team = trio.map(id => ({ pairId: id, sa: 5, grid: pairs[id].grid.map(c => c.cell) })), acts = ['m11870', 'm6088'].map(key => ({ slot: 2, key }));   // Au revoir！再會！、冰凍之風・麗冰
+  const look = config => runWith(trio[2], acts, { pairs, team, config }).steps.map(s => [s.beforeField.zone, s.dmg]);
+  const plain = look({}), seconds = E.CONFIG_META.filter(m => m.label.includes('秒'));
+  assert.deepStrictEqual([plain.map(([zone]) => zone), seconds.length > 15], [['ice', 'ice'], true]);
+  for (const config of [...seconds.flatMap(m => [{ [m.key]: m.min }, { [m.key]: m.max }]), { animOverrides: { '10187000000:11870': 60 } }]) assert.deepStrictEqual(look(config), plain, JSON.stringify(config));
+  assert.strictEqual(runWith('10216000000', [{ slot: 0, key: 'm12160' }], { config: { nullSec: 0 } }).steps[0].after.units[0].nullified, true);   // 水京：0 秒的話不會變成無效狀態
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

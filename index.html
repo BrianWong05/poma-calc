@@ -1108,7 +1108,7 @@ function resultSummary(d, R) {
       const zero = new Set(hits.map(p => s.hits[p].zero).filter(Boolean));
       // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；其他的看引擎的紀錄，不看勾選：被防禦狀態擋下的、對手無法閃避的、沒有使出的都不算
       const missed = s.foe ? s.foeAct?.fx.includes('沒命中') : !hits.length && s.missed;
-      // 「擊中要害」和行動卡片一致：必中要害的不用勾，不會擊中要害的（拍組招式、沒命中）勾了也不寫
+      // 「擊中要害」和行動卡片一致：必中要害的不用勾也寫，要害機率 0% 的（例如沒命中）勾了也不寫
       const pc = [...Object.values(s.hits), ...(s.extra || [])].map(x => x.pCrit);
       const crit = pc.length > 0 && pc.every(p => p >= 1) || a.crit === '1' && pc.some(p => p > 0);
       const note = a.paused ? '' : [target, crit ? '擊中要害' : null, missed ? '沒命中' : null, s.foeMovePhys && a.foeMovePhys ? '物理招式' : null,
