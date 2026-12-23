@@ -2518,8 +2518,9 @@
     }
     // 「…後攻擊」：這些效果在傷害之前發揮（奪走對手提高的能力後攻擊），沒命中的對手不算
     if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: tg.filter(p => !missedAt(p)), hit: !missed, missed });
-    // 傷害當下的能力階段（等計量槽時對手出招、beforeHit 都可能改過），計算頁的「出招前」照這個列
-    res.stagesAtHit = { actor: { ...u.stages }, foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff } }])) };
+    // 傷害當下的能力階段、對手的爆擊狀態和場上狀態（等計量槽時對手出招、beforeHit、拍組招式之前設的場地效果都可能改過），計算頁的「出招前」照這個列
+    res.stagesAtHit = { actor: { ...u.stages }, foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0 }])),
+      field: { ...state.field, circles: { ...state.field.circles } } };
     // 「有Ｎ％的機率還會再發揮下列所有效果」（chanceBonus）：每次使出只判定一次，威力倍率和 onHit 一起發生或一起不發生
     let bonusHit = false;
     if (move.chanceBonus && isAttack && n && !missed) {
