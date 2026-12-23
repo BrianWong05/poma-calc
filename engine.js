@@ -273,7 +273,8 @@
       upNext: { phys: 0, spec: 0, sync: 0 },
       critNext: false, seNext: false, freeNext: false,
       mega: false, maxUsed: false, uses: {}, depleted: new Set(), open: {}, firstSyncDone: false, firstAttackHitDone: false, firstHitDone: {},
-      status: {}, states: {}, cureUsed: {}, resistance: {},
+      status: Object.fromEntries(passives.filter(p => p.permanentStatus).map(p => [p.permanentStatus, { until: Infinity, acts: Infinity }])),
+      states: {}, cureUsed: {}, resistance: {},
       cureFirst: cureFirstOf(passives),
     };
   }
@@ -335,7 +336,7 @@
     stoic2: { id: 18040802, key: 'stoic2', name: '寶可夢出招後防禦↑２（Stoic 2）', desc: '在寶可夢使出招式時，有３０％的機率會提高自己的防禦１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1, chance: 0.3 }] }] },
     moveGaugeRefresh2: { id: 12020102, key: 'moveGaugeRefresh2', name: '招式後招式計量槽增加２（Move Gauge Refresh 2）', desc: '招式成功時，有３０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'afterMoveOrTrainer', requireHit: true, do: [{ op: 'gauge', n: 1, chance: 0.3 }] }] },
     revengeBoost4: { id: 12020404, key: 'revengeBoost4', name: '被攻擊時招式計量槽增加４（Revenge Boost 4）', desc: '受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'hitByMove', do: [{ op: 'gauge', n: 1, chance: 0.5 }] }] },
-    // 自己的能力不會降低、不會陷入異常／妨害狀態。睡眠無效（17010601）、束縛無效（17010901）沒有收錄：道館對手和我方拍組都不會讓我方陷入這兩種狀態
+    // 自己的能力不會降低、不會陷入異常／妨害狀態。睡眠無效（17010601）、束縛無效（17010901）沒有收錄：道館對手和我方拍組都不會讓我方陷入這兩種狀態（青木（浴衣）自己會睡著，但睡眠無效擋不了）
     headstrong: { id: 18020101, key: 'headstrong', name: '攻擊下降無效（Headstrong）', desc: '攻擊不會降低。', statImmune: ['atk'] },
     unbending: { id: 18020201, key: 'unbending', name: '防禦下降無效（Unbending）', desc: '防禦不會降低。', statImmune: ['def'] },
     dauntless: { id: 18020301, key: 'dauntless', name: '特攻下降無效（Dauntless）', desc: '特攻不會降低。', statImmune: ['spa'] },
@@ -350,6 +351,16 @@
     unflappable: { id: 17010801, key: 'unflappable', name: '畏縮無效（Unflappable）', desc: '不會陷入畏縮狀態。', immune: ['flinch'] },
     interferenceImmunity: { id: 17011201, key: 'interferenceImmunity', name: '妨害狀態無效（Interference Immunity）', desc: '不會陷入畏縮狀態、混亂狀態或束縛狀態。', immune: ['flinch', 'confusion', 'trap'] },
     statusImmunity: { id: 17011701, key: 'statusImmunity', name: '異常無效（Status Immunity）', desc: '不會陷入異常狀態。', immune: ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'] },
+    // 灼傷抗性：減輕的灼傷傷害沒有模擬，只算攻擊少降多少
+    lessenBurn1: { id: 17020401, key: 'lessenBurn1', name: '灼傷抗性１（Lessen Burn 1）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.1 },
+    lessenBurn2: { id: 17020402, key: 'lessenBurn2', name: '灼傷抗性２（Lessen Burn 2）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.2 },
+    lessenBurn3: { id: 17020403, key: 'lessenBurn3', name: '灼傷抗性３（Lessen Burn 3）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.3 },
+    lessenBurn4: { id: 17020404, key: 'lessenBurn4', name: '灼傷抗性４（Lessen Burn 4）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.4 },
+    lessenBurn5: { id: 17020405, key: 'lessenBurn5', name: '灼傷抗性５（Lessen Burn 5）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.5 },
+    lessenBurn6: { id: 17020406, key: 'lessenBurn6', name: '灼傷抗性６（Lessen Burn 6）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.6 },
+    lessenBurn7: { id: 17020407, key: 'lessenBurn7', name: '灼傷抗性７（Lessen Burn 7）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.7 },
+    lessenBurn8: { id: 17020408, key: 'lessenBurn8', name: '灼傷抗性８（Lessen Burn 8）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.8 },
+    lessenBurn9: { id: 17020409, key: 'lessenBurn9', name: '灼傷抗性９（Lessen Burn 9）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.9 },
   };
   /** 幸運技能的選單：[{ label, items: [[key, 名稱]] }]，專屬的排最前面；nameOf 可以把通用技能的名稱換一種寫法 */
   function luckyMenu(pair, nameOf = name => name) {
@@ -490,7 +501,7 @@
     for (const p of unit.passives) {
       const skipOnReentry = ctx.reentry && /首次上場時/.test(p.desc || '');
       for (const tr of p.triggers || []) {
-        if (skipOnReentry && !tr.refireOnMega) continue;   // 說明同時有「首次上場時」和「上場時」：只有標了 refireOnMega 的「上場時」部分再發揮
+        if (skipOnReentry && !tr.refireOnMega) continue;   // 只有標了 refireOnMega 的再發揮：說明同時有「上場時」的那部分，或超級進化後才有的被動
         if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))) continue;
         if (tr.first && ctx.notFirst) continue;
         if (tr.firstMoveUse && ctx.notFirstMoveUse) continue;
@@ -1433,7 +1444,7 @@
   // 不經過招式直接讓一組拍組太晶化（傷害計算頁的開場設定用）
   function terastallize(state, unit) { applyEffects(state, unit, [{ op: 'tera' }], {}); }
   // 不經過拍組招式直接超級進化（傷害計算頁的手動開關用）：和拍組招式時的超級進化一樣，
-  // 自己「上場時」的效果再發揮一次（寫「首次上場時」的不會）。之後的拍組招式不會再超級進化。
+  // 自己「上場時」的效果再發揮一次（「首次上場時」的不會，除非標了 refireOnMega）。之後的拍組招式不會再超級進化。
   function megaEvolve(state, unit) {
     if (unit.mega || !unit.pair.megaScale) return;
     unit.mega = true;
@@ -1888,7 +1899,10 @@
       let aStage = unit.stages[sk];
       if (isCrit && aStage < 0) aStage = 0;
       let A = Math.floor(rawA * Math.round(stageMult(aStage, 0, false) * 1000) / 1000);
-      if (isPhys && unit.status && unit.status.burn && !unit.passives.some(p => p.ignoreBurn)) A = Math.floor(A * 0.8);
+      if (isPhys && unit.status && unit.status.burn) {   // 灼傷：攻擊下降 20%；灼傷抗性讓下降的部分減少，「無視…攻擊下降」＝全部減掉
+        const resist = Math.max(0, ...unit.passives.map(p => p.ignoreBurn ? 1 : p.burnResist || 0));
+        A = Math.floor(A * Math.round(80 + 20 * resist) / 100);
+      }
       let dStage = e.stages[dk] || 0;
       if ((isCrit || move.ignoreRaisedDefense) && dStage > 0) dStage = 0;
       const mit = e.mit[dk];
@@ -2042,7 +2056,8 @@
     return sp;
   }
   function usLive(u, t) { return Object.keys(u.status || {}).filter(k => u.status[k] && u.status[k].until > t && u.status[k].acts > 0); }
-  function curable(u, ef, t) { return usLive(u, t).filter(k => !ef.kinds || ef.kinds.includes(k)); }
+  // 「不會解除自己的睡眠狀態」（permanentStatus）的解除不了
+  function curable(u, ef, t) { return usLive(u, t).filter(k => (!ef.kinds || ef.kinds.includes(k)) && !u.passives.some(p => p.permanentStatus === k)); }
   function hasGaugeAccel(state) {
     const ga = state.field.gaugeAccel;
     return !!ga && (ga.until == null || ga.until > state.t);
@@ -2149,8 +2164,10 @@
   function freeByCond(state, unit, move) { return !!move.freeIf && checkCond(state, unit, move.freeIf, {}); }
   function moveGaugeCost(state, unit, move) {
     if (unit.freeNext || unit.chargingMove === move.id || unit.protecting === move.id || freeByCond(state, unit, move)) return 0;
-    // 變化招式不減：小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格
-    const passiveCut = move.cat === 'status' ? 0 : unit.passives.reduce((n, p) => n + (p.gaugeCostDown || 0), 0);
+    // 「使出寶可夢招式時，會減少使用…」：變化招式也算，道具類招式不算（小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格）。
+    // 負數是「使出攻擊招式時，會多使用…」：變化招式不算。拍組招式、極巨化招式不用計量槽，兩種都不算
+    const cuts = n => kindOf(move) === 'move' && (n > 0 || move.cat !== 'status');
+    const passiveCut = unit.passives.reduce((n, p) => n + (p.gaugeCostDown && cuts(p.gaugeCostDown) ? p.gaugeCostDown : 0), 0);
     // 「當場地為精神場地時，會減少使用２條招式計量槽」：gaugeCostDownIf 成立時少用 n 條
     const condCut = move.gaugeCostDownIf && checkCond(state, unit, move.gaugeCostDownIf.cond, {}) ? move.gaugeCostDownIf.n : 0;
     return Math.max(0, (move.gauge || 0) - (unit.mega ? move.megaGaugeReduction || 0 : 0) - passiveCut - condCut);
@@ -2576,7 +2593,7 @@
       if (syncZone) fireZoneTriggers(state, u, move.type);
       if (first) applyEffects(state, u, move.afterSync, ctx);
       fire(state, u, 'afterSync', { ...ctx, notFirst: !first });
-      // 用拍組招式超級進化之後，自己「上場時」的效果再發揮一次（寫「首次上場時」的不會），在拍組倒數重設之後。
+      // 用拍組招式超級進化之後，自己「上場時」的效果再發揮一次（「首次上場時」的不會，除非標了 refireOnMega），在拍組倒數重設之後。
       // 依據：影片實測（莎莉娜（2026）第一次拍組招式打完，檢查儀容！、威風凜凜的忍者、上場時物理／特殊增強５ 都再跳出來，
       // 卡洛斯鬥陣重新出現，下次物理招式威力增強多 5 階，第二次拍組招式也提早 3 次行動就能用）。
       if (megaNow) fire(state, u, 'battleStart', { ...ctx, reentry: true });

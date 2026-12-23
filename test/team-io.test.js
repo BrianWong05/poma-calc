@@ -144,11 +144,13 @@ t('通用幸運技能的編號、名稱和等級：匯入時每一個都對得�
     18020101: 'headstrong', 18020201: 'unbending', 18020301: 'dauntless', 18020401: 'stalwart', 18020501: 'haste', 18020601: 'acuity',
     17010101: 'antitoxin', 17010201: 'flameproof', 17010301: 'lithe', 17010401: 'antifreeze', 17010701: 'clearheaded', 17010801: 'unflappable',
     17011201: 'interferenceImmunity', 17011701: 'statusImmunity',
+    17020401: 'lessenBurn1', 17020402: 'lessenBurn2', 17020403: 'lessenBurn3', 17020404: 'lessenBurn4', 17020405: 'lessenBurn5',
+    17020406: 'lessenBurn6', 17020407: 'lessenBurn7', 17020408: 'lessenBurn8', 17020409: 'lessenBurn9',
   });
   for (const [key, x] of Object.entries(E.LUCKY).filter(([, x]) => x)) {
     const n = key.match(/\d$/)?.[0];
     assert.strictEqual(x.key, key);
-    if (n) assert.ok(x.name.includes(`${'０１２３４５'[n]}（`) && x.name.endsWith(` ${n}）`), `${key} ${x.name}`);
+    if (n) assert.ok(x.name.includes(`${'０１２３４５６７８９'[n]}（`) && x.name.endsWith(` ${n}）`), `${key} ${x.name}`);
   }
   const r = T.parseImport('?data=' + pack([snap({ cookie: 18045102 })]), PAIRS);
   assert.deepStrictEqual([r.team.find(Boolean).lucky, r.notes.filter(n => n.includes('幸運技能'))], ['grandEntry2', []]);
