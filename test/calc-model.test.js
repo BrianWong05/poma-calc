@@ -367,6 +367,22 @@ t('行動可調整防禦、特防與個別屬性抵抗，下一筆可指定零�
   assert.strictEqual(final.enemies.center.rebuff.fighting, 0);
 });
 
+t('對手的八項能力都能改：單筆改了會沿用、可以改回 0，開場也能設；超出範圍的值不套用', () => {
+  const set = { atk: -6, def: 1, spa: -5, spd: -4, spe: -3, acc: -2, eva: 4, crit: 3 };
+  const pick = foe => Object.fromEntries(Object.keys(set).map(k => [k, foe[k]])), all = n => pick(Object.fromEntries(Object.keys(set).map(k => [k, n])));
+  const punch = center => ({ slot: 1, key: 'm223', target: 'center', ...(center && { foes: { center } }) });
+  const { base, steps, final } = one({ actions: [punch(set), punch(), punch(all(0))] });
+  assert.deepStrictEqual([base.foes.center, steps[0].beforeFoes.center, steps[1].beforeFoes.left].map(pick), [all(0), all(0), all(0)]);
+  assert.deepStrictEqual([steps[0].activeStages.foes.center, steps[1].beforeFoes.center, steps[1].activeStages.foes.center].map(pick), [set, set, set]);
+  assert.deepStrictEqual([steps[2].activeStages.foes.center, final.enemies.center.stages].map(pick), [all(0), all(0)]);
+  const opening = one({ foes: { center: set }, actions: [punch()] });
+  assert.deepStrictEqual([opening.base.foes.center, opening.steps[0].beforeFoes.center].map(pick), [all(0), set]);
+  for (const bad of [{ ...all(7), crit: 4 }, { ...all(-7), crit: -1 }, all('3'), all(1.5), all(null), all(NaN)])
+    assert.deepStrictEqual(pick(one({ actions: [punch(bad)] }).steps[0].activeStages.foes.center), all(0), JSON.stringify(bad));
+  // 小剛的對手防禦不會下降，其他能力照改
+  assert.deepStrictEqual(pick(one({ actions: [punch(all(-1))] }).steps[0].activeStages.foes.center), { ...all(-1), def: 0, crit: 0 });
+});
+
 t('出招前階段：照傷害當下的階段，奪走能力後攻擊的招式顯示奪走後的階段', () => {
   const MK = '10012100000';   // 美極套裝可爾妮＆瑪夏多，暗影偷盜（m672）奪走對手提高的能力後攻擊
   const pairs = { ...PAIRS, [MK]: require(path.join(root, 'data', 'pairs', MK + '.js')) };
@@ -1348,9 +1364,48 @@ t('我方天氣必中的招式：這時下雨就不給勾沒命中，開場天�
 t('命中率和要害機率交給勾選框旁邊寫，不列成注意事項', () => {
   const ROCK = 'm223';   // 彩豆的爆裂拳，命中 50
   const [hit, missed, sure] = M.run(ctx({ actions: [{ slot: 1, key: ROCK, target: 'center' }, { slot: 1, key: ROCK, target: 'center', miss: true }, { slot: 2, key: 'm409', target: 'center' }] })).steps;
-  assert.deepStrictEqual([hit.acc, missed.acc, sure.acc], [50, 50, null]);   // 勾了沒命中也照樣給命中率；命中 100 的招式不給
+  assert.deepStrictEqual([hit.acc, missed.acc, sure.acc], [50, 50, null]);   // 勾了沒命中也照樣給命中率；命中 100 的招式，命中率和閃避率都沒改時不給
   assert.ok(hit.hits.center.pCrit > 0 && hit.hits.center.pCrit < 1);
   assert.ok([hit, missed, sure].every(s => s.warn.every(w => !/命中率|要害機率/.test(w))));
+});
+
+t('命中率算進自己的命中率和對手的閃避率，命中 100 的招式也會沒命中；無法閃避的對手不算，全體招式各對手不同時有最低和最高', () => {
+  const PUNCH = { slot: 1, key: 'm223', target: 'center' }, DRAIN = { slot: 2, key: 'm409', target: 'center' }, ALL = { slot: 2, key: 'm6186' };   // 命中 50、命中 100、命中 100 打全體
+  const acc = action => { const s = one({ actions: [action] }).steps[0]; assert.ok(s.warn.every(w => !/命中率/.test(w)), s.warn.join('｜')); return [s.acc, s.accMax]; };
+  const eva = (action, center, left = 0) => acc({ ...action, foes: { center: { eva: center }, left: { eva: left } } });
+  assert.deepStrictEqual([0, 1, 6, -1, -6].map(n => eva(PUNCH, n)), [[50, 50], [43, 43], [25, 25], [58, 58], [null, null]]);
+  assert.deepStrictEqual([0, 1, -6].map(n => eva(DRAIN, n)), [[null, null], [86, 86], [null, null]]);
+  assert.deepStrictEqual([acc({ ...DRAIN, actor: { acc: -1 } }), acc({ ...PUNCH, actor: { acc: 2 }, foes: { center: { eva: 2 } } })], [[86, 86], [50, 50]]);
+  assert.deepStrictEqual(eva(ALL, 6, 1), [50, 100]);   // 右邊沒改：一定命中
+  assert.deepStrictEqual(acc({ ...ALL, foes: { center: { eva: -6 }, left: { eva: 6 }, right: { eva: 1 } } }), [50, 100]);   // 閃避率降低也不會超過 100%；最低和最高不一定是第一隻和最後一隻
+  assert.deepStrictEqual(acc({ ...ALL, foes: { center: { eva: 6, noEvade: true }, left: { eva: 1 } } }), [86, 100]);
+  assert.deepStrictEqual(eva(DRAIN, 0, 6), [null, null]);   // 打中央，左邊的閃避率不算
+  assert.strictEqual(one({ foes: Object.fromEntries(M.POS.map(p => [p, { present: false }])), actions: [PUNCH] }).steps[0].acc, 50);   // 場上沒有對手：照招式的命中
+});
+
+t('對手的能力改了，看那項能力的威力跟著變；提高的能力（含要害等級）會被奪走', () => {
+  const dmg = (id, key, center) => runWith(id, [{ slot: 0, key, target: 'center', foes: { center } }]).steps[0].dmg;
+  const ratio = (id, key, stat) => +(dmg(id, key, { [stat]: -6 }) / dmg(id, key, {})).toFixed(2);
+  // 對手某一項能力降得越低越強的拍組招式：小楓（2023夏季）看攻擊、鬥也＆冰伊布看特攻、阿波羅看速度；阿爾套裝N 的暗黑爆破・暝天七項都看
+  assert.deepStrictEqual([ratio('10031400000', 'sync', 'atk'), ratio('10020000008', 'sync', 'spa'), ratio('10141000000', 'sync', 'spe')], [2, 2, 2]);
+  assert.deepStrictEqual(['acc', 'eva'].map(stat => ratio('10089900000', 'm6111', stat)), [1.6, 1.6]);
+  // 美極套裝可爾妮的暗影偷盜
+  const steal = runWith('10012100000', [{ slot: 0, key: 'm672', target: 'center', foes: { center: { atk: 2, crit: 3 } } }]).steps[0];
+  const own = runWith('10012100000', [{ slot: 0, key: 'm672', target: 'center' }]).steps[0].activeStages.actor;
+  assert.deepStrictEqual([steal.activeStages.actor.atk - own.atk, steal.activeStages.actor.crit - own.crit], [2, 3]);
+  assert.deepStrictEqual([steal.activeStages.foes.center.atk, steal.activeStages.foes.center.crit], [0, 0]);
+  // 只進入等待攻擊、還沒攻擊的那一筆（望羅（馴化師）的毀壞世界之暗影潛襲）也列得出來
+  const wait = runWith('10359000000', [{ slot: 0, key: 'm6147', target: 'center', foes: { center: { spe: -6 } } }]).steps[0];
+  assert.deepStrictEqual([wait.charging, wait.activeStages.foes.center.spe], [true, -6]);
+});
+
+t('小剛的對手：顛倒把提高的防禦轉為負值後，改別的項目不會動到防禦；手動選負的防禦還是 0', () => {
+  const invert = { slot: 0, key: 'm576', target: 'center' }, chop = center => ({ slot: 0, key: 'm280', target: 'center', foes: { center } });   // 鬥子（2022夏季）：顛倒、劈瓦
+  const last = center => { const s = runWith('10004410000', [invert, chop(center)], { leader: 'brock', foes: { center: { def: 4 } } }).steps[1]; return [s.activeStages.foes.center.def, s.dmg]; };
+  const was = last({});
+  assert.strictEqual(was[0], -4);
+  for (const change of [{ ailment: 'burn' }, { noEvade: true }, { rebuff: { fire: -1 } }, { brkSpec: true }, { spe: -6 }]) assert.deepStrictEqual(last(change), was, JSON.stringify(change));
+  assert.deepStrictEqual([-3, 0, 2].map(def => last({ def })[0]), [0, 0, 2]);
 });
 
 t('對手提高的能力：對手行動的強化Ｇ會被暗影偷盜奪走；「對手能力無法提升」開場照被動，整場或單筆都能切換', () => {

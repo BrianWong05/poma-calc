@@ -111,9 +111,20 @@
     return { ...converted, ...rest };
   }
 
+  const NO_STAGES = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 };
+  // 手動設定的能力階段：要害等級 0～3，其他 −6～+6；不是這個範圍的整數就不套用
+  function applyStages(unit, overrides) {
+    for (const stat of Object.keys(NO_STAGES)) {
+      const value = overrides[stat];
+      const min = stat === 'crit' ? 0 : -6, max = stat === 'crit' ? 3 : 6;
+      if (Number.isInteger(value) && value >= min && value <= max) unit.stages[stat] = value;
+    }
+  }
+
   function applyFoeStatus(e, overrides, rules) {
     overrides = migrateFoeStatus(overrides);
-    set(overrides.def, v => { e.stages.def = e.defDropImmune && v < 0 ? 0 : v; }); set(overrides.spd, v => { e.stages.spd = v; });
+    applyStages(e, overrides);
+    if (e.defDropImmune && overrides.def < 0) e.stages.def = 0;
     for (const t of Object.keys(overrides.rebuff || {})) set(overrides.rebuff[t], v => { e.rebuff[t] = v; });
     if (typeof overrides.brkPhys === 'boolean') e.brk.phys = overrides.brkPhys ? Infinity : 0;
     if (typeof overrides.brkSpec === 'boolean') e.brk.spec = overrides.brkSpec ? Infinity : 0;
@@ -141,11 +152,7 @@
 
   function applyActorStatus(st, u, overrides) {
     if (Number.isFinite(overrides.hpPct)) E.setAllyHp(st, u, overrides.hpPct);
-    for (const stat of Object.keys(u.stages)) {
-      const value = overrides[stat];
-      const min = stat === 'crit' ? 0 : -6, max = stat === 'crit' ? 3 : 6;
-      if (Number.isInteger(value) && value >= min && value <= max) u.stages[stat] = value;
-    }
+    applyStages(u, overrides);
     if (typeof overrides.critNext === 'boolean') u.critNext = overrides.critNext;
     applyStatus(u, overrides, k => ({
       until: k === 'flinch' || k === 'freeze' ? st.t + st.cfg.flinchSec : Infinity,
@@ -158,7 +165,7 @@
   const plain = list => (list || []).filter(t => !/計量槽/.test(t.replace(/^［[^］]*］/, '')) || /隨機抽選，/.test(t))
     .map(t => t.replace(/模擬當作/g, '這裡當作').replace(/未模擬/g, '這裡不算'));
   // 命中率、要害機率寫在「沒命中」「擊中要害」旁邊（step.acc、hits[pos].pCrit），不另外列成注意事項；文字照 engine.js 的 res.warn
-  const ODDS = /^命中率約 \d+%|^對.+的要害機率 \d+%/;
+  const ODDS = /^命中率約 [\d–]+%|^對.+的要害機率 \d+%/;
   const notes = list => plain((list || []).filter(t => !ODDS.test(t)));
 
   // 逐筆的聲援記在 field 的哪一項：道館對戰和傷害挑戰分開存，切換模式互不影響；激鬥訓練和塔沒有聲援
@@ -215,7 +222,7 @@
    *   gym, pairs, team, leader, round, tickets, cheer, ruleSet, config,
    *   rules:  [ 'A', 'N', 'S', … ]（引擎 RULE_ZH 的代碼；沒填就照這一輪的規則）,
    *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼）, seRule?:true（再加道館對戰的規則 S：效果絕佳的傷害＋50%）, cheer?（道館對戰的聲援；不看上面的 cheer，逐筆的 field 看 challengeCheer，不看 cheer） },
-   *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
+   *   foes:   { left|center|right: { present, hpPct, atk, def, spa, spd, spe, acc, eva, crit, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, pinchUsed, hpDropUsed, teamPinchOff, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化）, form?:true（開場就是被對手打過才會變的型態） } ×3 ],
    *   field:  { syncBuff, weather, terrain, gaugeAccel, physDR, specDR（我方場地的減輕物理／特殊傷害狀態）, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, oppNoRaise（對手場地的能力無法提升狀態）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
    *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）, form?:true（這一筆之前被對手打到換了型態）}, boosts?:{phys, spec, sync, seNext} } ],
@@ -268,7 +275,7 @@
     const enemyStart = {};
     for (const p of POS) {
       const f = foesIn[p] || {};
-      enemyStart[p] = { hpPct: challenge ? (p === 'center' || challenge.count === 3 ? 100 : 0) : (f.present === false ? 0 : (f.hpPct ?? 100)), stages: { def: 0, spd: 0 }, status: [] };
+      enemyStart[p] = { hpPct: challenge ? (p === 'center' || challenge.count === 3 ? 100 : 0) : (f.present === false ? 0 : (f.hpPct ?? 100)), stages: NO_STAGES, status: [] };
     }
     const seed = (Number(ctx.config?.randomSeed) || 0) >>> 0;
     // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放。
@@ -329,7 +336,7 @@
     Object.assign(base, readField(st), {
       foes: Object.fromEntries(POS.map(p => {
         const e = st.enemies[p];
-        return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
+        return [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
       })),
     });
     applyField(st, fieldIn, cheerKey(ctx.mode));
@@ -419,7 +426,7 @@
       for (const p of POS) {
         const e = st.enemies[p];
         if (!opt || e.ko || e.hp <= 0) continue;
-        beforeFoes[p] = { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff },
+        beforeFoes[p] = { ...e.stages, rebuff: { ...e.rebuff },
           status: Object.keys(e.status), states: Object.keys(e.states), brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0 };
         if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
       }
@@ -459,7 +466,7 @@
         actor: { ...u.stages },
         foes: Object.fromEntries(Object.keys(beforeFoes).map(p => {
           const e = st.enemies[p];
-          return [p, { def: e.stages.def, spd: e.stages.spd, rebuff: { ...e.rebuff } }];
+          return [p, { ...e.stages, rebuff: { ...e.rebuff } }];
         })),
       };
       // 時間不走：畏縮、冰凍不用等，輪到自己行動就解除。讓引擎等的話，對手身上的畏縮會先過期
@@ -470,7 +477,7 @@
       still();
       const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        repick, lost: lostText, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
+        repick, lost: lostText, accMax: res.accMax ?? null, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
         // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
         redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: E.snapshot(st), fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, missed: !!res.missed, charging: !!res.charging, protecting: !!res.protectEntry });
     }

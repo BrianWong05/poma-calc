@@ -2498,19 +2498,22 @@
     const missed = canMiss && tg.every(missedAt);   // 整招都沒命中
     res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
     if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
-    // 指定沒命中時也記下命中率（res.acc），計算頁要寫在「沒命中」旁邊
-    if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !sureHit && !(tg.length > 0 && tg.every(noEvade))) {
-      const s = clamp(u.stages.acc, -6, 6);
-      const acc = Math.min(100, move.acc * (s >= 0 ? (6 + s) / 6 : 6 / (6 - s)));
+    // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
+    // 指定沒命中時也記下來（res.acc，全體招式各對象不同時是最低的，最高的在 res.accMax），計算頁要寫在「沒命中」旁邊
+    if (isAttack && kind === 'move' && move.acc && !sureHit) {
+      const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
+      const odds = eva => Math.min(100, Math.round(move.acc * rate(u.stages.acc) / rate(eva || 0)));
+      const all = tg.length ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];
+      const acc = Math.min(...all), accMax = Math.max(...all);
       if (acc < 100) {
-        res.acc = Math.round(acc);
-        if (!missed) res.warn.push(`命中率約 ${res.acc}%（模擬當作命中）`);
+        Object.assign(res, { acc, accMax });
+        if (!missed) res.warn.push(`命中率約 ${acc < accMax ? `${acc}–${accMax}` : acc}%（模擬當作命中）`);
       }
     }
     // 「…後攻擊」：這些效果在傷害之前發揮（奪走對手提高的能力後攻擊），沒命中的對手不算
     if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: tg.filter(p => !missedAt(p)), hit: !missed, missed });
     // 傷害當下的能力階段（等計量槽時對手出招、beforeHit 都可能改過），計算頁的「出招前」照這個列
-    res.stagesAtHit = { actor: { ...u.stages }, foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { def: e.stages.def, spd: e.stages.spd, rebuff: { ...e.rebuff } }])) };
+    res.stagesAtHit = { actor: { ...u.stages }, foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff } }])) };
     // 「有Ｎ％的機率還會再發揮下列所有效果」（chanceBonus）：每次使出只判定一次，威力倍率和 onHit 一起發生或一起不發生
     let bonusHit = false;
     if (move.chanceBonus && isAttack && n && !missed) {
