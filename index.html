@@ -29,7 +29,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
 .lnk:hover { color: var(--color-ink); }
 .lnk:active { color: var(--color-focus); }
-.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); overflow-wrap: anywhere; }
 .notice.is-warn { color: var(--color-warn); }
 .notice[hidden] { display: none; }
 /* 分享的詢問和結果：框起來，和灰色的說明分開；出問題用橘色 */
@@ -773,6 +773,7 @@ const pack = () => packOf(S);
 let freshSnap = null;    // 「一開始的樣子」存起來的字串；和現在一樣就不用存
 const blankSnap = packOf(shape(null));   // 全部清空的樣子；和現在一樣（不看 bench）就不用重設
 let savedSnap = null, saveFailed = false, focusNext = null;
+let broken = false;      // 自己的計算上次畫出來是「算不出來」（看別人的展示時不改）
 {
   const stored = readJSON(KEY);
   if (stored && Array.isArray(stored.team)) adopt(shape(stored));
@@ -783,10 +784,10 @@ let savedSnap = null, saveFailed = false, focusNext = null;
 // 大量變更後就地顯示復原提示，下一次編輯後仍可從工具列回溯。
 function undoable(where, text, change, at) {
   const before = pack();
-  change();
+  const note = change();
   batch = null;
   if (before === pack()) { render(); return; }
-  S.undo = { where, text: typeof text === 'function' ? text() : text, after: pack(), at };
+  S.undo = { where, text: typeof text === 'function' ? text(note) : text, after: pack(), at };
   focusNext = 'undo';
   render();
 }
@@ -862,7 +863,7 @@ function workflow() {
       return h('div', { class: 'line' }, h('b', null, name), h('small', null, data.actions.length + ' 筆行動'),
         h('button', { type: 'button', class: 'btn', onclick: () => {
           S.det = {}; S.open = { ally: null, foe: null }; batch = editingAction = null;
-          undoable('top', '已載入「' + name + '」', () => adopt(shape(data)));
+          undoable('top', cleared => '已載入「' + name + '」' + (cleared && '。換下來的拍組，' + cleared), () => swapAll(shape(data)));
         } }, '載入'), remove);
     }));
   }
@@ -928,27 +929,32 @@ const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'n
   h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: () => {
     for (let n = S.undo.steps; n > 0; n--) travel(false);   // 剛打完、還沒重畫的數字也各是一步，先退掉才輪到這裡說的那一步
   } }, '復原')) : null);
-// 換掉整個計算，自己的培養留著：原本隊伍裡的放進 bench，之後換回那一組還在
+// 載入、分享帶進來的培養記下代碼。之後代碼沒變就是沒改過，不算自己調的
+const cameKey = KEY + '-came';
+// 一份培養的代碼：內容一樣就一樣，石盤點選的順序、填回 0 的額外能力都沒關係。裝備勾的對戰條件不算
+const codeOf = t => [...JSON.stringify(Object.entries({ ...t, grid: [...arr(t.grid)].sort(), extra: Object.entries(obj(t.extra)).filter(x => x[1]).sort(),
+  gearSet: t.gearSet && { ...t.gearSet, conds: [] } }).sort())].reduce((code, c) => Math.imul(code, 31) + c.charCodeAt(0) | 0, 0);
+// 換掉整個計算，自己調的培養留著：原本隊伍裡的放進 bench，之後換回那一組還在。算不出來時隊伍裡的不留，不然選回來又算不出來。
+// 裝備勾的是這一場的條件（下雨、對手麻痺…），下一場不一定成立，留著的培養不帶這些勾；有清掉就傳回要接在提示後面的話
 function swapAll(data) {
-  const bench = { ...S.bench };
-  for (const t of S.team) if (t) bench[t.pairId] = t;
-  for (const t of data.team) if (t) delete bench[t.pairId];
-  adopt({ ...data, bench });
+  const bench = { ...S.bench }, came = new Set(arr(readJSON(cameKey))), tuned = t => codeOf(t) !== codeOf(blankSlot(t.pairId));
+  if (!broken) for (const t of S.team) if (t) bench[t.pairId] = t;
+  for (const t of [...Object.values(data.bench), ...data.team]) if (t) {
+    const now = bench[t.pairId], same = now && codeOf(now) === codeOf(t);
+    // 兩邊都有、內容不同：隊伍照帶進來的；換下來的，現在的是自己調的、或帶進來的沒調過，就留現在的
+    if (now && !same && !data.team.includes(t) && (tuned(now) && !came.has(codeOf(now)) || !tuned(t))) continue;
+    if (!same) came.add(codeOf(t));
+    delete bench[t.pairId];
+  }
+  try { localStorage.setItem(cameKey, JSON.stringify([...came])); } catch {}
+  const ticked = Object.values(bench).filter(t => t.gearSet?.conds?.length);
+  for (const t of ticked) t.gearSet.conds = [];
+  adopt({ ...data, bench: { ...data.bench, ...bench } });
+  return ticked.length ? '裝備勾選的對戰條件已清除，需要時請重新套用「裝備推薦」。' : '';
 }
-// 重設＝隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。各拍組的培養留著；算不出來時（broken）隊伍裡的不留，不然選回來又算不出來。
+// 重設＝隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。各拍組的培養留著。
 // 比較中只清正在編輯的方案，另一個方案留著（按 × 選擇移除哪一份）
-const reset = broken => {
-  let ticked = false;
-  undoable('top', () => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。') + (broken ? '' : '各拍組的培養仍保留。')
-    + (ticked ? '裝備勾選的對戰條件已清除，需要時請重新套用「裝備推薦」。' : ''), () => {
-    if (broken) S.team = [];
-    swapAll(shape(null));
-    for (const t of Object.values(S.bench)) if (t.gearSet?.conds?.length) {
-      t.gearSet.conds = [];   // 勾的是這一場的條件（下雨、對手麻痺…），下一場不一定成立
-      ticked = true;
-    }
-  });
-};
+const reset = () => undoable('top', cleared => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。') + (broken ? '' : '各拍組的培養仍保留。') + cleared, () => swapAll(shape(null)));
 
 // ── 分享連結 ──
 // 存檔的內容壓縮後放在網址 # 後面：index.html#share=<base64url>。# 後面的字不會送到伺服器。
@@ -967,7 +973,7 @@ async function readShare(code) {
   const bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const d = JSON.parse(await squeeze(bytes, new DecompressionStream('deflate-raw')).text());
   if (!d || !Array.isArray(d.team)) throw new Error('not a calculation');
-  return shape(d);
+  return shape({ ...d, bench: undefined });
 }
 // 按「分享」：複製連結。複製不了就把連結顯示出來讓人自己選；改了任何東西之後提示就收起來
 let shareOut = null;   // { snap, url, copied }
@@ -991,7 +997,7 @@ const dropHash = () => history.replaceState(null, '', location.pathname + locati
 function useShare(data) {
   shareIn = null;
   dropHash();
-  undoable('top', '已換成分享的計算。', () => swapAll(data));
+  undoable('top', cleared => '已換成分享的計算。' + (cleared && '換下來的拍組，' + cleared), () => swapAll(data));
 }
 async function takeShare() {
   const asView = VIEW_RE.exec(location.hash), m = asView || SHARE_RE.exec(location.hash);
@@ -2817,7 +2823,7 @@ function draw(failed) {
   if (shareIn?.error && shareIn.snap !== snap) shareIn = null;
   // 分頁顯示時（窄於 60rem）「全部重設」放在標題右邊，切到哪個分頁都看得到；寬版照舊放在「對手」那一行最右邊
   const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
-  const resetButton = broken => h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: packOf({ ...S, bench: {} }) === blankSnap, onclick: () => reset(broken) }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
+  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: packOf({ ...S, bench: {} }) === blankSnap, onclick: reset }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   // 看別人的展示連結時不寫進自己的編輯紀錄
   if (view?.own == null) recordEdit(snap);
@@ -2827,9 +2833,10 @@ function draw(failed) {
     R = runPlan(S);
   } catch (err) {
     if (view) { app.replaceChildren(showcasePage(null, top(), err)); return; }
+    broken = true;
     // 算不出來的狀態不存進計算器存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設。
     // 比較中從這裡切到另一個方案的話，這一份照樣留在這個分頁當另一個方案（顯示「算不出來」）
-    app.replaceChildren(h('div', { class: 'page' }, top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton(true)));
+    app.replaceChildren(h('div', { class: 'page' }, top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
     return;
   }
   // 展示模式：唯讀的頁面，不存檔（看別人的時候 S 是別人的計算）
@@ -2854,7 +2861,7 @@ function draw(failed) {
   }
   const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
   const header = [
-    top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton() : null)),
+    top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton : null)),
     workflow(), comparison && comparePanel(R), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveNote];
@@ -2881,7 +2888,7 @@ function draw(failed) {
           sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
         ] : [sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), v => { S.leader = v; S.ruleSet = 0; S.rules = null; S.foes = blankFoes(); }, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
-        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton()),
+        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
       S.mode === 'challenge' ? h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。') : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : rulesLine(R),
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
@@ -2964,6 +2971,7 @@ function draw(failed) {
     if (el) el.focus({ preventScroll: true });
     if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
   }
+  broken = false;
   // 整頁畫好了才存檔：資料有問題、畫到一半出錯時，這台裝置上原本存的計算不會被蓋掉
   store(snap);
   saveNote.hidden = !saveFailed;

@@ -254,9 +254,11 @@ const { pathToFileURL } = require('node:url');
         await fk('cond:' + cond).click();
         assert.equal(await ticks(), want);
       }
-      await p.evaluate(() => { D.field = { zone: 'fighting' }; edit(); });
-      assert.equal(await ticks(), '15,24,35');
-      assert.deepEqual([await fk('cond:29').isDisabled(), await fk('cond:35').isDisabled(), await fk('cond:15').isDisabled()], [true, true, false]);
+      for (const zone of [() => { D.field = { zone: 'fighting' }; edit(); }, () => { D.field = {}; D.over = { calc: [null, { pairId: '10091100000' }] }; edit(); }]) {   // 這一頁改的、上場時自己開的
+        await p.evaluate(zone);
+        assert.equal(await ticks(), '15,24,35');
+        assert.deepEqual([await fk('cond:29').isDisabled(), await fk('cond:35').isDisabled(), await fk('cond:15').isDisabled()], [true, true, false]);
+      }
       await p.evaluate(() => { D.field = {}; D.over = { calc: [null, null, false] }; D.slot = 2; edit(); });   // 選到空位也看得到勾選
       assert.equal(await ticks(), '15,29,35');
       await p.evaluate(() => { D.slot = 1; edit(); });

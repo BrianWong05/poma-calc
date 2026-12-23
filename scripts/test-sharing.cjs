@@ -133,6 +133,7 @@ const server = http.createServer((req, res) => {
       await q.goto(viewUrl);
       await click(q, '載入到我的計算');
       assert.equal(await banner.count(), 0);
+      assert.equal(await q.getByText('已換成分享的計算。', { exact: true }).count(), 1);
       assert.equal(await q.evaluate(() => runPlan(S).total), total);
       await click(q, '↶ 復原');
       const ownNoIds = await q.evaluate(packNoIds);
@@ -150,9 +151,20 @@ const server = http.createServer((req, res) => {
       await banner.getByText('別人分享的計算・唯讀').waitFor();
       await click(q, '關閉');
       assert.equal(await q.evaluate(packNoIds), ownNoIds);
+      // Own builds stay; gear conditions ticked for the replaced battle do not.
+      await q.evaluate(() => { S.team[0] = { ...blankSlot('10000100000'), level: 150, gearSet: { pick: {}, conds: [16] } }; render(); });
       await q.goto(shareUrl.replace('#', '?again#'));
       await click(q, '取代');
       assert.equal(await q.evaluate(() => runPlan(S).total), total);
+      assert.deepEqual(await q.evaluate(() => { const t = S.bench['10000100000']; return [t.level, t.gearSet.conds]; }), [150, []]);
+      assert.equal(await q.getByText('已換成分享的計算。換下來的拍組，裝備勾選的對戰條件已清除').count(), 1);
+      // Loading from a view: a broken one keeps my own team, a good one does not carry my broken team over. A bench in the link is ignored.
+      const broken = await q.evaluate(() => shareLink(JSON.stringify({ ...S, team: S.team.map(t => t && { ...blankSlot('10356000000'), gearSet: {} }), bench: { x: null } }), 'view'));
+      for (const [url, bench] of [[broken, ['10000100000', '10250800000']], [viewUrl, ['10000100000']]]) {
+        await q.goto(url);
+        await click(q, '載入到我的計算');
+        assert.deepEqual(await q.evaluate(() => Object.keys(S.bench).sort()), bench);
+      }
 
       // Opened from disk, the image still exports (without portraits if the browser blocks them).
       const r = await open();

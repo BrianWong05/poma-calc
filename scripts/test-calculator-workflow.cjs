@@ -447,6 +447,7 @@ const { pathToFileURL } = require('node:url');
       await name.fill('甲');
       await clickSave(2);
       assert.deepEqual([await saves(), await save.textContent()], [[['乙', 150], ['甲', 150]], '確認覆蓋']);
+      assert.equal(await p.getByText('再按一次').count(), 1);
       await name.fill('甲甲');
       assert.equal(await p.getByText('再按一次').count(), 0);
       await clickSave();
@@ -471,13 +472,89 @@ const { pathToFileURL } = require('node:url');
       const confirm = await p.getByRole('button', { name: '確認覆蓋' }).boundingBox();
       assert.ok(confirm.x + confirm.width <= width);
       await p.locator('.build-drawer summary').click();
+      // 載入：自己調的培養留著，現在沒有的用存檔裡的；裝備勾的是上一場的條件，換下來的不留
+      const [a, b, c, d] = ['10250800000', '10000100000', '10012900000', '10356000000'];
+      const builds = () => p.evaluate(() => [S.team, Object.values(S.bench)].map((list) =>
+        Object.fromEntries(list.filter(Boolean).map((t) => [t.pairId, [t.level, ...t.gearSet?.conds || []].join()]))));
+      const setBuilds = (team, ...bench) => p.evaluate(([team, bench]) => {
+        const make = ([id, level, ...conds]) => ({ ...blankSlot(id), level, ...conds.length && { gearSet: { pick: {}, conds } } });
+        S.team = [make(team), null, null];
+        S.bench = Object.fromEntries(bench.map((x) => [x[0], make(x)]));
+        render();
+      }, [team, bench]);
+      const drawer = p.locator('.build-drawer summary');
+      const keep = async (text) => { await drawer.click(); await name.fill(text); await clickSave(); await drawer.click(); };
+      const load = async (text) => {
+        if (!await name.isVisible()) await drawer.click();
+        await p.locator('.build-list .line', { hasText: text }).getByRole('button', { name: '載入' }).click();
+      };
+      await setBuilds([a, 170], [c, 90], [d, 200]);
+      const cells = await p.evaluate(() => S.team[0].grid = PAIRS[S.team[0].pairId].grid.slice(0, 2).map((x) => x.cell));
+      await keep('丁');
+      await setBuilds([b, 160, 16], [a, 150, 16], [c, 110, 16], [d, 100, 16]);
+      await keep('丙');
+      await setBuilds([a, 140, 6], [b, 120, 6], [d, 130, 6]);
+      const was = await builds(), lastId = await p.evaluate(() => S.seq);
+      await load('丙');
+      assert.deepEqual(await builds(), [{ [b]: '160,16' }, { [a]: '140', [c]: '110,16', [d]: '130' }]);
+      assert.equal(await p.getByText('已載入「丙」。換下來的拍組，裝備勾選的對戰條件已清除').count(), 1);
+      assert.ok(await p.evaluate(() => S.actions[0].id) > lastId);   // 編號不重複，打開的細節才不會跑到別筆
+      await click('↶ 復原');
+      assert.deepEqual(await builds(), was);
+      // 和存檔一樣的，照存檔，勾選的條件也在。不算自己調的也照存檔：沒調過的預設值，載入、分享帶進來之後沒再改的（重新整理、復原過也一樣）
+      const asSaved = { [a]: '150,16', [c]: '110,16', [d]: '100,16' };
+      const change = (patch) => p.evaluate(([id, patch]) => { Object.assign(S.team.find((t) => t?.pairId === id) || S.bench[id], patch); render(); }, [a, patch]);
+      for (const [before, kept] of [
+        [() => setBuilds([a, 150, 6], [d, 100, 6])],
+        [() => setBuilds([a, 200], [d, 200])],
+        [() => load('丙')],
+        [async () => { await load('丁'); assert.deepEqual((await builds())[1], { [b]: '160', [c]: '90', [d]: '100' }); await p.reload(); }],   // 丁的 d 沒調過，不蓋掉調過的
+        [async () => {   // 格子點掉再點回來、填了又填回 0、能量預算改了又改回來：內容沒變，只是順序不同
+          await load('丁');
+          await p.evaluate(() => { const t = S.team[0]; S.team[0] = Object.fromEntries(Object.entries({ ...t, grid: [...t.grid].reverse(), extra: { atk: 0 } }).reverse()); render(); });
+        }],
+        [async () => { await load('丁'); await load('丙'); await click('↶ 復原'); }],
+        [() => p.evaluate((a) => useShare(shape({ team: [{ ...blankSlot(a), level: 50 }] })), a)],
+        // 自己調的：等級、石盤、裝備都算
+        [async () => { await load('丁'); await change({ level: 171 }); }, '171'],
+        [async () => { await load('丁'); await change({ grid: cells.slice(1) }); }, '170'],
+        [async () => { await setBuilds([a, 150]); await change({ gearSet: { pick: { pin: { name: '胸針', atk: 10 } }, conds: [] } }); }, '150'],
+        [async () => { await setBuilds([a, 140]); await keep('戊'); await load('丙'); await load('戊'); }, '140'],   // 戊就是自己調的那一份
+      ]) {
+        await before();
+        await load('丙');
+        assert.deepEqual((await builds())[1], { ...asSaved, ...kept && { [a]: kept } }, String(before));
+        assert.equal(await p.getByText('已載入「丙」', { exact: true }).count(), 1, String(before));
+      }
+      // 瀏覽器存不進資料時，照樣載得進來
+      await setBuilds([a, 140]);
+      await p.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; });
+      await load('丙');
+      assert.deepEqual((await builds())[1], { ...asSaved, [a]: '140' });
+      await p.reload();
+      // 算不出來時，隊伍裡的不留；退回算得出來的那一步，開著的「配置存檔」照樣留得住
+      await setBuilds([a, 140], [b, 120, 6]);
+      await p.evaluate(() => { S.team[0].gearSet = {}; render(); });
+      for (const kept of ['150,16', '140']) {
+        await p.getByRole('alert').waitFor();
+        await drawer.click();
+        if (kept === '140') await click('↶ 復原');
+        await load('丙');
+        assert.deepEqual((await builds())[1], { ...asSaved, [a]: kept });
+        assert.equal(await p.getByText('已載入「丙」', { exact: true }).count(), 1);
+        await click('↶ 復原');
+      }
+      await load('A'.repeat(60));   // 長名稱在提示裡也會換行，不會超出畫面
+      assert.ok(await p.locator('.notice', { hasText: '已載入' }).evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await click('↶ 復原');
       // 重新整理後換到另一個方案，新加的行動也不用那邊已有的編號
+      await p.evaluate(() => { for (const a of S.actions) a.id = ++S.seq; render(); });
       await click('A/B 比較');
       await p.reload();
       await fk('compare:A').click();
       await click('＋我方行動');
       const ids = await p.evaluate(() => S.actions.map((a) => a.id));
-      assert.equal(ids.at(-1), Math.max(...ids));
+      assert.ok(ids.at(-1) > Math.max(...ids.slice(0, -1)));
       await p.evaluate(() => setComparison(null));
       // 滑鼠停在石盤上，盤面捲到底之後換外面捲（寬版先捲左邊那一欄，到底了再捲頁面）；左右照樣只捲盤面
       await tab('我方隊伍');
