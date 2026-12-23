@@ -206,13 +206,16 @@
             "n": 3
           },
           {
+            "op": "conditionNull",
+            "who": "allyTarget"
+          },
+          {
             "op": "upNext",
             "n": 2,
             "cat": "spec",
             "who": "allyTarget"
           }
-        ],
-        "notes": "異常狀態妨害賦予無效狀態：引擎沒有這個狀態，未模擬。"
+        ]
       }
     ],
     "sync": {

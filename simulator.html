@@ -765,6 +765,7 @@ function renderPlay(P) {
       ...Object.entries(us.stages).filter(([, v]) => v).map(([k, v]) => `${{ atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速', acc: '命中', eva: '閃避', crit: '要害' }[k]}${v > 0 ? '+' : ''}${v}`)].filter(Boolean).join('　');
     const box = h('div', { class: 'ally' }, h('h4', null, `${SLOT_ZH[i]}・${u.name}`, h('small', null, E.TYPE_ZH[u.pair.type] || '')),
       (us.status || []).length ? h('div', null, us.status.map(x => h('span', { class: 'chip warn' }, E.STATUS_ZH[x.k] + (x.left != null ? ` ${Math.ceil(x.left)} 秒` : '')))) : null,
+      us.nullified ? h('div', null, h('span', { class: 'chip' }, '異常／妨害無效')) : null,
       h('div', { class: 'st' }, stTxt));
     for (const a of E.availableActions(st, i)) {
       const m = a.move;
