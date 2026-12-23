@@ -113,10 +113,9 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 .field-picker { grid-column: 1 / -1; }
 .status-btn[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-fill); box-shadow: inset 0 0 0 1px var(--color-accent); }
 .status-icon { flex: none; width: 1.25rem; height: 1.25rem; }
-.stat-control { display: grid; }
-.stat-field, .stat-control { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-3xs); }
+.stat-field { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-3xs); }
 .stat-field > :first-child { grid-column: 1 / -1; }
-.stat-field > .status-icon, .stat-control > .status-icon { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+.stat-field > .status-icon { width: 1.5rem; height: 1.5rem; object-fit: contain; }
 .type-label { display: inline-flex; align-items: center; gap: var(--space-3xs); vertical-align: middle; }
 .type-label img { flex: none; width: 1rem; height: 1rem; object-fit: contain; }
 .stage-label img { width: 1.5rem; height: 1.5rem; }
@@ -206,7 +205,8 @@ button.unit-h:active { background: var(--color-fill); }
 .stats { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 .stats b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
 .note { font-size: var(--text-sm); color: var(--color-muted); }
-.trio + .note { margin-top: var(--space-2xs); }
+.spirit { margin-top: var(--space-2xs); padding: var(--space-3xs) var(--space-sm); }
+.spirit + .note { margin-top: var(--space-2xs); }
 .unit .pair-trigger { min-height: 3.5rem; }
 .unit .pair-trigger img { width: 3rem; height: 3rem; }
 /* 石盤：六角格照遊戲裡的位置排，放不下就在框裡捲動 */
@@ -270,9 +270,7 @@ button.hex:focus-visible::before { inset: 4px; }
   .cl { grid-template-columns: repeat(auto-fill, minmax(min(100%, 33rem), 1fr)); column-gap: var(--space-sm); }
   /* 每一組按鈕排在同一行、不折行，標題都對齊上緣 */
   .strip { display: flex; flex-wrap: wrap; align-items: start; column-gap: var(--space-xs); margin-top: var(--space-sm); }
-  .strip h3 { align-self: start; padding-top: var(--space-3xs); margin-inline-end: var(--space-2xs); }
-  .strip > .fld { flex: 0 0 8.5rem; }
-  .strip > .field-picker { flex: 0 1 auto; }
+  .strip h3 { flex-basis: 100%; }
 }
 
 /* ── 行動清單 ── */
@@ -1306,7 +1304,6 @@ const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${k
 // Mega and Tera icons from https://github.com/pomasters/SyncPairsTracker/tree/main/images
 const formOf = s => s.mega ? 'mega' : s.tera ? 'tera' : null;
 const formBadge = form => form && h('span', { class: `form-badge is-${form}` }, statusIcon(form), { mega: '超級進化', tera: '太晶化' }[form]);
-const statControl = (icon, control) => h('div', { class: 'stat-control' }, statusIcon(icon), control);
 const statField = (label, icon, control) => h('label', { class: 'fld stat-field' }, h('span', null, label), icon, control);
 // Type icons from https://pomatools.site/assets/images/
 function typeIcon(type, rebuff = 0) {
@@ -1692,6 +1689,13 @@ function themeNote(R) {
   return h('p', { class: 'note' }, h('b', null, '主題技能'), '　', list.length ? list.join('；') + '。上面的能力值跟遊戲隊伍裝備畫面一樣，不含主題技能和石盤，計算時會自動加上。' : '這一隊沒有 2 對以上相同的主題。');
 }
 
+// 氣魄是我方三組共用的，不屬於哪一組，也不是場上狀態（只是和場上的設定一起存在 field）
+function spiritRow(R) {
+  const o = S.field, base = R.base.syncBuff;
+  return h('div', { class: 'spirit card' }, ovRow(h('span', { class: 'type-label stage-label' }, statusIcon('sync-move'), '氣魄'), o.syncBuff != null, base,
+    stepper('field:syncBuff', '我方氣魄', o.syncBuff ?? base, 0, 20, v => ovSet(o, 'syncBuff', v, base)), '我方全體共用'));
+}
+
 // ── 場上 ──
 const NON_ZONE_TYPES = new Set(['fire', 'water', 'electric', 'grass', 'psychic', 'stellar']);
 const isZoneType = type => Object.hasOwn(E.TYPE_ZH, type) && !NON_ZONE_TYPES.has(type);
@@ -1723,8 +1727,6 @@ function fieldStrip(R) {
       v => ovSet(o, key, v, base), note(key, choices[base]));
   };
   return h('div', { class: 'strip card' }, h('h3', null, '場上'),
-    grp('氣魄', statControl('sync-move',
-      stepper('field:syncBuff', '氣魄', o.syncBuff ?? b.syncBuff, 0, 20, v => ovSet(o, 'syncBuff', v, b.syncBuff))), note('syncBuff', b.syncBuff)),
     environment('weather', '天氣', M.WEATHER), environment('terrain', '場地', M.TERRAIN), zone,
     h('div', { class: 'line field-flags' },
       battle && chk('field:cheer', [changedDot(battle.cheer), '有聲援'], battle.cheer, v => { battle.cheer = v; }),
@@ -1853,11 +1855,21 @@ function stageSummary(stages) {
   return chips.length ? h('div', { class: 'stage-summary' }, '出招前', chips) : null;
 }
 
+// 改這一筆的場上設定（氣魄也存在這裡），null 是改回沿用
+function setActionField(a, key, value) {
+  if (value != null) (a.field ||= {})[key] = value;
+  else if (a.field) {
+    delete a.field[key];
+    if (!Object.keys(a.field).length) delete a.field;
+  }
+}
+
 function actionActorStatus(s, idx) {
   const { action: a, beforeActor: before, beforeBoosts } = s;
   const prefix = `act:${a.id}:actor`, name = `第 ${idx + 1} 筆・${s.unit.name}`;
   const overrides = a.actor || {};
-  const changed = Object.keys(overrides).length + Object.keys(a.boosts || {}).length;
+  const spirit = s.beforeField && a.field?.syncBuff;
+  const changed = Object.keys(overrides).length + Object.keys(a.boosts || {}).length + (spirit != null ? 1 : 0);
   function setOverride(key, value) {
     if (value != null) (a.actor ||= {})[key] = value;
     else if (a.actor) {
@@ -1870,6 +1882,15 @@ function actionActorStatus(s, idx) {
       overrides[key] == null ? 'inherit' : String(overrides[key]),
       [['inherit', `沿用（${inherited ? '有' : '無'}）`], ['true', '有'], ['false', '無']],
       v => setOverride(key, v === 'inherit' ? null : v === 'true')));
+  }
+  // 「沿用」排在原本那個數字的位置；選了和沿用一樣的數字時，兩個都列
+  function level(key, label, icon, min, max, base, value, show, set) {
+    const inherit = ['inherit', `沿用（${show(base)}）`];
+    const choices = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+      .flatMap(n => (n !== base ? [[n, show(n)]] : n === value ? [inherit, [n, `固定 ${show(n)}`]] : [inherit]));
+    if (!choices.includes(inherit)) choices.unshift(inherit);
+    return statField(label, statusIcon(icon), sel(`${prefix}:${key}`, `${name}・${label}`, value ?? 'inherit', choices,
+      v => set(v === 'inherit' ? null : Number(v))));
   }
 
   const inherited = before.status.find(k => M.AILMENTS.includes(k));
@@ -1905,18 +1926,10 @@ function actionActorStatus(s, idx) {
     form,
     h('div', { class: 'foe-fields' }, Object.entries(stageLabels).map(([key, label]) => {
       const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
-      const base = before.stages[key], override = overrides[key];
-      const choices = Array.from({ length: max - min + 1 }, (_, i) => min + i)
-        .flatMap(n => {
-          if (n !== base) return [[n, sgn(n)]];
-          const inherit = ['inherit', `沿用（${sgn(base)}）`];
-          return n === override ? [inherit, [n, `固定 ${sgn(n)}`]] : [inherit];
-        });
-      const stage = override ?? base;
-      return statField(label, statusIcon(`${key}-${min < 0 && stage < 0 ? 'lower' : 'raise'}`), sel(`${prefix}:${key}`, `${name}・${label}`, overrides[key] ?? 'inherit',
-        choices,
-        v => setOverride(key, v === 'inherit' ? null : Number(v))));
+      const base = before.stages[key], stage = overrides[key] ?? base;
+      return level(key, label, `${key}-${min < 0 && stage < 0 ? 'lower' : 'raise'}`, min, max, base, overrides[key], sgn, v => setOverride(key, v));
     }), flag('critNext', '下次必中要害', before.critNext, 'sure-crit-next'),
+    level('syncBuff', '氣魄', 'sync-move', 0, 20, s.beforeField.syncBuff, spirit, String, v => setActionField(a, 'syncBuff', v)),
     grp('異常狀態', actionAilmentPicker(`${prefix}:ailment`, `${name}・異常狀態`, overrides.ailment, inherited,
       v => setOverride('ailment', v))),
     grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${name}・妨害狀態` },
@@ -2020,27 +2033,17 @@ function actionFoeStatus(R, s, idx, p) {
 function actionField(R, s, idx) {
   const a = s.action, b = s.beforeField, o = a.field || {}, cheer = M.cheerKey(S.mode);
   const prefix = `act:${a.id}:field`;
-  function set(key, value) {
-    if (value != null) (a.field ||= {})[key] = value;
-    else if (a.field) {
-      delete a.field[key];
-      if (!Object.keys(a.field).length) delete a.field;
-    }
-  }
+  const set = (key, value) => setActionField(a, key, value);
   function choice(key, label, choices) {
     const inherited = choices.find(([v]) => v === b[key])?.[1] ?? b[key];
     const inherit = ['', `沿用（${inherited}）`];
     const options = choices.flatMap(([v, text]) => {
       if (v !== b[key]) return [[v, text]];
-      const inheritedOption = key === 'syncBuff' ? inherit : [...inherit, v];
+      const inheritedOption = [...inherit, v];
       return v === o[key] ? [inheritedOption, [v, `固定 ${text}`]] : [inheritedOption];
     });
     if (!options.some(([v]) => v === '')) options.unshift(inherit);
     const name = `第 ${idx + 1} 筆・${label}`;
-    if (key === 'syncBuff') {
-      return statField(label, statusIcon('sync-move'), sel(`${prefix}:${key}`, name, o[key] ?? '', options,
-        v => set(key, v === '' ? null : Number(v))));
-    }
     return fieldPicker(`${prefix}:${key}`, label, name, o[key] ?? '', options, v => set(key, v === '' ? null : v));
   }
   function reset(key, label) {
@@ -2056,12 +2059,11 @@ function actionField(R, s, idx) {
       : statusButton(fk, label, active, () => set(key, !active), icon);
     return h('div', { class: 'line' }, control, reset(key, label));
   }
-  const count = Object.keys(o).filter(k => k === cheer || !/cheer/i.test(k)).length;   // 別的模式勾的聲援不算
+  const count = Object.keys(o).filter(k => k !== 'syncBuff' && (k === cheer || !/cheer/i.test(k))).length;   // 氣魄算在我方狀態，別的模式勾的聲援不算
   return { key: prefix, title: '場上狀態', short: '場上', full: '出招前的場上狀態', hint: count ? `已改 ${count} 項` : null, build: () => [
     h('div', { class: 'foe-fields' },
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
-      choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
-      choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
+      choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])])),
     h('div', { class: 'line' }, cheer && flag(cheer, '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('physDR', '我方物理減傷', 'oppPhysDR'), flag('specDR', '我方特殊減傷', 'oppSpecDR'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null), flag('oppNoRaise', '對手能力無法提升', null)),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
 }
@@ -2614,7 +2616,7 @@ function settingRows(R, current) {
     gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'暫停', moves:'招式',
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
-    weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'關閉 HP 降低時的被動', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
+    syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'關閉 HP 降低時的被動', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
     ally:'我方目標', miss:'沒命中', foeMovePhys:'物理招式', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
   const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
   function label(path) {
@@ -2623,6 +2625,7 @@ function settingRows(R, current) {
       if (i === 1 && path[0] === 'actions') return `第 ${Number(k) + 1} 筆`;
       if (i === 1 && ['team','allies'].includes(path[0])) return SLOT_ZH[k];
       if (k === 'crit' && path[0] === 'actions' && i === 2) return '擊中要害';
+      if (k === 'field' && path[i + 1] === 'syncBuff') return '我方';
       return POS_ZH[k] || labels[k] || E.TYPE_ZH[k] || k;
     }).join('・');
   }
@@ -2942,6 +2945,7 @@ function draw(failed) {
       h('div', { class: 'sec-h' }, h('h2', null, '我方'), teamPicker()),
       undoNote('pick'),
       h('div', { class: 'trio' }, [0, 1, 2].map(i => allyCard(R, i))),
+      spiritRow(R),
       themeNote(R),
       fieldStrip(R));
   const actions = h('section', { class: 'sec', 'aria-label': '行動' },
