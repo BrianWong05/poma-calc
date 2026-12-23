@@ -306,6 +306,9 @@ t('特殊規則可以自己選：沒填照這一輪，填了就照填的', () =>
   const none = one({ rules: [] });
   assert.ok(none.total > 0 && none.total < base.total);
   assert.deepStrictEqual(none.base.rules, ['A', 'N', 'S']);   // 「這一輪原本的規則」不受手動選的影響
+  // 第 15 輪有三組規則，選第三組（B＋N＋S）：對手沒有陷入異常、妨害狀態就沒有傷害
+  const third = one({ round: 15, ruleSet: 2 });
+  assert.deepStrictEqual([third.base.rules, third.total], [['B', 'N', 'S'], 0]);
   // 效果絕佳＋50%：乘算時剛好是 1.5 倍
   const mul = one({ rules: ['S'], config: { seRuleMode: 'multiply' } });
   assert.ok(Math.abs(mul.total / none.total - 1.5) < 0.002, `乘算比值 ${mul.total / none.total}`);
@@ -1197,6 +1200,22 @@ t('出招前階段：對手的爆擊狀態和場上狀態也照傷害當下的�
   assert.deepStrictEqual(shown('10335000000', { key: 'sync', field: { ...field, zone: 'poison+ex' }, foes: { center: { brkPhys: true }, left: { brkPhys: false } } }), ['none', 'poison+ex', ...rest]);
 });
 
+t('出招前階段：下次物理／特殊／拍組招式威力增強和下次效果絕佳威力提升也照傷害當下的，用掉之後就不列', () => {
+  const boosts = steps => steps.map(({ activeStages: { actor } }) => [actor.upNext, actor.seNext]);
+  const run = (key, set) => boosts(runWith('10250800000', [{ slot: 0, key, target: 'center', boosts: set }, { slot: 0, key: 'm223', target: 'center' }], { leader: 'brock' }).steps);
+  const none = [{ phys: 0, spec: 0, sync: 0 }, false];
+  assert.deepStrictEqual(run('m223', { phys: 10, seNext: true }), [[{ phys: 10, spec: 0, sync: 0 }, true], none]);
+  assert.deepStrictEqual(run('sync', { sync: 3 }), [[{ phys: 0, spec: 0, sync: 3 }, false], none]);
+  // 這一筆沒有手動改的也算；別種分類的這一招用不到，照樣列
+  const kept = boosts(runWith('10250800000', [{ slot: 0, key: 'm223', target: 'center' }], { leader: 'brock', allies: [{ upPhys: 2, upSpec: 4 }] }).steps);
+  assert.deepStrictEqual(kept, [[{ phys: 2, spec: 4, sync: 0 }, false]]);
+});
+
+t('出招前階段：氣魄照傷害當下的，拍組招式打完才提高的算在下一筆', () => {
+  const actions = [{ key: 'sync' }, { key: 'm223' }, { key: 'm223', field: { syncBuff: 5 } }].map(a => ({ slot: 0, target: 'center', ...a }));
+  assert.deepStrictEqual(runWith('10250800000', actions, { field: { syncBuff: 2 } }).steps.map(s => s.activeStages.actor.syncBuff), [2, 3, 5]);
+});
+
 t('出招前階段：我方和對手的異常、妨害、禁止替換、無法閃避也列；自己的畏縮和冰凍輪到行動時就解除，不列；規則「異常／妨害無效」時對手的不列', () => {
   const shown = (actor, center, over) => { const { actor: us, foes } = runWith('10250800000', [{ slot: 0, key: 'm223', target: 'center', actor, foes: { center } }], over).steps[0].activeStages; return [us.status, foes.center.status, foes.left.status]; };
   assert.deepStrictEqual(shown({ ailment: 'burn', confusion: true, restrained: true }, { ailment: 'toxic', flinch: true, noEvade: true }), [['burn', 'confusion', 'restrained'], ['toxic', 'flinch', 'noEvade'], []]);
@@ -1672,6 +1691,35 @@ t('時間不走：秒數設定照預設，不看從模擬器帶過來的（這�
   try { look({ ...Object.fromEntries(seconds.map(m => [m.key, m.max])), animOverrides: { '10187000000:11870': 60 } }); } finally { E.createBattle = create; }
   assert.deepStrictEqual([seconds.map(m => given.config[m.key]), given.config.animOverrides], [seconds.map(m => m.def), {}]);
   assert.strictEqual(runWith('10216000000', [{ slot: 0, key: 'm12160' }], { config: { nullSec: 0 } }).steps[0].after.units[0].nullified, true);   // 水京：0 秒的話不會變成無效狀態
+});
+
+t('隨機效果取對傷害最有利的：阿球被打時抽到的狀態照傷害選，不會比當作沒發生低', () => {
+  // 阿渡＆哈克龍有兩個看麻痺的條件，烏羽＆蜈蚣王只有石盤這一個看中毒的，但中毒時烏羽的拍組招式傷害高得多；先中了麻痺，烏羽的招式就不能再讓對手中毒
+  const ids = ['10282000000', '10369000000', '10111000001'], pairs = Object.fromEntries(ids.map(id => [id, require(`../data/pairs/${id}.js`)]));
+  const cell = pairs[ids[1]].grid.find(c => c.name === '對手中毒時拍組招式↑９').cell;
+  const run = randomAssume => runWith(ids[0], [{ slot: 0, foe: 'center' }, { slot: 1, key: 'm8215' }, { slot: 1, key: 'm6257' }, { slot: 1, key: 'sync' }], {
+    pairs, team: ids.map(id => ({ pairId: id, level: 200, moveLevel: 5, sa: 5, grid: id === ids[1] ? [cell] : [] })), mode: 'challenge', challenge: { count: 1, weak: 'poison', def: 100, spd: 100 }, config: { randomAssume },
+  });
+  const skip = run('skip'), best = run('best');
+  assert.ok(best.steps[0].events.some(e => e.includes('當作陷入中毒')), best.steps[0].events.join());
+  assert.ok(skip.total > 0 && best.total >= skip.total, `${best.total} ${skip.total}`);
+});
+
+t('隨機效果取對傷害最有利的：頁面上改過的規則，從開場的抽選就算進去', () => {
+  // 艾莉絲（冠軍）開場隨機降低對手一種能力。電次（2022新春）只有特殊招式，要降特防；小霞第 6 輪是特殊傷害０，沒有幫助，改抽攻擊（艾莉絲的拍組招式看對手降低的總階數）
+  const ids = ['10092800000', '10115400000'], pairs = Object.fromEntries(ids.map(id => [id, require(`../data/pairs/${id}.js`)]));
+  const team = ids.map(id => ({ pairId: id, sa: 5, grid: pairs[id].grid.map(c => c.cell) }));
+  const opening = rules => runWith(ids[0], [], { pairs, team, leader: 'misty', round: 6, rules, config: { randomAssume: 'best' } }).opening.enemies.center.stages;
+  assert.deepStrictEqual([null, []].map(rules => { const { atk, spd } = opening(rules); return [atk, spd]; }), [[-2, 2], [0, 0]]);
+});
+
+t('隨機效果取對傷害最有利的：屬性跟著型態變的招式，兩種型態都算進去', () => {
+  // 鳴依（冠軍）使出詠歎之古老之歌以後才換型態。只受一般屬性或效果絕佳的傷害時，打阿桔（弱點超能力）或小剛（弱點格鬥）都只有一種型態有傷害，抽的時候是另一種型態也要提高特攻
+  const ids = ['10101900000', '10286000001'], pairs = Object.fromEntries(ids.map(id => [id, require(`../data/pairs/${id}.js`)]));
+  for (const leader of ['koga', 'brock']) {
+    const { steps } = runWith(ids[0], Array(3).fill({ slot: 0, key: 'm6039' }), { pairs, team: ids.map(pairId => ({ pairId })), leader, round: 11, rules: ['N'], config: { randomAssume: 'best' } });
+    assert.deepStrictEqual(steps.map(s => s.after.units[0].stages.spa), [2, 4, 6], leader);
+  }
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

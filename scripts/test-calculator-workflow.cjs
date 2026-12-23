@@ -447,15 +447,20 @@ const { pathToFileURL } = require('node:url');
         assert.equal(await miss(), '沒命中0–50%');
         // 「對手全體」：場上每一隻的數值和「不計」都一樣才合寫；只有一隻時照寫位置
         const all = (foe) => ({ left: foe, center: foe, right: foe }), one = { mode: 'challenge', challenge: { weak: 'dark', count: 1, rule: 'I' } };
+        const raised = ['我方 下次物理招式 ↑1', '我方 下次特殊招式 ↑1'], opened = [...raised, '我方 氣魄 ↑5'];   // 第 2 格可爾妮的「登場時物理／特殊增強」；道館的票券給氣魄
         const chipsOf = async (id, over) => { await seed(id, over); return p.locator('.stage-summary span').allTextContents(); };
-        assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, crit: '1', foes: all({ def: 2 }) }] }), ['左 防禦 ↑2', '對手全體 格鬥抵抗 ↓1', '中央 防禦 ↑2 要害不計', '右 防禦 ↑2']);
+        assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, crit: '1', foes: all({ def: 2 }) }] }), [...opened, '左 防禦 ↑2', '對手全體 格鬥抵抗 ↓1', '中央 防禦 ↑2 要害不計', '右 防禦 ↑2']);
         // 天氣、場地、領域、鬥陣和雙方的狀態也列；狀態時間軸也寫爆擊狀態
         const field = { weather: 'rain', terrain: 'grass+ex', zone: 'poison', circles: [{ region: '帕底亞', cat: 'spec', level: 3 }] };
-        assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, field, actor: { ailment: 'burn' }, foes: { ...all({ brkPhys: true, ailment: 'toxic' }), left: { brkPhys: true, brkSpec: true, ailment: 'toxic', noEvade: true } } }] }), ['下雨', 'EX 青草場地', '毒領域', '帕底亞特殊鬥陣 Lv.3', '我方 灼傷', '對手全體 格鬥抵抗 ↓1', '對手全體 物理爆擊狀態', '左 特殊爆擊狀態', '對手全體 劇毒', '左 無法閃避']);
+        assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, field, actor: { ailment: 'burn' }, foes: { ...all({ brkPhys: true, ailment: 'toxic' }), left: { brkPhys: true, brkSpec: true, ailment: 'toxic', noEvade: true } } }] }), ['下雨', 'EX 青草場地', '毒領域', '帕底亞特殊鬥陣 Lv.3', ...opened, '我方 灼傷', '對手全體 格鬥抵抗 ↓1', '對手全體 物理爆擊狀態', '左 特殊爆擊狀態', '對手全體 劇毒', '左 無法閃避']);
         await p.evaluate(() => { S.det['acts:timeline'] = true; render(); });
         assert.deepEqual([await p.getByText('— → 物理爆擊狀態、特殊爆擊狀態、劇毒、無法閃避', { exact: true }).count(), await p.getByText('— → 物理爆擊狀態、劇毒', { exact: true }).count()], [1, 1]);
-        assert.deepEqual(await chipsOf('10141000000', { foes: { left: { present: false } }, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), ['對手全體 速度 ↓6', '對手全體 格鬥抵抗 ↓1']);
-        assert.deepEqual(await chipsOf('10141000000', { ...one, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), ['中央 速度 ↓6', '中央 格鬥抵抗 ↓1']);
+        // 下次威力增強和氣魄也列（沒用到的分類也列），用掉之後的那一筆就沒有
+        await seed('10250800000', { field: { syncBuff: 2 }, allies: [{ upSpec: 4, upSync: 3 }], actions: [{ ...punch, boosts: { phys: 10, seNext: true } }, punch] });
+        assert.deepEqual(await p.locator('.act').evaluateAll((list) => list.map((act) => [...act.querySelectorAll('.stage-summary .up')].map((x) => x.textContent))),
+          [['我方 下次物理招式 ↑10', '我方 下次特殊招式 ↑4', '我方 下次拍組招式 ↑3', '我方 下次效果絕佳威力提升', '我方 氣魄 ↑2'], ['我方 下次特殊招式 ↑4', '我方 下次拍組招式 ↑3', '我方 氣魄 ↑2']]);
+        assert.deepEqual(await chipsOf('10141000000', { foes: { left: { present: false } }, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), [...opened, '對手全體 速度 ↓6', '對手全體 格鬥抵抗 ↓1']);
+        assert.deepEqual(await chipsOf('10141000000', { ...one, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), [...raised, '中央 速度 ↓6', '中央 格鬥抵抗 ↓1']);
         // 規則「對手不會陷入異常…」的那一句佔一整列，不會擠成一欄
         await p.evaluate(() => { S.det[`act:${S.actions[0].id}:foes`] = true; render(); });
         assert.ok(await p.locator('.cell .foe-fields > p').evaluate((el) => el.offsetWidth === el.parentElement.clientWidth));

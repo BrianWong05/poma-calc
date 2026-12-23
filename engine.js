@@ -395,7 +395,7 @@
     if (cfg.enemyMode === 'time') cfg.enemyMode = 'gauge';   // 舊版「每隔固定秒數」改成對手計量槽
     const gym = setup.gym;
     const { leader, enemies, mech } = buildEnemies(gym, setup.leader, setup.round, setup.enemyStart, cfg);
-    const rules = new Set(rulesFor(gym, leader, setup.round, setup.ruleSet));
+    const rules = new Set(setup.rules || rulesFor(gym, leader, setup.round, setup.ruleSet));
     if (rules.has('F')) cfg.fieldSec = Infinity;   // 場地效果永續
     const extra = setup.round >= 4;
     const tickets = extra ? clamp(setup.tickets || 3, 1, 3) : 3;
@@ -676,8 +676,8 @@
   function liveStatus(e, t) { return Object.keys(e.status).filter(k => e.status[k] && e.status[k].until > t && e.status[k].acts > 0); }
   function liveStates(x, t) { return Object.keys(x.states || {}).filter(k => x.states[k].until > t && x.states[k].acts > 0); }
   const statusOrState = (x, t) => liveStatus(x, t).concat(liveStates(x, t));
-  // 這時的能力階段、異常／妨害等狀態、對手的爆擊狀態和場上狀態（計算頁的「出招前」）
-  const stagesNow = (state, u) => ({ actor: { ...u.stages, status: statusOrState(u, state.t) },
+  // 這時的能力階段、下次威力增強、氣魄、異常／妨害等狀態、對手的爆擊狀態和場上狀態（計算頁的「出招前」）
+  const stagesNow = (state, u) => ({ actor: { ...u.stages, upNext: { ...u.upNext }, seNext: u.seNext, syncBuff: state.syncBuff, status: statusOrState(u, state.t) },
     foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: statusOrState(e, state.t) }])),
     field: { ...state.field, circles: { ...state.field.circles } } });
   // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、null 可以
@@ -778,7 +778,8 @@
   // 隨機降對手一種能力 → 每個對手、每一次各自選（寫明「相同能力」時所有對手選同一種）：隊伍主力（基礎攻擊或特攻最高的拍組）打物理就降防禦、打特殊就降特防（拍組招式有 defStat 就降那一項），
   //   那一項已經 −6 或不會降低時，改降隊伍條件用得到、對手還沒被降的能力，再來是隊上有人用得到的另一項防禦方能力，都沒有就不套用；
   // 隨機提高我方一種能力 → 各自攻擊或特攻較高的那一項，寫明「相同能力」時大家都照隊伍主力，已經 +6 就不套用；
-  // 隨機狀態 → 有對手陷入得了（不免疫、還沒有）、隊伍條件最常用到的那一種，沒有就依混亂、畏縮、束縛、清單順序；
+  //   以上兩種選到的那一項現在不會讓傷害變高時（或沒有選到），改選會變得最高的那一項（mostDamage）；
+  // 隨機狀態 → 有對手陷入得了（不免疫、還沒有）、傷害會變得最高的那一種（mostDamage），一樣高時選隊伍條件最常用到的，再來依混亂、畏縮、束縛、清單順序；
   // 隨機物理或特殊增強 → 隊伍主力的那一種；
   // 隨機追加效果清單 → 資料的 best 標的那一組（清單時取第一個不會換掉場上領域的）。
   const ownAttackStat = u => (u.base.spa > u.base.atk ? 'spa' : 'atk');
@@ -817,7 +818,42 @@
       for (const k in x.powerByTargetStatus || {}) if (k in count) count[k]++;
     });
     const order = ['confusion', 'flinch', 'trap'].filter(k => kinds.includes(k)).concat(kinds.filter(k => !INTERFERENCE.includes(k)));
-    return order.sort((a, b) => count[b] - count[a])[0];
+    order.sort((a, b) => count[b] - count[a]);
+    return mostDamage(state, targets, null, order,
+      k => targets.filter(e => !statusBlock(state, e, k)).map(e => [e, 'status', { ...e.status, [k]: { until: Infinity, acts: Infinity } }])) || order[0];
+  }
+  // 抽到 own 現在就會讓全隊招式和拍組招式打 foes 的傷害總和變高，就是 own；不會的話（或 own 是 null），是 options 裡變得最高的那一種（一樣高取第一個），都不會變高還是 own。
+  // change(選項) 是抽到之後的樣子 [[誰, 'stages' 或 'status', 新的值], …]，只在試算時換上
+  function mostDamage(state, foes, own, options, change) {
+    // 每一招打每一隻的傷害（打全體的不算分攤）；揮指算抽得到的招式裡最高的，跟著型態變的招式算兩種型態裡高的（可能這一招用完就換型態）
+    const attacks = (u, base) => {
+      const { cond, set } = base.overrideIf || {};
+      const forms = cond?.k === 'form' ? [base, { ...base, ...set }].map(m => ({ ...m, overrideIf: null })) : [moveInForm(u, base)];
+      return forms.flatMap(m => (METRONOME[m.id] || [m]).map(x => ({ ...m, ...x }))).filter(x => x.power);
+    };
+    // 都照沒擊中要害算：要害會無視對手提高和我方降低的能力，那幾階升降就看不出差別，但繼續升降下去傷害會變高
+    const opts = { chanceBonus: state.cfg.chanceAssume === 'apply', forceCrit: false };
+    const hits = state.units.filter(alive).flatMap(u => [...u.moves, u.sync].flatMap(m => foes.map(e =>
+      () => Math.max(0, ...attacks(u, m).map(x => calcDamage(state, u, x, e.pos, opts).avg)))));
+    const during = (changes, run) => {
+      const before = changes.map(([x, key]) => x[key]);
+      for (const [x, key, value] of changes) x[key] = value;
+      const result = run();
+      changes.forEach(([x, key], i) => { x[key] = before[i]; });
+      return result;
+    };
+    // 先照現在的樣子算一次，記下每一招看了哪幾項能力或狀態：沒看的那幾項怎麼變，那一招的傷害都一樣，不用再算
+    let read;
+    const watch = o => new Proxy(o, { get: (t, k) => (read.add(k), t[k]), ownKeys: t => (read.add('*'), Reflect.ownKeys(t)) });
+    const now = during(options.flatMap(change).map(([x, key]) => [x, key, watch(x[key])]), () => hits.map(hit => { read = new Set(); return { hit, avg: hit(), read }; }));
+    const damage = option => during(change(option), () => now.reduce((sum, x) => sum + (x.read.has(option) || x.read.has('*') ? x.hit() : x.avg), 0));
+    let most = now.reduce((sum, x) => sum + x.avg, 0);
+    if (own && damage(own) > most + 1e-6) return own;
+    for (const option of options) {
+      const sum = damage(option);
+      if (sum > most + 1e-6) [own, most] = [option, sum];
+    }
+    return own;
   }
   function applyBestRandom(state, actor, ef, ctx, src) {
     const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
@@ -835,11 +871,13 @@
       return;
     }
     const NONE = '隨機抽選的效果沒有對傷害有利的選項，假設沒有發生';
+    const raised = (u, s, n) => [u, 'stages', { ...u.stages, [s]: Math.min(6, u.stages[s] + n * (u.passives.some(p => p.doublesOwnRaises) ? 2 : 1)) }];
     if (ENEMY_WHO.has(ef.who)) {
       const n0 = effN(state, ef, actor, ctx);
       // 「依照降低的階段發揮相同次數」：每一階各算一次
       const [k, per] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
       if (per >= 0) return;
+      const drop = per * (actor.passives.some(p => p.doublesFoeDrops) ? -2 : -1);   // 一次實際降幾階
       const top = mainAttacker(state);
       const mainDef = top?.sync?.defStat;
       const main = mainDef || (mainAttackStat(top) === 'atk' ? 'def' : 'spd'), other = main === 'def' ? 'spd' : 'def';
@@ -848,29 +886,36 @@
         [u.sync, ...u.moves].some(m => m && m.cat !== 'status' && defenseStat(m) === other));
       const wanted = {};   // 隊伍條件「對手某能力下降時」用到的能力
       walkTeam(state, (x, inCond) => { if (inCond && x.k === 'targetStatDown') wanted[x.stat] = (wanted[x.stat] || 0) + 1; });
-      const targets = enemiesFor(state, ef.who, ctx);
+      const targets = enemiesFor(state, ef.who, ctx), gainers = ef.gain ? unitsFor(state, actor, ef.gain, ctx) : [];
       if (!targets.length) return;
       // 每個對手各自選；寫明「相同能力」時所有對手選同一種，有一個對手還能降就算能降
       for (const group of sameStat ? [targets] : targets.map(e => [e])) {
-        const stages = group.map(e => ({ ...e.stages }));
-        const blocked = s => group.every((e, j) => (stages[j][s] || 0) <= -6 || (s === 'def' && e.defDropImmune));
+        const lost = (e, s) => (s === 'def' && e.defDropImmune ? 0 : Math.min(drop, (e.stages[s] || 0) + 6));   // 這個對手這一次會降幾階
+        const blocked = s => group.every(e => !lost(e, s));
         const choose = () => {
           if (randomStat.includes(main) && !blocked(main)) return [main, ''];
-          const cond = randomStat.filter(s => wanted[s] && !stages.every(x => (x[s] || 0) < 0) && !blocked(s)).sort((a, b) => wanted[b] - wanted[a])[0];
+          const cond = randomStat.filter(s => wanted[s] && !group.every(e => (e.stages[s] || 0) < 0) && !blocked(s)).sort((a, b) => wanted[b] - wanted[a])[0];
           if (cond) return [cond, '隊伍條件用得到'];
           if (otherUsed && randomStat.includes(other) && !blocked(other)) return [other, '隊上有人用得到'];
           return [null];
         };
+        const change = s => {
+          const gained = group.reduce((n, e) => n + lost(e, s), 0);
+          return [...group.map(e => [e, 'stages', { ...e.stages, [s]: (e.stages[s] || 0) - lost(e, s) }]),
+            ...gainers.map(u => raised(u, s, gained))];
+        };
         const why = randomStat.includes(main) && blocked(main) ? `${STAT_ZH[main]}${main === 'def' && group.every(e => e.defDropImmune) ? '不會降低' : '已經 −6'}，` : '';
         const picks = [];   // [能力, 理由, 次數]
+        const before = [...group, ...gainers].map(x => [x, x.stages]);
         let left = 0;
         for (let i = 0; i < k; i++) {
-          const [stat, reason] = choose();
+          const [own, reason] = choose(), stat = mostDamage(state, group, own, randomStat.filter(s => !blocked(s)), change);
           if (!stat) { left = k - i; break; }
-          for (const x of stages) x[stat] = clamp((x[stat] || 0) + per, -6, 6);
+          for (const [x, , stages] of change(stat)) x.stages = stages;   // 下一次照降低之後的階數選，全部選好才真的套用
           const p = picks.find(x => x[0] === stat);
-          if (p) p[2]++; else picks.push([stat, reason, 1]);
+          if (p) p[2]++; else picks.push([stat, stat === own ? reason : '', 1]);
         }
+        for (const [x, stages] of before) x.stages = stages;
         const name = !sameStat && targets.length > 1 ? group[0].mon : '';
         if (!picks.length) { note(state, `${src}${name}${why}${NONE}`); continue; }
         const text = picks.map(([stat, reason, m]) => `${STAT_ZH[stat]}${m > 1 ? `×${m}` : ''}${reason ? `（${reason}）` : ''}`).join('、');
@@ -881,10 +926,11 @@
     }
     const n = effN(state, ef, actor, ctx);
     if (n <= 0) { note(state, `${src}${NONE}`); return; }
-    const raise = (stat, units, c, extra, name) => {
-      if (!randomStat.includes(stat)) { note(state, `${src}${NONE}`); return; }
-      if (units.every(u => u.stages[stat] >= 6)) { note(state, `${src}${name}${STAT_ZH[stat]}已經 +6，${NONE}`); return; }
-      note(state, `${src}隨機抽選，當作抽到${STAT_ZH[stat]}`);
+    const raise = (main, units, c, extra, name) => {
+      const open = randomStat.filter(s => units.some(u => u.stages[s] < 6)), why = randomStat.includes(main) && !open.includes(main) ? `${name}${STAT_ZH[main]}已經 +6，` : '';
+      const stat = mostDamage(state, Object.values(state.enemies), open.includes(main) ? main : null, open, s => units.map(u => raised(u, s, n * (times || 1))));
+      if (!stat) { note(state, `${src}${why}${NONE}`); return; }
+      note(state, `${src}隨機抽選，${why}當作抽到${STAT_ZH[stat]}`);
       applyEffects(state, actor, Array(times || 1).fill({ ...rest, ...extra, stat, n, skipCapped: true }), c);   // 「發揮Ｎ次」：每次各算一次能力提高（allyStatUp）
     };
     if (ef.who === 'self' || sameStat) {

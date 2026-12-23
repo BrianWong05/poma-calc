@@ -1853,6 +1853,9 @@ function stageSummary(stages) {
     else if (n) chips.push(h('span', { class: why ? 'ignored' : n < 0 ? 'down' : 'up' }, who + ' ' + label + (n < 0 ? ' ↓' : ' ↑') + Math.abs(n) + (why ? ` ${why}不計` : '')));
   }
   for (const [key, label] of Object.entries(stageLabels)) add('我方', label, stages.actor[key], stages.ignored.actor[key]);
+  for (const [key, label] of Object.entries(BOOST_LABEL)) add('我方', label.replace('↑', ''), stages.actor.upNext[key]);
+  if (stages.actor.seNext) chips.push(h('span', { class: 'up' }, '我方 下次效果絕佳威力提升'));
+  add('我方', '氣魄', stages.actor.syncBuff);
   const conditions = list => list.map(k => ({ label: E.STATUS_ZH[k] || E.OTHER_STATES[k], n: true }));
   for (const { label, n } of conditions(stages.actor.status)) add('我方', label, n);
   const foes = Object.keys(stages.foes);
