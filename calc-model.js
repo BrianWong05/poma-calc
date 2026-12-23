@@ -161,10 +161,13 @@
   const ODDS = /^命中率約 \d+%|^對.+的要害機率 \d+%/;
   const notes = list => plain((list || []).filter(t => !ODDS.test(t)));
 
+  // 逐筆的聲援記在 field 的哪一項：道館對戰和傷害挑戰分開存，切換模式互不影響；激鬥訓練和塔沒有聲援
+  const cheerKey = mode => (mode === 'challenge' ? 'challengeCheer' : mode === 'sparring' || mode === 'tower' ? null : 'cheer');
+
   function readField(st) {
     const fieldValue = (effect, key) => effect ? effect[key] + (effect.ex ? '+ex' : '') : 'none';
     return {
-      cheer: st.cheer,
+      cheer: st.cheer, challengeCheer: st.cheer,
       syncBuff: st.syncBuff,
       zone: fieldValue(st.field.zone, 'type'),
       weather: fieldValue(st.field.weather, 'key'),
@@ -177,8 +180,8 @@
     };
   }
 
-  function applyField(st, fieldIn) {
-    if (typeof fieldIn.cheer === "boolean") st.cheer = fieldIn.cheer;
+  function applyField(st, fieldIn, cheer) {
+    if (typeof fieldIn[cheer] === "boolean") st.cheer = fieldIn[cheer];
     if (typeof fieldIn.gaugeAccel === 'boolean') st.field.gaugeAccel = fieldIn.gaugeAccel ? { until: Infinity } : null;
     for (const key of ['physDR', 'specDR']) {
       if (typeof fieldIn[key] === 'boolean') st.field[key] = fieldIn[key] ? { until: Infinity } : null;
@@ -211,7 +214,7 @@
   /* ctx = {
    *   gym, pairs, team, leader, round, tickets, cheer, ruleSet, config,
    *   rules:  [ 'A', 'N', 'S', … ]（引擎 RULE_ZH 的代碼；沒填就照這一輪的規則）,
-   *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼） },
+   *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼）, seRule?:true（再加道館對戰的規則 S：效果絕佳的傷害＋50%）, cheer?（道館對戰的聲援；不看上面的 cheer，逐筆的 field 看 challengeCheer，不看 cheer） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, pinchUsed, hpDropUsed, teamPinchOff, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化）, form?:true（開場就是被對手打過才會變的型態） } ×3 ],
    *   field:  { syncBuff, weather, terrain, gaugeAccel, physDR, specDR（我方場地的減輕物理／特殊傷害狀態）, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, oppNoRaise（對手場地的能力無法提升狀態）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
@@ -248,18 +251,18 @@
       ctx = { ...ctx, gym: ctx.towerStage, leader: 'tower', round: 1, cheer: false, rules: null, ruleSet: 0 };
     }
     if (challenge) {
-      const { weak, def, spd, rule } = challenge;
+      const { weak, def, spd, rule, seRule } = challenge;
       const stats = { hp: Infinity, def, spd };
       const npcs = Object.fromEntries(POS.map(p => [p, { mon: ctx.challengeLineup?.[p]?.mon || '挑戰對手' }]));
       if (sparring) npcs.center = { trainer: sparring.trainer, mon: sparring.mon };
       const gym = {
-        leaders: [{ key: 'challenge', weakKey: weak, npcs, rules: [[['E', ...(rule ? [rule] : [])]]] }],
+        leaders: [{ key: 'challenge', weakKey: weak, npcs, rules: [[['E', ...(rule ? [rule] : []), ...(seRule ? ['S'] : [])]]] }],
         rounds: [{ center: stats, side: stats }],
         // 下降抗性：防禦、特防都是 5（校正影片 2–4）
         mechanics: { challenge: { defMit: 5, spdMit: 5 } },
         tickets: Array(3).fill({ buff: 0, time: '3:00' }),
       };
-      ctx = { ...ctx, gym, leader: 'challenge', round: 1, cheer: false, rules: null, ruleSet: 0 };
+      ctx = { ...ctx, gym, leader: 'challenge', round: 1, cheer: challenge.cheer, rules: null, ruleSet: 0 };
     }
     const foesIn = ctx.foes || {}, alliesIn = ctx.allies || [], fieldIn = ctx.field || {};
     const enemyStart = {};
@@ -329,8 +332,7 @@
         return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
       })),
     });
-    applyField(st, fieldIn);
-    if (challenge || tower) st.cheer = false;
+    applyField(st, fieldIn, cheerKey(ctx.mode));
     for (const p of POS) {
       const f = foesIn[p] || {}, e = st.enemies[p];
       applyFoeStatus(e, f, st.rules);
@@ -412,8 +414,7 @@
       const was = repick && (moveName(Object.values(ctx.pairs), a.key) || (a.key === 'max' ? '極巨化招式' : ''));
       const lostText = lost ? (own ? `這時沒有「${own}」可以用` : `原本選的${was ? `「${was}」` : '招式'}要重選`) + `，先照「${opt.name}」計算` : null;
       const beforeField = readField(st);
-      if (opt && a.field) applyField(st, a.field);
-      if (challenge || tower) st.cheer = false;
+      if (opt && a.field) applyField(st, a.field, cheerKey(ctx.mode));
       const beforeFoes = {};
       for (const p of POS) {
         const e = st.enemies[p];
@@ -487,5 +488,5 @@
     };
   }
 
-  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, actionsOf, profileOf, run };
+  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, cheerKey, actionsOf, profileOf, run };
 });

@@ -728,6 +728,8 @@ function shape(d) {
       def: Math.max(1, Math.min(9999, Number(d.challenge?.def) || 83)),
       spd: Math.max(1, Math.min(9999, Number(d.challenge?.spd) || 83)),
       rule: CHALLENGE_RULES.includes(d.challenge?.rule) ? d.challenge.rule : '',
+      seRule: !!d.challenge?.seRule,
+      cheer: !!d.challenge?.cheer,   // 和道館對戰的分開存：舊存檔可能是在道館對戰勾了聲援才切過來的，總傷害不能變
     },
     leader: G.leaders.some(l => l.key === d.leader) ? d.leader : G.leaders[0].key,
     round: Math.min(G.rounds.length, Math.max(1, Number(d.round) || 7)),
@@ -1067,7 +1069,7 @@ function shareMenu() {
 
 // ── 結果摘要：展示模式、圖片和分享預覽共用 ──
 function battleLabels(d) {
-  if (d.mode === 'challenge') return [MODE_ZH.challenge, E.TYPE_ZH[d.challenge.weak] + '弱點', d.challenge.count === 3 ? '三體' : '單體', d.challenge.rule ? E.RULE_ZH[d.challenge.rule] : null].filter(Boolean);
+  if (d.mode === 'challenge') return [MODE_ZH.challenge, E.TYPE_ZH[d.challenge.weak] + '弱點', d.challenge.count === 3 ? '三體' : '單體', d.challenge.rule ? E.RULE_ZH[d.challenge.rule] : null, d.challenge.seRule ? E.RULE_ZH.S : null].filter(Boolean);
   if (d.mode === 'sparring') { const st = M.SPARRING[d.sparring.stage]; return [MODE_ZH.sparring, st ? st.trainer + '＆' + st.mon : d.sparring.stage]; }
   if (d.mode === 'tower') return [MODE_ZH.tower, E.TYPE_ZH[d.tower.type] + '塔', '第 ' + d.tower.floor + ' 層'];
   const ticket = d.round >= 4 && G.tickets.find(t => Number(t.n) === Number(d.tickets));
@@ -1409,12 +1411,16 @@ function unitHead(kind, id, pos, name, sum, open, form) {
 }
 
 // ── 特殊規則 ──
+// 「效果絕佳＋50%」併進威力的加成一起加，還是另外乘 1.5，還沒有定論，兩種都能算。道館對戰和傷害挑戰共用同一個選擇
+function seModePick() {
+  const base = S.config.seRuleMode || E.DEFAULT_CONFIG.seRuleMode;
+  return seg('rules:seMode', '效果絕佳＋50% 怎麼算', S.seMode || base, [['additive', '加算'], ['multiply', '乘算']], v => { S.seMode = v === base ? null : v; });
+}
 // 預設是這一輪的規則，可以拿掉或另外加（包含這一次道館沒有的，例如物理攻擊傷害０）
 function rulesLine(R) {
   const sets = G.leaders.find(l => l.key === S.leader).rules[S.round - 1] || [];
   const b = RULE_ORDER.filter(c => R.base.rules.includes(c)), cur = S.rules || b, zh = c => E.RULE_ZH[c] || c;
   const set = list => { S.rules = list.length === b.length && list.every(c => b.includes(c)) ? null : RULE_ORDER.filter(c => list.includes(c)); };
-  const baseMode = S.config.seRuleMode || E.DEFAULT_CONFIG.seRuleMode;
   const rest = RULE_ORDER.filter(c => !cur.includes(c));
   return more('gym:rules', '特殊規則', (S.rules ? '自訂・' : '') + '已套用 ' + cur.length + ' 項', () =>
     h('div', { class: 'rules' },
@@ -1422,9 +1428,7 @@ function rulesLine(R) {
     cur.length ? cur.map(c => {
       const del = h('button', { type: 'button', class: 'btn', 'aria-label': `移除規則：${zh(c)}`, 'data-fk': `rules:del:${c}`,
         onclick: () => { set(cur.filter(x => x !== c)); focusNext = 'rules:add'; render(); } }, zh(c), h('span', { 'aria-hidden': 'true' }, '✕'));
-      // 「效果絕佳＋50%」併進威力的加成一起加，還是另外乘 1.5，還沒有定論，兩種都能算
-      return c !== 'S' ? del : h('span', { class: 'rule-s' }, del,
-        seg('rules:seMode', '效果絕佳＋50% 怎麼算', S.seMode || baseMode, [['additive', '加算'], ['multiply', '乘算']], v => { S.seMode = v === baseMode ? null : v; }));
+      return c !== 'S' ? del : h('span', { class: 'rule-s' }, del, seModePick());
     }) : h('span', null, '無'),
     rest.length ? sel('rules:add', '加一條特殊規則', '', [['', '加一條規則'], ...rest.map(c => [c, zh(c)])], v => { if (v) set([...cur, v]); }, true) : null,
     S.rules ? h('small', null, `這一輪原本是 ${b.length ? b.map(zh).join('、') : '無'}`) : null,
@@ -1690,6 +1694,7 @@ function fieldPicker(fk, label, accessibleLabel, value, choices, on, note) {
 
 function fieldStrip(R) {
   const o = S.field, b = R.base;
+  const battle = { gym: S, challenge: S.challenge }[S.mode];   // 開場的聲援勾在哪裡；激鬥訓練和塔沒有聲援
   const note = (k, t) => (o[k] != null ? h('small', null, changedDot(true), `開場是 ${t}`) : null);
   const zoneOpts = [['none', '無'], ...R.profile.types.filter(isZoneType).flatMap(t => [[t, `${E.TYPE_ZH[t]}領域`], [t + '+ex', `ＥＸ${E.TYPE_ZH[t]}領域`]])];
   const baseZoneType = b.zone.replace('+ex', '');
@@ -1708,7 +1713,7 @@ function fieldStrip(R) {
       stepper('field:syncBuff', '氣魄', o.syncBuff ?? b.syncBuff, 0, 20, v => ovSet(o, 'syncBuff', v, b.syncBuff))), note('syncBuff', b.syncBuff)),
     environment('weather', '天氣', M.WEATHER), environment('terrain', '場地', M.TERRAIN), zone,
     h('div', { class: 'line field-flags' },
-      S.mode === 'gym' && chk('field:cheer', [changedDot(S.cheer), '有聲援'], S.cheer, v => { S.cheer = v; }),
+      battle && chk('field:cheer', [changedDot(battle.cheer), '有聲援'], battle.cheer, v => { battle.cheer = v; }),
       openingFlag('field:gaugeAccel', '我方招式計量槽加速', o, 'gaugeAccel', b.gaugeAccel),
       openingFlag('field:physDR', '我方物理減傷', o, 'physDR', b.physDR, 'oppPhysDR'),
       openingFlag('field:specDR', '我方特殊減傷', o, 'specDR', b.specDR, 'oppSpecDR'),
@@ -1978,7 +1983,7 @@ function actionFoeStatus(R, s, idx, p) {
 }
 
 function actionField(R, s, idx) {
-  const a = s.action, b = s.beforeField, o = a.field || {};
+  const a = s.action, b = s.beforeField, o = a.field || {}, cheer = M.cheerKey(S.mode);
   const prefix = `act:${a.id}:field`;
   function set(key, value) {
     if (value != null) (a.field ||= {})[key] = value;
@@ -2011,18 +2016,18 @@ function actionField(R, s, idx) {
   function flag(key, label, icon = key) {
     const fk = `${prefix}:${key}`;
     const active = o[key] ?? b[key];
-    const control = key === 'cheer'
+    const control = key === cheer
       ? chk(fk, label, active, v => set(key, v))
       : statusButton(fk, label, active, () => set(key, !active), icon);
     return h('div', { class: 'line' }, control, reset(key, label));
   }
-  const count = Object.keys(o).length;
+  const count = Object.keys(o).filter(k => k === cheer || !/cheer/i.test(k)).length;   // 別的模式勾的聲援不算
   return { key: prefix, title: '場上狀態', short: '場上', full: '出招前的場上狀態', hint: count ? `已改 ${count} 項` : null, build: () => [
     h('div', { class: 'foe-fields' },
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
       choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])]),
       choice('syncBuff', '氣魄', Array.from({ length: 21 }, (_, i) => [i, String(i)]))),
-    h('div', { class: 'line' }, S.mode === 'gym' && flag('cheer', '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('physDR', '我方物理減傷', 'oppPhysDR'), flag('specDR', '我方特殊減傷', 'oppSpecDR'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null), flag('oppNoRaise', '對手能力無法提升', null)),
+    h('div', { class: 'line' }, cheer && flag(cheer, '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('physDR', '我方物理減傷', 'oppPhysDR'), flag('specDR', '我方特殊減傷', 'oppSpecDR'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null), flag('oppNoRaise', '對手能力無法提升', null)),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
 }
 
@@ -2550,7 +2555,7 @@ function damageChart(R) {
 function planSettings(d, result) {
   const battle = d.mode === 'gym' ? { leader: G.leaders.find(l => l.key === d.leader)?.name, round: d.round,
     tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
-    : d.mode === 'challenge' ? d.challenge : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
+    : d.mode === 'challenge' ? { ...d.challenge, ...(d.challenge.seRule && { seMode: d.seMode }) } : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
     : { stage: M.SPARRING[d.sparring.stage]?.trainer };
   const luck = luckCfg(d.config);
   return { mode: d.mode, battle, config: { ...d.config, ...luck }, field: d.field, foes: currentFoes(d), allies: d.allies,
@@ -2575,7 +2580,7 @@ function settingRows(R, current) {
   const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
     team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
     gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'暫停', moves:'招式',
-    leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', ruleSet:'規則組', rules:'特殊規則', seMode:'效果絕佳', weak:'弱點',
+    leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'關閉 HP 降低時的被動', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
     ally:'我方目標', miss:'沒命中', foeMovePhys:'物理招式', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
@@ -2893,7 +2898,9 @@ function draw(failed) {
         ] : [sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), v => { S.leader = v; S.ruleSet = 0; S.rules = null; S.foes = blankFoes(); }, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
         S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
-      S.mode === 'challenge' ? h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。') : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
+      S.mode === 'challenge' ? [h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。'),
+        h('div', { class: 'rules' }, chk('challenge:seRule', E.RULE_ZH.S, S.challenge.seRule, v => { S.challenge.seRule = v; }), S.challenge.seRule && seModePick(),
+          h('span', null, S.challenge.seRule ? '加算／乘算的選擇和道館對戰共用' : '第 5 次道館從額外對戰 4 起有這條規則'))] : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : rulesLine(R),
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
         () => h('div', { class: 'line' }, [['def', '防禦'], ['spd', '特防']].map(([k, label]) =>
