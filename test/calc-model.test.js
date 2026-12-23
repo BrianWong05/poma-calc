@@ -588,6 +588,21 @@ t('傷害挑戰可以加道館對戰的聲援：加的和道館一樣多，也�
   assert.deepStrictEqual(cheers({ mode: 'tower', towerStage: require('../data/pasio-towers').stage('bug', 40), cheer: true, challenge: cheered }), none);
 });
 
+t('傷害挑戰可以加規則「效果絕佳的傷害＋50%」：和道館對戰有這條規則時一樣多（加算、乘算、連同聲援和傷害激鬥規則都是）；激鬥訓練、塔和道館對戰自己的規則不受影響', () => {
+  const away = { present: false }, challenge = { count: 1, weak: 'fighting', def: 83, spd: 83 };
+  for (const cheer of [false, true]) for (const seRuleMode of ['additive', 'multiply']) for (const rule of ['', 'P80']) {
+    const gym = se => one({ rules: ['E', rule, se].filter(Boolean), cheer, config: { seRuleMode }, field: { syncBuff: 0 }, foes: { left: away, right: away } }).total;
+    const calc = seRule => one({ mode: 'challenge', challenge: { ...challenge, rule, cheer, seRule }, config: { seRuleMode } }).total;
+    const label = [cheer, seRuleMode, rule].join();
+    assert.deepStrictEqual([calc(undefined), calc(true)], [gym(), gym('S')], label);
+    assert.ok(calc(true) > calc(false), label);
+  }
+  const on = { ...challenge, seRule: true };
+  for (const other of [{ mode: 'sparring', sparringStage: 'tierno' }, { mode: 'tower', towerStage: require('../data/pasio-towers').stage('bug', 40) }, { mode: 'gym', round: 1 }]) {   // 第 1 輪沒有這條規則
+    assert.deepStrictEqual(one({ ...other, challenge: on }), one({ ...other, challenge }), other.mode);
+  }
+});
+
 t('行動前指定隊友瀕死會觸發火夏的被動，每次重算都從原隊伍開始', () => {
   const arezu = require('../data/pairs/10312400000');
   const input = ctx({ pairs: { ...PAIRS, [arezu.id]: arezu },

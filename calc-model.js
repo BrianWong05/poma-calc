@@ -214,7 +214,7 @@
   /* ctx = {
    *   gym, pairs, team, leader, round, tickets, cheer, ruleSet, config,
    *   rules:  [ 'A', 'N', 'S', … ]（引擎 RULE_ZH 的代碼；沒填就照這一輪的規則）,
-   *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼）, cheer?（道館對戰的聲援；不看上面的 cheer，逐筆的 field 看 challengeCheer，不看 cheer） },
+   *   mode:'challenge' 時另有 challenge: { weak, count:1|3, def, spd, rule?（傷害激鬥的規則代碼）, seRule?:true（再加道館對戰的規則 S：效果絕佳的傷害＋50%）, cheer?（道館對戰的聲援；不看上面的 cheer，逐筆的 field 看 challengeCheer，不看 cheer） },
    *   foes:   { left|center|right: { present, hpPct, def, spd, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, pinchUsed, hpDropUsed, teamPinchOff, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化）, form?:true（開場就是被對手打過才會變的型態） } ×3 ],
    *   field:  { syncBuff, weather, terrain, gaugeAccel, physDR, specDR（我方場地的減輕物理／特殊傷害狀態）, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, oppNoRaise（對手場地的能力無法提升狀態）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
@@ -251,12 +251,12 @@
       ctx = { ...ctx, gym: ctx.towerStage, leader: 'tower', round: 1, cheer: false, rules: null, ruleSet: 0 };
     }
     if (challenge) {
-      const { weak, def, spd, rule } = challenge;
+      const { weak, def, spd, rule, seRule } = challenge;
       const stats = { hp: Infinity, def, spd };
       const npcs = Object.fromEntries(POS.map(p => [p, { mon: ctx.challengeLineup?.[p]?.mon || '挑戰對手' }]));
       if (sparring) npcs.center = { trainer: sparring.trainer, mon: sparring.mon };
       const gym = {
-        leaders: [{ key: 'challenge', weakKey: weak, npcs, rules: [[['E', ...(rule ? [rule] : [])]]] }],
+        leaders: [{ key: 'challenge', weakKey: weak, npcs, rules: [[['E', ...(rule ? [rule] : []), ...(seRule ? ['S'] : [])]]] }],
         rounds: [{ center: stats, side: stats }],
         // 下降抗性：防禦、特防都是 5（校正影片 2–4）
         mechanics: { challenge: { defMit: 5, spdMit: 5 } },

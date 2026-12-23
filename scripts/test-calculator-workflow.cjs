@@ -79,14 +79,16 @@ const { pathToFileURL } = require('node:url');
         return [editingPlan() === 'A' ? row.a : row.b, skill.name];
       });
       assert.equal(lucky[0], lucky[1]);
-      // 傷害挑戰逐筆的聲援也是
+      // 傷害挑戰的規則和聲援（開場、逐筆）也是
       assert.deepEqual(await p.evaluate(() => {
-        const a = S.actions[0], was = a.field;
+        const a = S.actions[0], { mode, challenge } = S, { field } = a;
         a.field = { challengeCheer: true };
+        Object.assign(S, { mode: 'challenge', challenge: { ...challenge, seRule: true, cheer: true } });
         const labels = settingRows(runPlan(S), editingPlan()).map((r) => r.label);
-        a.field = was;
-        return labels.filter((l) => /cheer|聲援/i.test(l));
-      }), ['行動・第 1 筆・場地效果・聲援（傷害挑戰）']);
+        Object.assign(S, { mode, challenge });
+        a.field = field;
+        return labels.filter((l) => /cheer|rule|聲援|效果絕佳/i.test(l)).sort();
+      }), ['對戰・效果絕佳的傷害＋50%', '對戰・聲援', '行動・第 1 筆・場地效果・聲援（傷害挑戰）'].sort());
       // 舊存檔的「開場前已觸發」：小青、小勝的轉成「不要發動」；有「首次ＨＰ減半時」格子的、阿渡的照舊
       const half = (pairId, name) => p.evaluate(([pairId, name]) => shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }],
         allies: [{ hpPct: 40, halfHpUsed: true }] }).allies[0], [pairId, name]);
@@ -219,6 +221,31 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual([await cheer.count(), await actGymCheer.count(), await actCheer.count()], boxes, mode);
         assert.deepEqual(await fk('det:' + single).locator('small').allTextContents(), hint, mode);
         if (mode === 'gym') assert.deepEqual([await cheer.isChecked(), await actGymCheer.isChecked()], [true, true]);
+      }
+      // 傷害挑戰也能加道館對戰的規則「效果絕佳的傷害＋50%」，算法（加算、乘算）和道館對戰共用；其他模式沒有這個勾選
+      const seRule = fk('challenge:seRule'), multiply = fk('rules:seMode:multiply'), RULE_S = '效果絕佳的傷害＋50%';
+      const labels = () => p.evaluate(() => battleLabels(S));
+      await seed('10250800000', { mode: 'challenge', challenge: { cheer: true }, actions: [punch] });
+      await tab('對手設定');
+      assert.deepEqual([await seRule.isChecked(), await multiply.count(), await labels()], [false, 0, ['傷害挑戰', '格鬥弱點', '單體']]);
+      const without = await sum();
+      await seRule.click();
+      assert.equal(await p.getByText('加算／乘算的選擇和道館對戰共用').count(), 1);
+      const added = await sum();
+      assert.ok(added > without);
+      await multiply.click();
+      assert.ok(await sum() > added);   // 聲援已經加算，乘算比加算多
+      assert.deepEqual(await labels(), ['傷害挑戰', '格鬥弱點', '單體', RULE_S]);
+      assert.deepEqual(await p.evaluate(() => { const d = shape(JSON.parse(pack())); return [d.challenge.seRule, d.seMode]; }), [true, 'multiply']);
+      // 設定差異：有這條規則才列算法
+      assert.deepEqual(await p.evaluate(() => [false, true].map((seRule) => {
+        const rows = settingChanges(planSettings({ ...S, challenge: { ...S.challenge, seRule } }), planSettings({ ...S, challenge: { ...S.challenge, seRule }, seMode: null }));
+        return rows.map(([path]) => path.join('.'));
+      })), [[], ['battle.seMode']]);
+      for (const mode of ['gym', 'sparring', 'tower']) {
+        await p.evaluate((mode) => { S.mode = mode; S.det['gym:rules'] = true; render(); }, mode);
+        assert.equal(await seRule.count(), 0, mode);
+        if (mode === 'gym') assert.equal(await multiply.getAttribute('aria-pressed'), 'true');
       }
       // 打完數字後的第一下就有作用（按下和放開之間隔一下，和真的滑鼠、手指一樣），數字和那一下各是一步復原
       const press = async (target) => {
