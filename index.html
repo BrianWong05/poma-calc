@@ -1773,7 +1773,7 @@ function actionBoosts(a, before, idx) {
   const fk = `act:${a.id}:seNext`;
   const seNext = a.boosts?.seNext;
   const seActive = seNext ?? before.seNext;
-  return h('div', { class: 'act-boosts' },
+  return [
     ups.map(([kind, stages]) => {
       const stageOverride = a.boosts?.[kind];
       const stageChoices = BOOST_STAGES.map(([n, text]) => [n, n === stages ? `固定 ${text}` : text]);
@@ -1784,7 +1784,7 @@ function actionBoosts(a, before, idx) {
     h('div', { class: 'line' },
       statusButton(fk, '下次效果絕佳威力提升', seActive, () => setBoost('seNext', !seActive), 'seNext'),
       seActive !== before.seNext ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆・沿用下次效果絕佳威力提升`,
-        onclick: () => { setBoost('seNext', null); focusNext = fk; render(); } }, `沿用（${before.seNext ? '有' : '無'}）`) : null));
+        onclick: () => { setBoost('seNext', null); focusNext = fk; render(); } }, `沿用（${before.seNext ? '有' : '無'}）`) : null)];
 }
 
 function legacyBoostNotice() {
@@ -1888,8 +1888,8 @@ function actionActorStatus(s, idx) {
             'aria-label': `${name}・沿用${label}`,
             onclick: () => { setOverride(k, null); focusNext = fk; render(); } }, '沿用') : null);
       })))),
-    // 我方只看得到禁止替換（派帕的可以開動囉！要自己禁止替換）；沒有拍組看自己無法閃避
-    grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${name}・其他狀態` },
+    // 我方只看得到禁止替換（派帕的可以開動囉！要自己禁止替換）；沒有拍組看自己無法閃避。威力提升也放在同一行
+    grp('其他狀態', h('div', { class: 'act-boosts', role: 'group', 'aria-label': `${name}・其他狀態` },
       ['restrained'].map(k => {
         const fk = `${prefix}:${k}`, label = E.OTHER_STATES[k];
         const active = overrides[k] ?? before.states.includes(k);
@@ -1898,8 +1898,7 @@ function actionActorStatus(s, idx) {
           overrides[k] != null ? h('button', { type: 'button', class: 'btn',
             'aria-label': `${name}・沿用${label}`,
             onclick: () => { setOverride(k, null); focusNext = fk; render(); } }, '沿用') : null);
-      }))),
-    beforeBoosts ? actionBoosts(a, beforeBoosts, idx) : null,
+      }), beforeBoosts ? actionBoosts(a, beforeBoosts, idx) : null)),
   ] };
 }
 
