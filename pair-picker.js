@@ -1,7 +1,7 @@
 'use strict';
 
 window.PairPicker = (() => {
-  // Base-rarity portraits from https://pomasters.github.io/SyncPairsTracker/icons/
+  // Base-rarity portraits from https://pomasters.github.io/SyncPairsTracker/icons/ (the six v2.76.0 pairs: https://pokemon.brybry.ch/masters/data/icons/trainers/)
   const pairIcons = {
     10123800000: 'Selene_0793_5',
     10317000000: 'Arven_0943_5',
@@ -402,6 +402,12 @@ window.PairPicker = (() => {
     10291400000: 'Akari_0490_5',
     10126900000: 'May_0382_5',
     10282100000: 'Ball_Guy_0101_5',
+    10113000002: 'Jasmine_0179_5',
+    10369000000: 'Corbeau_0545_5',
+    10369000001: 'Corbeau_0569_4',
+    10244400000: 'Hop_0832_5',
+    10357900000: 'Kieran_1019_2_5',
+    10294900000: 'Grusha_0975_2_5',
   };
   const pairIconSrc = pair => (pairIcons[pair?.id] ? `data/pokemon/${pairIcons[pair.id]}.png` : null);
   const pairIcon = (h, pair) => pairIconSrc(pair)
