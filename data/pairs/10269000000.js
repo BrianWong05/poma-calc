@@ -628,7 +628,7 @@
               ]
             }
           ],
-          "notes": "命中率不影響輸出（引擎預設全部命中），只記在紀錄裡。"
+          "notes": "命中率本身不影響傷害（引擎預設全部命中），但算一次能力提高（allyStatUp）。"
         },
         "encoded": true,
         "desc": "上場時，會提高我方全體拍組的命中率１階段。"
@@ -940,7 +940,7 @@
               ]
             }
           ],
-          "notes": "閃避率只影響我方被攻擊時的命中，不影響輸出。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+          "notes": "閃避率本身不影響傷害，但算一次能力提高（allyStatUp）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
         "encoded": true,
         "desc": "招式成功時，會提高自己的閃避率１階段。"
