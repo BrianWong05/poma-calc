@@ -1789,7 +1789,7 @@ function inheritedOptions(choices, base, fixed, fallback, inherit = 'inherit') {
   if (index < 0) {
     options.unshift([inherit, `沿用（${fallback}）`]);
   } else if (fixed === base) {
-    options[index] = [base, `固定（${choices[index][1]}）`];
+    options[index] = [base, `固定 ${choices[index][1]}`];
     options.push([inherit, '恢復沿用']);
   } else {
     options[index] = [inherit, `沿用（${choices[index][1]}）`];
