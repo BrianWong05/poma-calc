@@ -1782,6 +1782,20 @@ const BOOST_LABEL = { phys: '下次物理招式↑', spec: '下次特殊招式�
 // Boost icons from https://pomatools.site/assets/images/
 const BOOST_ICONS = { phys: 'boost_physical', spec: 'boost_special', sync: 'boost_sync' };
 const BOOST_STAGES = Array.from({ length: 11 }, (_, n) => [n, `${n} 階`]);
+// 沿用值取代原位置的選項。前面的行動改變後，固定值可能剛好等於沿用值。
+function inheritedOptions(choices, base, fixed, fallback, inherit = 'inherit') {
+  const options = choices.slice();
+  const index = choices.findIndex(([value]) => value === base);
+  if (index < 0) {
+    options.unshift([inherit, `沿用（${fallback}）`]);
+  } else if (fixed === base) {
+    options[index] = [base, `固定 ${choices[index][1]}`];
+    options.push([inherit, '恢復沿用']);
+  } else {
+    options[index] = [inherit, `沿用（${choices[index][1]}）`];
+  }
+  return options;
+}
 function actionBoosts(a, before, idx) {
   function setBoost(key, value) {
     if (value != null) (a.boosts ||= {})[key] = value;
@@ -1797,10 +1811,10 @@ function actionBoosts(a, before, idx) {
   return [
     ups.map(([kind, stages]) => {
       const stageOverride = a.boosts?.[kind];
-      const stageChoices = BOOST_STAGES.map(([n, text]) => [n, n === stages ? `固定 ${text}` : text]);
+      const stageChoices = inheritedOptions(BOOST_STAGES, stages, stageOverride, `${stages} 階`, '');
       return h('label', { class: 'fld', title: BOOST_LABEL[kind] }, statusIcon(BOOST_ICONS[kind]),
         sel(`act:${a.id}:${kind}`, `第 ${idx + 1} 筆・${BOOST_LABEL[kind]}`, stageOverride ?? '',
-        [['', stageOverride == null ? `${stages} 階` : `沿用（${stages} 階）`], ...stageChoices], v => setBoost(kind, v === '' ? null : Number(v))));
+        stageChoices, v => setBoost(kind, v === '' ? null : Number(v))));
     }),
     h('div', { class: 'line' },
       statusButton(fk, '下次效果絕佳威力提升', seActive, () => setBoost('seNext', !seActive), 'seNext'),
@@ -1881,17 +1895,14 @@ function actionActorStatus(s, idx) {
     }
   }
   function flag(key, label, inherited, icon) {
-    return statField(label, statusIcon(icon), sel(`${prefix}:${key}`, `${name}・${label}`,
-      overrides[key] == null ? 'inherit' : String(overrides[key]),
-      [['inherit', `沿用（${inherited ? '有' : '無'}）`], ['true', '有'], ['false', '無']],
+    const fixed = overrides[key];
+    const choices = inheritedOptions([['true', '有'], ['false', '無']], String(!!inherited), String(fixed));
+    return statField(label, statusIcon(icon), sel(`${prefix}:${key}`, `${name}・${label}`, fixed ?? 'inherit', choices,
       v => setOverride(key, v === 'inherit' ? null : v === 'true')));
   }
-  // 「沿用」排在原本那個數字的位置；選了和沿用一樣的數字時，兩個都列
   function level(key, label, icon, min, max, base, value, show, set) {
-    const inherit = ['inherit', `沿用（${show(base)}）`];
-    const choices = Array.from({ length: max - min + 1 }, (_, i) => min + i)
-      .flatMap(n => (n !== base ? [[n, show(n)]] : n === value ? [inherit, [n, `固定 ${show(n)}`]] : [inherit]));
-    if (!choices.includes(inherit)) choices.unshift(inherit);
+    const levels = Array.from({ length: max - min + 1 }, (_, i) => [min + i, show(min + i)]);
+    const choices = inheritedOptions(levels, base, value, show(base));
     return statField(label, statusIcon(icon), sel(`${prefix}:${key}`, `${name}・${label}`, value ?? 'inherit', choices,
       v => set(v === 'inherit' ? null : Number(v))));
   }
@@ -1992,7 +2003,7 @@ function actionFoeStatus(R, s, idx, p) {
     const stage = value ?? current;
     const icon = group === 'rebuff' ? typeIcon(key, stage || -1) : foeStatIcon(key, stage);
     return statField(label, icon, sel(`act:${a.id}:${p}:${key}`, `第 ${idx + 1} 筆・${name}・${label}`, value ?? 'inherit',
-      [['inherit', `沿用（${sgn(current)}）`], ...choices], v => setOverride(key, v === 'inherit' ? null : choices.find(([option]) => String(option) === v)[0], group)));
+      inheritedOptions(choices, current, value, sgn(current)), v => setOverride(key, v === 'inherit' ? null : Number(v), group)));
   }
   function flag(key, label, inherited, icon = key) {
     const fk = `act:${a.id}:${p}:${key}`;
@@ -2038,14 +2049,9 @@ function actionField(R, s, idx) {
   const prefix = `act:${a.id}:field`;
   const set = (key, value) => setActionField(a, key, value);
   function choice(key, label, choices) {
-    const inherited = choices.find(([v]) => v === b[key])?.[1] ?? b[key];
-    const inherit = ['', `沿用（${inherited}）`];
-    const options = choices.flatMap(([v, text]) => {
-      if (v !== b[key]) return [[v, text]];
-      const inheritedOption = [...inherit, v];
-      return v === o[key] ? [inheritedOption, [v, `固定 ${text}`]] : [inheritedOption];
-    });
-    if (!options.some(([v]) => v === '')) options.unshift(inherit);
+    const options = inheritedOptions(choices, b[key], o[key], b[key], '');
+    const inherited = options.find(([v]) => v === '');
+    if (o[key] !== b[key] && typeof b[key] === 'string') inherited.push(b[key]);
     const name = `第 ${idx + 1} 筆・${label}`;
     return fieldPicker(`${prefix}:${key}`, label, name, o[key] ?? '', options, v => set(key, v === '' ? null : v));
   }
