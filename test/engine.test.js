@@ -11315,4 +11315,167 @@ t('阿蜜＆咩利羊：打中麻痺的對手時全隊攻擊、特攻 +1；被�
   assert.deepStrictEqual(SIDES.map(pos => !!st.enemies[pos].status.paralysis), [true, true, false]);
 });
 
+// ── v2.76.0 新增的石盤格（11 組新春拍組各 6 格）和三個專屬幸運技能 ──
+t('2.76 石盤「首次攻擊時變成…」：第一次打中才變，之後不再變；沒有延長是 50 秒，延長３是 80 秒', () => {
+  for (const [id, moveId, turn, field, type, extend] of [
+    ['10118400000', 141, '首次攻擊時變成玉蟲領域', 'zone', 'bug', '玉蟲領域時間延長３'],
+    ['10114400000', 93, '首次攻擊時變成精神場地', 'terrain', 'psychic'],
+    ['10115400000', 435, '首次攻擊時變成電氣場地', 'terrain', 'electric', '電氣場地時間延長３'],
+    ['10116410000', 8044, '首次攻擊時變成妖怪領域', 'zone', 'ghost', '妖怪領域時間延長３'],
+    ['10215400000', 416, '首次攻擊時變成妖精領域', 'zone', 'fairy'],
+    ['10028400000', 239, '首次攻擊時變成龍之領域', 'zone', 'dragon'],
+    ['10303400000', 231, '首次攻擊時變成鋼鐵領域', 'zone', 'steel', ''],   // 被動「硬梆梆的喔～！」本來就延長 30 秒
+  ]) for (const longer of [false, true]) {
+    const st = tough(fxBattle(id, { grid: cellsOf(id, turn, ...(longer && extend ? [extend] : [])) }));
+    const hit = miss => { st.field.zone = st.field.terrain = null; st.gauge = 6; const r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss }), f = st.field[field]; return f && [f.type, !!f.ex, f.until - r.time]; };
+    assert.deepStrictEqual([hit(true), hit(false), hit(false)], [null, [type, false, extend === '' || longer && extend ? 80 : 50], null], `${id} ${longer}`);
+  }
+});
+
+t('2.76 石盤「上場時…」：標「Ｇ」的給我方全體；小光的能力提升變成 2 倍，擊中要害率不變；波琵超級進化後再發揮一次', () => {
+  const team = (id, ...names) => duo(id, { grid: cellsOf(id, ...names) }).units.slice(0, 2), up = (u, base) => [...SEVEN, 'crit'].map(k => u.stages[k] - base.stages[k]);
+  for (const [id, names, mine, mate] of [
+    ['10111400000', ['上場時擊中要害率提升３'], [0, 0, 0, 0, 0, 0, 0, 3], [0, 0, 0, 0, 0, 0, 0, 0]],
+    ['10114400000', ['首次上場時防禦特防↑Ｇ３'], [0, 3, 0, 3, 0, 0, 0, 0], [0, 3, 0, 3, 0, 0, 0, 0]],
+    ['10116410000', ['上場時擊中要害率提升１', '首次上場時７種能力↑２'], [4, 4, 4, 4, 4, 4, 4, 1], [0, 0, 0, 0, 0, 0, 0, 0]],
+    ['10160400000', ['首次上場時７種能力↑Ｇ１'], [1, 1, 1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 0]],
+  ]) { const on = team(id, ...names), off = team(id); assert.deepStrictEqual([0, 1].map(i => up(on[i], off[i])), [mine, mate], id); }
+  assert.deepStrictEqual(team('10160400000', '首次上場時拍組招式增強Ｇ５').map(u => u.upNext), Array(2).fill({ phys: 0, spec: 0, sync: 5 }));
+  const poppy = duo('10303400000', { grid: cellsOf('10303400000', '上場時物理增強Ｇ２') }), phys = () => poppy.units.slice(0, 2).map(u => u.upNext.phys), first = phys();
+  E.megaEvolve(poppy, poppy.units[0]);
+  assert.deepStrictEqual([first, phys()], [[2, 2], [4, 4]]);
+});
+
+t('2.76 石盤「招式後」「訓練家出招後」：阿渡的冠絕天下！只給自己，小椿的給我方全體；別的招式不算，每次都發揮', () => {
+  const lance = duo('10111400000', { grid: cellsOf('10111400000', '冠絕天下！：招式後攻擊特攻提升２階段９', '冠絕天下！：招式後賦予特殊增強(５)９') });
+  const own = () => lance.units.slice(0, 2).map(x => [x.stages.atk, x.stages.spa, x.upNext.phys, x.upNext.spec]), [me, mate] = own();
+  useFull(lance, 19000);   // 傷藥也是訓練家出招
+  assert.deepStrictEqual(own(), [me, mate]);
+  for (const n of [1, 2]) {
+    trainerMove(lance, 11114);   // 招式本身：攻擊、特攻 +1
+    assert.deepStrictEqual(own(), [[3 * n, 3 * n, 0, 5 * n], mate]);
+  }
+  const clair = duo('10028400000', { grid: cellsOf('10028400000', '防禦強化Ｇ：招式後特防提升Ｇ２', '訓練家出招後賦予物理／特殊增強(１)Ｇ９') });
+  const got = () => clair.units.slice(0, 2).map(x => [x.stages.def, x.stages.spd, x.upNext.phys, x.upNext.spec]);
+  useFull(clair, 19021);   // 招式本身：全體防禦 +2；道具類招式也算訓練家出招
+  assert.deepStrictEqual(got(), [[2, 2, 1, 1], [2, 2, 1, 1]]);
+  useFull(clair, 10284);   // 我就認同你吧！不提高特防
+  assert.deepStrictEqual(got(), [[2, 2, 2, 2], [2, 2, 2, 2]]);
+  useFull(clair, 225);     // 寶可夢招式不算（用掉自己的特殊增強）
+  assert.deepStrictEqual(got(), [[2, 2, 2, 0], [2, 2, 2, 2]]);
+  useFull(clair, 19021);
+  assert.deepStrictEqual(got(), [[4, 4, 3, 1], [4, 4, 3, 3]]);
+});
+
+t('2.76 石盤「攻擊時…」：沒打中不發揮，每次打中都發揮；給自己的隊友沒有；打全體時每個打中的對手都降低', () => {
+  // 沒打中、打中、再打中，各看我方兩組［消耗０、下次物理增強］和三個對手的［攻擊、特攻、防禦］多了什麼
+  const run = (id, name, moveId, chanceAssume = 'skip') => {
+    const st = duo(id, { grid: cellsOf(id, name) });
+    st.cfg.chanceAssume = chanceAssume;
+    for (const x of Object.values(st.enemies)) x.defDropImmune = false;   // 小剛的對手防禦不會下降
+    return [true, false, false].map(miss => {
+      for (const u of st.units.slice(0, 2)) { u.freeNext = false; u.upNext = { phys: 0, spec: 0, sync: 0 }; }
+      for (const x of Object.values(st.enemies)) Object.assign(x.stages, { atk: 0, spa: 0, def: 0 });
+      st.gauge = 6;
+      E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+      return [...st.units.slice(0, 2).map(u => [u.freeNext, u.upNext.phys].join()), ...SIDES.map(pos => ['atk', 'spa', 'def'].map(k => st.enemies[pos].stages[k]).join())].join(' ');
+    });
+  };
+  const none = 'false,0 false,0 0,0,0 0,0,0 0,0,0';
+  for (const [id, name, moveId, want] of [
+    ['10118400000', '攻擊時下次不消耗計量槽９', 141, 'true,0 false,0 0,0,0 0,0,0 0,0,0'],
+    ['10114400000', '攻擊時攻擊特攻下降９', 93, 'false,0 false,0 0,0,0 -1,-1,0 0,0,0'],
+    ['10215400000', '攻擊時賦予物理增強(１)９', 98, 'false,1 false,0 0,0,0 0,0,0 0,0,0'],
+    ['10028400000', '攻擊時攻擊特攻下降９', 239, 'false,0 false,0 -1,-1,0 -1,-1,0 -1,-1,0'],
+    ['10028400000', '攻擊時攻擊特攻下降９', 225, 'false,0 false,0 0,0,0 -1,-1,0 0,0,0'],
+  ]) assert.deepStrictEqual(run(id, name, moveId), [none, want, want], id);
+  // 波琵：消耗０（鋼鐵領域時）和物理增強是被動，只看防禦；鐵尾打一隻，金剛之鐵頭打全體
+  for (const [moveId, want] of [[231, '0,-2,0'], [6099, '-2,-2,-2']])
+    assert.deepStrictEqual(run('10303400000', '攻擊時防禦下降２階段９', moveId).map(x => x.split(' ').slice(2).map(foe => foe.split(',')[2]).join()), ['0,0,0', want, want], moveId);
+  // 米可利：50% 機率，照「有機率的追加效果」設定
+  assert.deepStrictEqual(['攻擊時下次不消耗計量槽４', '拍組招式後賦予特殊增強(５)４'].map(n => realPair('10127400000').grid.find(c => c.name === n).effect.triggers[0].do[0].chance), [0.5, 0.5]);
+  const free = c => run('10127400000', '攻擊時下次不消耗計量槽４', 247, c), yes = none.replace('false', 'true');
+  assert.deepStrictEqual([free('apply'), free('skip')], [[none, yes, yes], [none, none, none]]);
+});
+
+t('2.76 石盤「對手失敗時」「被攻擊時」賦予增強Ｇ：莉莉艾、奇巴納、娜姿', () => {
+  // 左邊的對手打這一組兩次，每次之後看我方兩組的［下次物理增強、下次特殊增強］比沒有這一格多幾階
+  const up = (id, miss, grid) => { const st = duo(id, { grid }); st.cfg.chanceAssume = 'skip'; return [1, 2].map(() => { E.act(st, foeHit({ miss })); return st.units.slice(0, 2).map(u => [u.upNext.phys, u.upNext.spec]); }); };
+  const more = (id, name, miss) => { const off = up(id, miss, []); return up(id, miss, cellsOf(id, name)).map((team, i) => team.map((u, j) => u.map((n, k) => n - off[i][j][k]).join())); };
+  const none = [['0,0', '0,0'], ['0,0', '0,0']];
+  for (const [id, name, miss, want] of [
+    ['10118400000', '對手失敗時賦予物理／特殊增強(１)Ｇ９', true, [['1,1', '1,1'], ['2,2', '2,2']]],
+    ['10257410000', '對手失敗時賦予物理／特殊增強(１)Ｇ９', true, [['1,1', '1,1'], ['2,2', '2,2']]],
+    ['10114400000', '被攻擊時賦予特殊增強(１)Ｇ９', false, [['0,1', '0,1'], ['0,2', '0,2']]],
+  ]) assert.deepStrictEqual([more(id, name, miss), more(id, name, !miss)], [want, none], id);
+});
+
+t('2.76 石盤的威力加成：條件成立才加，拍組招式和招式分開；只有奇巴納的沙暴加成也給隊友', () => {
+  const added = (id, name, move, setup, slot = 0) => {
+    const st = duo(id, { grid: cellsOf(id, name) }), u = st.units[slot];
+    setup?.(st);
+    return E.calcDamage(st, u, move(u), 'center', { forceCrit: false }).lines.find(l => l[0] === '威力加算區')[1].match(new RegExp(name + '[^＋]*? \\+([\\d.]+)%'))?.[1] ?? null;
+  };
+  const sync = u => u.sync, attack = u => u.moves.find(m => m.group === 'move' && m.power), weak = type => st => { for (const e of Object.values(st.enemies)) e.weak = type; };
+  const weather = key => st => { st.field.weather = { key, until: Infinity }; };
+  // when：自己的條件成立；mates：隊友（鋼屬性招式）的條件也成立
+  for (const [id, name, when, not, mates, onMove, onSync, onMate = null] of [
+    ['10115400000', '效果絕佳時威力提升５', weak('electric'), weak('fire'), weak('steel'), '50', null],
+    ['10115400000', '拍組招式效果絕佳時威力↑９', weak('electric'), weak('fire'), weak('steel'), null, '90'],
+    ['10127400000', '晴天時拍組招式威力提升５', weather('sunny'), weather('rain'), weather('sunny'), null, '50'],
+    ['10257410000', '沙暴時威力↑Ｇ２', weather('sandstorm'), weather('hail'), weather('sandstorm'), '20', null, '20'],
+  ]) assert.deepStrictEqual([added(id, name, attack, when), added(id, name, sync, when), added(id, name, attack, not), added(id, name, sync, not), added(id, name, attack, mates, 1), added(id, name, sync, mates, 1)], [onMove, onSync, null, null, onMate, null], name);
+  // 阿渡：選招時計量槽 3 格 +50%、6 格 +100%
+  const full = (n, move = sync, slot = 0) => added('10111400000', '拍組招式威力隨招式計量槽提升', move, s => { s.gauge = n; }, slot);
+  assert.deepStrictEqual([full(0), full(3), full(6), full(6, attack), full(6, sync, 1)], [null, '50', '100', null, null]);
+  // 琉琪亞的兩格招式威力：只加在那一招（250、223 → 招式等級 5：300、267）
+  const power = (...grid) => { const s = fxBattle('10215400000', { grid }); return [s.units[0].sync, moveOf(s, 416)].map(m => Number(fxLines(s, m)['最終威力'])); };
+  assert.deepStrictEqual([power(), power(1021540049), power(1021540052)], [[300, 267], [350, 267], [300, 292]]);
+});
+
+t('2.76 石盤的能力值：11 組各兩格，HP +40、其他 +20', () => {
+  for (const [id, first, second] of [
+    [1011140, 'spa', 'atk'], [1011840, 'def', 'hp'], [1011440, 'spd', 'hp'], [1011540, 'spe', 'spa'], [1011641, 'spa', 'spe'], [1021540, 'atk', 'spe'],
+    [1002840, 'def', 'spd'], [1012740, 'spa', 'spd'], [1025741, 'spd', 'def'], [1030340, 'atk', 'spe', 51], [1016040, 'hp', 'def'],
+  ].map(([pre, a, b, from = 48]) => [`${pre}0000`, [pre * 1000 + from, a], [pre * 1000 + from + 3, b]])) {
+    const own = grid => totals(fxBattle(id, { grid }).units[0]), base = own([]);
+    for (const [cell, stat] of [first, second]) assert.deepStrictEqual(own([cell]), { ...base, [stat]: base[stat] + (stat === 'hp' ? 40 : 20) }, `${id} ${cell}`);
+  }
+});
+
+t('2.76 石盤和拍組招式、樹果、危機有關的：米可利、波琵、水蓮；晴天、沙暴延長５多 50 秒', () => {
+  // 開場、第一次、第二次拍組招式後，我方兩組的下次特殊增強
+  const wallace = c => { const st = duo('10127400000', { grid: cellsOf('10127400000', '拍組招式後賦予特殊增強(５)４') }); st.cfg.chanceAssume = c; return [0, 1, 2].map(n => { if (n) syncNow(st); return st.units.slice(0, 2).map(u => u.upNext.spec).join(); }); };
+  assert.deepStrictEqual([wallace('apply'), wallace('skip')], [['0,0', '5,0', '10,0'], ['0,0', '0,0', '0,0']]);
+  // 波琵：文柚果第 3 次用完時倒數多減 2，自己使出或「攻擊時消耗樹果次數」都算，只有一次
+  const berry = (grid, use) => { const st = tough(fxBattle('10303400000', { grid })); return [1, 2, 3, 4].map(() => { st.syncCd = 9; st.gauge = 6; use(st); return 9 - st.syncCd; }); };
+  const name = '首次樹果次數為０時計數加速２', eat = st => { if (E.availableActions(st, 0).find(a => a.move.id === 18500).ok) useFull(st, 18500); }, tail = st => useFull(st, 231);
+  for (const [use, want] of [[eat, [1, 1, 3, 0]], [tail, [1, 1, 3, 1]]])
+    assert.deepStrictEqual([berry([], use), berry(cellsOf('10303400000', name), use)], [want.map((n, i) => i === 2 ? 1 : n), want]);
+  const used = tough(fxBattle('10303400000', { grid: cellsOf('10303400000', name) })); used.syncCd = 9; useFull(used, 13034);   // 用完「硬梆梆的～！」不算
+  assert.strictEqual(used.syncCd, 8);
+  // 水蓮：首次拍組招式後倒數 −2；首次危機時（HP 三分之一以下）回復自己 40%
+  const lana = duo('10160400000', { grid: cellsOf('10160400000', '首次拍組招式後計數加速２', '首次危機時ＨＰ回復４') }), bare = duo('10160400000');
+  assert.deepStrictEqual([1, 2].map(() => { syncNow(lana); syncNow(bare); return bare.syncCd - lana.syncCd; }), [2, 0]);
+  E.setAllyHp(lana, lana.units[1], 50);
+  assert.deepStrictEqual([45, 30, 20].map(hp => { E.setAllyHp(lana, lana.units[0], hp); return lana.units.slice(0, 2).map(u => u.hpPct); }), [[45, 50], [70, 50], [20, 50]]);
+  // 天氣延長：米可利的極巨火爆、奇巴納被打時
+  const sun = tough(fxBattle('10127400000', { grid: cellsOf('10127400000', '晴天時間延長５') })), r = maxMove(sun);
+  const sand = tough(fxBattle('10257410000', { grid: cellsOf('10257410000', '沙暴時間延長５') })); E.act(sand, foeHit());
+  assert.deepStrictEqual([sun.field.weather.key, sun.field.weather.until - r.time, sand.field.weather.key, sand.field.weather.until - sand.t], ['sunny', 100, 'sandstorm', 100]);
+});
+
+t('2.76 的專屬幸運技能：辛俐攻擊提高、鎯琊特攻提高時拍組招式 +40%；古魯夏首次拍組招式後全隊下次物理招式增強 +1', () => {
+  for (const [id, key, name, stat, other] of [['10302000002', 'arcLucky16014804', '攻擊提升時拍組招式威力提升４', 'atk', 'spa'], ['10066010000', 'arcLucky16013304', '特攻提升時拍組招式威力提升４', 'spa', 'atk']]) {
+    const has = (raised, n, move = u => u.sync, slot = 0) => {
+      const st = duo(id, { lucky: key }), u = st.units[slot];
+      for (const x of st.units.slice(0, 2)) { x.stages.atk = x.stages.spa = 0; if (raised) x.stages[raised] = n; }
+      return E.calcDamage(st, u, move(u), 'center', { forceCrit: false }).lines.find(l => l[0] === '威力加算區')[1].includes(name + ' +40%');
+    };
+    assert.deepStrictEqual([has(), has(stat, 1), has(stat, 6), has(stat, -1), has(other, 6), has(stat, 1, u => u.moves.find(m => m.group === 'move' && m.power)), has(stat, 1, u => u.sync, 1)], [false, true, true, false, false, false, false], id);
+  }
+  const phys = lucky => { const st = duo('10294000000', { lucky }); return [0, 1, 2].map(n => { if (n) syncNow(st); return st.units.slice(0, 2).map(u => u.upNext.phys).join(); }); };   // 開場、第一次、第二次拍組招式後
+  assert.deepStrictEqual([phys(), phys('ex17072401')], [['0,0', '0,0', '0,0'], ['0,0', '1,1', '1,1']]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -1107,6 +1107,117 @@
         "kind": "power",
         "moveId": 95200,
         "value": 25
+      },
+      {
+        "cell": 1021540048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "攻擊+20",
+        "kind": "stat",
+        "stat": "atk",
+        "value": 20
+      },
+      {
+        "cell": 1021540049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 4,
+        "name": "心跳不已☆美夢成真之妖精衝擊：威力+50",
+        "kind": "power",
+        "moveId": 95200,
+        "value": 50
+      },
+      {
+        "cell": 1021540050,
+        "x": -1,
+        "y": 4,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次攻擊時變成妖精領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19063701,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "fairy",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1021540051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "速度+20",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 20
+      },
+      {
+        "cell": 1021540052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 7,
+        "orbs": 84,
+        "moveLevel": 4,
+        "name": "終極衝擊：威力+25",
+        "kind": "power",
+        "moveId": 416,
+        "value": 25
+      },
+      {
+        "cell": 1021540053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "攻擊時賦予物理增強(１)９",
+        "kind": "passive",
+        "effect": {
+          "id": 17069009,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "self",
+                  "cat": "phys",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
       }
     ],
     "luckyExclusive": [
@@ -1171,7 +1282,8 @@
       "沒有模擬的效果：可減輕受到龍屬性招式的傷害。",
       "「電光一閃」「要害攻擊＋」是 Move 表的限次招式：電光一閃（QuickMove，快攻，使用次數 3 次，不耗計量槽），要害攻擊＋是寶可夢使用的道具類招式（Move.user Pokemon、u3=2，不耗計量槽，使用次數 2 次，引擎歸為 item）；「舞台就是我的擂台！」是訓練家招式（使用次數 1 次，對象自己）。石盤上掛在道具類招式和訓練家招式上的招式後效果依規則用 afterTrainer 加 moveId。",
       "「招式後招式計量槽增加３」40%、「招式後次數回復２」30% 依「有機率的追加效果」設定表示（預設當作沒發生）；「在寶可夢使出招式時速度提升９」「使出招式攻擊成功時降低防禦９」「招式成功時下次效果絕佳威力提升９」視為必定發動；「依速度升幅威力提升」依官方效果資料 13012301，招式每階 +5%、最多 +30%；「妖精領域時招式計量槽加速２」「精神場地時招式計量槽加速２」的加速值沿用階級 = 加速值的既有寫法；精神場地時招式威力 +10%、效果絕佳時威力 +30%、攻擊提高時拍組招式威力 +30% 為階級 × 10%。「依速度升幅拍組招式↑」依官方效果資料 16010501 逐階計算。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000397，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時物理／特殊增強２。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000397，PotentialLot 707004 三選一）：效果絕佳時威力提升５、擊中要害時威力提升３、首次上場時物理／特殊增強２。",
+      "石盤 cellId 1021540048–1021540053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

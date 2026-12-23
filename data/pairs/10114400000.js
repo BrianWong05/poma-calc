@@ -1117,6 +1117,162 @@
         "kind": "power",
         "moveId": 86700,
         "value": 25
+      },
+      {
+        "cell": 1011440048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1011440049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "被攻擊時賦予特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17079709,
+          "triggers": [
+            {
+              "on": "hitByMove",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "受到招式攻擊時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      },
+      {
+        "cell": 1011440050,
+        "x": -2,
+        "y": 5,
+        "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次攻擊時變成精神場地",
+        "kind": "passive",
+        "effect": {
+          "id": 19071201,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "terrain",
+                  "type": "psychic",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將場地變成精神場地。"
+      },
+      {
+        "cell": 1011440051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "HP+40",
+        "kind": "stat",
+        "stat": "hp",
+        "value": 40
+      },
+      {
+        "cell": 1011440052,
+        "x": 0,
+        "y": -4,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "攻擊時攻擊特攻下降９",
+        "kind": "passive",
+        "effect": {
+          "id": 18116209,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "atk",
+                  "n": -1
+                },
+                {
+                  "op": "stat",
+                  "who": "hitTargets",
+                  "stat": "spa",
+                  "n": -1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 → 必定發動。"
+        },
+        "encoded": true,
+        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      },
+      {
+        "cell": 1011440053,
+        "x": -2,
+        "y": -3,
+        "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次上場時防禦特防↑Ｇ３",
+        "kind": "passive",
+        "effect": {
+          "id": 18126703,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "def",
+                  "n": 3
+                },
+                {
+                  "op": "stat",
+                  "who": "allies",
+                  "stat": "spd",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高我方全體拍組的防禦和特防３階段。"
       }
     ],
     "luckyExclusive": [
@@ -1190,7 +1346,8 @@
       "「特攻強化Ｇ」「神秘防守」在遊戲資料裡是寶可夢使用的道具類招式（Move.user Pokemon、u3=2，不耗計量槽，使用次數各 2 次），引擎歸為 item：石盤上掛在它們身上的招式後效果依規則用 afterTrainer 加 moveId。「沉澱心靈……」是訓練家招式（不耗計量槽，使用次數 2 次），對象是我方單體。",
       "沒有模擬的效果：「沉澱心靈……」的挺住狀態、精神場地時減輕受到的傷害、HP 全滿上場時附帶回復、回復量提升只影響我方 HP 或受到的傷害。",
       "「訓練家出招後賦予特殊增強(１)Ｇ２」「攻擊時要害率提升Ｇ２」「念力：招式後我方全體速度提升」「招式後次數回復」等有機率的效果都依「有機率的追加效果」設定表示（預設當作沒發生）。「妨害機率提升４」依官方效果資料（×５）；「招式後招式計量槽增加９」視為必定發動。「精神場地時招式計量槽加速１」的加速值 1 沿用階級 = 加速值的既有寫法。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000342，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000342，PotentialLot 707005 三選一）：被攻擊時ＨＰ回復Ｇ９、首次上場時物理／特殊增強Ｇ１、首次上場時拍組招式增強Ｇ３。",
+      "石盤 cellId 1011440048–1011440053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

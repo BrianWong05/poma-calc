@@ -1084,6 +1084,179 @@
         "kind": "power",
         "moveId": 95300,
         "value": 25
+      },
+      {
+        "cell": 1011641048,
+        "x": 0,
+        "y": 2,
+        "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特攻+20",
+        "kind": "stat",
+        "stat": "spa",
+        "value": 20
+      },
+      {
+        "cell": 1011641049,
+        "x": 0,
+        "y": 4,
+        "z": -4,
+        "energy": 8,
+        "orbs": 96,
+        "moveLevel": 4,
+        "name": "上場時擊中要害率提升１",
+        "kind": "passive",
+        "effect": {
+          "id": 18041901,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "crit",
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "上場時，會提高自己的擊中要害率１階段。"
+      },
+      {
+        "cell": 1011641050,
+        "x": 0,
+        "y": 5,
+        "z": -5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "首次上場時７種能力↑２",
+        "kind": "passive",
+        "effect": {
+          "id": 18119002,
+          "triggers": [
+            {
+              "on": "battleStart",
+              "do": [
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "atk",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "def",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spa",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spd",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "spe",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "acc",
+                  "n": 2
+                },
+                {
+                  "op": "stat",
+                  "who": "self",
+                  "stat": "eva",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次上場時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率２階段。"
+      },
+      {
+        "cell": 1011641051,
+        "x": 0,
+        "y": -2,
+        "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "速度+20",
+        "kind": "stat",
+        "stat": "spe",
+        "value": 20
+      },
+      {
+        "cell": 1011641052,
+        "x": -1,
+        "y": -3,
+        "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "首次攻擊時變成妖怪領域",
+        "kind": "passive",
+        "effect": {
+          "id": 19057401,
+          "triggers": [
+            {
+              "on": "afterAttackHit",
+              "first": true,
+              "do": [
+                {
+                  "op": "zone",
+                  "type": "ghost",
+                  "ex": false
+                }
+              ]
+            }
+          ]
+        },
+        "encoded": true,
+        "desc": "首次使出招式攻擊成功時，會將領域變成妖怪領域。（妖怪領域會提高幽靈屬性的攻擊的威力。）"
+      },
+      {
+        "cell": 1011641053,
+        "x": 1,
+        "y": -4,
+        "z": 3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "妖怪領域時間延長３",
+        "kind": "passive",
+        "effect": {
+          "id": 19029103,
+          "extends": [
+            {
+              "field": "zone",
+              "key": "ghost",
+              "sec": 30
+            }
+          ],
+          "notes": "延長３ = 階級 3 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。"
       }
     ],
     "luckyExclusive": [
@@ -1142,7 +1315,8 @@
       "被動「給予對手幽靈屬性特殊分類的追加傷害」用 extraDamage 編碼，招式等級 1 的威力依官方效果資料 14010301（Move 9610），每級 +5% 取自 PoMaTools 和 PasioNavi。",
       "拍組招式的「自己的能力提高得越多」以 syncByTotalStages 計算所有能力的升幅；「依對手攻擊降幅威力↑」依官方效果資料 13014101，招式每階 +5%、最多 +30%；「對手陷入畏縮、混亂或束縛時拍組招式威力提升５」+50%、「招式後招式計量槽增加２」30%、「招式後招式次數回復２」30% 都依官方效果資料（16014505、12020102、13060202）。「在寶可夢使出變化招式時增加 4 條計量槽」只算羽毛舞、搖晃舞。",
       "「超完美舞步！」是訓練家招式（Move.user Trainer，不耗計量槽，使用次數 2 次，對象自己）；石盤上掛在它身上的招式後效果依規則用 afterTrainer 加 moveId。搖晃舞的 Move 表屬性為一般（1），羽毛舞為飛行（10），已照表填寫。",
-      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000398，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"
+      "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000398，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。",
+      "石盤 cellId 1011641048–1011641053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;

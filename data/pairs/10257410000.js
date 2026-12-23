@@ -1115,6 +1115,125 @@
         "kind": "power",
         "moveId": 114100,
         "value": 25
+      },
+      {
+        "cell": 1025741048,
+        "x": 0, "y": 2, "z": -2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "特防+20",
+        "kind": "stat",
+        "stat": "spd",
+        "value": 20
+      },
+      {
+        "cell": 1025741049,
+        "x": 0, "y": 4, "z": -4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "對手失敗時賦予物理／特殊增強(１)Ｇ９",
+        "kind": "passive",
+        "effect": {
+          "id": 17076209,
+          "triggers": [
+            {
+              "on": "foeMiss",
+              "do": [
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "phys",
+                  "n": 1
+                },
+                {
+                  "op": "upNext",
+                  "who": "allies",
+                  "cat": "spec",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "notes": "階級 9 = 必定發動。"
+        },
+        "encoded": true,
+        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      },
+      {
+        "cell": 1025741050,
+        "x": -2, "y": 5, "z": -3,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "沙暴時間延長５",
+        "kind": "passive",
+        "effect": {
+          "id": 19021905,
+          "extends": [
+            {
+              "field": "weather",
+              "key": "sandstorm",
+              "sec": 50
+            }
+          ],
+          "notes": "延長５ = 階級 5 × 10 秒。"
+        },
+        "encoded": true,
+        "desc": "天氣變成沙暴的瞬間在場上時，會延長沙暴的持續時間。"
+      },
+      {
+        "cell": 1025741051,
+        "x": 0, "y": -2, "z": 2,
+        "energy": 4,
+        "orbs": 48,
+        "moveLevel": 2,
+        "name": "防禦+20",
+        "kind": "stat",
+        "stat": "def",
+        "value": 20
+      },
+      {
+        "cell": 1025741052,
+        "x": 0, "y": -4, "z": 4,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 4,
+        "name": "無傷上場時挺住",
+        "kind": "passive",
+        "effect": {
+          "id": 17040201,
+          "notes": "在ＨＰ全滿時上場會變成挺住狀態：引擎沒有追蹤挺住狀態，未模擬。"
+        },
+        "encoded": false,
+        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      },
+      {
+        "cell": 1025741053,
+        "x": -2, "y": -3, "z": 5,
+        "energy": 10,
+        "orbs": 120,
+        "moveLevel": 5,
+        "name": "沙暴時威力↑Ｇ２",
+        "kind": "passive",
+        "effect": {
+          "id": 13082602,
+          "power": [
+            {
+              "scope": "move",
+              "who": "allies",
+              "value": 0.2,
+              "cond": {
+                "k": "weather",
+                "key": "sandstorm"
+              }
+            }
+          ],
+          "notes": "等級 2 → +20%（官方效果資料 13082602）；範圍是我方全體拍組的招式。"
+        },
+        "encoded": true,
+        "desc": "當天氣為沙暴時，會提高我方全體拍組的招式的威力。"
       }
     ],
     "luckyExclusive": [
@@ -1214,7 +1333,8 @@
       "「妨害機率提升１」依官方效果資料成功率 ×２，岩崩的畏縮 30% 變 60%。",
       "「麻痺中的對手失敗率提升５」「沙暴時ＨＰ回復１」都和對手行動失敗或 HP 回復有關，未編碼；「解除妨害狀態」「解除異常狀態」「麻痺無效」只在對手的效果打到我方時才有意義，依既有編碼（cureFirst、immune）。",
       "「招式後招式計量槽增加３」（40%）為機率效果，依「有機率的追加效果」設定（預設當作沒發生）；「招式後招式計量槽增加９」是必定發動。",
-      "專屬幸運技能：「首次拍組招式後ＨＰ中回復Ｇ１」為奇巴納（２０２５新春）專用潛能餅乾１（itemId 540000000093，PotentialLot 60109）；「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000534，PotentialLot 707005，三選一；PoMaTools 顯示的塔餅乾 itemId 是 540000000139，這裡以遊戲資料的 PotentialItem 為準）。"
+      "專屬幸運技能：「首次拍組招式後ＨＰ中回復Ｇ１」為奇巴納（２０２５新春）專用潛能餅乾１（itemId 540000000093，PotentialLot 60109）；「被攻擊時ＨＰ回復Ｇ９」「首次上場時物理／特殊增強Ｇ１」「首次上場時拍組招式增強Ｇ３」為塔專用潛能餅乾１（itemId 540000000534，PotentialLot 707005，三選一；PoMaTools 顯示的塔餅乾 itemId 是 540000000139，這裡以遊戲資料的 PotentialItem 為準）。",
+      "石盤 cellId 1025741048–1025741053 這 6 格取自遊戲 2.76（AbilityPanel 的時程 chara_8120_0108_FOREVER，2027-01-08 06:00 UTC 開放）。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
