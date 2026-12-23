@@ -11,7 +11,7 @@ const { pathToFileURL } = require('node:url');
       p.setDefaultTimeout(4000);
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
-      await p.route('https://**', route => route.abort());
+      await p.route('https://**/*', route => route.abort());
       await p.goto(pathToFileURL('index.html').href);
       const click = name => p.getByRole('button', { name, exact: true }).click();
       if (width < 960) await click('行動計算');

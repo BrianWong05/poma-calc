@@ -268,10 +268,12 @@
       enemyStart[p] = { hpPct: challenge ? (p === 'center' || challenge.count === 3 ? 100 : 0) : (f.present === false ? 0 : (f.hpPct ?? 100)), stages: { def: 0, spd: 0 }, status: [] };
     }
     const seed = (Number(ctx.config?.randomSeed) || 0) >>> 0;
-    // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放
+    // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放。
+    // 秒數不看從模擬器帶過來的設定：開場或一筆行動的動畫比場地的持續秒數還長時，領域、天氣、鬥陣會在裡面就結束；無效狀態的設成 0，就不會變成那個狀態
+    const seconds = Object.fromEntries(E.CONFIG_META.filter(m => m.label.includes('秒')).map(m => [m.key, m.def]));
     const st = E.createBattle({
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), ...seconds, animOverrides: {}, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
     // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
     // 上限不看從模擬器帶過來的「計量槽上限」設定：這一頁看不到也改不了它
@@ -382,7 +384,7 @@
         const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true });
         still();
         // 對手的招式不算我方傷害；防禦狀態的反擊（絕冰雪崩）記在 res.extra，算進總傷害
-        steps.push({ action: a, unit: null, foe, all, alive, opts, opt, foeMoveTypes, foeMovePhys, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, extra: readExtra(res), dmg: res.dmg, mega: false, tera: false,
+        steps.push({ action: a, unit: null, foe, foeAct: res.foeActs[0], all, alive, opts, opt, foeMoveTypes, foeMovePhys, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, extra: readExtra(res), dmg: res.dmg, mega: false, tera: false,
           warn: [...(a.key && opt.key !== a.key ? [`這時沒有「${a.key}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls });
         continue;
       }
@@ -463,13 +465,13 @@
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
       // 這時的天氣讓它必中（下雨時的打雷、枯葉風暴這類 sureHitIf）：和對手的招式一樣，不給勾「沒命中」
       if (opt?.canMiss && E.sureHitNow(st, u, opt.move)) opt = { ...opt, canMiss: false };
-      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
+      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
       still();
       const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         repick, lost: lostText, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
         // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
-        redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
+        redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: E.snapshot(st), fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, missed: !!res.missed, charging: !!res.charging, protecting: !!res.protectEntry });
     }
     st.cfg.critAssume = critDefault;
 

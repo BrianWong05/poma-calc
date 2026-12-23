@@ -411,6 +411,7 @@ t('禁止替換、無法閃避：開場和逐筆都能設，規則「異常／�
   assert.ok(r.steps[1].warn.includes('大岩蛇無法閃避：「沒命中」對它不算，照樣命中'), r.steps[1].warn.join('｜'));
   const actor = one({ rules: [], actions: [{ ...punch, actor: { restrained: true } }, punch, punch, punch, punch, punch] });
   assert.deepStrictEqual(actor.steps.map(s => s.beforeActor.states), [[], ['restrained'], ['restrained'], ['restrained'], ['restrained'], []]);
+  assert.deepStrictEqual(actor.steps.map(s => s.after.units[1].states), [['restrained'], ['restrained'], ['restrained'], ['restrained'], [], []]);   // 狀態時間軸照這個列
 });
 
 t('計量槽加速可在開場設定、逐招解除或重新開啟', () => {
@@ -933,6 +934,13 @@ t('揮指：可以改物理、特殊兩種下次增強和下次效果絕佳，�
   assert.strictEqual(run('skip', { phys: 5, spec: 5, seNext: true }).dmg, 0);
 });
 
+t('揮指：沒有「沒命中」可以勾，換招式前留下的勾選不算', () => {
+  const look = (key, miss) => { const s = soloRun('10106400000', [{ slot: 0, key, miss }], { rules: [], config: { randomAssume: 'best' } }).steps[0]; return [s.opt.canMiss, s.missed, s.dmg]; };
+  const [, , dmg] = look('m118', false);
+  assert.ok(dmg > 0);
+  assert.deepStrictEqual([look('m118', true), look('m19', true)], [[false, false, dmg], [true, true, 0]]);   // 小菊兒（2023春季）的揮指、飛翔
+});
+
 t('克拉拉：毒辣辣臂貝武器可以改兩種下次增強，改了之後分類跟著變', () => {
   const run = boosts => soloRun('10272000000', [{ slot: 0, key: 'm6066', boosts }], { rules: [] }).steps[0];
   const cat = s => s.opt.move.cat, up = { phys: 0, spec: 0 };
@@ -1265,6 +1273,15 @@ t('對手行動：我方的異常狀態妨害賦予無效狀態不會因為對�
   assert.deepStrictEqual([last([foe]), last([{ slot: 0, key: 'm12160' }, foe, foe])], [[false, ['flinch']], [true, []]]);
 });
 
+t('對手行動：我方場地的異常狀態防禦、異常狀態反彈狀態不會因為前面的行動而結束', () => {
+  const heat = { slot: 0, foe: 'center', key: '熱風' };   // 夏伯：我方全體灼傷（當作發生）
+  const burned = (id, acts) => runWith(id, acts, { leader: 'blaine', team: [{ pairId: id }, { pairId: KORRINA }, null], config: { chanceAssume: 'apply' } }).steps.at(-1).after.units.slice(0, 2).map(u => u.status.map(s => s.k));
+  for (const [id, key] of [['10178000000', 'm11780'], ['10246000000', 'm12460']]) {   // 莉拉（防禦）、彼特（反彈）
+    assert.deepStrictEqual(burned(id, [heat]), [['burn'], ['burn']], id);
+    assert.deepStrictEqual(burned(id, [{ slot: 0, key }, ...Array(3).fill({ slot: 1, key: 'm6185', target: 'center' }), heat, heat]), [[], []], id);   // 時間會走的話，第二次熱風時已經超過狀態的 50 秒
+  }
+});
+
 t('對手行動可以勾沒命中：發動「對手攻擊失敗時」的效果；必中的招式、拍組招式、訓練家招式不給勾', () => {
   const id = '10318000000', kick = { slot: 0, key: 'm' + require(`../data/pairs/${id}.js`).moves.find(m => m.cat === 'phys' && m.group === 'move').id, target: 'center' };   // 克拉韋爾：下次物理招式威力增強 +2
   const grid = [require(`../data/pairs/${id}.js`).grid.find(c => c.name === '對手失敗時賦予物理增強(２)９').cell], foe = { slot: 0, foe: 'left', key: '咬住' };
@@ -1521,6 +1538,29 @@ t('改打別隻：選的對手不在場或已經倒下時說出實際打的那�
   const drawn = spin({ randomAssume: 'roll' }).map(s => [Object.keys(s.hits).length, s.redirect?.to]);
   assert.ok(drawn.some(([n]) => n === 2) && drawn.some(([n]) => n === 1));
   for (const [n, to] of drawn) assert.strictEqual(to, n === 1 ? 'left' : undefined);
+});
+
+t('時間不走：每一筆之後列出的狀態，和下一筆出招前的一樣（一筆行動超過 16 秒，對手的畏縮也不會列成解除）', () => {
+  const id = '10019900000', team = [{ pairId: id }, { pairId: BEA }, { pairId: KORRINA }];   // 小悠（冠軍）的斷崖之劍・紅：畏縮；可爾妮的波導彈・神氣：約 20 秒
+  const { steps } = runWith(id, [{ slot: 0, key: 'm6109', target: 'center' }, { slot: 2, key: 'm6185', target: 'center' }, { slot: 1, key: CROSS }], { team });
+  assert.deepStrictEqual(steps.slice(1).map(s => s.beforeFoes.center.status), [['flinch'], ['flinch']]);
+  assert.deepStrictEqual(steps.map(s => s.after.enemies.center.status), [['flinch'], ['flinch'], ['flinch']]);
+});
+
+t('時間不走：秒數設定照預設，不看從模擬器帶過來的（這一頁看不到也改不了）', () => {
+  // 青木、竹蘭（2025夏季）、吉娜石盤全開：開場觸發 10 個被動，提示調長的話，吉娜的冰領域在開場就結束；自訂 60 秒的招式也一樣
+  const trio = ['10304000000', '10091400000', '10187000000'], pairs = Object.fromEntries(trio.map(id => [id, require(`../data/pairs/${id}.js`)]));
+  const team = trio.map(id => ({ pairId: id, sa: 5, grid: pairs[id].grid.map(c => c.cell) })), acts = ['m11870', 'm6088'].map(key => ({ slot: 2, key }));   // Au revoir！再會！、冰凍之風・麗冰
+  const look = config => runWith(trio[2], acts, { pairs, team, config }).steps.map(s => [s.beforeField.zone, s.dmg]);
+  const plain = look({}), seconds = E.CONFIG_META.filter(m => m.label.includes('秒'));
+  assert.deepStrictEqual([plain.map(([zone]) => zone), seconds.length > 15], [['ice', 'ice'], true]);
+  for (const config of [...seconds.flatMap(m => [{ [m.key]: m.min }, { [m.key]: m.max }]), { animOverrides: { '10187000000:11870': 60 } }]) assert.deepStrictEqual(look(config), plain, JSON.stringify(config));
+  // 多半的設定單獨改看不出差別，所以也看實際交給引擎的設定：每一項都要是預設值
+  const create = E.createBattle; let given;
+  E.createBattle = o => create(given = o);
+  try { look({ ...Object.fromEntries(seconds.map(m => [m.key, m.max])), animOverrides: { '10187000000:11870': 60 } }); } finally { E.createBattle = create; }
+  assert.deepStrictEqual([seconds.map(m => given.config[m.key]), given.config.animOverrides], [seconds.map(m => m.def), {}]);
+  assert.strictEqual(runWith('10216000000', [{ slot: 0, key: 'm12160' }], { config: { nullSec: 0 } }).steps[0].after.units[0].nullified, true);   // 水京：0 秒的話不會變成無效狀態
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
       const errors = [];
       const open = async () => {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-        await ctx.route('https://**', route => route.abort());
+        await ctx.route('https://**/*', route => route.abort());
         const p = await ctx.newPage();
         p.setDefaultTimeout(6000);
         p.on('pageerror', e => errors.push(e.message));
@@ -69,6 +69,28 @@ const server = http.createServer((req, res) => {
       });
       assert.ok(sizes[0] > sizes[1] + 5000, 'portraits drawn: ' + sizes);
       assert.equal(await p.locator('#share-menu').getByText('A/B 比較圖片').count(), 0);
+
+      // A foe action names whom it hits: everyone, nobody, or the first pair still standing when the chosen one has fainted.
+      // A foe that did nothing (nobody left to hit, or not on the field) names nobody, and a move that a guard blocked did not miss.
+      // Our own action says what the engine did, not what is ticked: missed when at least one foe really evaded it, critical when some hit was.
+      const [foeNotes, ownNotes] = await p.evaluate(() => {
+        const team = ['10116410000', '10336000000', '10202000000'].map(blankSlot);
+        const faint = slot => ({ slot, key: M.FAINT.key }), miss = { miss: true }, noEvade = { noEvade: true }, crit = { crit: '1' };
+        const note = (key, more, before = [], foes = {}) => {
+          const plan = { ...S, leader: 'blue', rules: [], team, foes, actions: [...before, { slot: 1, foe: 'center', key, ...more }] };
+          return resultSummary(plan, runPlan(plan)).steps.at(-1).note;
+        };
+        const own = (slot, key, more, foes) => note(key, { foe: undefined, slot, ...more }, [], foes);
+        return [
+          [note('惡之波動'), note('岩崩'), note('力量強化Ｇ'), note('拍組惡之衝擊'), note('拍組惡之衝擊', { all: false }), note('惡之波動', {}, [faint(1)]),
+            note('惡之波動', miss), note('惡之波動', miss, [{ slot: 1, key: 'm623' }]), note('岩崩', miss, [0, 1, 2].map(faint)), note('岩崩', miss, [], { center: { present: false } })],
+          [...[{}, { center: noEvade }, { left: noEvade, center: noEvade, right: noEvade }].map(foes => own(2, 'm298', miss, foes)),
+            own(2, 'm330', {}), own(2, 'm330', crit), own(2, 'm330', { ...crit, ...miss }), own(2, 'm330', { actor: { crit: 3 } }), own(2, 'sync', crit), own(0, 'm297', crit), own(0, 'm297', {})],
+        ];
+      });
+      assert.deepEqual(foeNotes, ['打我方中央', '打我方全體', '', '打我方全體', '打我方中央', '打我方左', '打我方中央・沒命中', '打我方中央', '', '班基拉斯不在場上，不能行動']);
+      assert.deepEqual(ownNotes, ['沒命中', '沒命中・班基拉斯無法閃避：「沒命中」對它不算，照樣命中', '班基拉斯、月亮伊布、狃拉無法閃避：「沒命中」對它不算，照樣命中',
+        '打左、中央、右', '打左、中央、右・擊中要害', '打左、中央、右・沒命中', '打左、中央、右・擊中要害', '打左、中央、右・拍組倒數還剩 8，這時還不能使出拍組招式', '擊中要害・含追加傷害', '含追加傷害']);
 
       // A/B image: plan B adds one more action.
       await click(p, 'A/B 比較');

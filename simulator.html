@@ -171,9 +171,9 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .composer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .composer .col { display: grid; gap: 5px; align-content: start; min-width: 0; }
 .composer .col h4 { margin: 0; font-size: 13px; color: var(--teal-deep); }
-.mv { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 0; border-radius: 9px; padding: 6px 9px; cursor: pointer; text-align: left; box-shadow: 0 1px 2px rgba(34, 49, 58, .18); font-weight: 700; font-size: 13px; background: #e8eef0; color: #1f2326; min-width: 0; }
+.mv { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1px 6px; border: 0; border-radius: 9px; padding: 6px 9px; cursor: pointer; text-align: left; box-shadow: 0 1px 2px rgba(34, 49, 58, .18); font-weight: 700; font-size: 13px; background: #e8eef0; color: #1f2326; min-width: 0; }
 .mv span.n { min-width: 0; overflow-wrap: anywhere; }
-.mv small { font-weight: 400; font-size: 11px; opacity: .85; white-space: nowrap; }
+.mv small { font-weight: 400; font-size: 11px; opacity: .85; }
 .mv.no { opacity: .55; }
 .mv.sync { background: #f3d36b; }
 .mv.max { background: #e7a3b8; }
@@ -213,7 +213,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .hud .gauge i { width: 16px; height: 12px; background: rgba(255, 255, 255, .25); }
 .hud .gauge i.on { background: #7cc8ff; }
 .hud .gauge i.part { background: linear-gradient(90deg, #7cc8ff var(--p), rgba(255, 255, 255, .25) var(--p)); }
-.hud .fx { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-self: center; }
+.hud .fx { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
 .hud .fx .chip { background: rgba(255, 255, 255, .9); color: var(--ink); border-color: transparent; }
 .foes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .foe2 { position: relative; border: 2px solid rgba(255, 255, 255, .35); border-radius: 12px; background: rgba(255, 255, 255, .94); color: var(--ink); padding: 8px 10px; min-width: 0; display: grid; gap: 4px; cursor: pointer; text-align: left; font: inherit; }
@@ -243,7 +243,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .ally h4 small { font-weight: 400; color: var(--muted); font-size: 11.5px; }
 .ally .st { font-size: 11.5px; color: var(--teal-deep); min-height: 1em; }
 .ally .mv { width: 100%; padding: 7px 10px; font-size: 13.5px; display: grid; gap: 1px; justify-items: start; text-align: left; }
-.ally .mv small { white-space: normal; font-size: 11.5px; }
+.ally .mv small { font-size: 11.5px; }
 .ally .mv:disabled { opacity: .45; cursor: not-allowed; }
 .ally .mv.sync.ready { box-shadow: 0 0 0 3px var(--gold-glow), 0 1px 2px rgba(34, 49, 58, .18); }
 .pick { display: grid; gap: 4px; background: var(--panel); border-radius: 8px; padding: 6px; font-size: 12.5px; }
@@ -253,7 +253,6 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 @media (max-width: 760px) {
   .allies { grid-template-columns: minmax(0, 1fr); }
   .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hud .fx { grid-column: 1 / -1; justify-content: flex-start; }
   .foes { gap: 6px; }
   .foe2 { padding: 6px; }
   .foe2 .nm { font-size: 13.5px; }
@@ -325,6 +324,7 @@ const E = window.GymEngine, G = window.GYM5, PAIRS = window.PAIRS || {};
 const TYPE_COLOR = { normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', electric: '#e5c531', grass: '#7ac74c', ice: '#96d9d6', fighting: '#c22e28', poison: '#a33ea1', ground: '#e2bf65', flying: '#a98ff3', psychic: '#f95587', bug: '#a6b91a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#b7b7ce', fairy: '#d685ad' };
 const POS_ZH = { left: '左', center: '中央', right: '右' };
 const SLOT_ZH = ['左', '中', '右'];
+const WEATHER_ZH = { sunny: '晴天', rain: '下雨', sandstorm: '沙暴', hail: '冰雹' };
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = (a, b) => b ? (a / b * 100) : 0;
 const clock = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, '0')}`; };
@@ -550,7 +550,7 @@ function stateBar(state, snap) {
     h('span', null, '氣魄 ', h('b', null, snap.syncBuff)),
     f.zone ? h('span', { class: 'chip gold' }, `${f.zone.ex ? 'ＥＸ' : ''}${E.TYPE_ZH[f.zone.type]}領域`) : null,
     Object.values(f.circles || {}).map(c => h('span', { class: 'chip gold' }, `${c.name}（${c.level}）`)),
-    f.weather ? h('span', { class: 'chip' }, f.weather.key === 'sunny' ? '晴天' : f.weather.key) : null,
+    f.weather ? h('span', { class: 'chip' }, `${f.weather.ex ? 'ＥＸ' : ''}${WEATHER_ZH[f.weather.key]}`) : null,
     f.oppPhysDR ? h('span', { class: 'chip warn' }, '對手減輕物理') : null,
     f.oppSpecDR ? h('span', { class: 'chip warn' }, '對手減輕特殊') : null,
     snap.units.map((u, i) => u && units[i] ? h('span', null, h('b', null, units[i].name), '：',
@@ -708,7 +708,7 @@ function renderPlay(P) {
     h('div', { class: 'fx' },
       f.zone ? h('span', { class: 'chip' }, `${f.zone.ex ? 'ＥＸ' : ''}${E.TYPE_ZH[f.zone.type]}領域`) : null,
       Object.values(f.circles || {}).map(c => h('span', { class: 'chip' }, `${c.name}（${c.level}）`)),
-      f.weather ? h('span', { class: 'chip' }, f.weather.key === 'sunny' ? '晴天' : f.weather.key === 'rain' ? '下雨' : f.weather.key) : null,
+      f.weather ? h('span', { class: 'chip' }, `${f.weather.ex ? 'ＥＸ' : ''}${WEATHER_ZH[f.weather.key]}`) : null,
       f.gaugeAccel ? h('span', { class: 'chip' }, h('img', { src: 'data/status/gauge-acceleration.png', alt: '' }), '計量槽加速') : null,
       f.oppPhysDR ? h('span', { class: 'chip' }, '對手減輕物理') : null,
       f.oppSpecDR ? h('span', { class: 'chip' }, '對手減輕特殊') : null));

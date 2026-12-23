@@ -3243,6 +3243,7 @@ t('隨機異常狀態：當作最有利時跳過對手免疫的，照隊伍條�
   const kinds = extra => Object.keys(rndAct([ef].concat(extra || [])).e.status);
   assert.deepStrictEqual(kinds(), ['paralysis']);
   assert.deepStrictEqual(kinds([{ name: '對手冰凍時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatusKind', kind: 'freeze' } }] }]), ['freeze']);
+  assert.deepStrictEqual(kinds([{ name: '自己冰凍時', power: [{ scope: 'move', value: 0.1, cond: { k: 'selfStatusKind', kind: 'freeze' } }] }]), ['paralysis']);   // 看自己的條件和對手無關
 });
 
 t('隨機物理或特殊增強：當作最有利時照隊伍主力', () => {
@@ -11121,6 +11122,67 @@ t('古茲馬（鎧甲）「命中率提升無效」：命中率不會提高，�
   assert.deepStrictEqual([own([]), own(cellsOf('10125400000', '命中率提升無效'))], [2, 0]);
   const tile = realPair('10125400000').grid.find(c => c.cell === 1012540038);
   assert.deepStrictEqual([tile.effect.noRaise, tile.encoded], [['acc'], true]);
+});
+
+t('美極套裝小銀「命中時閃避率提升９」：連續攻擊的每一擊各提高一次，青木（度假服）也算 3 次', () => {
+  const SILVER = '10133100000', MATE = '10304400000';   // 青木（度假服）「我方能力↑時賦予拍組招式增強(１)9」：每提高一次，下次拍組招式威力增強 +1
+  const run = moveId => {
+    const st = squad([SILVER, MATE], { grid: cellsOf(SILVER, '命中時閃避率提升９') }), u = st.units[0], was = u.upNext.sync;
+    u.open[moveId] = true;
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return [u.stages.eva, u.upNext.sync - was];
+  };
+  assert.deepStrictEqual([813, 6022].map(run), [[3, 3], [3, 3]]);   // 三旋擊、三旋擊・碎
+});
+
+t('「則提高Ｎ階段」取代前面較小的階數，「發揮Ｎ次」每次各提高一次：青木（度假服）照次數算', () => {
+  const run = (id, moveId, prep, config) => {
+    const st = squad([id, '10304400000']), u = st.units[0], was = { ...u.stages }, boost = u.upNext.sync;
+    Object.assign(st.field, { zone: null, weather: null });
+    Object.assign(st.cfg, config);
+    prep?.(st, u);
+    E.act(st, { slot: 0, kind: 'move', moveId, target: 'center' });
+    return [Object.keys(was).map(k => u.stages[k] - was[k]).filter(n => n > 0), u.upNext.sync - boost];
+  };
+  const sand = st => { st.field.weather = { key: 'sandstorm', until: Infinity }; };
+  for (const [id, moveId, on, normal, more] of [
+    ['10091100000', 10919, inZone('fighting'), [[4, 4], 2], [[6, 6], 2]],   // 美極套裝竹蘭（異裝２）：防禦、特防
+    ['10311000000', 13110, inZone('normal'), [[3, 3], 2], [[6, 6], 2]],   // 阿米：防禦、特防
+    ['10091000000', 10910, sand, [[1, 1], 1], [[2, 2], 1]],   // 竹蘭：速度、擊中要害率（不算能力提高）
+    ['10002400000', 10024, (st, u) => ail(u, 'sleep'), [[1, 1], 2], [[2, 2], 2]],   // 琴音（2020夏季）：攻擊、特攻
+    ['10020400000', 10204, (st, u) => ail(u, 'poison'), [[2, 2], 1], [[6, 2], 1]],   // 鬥也（2020秋季）：速度、擊中要害率
+  ]) assert.deepStrictEqual([run(id, moveId), run(id, moveId, on)], [normal, more], id);
+  // 琴音的招式計量槽「增加２條…則增加４條」、美極套裝葉子的拍組倒數「減少１次…超級妙蛙花時會減少２次」也是取代，各記一次
+  const log = (id, moveId, word, prep) => { const st = squad([id]); st.syncCd = 7; prep?.(st, st.units[0]); return trainerMove(st, moveId).events.filter(x => x.startsWith(word)); };
+  assert.deepStrictEqual([undefined, (st, u) => ail(u, 'sleep')].map(prep => log('10002400000', 10024, '計量槽', prep)), [['計量槽+2'], ['計量槽+4']]);
+  assert.deepStrictEqual([undefined, E.megaEvolve].map(prep => log('10017100000', 10171, '拍組倒數', prep)), [['拍組倒數 7→6'], ['拍組倒數 7→5']]);
+  // 水蓮（2026新春）的太晶爆發・青金：發揮 5 次，一次 1 階
+  for (const randomAssume of ['best', 'roll']) {
+    const [up, boost] = run('10160400000', 4049, null, { randomAssume });
+    assert.deepStrictEqual([up.reduce((a, b) => a + b, 0), boost], [5, 5], randomAssume);
+  }
+});
+
+t('snapshot：我方的禁止替換和對手一樣列在 states，解除後就沒有', () => {
+  const ARVEN = '10317000000', st = squad([ARVEN]), u = st.units[0];   // 派帕「重振旗鼓之緊咬不放」：對手和自己都變成禁止替換
+  u.hasUsedMove = true;
+  const states = () => { const s = E.act(st, { slot: 0, kind: 'move', moveId: 6072, target: 'center' }).after; return [s.units[0].states, s.enemies.center.states]; };
+  assert.deepStrictEqual(E.snapshot(st).units[0].states, []);
+  assert.deepStrictEqual(states(), [['restrained'], ['restrained']]);
+  u.states.restrained.acts = 0;
+  assert.deepStrictEqual(E.snapshot(st).units[0].states, []);
+});
+
+t('對手的異常／妨害解除後，無效化的秒數照設定，從解除的那一刻算起', () => {
+  for (const nullSec of [48, 20]) {
+    const st = squad(['10090000000']), e = st.enemies.center, end = st.t + 1;
+    st.cfg.nullSec = nullSec;
+    e.status.flinch = { until: end, acts: Infinity };
+    st.t += 5;
+    trainerMove(st, realPair('10090000000').moves.find(m => m.group === 'trainer').id);
+    assert.strictEqual(e.nullUntil, end + nullSec);
+    assert.deepStrictEqual([end + nullSec - 0.1, end + nullSec].map(t => { st.t = t; return E.snapshot(st).enemies.center.nullified; }), [true, false]);
+  }
 });
 
 // ── v2.76.0 新增的拍組：數字照遊戲說明和官方效果資料手算 ──

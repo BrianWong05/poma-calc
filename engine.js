@@ -809,7 +809,7 @@
         if (inCond && x === 'targetFlinched' && 'flinch' in count) count.flinch++;
         return;
       }
-      if (inCond && x.k !== 'inflictedOnTarget' && x.kind in count) count[x.kind]++;
+      if (inCond && x.k !== 'inflictedOnTarget' && x.k !== 'selfStatusKind' && x.kind in count) count[x.kind]++;
       for (const k in x.powerByTargetStatus || {}) if (k in count) count[k]++;
     });
     const order = ['confusion', 'flinch', 'trap'].filter(k => kinds.includes(k)).concat(kinds.filter(k => !INTERFERENCE.includes(k)));
@@ -875,13 +875,13 @@
       }
       return;
     }
-    const n = effN(state, ef, actor, ctx) * (times || 1);
+    const n = effN(state, ef, actor, ctx);
     if (n <= 0) { note(state, `${src}${NONE}`); return; }
     const raise = (stat, units, c, extra, name) => {
       if (!randomStat.includes(stat)) { note(state, `${src}${NONE}`); return; }
       if (units.every(u => u.stages[stat] >= 6)) { note(state, `${src}${name}${STAT_ZH[stat]}已經 +6，${NONE}`); return; }
       note(state, `${src}隨機抽選，當作抽到${STAT_ZH[stat]}`);
-      applyEffects(state, actor, [{ ...rest, ...extra, stat, n, skipCapped: true }], c);
+      applyEffects(state, actor, Array(times || 1).fill({ ...rest, ...extra, stat, n, skipCapped: true }), c);   // 「發揮Ｎ次」：每次各算一次能力提高（allyStatUp）
     };
     if (ef.who === 'self' || sameStat) {
       raise(ef.who === 'self' ? ownAttackStat(actor) : mainAttackStat(mainAttacker(state)), unitsFor(state, actor, ef.who, ctx), ctx, {}, '');
@@ -951,7 +951,7 @@
       const count = {};
       for (const x of drawn) count[x] = (count[x] || 0) + 1;
       for (const [stat, m] of Object.entries(count)) {
-        applyEffects(state, actor, [{ ...rest, who, stat, n: n * m }], c);
+        applyEffects(state, actor, foes ? [{ ...rest, who, stat, n: n * m }] : Array(m).fill({ ...rest, who, stat, n }), c);   // 我方的每次各算一次能力提高（allyStatUp）
       }
     }
   }
@@ -2496,6 +2496,7 @@
     const canMiss = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
     const missedAt = p => canMiss && !noEvade(p);
     const missed = canMiss && tg.every(missedAt);   // 整招都沒命中
+    res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
     if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 指定沒命中時也記下命中率（res.acc），計算頁要寫在「沒命中」旁邊
     if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !sureHit && !(tg.length > 0 && tg.every(noEvade))) {
@@ -3075,7 +3076,7 @@
       field: deep(state.field),
       units: state.units.map(u => u && { ko: u.ko, stages: { ...u.stages }, upNext: { ...u.upNext }, critNext: u.critNext, seNext: u.seNext, freeNext: u.freeNext, mega: u.mega,
         status: usLive(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })),
-        nullified: u.nullUntil > state.t }),
+        states: liveStates(u, state.t), nullified: u.nullUntil > state.t }),
       enemies: Object.fromEntries(Object.entries(state.enemies).map(([k, e]) => [k, {
         hp: e.hp, ko: e.ko, stages: { ...e.stages }, rebuff: { ...e.rebuff },
         status: liveStatus(e, state.t), states: liveStates(e, state.t),

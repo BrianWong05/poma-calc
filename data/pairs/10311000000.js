@@ -168,19 +168,21 @@
             "op": "stat",
             "who": "allies",
             "stat": "def",
-            "n": 3
+            "n": 3,
+            "if": { "k": "not", "of": { "k": "zone", "type": "normal" } }
           },
           {
             "op": "stat",
             "who": "allies",
             "stat": "spd",
-            "n": 3
+            "n": 3,
+            "if": { "k": "not", "of": { "k": "zone", "type": "normal" } }
           },
           {
             "op": "stat",
             "who": "allies",
             "stat": "def",
-            "n": 3,
+            "n": 6,
             "if": {
               "k": "zone",
               "type": "normal"
@@ -190,7 +192,7 @@
             "op": "stat",
             "who": "allies",
             "stat": "spd",
-            "n": 3,
+            "n": 6,
             "if": {
               "k": "zone",
               "type": "normal"
