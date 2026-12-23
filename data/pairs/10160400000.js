@@ -855,8 +855,8 @@
         "kind": "passive",
         "name": "依能力升幅威力↑Ｇ",
         "effect": {
-          "power": [{ "scope": "move", "perTotalStage": 0.01, "cap": 0.3, "who": "allies" }],
-          "notes": "每階 +1%、上限 +30%：依官方效果資料 13085001（所有能力階數加總 × 1%；PoMaTools 相同）。看這個被動持有者自己提升的能力階數（降低的不算），加成給我方全體的寶可夢招式。"
+          "power": [{ "scope": "move", "perTotalStage": 0.01, "includeCrit": true, "cap": 0.3, "who": "allies" }],
+          "notes": "每階 +1%、上限 +30%：依官方效果資料 13085001（所有能力階數加總 × 1%；PoMaTools 相同）。擊中要害率也算：13085001 和 13015701、16012401 一樣是看自己的全部能力，PoMaTools 和 PasioNavi 也都算。看這個被動持有者自己提升的能力階數（降低的不算），加成給我方全體的寶可夢招式。"
         },
         "encoded": true,
         "desc": "自己的能力提高得越多，我方全體拍組的招式的威力就提高得越多。（威力最多可提升３０％）"

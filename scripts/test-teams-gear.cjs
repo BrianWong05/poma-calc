@@ -1,0 +1,234 @@
+// Run from the repository root with Playwright and Chrome installed.
+// Uses isolated browser contexts, never the user's saved calculator data.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    for (const width of [390, 1440]) {
+      const phone = width < 960;
+      const p = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone });
+      const errors = [];
+      p.on('pageerror', (e) => {
+        errors.push(e.message);
+        console.log(e.message);
+      });
+      p.setDefaultTimeout(4000);
+      await p.route('https://**', (r) => r.abort());
+      const go = (file) => p.goto(pathToFileURL(file + '.html').href);
+      const click = (name) => p.getByRole('button', { name, exact: true }).click();
+      const fk = (key) => p.locator(`[data-fk="${key}"]`);
+      const focused = () => p.evaluate(() => document.activeElement.dataset.fk || document.activeElement.id || document.activeElement.tagName);
+      const focus = (key) => p.waitForFunction((key) => document.activeElement.dataset.fk === key, key);
+      const settled = () => p.waitForFunction(() => !redrawDue);
+      // 前一個欄位打完、重畫好了才開始打下一個
+      const type = async (target, text) => {
+        await target.focus();
+        await settled();
+        await target.fill(text);
+      };
+      // 手機用手指點；電腦按下和放開之間隔一下，和真的滑鼠一樣
+      const press = async (target) => {
+        await target.scrollIntoViewIfNeeded();
+        if (phone) return target.tap();
+        const b = await target.boundingBox();
+        await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        await p.mouse.down();
+        await p.waitForTimeout(60);
+        await p.mouse.up();
+      };
+      const slot = (pairId, more) => ({ pairId, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: false, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [], ...more });
+      const team = [slot('10356000000'), slot('10090000000'), slot('10000100000')];
+
+      // ── 我的隊伍：打完數字後的第一下就有作用 ──
+      await go('index');
+      await p.evaluate((team) => {
+        localStorage.clear();
+        localStorage.setItem('gym5-calc-v1', JSON.stringify({ team }));
+        localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'a', name: '甲', team }, { id: 'b', name: '乙', team }]));
+      }, team);
+      await go('teams');
+      const saved = (want) => p.waitForFunction((want) => {
+        const t = JSON.parse(localStorage.getItem('gym5-calc-teams-v1')).find((x) => x.id === 'a');
+        return Object.entries(want).every(([k, v]) => (k === 'name' ? t.name : t.team[0][k]) === v);
+      }, want);
+      const level = fk('ed:0:level');
+      await fk('det:ed:0:build').click();
+      await type(level, '150');
+      await press(fk('ed:0:ex6'));
+      await saved({ level: 150, ex6: false });
+      await type(level, '145');
+      await press(fk('det:ed:0:grid'));
+      await type(fk('ed:0:budget'), '40');
+      await press(fk('ed:0:budget:+'));
+      await saved({ level: 145, gridBudget: 41 });
+      await type(level, '140');
+      await press(p.locator('.pair-trigger').first());
+      await saved({ level: 140 });
+      assert.equal(await p.locator('.pair-dialog').first().isVisible(), true);
+      await p.waitForTimeout(400);
+      assert.equal(await p.locator('.pair-dialog').first().isVisible(), true);
+      await click('關閉');
+      // Tab、Shift+Tab 照樣走到下一格、上一格
+      await type(level, '135');
+      await p.keyboard.press('Tab');
+      await focus('ed:0:potential');
+      await type(level, '130');
+      await p.keyboard.press('Shift+Tab');
+      await p.waitForTimeout(100);
+      assert.match(await focused(), /^ed-(move|awakening)-level-0-\d$/);
+      // 重畫之後接著打字：數字欄是換掉整個數字，名稱欄接在原來的位置
+      await type(fk('ed:0:ex:atk'), '11');
+      await p.keyboard.press('Tab');
+      await settled();
+      await p.keyboard.type('7');
+      await p.keyboard.press('Enter');
+      await p.waitForFunction(() => teams[0].team[0].extra.spa === 7 && !redrawDue);
+      await type(level, '128');
+      await fk('ed:name').evaluate((el) => { el.focus(); el.setSelectionRange(1, 1); });
+      await settled();
+      await p.keyboard.type('隊');
+      assert.equal(await fk('ed:name').inputValue(), '甲隊');
+      await p.keyboard.press('Enter');
+      await settled();
+      await type(fk('team:paste'), 'AC');
+      await type(level, '127');
+      await fk('team:paste').evaluate((el) => { el.focus(); el.setSelectionRange(1, 1); });
+      await settled();
+      await p.keyboard.type('B');
+      assert.equal(await fk('team:paste').inputValue(), 'ABC');
+      await type(fk('team:paste'), '');
+      // Safari 拖曳按鈕裡的圖片時只有 dragend，沒有 pointerup
+      await type(level, '126');
+      await fk('ed:0:ex6').evaluate((el) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+      await level.blur();
+      await p.waitForTimeout(50);
+      assert.equal(await p.evaluate(() => redrawDue), true);
+      await fk('ed:0:ex6').evaluate((el) => el.dispatchEvent(new DragEvent('dragend', { bubbles: true })));
+      await settled();
+      // 隊伍名稱也一樣；代碼開著的時候，打完數字直接按「複製」，複製的是新的數字
+      await type(fk('ed:name'), '新名');
+      await press(fk('ed:export'));
+      await fk('ed:copy').waitFor();
+      await saved({ name: '新名' });
+      await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (code) => { window.copied = code; } } }));
+      await type(level, '120');
+      await press(fk('ed:copy'));
+      await p.getByRole('button', { name: '已複製' }).waitFor();
+      assert.equal(await p.evaluate(() => T.parseImport(copied, PAIRS).team[0].level), 120);
+      // 「復原」只退回提示說的那一隊，剛打的數字留著
+      await fk('pick:b').click();
+      await fk('ed:del').click();
+      await type(level, '110');
+      await press(fk('undo'));
+      await p.waitForFunction(() => teams.length === 2);
+      await saved({ level: 110 });
+      assert.deepEqual(await p.evaluate(() => [teams.map((x) => x.id), U.sel, U.done]), [['a', 'b'], 'b', null]);
+      await fk('pick:a').click();
+      await fk('ed:update').click();
+      await saved({ level: 200, ex6: true });
+      await type(level, '190');
+      await press(fk('undo'));
+      await saved({ level: 110, ex6: false });
+      // 直接套用到計算器，帶過去的是新的數字
+      await type(level, '105');
+      await press(fk('ed:use'));
+      await p.waitForURL(/index\.html/);
+      assert.equal(await p.evaluate(() => S.team[0].level), 105);
+
+      // ── 裝備比較 ──
+      await go('gear');
+      const gear = (fn, arg) => p.waitForFunction(fn, arg);
+      await type(fk('duel:0:move'), '10');
+      await press(fk('duel:1:sync'));
+      await gear(() => D.duel.sets[0].move === 10 && JSON.parse(localStorage.getItem('gym5-gear-v1')).duel.sets[0].move === 10);
+      await p.getByText('A 套強').waitFor();
+      await focus('duel:1:sync');
+      await settled();
+      await p.keyboard.type('5');
+      await p.keyboard.press('Enter');
+      await gear(() => D.duel.sets[1].sync === 5 && !redrawDue);
+      // 結果的文字少一行時，按著的按鈕不能跟著頁面變短而移開
+      await p.evaluate(() => { D.duel.sets = [{ main: 60, pin: 0, move: 10, sync: 5 }, { main: 80, pin: 20, move: 0, sync: 0 }]; edit(); });
+      await type(fk('duel:0:sync'), '0');
+      const tall = () => p.evaluate(() => app.firstChild.offsetHeight), height = await tall();
+      await p.evaluate(() => app.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+      await fk('duel:0:sync').blur();
+      assert.equal(await tall(), height);
+      await p.evaluate(() => app.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' })));
+      await settled();
+      if (phone) assert.ok(await tall() < height);
+      // 打完數字打開下拉選單、什麼都沒選：選單不會被換掉，結果已經是新的
+      const same = (part) => p.evaluate((part) => {
+        const now = [...app.querySelectorAll(part)].map((el) => el.textContent);
+        render();
+        return now.length > 0 && now.join() === [...app.querySelectorAll(part)].map((el) => el.textContent).join();
+      }, part);
+      await type(fk('duel:0:move'), '12');
+      const pin = await fk('duel:1:pin').elementHandle();
+      await press(fk('duel:1:pin'));
+      await p.waitForTimeout(100);
+      assert.equal(await pin.evaluate((el) => el.isConnected), true);
+      assert.equal(await same('.duel-out'), true);
+      await p.keyboard.press('Escape');
+      await press(fk('mode:full'));
+      await gear(() => D.mode === 'full' && D.duel.sets[0].move === 12);
+      await fk('det:build:0').click();
+      await type(fk('b:0:level'), '150');
+      await press(fk('b:0:ex6'));
+      await gear(() => D.over.calc[0].level === 150 && D.over.calc[0].ex6 === true);
+      for (const n of [1, 2]) {
+        await fk('add:bracelet').click();
+        await gear((n) => D.gear.bracelet.length === n, n);
+      }
+      const [one, two] = await p.evaluate(() => D.gear.bracelet.map((g) => g.id));
+      // 名稱欄本身的寬度不能撐開裝備卡，不然刪除鈕會跑到畫面外。Safari、Firefox 的預設寬度比 Chrome 寬，用 size 模擬
+      assert.equal(await fk(`g:${one}:name`).evaluate((el) => {
+        el.size = 60;
+        const right = (at) => el.closest(at).getBoundingClientRect().right;
+        return right('.gear') < right('.col');
+      }), true);
+      await type(fk(`g:${one}:name`), '甲');
+      await press(fk(`g:${one}:move`));
+      await settled();
+      await focus(`g:${one}:move`);
+      await type(fk(`g:${one}:move`), '6');
+      const lucky = await fk('b:0:lucky').elementHandle(), hit = await p.locator('.bc .big').first().textContent();
+      await press(fk('b:0:lucky'));
+      await p.waitForTimeout(100);
+      assert.equal(await lucky.evaluate((el) => el.isConnected), true);
+      assert.notEqual(await p.locator('.bc .big').first().textContent(), hit);
+      assert.equal(await same('.bc .big, .bc .combo, .gear .res'), true);
+      await p.keyboard.press('Escape');
+      await type(fk(`g:${one}:move`), '7');
+      await press(fk('add:pin'));
+      await gear(() => D.gear.pin.length === 1 && D.gear.bracelet[0].name === '甲' && D.gear.bracelet[0].move === 7);
+      // 「復原」只退回提示說的那一件、那一格，剛打的數字留著
+      await fk(`g:${two}:del`).click();
+      await type(fk(`g:${one}:move`), '9');
+      await press(fk('undo'));
+      await gear(() => D.gear.bracelet.length === 2 && D.gear.bracelet[0].move === 9 && !U.done);
+      await fk('revert:0').click();
+      await type(fk('b:0:level'), '140');
+      await press(fk('undo'));
+      await gear(() => D.over.calc[0].level === 150);
+      await fk('revert:0').click();
+      await type(fk(`g:${one}:move`), '11');
+      await press(fk('undo'));
+      await gear(() => D.over.calc[0].level === 150 && D.gear.bracelet[0].move === 11);
+      await fk('revert:0').click();
+      await fk('slot:1').click();
+      await fk('det:build:1').click();
+      await type(fk('b:1:level'), '130');
+      await press(fk('undo'));
+      await gear(() => D.over.calc[0].level === 150 && D.over.calc[1].level === 130);
+
+      assert.deepEqual(errors, []);
+      await p.context().close();
+      console.log(width + 'px teams and gear passed');
+    }
+  } finally {
+    await browser.close();
+  }
+})();

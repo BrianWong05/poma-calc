@@ -1210,6 +1210,40 @@ t('對手行動：露璃娜（2021冬季）被物理招式打到變成解凍頭�
   assert.deepStrictEqual([step({}), step({ foeMovePhys: true })].map(s => s.events.some(e => e.includes('變成解凍頭'))), [false, true]);
 });
 
+t('對手行動：米莫莎在碉堡的防禦狀態時，沒有招式資料的模式也可以選物理招式；擋下後對手中毒', () => {
+  const MIMOSA = '10336000000', LEAF = '10017100000';   // 美極套裝葉子的超覺醒被動：對手中毒時威力提升
+  const over = { mode: 'challenge', challenge: { count: 3, weak: 'grass', def: 83, spd: 83 }, team: [{ pairId: MIMOSA, level: 200, moveLevel: 5 }, { pairId: LEAF, level: 200, moveLevel: 5, sa: 5 }, null], pairs: { [LEAF]: require(`../data/pairs/${LEAF}.js`) } };
+  const guard = { slot: 0, key: 'm623' }, foe = { slot: 0, foe: 'left', key: '' }, plant = { slot: 1, key: 'm338', target: 'left' };
+  const run = (...acts) => runWith(MIMOSA, acts, over).steps;
+  // 沒有在防禦、對手的拍組招式（擋不下）：不用選
+  assert.deepStrictEqual([run(foe)[0], run(guard, foe)[1], run(guard, { ...foe, key: '拍組招式' })[1]].map(s => s.foeMovePhys), [false, true, false]);
+  // 廣域防守擋下時沒有這種效果；自己瀕死後不再防禦；道館有招式資料，也不用選。打全體的招式，對準隊友也擋得到
+  assert.deepStrictEqual([
+    run({ slot: 0, key: 'm469' }, { ...foe, all: true })[1],
+    run(guard, { slot: 0, key: 'faint' }, { ...foe, slot: 1 })[2],
+    runWith(MIMOSA, [guard, { ...foe, key: '咬住' }], { team: over.team, pairs: over.pairs }).steps[1],
+    run(guard, { ...foe, slot: 1, all: true })[1],
+  ].map(s => s.foeMovePhys), [false, false, false, true]);
+  const after = foeMovePhys => { const s = run(guard, { ...foe, foeMovePhys }, plant); return [s[1].after.enemies.left.status, s[2].dmg]; };
+  const [spec, phys] = [after(undefined), after(true)];
+  assert.deepStrictEqual([spec[0], phys[0]], [[], ['poison']]);
+  assert.ok(phys[1] > spec[1], `${phys[1]} > ${spec[1]}`);
+});
+
+t('開場就超級進化、太晶化或輸入 HP：場地和對手的預設值是效果發動之後的，也可以再手動改掉', () => {
+  const CAITLIN = '10095400000', MAY = '10126500000', JULIANA = '10287400000';
+  const start = (id, sw, over) => runWith(id, [], { allies: [{ [sw]: true }], ...over });
+  // 嘉德麗雅（2021秋季）的首次上場時減輕場地物理＆特殊傷害
+  const caitlin = [{}, { physDR: false }].map(field => start(CAITLIN, 'mega', { field }));
+  assert.deepStrictEqual(caitlin.map(r => [r.base.physDR, r.base.specDR, r.opening.field.physDR]), [[true, true, true], [true, true, false]]);
+  // 小遙（2022週年慶）的上場時特防下降Ｇ１再發動一次；小青（2026週年慶）太晶化後變成一般領域
+  const may = (sw, foes) => start(MAY, sw, { slot: { grid: [1012650052] }, foes }).base.foes.center.spd;
+  assert.deepStrictEqual([may(''), may('mega'), may('mega', { center: { spd: 0 } })], [-1, -2, -2]);
+  assert.deepStrictEqual(['', 'tera'].map(sw => start(JULIANA, sw).base.zone), ['none', 'normal']);
+  // 賽寶利的首次ＨＰ減半時變成冰雹
+  assert.deepStrictEqual([100, 40].map(hpPct => runWith('10273000000', [], { slot: { grid: [1027300028] }, allies: [{ hpPct }] }).base.weather), ['none', 'hail']);
+});
+
 t('對手行動：提高速度、防禦的效果會讓看這些能力的招式傷害提高', () => {
   const bite = { slot: 1, foe: 'left', key: '咬住' }, dmg = (mate, key, giver, hits) => runWith(mate, [...Array(hits).fill(bite), { slot: 0, key, target: 'center' }], { team: [{ pairId: mate, level: 200, moveLevel: 5 }, { pairId: giver }, null], pairs: { [giver]: require(`../data/pairs/${giver}.js`) } }).steps.at(-1).dmg;
   assert.ok(dmg('10225000000', 'sync', '10057000001', 3) > dmg('10225000000', 'sync', '10057000001', 0) * 1.4);   // 夥星＋希巴
@@ -1428,6 +1462,59 @@ t('挑戰模式的對手 HP 沒有上限，當作 HP 全滿：鹽水不加倍，
   assert.match(lines(...BRINE, half)['招式條件'], /對手 HP 一半以下 ×2/);
   assert.match(lines(...CRUSH, challenge)['招式條件'], /對手剩餘 HP 100% ×1$/);
   assert.match(lines(...CRUSH, half)['招式條件'], /對手剩餘 HP 50% ×0\.7$/);
+});
+
+t('換了拍組：行動記的是別組的招式時說出原本的名稱、標成要重選；自己的招式這時不能用的不算', () => {
+  const step = (slot, key) => one({ actions: [{ slot, key }] }).steps[0];
+  const swapped = step(2, CROSS), text = name => `原本選的${name}要重選，先照「${swapped.opt.name}」計算`;
+  assert.deepStrictEqual([swapped.repick, swapped.lost, swapped.warn[0]], [true, text('「剛強破壞之十字劈」'), text('「剛強破壞之十字劈」')]);
+  assert.deepStrictEqual([step(2, 'max').lost, step(2, 'm0').lost], [text('「極巨化招式」'), text('招式')]);
+  for (const key of [CROSS, '']) assert.deepStrictEqual([step(1, key).repick, step(1, key).lost], [false, null]);
+  const own = soloRun('10090100000', [{ slot: 0, key: 'm354' }]).steps[0];   // 換型態之後才有的招式
+  assert.deepStrictEqual([own.repick, own.warn], [false, ['這時沒有「精神突進」可以用，先照「試試看吧！」計算']]);
+  // 每一種來源的招式都找得到名稱
+  const fs = require('fs'), dir = path.join(root, 'data', 'pairs'), all = fs.readdirSync(dir).filter(n => n.endsWith('.js')).map(n => require(path.join(dir, n)));
+  const from = pick => { const pair = all.find(p => pick(p)); return [pair, pick(pair)]; };
+  for (const [prefix, [pair, move]] of [['m', from(p => p.teraMove)], ['m', from(p => p.followUpMove)], ['m', from(p => p.formMoves?.[0])], ['m', from(p => p.learnable?.[0])], ['max', from(p => p.otherMax?.[0])]]) {
+    assert.strictEqual(one({ pairs: { ...PAIRS, [pair.id]: pair }, actions: [{ slot: 2, key: prefix + move.id }] }).steps[0].lost, text(`「${move.name}」`));
+  }
+  // 學院拍組沒帶的招式也要重選
+  const [academy, move] = from(p => p.learnable?.find(m => !(p.defaultMoves || []).includes(m.id)));
+  for (const [m, moves] of [[move], [academy.moves[0], academy.learnable.slice(0, 4).map(x => x.id)]]) {
+    const left = soloRun(academy.id, [{ slot: 0, key: 'm' + m.id }], { team: [{ pairId: academy.id, level: 200, moveLevel: 5, moves }, null, null] }).steps[0];
+    assert.deepStrictEqual([left.repick, left.lost], [true, `原本選的「${m.name}」要重選，先照「${left.opt.name}」計算`]);
+  }
+});
+
+t('改打別隻：選的對手不在場或已經倒下時說出實際打的那一隻；全體招式、打得到、沒有對手時沒有', () => {
+  const PUNCH = PAIRS[BEA].moves.find(m => m.name === '爆裂拳'), key = 'm' + PUNCH.id;
+  const last = over => one({ actions: [{ slot: 1, key, target: 'center' }], ...over }).steps.at(-1);
+  const gone = { present: false };
+  assert.strictEqual(last().redirect, null);
+  const absent = last({ foes: { center: gone } });
+  assert.deepStrictEqual([absent.redirect, Object.keys(absent.hits)], [{ from: 'center', to: 'left' }, ['left']]);
+  assert.deepStrictEqual(last({ foes: { center: gone, left: gone } }).redirect, { from: 'center', to: 'right' });
+  // 沒選目標的是中央
+  assert.deepStrictEqual(last({ foes: { center: gone }, actions: [{ slot: 1, key }] }).redirect, { from: 'center', to: 'left' });
+  // 前一筆打倒了中央
+  const hit = { slot: 1, key, target: 'center' }, fainted = one({ foes: { center: { hpPct: 0.01 } }, actions: [hit, hit] }).steps;
+  assert.deepStrictEqual(fainted.map(s => s.redirect), [null, { from: 'center', to: 'left' }]);
+  assert.strictEqual(last({ foes: { center: gone }, actions: [{ slot: 1, key: CROSS, target: 'center' }] }).redirect, null);
+  const none = last({ foes: { left: gone, center: gone, right: gone } });
+  assert.deepStrictEqual([none.redirect, none.dmg], [null, 0]);
+  // 單體挑戰只有中央那一隻，存著的目標不算
+  assert.strictEqual(last({ mode: 'challenge', challenge: { count: 1, weak: 'fire', def: 100, spd: 100 }, actions: [{ slot: 1, key, target: 'left' }] }).redirect, null);
+  // 揮指抽到全體招式、或當作沒造成傷害時沒有「改打哪一隻」；抽到單體的有
+  const spin = config => {
+    const r = soloRun('10106400000', [0, 1, 2, 3, 4, 5, 6, 7].map(seed => ({ slot: 0, key: 'm118', target: 'center', seed })), { rules: [], foes: { center: gone }, config });
+    assert.strictEqual(r.total, r.steps.reduce((sum, s) => sum + s.dmg, 0));   // 每一下只算進累計一次
+    return r.steps;
+  };
+  assert.ok(spin({ randomAssume: 'best' }).every(s => s.dmg > 0));
+  assert.ok(spin({ randomAssume: 'skip' }).every(s => s.redirect === null));
+  const drawn = spin({ randomAssume: 'roll' }).map(s => [Object.keys(s.hits).length, s.redirect?.to]);
+  assert.ok(drawn.some(([n]) => n === 2) && drawn.some(([n]) => n === 1));
+  for (const [n, to] of drawn) assert.strictEqual(to, n === 1 ? 'left' : undefined);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -44,6 +44,14 @@
       (foe ? opts.find(o => o.move.cat === '物理' || o.move.cat === '特殊') : opts[0]) || null;
   }
 
+  // 行動清單記的是招式的 key：從拍組資料找回名稱，找不到是 undefined
+  function moveName(pairs, key) {
+    for (const p of pairs) {
+      const m = [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.followUpMove].find(x => x && 'm' + x.id === key) || (p.otherMax || []).find(x => 'max' + x.id === key);
+      if (m) return m.name;
+    }
+  }
+
   function actionsOf(u) {
     const out = u.moves.map(m => ({ key: 'm' + m.id, kind: 'move', moveId: m.id, move: E.moveInForm(u, m) }));
     if (u.sync) out.push({ key: 'sync', kind: 'sync', move: E.moveInForm(u, u.sync) });
@@ -271,16 +279,11 @@
     still();
     const profile = profileOf(st.units, Object.values(st.enemies));
 
-    // 開場狀態（還沒套用手動調整）：畫面上的預設值
+    // 開場狀態（還沒套用手動調整）：畫面上的預設值。場地和對手的在下面，要套用它們自己的手動調整之前才讀
     const base = {
       rules: [...st.rules],
-      ...readField(st),
       allies: st.units.map(u => u && { atk: u.stages.atk, spa: u.stages.spa, upPhys: u.upNext.phys, upSpec: u.upNext.spec, upSync: u.upNext.sync, seNext: u.seNext,
         tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u), foeForm: foeForm(u) }),
-      foes: Object.fromEntries(POS.map(p => {
-        const e = st.enemies[p];
-        return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
-      })),
     };
 
     // 手動調整
@@ -317,6 +320,13 @@
     });
     const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
     const startForms = st.units.map(u => u && { mega: !!u.mega, tera: !!u.tera });
+    // 輸入的 HP、開場就超級進化或太晶化都可能改變場地和對手，所以現在才讀
+    Object.assign(base, readField(st), {
+      foes: Object.fromEntries(POS.map(p => {
+        const e = st.enemies[p];
+        return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
+      })),
+    });
     applyField(st, fieldIn);
     if (challenge || tower) st.cheer = false;
     for (const p of POS) {
@@ -365,7 +375,9 @@
         const opt = selectMove(opts, a.key, true);
         // 沒有對手招式的資料時，隊上有效果看屬性、看是不是物理招式才需要選
         const asks = opt.noData ? st.units.filter((x, k) => alive[k]).flatMap(x => x.passives).flatMap(p => p.triggers || []).filter(t => t.on === (opt.sync ? 'hitBySync' : 'hitByMove')) : [];
-        const foeMoveTypes = [...new Set(asks.map(t => t.foeMoveType).filter(Boolean))], foeMovePhys = asks.some(t => t.foeMoveCat);
+        // 擋下對手招式時的效果也可能看是不是物理招式（米莫莎的碉堡）；對手的拍組招式擋不下
+        const guards = opt.noData && !opt.sync ? st.units.filter((x, k) => alive[k] && x.protecting).flatMap(x => x.moves.find(m => m.id === x.protecting).onGuard || []) : [];
+        const foeMoveTypes = [...new Set(asks.map(t => t.foeMoveType).filter(Boolean))], foeMovePhys = asks.some(t => t.foeMoveCat) || guards.some(ef => ef.if?.k === 'foeMoveCat');
         const all = opt.aim === 'pick' ? a.all ?? opt.sync : undefined;
         const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true });
         still();
@@ -392,8 +404,11 @@
       const formEvents = st.events;
       const opts = alive[a.slot] ? actionsOf(u) : [];
       let opt = selectMove(opts, a.key, false);
-      // 選好的招式這時不存在（例如前面換型態的那一筆被刪掉或移走了）：照第一個招式算，但要說出來
-      const lost = a.key && opt && opt.key !== a.key && [...u.pair.moves, ...(u.pair.formMoves || [])].find(m => 'm' + m.id === a.key);
+      // 選好的招式不能用：照第一個招式算，但要說出來。自己的招式是這時不存在（例如前面換型態的那一筆被刪掉或移走了）；
+      // 換了拍組，或學院拍組沒帶那一招的，要重選（repick）：行動清單記的還是原本那一招，換回去就會恢復
+      const lost = !!a.key && !!opt && opt.key !== a.key, own = lost && !u.pair.learnable && moveName([u.pair], a.key), repick = lost && !own;
+      const was = repick && (moveName(Object.values(ctx.pairs), a.key) || (a.key === 'max' ? '極巨化招式' : ''));
+      const lostText = lost ? (own ? `這時沒有「${own}」可以用` : `原本選的${was ? `「${was}」` : '招式'}要重選`) + `，先照「${opt.name}」計算` : null;
       const beforeField = readField(st);
       if (opt && a.field) applyField(st, a.field);
       if (challenge || tower) st.cheer = false;
@@ -450,8 +465,11 @@
       if (opt?.canMiss && E.sureHitNow(st, u, opt.move)) opt = { ...opt, canMiss: false };
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true } : { slot: a.slot, kind: 'move', moveId: null });
       still();
+      const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        warn: [...(lost ? [`這時沒有「${lost.name}」可以用，先照「${opt.name}」計算`] : []), ...notes(res.warn)], events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
+        repick, lost: lostText, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
+        // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
+        redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls, acc: res.acc ?? null, charging: !!res.charging, protecting: !!res.protectEntry });
     }
     st.cfg.critAssume = critDefault;
 
