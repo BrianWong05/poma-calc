@@ -448,7 +448,7 @@ function renderTeam(P) {
     h('div', { class: 'row', style: 'margin-top:10px' },
       h('button', { class: 'btn', type: 'button', onclick: () => { S.team = sampleTeam(); S.isSample = true; update(); } }, '還原成參考影片的隊伍')),
     h('p', { class: 'note' }, '範例隊伍的等級、招式等級、6★EX、幸運技能和裝備照參考影片。石盤照影片裡跳出的被動名稱和能力值總和反推；只加數值、不會跳提示的格子影片看不出來，用剩下的能量補滿。請換成你自己的培養。'),
-    h('p', { class: 'note' }, '拍組資料取自遊戲 2.75 解包資料（官方繁中）。石盤只勾你點了的格子；標「不影響傷害」的格子是回復、防禦或我方狀態類效果，模擬沒有計算。「招式裝備加成」填「HP 全滿時招式威力↑」這類技能的總和（例如 5 條 5%＋1 條 4%＝29），只加在寶可夢招式；「拍組招式裝備加成」填「拍組招式威力↑」這類技能的總和，只加在拍組招式；拍組極巨化招式兩種都不吃。裝備的攻擊數值填在「其他能力值加成」。「潛力」填目前星數的潛力等級（0–20，每級 HP +5、其他 +2）；勾了 6★EX 會自動算入 5★ 階段的 20 級（HP +100、其他 +40），這一欄只填 6★EX 之後再升的等級。這個數值是天生 5★ 拍組的。')));
+    h('p', { class: 'note' }, '拍組資料取自遊戲 2.75 解包資料（2.76 新增的 6 組取自 2.76，官方繁中）。石盤只勾你點了的格子；標「不影響傷害」的格子是回復、防禦或我方狀態類效果，模擬沒有計算。「招式裝備加成」填「HP 全滿時招式威力↑」這類技能的總和（例如 5 條 5%＋1 條 4%＝29），只加在寶可夢招式；「拍組招式裝備加成」填「拍組招式威力↑」這類技能的總和，只加在拍組招式；拍組極巨化招式兩種都不吃。裝備的攻擊數值填在「其他能力值加成」。「潛力」填目前星數的潛力等級（0–20，每級 HP +5、其他 +2）；勾了 6★EX 會自動算入 5★ 階段的 20 級（HP +100、其他 +40），這一欄只填 6★EX 之後再升的等級。這個數值是天生 5★ 拍組的。')));
 }
 function slotCard(slot, i) {
   const pair = PAIRS[slot.pairId];
@@ -993,7 +993,7 @@ function renderSettings(P) {
     h('li', null, '我方瀕死時間由「瀕死退場」手動指定。目前未模擬我方 HP 損失、麻痺或混亂造成的行動失敗及命中失誤。')),
     h('h3', { style: 'margin-top:14px' }, '資料來源'),
     h('ul', { class: 'notes' },
-      h('li', null, '拍組、招式、被動技能、石盤：遊戲 2.75 解包資料（官方繁中），經 ', h('a', { href: 'https://pokemon.brybry.ch/masters/', target: '_blank', rel: 'noopener' }, 'pokemon.brybry.ch'), ' 讀取。'),
+      h('li', null, '拍組、招式、被動技能、石盤：遊戲 2.75 解包資料（2.76 新增的 6 組取自 2.76，官方繁中），經 ', h('a', { href: 'https://pokemon.brybry.ch/masters/', target: '_blank', rel: 'noopener' }, 'pokemon.brybry.ch'), ' 讀取。'),
       h('li', null, '道館資料：', h('a', { href: 'https://github.com/absolutelypm/pokemas-datamine/tree/main/2.75', target: '_blank', rel: 'noopener' }, 'absolutelypm/pokemas-datamine 2.75'), '（2026/11/27 修正版）。'),
       h('li', null, '公式：StDk〈Pokémon Masters Damage Formula Breakdown〉、PoMaTools、日文 wiki〈バトルの仕様・計算式〉、Bulbapedia。'),
       h('li', null, '活動規則：官方公告（繁中／英文／日文）與日文 wiki〈パシオジムバトル〉。'))));
