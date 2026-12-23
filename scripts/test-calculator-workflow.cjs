@@ -79,6 +79,14 @@ const { pathToFileURL } = require('node:url');
         return [editingPlan() === 'A' ? row.a : row.b, skill.name];
       });
       assert.equal(lucky[0], lucky[1]);
+      // 傷害挑戰逐筆的聲援也是
+      assert.deepEqual(await p.evaluate(() => {
+        const a = S.actions[0], was = a.field;
+        a.field = { challengeCheer: true };
+        const labels = settingRows(runPlan(S), editingPlan()).map((r) => r.label);
+        a.field = was;
+        return labels.filter((l) => /cheer|聲援/i.test(l));
+      }), ['行動・第 1 筆・場地效果・聲援（傷害挑戰）']);
       // 舊存檔的「開場前已觸發」：小青、小勝的轉成「不要發動」；有「首次ＨＰ減半時」格子的、阿渡的照舊
       const half = (pairId, name) => p.evaluate(([pairId, name]) => shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }],
         allies: [{ hpPct: 40, halfHpUsed: true }] }).allies[0], [pairId, name]);
@@ -188,6 +196,30 @@ const { pathToFileURL } = require('node:url');
       assert.match(await p.locator('.act .hit small').first().textContent(), /^左 /);
       await p.evaluate(() => { for (const at of ['left', 'right']) S.foes[at].present = false; render(); });
       assert.equal(await p.getByText('傷害是 0（場上已經沒有對手）').count(), 1);
+      // 傷害挑戰也能勾道館對戰的聲援，逐筆也能改。和道館對戰的分開存：舊存檔在道館對戰勾過的（開場、行動裡）不算進來，切回去也還在
+      const cheer = fk('field:cheer'), sum = () => p.evaluate(() => runPlan(S).total);
+      await seed('10250800000', { mode: 'challenge', actions: [punch] });
+      const plain = await sum();
+      await seed('10250800000', { mode: 'challenge', cheer: true, actions: [{ ...punch, field: { cheer: true } }] });
+      await tab('我方隊伍');
+      assert.deepEqual([await sum(), await cheer.isChecked()], [plain, false]);
+      await cheer.click();
+      assert.equal(await cheer.isChecked(), true);
+      assert.ok(await sum() > plain);
+      await tab('行動計算');
+      const single = await p.evaluate(() => { const key = `act:${S.actions[0].id}:field`; S.det[key] = true; render(); return key; });
+      const actCheer = fk(single + ':challengeCheer'), actGymCheer = fk(single + ':cheer');
+      assert.equal(await actCheer.isChecked(), true);
+      await actCheer.click();
+      assert.equal(await sum(), plain);
+      // 存檔再打開，兩個模式的都還在；激鬥訓練和塔沒有這一項，也不說「已改」
+      assert.deepEqual(await p.evaluate(() => { const d = shape(JSON.parse(pack())); return [d.cheer, d.challenge.cheer, d.actions[0].field]; }), [true, true, { cheer: true, challengeCheer: false }]);
+      for (const [mode, boxes, hint] of [['challenge', [1, 0, 1], ['已改 1 項']], ['gym', [1, 1, 0], ['已改 1 項']], ['sparring', [0, 0, 0], []], ['tower', [0, 0, 0], []]]) {
+        await p.evaluate((mode) => { S.mode = mode; render(); }, mode);
+        assert.deepEqual([await cheer.count(), await actGymCheer.count(), await actCheer.count()], boxes, mode);
+        assert.deepEqual(await fk('det:' + single).locator('small').allTextContents(), hint, mode);
+        if (mode === 'gym') assert.deepEqual([await cheer.isChecked(), await actGymCheer.isChecked()], [true, true]);
+      }
       // 打完數字後的第一下就有作用（按下和放開之間隔一下，和真的滑鼠、手指一樣），數字和那一下各是一步復原
       const press = async (target) => {
         await target.scrollIntoViewIfNeeded();

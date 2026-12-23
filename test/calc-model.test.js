@@ -567,6 +567,27 @@ t('傷害挑戰：特殊規則接到引擎；防禦和特防的下降抗性都�
   assert.ok(spdDrop > 1.25 && spdDrop < 1.35, String(spdDrop));
 });
 
+t('傷害挑戰可以加道館對戰的聲援：加的和道館一樣多，也能逐筆改，和道館對戰的分開存；激鬥訓練和塔照樣不算', () => {
+  const hit = { slot: 1, key: CROSS, target: 'center' }, away = { present: false };
+  const challenge = { count: 1, weak: 'fighting', def: 83, spd: 83 }, cheered = { ...challenge, cheer: true };
+  // 同樣的對手（防禦 83、氣魄 0、只有命中弱點才有傷害）：有沒有聲援都和道館對戰的數字相同
+  const gym = cheer => one({ rules: ['E'], cheer, field: { syncBuff: 0 }, foes: { left: away, right: away } });
+  const plain = one({ mode: 'challenge', challenge, cheer: true }), boosted = one({ mode: 'challenge', challenge: cheered });
+  assert.deepStrictEqual([plain.total, boosted.total], [gym(false).total, gym(true).total]);
+  assert.ok(boosted.total > plain.total);
+  assert.deepStrictEqual([plain.base.cheer, boosted.base.cheer], [false, true]);
+  // 逐筆打開、解除：從那一筆起沿用到後面，只看這個模式自己的那一項
+  const actions = [hit, { ...hit, field: { challengeCheer: true, cheer: false } }, hit, { ...hit, field: { challengeCheer: false, cheer: true } }, hit];
+  const cheers = over => one({ actions, ...over }).steps.map(s => s.hits.center.analysis.additive.some(x => x.startsWith('聲援')));
+  assert.deepStrictEqual(cheers({ mode: 'challenge', challenge }), [false, true, true, false, false]);
+  assert.deepStrictEqual(cheers({ mode: 'challenge', challenge: cheered }), [true, true, true, false, false]);
+  assert.deepStrictEqual(cheers({ challenge: cheered }), [false, false, false, true, true]);
+  // 激鬥訓練、塔：別的模式勾過的都不算
+  const none = [false, false, false, false, false];
+  assert.deepStrictEqual(cheers({ mode: 'sparring', sparringStage: 'tierno', cheer: true, challenge: cheered }), none);
+  assert.deepStrictEqual(cheers({ mode: 'tower', towerStage: require('../data/pasio-towers').stage('bug', 40), cheer: true, challenge: cheered }), none);
+});
+
 t('行動前指定隊友瀕死會觸發火夏的被動，每次重算都從原隊伍開始', () => {
   const arezu = require('../data/pairs/10312400000');
   const input = ctx({ pairs: { ...PAIRS, [arezu.id]: arezu },
