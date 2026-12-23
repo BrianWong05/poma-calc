@@ -1259,6 +1259,12 @@ t('對手行動：不算時間，對手的爆擊狀態不會因為對手行動�
   assert.deepStrictEqual(runWith('10000400000', [{ slot: 0, key: 'm6142', target: 'center' }, foe, foe, foe]).steps.map(s => s.after.enemies.center.brk.phys), [true, true, true, true]);
 });
 
+t('對手行動：我方的異常狀態妨害賦予無效狀態不會因為對手行動而結束，之後對手的招式都不會讓我方陷入', () => {
+  const foe = { slot: 0, foe: 'left', key: '咬住' };   // 畏縮
+  const last = acts => { const u = runWith('10216000000', acts, { config: { chanceAssume: 'apply' } }).steps.at(-1).after.units[0]; return [u.nullified, u.status.map(s => s.k)]; };
+  assert.deepStrictEqual([last([foe]), last([{ slot: 0, key: 'm12160' }, foe, foe])], [[false, ['flinch']], [true, []]]);
+});
+
 t('對手行動可以勾沒命中：發動「對手攻擊失敗時」的效果；必中的招式、拍組招式、訓練家招式不給勾', () => {
   const id = '10318000000', kick = { slot: 0, key: 'm' + require(`../data/pairs/${id}.js`).moves.find(m => m.cat === 'phys' && m.group === 'move').id, target: 'center' };   // 克拉韋爾：下次物理招式威力增強 +2
   const grid = [require(`../data/pairs/${id}.js`).grid.find(c => c.name === '對手失敗時賦予物理增強(２)９').cell], foe = { slot: 0, foe: 'left', key: '咬住' };
