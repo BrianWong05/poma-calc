@@ -220,6 +220,27 @@ t('條件之間的包含：有天氣、場地或領域就是「天氣場地領�
   same(scan(['拳頭領域時招式威力提升4％', '天氣場地領域變化時招式威力提升2％', '天氣場地領域變化時拍組招式↑2％']), { move: 6, sync: 2 }, [c('拳頭領域時招式威力提升4％')]);
 });
 
+t('同一類的條件同時只會有一種：天氣、場地、領域、對手的異常狀態、危機和無傷；留最後勾的，場上的優先', () => {
+  const conds = (...names) => names.map(zh => Number(Object.keys(LABELS).find(id => LABELS[id].startsWith(zh + '時招式威力提升')).slice(4, 6)));
+  for (const kind of [['晴天', '下雨', '冰雹', '沙暴'], ['電氣場地', '青草場地', '精神場地'], ['淨空領域', '拳頭領域', '妖精領域'],
+    ['對手灼傷', '對手冰凍', '對手麻痺', '對手中毒', '對手睡眠'], ['危機', '無傷']]) {
+    assert.deepStrictEqual(GM.oneOfEach(conds(...kind)), conds(kind.at(-1)));
+  }
+  // 不同類的、對手的妨害狀態可以一起成立
+  const together = conds('對手睡眠', '對手異常狀態', '對手混亂', '對手畏縮', '對手束縛', '對手妨害', '對手異常狀態妨害', '沙暴', '電氣場地', '淨空領域', '天氣場地領域變化', '無傷', '異常狀態', '擊中要害');
+  assert.deepStrictEqual(GM.oneOfEach(together), together);
+  // 裝備刪掉後留著的勾不算（空格、手動填的裝備沒有技能）
+  assert.deepStrictEqual(GM.onGear(conds('岩石領域', '拳頭領域'), { bracelet: [scan(['岩石領域時招式威力提升3％'])], bandana: [null], pin: [{ id: 'm', atk: 20 }] }), conds('岩石領域'));
+  assert.deepStrictEqual(GM.onGear(conds('岩石領域'), { pin: [scan(['火屬性寶可夢／拍組招式傷害↓3％'])] }), []);   // 減傷技能的 29 是火屬性，不是岩石領域
+  // 勾了兩個領域只算後面那一個；場上是岩石領域時，勾了的拳頭領域不算
+  const g = scan(['拳頭領域時招式威力提升4％', '岩石領域時招式威力提升3％']);
+  same(g, { move: 3 }, conds('拳頭領域', '岩石領域'));
+  same(g, { move: 4 }, conds('岩石領域', '拳頭領域'));
+  const rock = GM.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, labels: LABELS, gear: { ...empty, bracelet: [g] }, conds: conds('拳頭領域', '晴天'), field: { zone: 'rock' } });
+  assert.strictEqual(rock.move.best.totals.move, 3);
+  assert.deepStrictEqual(rock.env.conds, conds('晴天', '岩石領域'));
+});
+
 t('每個技能算不算、為什麼不算', () => {
   const r = cmpScan(scan([]), [SUNNY]), g = scan([]), f = (zh, kind, gear) => GM.fires(gear || g, idOf(zh), r[kind], r.env);
   assert.strictEqual(f('物理招式威力提升3％', 'move'), 'on');

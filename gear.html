@@ -109,7 +109,7 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .chk:has(input:disabled):hover { color: var(--color-ink); }
 
 /* 石盤：和 teams.html 同一套畫法，格子照遊戲裡的位置排，放不下就在框裡捲動 */
-.hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain; }
+.hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain auto; }
 .hexboard { position: relative; width: calc((var(--w) * 1.5 + 2) * var(--hex-r)); height: calc((var(--h) + 1) * 1.732 * var(--hex-r)); margin: var(--space-2xs) auto; }
 .hex { position: absolute; left: calc(var(--x) * 1.5 * var(--hex-r)); top: calc(var(--y) * 1.732 * var(--hex-r)); display: grid; place-items: center; width: calc(2 * var(--hex-r) - 2px); height: calc(1.732 * var(--hex-r) - 2px); padding: 0; border: 0; background: var(--hex-c, var(--color-rule)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); font-size: calc(var(--text-2xs) * var(--hex-z, 1)); line-height: 1.2; color: var(--color-muted); touch-action: pan-x pan-y; }
 .hex::before { content: ""; position: absolute; inset: 2px; background: var(--color-fill); clip-path: inherit; transition: background-color var(--dur-short) var(--ease-out); }
@@ -286,10 +286,11 @@ const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: tru
 const full = t => (t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null);
 function loadGear() {
   const d = obj(readJSON(GEAR_KEY)), g = obj(d.gear);
+  const gear = Object.fromEntries(GM.SLOTS.map(s => [s.key, arr(g[s.key]).filter(x => x && x.id != null)
+    .map(x => ({ id: String(x.id), name: String(x.name || '?'), atk: num(x.atk), spa: num(x.spa), move: num(x.move), sync: num(x.sync),
+      ...(Array.isArray(x.skills) ? { tags: arr(x.tags).map(String), skills: x.skills.map(String) } : {}) }))]));
   return {
-    gear: Object.fromEntries(GM.SLOTS.map(s => [s.key, arr(g[s.key]).filter(x => x && x.id != null)
-      .map(x => ({ id: String(x.id), name: String(x.name || '?'), atk: num(x.atk), spa: num(x.spa), move: num(x.move), sync: num(x.sync),
-        ...(Array.isArray(x.skills) ? { tags: arr(x.tags).map(String), skills: x.skills.map(String) } : {}) }))])),
+    gear,
     src: typeof d.src === 'string' ? d.src : 'calc',
     slot: Number.isInteger(d.slot) ? d.slot : null,
     move: typeof d.move === 'string' ? d.move : '',
@@ -297,7 +298,7 @@ function loadGear() {
       const x = arr(v)[i];
       return x === false ? false : full(x);
     })])),
-    conds: arr(d.conds).filter(Number.isInteger),
+    conds: GM.oneOfEach(GM.onGear(arr(d.conds), gear)),
     field: (f => ({
       ...Object.fromEntries(['weather', 'terrain', 'zone'].filter(k => typeof f[k] === 'string').map(k => [k, f[k]])),
       ...(Array.isArray(f.circles) ? { circles: f.circles.filter(c => c && M.REGIONS.some(r => r[1] === c.region) && M.CIRCLE_CAT[c.cat])
@@ -698,7 +699,8 @@ function gearRow(R, s, g) {
 }
 // 截圖加入的裝備裡，要看對戰才知道成不成立的條件（天氣、對手的狀態、擊中要害…）：有勾的才算。只列裝備上有的
 function condBar(R) {
-  const on = R ? R.env.conds : D.conds;   // 勾了的，加上場上的天氣、場地、領域帶來的
+  const on = R ? R.env.conds : GM.onGear(D.conds, D.gear);   // 勾了的，加上場上的天氣、場地、領域帶來的
+  const field = R ? GM.fieldConds(R.field) : [];
   const seen = new Map();
   for (const s of GM.SLOTS) for (const g of D.gear[s.key]) for (const id of g.skills || []) {
     const k = GM.skillOf(id);
@@ -707,10 +709,12 @@ function condBar(R) {
   if (!seen.size) return null;
   return h('div', { class: 'conds card', role: 'group', 'aria-labelledby': 'h-conds' }, h('h3', { id: 'h-conds' }, '對戰時會成立的條件'),
     h('div', { class: 'line' }, [...seen].sort((a, b) => a[0] - b[0]).map(([c, name]) =>
-      chk(`cond:${c}`, name, GM.holds(on, c), v => { D.conds = v ? [...D.conds, c] : D.conds.filter(x => x !== c); }, !D.conds.includes(c) && GM.holds(on, c)))),
+      chk(`cond:${c}`, name, GM.holds(on, c), v => { D.conds = v ? GM.oneOfEach([...D.conds, c]) : D.conds.filter(x => x !== c); },
+        !GM.oneOfEach([c, ...field]).includes(c) || (!D.conds.includes(c) && GM.holds(on, c))))),   // 場上已經有同類的別種，或已經自動成立：不用勾
     h('p', { class: 'note' }, '截圖加入的裝備，帶這些條件的技能要有勾才算。物理／特殊、屬性的技能會照要比的那一招自動判斷；裝備和拍組沒有相同的標籤時，技能都不算。'
       + '勾了天氣、場地或領域，「天氣場地領域變化時」會跟著成立；對手的個別狀態也會帶著「對手異常狀態時」或「對手妨害時」成立。'
-      + '上面「場上」有的天氣、場地、領域會自動成立，不用再勾。'));
+      + '天氣只能勾一種，場地、領域、對手的異常狀態也一樣；危機和無傷只能勾一個。'
+      + '上面「場上」有的天氣、場地、領域會自動成立，不用再勾，也不能改勾別種。'));
 }
 function gearCol(R, s) {
   const list = D.gear[s.key];
@@ -779,7 +783,7 @@ function fullView() {
   const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
   if (team[cur]) {
-    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: D.conds, field: D.field, boosts: D.boosts }); } catch (e) { error = e.message; }
+    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: GM.onGear(D.conds, D.gear), field: D.field, boosts: D.boosts }); } catch (e) { error = e.message; }
   }
   return [
     who(teams, base, team, cur, R),
