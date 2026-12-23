@@ -1439,7 +1439,10 @@
         }
         case 'mega': if (!actor.mega) { actor.mega = true; note(state, `${src}${actor.name}超級進化`); } break;
         case 'open': for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) u.open[ef.moveId] = true; break;
-        case 'note': note(state, `${src}${ef.text}`); break;
+        case 'note':
+          note(state, `${src}${ef.text}`);
+          if (ef.syncCdUpTo) state.syncCdUpTo = { n: ef.syncCdUpTo, name: ctx.move.name };   // 減多少不知道，只給拍組招式的提醒用
+          break;
         default: note(state, `（未支援的效果 ${ef.op}）`);
       }
     }
@@ -2402,7 +2405,10 @@
     // 防禦狀態可能在上面等畏縮的期間被對手打掉：等完再看是不是解除
     const releasingProtect = u.protecting === move.id;
     // 可用性
-    if (kind === 'sync' && state.syncCd > 0) res.warn.push(`拍組倒數還剩 ${state.syncCd}，這時還不能使出拍組招式`);
+    if (kind === 'sync' && state.syncCd > 0) {
+      const cut = state.syncCdUpTo;
+      res.warn.push(`拍組倒數還剩 ${state.syncCd}，` + (cut?.n >= state.syncCd ? `但「${cut.name}」會再減少 0～${cut.n}（未模擬），不一定能使出拍組招式` : '這時還不能使出拍組招式'));
+    }
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
     if (move.uses && (u.uses[move.id] || 0) >= move.uses && !releasingProtect) res.warn.push('這個招式的次數已經用完');
     if ((move.lockedUntilTeamSync || move.lockedUntilOwnMove) && !u.open[move.id]) res.warn.push(`這個招式還沒開放（${openLabel(move)}）`);
@@ -2500,7 +2506,7 @@
     if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
     // 指定沒命中時也記下來（res.acc，全體招式各對象不同時是最低的，最高的在 res.accMax），計算頁要寫在「沒命中」旁邊
-    if (isAttack && kind === 'move' && move.acc && !sureHit) {
+    if ((isAttack || n) && kind === 'move' && move.acc && !sureHit) {
       const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
       const odds = eva => Math.min(100, Math.round(move.acc * rate(u.stages.acc) / rate(eva || 0)));
       const all = tg.length ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];
@@ -2600,6 +2606,7 @@
       state.syncCount++;
       // 先回到起始倒數、加氣魄，再處理「使出拍組招式後」的效果（例如首次拍組招式後計數加速）
       state.syncCd = cfg.syncCdStart;
+      delete state.syncCdUpTo;
       state.syncBuff += 1;
       note(state, `拍組倒數回到 ${cfg.syncCdStart}，氣魄 → ${state.syncBuff}`);
       if (syncZone) fireZoneTriggers(state, u, move.type);
