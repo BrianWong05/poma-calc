@@ -1323,7 +1323,8 @@ function statusButton(fk, text, pressed, on, icon, ex = false, inherit = false, 
     title: icon ? text : null, onclick: () => { on(); render(); },
   }, changedDot(changed), inherit && icon ? '沿用（' : null, icon ? statusIcon(icon) : text,
   ex ? h('span', { class: 'ex-mark', 'aria-hidden': 'true' }, 'EX') : null,
-  inherit && icon ? '）' : null);
+  inherit && icon ? '）' : null,
+  icon && text.match(/^(我方|對手)/)?.[0]);   // 雙方共用同一張圖示，寫出是哪一邊的
 }
 function ailmentPicker(fk, label, value, choices, on) {
   const inherited = choices.find(([key, , icon]) => key === 'inherit' && icon);
