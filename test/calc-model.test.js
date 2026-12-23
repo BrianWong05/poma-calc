@@ -1197,6 +1197,22 @@ t('出招前階段：對手的爆擊狀態和場上狀態也照傷害當下的�
   assert.deepStrictEqual(shown('10335000000', { key: 'sync', field: { ...field, zone: 'poison+ex' }, foes: { center: { brkPhys: true }, left: { brkPhys: false } } }), ['none', 'poison+ex', ...rest]);
 });
 
+t('出招前階段：下次物理／特殊／拍組招式威力增強和下次效果絕佳威力提升也照傷害當下的，用掉之後就不列', () => {
+  const boosts = steps => steps.map(({ activeStages: { actor } }) => [actor.upNext, actor.seNext]);
+  const run = (key, set) => boosts(runWith('10250800000', [{ slot: 0, key, target: 'center', boosts: set }, { slot: 0, key: 'm223', target: 'center' }], { leader: 'brock' }).steps);
+  const none = [{ phys: 0, spec: 0, sync: 0 }, false];
+  assert.deepStrictEqual(run('m223', { phys: 10, seNext: true }), [[{ phys: 10, spec: 0, sync: 0 }, true], none]);
+  assert.deepStrictEqual(run('sync', { sync: 3 }), [[{ phys: 0, spec: 0, sync: 3 }, false], none]);
+  // 這一筆沒有手動改的也算；別種分類的這一招用不到，照樣列
+  const kept = boosts(runWith('10250800000', [{ slot: 0, key: 'm223', target: 'center' }], { leader: 'brock', allies: [{ upPhys: 2, upSpec: 4 }] }).steps);
+  assert.deepStrictEqual(kept, [[{ phys: 2, spec: 4, sync: 0 }, false]]);
+});
+
+t('出招前階段：氣魄照傷害當下的，拍組招式打完才提高的算在下一筆', () => {
+  const actions = [{ key: 'sync' }, { key: 'm223' }, { key: 'm223', field: { syncBuff: 5 } }].map(a => ({ slot: 0, target: 'center', ...a }));
+  assert.deepStrictEqual(runWith('10250800000', actions, { field: { syncBuff: 2 } }).steps.map(s => s.activeStages.actor.syncBuff), [2, 3, 5]);
+});
+
 t('出招前階段：我方和對手的異常、妨害、禁止替換、無法閃避也列；自己的畏縮和冰凍輪到行動時就解除，不列；規則「異常／妨害無效」時對手的不列', () => {
   const shown = (actor, center, over) => { const { actor: us, foes } = runWith('10250800000', [{ slot: 0, key: 'm223', target: 'center', actor, foes: { center } }], over).steps[0].activeStages; return [us.status, foes.center.status, foes.left.status]; };
   assert.deepStrictEqual(shown({ ailment: 'burn', confusion: true, restrained: true }, { ailment: 'toxic', flinch: true, noEvade: true }), [['burn', 'confusion', 'restrained'], ['toxic', 'flinch', 'noEvade'], []]);

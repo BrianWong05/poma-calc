@@ -676,8 +676,8 @@
   function liveStatus(e, t) { return Object.keys(e.status).filter(k => e.status[k] && e.status[k].until > t && e.status[k].acts > 0); }
   function liveStates(x, t) { return Object.keys(x.states || {}).filter(k => x.states[k].until > t && x.states[k].acts > 0); }
   const statusOrState = (x, t) => liveStatus(x, t).concat(liveStates(x, t));
-  // 這時的能力階段、異常／妨害等狀態、對手的爆擊狀態和場上狀態（計算頁的「出招前」）
-  const stagesNow = (state, u) => ({ actor: { ...u.stages, status: statusOrState(u, state.t) },
+  // 這時的能力階段、下次威力增強、氣魄、異常／妨害等狀態、對手的爆擊狀態和場上狀態（計算頁的「出招前」）
+  const stagesNow = (state, u) => ({ actor: { ...u.stages, upNext: { ...u.upNext }, seNext: u.seNext, syncBuff: state.syncBuff, status: statusOrState(u, state.t) },
     foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: statusOrState(e, state.t) }])),
     field: { ...state.field, circles: { ...state.field.circles } } });
   // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、null 可以
