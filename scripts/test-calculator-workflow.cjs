@@ -19,6 +19,7 @@ const { pathToFileURL } = require('node:url');
       const click = (name) => p.getByRole('button', { name, exact: true }).click();
       const count = async (n) => assert.equal(await p.locator('.act').count(), n);
       await go('index');
+      assert.deepEqual(await p.evaluate(() => [panel, simpleActions]), ['foes', false]);
       if (width < 960) await click('行動計算');
       await count(1);
       await click('＋我方行動');
@@ -52,7 +53,7 @@ const { pathToFileURL } = require('node:url');
       await click('＋我方行動');
       await count(5);
       await p.reload();
-      if (width < 960) await click('行動計算');
+      assert.equal(await p.locator('.acts').isVisible(), true);   // 手機留在原本的分頁
       await p.locator('.build-drawer summary').click();
       await click('載入');
       await count(4);
@@ -149,7 +150,6 @@ const { pathToFileURL } = require('node:url');
         S.det = { 'ally:0:build': true, 'ally:0:grid': true, 'acts:optimize': true };
         render();
       }, [first, over, KICK]);
-      const reopen = () => p.evaluate(() => { S.det = { 'ally:0:build': true, 'ally:0:grid': true, 'acts:optimize': true }; render(); });   // 復原會把細節收起來
       await seed('10015900000', { actions: [0, 0, 1].map((slot) => ({ slot, key: KICK, target: 'center' })) });
       await tab('我方隊伍');
       assert.equal(await p.getByText(/^有 2 筆行動的招式要到行動清單重選/).count(), 1);
@@ -207,7 +207,6 @@ const { pathToFileURL } = require('node:url');
       assert.deepEqual(await p.evaluate(() => [S.team[0].level, S.team[0].ex6]), [150, true]);
       await click('↶ 復原');
       assert.equal(await p.evaluate(() => S.team[0].level), 200);
-      await reopen();
       await fk('ally:0:budget').fill('40');
       await press(fk('ally:0:budget:+'));
       await p.waitForFunction(() => S.team[0].gridBudget === 41);
@@ -267,13 +266,12 @@ const { pathToFileURL } = require('node:url');
       await p.locator('.build-drawer summary').click();
       // 提示裡的「復原」退回它說的那一步，不是剛打的數字
       await p.evaluate(() => undoable('team', '測試清空。', () => { S.actions = []; }));
-      await reopen();
       await level.fill('100');
       await press(p.locator('.notice', { hasText: '測試清空。' }).getByRole('button', { name: '復原' }));
       await p.waitForFunction(() => S.actions.length === 2 && S.team[0].level === 110);
       // 打完數字後的第一下也能打開算式；兩個數字之後，提示裡的「復原」照樣退回它說的那一步
       await tab('行動計算');
-      await p.evaluate(() => { const { id } = S.actions[0]; S.det = { [`act:${id}`]: true, [`act:${id}:actor`]: true }; render(); });
+      await p.evaluate(() => { const { id } = S.actions[0]; Object.assign(S.det, { [`act:${id}`]: true, [`act:${id}:actor`]: true }); render(); });
       const hp = p.locator('.act').first().getByRole('spinbutton').first();
       await hp.fill('44');
       await press(p.locator('.formula-detail summary').first());
@@ -286,19 +284,16 @@ const { pathToFileURL } = require('node:url');
       await p.waitForFunction(() => !redrawDue);
       assert.equal(await hp.inputValue(), '30');
       await tab('我方隊伍');
-      await reopen();
       await p.evaluate(() => undoable('team', '測試清空。', () => { S.actions = []; }));
       await p.evaluate(() => { for (const level of [90, 80]) { S.team[0].level = level; renderTyped(); } app.querySelector('[data-fk="undo"]').click(); });
       assert.deepEqual(await p.evaluate(() => [S.actions.length, S.team[0].level]), [2, 110]);
       // 第一次修改就是打數字：直接按「復原」也有作用
       await p.evaluate(() => { histories.clear(); render(); });
-      await reopen();
       await level.fill('100');
       await press(fk('history:undo'));
       await p.waitForFunction(() => S.team[0].level === 110);
       // 打完數字直接按配置優化、＋我方行動，用的是新的數字
       if (!phone) {
-        await reopen();
         await level.fill('100');
         await press(fk('opt:grid'));
         await p.locator('.opt-row').first().waitFor();
@@ -329,6 +324,179 @@ const { pathToFileURL } = require('node:url');
       await p.emulateMedia({ media: 'print' });
       if (phone) assert.equal(await p.locator('.action-dock').evaluate((el) => getComputedStyle(el).position), 'static');
       await p.emulateMedia({ media: null });
+      // 復原、重做不收起打開的石盤和細節，焦點留在剛改的那一格；勾選、選單、滑桿、打好的數字改完直接按 Ctrl＋Z 就有作用
+      const settled = () => p.waitForFunction(() => !redrawDue), focused = () => p.evaluate(() => document.activeElement.dataset.fk);
+      const undoKey = (mod = 'Control') => p.keyboard.press(mod + '+z'), past = () => p.evaluate(() => editHistory().past.length);
+      const build = () => p.evaluate(() => [S.team[0].ex6, S.team[0].lucky, S.team[0].level, S.allies[0].hpPct ?? 100].join());
+      await seed('10250800000');
+      await tab('我方隊伍');
+      const first = await build();
+      for (const [key, change] of [['ally:0:ex6', () => p.keyboard.press('Space')], ['ally:0:lucky', (el) => el.selectOption({ index: 2 })],
+        ['ally:0:hp:slider', (el) => el.fill('50')], ['ally:0:level', async (el) => { await el.fill('150'); await p.keyboard.press('Enter'); }]]) {
+        await fk(key).focus();
+        await change(fk(key));
+        await settled();
+        assert.notEqual(await build(), first, key);
+        await undoKey(key === 'ally:0:ex6' ? 'Meta' : 'Control');
+        assert.deepEqual([await build(), await focused(), await p.locator('.hexwrap').isVisible()], [first, key, true]);
+      }
+      // 數字、名稱打到一半的時候，復原和重做都留給瀏覽器
+      const edits = await past();
+      await level.click({ clickCount: 3 });
+      await p.keyboard.type('150');
+      await p.keyboard.press('ControlOrMeta+z');
+      assert.equal(await level.inputValue(), '200');
+      await p.keyboard.press('ControlOrMeta+Shift+z');
+      assert.deepEqual([await past(), await level.inputValue()], [edits, '150']);
+      await level.fill('200');
+      await p.locator('.build-drawer summary').click();
+      await p.getByLabel('配置名稱').fill('甲');
+      await undoKey();
+      assert.deepEqual([await past(), await p.getByLabel('配置名稱').inputValue()], [edits, '甲']);
+      // 行動的細節和精簡模式打開的那一筆也一樣：刪過行動之後，打開的還是同一筆
+      await tab('行動計算');
+      await click('＋我方行動');
+      await p.evaluate(() => { undoable('del', '測試刪除。', () => { S.actions.splice(1, 1); }, 1); });
+      const opened = () => p.locator('.act').evaluateAll((list) => list.map((el) => el.querySelectorAll('.panel').length).join());
+      for (const simple of [false, true]) {
+        if (simple) await click('精簡模式');
+        await p.evaluate(() => { if (simpleActions) editingAction = S.actions[1]; S.det[`act:${S.actions[1].id}:foes`] = true; render(); });
+        const crit = await p.evaluate(() => `act:${S.actions[1].id}:crit`);
+        await fk(crit).focus();
+        await p.keyboard.press('Space');
+        assert.equal(await p.evaluate(() => S.actions[1].crit), '1');
+        await undoKey();
+        assert.deepEqual([await p.evaluate(() => S.actions[1].crit), await opened(), await focused()], ['0', '0,1', crit]);
+        await undoKey();
+        assert.equal(await opened(), '0,0,1');
+        await p.keyboard.press('Control+Shift+z');
+        assert.equal(await opened(), '0,1');
+      }
+      // 重新整理之後留在原本的分頁和精簡模式
+      await p.reload();
+      assert.deepEqual(await p.evaluate(() => [panel, simpleActions]), [phone ? 'actions' : 'foes', true]);
+      assert.deepEqual([await p.locator('.acts').isVisible(), await p.locator('.act.is-folded').count()], [true, 2]);
+      await click('精簡模式');
+      // 按上一頁回到這一頁時，記住的是現在看到的分頁，不是離開後在另一頁選的
+      const layout = () => p.evaluate(() => sessionStorage.getItem(layoutKey)), shown = await layout();
+      await p.evaluate(() => { sessionStorage.setItem(layoutKey, '{"panel":"allies","simpleActions":true}'); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+      assert.equal(await layout(), shown);
+      // 看完別人的展示再關閉：自己的重做和打開的細節都還在（刪過行動，編號不是從 1 連著數）
+      await click('＋我方行動');
+      await p.evaluate(() => { undoable('del', '測試刪除。', () => { S.actions.splice(1, 1); }, 1); });
+      await click('＋我方行動');
+      await click('↶ 復原');
+      await p.evaluate(() => { S.det = { [`act:${S.actions[1].id}:foes`]: true }; render(); });
+      const mine = () => p.evaluate(() => [pack(), editHistory().past.length, editHistory().future.length].join()), own = await mine();
+      await p.evaluate(async () => { location.hash = (await shareLink(pack(), 'view')).split('#')[1]; });
+      await click('關閉');
+      assert.deepEqual([await mine(), await opened()], [own, '0,1']);
+      // 批次編輯的勾選不是修改，剛勾完按 Ctrl＋Z 不會退掉別的；勾完又改了別的，就退掉那一個
+      await click('批次編輯');
+      await fk('batch:1').focus();
+      await p.keyboard.press('Space');
+      await undoKey();
+      assert.deepEqual([await mine(), await fk('batch:1').isChecked()], [own, true]);
+      await click('全選');
+      await undoKey();
+      assert.deepEqual([await mine(), await fk('batch:0').isChecked()], [own, true]);
+      await tab('我方隊伍');
+      await fk('field:weather:rain').click();
+      assert.notEqual(await mine(), own);
+      await undoKey();
+      assert.equal(await mine(), own);
+      await tab('行動計算');
+      // 比較時換過方案再復原，打開的也是同一筆
+      await click('A/B 比較');
+      await fk('compare:A').click();
+      await p.evaluate(() => { S.det[`act:${S.actions[1].id}:foes`] = true; render(); });
+      await click('↶ 復原');
+      assert.equal(await opened(), '0,0,1');
+      await p.evaluate(() => setComparison(null));
+      await click('↶ 復原');
+      // 全部重設：各拍組的培養留著，再選同一組還在；沒有別的可以清就不能再按。復原之後新加的行動不用舊的編號
+      const reset = fk('reset'), used = await p.evaluate(() => S.seq);
+      await p.evaluate(() => { Object.assign(S.team[0], { level: 150, gearSet: { pick: {}, conds: [16] } }); S.bench['10000100000'] = { ...blankSlot('10000100000'), level: 160 }; render(); });
+      await reset.click();
+      assert.deepEqual(await p.evaluate(() => [S.team, S.actions, S.bench['10000100000'].level]), [[null, null, null], [], 160]);
+      assert.deepEqual([await reset.isDisabled(), await p.getByText('已全部重設。各拍組的培養仍保留。裝備勾選的對戰條件已清除').isVisible()], [true, true]);
+      await p.evaluate(() => { setPair(2, '10250800000'); render(); });
+      assert.deepEqual([await p.evaluate(() => [S.team[2].level, S.team[2].gearSet.conds]), await reset.isDisabled()], [[150, []], false]);   // 裝備勾的是上一場的條件，不留
+      await click('↶ 復原');
+      await click('↶ 復原');
+      await click('＋我方行動');
+      assert.equal(await p.evaluate(() => S.actions[2].id), used + 1);
+      // 算不出來時，隊伍裡的培養不留，不然再選同一組又會算不出來；別組的還在
+      await p.evaluate(() => { S.team[0].gearSet = {}; render(); });
+      await p.getByRole('alert').waitFor();
+      await reset.click();
+      assert.deepEqual([await p.evaluate(() => Object.keys(S.bench)), await p.getByText(/仍保留|已清除/).count()], [['10000100000'], 0]);
+      await click('↶ 復原');
+      await p.evaluate(() => { delete S.team[0].gearSet; render(); });
+      // 配置存檔：同名的再按一次就覆蓋，改了名稱就取消。連點兩下、按住 Enter 都只算一下
+      const name = p.getByLabel('配置名稱'), save = p.locator('.build-body .is-main'), clickSave = (times = 1) => save.click({ clickCount: times });
+      const saves = () => p.evaluate(() => JSON.parse(localStorage.getItem('poma-calc-builds-v1')).map((b) => [b.name, b.data.team[0].level]));
+      await p.evaluate(() => localStorage.removeItem('poma-calc-builds-v1'));
+      await p.locator('.build-drawer summary').click();
+      for (const text of ['甲', '乙']) {
+        await name.fill(text);
+        await clickSave(2);
+        assert.equal(await p.getByText('已儲存「' + text + '」').count(), 1);
+      }
+      await p.evaluate(() => { S.team[0].level = 140; });
+      await name.fill('甲');
+      await clickSave(2);
+      assert.deepEqual([await saves(), await save.textContent()], [[['乙', 150], ['甲', 150]], '確認覆蓋']);
+      await name.fill('甲甲');
+      assert.equal(await p.getByText('再按一次').count(), 0);
+      await clickSave();
+      await name.fill('甲');
+      await save.focus();
+      await p.keyboard.down('Enter');
+      await p.waitForTimeout(500);
+      await p.keyboard.down('Enter');   // 沒放開，算是重複
+      await p.keyboard.up('Enter');
+      assert.deepEqual([await saves(), await save.textContent()], [[['甲甲', 140], ['乙', 150], ['甲', 150]], '確認覆蓋']);
+      await p.waitForTimeout(500);
+      await clickSave(2);
+      assert.deepEqual([await saves(), await name.inputValue(), await save.textContent()], [[['甲', 140], ['甲甲', 140], ['乙', 150]], '', '儲存']);
+      assert.equal(await p.getByText('已覆蓋「甲」').count(), 1);
+      await name.fill('A'.repeat(60));   // 復原時開著的留著，打到一半的名稱也還在
+      await click('↶ 復原');
+      assert.equal(await name.inputValue(), 'A'.repeat(60));
+      await click('↷ 重做');
+      await clickSave();
+      await name.fill('A'.repeat(60));   // 沒有空格的長名稱也不會把按鈕擠出畫面
+      await clickSave();
+      const confirm = await p.getByRole('button', { name: '確認覆蓋' }).boundingBox();
+      assert.ok(confirm.x + confirm.width <= width);
+      await p.locator('.build-drawer summary').click();
+      // 重新整理後換到另一個方案，新加的行動也不用那邊已有的編號
+      await click('A/B 比較');
+      await p.reload();
+      await fk('compare:A').click();
+      await click('＋我方行動');
+      const ids = await p.evaluate(() => S.actions.map((a) => a.id));
+      assert.equal(ids.at(-1), Math.max(...ids));
+      await p.evaluate(() => setComparison(null));
+      // 滑鼠停在石盤上，盤面捲到底之後換外面捲（寬版先捲左邊那一欄，到底了再捲頁面）；左右照樣只捲盤面
+      await tab('我方隊伍');
+      await p.reload();
+      if (phone) assert.equal(await p.evaluate(() => panel), 'allies');
+      await p.evaluate(() => { S.open.ally = 0; S.det = { 'ally:0:grid': true }; render(); });
+      const board = p.locator('.hexwrap');
+      await board.evaluate((el) => { el.scrollIntoView(); el.scrollTop = el.scrollHeight; });
+      if (!phone) await p.evaluate(() => scrollTo(0, 0));
+      const spot = await board.boundingBox(), y = await p.evaluate(() => scrollY);
+      await p.mouse.move(spot.x + spot.width / 2, spot.y + 60);
+      await p.mouse.wheel(0, phone ? 200 : 5000);
+      if (!phone) {
+        await p.waitForFunction(() => { const el = app.querySelector('.settings'); return el.scrollTop + el.clientHeight >= el.scrollHeight - 1; });
+        await p.waitForTimeout(1600);   // 同一次滾動不會換地方捲：Chrome 等 0.5 秒，Firefox 等 1.5 秒
+        await p.mouse.wheel(0, 200);
+      }
+      await p.waitForFunction((y) => scrollY > y, y);
+      assert.equal(await board.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px workflow passed');

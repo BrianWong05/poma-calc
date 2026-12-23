@@ -104,7 +104,7 @@ button.sc[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 
 .meter .is-over b { color: var(--color-warn); }
 
 /* 石盤：和 index.html 同一套畫法，格子照遊戲裡的位置排，放不下就在框裡捲動 */
-.hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain; }
+.hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain auto; }
 .hexboard { position: relative; width: calc((var(--w) * 1.5 + 2) * var(--hex-r)); height: calc((var(--h) + 1) * 1.732 * var(--hex-r)); margin: var(--space-2xs) auto; }
 .hex { position: absolute; left: calc(var(--x) * 1.5 * var(--hex-r)); top: calc(var(--y) * 1.732 * var(--hex-r)); display: grid; place-items: center; width: calc(2 * var(--hex-r) - 2px); height: calc(1.732 * var(--hex-r) - 2px); padding: 0; border: 0; background: var(--hex-c, var(--color-rule)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); font-size: calc(var(--text-2xs) * var(--hex-z, 1)); line-height: 1.2; color: var(--color-muted); touch-action: pan-x pan-y; }
 .hex::before { content: ""; position: absolute; inset: 2px; background: var(--color-fill); clip-path: inherit; transition: background-color var(--dur-short) var(--ease-out); }

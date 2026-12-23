@@ -38,6 +38,16 @@ const { pathToFileURL } = require('node:url');
         await p.waitForTimeout(60);
         await p.mouse.up();
       };
+      // 滑鼠停在石盤上，盤面捲到底之後換頁面捲；左右照樣只捲盤面，不會變成上一頁
+      const wheel = async () => {
+        const board = p.locator('.hexwrap').first();
+        await board.evaluate((el) => { el.scrollIntoView(); el.scrollTop = el.scrollHeight; });
+        const b = await board.boundingBox(), y = await p.evaluate(() => scrollY);
+        await p.mouse.move(b.x + b.width / 2, b.y + 60);
+        await p.mouse.wheel(0, 200);
+        await p.waitForFunction((y) => scrollY > y, y);
+        assert.equal(await board.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
+      };
       const slot = (pairId, more) => ({ pairId, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: false, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [], ...more });
       const team = [slot('10356000000'), slot('10090000000'), slot('10000100000')];
 
@@ -60,6 +70,8 @@ const { pathToFileURL } = require('node:url');
       await saved({ level: 150, ex6: false });
       await type(level, '145');
       await press(fk('det:ed:0:grid'));
+      await settled();
+      await wheel();
       await type(fk('ed:0:budget'), '40');
       await press(fk('ed:0:budget:+'));
       await saved({ level: 145, gridBudget: 41 });
@@ -223,6 +235,41 @@ const { pathToFileURL } = require('node:url');
       await type(fk('b:1:level'), '130');
       await press(fk('undo'));
       await gear(() => D.over.calc[0].level === 150 && D.over.calc[1].level === 130);
+      await fk('det:grid:1').click();
+      await wheel();
+
+      // 截圖裝備的條件：同一類的勾了一個就取消另一個；場上已經有的，同類的不能勾也不算。舊存檔勾了好幾個的只留最後一個
+      const ticks = () => p.evaluate(() => [...app.querySelectorAll('.conds input')].filter((el) => el.checked).map((el) => el.dataset.fk.slice(5)).join());
+      await p.evaluate(() => {
+        const id = (zh) => Object.keys(gearLabels).find((k) => gearLabels[k] === zh);
+        // 減傷技能的「火屬性」和「岩石領域時」編號都是 29，不能當成同一個條件
+        D.gear.bracelet = [{ id: 'z', name: '截圖', atk: 60, spa: 0, move: 0, sync: 0, tags: [],
+          skills: ['晴天時招式威力提升4％', '拳頭領域時招式威力提升4％', '岩石領域時招式威力提升4％', '天氣場地領域變化時招式威力提升2％', '火屬性寶可夢／拍組招式傷害↓3％'].map(id) }];
+        D.conds = [29, 15, 24];
+        edit();
+      });
+      await p.reload();
+      assert.equal(await ticks(), '15,24,35');
+      for (const [cond, want] of [[24, '15,35'], [24, '15,24,35'], [29, '15,29,35'], [29, '15,35'], [29, '15,29,35']]) {   // 取消勾選，先前那一個不會自己回來
+        await fk('cond:' + cond).click();
+        assert.equal(await ticks(), want);
+      }
+      await p.evaluate(() => { D.field = { zone: 'fighting' }; edit(); });
+      assert.equal(await ticks(), '15,24,35');
+      assert.deepEqual([await fk('cond:29').isDisabled(), await fk('cond:35').isDisabled(), await fk('cond:15').isDisabled()], [true, true, false]);
+      await p.evaluate(() => { D.field = {}; D.over = { calc: [null, null, false] }; D.slot = 2; edit(); });   // 選到空位也看得到勾選
+      assert.equal(await ticks(), '15,29,35');
+      await p.evaluate(() => { D.slot = 1; edit(); });
+      // 裝備刪掉後留著的勾不算：不會擠掉看得到的那一個，也不會讓「天氣場地領域變化時」一直成立
+      await p.evaluate(() => { D.gear.bracelet[0].skills.splice(1, 1); D.conds = [29, 24]; edit(); });
+      assert.equal(await ticks(), '29,35');
+      await p.reload();
+      assert.equal(await ticks(), '29,35');
+      await p.evaluate(() => { D.gear.bracelet[0].skills.splice(1, 1); edit(); });
+      for (const slot of [1, 2]) {   // 2 是空位
+        await p.evaluate((slot) => { D.slot = slot; edit(); }, slot);
+        assert.deepEqual([await ticks(), await fk('cond:35').isDisabled()], ['', false]);
+      }
 
       assert.deepEqual(errors, []);
       await p.context().close();

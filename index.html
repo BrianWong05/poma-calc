@@ -135,7 +135,7 @@ details.more > .in { display: grid; gap: var(--space-3xs); padding-bottom: var(-
 @media (min-width: 60rem) {
   .action-column { container-type: inline-size; }
   .calc-layout { display: grid; grid-template-columns: clamp(24rem, 34vw, 30rem) minmax(0, 1fr); gap: var(--space-md); align-items: start; margin-top: var(--space-sm); }
-  .settings { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-3xs) var(--space-md); }
+  .settings { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; padding: 0 var(--space-3xs) var(--space-md); }
   .calc-layout .sec:first-child { margin-top: 0; }
 }
 .unit { min-width: 0; }
@@ -210,7 +210,7 @@ button.unit-h:active { background: var(--color-fill); }
 .unit .pair-trigger { min-height: 3.5rem; }
 .unit .pair-trigger img { width: 3rem; height: 3rem; }
 /* 石盤：六角格照遊戲裡的位置排，放不下就在框裡捲動 */
-.hexwrap { --hex-r: calc(2.75rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(27rem, 70vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain; }
+.hexwrap { --hex-r: calc(2.75rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(27rem, 70vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain auto; }
 .hexboard { position: relative; width: calc((var(--w) * 1.5 + 2) * var(--hex-r)); height: calc((var(--h) + 1) * 1.732 * var(--hex-r)); margin: var(--space-2xs) auto; }
 .hex { position: absolute; left: calc(var(--x) * 1.5 * var(--hex-r)); top: calc(var(--y) * 1.732 * var(--hex-r)); display: grid; place-items: center; width: calc(2 * var(--hex-r) - 2px); height: calc(1.732 * var(--hex-r) - 2px); padding: 0; border: 0; background: var(--hex-c, var(--color-rule)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); font-size: calc(var(--text-2xs) * var(--hex-z, 1)); line-height: 1.2; color: var(--color-muted); touch-action: pan-x pan-y; }
 .hex::before { content: ""; position: absolute; inset: 2px; background: var(--color-fill); clip-path: inherit; transition: background-color var(--dur-short) var(--ease-out); }
@@ -533,7 +533,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .build-drawer[open] summary { background: var(--color-fill); }
 .build-body, .build-list, .batch-editor { display: grid; gap: var(--space-2xs); }
 .build-body, .batch-editor { padding: var(--space-xs); margin-top: var(--space-2xs); }
-.build-list b, .build-body input { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.build-list b, .build-body input, .build-body .note { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .build-list { max-height: 40vh; overflow: auto; }
 .batch-row { display: flex; gap: var(--space-xs); align-items: center; min-height: var(--ctl-h); border-top: 1px solid var(--color-rule); cursor: pointer; }
 .batch-row input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--color-accent); }
@@ -762,13 +762,16 @@ function initial() {
 }
 
 // 對手和我方的卡片預設收起，只顯示摘要
-const S = { open: { foe: null, ally: null }, det: {}, undo: null };
-// 沒有擲骰種子的行動（開頁預設的、舊存檔的）照它現在是第幾筆補上，之後刪除或移動別筆也不會重抽
-function adopt(d) { Object.assign(S, d); S.seq = 0; S.actions.forEach((a, i) => { a.id = ++S.seq; if (a.seed == null) a.seed = i; }); }
+const S = { open: { foe: null, ally: null }, det: {}, undo: null, seq: 0 };
+// 沒有擲骰種子的行動（開頁預設的、舊存檔的）照它現在是第幾筆補上，之後刪除或移動別筆也不會重抽。
+// 行動的編號接著往下編，用過的不再用：不然復原之後，打開的細節會跑到別筆
+function adopt(d) { Object.assign(S, d); S.actions.forEach((a, i) => { a.id = ++S.seq; if (a.seed == null) a.seed = i; }); }
+// 放回自己之前的計算（復原、換方案、關掉展示）。行動的編號照當時的，不重編：打開的細節、焦點和編輯紀錄才會對到同一筆
+function putBack(d) { Object.assign(S, d); S.seq = Math.max(S.seq, ...S.actions.map(a => a.id)); }
 const packOf = d => JSON.stringify(Object.fromEntries(DATA.map(k => [k, d[k]])));
 const pack = () => packOf(S);
 let freshSnap = null;    // 「一開始的樣子」存起來的字串；和現在一樣就不用存
-const blankSnap = packOf(shape(null));   // 全部清空的樣子；和現在一樣就不用重設
+const blankSnap = packOf(shape(null));   // 全部清空的樣子；和現在一樣（不看 bench）就不用重設
 let savedSnap = null, saveFailed = false, focusNext = null;
 {
   const stored = readJSON(KEY);
@@ -789,7 +792,7 @@ function undoable(where, text, change, at) {
 }
 // Each live plan has its own bounded edit history. Switching plans does not add an edit.
 const histories = new Map();
-let batch = null;
+let batch = null;   // 批次編輯勾選的行動；snap＝最後一次勾選時的計算
 function editHistory() {
   const key = editingPlan();
   if (!histories.has(key)) histories.set(key, { past: [], future: [], current: savedSnap });
@@ -809,20 +812,26 @@ function travel(redo) {
   const from = redo ? log.future : log.past;
   if (!from.length) return;
   (redo ? log.past : log.future).push(log.current);
-  const data = JSON.parse(from.pop());
-  adopt(shape(data));
+  const editing = editingAction?.id;
+  putBack(shape(JSON.parse(from.pop())));
   log.current = pack();
-  S.det = {};
   S.undo = null;
-  batch = editingAction = null;
+  batch = null;
+  editingAction = S.actions.find(a => a.id === editing) || null;
+  const drawer = app.querySelector('.build-drawer[open]');   // 開著的「配置存檔」留著，打到一半的名稱才不會不見
   render();
+  if (drawer) app.querySelector('.build-drawer').replaceWith(drawer);
 }
+// 正在打字時 ⌘Z 留給瀏覽器；勾選框、滑桿、選單，還有已經送出的數字不算
+let typedIn = null;   // 最後打字的欄位。數字送出後會重畫，換成新的欄位，就不是它了
+document.addEventListener('input', e => { typedIn = e.target; });
+const typing = el => el.matches('input:not([type=checkbox], [type=range])') && (el.type !== 'number' || el === typedIn);
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.isComposing || e.altKey || !(e.metaKey || e.ctrlKey) ||
-      e.target.closest('input,textarea,select,[contenteditable],dialog')) return;
+      typing(e.target) || e.target.closest('textarea,[contenteditable],dialog')) return;
   const key = e.key.toLowerCase();
-  // 展示模式是唯讀的；看別人的計算時 S 也不是自己的，不能跳到自己的編輯紀錄
-  if ((key !== 'z' && key !== 'y') || view) return;
+  // 展示模式是唯讀的；看別人的計算時 S 也不是自己的，不能跳到自己的編輯紀錄。批次編輯的勾選不是修改，剛勾完沒得復原
+  if ((key !== 'z' && key !== 'y') || view || batch?.snap === pack()) return;
   e.preventDefault();
   travel(e.shiftKey || key === 'y');
 });
@@ -838,6 +847,7 @@ function workflow() {
     try { localStorage.setItem(buildsKey, JSON.stringify(items)); }
     catch { note.textContent = '無法寫入瀏覽器，請檢查儲存權限或剩餘空間。'; return; }
     input.value = '';
+    askAgain();
     note.textContent = message;
     refresh();
   }
@@ -856,13 +866,23 @@ function workflow() {
         } }, '載入'), remove);
     }));
   }
-  const save = h('button', { type: 'button', class: 'btn is-main', onclick: () => {
-    const name = input.value.trim(), items = read();
-    if (!name || items.some(b => b.name === name)) {
-      note.textContent = name ? '名稱已使用，請換一個名稱。' : '請輸入名稱。';
-      input.focus(); return;
+  // 同名的再按一次才覆蓋；改了名稱就重新問。連點兩下、按住 Enter 都只算一下
+  let replacing = false, pressed = -Infinity;   // pressed：上一次按下去的時間
+  const askAgain = () => { replacing = false; save.textContent = '儲存'; note.textContent = ''; };
+  input.oninput = () => { pressed = -Infinity; askAgain(); };
+  const save = h('button', { type: 'button', class: 'btn is-main', onkeydown: e => { if (e.repeat && e.key === 'Enter') e.preventDefault(); }, onclick: e => {
+    const again = e.timeStamp - pressed < 500;
+    pressed = e.timeStamp;
+    if (again) return;
+    const name = input.value.trim(), items = read(), others = items.filter(b => b.name !== name);
+    if (!name) { note.textContent = '請輸入名稱。'; input.focus(); return; }
+    if (others.length < items.length && !replacing) {
+      replacing = true;
+      save.textContent = '確認覆蓋';
+      note.textContent = '已經有「' + name + '」。再按一次，就換成目前的方案。';
+      return;
     }
-    write([{ name, data: JSON.parse(pack()) }, ...items], '已儲存「' + name + '」');
+    write([{ name, data: JSON.parse(pack()) }, ...others], (replacing ? '已覆蓋「' : '已儲存「') + name + '」');
   } }, '儲存');
   const drawer = h('details', { class: 'build-drawer', ontoggle: e => { if (e.target.open) refresh(); } },
     h('summary', { class: 'btn' }, '配置存檔'),
@@ -883,7 +903,7 @@ function batchEditor(R) {
   const all = chosen.length === S.actions.length;
   return h('div', { class: 'batch-editor card' },
     h('div', { class: 'line' },
-      h('button', { type: 'button', class: 'btn', onclick: () => { batch = new Set(all ? [] : S.actions); render(); } }, all ? '取消全選' : '全選'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { batch = new Set(all ? [] : S.actions); batch.snap = pack(); render(); } }, all ? '取消全選' : '全選'),
       h('span', null, '已選 ' + chosen.length + ' 筆'),
       h('button', { type: 'button', class: 'btn', disabled: !chosen.length, onclick: () => apply(() => {
         const copies = chosen.map(a => ({ ...structuredClone(a), id: ++S.seq, seed: newSeed() }));
@@ -898,7 +918,7 @@ function batchEditor(R) {
     R.steps.map((s, i) => {
       const a = S.actions[i];
       return h('label', { class: 'batch-row' }, h('input', { type: 'checkbox', checked: batch.has(a), 'data-fk': 'batch:' + i,
-        onchange: e => { if (e.target.checked) batch.add(a); else batch.delete(a); render(); } }),
+        onchange: e => { if (e.target.checked) batch.add(a); else batch.delete(a); batch.snap = pack(); render(); } }),
         (i + 1) + '・' + (a.foe ? '對手' + POS_ZH[a.foe] : R.units[a.slot]?.name) + '・' + (s.opt?.name || '未選招式') +
         (s.opt?.pickFoe ? ' → ' + POS_ZH[a.target || 'center'] : ''));
     }));
@@ -908,9 +928,27 @@ const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'n
   h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: () => {
     for (let n = S.undo.steps; n > 0; n--) travel(false);   // 剛打完、還沒重畫的數字也各是一步，先退掉才輪到這裡說的那一步
   } }, '復原')) : null);
-// 重設＝全部清空：隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。
+// 換掉整個計算，自己的培養留著：原本隊伍裡的放進 bench，之後換回那一組還在
+function swapAll(data) {
+  const bench = { ...S.bench };
+  for (const t of S.team) if (t) bench[t.pairId] = t;
+  for (const t of data.team) if (t) delete bench[t.pairId];
+  adopt({ ...data, bench });
+}
+// 重設＝隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。各拍組的培養留著；算不出來時（broken）隊伍裡的不留，不然選回來又算不出來。
 // 比較中只清正在編輯的方案，另一個方案留著（按 × 選擇移除哪一份）
-const reset = () => undoable('top', () => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。'), () => adopt(shape(null)));
+const reset = broken => {
+  let ticked = false;
+  undoable('top', () => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。') + (broken ? '' : '各拍組的培養仍保留。')
+    + (ticked ? '裝備勾選的對戰條件已清除，需要時請重新套用「裝備推薦」。' : ''), () => {
+    if (broken) S.team = [];
+    swapAll(shape(null));
+    for (const t of Object.values(S.bench)) if (t.gearSet?.conds?.length) {
+      t.gearSet.conds = [];   // 勾的是這一場的條件（下雨、對手麻痺…），下一場不一定成立
+      ticked = true;
+    }
+  });
+};
 
 // ── 分享連結 ──
 // 存檔的內容壓縮後放在網址 # 後面：index.html#share=<base64url>。# 後面的字不會送到伺服器。
@@ -953,13 +991,7 @@ const dropHash = () => history.replaceState(null, '', location.pathname + locati
 function useShare(data) {
   shareIn = null;
   dropHash();
-  undoable('top', '已換成分享的計算。', () => {
-    // 自己的培養留著：原本隊伍裡的放進 bench，之後換回那一組還在
-    const bench = { ...S.bench };
-    for (const t of S.team) if (t) bench[t.pairId] = t;
-    for (const t of data.team) if (t) delete bench[t.pairId];
-    adopt({ ...data, bench });
-  });
+  undoable('top', '已換成分享的計算。', () => swapAll(data));
 }
 async function takeShare() {
   const asView = VIEW_RE.exec(location.hash), m = asView || SHARE_RE.exec(location.hash);
@@ -1158,7 +1190,7 @@ function enterView() {
 function restoreOwn() {
   const v = view;
   view = null;
-  if (v?.own != null) { adopt(shape(JSON.parse(v.own))); dropHash(); }
+  if (v?.own != null) { putBack(shape(JSON.parse(v.own))); dropHash(); }
   return v;
 }
 // load：把正在看的換成自己的計算（和分享連結的「取代」一樣，可以復原）
@@ -2688,7 +2720,7 @@ function comparePanel(R) {
     } }, 'A/B 比較');
 
   function loadOtherPlan() {
-    adopt(shape(comparison.data));
+    putBack(shape(comparison.data));
     S.det = { 'compare:actions': S.det['compare:actions'], 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
     S.open = { foe: null, ally: null };
     S.undo = null;
@@ -2741,9 +2773,16 @@ function comparePanel(R) {
 }
 
 const compact = matchMedia('(width < 60rem)');
-let panel = 'foes';
+// 手機的分頁和精簡模式：重新整理、去別頁再回來都照舊。只記在這個瀏覽器分頁，不放進存檔和分享連結
+const layoutKey = KEY + '-layout';
+let panel = 'foes', simpleActions = false, editingAction = null;
+try {
+  const saved = JSON.parse(sessionStorage.getItem(layoutKey));
+  if (['allies', 'actions'].includes(saved?.panel)) panel = saved.panel;
+  simpleActions = saved?.simpleActions === true;
+} catch {}
+const keepLayout = () => { try { sessionStorage.setItem(layoutKey, JSON.stringify({ panel, simpleActions })); } catch {} };
 const panelScroll = new Map();
-let simpleActions = false, editingAction = null;
 compact.addEventListener('change', render);
 function render() {
   redrawDue = false;
@@ -2778,7 +2817,7 @@ function draw(failed) {
   if (shareIn?.error && shareIn.snap !== snap) shareIn = null;
   // 分頁顯示時（窄於 60rem）「全部重設」放在標題右邊，切到哪個分頁都看得到；寬版照舊放在「對手」那一行最右邊
   const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
-  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: snap === blankSnap, onclick: reset }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
+  const resetButton = broken => h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: packOf({ ...S, bench: {} }) === blankSnap, onclick: () => reset(broken) }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   // 看別人的展示連結時不寫進自己的編輯紀錄
   if (view?.own == null) recordEdit(snap);
@@ -2790,7 +2829,7 @@ function draw(failed) {
     if (view) { app.replaceChildren(showcasePage(null, top(), err)); return; }
     // 算不出來的狀態不存進計算器存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設。
     // 比較中從這裡切到另一個方案的話，這一份照樣留在這個分頁當另一個方案（顯示「算不出來」）
-    app.replaceChildren(h('div', { class: 'page' }, top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
+    app.replaceChildren(h('div', { class: 'page' }, top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton(true)));
     return;
   }
   // 展示模式：唯讀的頁面，不存檔（看別人的時候 S 是別人的計算）
@@ -2815,7 +2854,7 @@ function draw(failed) {
   }
   const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
   const header = [
-    top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton : null)),
+    top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton() : null)),
     workflow(), comparison && comparePanel(R), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveNote];
@@ -2842,7 +2881,7 @@ function draw(failed) {
           sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
         ] : [sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), v => { S.leader = v; S.ruleSet = 0; S.rules = null; S.foes = blankFoes(); }, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
-        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
+        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton()),
       S.mode === 'challenge' ? h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。') : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : rulesLine(R),
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
@@ -2864,6 +2903,7 @@ function draw(failed) {
           h('button', { type: 'button', class: simpleActions ? 'btn is-main' : 'btn', disabled: !!batch, 'data-fk': 'acts:simple',
             'aria-pressed': String(simpleActions), onclick: () => {
               simpleActions = !simpleActions;
+              keepLayout();
               editingAction = null;
               render();
             } }, '精簡模式'),
@@ -2897,6 +2937,7 @@ function draw(failed) {
           if (panel === key) return;
           panelScroll.set(panel, window.scrollY);
           panel = key;
+          keepLayout();
           render();
           window.scrollTo({ top: panelScroll.get(key) ?? 0, behavior: 'instant' });
         } }, label)));
@@ -2937,7 +2978,7 @@ let teamMissing = false;
   }
 }
 // 從隊伍頁按上一頁回來、另一個分頁改了隊伍：重畫，我方的選單才是最新的
-window.addEventListener('pageshow', e => { if (e.persisted) render(); });
+window.addEventListener('pageshow', e => { if (e.persisted) { keepLayout(); render(); } });
 window.addEventListener('storage', e => { if (e.key === TEAMS_KEY) render(); });
 // 已經開著這一頁時貼上分享連結，只有 # 後面變了，頁面不會重新載入
 window.addEventListener('hashchange', takeShare);
