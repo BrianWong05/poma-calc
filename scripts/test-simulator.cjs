@@ -39,9 +39,9 @@ const { pathToFileURL } = require('node:url');
         return [...document.querySelectorAll('.mv')].filter(b => b.scrollWidth > b.clientWidth).map(b => b.textContent);
       }, tab), [], tab);
 
-      // 操作：場上的標籤很多時，狀態列的說明也不會被擠窄
+      // 操作：場上的標籤很多時，狀態列的說明和標籤都不會被擠窄
       await show('play', ['10112910000', '10000400000', '10116900000'], [], { foeActs: true });
-      assert.ok((await readable('.hud small')).some(text => text.startsWith('對手計量槽')));
+      assert.ok((await readable('.hud small, .hud .chip')).some(text => text.startsWith('對手計量槽')));
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
 
       // 天氣寫中文，ＥＸ 天氣和 ＥＸ 領域一樣標出來

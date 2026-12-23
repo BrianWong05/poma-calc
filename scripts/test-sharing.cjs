@@ -72,16 +72,19 @@ const server = http.createServer((req, res) => {
 
       // A foe action names whom it hits: everyone, nobody, or the first pair still standing when the chosen one has fainted.
       // A foe that did nothing (nobody left to hit, or not on the field) names nobody, and a move that a guard blocked did not miss.
+      // Our own status move missed when at least one foe really evaded it.
       assert.deepEqual(await p.evaluate(() => {
-        const ids = Object.keys(PAIRS), team = [ids[0], '10336000000', ids[2]].map(blankSlot);
-        const faint = slot => ({ slot, key: M.FAINT.key }), miss = { miss: true };
+        const ids = Object.keys(PAIRS), team = [ids[0], '10336000000', '10017900000'].map(blankSlot);
+        const faint = slot => ({ slot, key: M.FAINT.key }), miss = { miss: true }, noEvade = { noEvade: true };
         const note = (key, more, before = [], foes = {}) => {
           const plan = { ...S, leader: 'blue', team, foes, actions: [...before, { slot: 1, foe: 'center', key, ...more }] };
           return resultSummary(plan, runPlan(plan)).steps.at(-1).note;
         };
         return [note('惡之波動'), note('岩崩'), note('力量強化Ｇ'), note('拍組惡之衝擊'), note('拍組惡之衝擊', { all: false }), note('惡之波動', {}, [faint(1)]),
-          note('惡之波動', miss), note('惡之波動', miss, [{ slot: 1, key: 'm623' }]), note('岩崩', miss, [0, 1, 2].map(faint)), note('岩崩', miss, [], { center: { present: false } })];
-      }), ['打我方中央', '打我方全體', '', '打我方全體', '打我方中央', '打我方左', '打我方中央・沒命中', '打我方中央', '', '班基拉斯不在場上，不能行動']);
+          note('惡之波動', miss), note('惡之波動', miss, [{ slot: 1, key: 'm623' }]), note('岩崩', miss, [0, 1, 2].map(faint)), note('岩崩', miss, [], { center: { present: false } }),
+          ...[{}, { center: noEvade }, { left: noEvade, center: noEvade, right: noEvade }].map(foes => note('m43', { foe: undefined, slot: 2, miss: true }, [], foes))];
+      }), ['打我方中央', '打我方全體', '', '打我方全體', '打我方中央', '打我方左', '打我方中央・沒命中', '打我方中央', '', '班基拉斯不在場上，不能行動',
+        '沒命中', '沒命中・班基拉斯無法閃避：「沒命中」對它不算，照樣命中', '班基拉斯、月亮伊布、狃拉無法閃避：「沒命中」對它不算，照樣命中']);
 
       // A/B image: plan B adds one more action.
       await click(p, 'A/B 比較');

@@ -1068,8 +1068,8 @@ function resultSummary(d, R) {
       const target = s.foe ? (aimed ? '打我方' + aimed : '') : hits.length ? '打' + hits.map(p => POS_ZH[p]).join('、') : '';
       // 沒有傷害時寫出原因（和行動卡片一樣用引擎的 zero）
       const zero = new Set(hits.map(p => s.hits[p].zero).filter(Boolean));
-      // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；對手的招式看引擎的紀錄（被防禦狀態擋下的不算）；沒有對象的變化招式看勾選，而且要這時有勾選框（下雨時必中的就沒有）
-      const missed = s.foe ? s.foeAct?.fx.includes('沒命中') : a.miss && !hits.length && s.opt?.canMiss && !s.charging && !s.protecting;
+      // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；其他的看引擎的紀錄，不看勾選：被防禦狀態擋下的、對手無法閃避的、沒有使出的都不算
+      const missed = s.foe ? s.foeAct?.fx.includes('沒命中') : !hits.length && s.missed;
       const note = a.paused ? '' : [target, hits.length && a.crit === '1' ? '擊中要害' : null, missed ? '沒命中' : null, s.foeMovePhys && a.foeMovePhys ? '物理招式' : null,
         (s.extra || []).some(x => x.dealt) ? '含' + [...new Set(s.extra.filter(x => x.dealt).map(x => x.name))].join('、') : null, ...zero, ...s.warn].filter(Boolean).join('・');
       return { n: i + 1, foe: !!s.foe, actor: s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : R.units[a.slot]?.name || SLOT_ZH[a.slot],

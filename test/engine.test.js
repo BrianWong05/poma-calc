@@ -3243,6 +3243,7 @@ t('隨機異常狀態：當作最有利時跳過對手免疫的，照隊伍條�
   const kinds = extra => Object.keys(rndAct([ef].concat(extra || [])).e.status);
   assert.deepStrictEqual(kinds(), ['paralysis']);
   assert.deepStrictEqual(kinds([{ name: '對手冰凍時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatusKind', kind: 'freeze' } }] }]), ['freeze']);
+  assert.deepStrictEqual(kinds([{ name: '自己冰凍時', power: [{ scope: 'move', value: 0.1, cond: { k: 'selfStatusKind', kind: 'freeze' } }] }]), ['paralysis']);   // 看自己的條件和對手無關
 });
 
 t('隨機物理或特殊增強：當作最有利時照隊伍主力', () => {
@@ -11148,9 +11149,10 @@ t('「則提高Ｎ階段」取代前面較小的階數，「發揮Ｎ次」每�
     ['10002400000', 10024, (st, u) => ail(u, 'sleep'), [[1, 1], 2], [[2, 2], 2]],   // 琴音（2020夏季）：攻擊、特攻
     ['10020400000', 10204, (st, u) => ail(u, 'poison'), [[2, 2], 1], [[6, 2], 1]],   // 鬥也（2020秋季）：速度、擊中要害率
   ]) assert.deepStrictEqual([run(id, moveId), run(id, moveId, on)], [normal, more], id);
-  // 琴音的招式計量槽「增加２條…則增加４條」也是取代
-  const gauge = prep => { const st = squad(['10002400000']); prep?.(st.units[0]); return trainerMove(st, 10024).events.filter(x => x.startsWith('計量槽')); };
-  assert.deepStrictEqual([gauge(), gauge(u => ail(u, 'sleep'))], [['計量槽+2'], ['計量槽+4']]);
+  // 琴音的招式計量槽「增加２條…則增加４條」、美極套裝葉子的拍組倒數「減少１次…超級妙蛙花時會減少２次」也是取代，各記一次
+  const log = (id, moveId, word, prep) => { const st = squad([id]); st.syncCd = 7; prep?.(st, st.units[0]); return trainerMove(st, moveId).events.filter(x => x.startsWith(word)); };
+  assert.deepStrictEqual([undefined, (st, u) => ail(u, 'sleep')].map(prep => log('10002400000', 10024, '計量槽', prep)), [['計量槽+2'], ['計量槽+4']]);
+  assert.deepStrictEqual([undefined, E.megaEvolve].map(prep => log('10017100000', 10171, '拍組倒數', prep)), [['拍組倒數 7→6'], ['拍組倒數 7→5']]);
   // 水蓮（2026新春）的太晶爆發・青金：發揮 5 次，一次 1 階
   for (const randomAssume of ['best', 'roll']) {
     const [up, boost] = run('10160400000', 4049, null, { randomAssume });

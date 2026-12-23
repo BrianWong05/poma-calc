@@ -809,7 +809,7 @@
         if (inCond && x === 'targetFlinched' && 'flinch' in count) count.flinch++;
         return;
       }
-      if (inCond && x.k !== 'inflictedOnTarget' && x.kind in count) count[x.kind]++;
+      if (inCond && x.k !== 'inflictedOnTarget' && x.k !== 'selfStatusKind' && x.kind in count) count[x.kind]++;
       for (const k in x.powerByTargetStatus || {}) if (k in count) count[k]++;
     });
     const order = ['confusion', 'flinch', 'trap'].filter(k => kinds.includes(k)).concat(kinds.filter(k => !INTERFERENCE.includes(k)));
@@ -2496,6 +2496,7 @@
     const canMiss = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
     const missedAt = p => canMiss && !noEvade(p);
     const missed = canMiss && tg.every(missedAt);   // 整招都沒命中
+    res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
     if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 指定沒命中時也記下命中率（res.acc），計算頁要寫在「沒命中」旁邊
     if (isAttack && kind === 'move' && move.acc && move.acc < 100 && !sureHit && !(tg.length > 0 && tg.every(noEvade))) {
