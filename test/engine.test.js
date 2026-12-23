@@ -7795,6 +7795,13 @@ t('命中率的提示：自己的命中率 ÷ 對象的閃避率，命中 100 �
   assert.deepStrictEqual([warn(65, 0, 0), warn(65, 0, 3), warn(65, -1, 0), warn(65, -1, 3)], [[], text('67–100'), text(86), text('57–86')]);
 });
 
+t('命中率的提示：以對手為對象的變化招式也有，給我方的沒有', () => {
+  const status = (id, target) => pinMove(id, [], 'opps', { cat: 'status', power: 0, acc: 45, target });
+  const st = pinBattle([status(66, 'opp1'), status(67, 'oppAll'), status(68, 'self'), status(69, 'allyAll')]);
+  st.enemies.left.stages.eva = 6;
+  assert.deepStrictEqual([66, 67, 68, 69].map(id => { const r = use(st, id); return [r.acc, r.accMax, r.warn.filter(w => w.startsWith('命中率約')).length]; }), [[45, 45, 1], [23, 45, 1], [undefined, undefined, 0], [undefined, undefined, 0]]);
+});
+
 t('讓自己禁止替換：使出寶可夢招式 5 次後解除（讓自己陷入的那一招算第 1 次，蓄力也算；拍組招式、訓練家招式不算），再陷入一次重新計算；selfStatusKind 看得到，selfAilment 看不到', () => {
   const SELF = pinMove(62, ['restrained'], 'self'), CHARGE = pinMove(67, [], 'opps', { chargeUnless: 'rain' });
   const TRAINER = { id: 69, name: '訓練家招式', group: 'trainer', type: null, cat: 'status', power: 0, acc: 0, gauge: 0, target: 'allyAll' };
@@ -9445,6 +9452,19 @@ t('allyStatUp：擊中要害率不算、奪來的能力不算；自己的效果�
   assert.deepStrictEqual(boost(902, [{ name: '反轉', reverseStatDrop: true }]), [1, 0, 1, 0]);
   assert.deepStrictEqual(boost(902, []), [0, 0, -1, 0]);
   assert.deepStrictEqual(boost(903, []), [0, 0, 0, 2]);
+});
+
+t('八朔 巨劍突擊・頂：拍組倒數再減多少（0～4）不知道，不扣；剩 4 以下時，拍組招式的提醒改說不一定，用過拍組招式就不再提', () => {
+  const run = (cd, first = true) => {
+    const st = duo('10335000000');
+    st.units[0].hasUsedMove = true; st.syncCd = cd + 1;   // 巨劍突擊・頂要先使出 1 次招式；行動本身扣 1 次
+    const hit = first && E.act(st, { slot: 0, kind: 'move', moveId: 6167, target: 'center' }), left = hit && st.syncCd;
+    const sync = () => { st.syncCd = cd; return E.act(st, { slot: 0, kind: 'sync', target: 'center' }).warn.find(w => w.startsWith('拍組倒數還剩')); };
+    return [left, hit && hit.events.some(x => x.includes('再減少 0～4')), sync(), sync()];
+  };
+  const no = n => `拍組倒數還剩 ${n}，這時還不能使出拍組招式`, maybe = n => `拍組倒數還剩 ${n}，但「巨劍突擊・頂」會再減少 0～4（未模擬），不一定能使出拍組招式`;
+  assert.deepStrictEqual([run(1), run(4), run(5)], [[1, true, maybe(1), no(1)], [4, true, maybe(4), no(4)], [5, true, no(5), no(5)]]);
+  assert.deepStrictEqual([run(4, false), run(0)], [[false, false, no(4), no(4)], [0, true, undefined, undefined]]);
 });
 
 t('梅洛可 爆炎之魔法火焰：防禦沒有降低時不減拍組倒數，也不寫紀錄、不加動畫', () => {

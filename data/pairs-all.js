@@ -133213,6 +133213,13 @@
           "k": "ownMoveUsed"
         },
         "requiresLabel": "自己要先使出招式",
+        "onFirstHit": [
+          {
+            "op": "note",
+            "text": "視目標能力降低的程度，拍組倒數會再減少 0～4（未模擬）",
+            "syncCdUpTo": 4
+          }
+        ],
         "notes": "挺住、自身爆擊狀態及依降階數縮短倒數尚未模擬。"
       },
       {
