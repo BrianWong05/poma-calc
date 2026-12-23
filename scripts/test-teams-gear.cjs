@@ -183,6 +183,12 @@ const { pathToFileURL } = require('node:url');
         await gear((n) => D.gear.bracelet.length === n, n);
       }
       const [one, two] = await p.evaluate(() => D.gear.bracelet.map((g) => g.id));
+      // 名稱欄本身的寬度不能撐開裝備卡，不然刪除鈕會跑到畫面外。Safari、Firefox 的預設寬度比 Chrome 寬，用 size 模擬
+      assert.equal(await fk(`g:${one}:name`).evaluate((el) => {
+        el.size = 60;
+        const right = (at) => el.closest(at).getBoundingClientRect().right;
+        return right('.gear') < right('.col');
+      }), true);
       await type(fk(`g:${one}:name`), '甲');
       await press(fk(`g:${one}:move`));
       await settled();
