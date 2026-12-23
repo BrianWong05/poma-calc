@@ -1210,6 +1210,40 @@ t('對手行動：露璃娜（2021冬季）被物理招式打到變成解凍頭�
   assert.deepStrictEqual([step({}), step({ foeMovePhys: true })].map(s => s.events.some(e => e.includes('變成解凍頭'))), [false, true]);
 });
 
+t('對手行動：米莫莎在碉堡的防禦狀態時，沒有招式資料的模式也可以選物理招式；擋下後對手中毒', () => {
+  const MIMOSA = '10336000000', LEAF = '10017100000';   // 美極套裝葉子的超覺醒被動：對手中毒時威力提升
+  const over = { mode: 'challenge', challenge: { count: 3, weak: 'grass', def: 83, spd: 83 }, team: [{ pairId: MIMOSA, level: 200, moveLevel: 5 }, { pairId: LEAF, level: 200, moveLevel: 5, sa: 5 }, null], pairs: { [LEAF]: require(`../data/pairs/${LEAF}.js`) } };
+  const guard = { slot: 0, key: 'm623' }, foe = { slot: 0, foe: 'left', key: '' }, plant = { slot: 1, key: 'm338', target: 'left' };
+  const run = (...acts) => runWith(MIMOSA, acts, over).steps;
+  // 沒有在防禦、對手的拍組招式（擋不下）：不用選
+  assert.deepStrictEqual([run(foe)[0], run(guard, foe)[1], run(guard, { ...foe, key: '拍組招式' })[1]].map(s => s.foeMovePhys), [false, true, false]);
+  // 廣域防守擋下時沒有這種效果；自己瀕死後不再防禦；道館有招式資料，也不用選。打全體的招式，對準隊友也擋得到
+  assert.deepStrictEqual([
+    run({ slot: 0, key: 'm469' }, { ...foe, all: true })[1],
+    run(guard, { slot: 0, key: 'faint' }, { ...foe, slot: 1 })[2],
+    runWith(MIMOSA, [guard, { ...foe, key: '咬住' }], { team: over.team, pairs: over.pairs }).steps[1],
+    run(guard, { ...foe, slot: 1, all: true })[1],
+  ].map(s => s.foeMovePhys), [false, false, false, true]);
+  const after = foeMovePhys => { const s = run(guard, { ...foe, foeMovePhys }, plant); return [s[1].after.enemies.left.status, s[2].dmg]; };
+  const [spec, phys] = [after(undefined), after(true)];
+  assert.deepStrictEqual([spec[0], phys[0]], [[], ['poison']]);
+  assert.ok(phys[1] > spec[1], `${phys[1]} > ${spec[1]}`);
+});
+
+t('開場就超級進化、太晶化或輸入 HP：場地和對手的預設值是效果發動之後的，也可以再手動改掉', () => {
+  const CAITLIN = '10095400000', MAY = '10126500000', JULIANA = '10287400000';
+  const start = (id, sw, over) => runWith(id, [], { allies: [{ [sw]: true }], ...over });
+  // 嘉德麗雅（2021秋季）的首次上場時減輕場地物理＆特殊傷害
+  const caitlin = [{}, { physDR: false }].map(field => start(CAITLIN, 'mega', { field }));
+  assert.deepStrictEqual(caitlin.map(r => [r.base.physDR, r.base.specDR, r.opening.field.physDR]), [[true, true, true], [true, true, false]]);
+  // 小遙（2022週年慶）的上場時特防下降Ｇ１再發動一次；小青（2026週年慶）太晶化後變成一般領域
+  const may = (sw, foes) => start(MAY, sw, { slot: { grid: [1012650052] }, foes }).base.foes.center.spd;
+  assert.deepStrictEqual([may(''), may('mega'), may('mega', { center: { spd: 0 } })], [-1, -2, -2]);
+  assert.deepStrictEqual(['', 'tera'].map(sw => start(JULIANA, sw).base.zone), ['none', 'normal']);
+  // 賽寶利的首次ＨＰ減半時變成冰雹
+  assert.deepStrictEqual([100, 40].map(hpPct => runWith('10273000000', [], { slot: { grid: [1027300028] }, allies: [{ hpPct }] }).base.weather), ['none', 'hail']);
+});
+
 t('對手行動：提高速度、防禦的效果會讓看這些能力的招式傷害提高', () => {
   const bite = { slot: 1, foe: 'left', key: '咬住' }, dmg = (mate, key, giver, hits) => runWith(mate, [...Array(hits).fill(bite), { slot: 0, key, target: 'center' }], { team: [{ pairId: mate, level: 200, moveLevel: 5 }, { pairId: giver }, null], pairs: { [giver]: require(`../data/pairs/${giver}.js`) } }).steps.at(-1).dmg;
   assert.ok(dmg('10225000000', 'sync', '10057000001', 3) > dmg('10225000000', 'sync', '10057000001', 0) * 1.4);   // 夥星＋希巴

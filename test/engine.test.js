@@ -1012,7 +1012,7 @@ t('亞莎（工作服）：太晶爆發・赤銅氣魄未提升時前兩次威�
   assert(u.freeNext);
 });
 
-t('小銀（冠軍）：攻擊招式計量槽消耗少一格，變化招式「城都的熱情」不減', () => {
+t('小銀（冠軍）：寶可夢招式計量槽消耗少一格，道具類的「城都的熱情」不減', () => {
   const st = rosterBattle('10133900000');
   assert.strictEqual(E.availableActions(st, 0).find(a => a.move.id === 444).cost, 2);
   assert.strictEqual(E.availableActions(st, 0).find(a => a.move.id === 8203).cost, 2);
@@ -2357,6 +2357,7 @@ t('石盤「依能力升降幅威力提升」：各能力階數加總，拍組�
   check('水蓮 升 0 階', pct('10160400000', 1016040034, lana, () => {}), 0);
   check('水蓮 升 5 階', pct('10160400000', 1016040034, lana, u => { u.stages.spa = 5; }), 5);
   check('水蓮 升 42 階', pct('10160400000', 1016040034, lana, u => { for (const k of STATS) u.stages[k] = 6; }), 30);
+  check('水蓮 特攻升 5 階、擊中要害率升 3 階', pct('10160400000', 1016040034, lana, u => { u.stages.spa = 5; u.stages.crit = 3; }), 8);
   assert.deepStrictEqual(bad, []);
 });
 
@@ -3756,6 +3757,11 @@ t('計量槽消耗增加威力提升：攻擊招式 +50%／+90%，多用 1 條�
     const cost = (s, status) => { s.units[0].freeNext = false; return E.availableActions(s, 0).filter(a => a.kind === 'move' && (a.move.cat === 'status') === status).map(a => a.cost); };
     assert.deepStrictEqual(cost(st, false), cost(plain, false).map(n => n + 1), id);
     assert.deepStrictEqual(cost(st, true), cost(plain, true), id);
+    // 拍組招式、極巨化招式使出後，計量槽剩下的也一樣多
+    for (const kind of st.units[0].max ? ['sync', 'max'] : ['sync']) {
+      const [left, plainLeft] = [st, plain].map(s => { s.gauge = 3; s.syncCd = 0; E.act(s, { slot: 0, kind, target: 'center' }); return s.gauge; });
+      assert.strictEqual(left, plainLeft, `${id} ${kind}`);
+    }
   }
 });
 
@@ -10600,9 +10606,19 @@ t('卡露妮（鎧甲）的三個能力吸收：自己只提高對手真的降�
   assert.deepStrictEqual(run(e => { e.hp = 1; }), [[0, 0], [0, 0], [0, 0]]);   // 這一招打倒了對手：沒有降低，自己也不提高
 });
 
-t('嘉德麗雅（2021秋季）：減輕物理／特殊傷害場地是超級進化後的被動，開場不會發動', () => {
-  const st = squad(['10095400000']);
-  assert.deepStrictEqual([!!st.field.gaugeAccel, !!st.field.physDR, !!st.field.specDR], [true, false, false]);
+t('超級進化後才有的「首次上場時」被動：開場不會發動，超級進化時發動一次（嘉德麗雅（2021秋季）的減輕傷害場地、美極套裝滿充的計數加速２）', () => {
+  const syncNow = st => { st.syncCd = 0; E.act(st, { slot: 0, kind: 'sync', target: 'center' }); };
+  const shields = st => [!!st.field.physDR, !!st.field.specDR], caitlin = squad(['10095400000']);
+  assert.deepStrictEqual([!!caitlin.field.gaugeAccel, ...shields(caitlin)], [true, false, false]);
+  syncNow(caitlin);
+  assert.deepStrictEqual([caitlin.units[0].mega, ...shields(caitlin)], [true, true, true]);
+  // 首次才有：第二次拍組招式不會再發動；原本的「首次上場時計數加速１」只在開場發動（9 → 8）
+  caitlin.field.physDR = caitlin.field.specDR = null;
+  syncNow(caitlin);
+  assert.deepStrictEqual(shields(caitlin), [false, false]);
+  const wally = squad(['10128100000']), left = [wally.syncCd];
+  for (let i = 0; i < 2; i++) { syncNow(wally); left.push(wally.syncCd); }
+  assert.deepStrictEqual(left, [8, 7, 9]);
 });
 
 // 塔專用潛能餅乾給的專屬選項：PotentialLot 707005（17087303）和 707007（12020109、15014501）的拍組
@@ -10785,14 +10801,33 @@ t('通用幸運技能：能力下降無效、異常／妨害狀態無效，道�
   assert.deepStrictEqual([E.LUCKY.interferenceImmunity.immune, E.LUCKY.statusImmunity.immune, E.LUCKY.headstrong.statImmune], [['flinch', 'confusion', 'trap'], ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'], ['atk']]);
 });
 
+t('通用幸運技能「灼傷抗性」：灼傷時物理招式的攻擊少降 N × 10%；沒有灼傷、特殊招式都不變', () => {
+  const attack = (lucky, kind, cat = 'phys') => {
+    const st = duo('10250800000', { lucky });
+    st.units[0].stages.atk = 2;
+    ail(st.units[0], kind);
+    return +fxLines(st, { ...moveOf(st, 6244), cat })['攻擊方'].match(/→ ([\d.]+)/)[1];
+  };
+  const full = attack(''), special = attack('', '', 'spec');
+  assert.deepStrictEqual([attack('', 'burn'), attack('', 'sleep')], [Math.floor(full * 0.8), full]);
+  for (let n = 1; n <= 9; n++) {
+    const key = 'lessenBurn' + n;
+    assert.ok(E.LUCKY[key], key);
+    assert.deepStrictEqual([attack(key, 'burn'), attack(key), attack(key, 'burn', 'spec')], [Math.floor(full * (80 + 2 * n) / 100), full, special], key);
+  }
+  // 剛石（表演服）本來就無視灼傷的攻擊下降，再加灼傷抗性也不會變
+  const adaman = (lucky, kind) => { const st = duo('10284400000', { lucky }); ail(st.units[0], kind); return fxLines(st, moveOf(st, 263))['攻擊方']; };
+  assert.deepStrictEqual(['', 'lessenBurn9'].map(lucky => adaman(lucky, 'burn')), [adaman(''), adaman('')]);
+});
+
 t('幸運技能選單：專屬的排最前面，通用的分成四組，每個都剛好出現一次', () => {
   const pair = realPair('10356000000'), menu = E.luckyMenu(pair), generic = Object.values(E.LUCKY).filter(Boolean);
   assert.deepStrictEqual(menu.map(g => g.label), ['專屬', '威力提升', '上場時', '戰鬥中', '能力下降、狀態無效']);
   assert.deepStrictEqual(menu[0].items, pair.luckyExclusive.map(x => [x.key, '專屬：' + x.name]));
   assert.deepStrictEqual(menu.slice(1).flatMap(g => g.items).sort(), generic.map(x => [x.key, x.name]).sort());
   const groupOf = key => menu.find(g => g.items.some(([k]) => k === key)).label;
-  assert.deepStrictEqual(['critStrike3', 'powerFlux3', 'headStart1', 'grandEntry2', 'adrenaline1', 'madStrength2', 'revengeBoost4', 'haste', 'statusImmunity'].map(groupOf),
-    ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效']);
+  assert.deepStrictEqual(['critStrike3', 'powerFlux3', 'headStart1', 'grandEntry2', 'adrenaline1', 'madStrength2', 'revengeBoost4', 'haste', 'statusImmunity', 'lessenBurn9'].map(groupOf),
+    ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效', '能力下降、狀態無效']);
   // 沒有專屬技能的拍組不列空的一組；名稱可以換一種寫法
   assert.deepStrictEqual(E.luckyMenu({}).map(g => g.label), menu.slice(1).map(g => g.label));
   assert.deepStrictEqual(E.luckyMenu({}, n => n.replace(/（.*/, ''))[0].items[0], ['superPowered1', '寶可夢招式及拍組招式效果絕佳時威力↑１']);
@@ -10823,6 +10858,42 @@ t('奇巴納（2025新春）「攻擊麻痺中的對手時攻擊特攻↑Ｇ９�
   assert.deepStrictEqual([['center'], ['left'], ['left', 'center', 'right'], []].map(p => run(157, p)), [up, up, up, none]);   // 岩崩
   assert.deepStrictEqual([run(189, ['center']), run(189, ['left'])], [up, none]);   // 擲泥只打一隻
   assert.deepStrictEqual(run(6098, ['center']), none);   // 變化招式不是攻擊
+});
+
+t('艾莉絲（2022秋季）我要吃掉你～！：特攻 +4、命中率 +1、擊中要害率 +2', () => {
+  const st = duo('10092400000'), { stages } = st.units[0];
+  for (const k in stages) stages[k] = 0;
+  trainerMove(st, 10924);
+  assert.deepStrictEqual(Object.entries(stages).filter(([, n]) => n), [['spa', 4], ['acc', 1], ['crit', 2]]);
+});
+
+t('青木（浴衣）療癒系睡臉：開場就一直在睡，「異常狀態時」的幸運技能照算；隊友解除他的異常狀態時不會醒，其他狀態照樣解除', () => {
+  const st = squad(['10304410000', '10243410000'], { lucky: 'gritty3' }), mate = st.units[1];
+  const look = () => [E.snapshot(st).units.slice(0, 2).map(u => u.status.map(s => s.k)), fxLines(st, moveOf(st, 317))['威力加算區'].includes('異常狀態時威力提升３（Gritty 3） +30%')];
+  assert.deepStrictEqual(look(), [[['sleep'], []], true]);
+  ail(mate, 'burn');
+  st.units[0].status.confusion = { until: Infinity, acts: Infinity };
+  assert.deepStrictEqual(look()[0], [['sleep', 'confusion'], ['burn']]);
+  E.act(st, { slot: 1, kind: 'trainer', moveId: 12435, target: 'center' });   // 小優（2025週年慶）的盡情享受吧！
+  assert.deepStrictEqual(look(), [[['sleep'], []], true]);
+  // 木子果（莉佳（2025春季））解除異常狀態（資料的 kinds 有列睡眠），也叫不醒；過了 300 秒還在睡
+  const berry = squad(['10304410000', '10008410000']);
+  E.act(berry, { slot: 1, kind: 'trainer', moveId: 18501, target: 'center', allyTarget: 0 });
+  E.act(berry, { slot: 0, kind: 'wait', seconds: 300 });
+  assert.deepStrictEqual(Object.keys(berry.units[0].status), ['sleep']);
+  // 睡眠不會讓計量槽變慢
+  const awake = squad(['10304410000', '10243410000']);
+  awake.units[0].status = {};
+  assert.strictEqual(E.secPerBar(squad(['10304410000', '10243410000'])), E.secPerBar(awake));
+});
+
+t('寶可夢招式計量槽消耗量減少Ｎ：變化招式也少用；「使出攻擊招式時，會多使用１條」只算攻擊招式', () => {
+  const cost = (st, ...ids) => { st.units[0].freeNext = false; return ids.map(id => E.availableActions(st, 0).find(a => a.move.id === id).cost); };   // 大吾上場時下次不耗計量槽
+  assert.deepStrictEqual(cost(duo('10286000000'), 879, 604, 6105), [2, 0, 2]);   // 小春＆密勒頓：閃電猛衝 4 格、電氣場地 2 格、同步招式 4 格，減 2
+  // 美極套裝大吾：試試看吧！之後的型態才有「消耗量減少１」。精神突進 4 格，自我再生、宇宙力量、守住 2 格
+  assert.deepStrictEqual([cost(steven(10901), 354, 105, 322), cost(steven(10907), 354, 182, 322)], [[3, 1, 1], [4, 2, 2]]);
+  // 小陽（冠軍）的晨光、莉莉艾（2024冬季）的唱歌不多用
+  assert.deepStrictEqual([cost(duo('10122900000'), 665, 234), cost(duo('10118420000'), 585, 47)], [[4, 2], [4, 1]]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

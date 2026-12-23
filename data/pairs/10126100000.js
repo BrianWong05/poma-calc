@@ -274,7 +274,7 @@
         "id": 13015901,
         "name": "寶可夢招式計量槽消耗量減少１",
         "desc": "使出寶可夢招式時，會減少使用１條招式計量槽。",
-        "notes": "只有超級進化後才有（MonsterVariation form 1 的 passive1Id）：使出寶可夢招式時少用 1 條招式計量槽。引擎的 gaugeCostDown 沒有超級進化條件，改以招式的 megaGaugeReduction: 1 編在火焰踢、下盤踢上（變化招式不減）。"
+        "notes": "只有超級進化後才有（MonsterVariation form 1 的 passive1Id）：使出寶可夢招式時少用 1 條招式計量槽。引擎的 gaugeCostDown 沒有超級進化條件，改以招式的 megaGaugeReduction: 1 編在火焰踢、下盤踢上（其他招式不耗計量槽）。"
       },
       {
         "id": 15010601,

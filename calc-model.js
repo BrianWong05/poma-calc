@@ -279,16 +279,11 @@
     still();
     const profile = profileOf(st.units, Object.values(st.enemies));
 
-    // 開場狀態（還沒套用手動調整）：畫面上的預設值
+    // 開場狀態（還沒套用手動調整）：畫面上的預設值。場地和對手的在下面，要套用它們自己的手動調整之前才讀
     const base = {
       rules: [...st.rules],
-      ...readField(st),
       allies: st.units.map(u => u && { atk: u.stages.atk, spa: u.stages.spa, upPhys: u.upNext.phys, upSpec: u.upNext.spec, upSync: u.upNext.sync, seNext: u.seNext,
         tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u), foeForm: foeForm(u) }),
-      foes: Object.fromEntries(POS.map(p => {
-        const e = st.enemies[p];
-        return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
-      })),
     };
 
     // 手動調整
@@ -325,6 +320,13 @@
     });
     const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
     const startForms = st.units.map(u => u && { mega: !!u.mega, tera: !!u.tera });
+    // 輸入的 HP、開場就超級進化或太晶化都可能改變場地和對手，所以現在才讀
+    Object.assign(base, readField(st), {
+      foes: Object.fromEntries(POS.map(p => {
+        const e = st.enemies[p];
+        return [p, { def: e.stages.def || 0, spd: e.stages.spd || 0, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
+      })),
+    });
     applyField(st, fieldIn);
     if (challenge || tower) st.cheer = false;
     for (const p of POS) {
@@ -373,7 +375,9 @@
         const opt = selectMove(opts, a.key, true);
         // 沒有對手招式的資料時，隊上有效果看屬性、看是不是物理招式才需要選
         const asks = opt.noData ? st.units.filter((x, k) => alive[k]).flatMap(x => x.passives).flatMap(p => p.triggers || []).filter(t => t.on === (opt.sync ? 'hitBySync' : 'hitByMove')) : [];
-        const foeMoveTypes = [...new Set(asks.map(t => t.foeMoveType).filter(Boolean))], foeMovePhys = asks.some(t => t.foeMoveCat);
+        // 擋下對手招式時的效果也可能看是不是物理招式（米莫莎的碉堡）；對手的拍組招式擋不下
+        const guards = opt.noData && !opt.sync ? st.units.filter((x, k) => alive[k] && x.protecting).flatMap(x => x.moves.find(m => m.id === x.protecting).onGuard || []) : [];
+        const foeMoveTypes = [...new Set(asks.map(t => t.foeMoveType).filter(Boolean))], foeMovePhys = asks.some(t => t.foeMoveCat) || guards.some(ef => ef.if?.k === 'foeMoveCat');
         const all = opt.aim === 'pick' ? a.all ?? opt.sync : undefined;
         const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true });
         still();

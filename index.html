@@ -1068,7 +1068,7 @@ function resultSummary(d, R) {
       const zero = new Set(hits.map(p => s.hits[p].zero).filter(Boolean));
       // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；沒有對象的（對手的招式、變化招式）看勾選，而且要這時有勾選框（下雨時必中的就沒有）
       const missed = a.miss && !hits.length && s.opt?.canMiss && !s.charging && !s.protecting;
-      const note = a.paused ? '' : [target, hits.length && a.crit === '1' ? '擊中要害' : null, missed ? '沒命中' : null,
+      const note = a.paused ? '' : [target, hits.length && a.crit === '1' ? '擊中要害' : null, missed ? '沒命中' : null, s.foeMovePhys && a.foeMovePhys ? '物理招式' : null,
         (s.extra || []).some(x => x.dealt) ? '含' + [...new Set(s.extra.filter(x => x.dealt).map(x => x.name))].join('、') : null, ...zero, ...s.warn].filter(Boolean).join('・');
       return { n: i + 1, foe: !!s.foe, actor: s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : R.units[a.slot]?.name || SLOT_ZH[a.slot],
         icon: s.foe ? null : PairPicker.iconSrc(PAIRS[d.team[a.slot]?.pairId]), move: s.opt?.name || '未選招式', note, damage: damageSeries([s]).total };
@@ -1562,7 +1562,7 @@ function allyCard(R, i) {
     canTera ? h('div', { class: 'line' }, changedDot(!!o.tera), statusButton(`ally:${i}:tera`, '開場就太晶化', !!o.tera, () => { if (o.tera) delete o.tera; else o.tera = true; })) : null,
     canTera ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會太晶化。按下去就當作一開始已經太晶化，不用先排拍組招式。') : null,
     canMega ? h('div', { class: 'line' }, changedDot(!!o.mega), statusButton(`ally:${i}:mega`, '開場就超級進化', !!o.mega, () => { if (o.mega) delete o.mega; else o.mega = true; })) : null,
-    canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（寫「首次上場時」的不會）。') : null,
+    canMega ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會超級進化。按下去就當作一開始已經超級進化，不用先排拍組招式；和遊戲裡一樣，超級進化時自己「上場時」的效果會再發揮一次（開場發揮過的「首次上場時」不會）。') : null,
     foeForm ? h('div', { class: 'line' }, changedDot(!!o.form), statusButton(`ally:${i}:form`, `開場就是${foeForm.name}`, !!o.form, () => { if (o.form) delete o.form; else o.form = true; })) : null,
     foeForm ? h('p', { class: 'note' }, `遊戲裡要被對手的${foeForm.by}打到才會變成${foeForm.name}。可以加一筆打這一組的對手行動，也可以按這裡，當作一開始就變了。`) : null,
   ]));
@@ -2536,7 +2536,7 @@ function settingRows(R, current) {
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', ruleSet:'規則組', rules:'特殊規則', seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'關閉 HP 降低時的被動', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
-    ally:'我方目標', miss:'沒命中', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
+    ally:'我方目標', miss:'沒命中', foeMovePhys:'物理招式', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
   const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
   function label(path) {
     return path.map((k, i) => {
