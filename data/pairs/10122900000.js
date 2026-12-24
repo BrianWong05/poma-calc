@@ -316,14 +316,11 @@
           }
         ],
         "gaugeCostDown": -1,
-        "power": [
-          {
-            "scope": "move",
-            "value": 0.5
-          }
-        ],
+        "powerMultiplier": {
+          "value": 1.5
+        },
         "alwaysCritScope": "moveAndSync",
-        "notes": "「會多使用１條招式計量槽，並提高招式的威力」：遊戲資料沒有倍率數字，威力 +50% 是估算；多用的計量槽以 gaugeCostDown: −1 表示。"
+        "notes": "「使出攻擊招式時，會多使用１條招式計量槽，並提高招式的威力」：多用的計量槽以 gaugeCostDown: −1 表示（只算攻擊招式）。威力依官方效果資料（PassiveSkillExtra 的 moveOverrideParams，150）以 powerMultiplier 表示：招式本身的威力 ×1.5（寶可夢招式和同步招式），石盤的「威力+N」之後才加。"
       },
       {
         "id": 99026601,
