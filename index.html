@@ -1116,7 +1116,7 @@ function resultSummary(d, R) {
       // 「沒命中」：有打到對象的看 zero（真的沒命中才有）；其他的看引擎的紀錄，不看勾選：被防禦狀態擋下的、對手無法閃避的、沒有使出的都不算
       const missed = s.foe ? s.foeAct?.fx.includes('沒命中') : !hits.length && s.missed;
       // 「擊中要害」和行動卡片一致：必中要害的不用勾也寫，要害機率 0% 的（例如沒命中）勾了也不寫
-      const pc = [...Object.values(s.hits), ...(s.extra || [])].map(x => x.pCrit);
+      const pc = [...Object.values(s.hits), ...(s.extra || [])].flatMap(x => x.strikeCrit || x.pCrit);
       const crit = pc.length > 0 && pc.every(p => p >= 1) || a.crit === '1' && pc.some(p => p > 0);
       const note = a.paused ? '' : [target, crit ? '擊中要害' : null, missed ? '沒命中' : null, s.foeMovePhys && a.foeMovePhys ? '物理招式' : null,
         (s.extra || []).some(x => x.dealt) ? '含' + [...new Set(s.extra.filter(x => x.dealt).map(x => x.name))].join('、') : null, ...zero, ...s.warn].filter(Boolean).join('・');
@@ -2304,7 +2304,7 @@ function actRow(R, s, idx) {
   // 要害機率是 0% 或 100% 時勾不勾都一樣，不給勾，直接寫結果
   // 被動的追加傷害（破滅之願等）另外列在招式打到的對手後面，要害勾選也管它
   const extras = s.extra || [];
-  const pc = [...Object.values(s.hits), ...extras].map(x => x.pCrit);
+  const pc = [...Object.values(s.hits), ...extras].flatMap(x => x.strikeCrit || x.pCrit);   // 每一下機率不同的連續攻擊寫範圍
   const hitPos = POS.filter(p => s.hits[p]);
   // 會打出傷害的行動：攻擊招式，或瀕死前使出大爆炸的「瀕死退場」、帶出追加傷害的變化招式。只進入等待攻擊（或防禦狀態）的那一次不算
   const attacks = o && (o.attack && !s.charging && !s.protecting || hitPos.length > 0 || extras.length > 0);
