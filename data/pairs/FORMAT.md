@@ -90,6 +90,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   ignoreFoePassiveDR: true,         // 「無視對手可減輕傷害的被動技能進行攻擊」: this move only; same meaning as the passive field of that name. Sync and max moves take it too for consistency, but Blaine's passive only lowers Pokémon moves, so there it changes nothing
   hitRange: [2, 5],                 // 「連續攻擊對手２～５次」: a random number of strikes. Damage uses the average (2～5 → 3.5; PasioNavi draws evenly in the range, the game data gives no odds); where a whole number is needed (`perHit`, `ownHits` / `teamHits`) the average is rounded down (3). Use hits for a fixed number
   hits: 3,                          // only for multi-hit moves (連續攻擊ｎ次)
+  strikePower: [1, 2, 3], critPerHit: 1,   // 「每次攻擊命中時，都會提高自己的擊中要害率１階段」 with a fixed `hits`: strike i is rolled with the stage raised i × critPerHit times. strikePower = each strike's share of the damage, left out when all strikes are equal; it does not change the total power (that is `powerMultiplier`). The raise that stays after the move is still an `onHit` stat effect
   defStat: 'def',                   // 「不根據對手的特防，而根據對手的防禦給予傷害」: the target's stat used for the damage; omit when it follows `cat` (phys → def, spec → spd)
   lockedUntilTeamSync: true,        // buddy moves whose open condition is 我方隊伍使出１次拍組招式時 and close condition is 使出此招式時; 'max' when the open condition is 我方隊伍使出１次拍組極巨化招式時
   powerIf: [{ cond: 'targetConfused', mult: 2, label: '對手混亂' }],   // the move's own conditional power (yes/no conditions are ×2; cond can be superEffective, e.g. 「當效果絕佳時，威力會變成１．３倍」 is mult 1.3)
@@ -166,6 +167,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `critNext` | `who` | 下次必中要害狀態 |
 | `seNext` | `who` | 下次效果絕佳威力提升狀態 |
 | `freeNext` | `who` | 下次計量槽消耗０狀態 |
+| `sureNext` | `who` | 下次必中狀態: the pair's next Pokémon move aimed at opponents cannot miss and spends the state; trainer moves, items, sync and Dynamax moves leave it (as in PasioNavi) |
 | `syncCd` | `n` (negative = reduce) | 發動拍組招式所需的行動數 |
 | `gauge` | `n` | add move-gauge bars |
 | `restoreUse` | `moveId`, `n`, `who` | give back uses of a limited move (招式次數回復). Moves are taken in their current form, so a slot replaced by `overrideIf` answers to the new move's `id` and use limit. Without `moveId` (「會幫自己的招式的使用次數回復」, no move named): every move of the pair that has a use limit gets `n` back, trainer moves and items included, as in PasioNavi (Japanese 「自分の技」, apart from 「自分のポケモンの技」 and 「自分のトレーナーの技」). For 「寶可夢的招式」 (group `move` only: no items, no 同步招式, which Japanese writes apart as 「シンクロわざ」), 「訓練家招式」 and 「有快攻效果的招式」 list the matching moves by `moveId` (快攻 = tag bit 4 in the Move table) |
@@ -231,6 +233,7 @@ Amount by own HP: `byOwnHpSteps: [[min, amount], …]` instead of `n` reads the 
   gaugeAccel: [{ n: 2, cond: { k: 'zone', type: 'fighting' } }],   // "…時招式計量槽加速Ｎ": gauge × [1 + ΣN×25% / team size] while cond holds
   critStage: [{ scope: 'sync', n: 1 }],   // "使出拍組招式攻擊時，容易擊中要害" = +1 crit stage for that scope (optional moveId, cond); 「瞄準要害Ｎ」 is n: N (code 1047 u6 in PassiveSkillElement), although the text is the same
   targetsAllScope: 'moveAndSync',   // 「招式的對象會變成全體」：這個範圍內原本以１隻對手為對象的招式（含變化招式）改成全體，威力不分攤
+  critPerHit: 1,                    // 「使出招式攻擊命中時，會提高自己的擊中要害率１階段。…在每次攻擊命中時」: the later strikes of this pair's Pokémon moves with a fixed `hits` are rolled with the raised stage (same as the move field). The raise that stays after the move is still the `afterAttackHit` trigger
   gaugeCostDown: 1,                 // 「寶可夢招式計量槽消耗量減少Ｎ」: every Pokémon move, status moves too, but not trainer moves or items. Negative = costs more, attack moves only: 「計量槽消耗增加威力提升Ｎ」 is -1 plus `powerMultiplier`. Sync and Dynamax moves never use the gauge
   typeToFoeWeakness: ['fire', 'water', 'electric', 'ice'],   // 「攻擊弱點屬性為…中任一屬性的對手時，會將攻擊招式的屬性變更成對手的弱點屬性後進行攻擊」: this pair's attack moves (not sync moves) take the target's weakness type when it is in the list ('any' = every type; optional moveId = only that move); a spread move uses the selected target's weakness for everyone it hits; `moveType` triggers see the new type
   maxHits: { moveId: 333, n: 5 },   // 「連續招式次數最大化」: that `hitRange` move always hits n times (optional cond, e.g. 'mega')

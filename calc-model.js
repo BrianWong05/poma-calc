@@ -359,7 +359,7 @@
     const opening = { ...E.snapshot(st), field: readField(st) };
     // 這次行動打到每隻對手的結果，順便加進累計
     const readHit = hh => {
-      const hit = { analysis: hh.d.analysis, overkill: hh.overkill || 0, avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, lines: hh.d.lines };
+      const hit = { analysis: hh.d.analysis, overkill: hh.overkill || 0, avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, ...(hh.d.strikeCrit && { strikeCrit: hh.d.strikeCrit }), lines: hh.d.lines };
       dealt[hh.pos] += hit.dealt;
       return hit;
     };
@@ -469,7 +469,7 @@
       const activeStages = opt && E.stagesNow(st, u);
       // 時間不走：畏縮、冰凍不用等，輪到自己行動就解除。讓引擎等的話，對手身上的畏縮會先過期
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
-      // 這時的天氣讓它必中（下雨時的打雷、枯葉風暴這類 sureHitIf）：和對手的招式一樣，不給勾「沒命中」
+      // 在下次必中狀態，或這時的天氣讓它必中（下雨時的打雷、枯葉風暴這類 sureHitIf）：和對手的招式一樣，不給勾「沒命中」
       if (opt?.canMiss && E.sureHitNow(st, u, opt.move)) opt = { ...opt, canMiss: false };
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
       still();

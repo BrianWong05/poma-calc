@@ -1722,4 +1722,19 @@ t('隨機效果取對傷害最有利的：屬性跟著型態變的招式，兩�
   }
 });
 
+t('下次必中：必中鎖定之後的招式不給勾「沒命中」，用掉以後恢復', () => {
+  const { steps } = soloRun('10125400000', [{ slot: 0, key: 'm19140' }, { slot: 0, key: 'm223', miss: true }, { slot: 0, key: 'm223', miss: true }], { rules: [] });
+  assert.deepStrictEqual(steps.slice(1).map(s => [s.opt.canMiss, s.missed, s.acc, s.dmg > 0]), [[false, false, null, true], [true, true, 50, false]]);
+});
+
+t('三旋擊・碎：沒勾「擊中要害」時，要害率升到 100% 的那幾下照樣算要害，明細和總傷害一致', () => {
+  const { hitRangeStats } = require('../calc-insights.js');
+  const run = (crit, ticked) => soloRun('10133100000', [{ slot: 0, key: 'm6022', crit: ticked ? '1' : '0', actor: { crit } }], { rules: [], config: { damageInsights: true } }).steps[0].hits.center;
+  const [none, one, two, all] = [run(0, false), run(1, false), run(2, false), run(0, true)];
+  assert.ok(none.avg < one.avg && one.avg < two.avg && two.avg < all.avg, [none, one, two, all].map(x => x.avg).join());
+  assert.deepStrictEqual([none, one].map(x => x.strikeCrit), [[.125, .5, .8], [.5, .8, 1]]);
+  for (const x of [none, one, two, all]) { const r = hitRangeStats(x.analysis); assert.ok(Math.abs(r.min - x.min) <= 1 && Math.abs(r.max - x.max) <= 1, `${r.min} ${x.min} ${r.max} ${x.max}`); }
+  assert.ok(one.lines.some(([k, v]) => k === '各下要害機率' && v.includes('100%')));
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

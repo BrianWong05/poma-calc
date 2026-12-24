@@ -555,7 +555,7 @@ function stateBar(state, snap) {
     f.oppSpecDR ? h('span', { class: 'chip warn' }, '對手減輕特殊') : null,
     snap.units.map((u, i) => u && units[i] ? h('span', null, h('b', null, units[i].name), '：',
       u.upNext.phys ? `物理↑${u.upNext.phys} ` : '', u.upNext.spec ? `特殊↑${u.upNext.spec} ` : '', u.upNext.sync ? `拍組↑${u.upNext.sync} ` : '',
-      u.critNext ? '必中要害 ' : '', u.seNext ? '效果絕佳↑ ' : '', u.freeNext ? '下次免計量槽 ' : '', u.mega ? '超級進化 ' : '',
+      u.critNext ? '必中要害 ' : '', u.seNext ? '效果絕佳↑ ' : '', u.freeNext ? '下次免計量槽 ' : '', u.sureNext ? '下次必中 ' : '', u.mega ? '超級進化 ' : '',
       Object.entries(u.stages).filter(([, v]) => v).map(([k, v]) => `${{ atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速', acc: '命中', eva: '閃避', crit: '要害' }[k]}${v > 0 ? '+' : ''}${v} `).join('')) : null));
 }
 function renderRotation(P) {
@@ -761,7 +761,7 @@ function renderPlay(P) {
   const allies = h('div', { class: 'allies' }, st.units.map((u, i) => {
     if (!u) return h('div', { class: 'ally' }, h('h4', null, `${SLOT_ZH[i]}・（空）`), h('p', { class: 'note', style: 'margin:0' }, '到「隊伍」選拍組。'));
     const us = snap.units[i];
-    const stTxt = [us.upNext.phys ? `物理↑${us.upNext.phys}` : '', us.upNext.spec ? `特殊↑${us.upNext.spec}` : '', us.upNext.sync ? `拍組↑${us.upNext.sync}` : '', us.critNext ? '必中要害' : '', us.seNext ? '效果絕佳↑' : '', us.freeNext ? '下次免計量槽' : '', us.mega ? '超級進化' : '',
+    const stTxt = [us.upNext.phys ? `物理↑${us.upNext.phys}` : '', us.upNext.spec ? `特殊↑${us.upNext.spec}` : '', us.upNext.sync ? `拍組↑${us.upNext.sync}` : '', us.critNext ? '必中要害' : '', us.seNext ? '效果絕佳↑' : '', us.freeNext ? '下次免計量槽' : '', us.sureNext ? '下次必中' : '', us.mega ? '超級進化' : '',
       ...Object.entries(us.stages).filter(([, v]) => v).map(([k, v]) => `${{ atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速', acc: '命中', eva: '閃避', crit: '要害' }[k]}${v > 0 ? '+' : ''}${v}`)].filter(Boolean).join('　');
     const box = h('div', { class: 'ally' }, h('h4', null, `${SLOT_ZH[i]}・${u.name}`, h('small', null, E.TYPE_ZH[u.pair.type] || '')),
       (us.status || []).length ? h('div', null, us.status.map(x => h('span', { class: 'chip warn' }, E.STATUS_ZH[x.k] + (x.left != null ? ` ${Math.ceil(x.left)} 秒` : '')))) : null,

@@ -271,7 +271,7 @@
       opening: { moves, sync: pair.sync, passives },   // 開場的樣子：換型態時沒寫到的照這個
       stages: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0, crit: 0 },
       upNext: { phys: 0, spec: 0, sync: 0 },
-      critNext: false, seNext: false, freeNext: false,
+      critNext: false, seNext: false, freeNext: false, sureNext: false,
       mega: false, maxUsed: false, uses: {}, depleted: new Set(), open: {}, firstSyncDone: false, firstAttackHitDone: false, firstHitDone: {},
       status: Object.fromEntries(passives.filter(p => p.permanentStatus).map(p => [p.permanentStatus, { until: Infinity, acts: Infinity }])),
       states: {}, nullUntil: 0, cureUsed: {}, resistance: {},
@@ -1088,7 +1088,7 @@
         ef = { ...ef, n };
       }
       if (ef.byOwnDrop && !effN(state, ef, actor, ctx)) continue;   // 自己這項能力沒有降低：沒有效果，也不寫紀錄
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', guardField: 'other', reductionField: 'other', noRaiseField: 'other', conditionNull: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', sureNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', guardField: 'other', reductionField: 'other', noRaiseField: 'other', conditionNull: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
       if (ef.op === 'mega' && !actor.mega) fx('mega');
       switch (ef.op) {
@@ -1226,6 +1226,7 @@
         case 'critNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.critNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次必中要害`); break;
         case 'seNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.seNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次效果絕佳威力提升`); break;
         case 'freeNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.freeNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次計量槽消耗０`); break;
+        case 'sureNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.sureNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次必中`); break;
         case 'syncCd': {
           const before = state.syncCd;
           cutSyncCd(state, -effN(state, ef, actor, ctx));
@@ -1723,7 +1724,8 @@
     if (state.rules.has('E') && !se) br.zero = '規則：非效果絕佳的傷害０';
     if (state.rules.has('B') && !liveStatus(e, state.t).length) br.zero = '規則：對手未陷入異常／妨害狀態';
     // 要害
-    let pCrit;
+    let pCrit, strikeCrit;   // strikeCrit：每打中一下要害率就提高的連續攻擊（招式或被動的 critPerHit），每一下各自的要害機率
+    const critPerHit = !bare && kind === 'move' && move.hits > 1 ? unit.passives.reduce((a, p) => a + (p.critPerHit || 0), move.critPerHit || 0) : 0;
     if (opts.forceCrit != null) pCrit = opts.forceCrit ? 1 : 0;
     else if (!bare && (unit.critNext || move.alwaysCrit || unit.passives.some(p => p.alwaysCritScope && scopeMatches(p.alwaysCritScope, kind)))) pCrit = 1;
     else {
@@ -1732,7 +1734,9 @@
       for (const p of unit.passives) for (const c of p.critStage || []) if (scopeMatches(c.scope, kind) && (!c.moveId || c.moveId === move.id) && (!c.cond || checkCond(state, unit, c.cond, {}))) extra += c.n;
       // 拍組招式／極巨化招式本來低一階；有「容易擊中要害」時不再減一階，另外 +1（巴哈姆特 DaSi 實測 18/18）
       const easy = (move.critStage || 0) + extra;
-      pCrit = critChance(unit.stages.crit + easy + (kind !== 'move' && easy > 0 ? 1 : 0), kind !== 'move', cfg);
+      const at = n => critChance(unit.stages.crit + n + easy + (kind !== 'move' && easy > 0 ? 1 : 0), kind !== 'move', cfg);
+      pCrit = at(0);
+      if (critPerHit && pCrit < 1) strikeCrit = Array.from({ length: move.hits }, (_, i) => at(i * critPerHit));
     }
     // 威力
     const lvl = unit.moveLevel;
@@ -2057,18 +2061,22 @@
       return { pw, st, mu, hits, per, capped: Math.floor(core) > DAMAGE_CAP, min: Math.round(per[0] * hits), max: Math.round(per[10] * hits), avg: per.reduce((a, b) => a + b, 0) / per.length * hits };
     }
 
-    const nc = pCrit < 1 ? rollsFor(false) : null;
-    const cr = pCrit > 0 ? rollsFor(true) : null;
-    const main = cr && (pCrit >= 1 || !nc) ? cr : nc;
+    // 傷害裡算成要害的比例：一定是要害的、可能是要害的、平均。每一下的要害機率不同時照各下的威力加權，其他招式就是 0、1 或 pCrit
+    const weights = strikeCrit ? move.strikePower || strikeCrit.map(() => 1) : [1], sum = weights.reduce((a, b) => a + b, 0);
+    const share = f => (strikeCrit || [pCrit]).reduce((a, p, i) => a + weights[i] * f(p), 0) / sum;
+    const sure = share(p => +(p >= 1)), may = share(p => +(p > 0)), mean = share(p => p);
+    const nc = sure < 1 ? rollsFor(false) : null;
+    const cr = may > 0 ? rollsFor(true) : null;
+    const mix = (s, get) => (s >= 1 ? get(cr) : s <= 0 ? get(nc) : s * get(cr) + (1 - s) * get(nc));
+    const used = cfg.critAssume === 'hit' ? may : cfg.critAssume === 'miss' ? sure : mean;
     let min, max, avg;
     if (br.zero) { min = max = avg = 0; }
-    else if (cr && (!nc || cfg.critAssume === 'hit')) ({ min, max, avg } = cr);
-    else if (!cr || cfg.critAssume === 'miss') ({ min, max, avg } = nc);
     else {
-      min = nc.min; max = cr.max;
-      avg = pCrit * cr.avg + (1 - pCrit) * nc.avg;
+      min = Math.round(mix(cfg.critAssume === 'hit' ? may : sure, r => r.min));
+      max = Math.round(mix(cfg.critAssume === 'miss' ? sure : may, r => r.max));
+      avg = mix(used, r => r.avg);
     }
-    const show = cr && (pCrit >= 0.5 || cfg.critAssume === 'hit') && cfg.critAssume !== 'miss' ? cr : (nc || cr);
+    const show = cr && (mean >= 0.5 || cfg.critAssume === 'hit') && cfg.critAssume !== 'miss' ? cr : (nc || cr);
     L('威力加算區', show.pw.b.parts.length ? show.pw.b.parts.join('、') + `＝+${+(show.pw.b.numerator / show.pw.b.denominator).toFixed(2)}%` : '無');
     if (show.pw.modParts.length) L('招式條件', show.pw.modParts.join('、'));
     L('最終威力', fmt(show.pw.p));
@@ -2082,11 +2090,12 @@
     L('倍率', show.mu.parts.length ? show.mu.parts.join('、') + `＝×${+show.mu.m.toFixed(3)}` : '×1');
     if (show.capped) L('單發傷害上限', fmt(DAMAGE_CAP));
     if (hr[1] > 1) L('連續攻擊', hr[0] === hr[1] ? `${hr[1]} 次` : `平均 ${nHits} 次（${hr[0]}～${hr[1]} 次隨機）`);
+    if (strikeCrit) L('各下要害機率', `${strikeCrit.map(p => `${Math.round(p * 100)}%`).join('、')}（每打中一下要害率 +${critPerHit}${move.strikePower ? `；威力 ${move.strikePower.join('：')}` : ''}）`);
     return {
-      zero: br.zero, min, max, avg: Math.round(avg), pCrit, se, kind, hits: Math.floor(nHits),
+      zero: br.zero, min, max, avg: Math.round(avg), pCrit, ...(strikeCrit && { strikeCrit }), se, kind, hits: Math.floor(nHits),
       // 計算頁固定要害與命中結果，保留同一次算式取整後的單發亂數。
       ...(cfg.damageInsights && !br.zero ? { analysis: {
-        hp: e.hp, per: show.per, counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
+        hp: e.hp, per: strikeCrit ? ROLLS.map((_, i) => mix(used, r => r.per[i])) : show.per, counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
         multiplier: show.mu.m, bonus: show.pw.b.numerator / show.pw.b.denominator,
       } } : {}),
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
@@ -2604,9 +2613,10 @@
         if (!d.zero || cfg.zeroDamageHit) landedHits += d.hits;
         if (e.ko) kos++;
         hitTargets.push(pos);
-        const crit = d.pCrit >= 1 || (d.pCrit > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && d.pCrit >= 0.5)));
+        const rates = d.strikeCrit || [d.pCrit];   // 有一下是要害就算擊中要害
+        const crit = rates.some(p => p >= 1 || (p > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && p >= 0.5))));
         if (crit) critHappened = true;
-        if (d.pCrit > 0 && d.pCrit < 1) res.warn.push(`對${e.mon}的要害機率 ${Math.round(d.pCrit * 100)}%（傷害用${cfg.critAssume === 'expected' ? '期望值' : cfg.critAssume === 'hit' ? '擊中' : '未擊中'}）`);
+        if (rates.some(p => p > 0 && p < 1)) res.warn.push(`對${e.mon}的要害機率 ${rates.map(p => `${Math.round(p * 100)}%`).join('、')}（傷害用${cfg.critAssume === 'expected' ? '期望值' : cfg.critAssume === 'hit' ? '擊中' : '未擊中'}）`);
       }
     }
     // 「攻擊成功」：有打到目標；依設定決定被規則變成 0 傷害算不算
@@ -2621,6 +2631,7 @@
     }
     if (isAttack && landed && kind === 'sync' && u.upNext.sync) { note(state, `${u.name}下次拍組招式威力增強 ${u.upNext.sync} 階用掉`); u.upNext.sync = 0; }
     if (isAttack && landed && u.critNext) { u.critNext = false; }
+    if (kind === 'move' && n && u.sureNext) { u.sureNext = false; note(state, `${u.name}下次必中用掉`); }   // 只有以對手為對象的寶可夢招式用掉，照 PasioNavi
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
@@ -2853,8 +2864,8 @@
   }
 
   const POS_IDX = { left: 0, center: 1, right: 2 };
-  // 我方這一招這時會不會必中：自己有必中的被動，或這時的天氣讓它必中（sureHitIf）。計算頁看它決定給不給勾「沒命中」
-  const sureHitNow = (state, u, move) => u.passives.some(p => p.sureHit) || !!(move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
+  // 我方這一招這時會不會必中：自己有必中的被動、在下次必中狀態（sureNext），或這時的天氣讓它必中（sureHitIf）。計算頁看它決定給不給勾「沒命中」
+  const sureHitNow = (state, u, move) => u.sureNext || u.passives.some(p => p.sureHit) || !!(move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
   // 對手這一招會不會沒命中：只有攻擊招式會；沒有命中率的、這時的天氣讓它必中的和拍組招式一定命中
   const foeCanMiss = (state, m, sync) => !sync && (m.cat === '物理' || m.cat === '特殊') && m.acc !== null && !(m.sureHitIf && checkCond(state, null, m.sureHitIf, {}));
   /**
@@ -3146,7 +3157,7 @@
     return {
       t: state.t, gauge: state.gauge, syncCd: state.syncCd, syncBuff: state.syncBuff, foeSyncCd: state.foeSyncCd, foeGauge: state.foeGauge,
       field: deep(state.field),
-      units: state.units.map(u => u && { ko: u.ko, stages: { ...u.stages }, upNext: { ...u.upNext }, critNext: u.critNext, seNext: u.seNext, freeNext: u.freeNext, mega: u.mega,
+      units: state.units.map(u => u && { ko: u.ko, stages: { ...u.stages }, upNext: { ...u.upNext }, critNext: u.critNext, seNext: u.seNext, freeNext: u.freeNext, sureNext: u.sureNext, mega: u.mega,
         status: usLive(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })),
         states: liveStates(u, state.t), nullified: u.nullUntil > state.t }),
       enemies: Object.fromEntries(Object.entries(state.enemies).map(([k, e]) => [k, {

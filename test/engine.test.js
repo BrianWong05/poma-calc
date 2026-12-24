@@ -11776,4 +11776,87 @@ t('「異常狀態命中率提升１」的石盤格：綁定的招式顯示的�
   assert.ok(found.length >= 2, String(found));
 });
 
+t('下次必中：下一個寶可夢招式一定命中並用掉，訓練家招式、道具和拍組招式不用掉', () => {
+  // 古茲馬（鎧甲）：爆裂拳 223 命中率 50，石盤「失敗時物理招式增強3」在沒命中時提高物理增強
+  const GUZMA = '10125400000', LOCK = 19140, PUNCH = 223;
+  const start = grid => { const st = tough(fxBattle(GUZMA, { grid })); st.gauge = 6; return st; };
+  const punch = st => { st.gauge = 6; st.units[0].upNext.phys = 0; const r = use(st, PUNCH, { miss: true }); return [r.acc, r.missed, st.units[0].upNext.phys]; };
+  const MISS = [50, true, 3], SURE = [undefined, false, 0];
+  assert.deepStrictEqual(punch(start([])), MISS);
+  let st = start([]);
+  use(st, LOCK);
+  assert.strictEqual(E.snapshot(st).units[0].sureNext, true);
+  assert.deepStrictEqual([punch(st), st.units[0].sureNext, punch(st)], [SURE, false, MISS]);
+  // 中間使出訓練家招式、道具、拍組招式：都還在
+  st = start([]);
+  use(st, LOCK); use(st, 11254); st.syncCd = 0;
+  assert.ok(E.act(st, { slot: 0, kind: 'sync', target: 'center' }).hits.length);
+  use(st, LOCK);
+  assert.deepStrictEqual([punch(st), punch(st)], [SURE, MISS]);
+  // 石盤「上場時下次必中」：只有上場後的第一招
+  st = start(cellsOf(GUZMA, '上場時下次必中'));
+  assert.deepStrictEqual([punch(st), punch(st)], [SURE, MISS]);
+  // 說明有這句的招式、被動和石盤格都有編
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), found = [];
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    for (const x of [...p.moves, p.sync, p.max, ...p.passives, ...p.grid].filter(Boolean)) if (/下次必中狀態/.test(x.desc || '')) {
+      found.push(x.id || x.cell);
+      assert.ok(JSON.stringify(x).includes('"op":"sureNext"'), `${p.name} ${x.name}`);
+    }
+  }
+  assert.deepStrictEqual(found, [LOCK, 1012540043]);
+});
+
+t('三旋擊・碎：每打中一下要害率 +1，後面的幾下照提高後的要害率算，威力是 1：2：3', () => {
+  const hit = (crit, critAssume, prep) => {
+    const st = tough(fxBattle('10133100000', { config: { critAssume } }));
+    st.gauge = 6; st.units[0].stages.crit = crit; prep?.(st.units[0]);
+    const r = use(st, 6022);
+    return { ...r.hits[0].d, after: st.units[0].stages.crit, warn: r.warn };
+  };
+  const near = (d, key, share, label) => assert.ok(Math.abs(d[key] - (share * d.crit[key] + (1 - share) * d.noCrit[key])) <= 1, `${label} ${key} ${d[key]}`);
+  // 出招前的要害率、三下各自的機率、平均時算要害的比例、一定是要害的比例
+  for (const [crit, rates, mean, sure] of [[0, [.125, .5, .8], 3.525 / 6, 0], [1, [.5, .8, 1], 5.1 / 6, 3 / 6], [2, [.8, 1, 1], 5.8 / 6, 5 / 6]]) {
+    const d = hit(crit, 'expected');
+    assert.deepStrictEqual([d.strikeCrit, d.pCrit, d.after], [rates, rates[0], 3], `+${crit}`);
+    near(d, 'avg', mean, `+${crit} 期望值`); near(d, 'min', sure, `+${crit} 期望值`);
+    assert.strictEqual(d.max, d.crit.max);
+    // 固定「沒擊中要害」時，機率 100% 的那幾下照樣是要害；固定「擊中要害」時三下都是
+    const miss = hit(crit, 'miss'), all = hit(crit, 'hit');
+    for (const key of ['min', 'max', 'avg']) near(miss, key, sure, `+${crit} 沒擊中`);
+    assert.deepStrictEqual(['min', 'max', 'avg'].map(k => all[k]), ['min', 'max', 'avg'].map(k => all.crit[k]), `+${crit} 擊中`);
+  }
+  assert.ok(hit(0, 'expected').warn.some(w => /的要害機率 13%、50%、80%/.test(w)));
+  // 已經 +3、或必中要害：三下都是要害，和以前一樣
+  for (const d of [hit(3, 'miss'), hit(0, 'miss', u => { u.critNext = true; })]) assert.deepStrictEqual([d.pCrit, d.noCrit, d.avg], [1, null, d.crit.avg]);
+  // 沒有這個效果的連續攻擊（三旋擊）只有一個機率
+  const st = tough(fxBattle('10133100000')); st.gauge = 6;
+  const plain = use(st, 813).hits[0].d;
+  assert.strictEqual(plain.strikeCrit, undefined); near(plain, 'avg', plain.pCrit, '三旋擊');
+});
+
+t('命中時擊中要害率提升９：吉尼亞的雙光束第 2 下照提高後的要害率算，兩下威力相同', () => {
+  const JACQ = '10298000000', CELL = cellsOf(JACQ, '命中時擊中要害率提升９');
+  const beam = (grid, crit, critAssume) => {
+    const st = tough(fxBattle(JACQ, { grid, config: { critAssume } }));
+    st.gauge = 6; st.units[0].stages.crit = crit;
+    const d = use(st, 888).hits[0].d;
+    return { ...d, after: st.units[0].stages.crit };
+  };
+  const share = d => +((d.avg - d.noCrit.avg) / (d.crit.avg - d.noCrit.avg)).toFixed(2);   // 傷害裡算成要害的比例
+  // 沒點這一格：兩下同一個機率
+  const plain = beam([], 1, 'expected');
+  assert.deepStrictEqual([plain.strikeCrit, share(plain), plain.after], [undefined, .5, 1]);
+  for (const [crit, rates, mean, sure, after] of [[0, [.125, .5], .31, 0, 2], [1, [.5, .8], .65, 0, 3], [2, [.8, 1], .9, .5, 3]]) {
+    const d = beam(CELL, crit, 'expected');
+    assert.deepStrictEqual([d.strikeCrit, share(d), d.after], [rates, mean, after], `+${crit}`);
+    assert.strictEqual(share(beam(CELL, crit, 'miss')), sure, `+${crit} 沒擊中`);
+  }
+  assert.ok(beam(CELL, 0, 'expected').lines.some(([k, v]) => k === '各下要害機率' && v === '13%、50%（每打中一下要害率 +1）'));
+  // 只有一下的招式和拍組招式不受影響
+  const st = tough(fxBattle(JACQ, { grid: CELL })); st.syncCd = 0;
+  assert.strictEqual(E.act(st, { slot: 0, kind: 'sync', target: 'center' }).hits[0].d.strikeCrit, undefined);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
