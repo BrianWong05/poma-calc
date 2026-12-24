@@ -1630,7 +1630,7 @@
       case 'teamMega': return state.units.some(u => u?.mega);
       case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
       case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
-      case 'statUpTotal': return STAT_KEYS.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」
+      case 'statUpTotal': return STATS_WITH_CRIT.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」：擊中要害率也算（遊戲裡看過）
       case 'firstUse': return !ctx.notFirst;
       case 'usesLeft': {   // 剩下的次數 = n；有 max 時是 max 以下（不管是使出還是被動扣掉的）
         const m = unit.moves.find(x => x.id === c.moveId);
