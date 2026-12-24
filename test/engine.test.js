@@ -4072,16 +4072,16 @@ t('葉子（冠軍）、婉龍（2024秋季）：招式命中後，對手已降�
   assert.deepStrictEqual(ice, ice.map(() => doubled));
 });
 
-t('水蓮（2026新春）上菜・宴：全隊已提高的能力變成 2 倍，要害率和已降低的能力不變', () => {
+t('水蓮（2026新春）上菜・宴：全隊已提高的能力變成 2 倍，要害率也算（最多 +3），已降低的能力不變', () => {
   const id = '10160400000', ally = '10304000000', pairs = { [id]: realPair(id), [ally]: realPair(ally) };
   const st = battle(pairs[id], { leader: 'blaine', pairs, team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: ally, level: 150, moveLevel: 5 }, null],
     config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
   const [a, b] = st.units;
   Object.assign(a.stages, { atk: 2, def: 4, spa: -1, spd: 0, spe: 1, acc: 0, eva: 3, crit: 1 });
-  Object.assign(b.stages, { atk: 1, def: 0, spa: 0, spd: -2, spe: 5, acc: 0, eva: 0, crit: 1 });
+  Object.assign(b.stages, { atk: 1, def: 0, spa: 0, spd: -2, spe: 5, acc: 0, eva: 0, crit: 2 });
   assert.ok(useMove(st, 6169).hits.length);
-  assert.deepStrictEqual({ ...a.stages }, { atk: 4, def: 6, spa: -1, spd: 0, spe: 2, acc: 0, eva: 6, crit: 1 });
-  assert.deepStrictEqual({ ...b.stages }, { atk: 2, def: 0, spa: 0, spd: -2, spe: 6, acc: 0, eva: 0, crit: 1 });
+  assert.deepStrictEqual({ ...a.stages }, { atk: 4, def: 6, spa: -1, spd: 0, spe: 2, acc: 0, eva: 6, crit: 2 });
+  assert.deepStrictEqual({ ...b.stages }, { atk: 2, def: 0, spa: 0, spd: -2, spe: 6, acc: 0, eva: 0, crit: 3 });
   assert.deepStrictEqual([a.upNext.phys, a.upNext.spec], [2, 2]);
 });
 
@@ -6265,7 +6265,8 @@ t('開放條件看自己、隊友或對手的狀態：北尚、南廈、小陽�
   assert.deepStrictEqual([5, 6].map(n => locked('10122800000', 6073, st => { st.units[0].stages.def = n; })), [true, false]);
   assert.deepStrictEqual([2, 3].map(n => locked('10296000000', 6044, st => { st.units[0].upNext.spec = n; })), [true, false]);
   const JACQ = stages => locked('10298000000', 6054, st => { setStages(st.units[0], 0); Object.assign(st.units[0].stages, stages); });
-  assert.deepStrictEqual([{ atk: 6, spa: 3, crit: 3 }, { atk: 6, spa: 3, eva: 1 }, { atk: 6, spa: 4, def: -6 }].map(JACQ), [true, false, false]);
+  assert.deepStrictEqual([{ atk: 6, spa: 3 }, { atk: 6, spa: 3, eva: 1 }, { atk: 6, spa: 4, def: -6 }].map(JACQ), [true, false, false]);
+  assert.deepStrictEqual([6, 7, 9].map(spa => JACQ({ spa: Math.min(spa, 6), atk: spa - Math.min(spa, 6), crit: 3 })), [true, false, false]);   // 擊中要害率也算（遊戲裡看過：+3 加上其他能力 7～9 階會開放）
   assert.deepStrictEqual([null, st => E.megaEvolve(st, st.units[0]), st => E.megaEvolve(st, st.units[1]), st => { E.megaEvolve(st, st.units[1]); E.faintAllies(st, [1]); }].map(set => locked('10128100000', 6003, set)), [true, false, false, false]);
   // 冰凍伏特：變成等待攻擊狀態。引擎在再次使用、攻擊之後才開放；等待中不能使出其他招式，結果相同
   const n = (...uses) => lockedAfter('10089100000', 6004, uses);
@@ -6869,13 +6870,21 @@ t('原型輔助力量、囂張：所有能力（含擊中要害率）合計每�
   assert.strictEqual(finalPower(st, moveOf(st, 643)), 3 * base);
 });
 
-t('原型輔助力量：先用提高的能力算傷害，打完才消耗', () => {
+t('原型輔助力量：先用提高的能力算傷害，打完才消耗，擊中要害率也一起', () => {
   const st = fxBattle('10298000000', { grid: [] }), u = st.units[0];
   u.uses[18501] = 3;   // 木子果用完，攻擊後不會再提高特攻、特防
   raiseTotal(u, 12);
+  u.stages.crit = 3;
   const want = E.calcDamage(st, u, moveOf(st, 6054), 'center').avg, r = useMove(st, 6054);
   assert.strictEqual(r.hits[0].d.avg, want);
-  assert.strictEqual(SEVEN.reduce((n, k) => n + Math.max(0, u.stages[k]), 0), 0);
+  assert.strictEqual([...SEVEN, 'crit'].reduce((n, k) => n + Math.max(0, u.stages[k]), 0), 0);
+});
+
+t('吉尼亞 我將注入能量～：自己提高的能力變成 2 倍，擊中要害率也算，降低的不變', () => {
+  const run = stages => { const st = fxBattle('10298000000', { grid: [] }), u = st.units[0]; setStages(u, 0); Object.assign(u.stages, stages); E.act(st, { slot: 0, kind: 'trainer', moveId: 12980 }); return u.stages; };
+  const { atk, def, spa, spd, crit } = run({ atk: 2, def: 4, spa: -1, crit: 1 });
+  assert.deepStrictEqual([atk, def, spa, spd, crit], [4, 6, -1, 0, 2]);
+  assert.deepStrictEqual([0, 2, 3].map(n => run({ crit: n }).crit), [0, 3, 3]);
 });
 
 // ───── 受到對手攻擊時的效果 ─────
