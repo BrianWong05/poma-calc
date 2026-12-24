@@ -9530,6 +9530,10 @@ t('PasioNavi 的分段表：能力提高、下次拍組招式增強越多，HP �
   assert.deepStrictEqual(cuts([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => run('10112900000', 'trainer', 11122, (st, u) => { u.upNext.sync = n; }))), [1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4], '11122');
   // 越橘（便裝）還沒有結束！：自己的 HP 71% 以上減 1、41% 以上減 2、11% 以上減 3、更低減 4
   assert.deepStrictEqual(cuts([100, 71, 70.9, 41, 40, 11, 10, 1].map(hp => run('10048800001', 'trainer', 10487, (st, u) => { E.setAllyHp(st, u, hp); }))), [1, 1, 2, 2, 3, 3, 4, 4], '10487');
+  // 美極套裝竹蘭（杖尾鱗甲龍）我心激昂！：自己的 HP 全滿就有 1、50% 以下 2、33% 以下 3；要害率同樣的階數
+  const crits = [];
+  assert.deepStrictEqual(cuts([100, 51, 50, 34, 33, 1].map(hp => run('10091010000', 'trainer', 10911, (st, u) => { E.setAllyHp(st, u, hp); u.stages.crit = 0; crits.push(u); }))), [1, 1, 2, 2, 3, 3], '10911');
+  assert.deepStrictEqual(crits.map(u => u.stages.crit), [1, 1, 2, 2, 3, 3], '10911 要害率');
 });
 
 t('阿爾套裝小剛 尖石攻擊・天穿：威力照 PoMaTools 分段，防禦 +1〜+2 ×1、+3〜+4 ×2、+5〜+6 ×3（statStageTable）', () => {
