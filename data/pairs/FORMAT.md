@@ -155,7 +155,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | op | fields | meaning |
 |---|---|---|
 | `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%); `gain` (`'self'` / `'allies'`) for 「並且等量提高…」, with `stat` or `randomStat`; `randomStat`, `sameStat`, `times` for 「…中的一種能力」 (see Random effects for all four) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
-| `doubleStages` | `who` | 「當能力處於降低／提高狀態時，還會再讓該能力降低／提高的幅度變成２倍」: enemies' lowered stats or our raised stats × 2 (−6..6); the 7 stats, not `crit` |
+| `doubleStages` | `who` | 「當能力處於降低／提高狀態時，還會再讓該能力降低／提高的幅度變成２倍」: enemies' lowered stats or our raised stats × 2 (−6..6); on our side `crit` too (at most 3) |
 | `invertDrops` | `who` (default self) | 「讓自己處於降低狀態的能力之負值轉為正值」: each lowered stat of the 7 goes from −N to +N; raised stats stay. Counts as one stat raise for `allyStatUp`, however many stats it turns |
 | `clearDrops` | `who` (default self), `chance` (0..1, omit if 100%) | 「讓自己被降低的能力回到初始狀態」: lowered stats (the 7 stats) go back to 0; raised stats stay |
 | `invertRaises` | `who` (target/opps) | Flip positive stages except critical-hit rate to their negative values |

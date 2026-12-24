@@ -1173,18 +1173,19 @@
           }
           break;
         }
-        // 「當能力處於降低（對手）／提高（我方）狀態時，還會再讓該能力降低／提高的幅度變成２倍」：7 種能力，不含擊中要害率
+        // 「當能力處於降低（對手）／提高（我方）狀態時，還會再讓該能力降低／提高的幅度變成２倍」：我方的擊中要害率也算（遊戲裡看過吉尼亞的，最多 +3）
         case 'doubleStages': {
           const foes = ENEMY_WHO.has(ef.who);
           let any = false;
           for (const x of foes ? enemiesFor(state, ef.who, ctx) : unitsFor(state, actor, ef.who, ctx)) {
-            const changed = STAT_KEYS.filter(k => (foes ? x.stages[k] < 0 && x.stages[k] > -6 : x.stages[k] > 0 && x.stages[k] < 6)).map(k => {
+            const max = k => k === 'crit' ? 3 : 6, raised = STAT_KEYS.some(k => x.stages[k] > 0 && x.stages[k] < 6);
+            const changed = STATS_WITH_CRIT.filter(k => (foes ? x.stages[k] < 0 && x.stages[k] > -6 : x.stages[k] > 0 && x.stages[k] < max(k))).map(k => {
               const before = x.stages[k];
-              x.stages[k] = clamp(before * 2, -6, 6);
+              x.stages[k] = clamp(before * 2, -6, max(k));
               return `${STAT_ZH[k]}${before}→${x.stages[k]}`;
             });
             if (changed.length) { any = true; note(state, `${src}${x.mon || x.name}${foes ? '已降低' : '已提高'}的能力變成２倍：${changed.join('、')}`); }
-            if (changed.length && !foes) allyStatUp(state, [x]);
+            if (raised && !foes) allyStatUp(state, [x]);   // 只有擊中要害率提高時不算
           }
           if (any) fx(foes ? 'statDown' : 'statUp');
           break;

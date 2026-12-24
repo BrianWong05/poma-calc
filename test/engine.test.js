@@ -4072,16 +4072,16 @@ t('葉子（冠軍）、婉龍（2024秋季）：招式命中後，對手已降�
   assert.deepStrictEqual(ice, ice.map(() => doubled));
 });
 
-t('水蓮（2026新春）上菜・宴：全隊已提高的能力變成 2 倍，要害率和已降低的能力不變', () => {
+t('水蓮（2026新春）上菜・宴：全隊已提高的能力變成 2 倍，要害率也算（最多 +3），已降低的能力不變', () => {
   const id = '10160400000', ally = '10304000000', pairs = { [id]: realPair(id), [ally]: realPair(ally) };
   const st = battle(pairs[id], { leader: 'blaine', pairs, team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: ally, level: 150, moveLevel: 5 }, null],
     config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
   const [a, b] = st.units;
   Object.assign(a.stages, { atk: 2, def: 4, spa: -1, spd: 0, spe: 1, acc: 0, eva: 3, crit: 1 });
-  Object.assign(b.stages, { atk: 1, def: 0, spa: 0, spd: -2, spe: 5, acc: 0, eva: 0, crit: 1 });
+  Object.assign(b.stages, { atk: 1, def: 0, spa: 0, spd: -2, spe: 5, acc: 0, eva: 0, crit: 2 });
   assert.ok(useMove(st, 6169).hits.length);
-  assert.deepStrictEqual({ ...a.stages }, { atk: 4, def: 6, spa: -1, spd: 0, spe: 2, acc: 0, eva: 6, crit: 1 });
-  assert.deepStrictEqual({ ...b.stages }, { atk: 2, def: 0, spa: 0, spd: -2, spe: 6, acc: 0, eva: 0, crit: 1 });
+  assert.deepStrictEqual({ ...a.stages }, { atk: 4, def: 6, spa: -1, spd: 0, spe: 2, acc: 0, eva: 6, crit: 2 });
+  assert.deepStrictEqual({ ...b.stages }, { atk: 2, def: 0, spa: 0, spd: -2, spe: 6, acc: 0, eva: 0, crit: 3 });
   assert.deepStrictEqual([a.upNext.phys, a.upNext.spec], [2, 2]);
 });
 
@@ -6878,6 +6878,13 @@ t('原型輔助力量：先用提高的能力算傷害，打完才消耗，擊�
   const want = E.calcDamage(st, u, moveOf(st, 6054), 'center').avg, r = useMove(st, 6054);
   assert.strictEqual(r.hits[0].d.avg, want);
   assert.strictEqual([...SEVEN, 'crit'].reduce((n, k) => n + Math.max(0, u.stages[k]), 0), 0);
+});
+
+t('吉尼亞 我將注入能量～：自己提高的能力變成 2 倍，擊中要害率也算，降低的不變', () => {
+  const run = stages => { const st = fxBattle('10298000000', { grid: [] }), u = st.units[0]; setStages(u, 0); Object.assign(u.stages, stages); E.act(st, { slot: 0, kind: 'trainer', moveId: 12980 }); return u.stages; };
+  const { atk, def, spa, spd, crit } = run({ atk: 2, def: 4, spa: -1, crit: 1 });
+  assert.deepStrictEqual([atk, def, spa, spd, crit], [4, 6, -1, 0, 2]);
+  assert.deepStrictEqual([0, 2, 3].map(n => run({ crit: n }).crit), [0, 3, 3]);
 });
 
 // ───── 受到對手攻擊時的效果 ─────
