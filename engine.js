@@ -1737,9 +1737,18 @@
     const lvl = unit.moveLevel;
     let basePow = powerAtLevel(move.power, lvl, bare ? 0 : unit.sa, unit.role, kind);
     if (kind === 'sync' && hasExRole(unit, 'tech')) basePow = Math.floor(basePow * 1.5);
+    const levelPow = basePow;
+    // 「計量槽消耗增加威力提升Ｎ」「小智的熱忱」：和形態變化的威力倍率一樣算在招式本身的威力上，石盤的「威力+N」之後才加。
+    // 依據：官方資料是同一個欄位（moveOverrideParams），日文 wiki 的招式威力也已經含這個倍率。
+    let ownPower = '';
+    if (kind === 'move') for (const p of unit.passives) {
+      if (!p.powerMultiplier || (p.powerMultiplier.moveId && p.powerMultiplier.moveId !== move.id)) continue;
+      basePow = Math.floor(basePow * Math.round(p.powerMultiplier.value * 100) / 100);
+      ownPower += ` → ${p.name} ×${p.powerMultiplier.value}：${basePow}`;
+    }
     const gridPow = unit.gridPower[move.id] || 0;
     if (move.typeFrom) L('招式屬性', `${TYPE_ZH[type]}（${move.typeFrom}）`);
-    L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa && !bare ? `、超覺醒 ${unit.sa}` : ''}：${basePow}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
+    L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa && !bare ? `、超覺醒 ${unit.sa}` : ''}：${levelPow}${ownPower}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
 
     const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);
     function bucketFor(isCrit) {

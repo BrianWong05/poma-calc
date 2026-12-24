@@ -3944,12 +3944,42 @@ t('Ｎ（捷克羅姆）：上場和拍組招式後下次計量槽消耗０；�
   assert.strictEqual(u.freeNext, true);
 });
 
-t('計量槽消耗增加威力提升：攻擊招式 +50%／+90%，多用 1 條計量槽；變化招式和拍組招式不變', () => {
-  for (const [id, pid, pct] of [['10109000000', 13014505, 50], ['10140100000', 13014505, 50], ['10158000000', 13014505, 50],
-    ['10262000000', 13014505, 50], ['10296400000', 13014505, 50], ['10118420000', 13014509, 90]]) {
-    const [st, plain] = passivePair(id, pid), label = /計量槽消耗增加威力提升[５９] \+(\d+)%/;
-    assert.strictEqual((fxLines(st, attackOf(st))['威力加算區'].match(label) || [])[1], String(pct), id);
-    assert.doesNotMatch(fxLines(st, st.units[0].sync)['威力加算區'], label, id);
+// 招式等級 1 和 5 的威力照日文 wiki 的招式表（遊戲裡拍組詳細畫面顯示的威力，已經含這個被動）
+const GAUGE_POWER = [
+  ['10025400000', 13014505, 556, 157, 189], ['10025400000', 13014505, 6047, 180, 216], ['10109000000', 13014505, 444, 150, 180],
+  ['10140000001', 13014505, 196, 138, 165], ['10140100000', 13014505, 231, 198, 237], ['10158000000', 13014505, 585, 147, 175],
+  ['10259400000', 13014505, 438, 177, 211], ['10262000000', 13014505, 629, 159, 190], ['10296400000', 13014505, 247, 148, 177],
+  ['10118420000', 13014509, 6092, 285, 342], ['10122900000', 99026501, 6126, 330, 396], ['10188000000', 99020301, 94, 148, 177],
+  ['10264000000', 99011401, 87, 161, 192],
+];
+
+t('計量槽消耗增加威力提升、小智的熱忱：乘在招式本身的威力上，不算在威力加算區', () => {
+  for (const [id, pid, moveId, lv1, lv5] of GAUGE_POWER) {
+    const { name } = realPair(id).passives.find(p => p.id === pid);
+    for (const [moveLevel, power] of [[1, lv1], [5, lv5]]) {
+      const st = fxBattle(id, { moveLevel }), lines = fxLines(st, moveOf(st, moveId));
+      assert.match(lines['基本威力'], new RegExp(`${name} ×1\\.[359]：${power}$`), id);
+      assert.ok(!lines['威力加算區'].includes(name), id);
+    }
+    assert.ok(!Object.values(fxLines(fxBattle(id), realPair(id).sync)).join().includes(name), id);
+  }
+  // 小智的熱忱只加打雷
+  const st = fxBattle('10264000000');
+  assert.ok(!fxLines(st, moveOf(st, 6001))['基本威力'].includes('小智的熱忱'));
+});
+
+t('計量槽消耗增加威力提升：先乘被動，再加石盤的「威力+N」，最後才乘加算區', () => {
+  const st = fxBattle('10158000000', { grid: [1015800010] }), move = moveOf(st, 585);   // 月亮之力 98，石盤 +3
+  st.units[0].upNext.spec = 3;
+  const lines = fxLines(st, move);
+  assert.match(lines['威力加算區'], /＝\+120%$/);
+  assert.strictEqual(lines['最終威力'], String(Math.floor((175 + 3) * 2.2)));
+});
+
+t('計量槽消耗增加威力提升：攻擊招式多用 1 條計量槽；變化招式、拍組招式和極巨化招式不變', () => {
+  for (const [id, pid] of [['10109000000', 13014505], ['10140100000', 13014505], ['10158000000', 13014505],
+    ['10262000000', 13014505], ['10296400000', 13014505], ['10118420000', 13014509]]) {
+    const [st, plain] = passivePair(id, pid);
     const cost = (s, status) => { s.units[0].freeNext = false; return E.availableActions(s, 0).filter(a => a.kind === 'move' && (a.move.cat === 'status') === status).map(a => a.cost); };
     assert.deepStrictEqual(cost(st, false), cost(plain, false).map(n => n + 1), id);
     assert.deepStrictEqual(cost(st, true), cost(plain, true), id);
@@ -9995,11 +10025,8 @@ t('竹蘭（花岩怪）邪惡靈魂暗影球：威力 ×(1 + 減少次數 × 5%
   assert.deepStrictEqual(hit(32), [[false, false, false], 108]);
 });
 
-t('小智的熱忱：打雷 +30%；極巨化・伸展台：下雨時拍組極巨化招式 +90%', () => {
-  let st = fxBattle('10264000000');
-  assert.match(fxLines(st, moveOf(st, 87))['威力加算區'], /小智的熱忱 \+30%/);
-  assert.doesNotMatch(fxLines(st, moveOf(st, 6001))['威力加算區'], /小智的熱忱/);
-  st = fxBattle('10106110000');
+t('極巨化・伸展台：下雨時拍組極巨化招式 +90%', () => {
+  const st = fxBattle('10106110000');
   const max = () => fxLines(st, st.units[0].max)['威力加算區'];
   st.field.weather = null;
   assert.doesNotMatch(max(), /極巨化・伸展台/);

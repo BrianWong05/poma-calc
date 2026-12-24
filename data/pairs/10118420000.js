@@ -231,13 +231,10 @@
         "name": "計量槽消耗增加威力提升９",
         "desc": "使出攻擊招式時，會多使用１條招式計量槽，並提高招式的威力。",
         "gaugeCostDown": -1,
-        "power": [
-          {
-            "scope": "move",
-            "value": 0.9
-          }
-        ],
-        "notes": "「使出攻擊招式時，會多使用１條招式計量槽，並提高招式的威力」：多用的計量槽以 gaugeCostDown: −1 表示（只算攻擊招式）。威力等級 9 → +90%，只算寶可夢招式；遊戲資料沒有倍率數字，和 PoMaTools 的數值一致。"
+        "powerMultiplier": {
+          "value": 1.9
+        },
+        "notes": "「使出攻擊招式時，會多使用１條招式計量槽，並提高招式的威力」：多用的計量槽以 gaugeCostDown: −1 表示（只算攻擊招式）。威力依官方效果資料（PassiveSkillExtra 的 moveOverrideParams，190）以 powerMultiplier 表示：招式本身的威力 ×1.9（寶可夢招式和同步招式），石盤的「威力+N」之後才加。"
       },
       {
         "id": 18044102,
