@@ -2564,10 +2564,12 @@
     res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
     if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
+    // 「異常狀態命中率提升Ｎ」的石盤格（accMultiplier）只乘它綁定的那一招，全部乘完才以 100% 為上限（先後順序沒有資料，是假設）。
     // 指定沒命中時也記下來（res.acc，全體招式各對象不同時是最低的，最高的在 res.accMax），計算頁要寫在「沒命中」旁邊
     if ((isAttack || n) && kind === 'move' && move.acc && !sureHit) {
       const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
-      const odds = eva => Math.min(100, Math.round(move.acc * rate(u.stages.acc) / rate(eva || 0)));
+      const accUp = u.passives.find(p => p.accMultiplier && p.moveId === move.id)?.accMultiplier || 1;
+      const odds = eva => Math.min(100, Math.round(move.acc * accUp * rate(u.stages.acc) / rate(eva || 0)));
       const all = tg.length ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];
       const acc = Math.min(...all), accMax = Math.max(...all);
       if (acc < 100) {

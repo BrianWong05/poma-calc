@@ -258,6 +258,7 @@ Amount by own HP: `byOwnHpSteps: [[min, amount], …]` instead of `n` reads the 
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
   statusChanceMultiplier: 2,        // 「異常／妨害／異常狀態妨害機率提升Ｎ」: chance of a move's own status effects × this (see below)
   statusFamily: 'abnormal',         // with statusChanceMultiplier: 'abnormal' (異常) or 'interference' (妨害); omit for 異常狀態妨害 (both). `cond` limits it: 'crit' = 「擊中對手要害且…」
+  accMultiplier: 2,                 // 「異常狀態命中率提升Ｎ」 (提高賦予異常狀態的變化招式的成功率) on a grid tile bound to a move: that move's hit chance × this, before the 100% cap. N + 1 (PassiveSkillElement code 1087, `u7` ÷ 100). Only the hit chance shown changes: the engine still treats the move as a hit
   spreadMoveDrop: { chance: 0.5 }, // 寶可夢招式下降Ｇ: on hit, roll once per single-target Pokémon move before its own drop chance. Spread drops to all live foes even if the hit KO'd the original target. Optional statusOnly: true for 變化招式. Honors moveId.
   statDropChanceMultiplier: 2,      // 「下降機率提升Ｎ」: chance of a move's own enemy stat drops × this
   statUpChanceMultiplier: 2,        // 「提升機率提升Ｎ」: chance of a move's own stat raises on its side × this

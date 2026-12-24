@@ -11736,4 +11736,31 @@ t('2.76 的專屬幸運技能：辛俐攻擊提高、鎯琊特攻提高時拍組
   assert.deepStrictEqual([phys(), phys('ex17072401')], [['0,0', '0,0', '0,0'], ['0,0', '1,1', '1,1']]);
 });
 
+t('「異常狀態命中率提升１」的石盤格：綁定的招式顯示的命中率 ×2，其他招式不變', () => {
+  // 莉莉艾（2024冬季）的唱歌 45、莎莉娜（2021春季）的麻痺粉 90
+  const shown = (id, grid, moveId, { acc = 0, eva = 0, miss } = {}) => {
+    const st = tough(fxBattle(id, { grid }));
+    st.gauge = 6; st.units[0].stages.acc = acc; st.enemies.center.stages.eva = eva;
+    const r = use(st, moveId, miss ? { miss } : {});
+    return [r.acc, r.missed];
+  };
+  const sing = ['10118420000', cellsOf('10118420000', '唱歌：異常狀態命中率提升１'), 47], stun = ['10130400000', cellsOf('10130400000', '麻痺粉：異常狀態命中率提升１'), 78];
+  const pair = ([id, grid, move], o) => [shown(id, [], move, o)[0], shown(id, grid, move, o)[0]];   // 沒點、點了
+  assert.deepStrictEqual([pair(sing), pair(stun)], [[45, 90], [90, undefined]]);   // 100% 以上不寫命中率
+  // 命中率、閃避率階段照樣算，乘完才以 100% 為上限：90 × 2 × 6/7、90 × 2 ÷ 2
+  assert.deepStrictEqual([pair(sing, { eva: 3 }), pair(sing, { acc: -6 }), pair(stun, { acc: -1 }), pair(stun, { eva: 6 })], [[30, 60], [23, 45], [77, undefined], [45, 90]]);
+  // 勾了「沒命中」照樣沒命中
+  assert.deepStrictEqual(shown(...sing, { miss: true }), [90, true]);
+  // 只有綁定的那一招：兩組的月亮之力（命中 100）在命中率 −1 時都是 86
+  assert.deepStrictEqual([sing, stun].map(([id, grid]) => pair([id, grid, 585], { acc: -1 })), [[86, 86], [86, 86]]);
+  // 說明有這句的格子都有編
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), found = [];
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) for (const c of require(path.join(dir, f)).grid) {
+    if (!/提高賦予異常狀態的變化招式的成功率/.test(c.desc || '')) continue;
+    found.push(c.cell);
+    assert.deepStrictEqual([c.effect?.accMultiplier, !!c.moveId, c.encoded], [2, true, true], c.name);
+  }
+  assert.ok(found.length >= 2, String(found));
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

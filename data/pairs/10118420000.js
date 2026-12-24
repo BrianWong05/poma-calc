@@ -779,9 +779,10 @@
         "kind": "passive",
         "name": "唱歌：異常狀態命中率提升１",
         "effect": {
-          "notes": "此效果尚未模擬。"
+          "id": 18050301,
+          "accMultiplier": 2
         },
-        "encoded": false,
+        "encoded": true,
         "desc": "提高賦予異常狀態的變化招式的成功率。"
       },
       {
