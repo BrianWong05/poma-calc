@@ -406,7 +406,7 @@ const { pathToFileURL } = require('node:url');
         });
         const was = await dmg(), doubled = async () => (await dmg()).map((n, i) => Math.round(n / was[i] * 10) / 10), chips = p.locator('.act').nth(1).locator('.stage-summary');
         assert.deepEqual((await p.locator('.cell').first().locator('.stat-field > :first-child').allTextContents()).slice(0, 9), ['攻擊', '特攻', '防禦', '特防', '速度', '命中率', '閃避率', '要害等級', '惡抵抗']);
-        assert.equal(await p.locator('.cell select').nth(2).evaluate((s) => s.options[1].value), '-6');   // 只有「防禦不會下降」的對手從 0 開始
+        assert.equal(await p.locator('.cell select').nth(2).evaluate((s) => s.options[0].value), '-6');   // 只有「防禦不會下降」的對手從 0 開始
         // 一格最窄的時候：排成兩欄，圖示在名稱旁邊，選單和格子一樣寬
         await p.setViewportSize({ width: phone ? 320 : 1000, height: 900 });
         await p.waitForFunction(() => document.querySelector('.cell').offsetWidth < 270);
@@ -437,7 +437,7 @@ const { pathToFileURL } = require('node:url');
         await p.evaluate(() => { S.det[`act:${S.actions[0].id}:foes`] = true; render(); });
         await p.getByRole('button', { name: '能力／抵抗' }).nth(1).click();
         const cell = p.locator('.cell').nth(1);
-        assert.deepEqual(await cell.locator('select').evaluateAll((list) => list.map((s) => s.options[1].value + '~' + s.options[s.length - 1].value)), ['-6~6', '-6~6', '0~6', '-6~6', '-6~6', '-6~6', '-6~6', '0~3', '-3~3']);
+        assert.deepEqual(await cell.locator('select').evaluateAll((list) => list.map((s) => s.options[0].text + '~' + s.options[s.length - 1].text)), ['-6~+6', '-6~+6', '沿用（0）~+6', '-6~+6', '-6~+6', '-6~+6', '-6~+6', '沿用（0）~+3', '-3~+3']);
         await p.waitForFunction(() => [...document.querySelectorAll('.cell .status-icon')].every((i) => i.complete));
         assert.deepEqual(await cell.locator('.status-icon').evaluateAll((list) => list.map((i) => i.naturalWidth > 0 && i.src.match(/(\w+-\w+)\.png$/)[1])), ['atk-lower', 'spa-lower', 'def-lower', 'spd-lower', 'spe-lower', 'acc-lower', 'eva-raise', 'crit-raise', 'fighting-lower']);
         await cell.locator('select').last().selectOption('-3');
