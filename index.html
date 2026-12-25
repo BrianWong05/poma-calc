@@ -2225,11 +2225,11 @@ function copyAction(idx, at = idx + 1) {
 function actRow(R, s, idx) {
   const paused = s.action.paused === true;
   const pauseButton = h('button', { type: 'button', class: 'btn pause-step', 'data-fk': `act:${s.action.id}:pause`,
-    'aria-label': `${paused ? '恢復' : '暫停'}第 ${idx + 1} 筆`, onclick: () => {
+    'aria-label': `${paused ? '啟用' : '停用'}第 ${idx + 1} 筆`, onclick: () => {
       if (paused) delete S.actions[idx].paused;
       else S.actions[idx].paused = true;
       render();
-    } }, paused ? '恢復' : '暫停');
+    } }, paused ? '啟用' : '停用');
   const syncClass = s.opt?.kind === 'sync' ? ' sync-step' : '';
   const a = s.action, u = s.unit, opts = s.opts, o = s.opt;
   const action = S.actions[idx];
@@ -2511,7 +2511,7 @@ function optimizer(R) {
     const warned = s => s.warn.filter(w => w !== s.lost);
     // 目前排軸已有警告的行動，換順序後仍有警告不算新問題；只排除多出警告的排軸
     const originalWarned = new Set(R.steps.flatMap((step, index) => warned(step).length ? [S.actions[index]] : []));
-    const description = order ? (turns <= 6 ? '固定對手與暫停行動的位置，全排列我方行動。' : '固定對手與暫停行動的位置，搜尋所有兩筆互換。') :
+    const description = order ? (turns <= 6 ? '固定對手行動和已停用的行動位置，全排列我方行動。' : '固定對手行動和已停用的行動位置，搜尋所有兩筆互換。') :
       gear ? '讀取裝備比較頁的候選與勾選條件，逐招判斷屬性、分類及場地。替換所選拍組的攻擊、特攻與裝備加成。' :
       grid ? '每次只切換一格，未檢查連線與能量上限。已選格顯示移除後的差值。' : '其他配置保持不變，依整隊總傷害排序。';
     const candidates = order ? O.orders(S.actions) : gear ? O.equipment(slot, readJSON('gym5-gear-v1'), GearModel)
@@ -2626,7 +2626,7 @@ function planSettings(d, result) {
       return index < 0 ? String(cell) : `第 ${index + 1} 格・${grid[index].name}`;
     }) }),
     actions: d.actions.map(({ id, fold, seed, key, crit, ...a }, i) => ({
-      ...a, paused: !!a.paused, key: result?.steps[i]?.opt?.name?.replace(/^已暫停・/, '') || key || '預設招式', crit: crit === '1',
+      ...a, paused: !!a.paused, key: result?.steps[i]?.opt?.name?.replace(/^已停用・/, '') || key || '預設招式', crit: crit === '1',
       seed: result?.steps[i]?.rolled ? seed : undefined,
     })) };
 }
@@ -2637,7 +2637,7 @@ function settingRows(R, current) {
   const changes = current === 'A' ? settingChanges(here, other) : settingChanges(other, here);
   const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
     team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
-    gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'暫停', moves:'招式',
+    gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'停用', moves:'招式',
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時的被動已觸發或關閉', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',

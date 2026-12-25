@@ -377,7 +377,7 @@
         const foe = a.foe && (only ? 'center' : a.foe);
         const opts = foe ? foeActionsOf(st, st.enemies[foe]) : u ? actionsOf(u) : [];
         const move = !foe && a.key === FAINT.key ? FAINT : selectMove(opts, a.key, foe);
-        const opt = { ...move, name: '已暫停・' + (move?.name || a.key || '行動') };
+        const opt = { ...move, name: '已停用・' + (move?.name || a.key || '行動') };
         steps.push({ action: a, unit: foe ? null : u, foe, alive, opts, opt, hits: {}, dmg: 0,
           warn: [], events: [], after: E.snapshot(st), fieldAfter: readField(st), rolled: false });
         continue;
