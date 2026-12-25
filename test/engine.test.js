@@ -8031,7 +8031,7 @@ t('命中率的提示：自己的命中率 ÷ 對象的閃避率，命中 100 �
   const warn = (moveId, acc, eva) => { own.acc = acc; foe.eva = eva; return use(st, moveId).warn.filter(w => w.startsWith('命中率約')); };
   const text = odds => [`命中率約 ${odds}%（模擬當作命中）`];
   assert.deepStrictEqual([warn(64, 0, 0), warn(64, 0, 2), warn(64, 1, 1), warn(64, 0, -2)], [text(80), text(60), text(80), []]);
-  assert.deepStrictEqual([warn(65, 0, 0), warn(65, 0, 3), warn(65, -1, 0), warn(65, -1, 3)], [[], text('67–100'), text(86), text('57–86')]);
+  assert.deepStrictEqual([warn(65, 0, 0), warn(65, 0, 3), warn(65, -1, 0), warn(65, -1, 3), warn(65, 3, 6), warn(65, -1, -2)], [[], text('67–100'), text(86), text('57–86'), text('75–100'), text('86–100')]);
 });
 
 t('命中率的提示：以對手為對象的變化招式也有，給我方的沒有', () => {
@@ -11836,7 +11836,7 @@ t('2.76 的專屬幸運技能：辛俐攻擊提高、鎯琊特攻提高時拍組
   assert.deepStrictEqual([phys(), phys('ex17072401')], [['0,0', '0,0', '0,0'], ['0,0', '1,1', '1,1']]);
 });
 
-t('「異常狀態命中率提升１」的石盤格：綁定的招式顯示的命中率 ×2，其他招式不變', () => {
+t('「異常狀態命中率提升１」的石盤格：綁定的招式命中率 ×2、最多 100%，其他招式不變', () => {
   // 莉莉艾（2024冬季）的唱歌 45、莎莉娜（2021春季）的麻痺粉 90
   const shown = (id, grid, moveId, { acc = 0, eva = 0, miss } = {}) => {
     const st = tough(fxBattle(id, { grid }));
@@ -11847,14 +11847,14 @@ t('「異常狀態命中率提升１」的石盤格：綁定的招式顯示的�
   const sing = ['10118420000', cellsOf('10118420000', '唱歌：異常狀態命中率提升１'), 47], stun = ['10130400000', cellsOf('10130400000', '麻痺粉：異常狀態命中率提升１'), 78];
   const pair = ([id, grid, move], o) => [shown(id, [], move, o)[0], shown(id, grid, move, o)[0]];   // 沒點、點了
   assert.deepStrictEqual([pair(sing), pair(stun)], [[45, 90], [90, undefined]]);   // 100% 以上不寫命中率
-  // 命中率、閃避率階段照樣算，乘完才以 100% 為上限：90 × 2 × 6/7、90 × 2 ÷ 2
-  assert.deepStrictEqual([pair(sing, { eva: 3 }), pair(sing, { acc: -6 }), pair(stun, { acc: -1 }), pair(stun, { eva: 6 })], [[30, 60], [23, 45], [77, undefined], [45, 90]]);
+  // 先乘好、以 100% 為上限，才算命中率、閃避率階段（照 PasioNavi）：麻痺粉只算到 100，100 × 6/7、100 ÷ 2
+  assert.deepStrictEqual([pair(sing, { eva: 3 }), pair(sing, { acc: -6 }), pair(stun, { acc: -1 }), pair(stun, { eva: 6 })], [[30, 60], [23, 45], [77, 86], [45, 50]]);
   // 勾了「沒命中」照樣沒命中
   assert.deepStrictEqual(shown(...sing, { miss: true }), [90, true]);
-  // 只有綁定的那一招：兩組的月亮之力（命中 100）在命中率 −1 時都是 86；多帶一招鬼火（命中 90），也不變
-  assert.deepStrictEqual([sing, stun].map(([id, grid]) => pair([id, grid, 585], { acc: -1 })), [[86, 86], [86, 86]]);
-  const wisp = grid => { const st = tough(fxBattle(sing[0], { grid })); st.units[0].moves.push(realPair('10003100000').moves.find(m => m.id === 261)); return use(st, 261).acc; };
-  assert.deepStrictEqual([wisp([]), wisp(sing[1])], [90, 90]);
+  // 只有綁定的那一招：多帶一招變化招式（鬼火）和一招攻擊招式（月亮之力），命中率都當作 45（100 的加倍也看不出來），都不變
+  const other = (move, grid) => { const st = tough(fxBattle(sing[0], { grid })), u = st.units[0]; u.moves = [...u.moves.filter(m => m.id !== move.id), { ...move, acc: 45 }]; return use(st, move.id).acc; };
+  for (const move of [realPair('10003100000').moves.find(m => m.id === 261), realPair(sing[0]).moves.find(m => m.id === 585)])
+    assert.deepStrictEqual([other(move, []), other(move, sing[1])], [45, 45], move.name);
   // 說明有這句的格子都有編
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), found = [];
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) for (const c of require(path.join(dir, f)).grid) {
@@ -11865,21 +11865,28 @@ t('「異常狀態命中率提升１」的石盤格：綁定的招式顯示的�
   assert.ok(found.length >= 2, String(found));
 });
 
-t('通用幸運技能「異常狀態命中率提升１」：賦予異常狀態的變化招式，顯示的命中率 ×2；和石盤的那一格合起來是 ×3', () => {
-  const shown = (id, moveId, eva, slot) => { const st = squad([id], slot); st.gauge = 6; st.enemies.center.stages.eva = eva; return use(st, moveId).acc; };
+t('通用幸運技能「異常狀態命中率提升１」：賦予異常狀態的變化招式命中率 ×2、最多 100%；和石盤的那一格合起來是 ×3', () => {
+  // acc：把招式的命中率當作這個數字
+  const shown = (id, moveId, eva, slot, acc) => {
+    const st = squad([id], slot), u = st.units[0];
+    st.gauge = 6; st.enemies.center.stages.eva = eva;
+    if (acc) u.moves = u.moves.map(m => m.id === moveId ? { ...m, acc } : m);
+    return use(st, moveId).acc;
+  };
   const lucky = 'troublemaker1', LILLIE = '10118420000', tile = cellsOf(LILLIE, '唱歌：異常狀態命中率提升１');
-  // 莉莉艾（2024冬季）的唱歌 45；對手閃避率 +6 是 ÷2
-  assert.deepStrictEqual([{}, { lucky }, { grid: tile }, { lucky, grid: tile }].map(slot => shown(LILLIE, 47, 6, slot)), [23, 45, 45, 68]);
-  assert.deepStrictEqual([{}, { lucky }].map(slot => shown(LILLIE, 47, 0, slot)), [45, 90]);
-  // 每一招有命中率的招式：說明寫「讓對手陷入（異常狀態）」的變化招式才加倍，攻擊招式、畏縮、混亂、束縛、降低能力的都不變
+  // 莉莉艾（2024冬季）的唱歌 45；對手閃避率 +6 是 ÷2，兩個都有時 45 × 3 只算到 100
+  const slots = [{}, { lucky }, { grid: tile }, { lucky, grid: tile }];
+  assert.deepStrictEqual(slots.map(slot => shown(LILLIE, 47, 6, slot)), [23, 45, 45, 50]);
+  assert.deepStrictEqual(slots.map(slot => shown(LILLIE, 47, 0, slot, 30)), [30, 60, 60, 90]);   // 當作 30：兩個都有是 ×3，不是 ×4
+  // 每一招有命中率的招式，都當作 40（100 的加倍也看不出來）：說明寫「讓對手陷入（異常狀態）」的變化招式才加倍，攻擊招式、畏縮、混亂、束縛、降低能力的都不變
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), kinds = { 麻痺: 0, 中毒: 0, 劇毒: 0, 灼傷: 0, 睡眠: 0, 冰凍: 0 }; let same = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const p = require(path.join(dir, f));
     for (const m of [...p.moves, ...(p.learnable || [])].filter(m => m.acc)) {
-      const [off, on] = [{}, { lucky }].map(slot => shown(p.id, m.id, 6, { ...slot, ...(p.learnable && { moves: [m.id] }) }));
+      const [off, on] = [{}, { lucky }].map(slot => shown(p.id, m.id, 0, { ...slot, ...(p.learnable && { moves: [m.id] }) }, 40));
       const kind = m.cat === 'status' && m.desc.match(/讓對手陷入(麻痺|中毒|劇毒|灼傷|睡眠|冰凍)狀態/)?.[1];
       if (kind) kinds[kind]++; else same++;
-      assert.strictEqual(on, kind && off && m.acc < 100 ? m.acc : kind ? undefined : off, `${p.name} ${m.name}`);   // 100% 以上和必中的不寫命中率
+      assert.strictEqual(on, kind && off ? 80 : off, `${p.name} ${m.name}`);   // 必中的不寫命中率
     }
   }
   assert.ok(kinds.麻痺 >= 8 && kinds.劇毒 >= 10 && kinds.灼傷 >= 9 && kinds.睡眠 >= 6 && same >= 600, JSON.stringify({ ...kinds, same }));
