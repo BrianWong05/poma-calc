@@ -141,7 +141,7 @@ const { pathToFileURL } = require('node:url');
         }
         const menu = p.locator('select', { has: p.locator('option[value="superPowered3"]') }).first();
         await menu.waitFor({ state: 'attached' });
-        assert.deepEqual(await menu.evaluate((s) => [s.value, s.querySelector('optgroup').label, s.querySelectorAll('optgroup').length]), ['arcLucky17087303', '專屬', 5], file);
+        assert.deepEqual(await menu.evaluate((s) => [s.value, s.querySelector('optgroup').label, s.querySelectorAll('optgroup').length]), ['arcLucky17087303', '專屬', 6], file);
       }
       await p.evaluate(() => localStorage.clear());
       // 消耗次數的「剩下一半以下時」：開場可以整場關掉；首次的仍是「開場前已觸發」

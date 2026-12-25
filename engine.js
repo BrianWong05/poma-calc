@@ -362,15 +362,24 @@
     lessenBurn8: { id: 17020408, key: 'lessenBurn8', name: '灼傷抗性８（Lessen Burn 8）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.8 },
     lessenBurn9: { id: 17020409, key: 'lessenBurn9', name: '灼傷抗性９（Lessen Burn 9）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.9 },
   };
+  // 麻痺抗性、能力下降抗性：１～９級，每級少 10%。只抗防禦或特防下降的沒有收錄：我方受到的傷害沒有模擬
+  for (const [id, key, zh, en, desc, effect] of [
+    [17020200, 'lessenParalysis', '麻痺抗性', 'Lessen Paralysis', '減低麻痺狀態所造成的行動失敗率。減低麻痺狀態所造成的速度下降率。', n => ({ paralysisResist: n / 10 })],
+    [18010100, 'stoutHeart', '攻擊下降抗性', 'Stout Heart', '當攻擊降低時，會減低攻擊的下降率。', n => ({ dropResist: { atk: n } })],
+    [18010300, 'steadyResolve', '特攻下降抗性', 'Steady Resolve', '當特攻降低時，會減低特攻的下降率。', n => ({ dropResist: { spa: n } })],
+    [18010500, 'suddenSprint', '速度下降抗性', 'Sudden Sprint', '當速度降低時，會減低速度的下降率。', n => ({ dropResist: { spe: n } })],
+    [18010600, 'mindsEye', '命中率下降抗性', 'Mind’s Eye', '當命中率降低時，會減低命中率的下降率。', n => ({ dropResist: { acc: n } })],
+    [18010900, 'enlightenment', '全種類下降抗性', 'Enlightenment', '當某項能力降低時，會減低該能力的下降率。', n => ({ dropResist: { atk: n, def: n, spa: n, spd: n, spe: n, acc: n, eva: n } })],
+  ]) for (let n = 1; n <= 9; n++) LUCKY[key + n] = { id: id + n, key: key + n, name: `${zh}${'０１２３４５６７８９'[n]}（${en} ${n}）`, desc, ...effect(n) };
   /** 幸運技能的選單：[{ label, items: [[key, 名稱]] }]，專屬的排最前面；nameOf 可以把通用技能的名稱換一種寫法 */
   function luckyMenu(pair, nameOf = name => name) {
     const group = label => ({ label, items: [] });
-    const own = group('專屬'), power = group('威力提升'), entry = group('上場時'), battle = group('戰鬥中'), guard = group('能力下降、狀態無效');
+    const own = group('專屬'), power = group('威力提升'), entry = group('上場時'), battle = group('戰鬥中'), guard = group('能力下降、狀態無效'), resist = group('抗性');
     for (const x of pair.luckyExclusive || []) own.items.push([x.key, '專屬：' + x.name]);
     for (const x of Object.values(LUCKY)) {
-      if (x) (x.power ? power : !x.triggers ? guard : x.triggers[0].on === 'battleStart' ? entry : battle).items.push([x.key, nameOf(x.name)]);
+      if (x) (x.power ? power : !x.triggers ? (x.immune || x.statImmune ? guard : resist) : x.triggers[0].on === 'battleStart' ? entry : battle).items.push([x.key, nameOf(x.name)]);
     }
-    return [own, power, entry, battle, guard].filter(g => g.items.length);
+    return [own, power, entry, battle, guard, resist].filter(g => g.items.length);
   }
 
   // 可重現的亂數（mulberry32）：同一個種子每次抽到的結果都一樣
@@ -1973,7 +1982,7 @@
       for (const p of statBoosts) rawA = rawA * Math.round(p.statMultiplier.value * 100) / 100;
       let aStage = unit.stages[sk];
       if (isCrit && aStage < 0) aStage = 0;
-      let A = Math.floor(rawA * Math.round(stageMult(aStage, 0, false) * 1000) / 1000);
+      let A = Math.floor(rawA * Math.round(stageMult(aStage, dropResist(unit, sk), false) * 1000) / 1000);
       if (isPhys && unit.status && unit.status.burn) {   // 灼傷：攻擊下降 20%；灼傷抗性讓下降的部分減少，「無視…攻擊下降」＝全部減掉
         const resist = Math.max(0, ...unit.passives.map(p => p.ignoreBurn ? 1 : p.burnResist || 0));
         A = Math.floor(A * Math.round(80 + 20 * resist) / 100);
@@ -2085,7 +2094,7 @@
     const gridA = unit.flat[show.st.sk] - unit.formFlat[show.st.sk] - themeAll;
     const themeParts = state.theme ? state.theme.active.filter(a => a.atk && (!a.type || a.type === fieldType)).map(a => `${a.tag} +${a.atk}`) : [];
     const addParts = [gridA ? `石盤 +${gridA}` : '', themeParts.length ? `主題技能 ${themeParts.join('、')}` : ''].filter(Boolean);
-    L('攻擊方', `${show.st.sk === 'atk' ? '攻擊' : '特攻'} ${show.st.rawA}${addParts.length ? `（含${addParts.join('、')}）` : ''}${show.st.aStage ? `，${show.st.aStage > 0 ? '+' : ''}${show.st.aStage} 階` : ''} → ${show.st.A}`);
+    L('攻擊方', `${show.st.sk === 'atk' ? '攻擊' : '特攻'} ${show.st.rawA}${addParts.length ? `（含${addParts.join('、')}）` : ''}${show.st.aStage ? `，${show.st.aStage > 0 ? '+' : ''}${show.st.aStage} 階${show.st.aStage < 0 && dropResist(unit, show.st.sk) ? `（下降抗性 ${dropResist(unit, show.st.sk)}）` : ''}` : ''} → ${show.st.A}`);
     L('防禦方', `${show.st.dk === 'def' ? '防禦' : '特防'} ${e[show.st.dk]}${show.st.dStage ? `，${show.st.dStage > 0 ? '+' : ''}${show.st.dStage} 階${show.st.dStage < 0 && show.st.mit ? `（下降抗性 ${show.st.mit}）` : ''}` : ''} → ${show.st.D}`);
     L('倍率', show.mu.parts.length ? show.mu.parts.join('、') + `＝×${+show.mu.m.toFixed(3)}` : '×1');
     if (show.capped) L('單發傷害上限', fmt(DAMAGE_CAP));
@@ -2123,6 +2132,9 @@
   }
   // statMultiplier 的 stat 可以是一項或一串（「攻擊、…和速度會變成Ｎ倍」）
   const multipliedStats = p => [].concat(p.statMultiplier?.stat ?? []);
+  // 「…下降抗性Ｎ」：這項能力下降時少降 N × 10%；「麻痺抗性Ｎ」：麻痺的速度下降和行動失敗率少 N × 10%
+  const dropResist = (u, stat) => Math.max(0, ...u.passives.map(p => p.dropResist?.[stat] || 0));
+  const paralysisResist = u => Math.max(0, ...u.passives.map(p => p.paralysisResist || 0));
   function unitSpeed(state, u) {
     let total = formStat(u, 'spe') + u.flat.spe;
     if (u.tera && u.pair.teraScale) total = total * u.pair.teraScale / 100;
@@ -2131,8 +2143,8 @@
     for (const p of u.passives) {
       if (multipliedStats(p).includes('spe') && checkCond(state, u, p.statMultiplier.cond, {})) total = total * Math.round(p.statMultiplier.value * 100) / 100;
     }
-    let sp = Math.floor(total * stageMult(u.stages.spe, 0, true));
-    if (u.status && u.status.paralysis) sp = Math.floor(sp / 2);
+    let sp = Math.floor(total * stageMult(u.stages.spe, dropResist(u, 'spe'), true));
+    if (u.status && u.status.paralysis) sp = Math.floor(sp * Math.round(50 + 50 * paralysisResist(u)) / 100);
     return sp;
   }
   function usLive(u, t) { return Object.keys(u.status || {}).filter(k => u.status[k] && u.status[k].until > t && u.status[k].acts > 0); }
@@ -2506,7 +2518,7 @@
     if (thawed) note(state, `${u.name}的${STATUS_ZH.freeze}解除了`);
     // 出招那一刻的狀態：等待中才陷入的麻痺、混亂也算，等待中結束的不算
     const statusNow = usLive(u, state.t);
-    if (statusNow.includes('paralysis') && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 25% 機率行動失敗（模擬當作成功）`);
+    if (statusNow.includes('paralysis') && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 ${Math.round(250 * (1 - paralysisResist(u))) / 10}% 機率行動失敗（模擬當作成功）`);
     const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && statusNow.includes('confusion') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
     const form = u.form;   // 等待的期間被打到，可能換了型態
@@ -2579,7 +2591,8 @@
     if ((isAttack || n) && kind === 'move' && move.acc && !sureHit) {
       const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
       const accUp = u.passives.find(p => p.accMultiplier && p.moveId === move.id)?.accMultiplier || 1;
-      const odds = eva => Math.min(100, Math.round(move.acc * accUp * rate(u.stages.acc) / rate(eva || 0)));
+      const own = rate(u.stages.acc), ownAcc = own < 1 ? 1 - (1 - own) * (1 - 0.1 * dropResist(u, 'acc')) : own;
+      const odds = eva => Math.min(100, Math.round(move.acc * accUp * ownAcc / rate(eva || 0)));
       const all = tg.length ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];
       const acc = Math.min(...all), accMax = Math.max(...all);
       if (acc < 100) {

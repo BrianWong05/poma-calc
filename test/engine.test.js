@@ -5764,6 +5764,12 @@ t('隊友讓我方全體不會陷入異常（八朔、青木（浴衣））：�
   assert.strictEqual(run('10335000000', true), true);
 });
 
+t('拍組資料的文字沒有留下遊戲的原始標記（[Name:…]、[Digit:…]）', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '../data/pairs');
+  const bad = fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f)).flatMap(f => (fs.readFileSync(path.join(dir, f), 'utf8').match(/\[[A-Z]\w*:[^\]]*\]/g) || []).map(x => `${f} ${x}`));
+  assert.deepStrictEqual(bad, []);
+});
+
 // 官方說明寫「（當…時，）（我方全體拍組）不會陷入…」「…不會降低」的被動、石盤、超覺醒和幸運技能，照說明文字讀出對象、條件和種類，
 // 讓拍組使出「讓自己陷入…狀態」「降低自己的…」的招式，看有沒有擋下
 const GUARD_WHEN = [
@@ -5774,15 +5780,15 @@ const GUARD_WHEN = [
   [/^當我方場地為帕希歐鬥陣（防禦）時$/, f => { f.circles.pasio_def = { key: 'pasio_def' }; }],
   [/^當我方場地為招式計量槽加速狀態時$/, f => { f.gaugeAccel = {}; }],
   [/^當對手場地為毒傷害場地時$/, f => { f.hazard = 'poison'; }],
-  [/^當「\[Name:MoveId Idx="(\d+)" \]」的使用次數為０時$/, (f, m, u) => { u.uses[m[1]] = 1; }],
+  [/^當「(.+)」的使用次數為０時$/, (f, m, u) => { u.uses[u.pair.moves.find(x => x.name === m[1]).id] = 1; }],
 ];
 // phrase：說明裡的字；names：[中文, [種類…]]；hit(種類)：招式效果；fell(拍組, 種類)：有沒有中招
 function checkGuards({ phrase, skip = [], names, kinds, hit, fell }) {
   const fs = require('fs'), bad = [], seen = { self: 0, team: 0, cond: 0 };
   // mate：有這個被動的是隊友（不然是自己）；set：改場地
   const falls = (passive, kind, mate, set) => {
-    const spent = (passive.desc?.match(/MoveId Idx="(\d+)"/) || [])[1];   // 條件要看使用次數的招式
-    const own = spent ? [{ id: +spent, name: '次數', group: 'move', type: 'normal', cat: 'status', power: 0, gauge: 0, uses: 1, target: 'self' }] : [];
+    const { spent } = passive;   // 條件要看使用次數的招式
+    const own = spent ? [{ id: spent.id, name: spent.name, group: 'move', type: 'normal', cat: 'status', power: 0, gauge: 0, uses: 1, target: 'self' }] : [];
     const self = testPair({ id: 3, name: '自己', group: 'trainer', type: null, cat: 'status', power: 0, gauge: 0, uses: 0, target: 'self', onUse: [hit(kind)] }, { passives: mate ? [] : [passive] });
     const other = testPair({ id: 4, name: '撞擊', group: 'move', type: 'normal', cat: 'phys', power: 1, acc: 100, gauge: 1, target: 'opp1' }, { id: 'mate', passives: mate ? [passive] : [] });
     (mate ? other : self).moves.push(...own);
@@ -5804,7 +5810,7 @@ function checkGuards({ phrase, skip = [], names, kinds, hit, fell }) {
       if (when && !none && !rule) { bad.push(`${where}：這個測試還不認得的條件「${when}」`); continue; }
       const listed = names.filter(([zh]) => line.replace(when, '').includes(zh)).flatMap(([, ks]) => ks);
       const on = (f, u) => rule && rule[1](f, when.match(rule[0]), u), off = f => { if (none) f.weather = { key: 'rain' }; };
-      const passive = x.kind ? { ...x.effect, desc: x.desc } : x;
+      const passive = { ...(x.kind ? x.effect : x), desc: x.desc, spent: p.moves.find(m => when.includes(`「${m.name}」的使用次數`)) };
       seen[team ? 'team' : 'self']++;
       if (when) seen.cond++;
       for (const k of kinds) {
@@ -11102,14 +11108,78 @@ t('通用幸運技能「灼傷抗性」：灼傷時物理招式的攻擊少降 N
   assert.deepStrictEqual(['', 'lessenBurn9'].map(lucky => adaman(lucky, 'burn')), [adaman(''), adaman('')]);
 });
 
-t('幸運技能選單：專屬的排最前面，通用的分成四組，每個都剛好出現一次', () => {
+t('通用幸運技能「攻擊／特攻／全種類下降抗性」：自己的攻擊下降時少降 N × 10%；沒有下降、擊中要害、另一種攻擊都不變', () => {
+  const attack = (lucky, stat, stage, cat, crit = false) => {
+    const st = duo(LUCKY_PAIR, { lucky }), u = st.units[0];
+    for (const k in u.stages) u.stages[k] = 0;
+    u.stages[stat] = stage;
+    const { lines } = E.calcDamage(st, u, { ...u.moves.find(m => m.group === 'move' && m.power), cat }, 'center', { forceCrit: crit });
+    return Object.fromEntries(lines)['攻擊方'];
+  };
+  const value = line => +line.match(/→ ([\d.]+)/)[1];
+  // −2 階本來是 ×0.71，−6 階是 ×0.55
+  for (const [key, stat, cat] of [['stoutHeart', 'atk', 'phys'], ['steadyResolve', 'spa', 'spec'], ['enlightenment', 'atk', 'phys'], ['enlightenment', 'spa', 'spec']]) {
+    const full = value(attack('', stat, 0, cat));
+    for (let n = 1; n <= 9; n++) {
+      assert.ok(E.LUCKY[key + n], key + n);
+      for (const [stage, m] of [[-2, 0.71], [-6, 0.55]]) {
+        const line = attack(key + n, stat, stage, cat);
+        assert.strictEqual(value(line), Math.floor(full * Math.round(1000 - (1000 - m * 1000) * (10 - n) / 10) / 1000), `${key}${n} ${stage}`);
+        assert.ok(line.includes(`，${stage} 階（下降抗性 ${n}）`), line);
+      }
+      for (const args of [[stat, 0, cat], [stat, 2, cat], [stat, -2, cat, true]]) assert.strictEqual(attack(key + n, ...args), attack('', ...args), `${key}${n} ${args}`);
+    }
+  }
+  assert.strictEqual(attack('stoutHeart9', 'spa', -2, 'spec'), attack('', 'spa', -2, 'spec'));
+  assert.strictEqual(attack('steadyResolve9', 'atk', -2, 'phys'), attack('', 'atk', -2, 'phys'));
+});
+
+t('通用幸運技能「速度／全種類下降抗性」「麻痺抗性」：速度少降 N × 10%，麻痺的行動失敗率也少 N × 10%', () => {
+  const speed = (lucky, stage, ill) => { const st = duo(LUCKY_PAIR, { lucky }), u = st.units[0]; u.stages.spe = stage; if (ill) ail(u, 'paralysis'); return [E.teamSpeed(st)[0], E.gaugeRate(st)]; };
+  const [full] = speed('', 0);
+  assert.deepStrictEqual([speed('', -2)[0], speed('', 0, true)[0]], [Math.floor(full * 0.55), Math.floor(full / 2)]);
+  for (let n = 1; n <= 9; n++) {
+    for (const key of ['suddenSprint' + n, 'enlightenment' + n]) {
+      assert.ok(E.LUCKY[key], key);
+      assert.ok(Math.abs(speed(key, -2)[0] - full * (1 - 0.45 * (10 - n) / 10)) <= 1, key);
+      assert.ok(speed(key, -2)[1] > speed('', -2)[1], key);
+      for (const args of [[0], [2], [0, true]]) assert.deepStrictEqual(speed(key, ...args), speed('', ...args), `${key} ${args}`);
+    }
+    const key = 'lessenParalysis' + n;
+    assert.ok(E.LUCKY[key], key);
+    assert.strictEqual(speed(key, 0, true)[0], Math.floor(full * (50 + 5 * n) / 100), key);
+    assert.ok(speed(key, 0, true)[1] > speed('', 0, true)[1], key);
+    for (const args of [[0], [-2]]) assert.deepStrictEqual(speed(key, ...args), speed('', ...args), `${key} ${args}`);
+  }
+  const warned = lucky => { const st = duo(LUCKY_PAIR, { lucky }); ail(st.units[0], 'paralysis'); st.gauge = 6; return useMove(st, st.units[0].moves.find(m => m.group === 'move' && m.power).id).warn.find(w => w.includes('麻痺中')); };
+  assert.deepStrictEqual(['', 'lessenParalysis1', 'lessenParalysis3', 'lessenParalysis9'].map(k => warned(k).match(/有 ([\d.]+)% 機率/)[1]), ['25', '22.5', '17.5', '2.5']);
+});
+
+t('通用幸運技能「命中率／全種類下降抗性」：自己的命中率下降時少降 N × 10%；對手提高的閃避率照算', () => {
+  // 把快龍的招式改成命中 80；命中率 −2 階是 ×0.75，閃避率 +1 階是 ÷(7/6)
+  const move = realPair(LUCKY_PAIR).moves.find(m => m.group === 'move' && m.power);
+  const acc = (lucky, own, eva = 0) => {
+    const st = duo(LUCKY_PAIR, { lucky }), u = st.units[0], m = u.moves.find(x => x.id === move.id);
+    u.passives = u.passives.filter(p => !p.sureHitIf && !p.sureHit); Object.assign(m, { acc: 80, sureHitIf: undefined }); st.gauge = 6;
+    u.stages.acc = own; st.enemies.center.stages.eva = eva;
+    return useMove(st, m.id).acc;
+  };
+  assert.deepStrictEqual([acc('', 0), acc('', -2), acc('', -2, 1)], [80, 60, 51]);
+  for (const key of ['mindsEye', 'enlightenment']) for (let n = 1; n <= 9; n++) {
+    assert.ok(E.LUCKY[key + n], key + n);
+    const m = 1 - 0.25 * (10 - n) / 10;
+    assert.deepStrictEqual([acc(key + n, 0), acc(key + n, -2), acc(key + n, -2, 1), acc(key + n, 1)], [80, Math.round(80 * m), Math.round(80 * m * 6 / 7), acc('', 1)], key + n);
+  }
+});
+
+t('幸運技能選單：專屬的排最前面，通用的分成五組，每個都剛好出現一次', () => {
   const pair = realPair('10356000000'), menu = E.luckyMenu(pair), generic = Object.values(E.LUCKY).filter(Boolean);
-  assert.deepStrictEqual(menu.map(g => g.label), ['專屬', '威力提升', '上場時', '戰鬥中', '能力下降、狀態無效']);
+  assert.deepStrictEqual(menu.map(g => g.label), ['專屬', '威力提升', '上場時', '戰鬥中', '能力下降、狀態無效', '抗性']);
   assert.deepStrictEqual(menu[0].items, pair.luckyExclusive.map(x => [x.key, '專屬：' + x.name]));
   assert.deepStrictEqual(menu.slice(1).flatMap(g => g.items).sort(), generic.map(x => [x.key, x.name]).sort());
   const groupOf = key => menu.find(g => g.items.some(([k]) => k === key)).label;
-  assert.deepStrictEqual(['critStrike3', 'powerFlux3', 'headStart1', 'grandEntry2', 'adrenaline1', 'madStrength2', 'revengeBoost4', 'haste', 'statusImmunity', 'lessenBurn9'].map(groupOf),
-    ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效', '能力下降、狀態無效']);
+  assert.deepStrictEqual(['critStrike3', 'powerFlux3', 'headStart1', 'grandEntry2', 'adrenaline1', 'madStrength2', 'revengeBoost4', 'haste', 'statusImmunity', 'lessenBurn9', 'lessenParalysis1', 'stoutHeart1', 'enlightenment9'].map(groupOf),
+    ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效', '抗性', '抗性', '抗性', '抗性']);
   // 沒有專屬技能的拍組不列空的一組；名稱可以換一種寫法
   assert.deepStrictEqual(E.luckyMenu({}).map(g => g.label), menu.slice(1).map(g => g.label));
   assert.deepStrictEqual(E.luckyMenu({}, n => n.replace(/（.*/, ''))[0].items[0], ['superPowered1', '寶可夢招式及拍組招式效果絕佳時威力↑１']);
