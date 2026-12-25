@@ -436,9 +436,10 @@ window.PairPicker = (() => {
     try { localStorage.setItem('poma-pairs-' + key, JSON.stringify(ids)); } catch {}
   }
 
-  function pairPicker(h, { fk, position, team, slot, pairs, types, roles, onSelect }) {
+  // button：改用自己的按鈕打開（計算頁的卡片標題），不畫有頭像和名字的那一顆
+  function pairPicker(h, { fk, position, team, slot, pairs, types, roles, onSelect, button }) {
     const selected = pairs[team[slot]?.pairId];
-    const titleId = `pair-title-${slot}`;
+    const titleId = `pair-title-${fk}`;
     const dialog = h('dialog', { class: 'pair-dialog', 'aria-labelledby': titleId });
     let pressedBackdrop = false;
     dialog.addEventListener('pointerdown', event => {
@@ -448,6 +449,10 @@ window.PairPicker = (() => {
       if (pressedBackdrop && isBackdrop(event)) dialog.close();
       pressedBackdrop = false;
     });
+    if (button) {
+      button.addEventListener('click', open);
+      return h('div', null, button, dialog);
+    }
     const trigger = h('button', {
       type: 'button', class: 'inp pair-trigger', 'data-fk': fk, 'aria-haspopup': 'dialog',
       'aria-label': `${position}的拍組：${selected?.name || '空位'}`,
