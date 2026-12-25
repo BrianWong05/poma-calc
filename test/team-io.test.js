@@ -146,6 +146,12 @@ t('通用幸運技能的編號、名稱和等級：匯入時每一個都對得�
     17011201: 'interferenceImmunity', 17011701: 'statusImmunity',
     17020401: 'lessenBurn1', 17020402: 'lessenBurn2', 17020403: 'lessenBurn3', 17020404: 'lessenBurn4', 17020405: 'lessenBurn5',
     17020406: 'lessenBurn6', 17020407: 'lessenBurn7', 17020408: 'lessenBurn8', 17020409: 'lessenBurn9',
+    17020201: 'lessenParalysis1', 17020202: 'lessenParalysis2', 17020203: 'lessenParalysis3', 17020204: 'lessenParalysis4', 17020205: 'lessenParalysis5', 17020206: 'lessenParalysis6', 17020207: 'lessenParalysis7', 17020208: 'lessenParalysis8', 17020209: 'lessenParalysis9',
+    18010101: 'stoutHeart1', 18010102: 'stoutHeart2', 18010103: 'stoutHeart3', 18010104: 'stoutHeart4', 18010105: 'stoutHeart5', 18010106: 'stoutHeart6', 18010107: 'stoutHeart7', 18010108: 'stoutHeart8', 18010109: 'stoutHeart9',
+    18010301: 'steadyResolve1', 18010302: 'steadyResolve2', 18010303: 'steadyResolve3', 18010304: 'steadyResolve4', 18010305: 'steadyResolve5', 18010306: 'steadyResolve6', 18010307: 'steadyResolve7', 18010308: 'steadyResolve8', 18010309: 'steadyResolve9',
+    18010501: 'suddenSprint1', 18010502: 'suddenSprint2', 18010503: 'suddenSprint3', 18010504: 'suddenSprint4', 18010505: 'suddenSprint5', 18010506: 'suddenSprint6', 18010507: 'suddenSprint7', 18010508: 'suddenSprint8', 18010509: 'suddenSprint9',
+    18010601: 'mindsEye1', 18010602: 'mindsEye2', 18010603: 'mindsEye3', 18010604: 'mindsEye4', 18010605: 'mindsEye5', 18010606: 'mindsEye6', 18010607: 'mindsEye7', 18010608: 'mindsEye8', 18010609: 'mindsEye9',
+    18010901: 'enlightenment1', 18010902: 'enlightenment2', 18010903: 'enlightenment3', 18010904: 'enlightenment4', 18010905: 'enlightenment5', 18010906: 'enlightenment6', 18010907: 'enlightenment7', 18010908: 'enlightenment8', 18010909: 'enlightenment9',
   });
   for (const [key, x] of Object.entries(E.LUCKY).filter(([, x]) => x)) {
     const n = key.match(/\d$/)?.[0];
