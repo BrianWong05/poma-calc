@@ -14,6 +14,7 @@
   // ───────────────────────── 常數 ─────────────────────────
   const TYPE_KEYS = [null, 'normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
   const TYPE_ZH = { normal: '一般', fire: '火', water: '水', electric: '電', grass: '草', ice: '冰', fighting: '格鬥', poison: '毒', ground: '地面', flying: '飛行', psychic: '超能力', bug: '蟲', rock: '岩石', ghost: '幽靈', dragon: '龍', dark: '惡', steel: '鋼', fairy: '妖精', stellar: '星晶' };
+  const TERRAIN_ZH = { electric: '電氣場地', grass: '青草場地', psychic: '精神場地' };   // 場地的名稱不是屬性名加「場地」
   const STAGE_MULT = [0.55, 0.58, 0.62, 0.66, 0.71, 0.80, 1, 1.25, 1.40, 1.50, 1.60, 1.70, 1.80];
   const SPEED_MULT = [0.38, 0.41, 0.45, 0.50, 0.55, 0.66, 1, 1.5, 1.8, 2.0, 2.2, 2.4, 2.6];
   const ROLLS = [0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1.00];
@@ -1365,7 +1366,7 @@
         case 'terrain': {
           const until = state.t + state.cfg.fieldSec + fieldExt(state, 'terrain', ef.type);
           const message = setWeatherOrTerrain(state, 'terrain', { type: ef.type, ex: !!ef.ex, until });
-          note(state, src + (message || `${TYPE_ZH[ef.type]}場地`));
+          note(state, src + (message || (ef.ex ? 'ＥＸ' : '') + TERRAIN_ZH[ef.type]));
           fx('field');
           if (state.field.terrain?.type === ef.type) {
             const fieldCtx = { ...ctx, actor, fieldKey: ef.type };
@@ -2997,7 +2998,7 @@
         out.push(`對手全體${STAT_ZH[fx.stat]}+${fx.n}`);
       } else if (fx.who === 'field') {
         const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec + fieldExt(state, 'terrain', fx.terrain), byEnemy: true });
-        out.push(message || `${TYPE_ZH[fx.terrain]}場地`);
+        out.push(message || TERRAIN_ZH[fx.terrain]);
       } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(r); }
     }
     const round = state.setup.round;
@@ -3212,7 +3213,7 @@
       }
     } else if (type === 'electric' || type === 'grass' || type === 'psychic') {
       const message = setWeatherOrTerrain(state, 'terrain', { type, ex: false, until: state.t + cfg.fieldSec + bonus + fieldExt(state, 'terrain', type) });
-      note(state, src + (message || `${TYPE_ZH[type]}場地`));
+      note(state, src + (message || TERRAIN_ZH[type]));
       if (state.field.terrain?.type === type) {
         const ctx = { actor: u, fieldKey: type };
         fire(state, u, 'selfSetTerrain', ctx);

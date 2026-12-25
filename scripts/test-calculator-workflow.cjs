@@ -111,6 +111,16 @@ const { pathToFileURL } = require('node:url');
         a.field = own;
         return labels.filter((l) => /syncBuff|氣魄/.test(l)).sort();
       }), ['我方・氣魄', '行動・第 1 筆・我方・氣魄']);
+      // 場地（開場、逐筆）也寫場地的名稱，不是屬性「電」
+      assert.deepEqual(await p.evaluate(() => {
+        const a = S.actions[0], { field } = S, own = a.field;
+        S.field = { ...field, terrain: 'electric' };
+        a.field = { terrain: 'grass+ex' };
+        const rows = settingRows(runPlan(S), editingPlan()).filter((r) => r.label.endsWith('・場地'));
+        S.field = field;
+        a.field = own;
+        return rows.map((r) => [r.label, editingPlan() === 'A' ? r.a : r.b]);
+      }), [['場地效果・場地', '電氣場地'], ['行動・第 1 筆・場地效果・場地', 'EX 青草場地']]);
       // 舊存檔的「開場前已觸發」：小青、小勝的轉成「不要發動」；有「首次ＨＰ減半時」格子的、阿渡的照舊
       const half = (pairId, name) => p.evaluate(([pairId, name]) => shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }],
         allies: [{ hpPct: 40, halfHpUsed: true }] }).allies[0], [pairId, name]);
@@ -821,6 +831,14 @@ const { pathToFileURL } = require('node:url');
       }
       await p.waitForFunction((y) => scrollY > y, y);
       assert.equal(await board.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
+      // 「開場前已觸發」列出的被動很多時會換行，不會把卡片裡的欄位撐到卡片外，勾選框也不會被擠扁（美極套裝小光的 HP 格子全開）
+      assert.deepEqual(await p.evaluate(() => {
+        const pairId = '10116100000';
+        S.team[0] = { ...S.team[0], pairId, grid: PAIRS[pairId].grid.filter((c) => /firstHalfHp/.test(JSON.stringify(c.effect))).map((c) => c.cell) };
+        render();
+        const box = app.querySelector('[data-fk="ally:0:halfHpUsed"]').closest('label'), body = box.parentElement;
+        return [box.offsetHeight > 44, box.scrollHeight <= box.offsetHeight, body.scrollWidth <= body.clientWidth, box.control.offsetWidth];   // 一行高 44
+      }), [true, true, true, 18]);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px workflow passed');
