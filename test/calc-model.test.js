@@ -1603,7 +1603,7 @@ t('每個拍組的每個攻擊招式：石盤點滿時，傷害算式裡沒有�
   }
 });
 
-t('暫停保留原位，跳過我方傷害、退場和對手行動，恢復後重新計算', () => {
+t('停用行動時保留原位，略過我方傷害、退場和對手行動，啟用後重新計算', () => {
   const hit = { slot: 1, key: CROSS, seed: 42 };
   const actions = [
     { ...hit, paused: true },
@@ -1616,7 +1616,7 @@ t('暫停保留原位，跳過我方傷害、退場和對手行動，恢復後�
   for (const step of result.steps.slice(0, 3)) {
     assert.strictEqual(step.dmg, 0);
     assert.deepStrictEqual(step.after, one({ actions: [] }).final);
-    assert.ok(step.opt.name.startsWith('已暫停'));
+    assert.ok(step.opt.name.startsWith('已停用'));
   }
   assert.strictEqual(result.total, baseline.total);
   assert.deepStrictEqual(result.final, baseline.final);
@@ -1624,11 +1624,11 @@ t('暫停保留原位，跳過我方傷害、退場和對手行動，恢復後�
   assert.strictEqual(one({ actions }).total, one({ actions: [hit, hit] }).total);
 });
 
-t('未指定招式時，暫停保留我方及對手的預設招式名稱', () => {
+t('未指定招式時，停用行動仍保留我方及對手的預設招式名稱', () => {
   for (const action of [{ slot: 1, key: '' }, { slot: 1, foe: 'center', key: '' }]) {
     const active = one({ actions: [action] }).steps[0];
     const paused = one({ actions: [{ ...action, paused: true }] }).steps[0];
-    assert.equal(paused.opt.name, '已暫停・' + active.opt.name);
+    assert.equal(paused.opt.name, '已停用・' + active.opt.name);
     assert.equal(paused.opt.key, active.opt.key);
   }
 });
