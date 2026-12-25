@@ -2643,7 +2643,14 @@
     if (move.onMiss && missed) applyEffects(state, u, move.onMiss, ctx);
     if (bonusHit && ctx.hit) applyEffects(state, u, move.chanceBonus.onHit, ctx);
     if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
-    if (move.onFirstHit && landed && !u.firstHitDone[move.id]) applyEffects(state, u, move.onFirstHit, ctx);
+    if (move.onFirstHit && landed && !u.firstHitDone[move.id]) {
+      const limit = move.onFirstHit.find(ef => ef.syncCdUpTo)?.syncCdUpTo;
+      if (limit) res.syncCutMax = limit;
+      const n = action.syncCut;
+      const chosen = limit && Number.isInteger(n) && n >= 0 && n <= limit;
+      const effects = chosen ? move.onFirstHit.map(ef => ef.syncCdUpTo ? { op: 'syncCd', n: -n } : ef) : move.onFirstHit;
+      applyEffects(state, u, effects, ctx);
+    }
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
     if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
     // 上一次寶可夢招式的結果（跺腳的「上次使出的招式失敗時」、千重濤的「連續成功時」）；拍組招式、訓練家招式、道具不算也不中斷
