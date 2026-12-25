@@ -18,10 +18,12 @@
 
 | 模式 | 設定方式 |
 | --- | --- |
-| 道館對戰 | 選擇館主與輪數，調整對戰規則。 |
+| 道館對戰 | 選擇期數、關卡與輪數，調整對戰規則。 |
 | 傷害挑戰 | 設定對手的防禦、特防與傷害激鬥規則，也可以加上道館對戰的聲援和「效果絕佳的傷害＋50%」。 |
 | 激鬥訓練 | 選擇期數及關卡，自動套用弱點、對手數量及特殊規則。 |
 | 帕希歐塔 | 選擇屬性塔與樓層，載入該層的對手與數值。 |
+
+第 6 次道館對戰預覽依[官方預告](https://pokemonmasters-game.com/ja-JP/announcements/Notice_8110_2W_1)提供八種弱點。額外對戰 4 起預設只有效果絕佳的攻擊能造成傷害。各關特殊規則可自行選擇，對手數值和分數暫用[第 4 次資料](https://github.com/absolutelypm/pokemas-datamine/blob/main/2.73/🥊%20Pasio%20Gym%20Battle%20No.%204.txt)。預覽未計入館主被動、招式效果與我方受到的傷害。
 
 拍組與招式效果以專案已收錄的資料為準。
 
@@ -43,6 +45,7 @@ python3 -m http.server 8000
 | [`calc-model.js`](calc-model.js) | 傷害計算頁的計算層 |
 | [`team-io.js`](team-io.js) | 隊伍代碼與 PoMaTools 分享連結處理 |
 | [`gear-model.js`](gear-model.js) | 裝備比較頁的計算層 |
+| [`data/gym-events.js`](data/gym-events.js) | 道館期數與第 6 次預覽關卡 |
 | [`data/gym5.js`](data/gym5.js) | 第 5 次帕希歐道館對戰資料 |
 | [`data/pasio-towers.js`](data/pasio-towers.js) | 帕希歐塔各屬性塔的樓層、對手與數值 |
 | [`data/pairs/`](data/pairs/) | 拍組數值、招式、被動與石盤資料 |

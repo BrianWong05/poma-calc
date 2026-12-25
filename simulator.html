@@ -58,8 +58,9 @@ button, input, select { font: inherit; color: inherit; }
 /* sticky header */
 .top { position: relative; z-index: 20; background: var(--strip); border-bottom: 1px solid var(--line); }
 .top .wrap { padding-block: 8px; display: grid; gap: 8px; }
-.evt { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 5px var(--space-xs); font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.evt span { font-weight: 400; color: var(--muted); }
+.evt { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 5px var(--space-xs); font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+.evt select, .rules select { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--white); padding: 4px 8px; font-size: 13px; }
+.rules .muted { font-size: 12.5px; }
 .leaders { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
 .leader { flex: none; width: 62px; height: 58px; border-radius: 10px; border: 2px solid transparent; background: var(--white); box-shadow: 0 1px 3px rgba(34, 49, 58, .15); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 1px; padding: 0; }
 .leader[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-glow); }
@@ -286,7 +287,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 
 <div class="top">
   <div class="wrap">
-    <div class="evt">道館對戰模擬器<span>第５次帕希歐道館對戰・2026/12/03–12/10</span></div>
+    <div class="evt">道館對戰模擬器<select id="gymPeriod" aria-label="道館對戰期數"></select></div>
     <div class="leaders" id="leaders" role="group" aria-label="選擇館主"></div>
     <div class="roundbar">
       <div>
@@ -317,10 +318,11 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 <script src="engine.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="data/gym5.js" charset="utf-8"></script>
+<script src="data/gym-events.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
 <script>
 'use strict';
-const E = window.GymEngine, G = window.GYM5, PAIRS = window.PAIRS || {};
+const E = window.GymEngine, gyms = window.GymEvents, PAIRS = window.PAIRS || {};
 const TYPE_COLOR = { normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', electric: '#e5c531', grass: '#7ac74c', ice: '#96d9d6', fighting: '#c22e28', poison: '#a33ea1', ground: '#e2bf65', flying: '#a98ff3', psychic: '#f95587', bug: '#a6b91a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#b7b7ce', fairy: '#d685ad' };
 const POS_ZH = { left: '左', center: '中央', right: '右' };
 const SLOT_ZH = ['左', '中', '右'];
@@ -387,11 +389,13 @@ S.pending = null;
 let JUST_ACTED = false;
 const save = () => { try { const { open, ...rest } = S; localStorage.setItem(KEY, JSON.stringify(rest)); } catch (e) { /* 忽略 */ } };
 
-const leaderOf = () => G.leaders.find(l => l.key === S.leader);
+const gymOf = () => gyms.forLeader(S.leader);
+const leaderOf = () => gymOf().leaders.find(l => l.key === S.leader);
 function setup(over) {
+  const G = gymOf();
   return {
     gym: G, leader: S.leader, round: S.round, ruleSet: S.ruleSet, tickets: S.round >= 4 ? S.tickets : 3, cheer: S.cheer,
-    team: S.team, pairs: PAIRS, config: S.config, enemyStart: S.enemyStart, ...(over || {}),
+    team: S.team, pairs: PAIRS, config: G.preview ? { ...S.config, foeActs: false } : S.config, enemyStart: S.enemyStart, ...(over || {}),
   };
 }
 let SIM = null;
@@ -400,11 +404,26 @@ function runSim() {
 }
 
 // ───────────── 頂部 ─────────────
+function selectGymStage(key) {
+  if (gymOf() !== gyms.forLeader(key)) {
+    S.hpLeft = { center: 100, left: 100, right: 100 };
+    S.calc.ov = {};
+  }
+  S.leader = key;
+  S.ruleSet = 0;
+  S.enemyStart = blankStart();
+  update();
+}
+for (const g of gyms.events) $('gymPeriod').append(h('option', { value: g.number }, g.label + '・' + g.dates));
+$('gymPeriod').onchange = e => selectGymStage(gyms.events.find(g => g.number === Number(e.target.value)).leaders[0].key);
 function renderTop() {
+  const G = gymOf();
+  $('gymPeriod').value = G.number;
   const L = $('leaders'); L.replaceChildren();
+  L.setAttribute('aria-label', G.preview ? '選擇關卡弱點' : '選擇館主');
   for (const l of G.leaders) {
-    L.append(h('button', { class: 'leader', type: 'button', 'aria-pressed': String(l.key === S.leader), onclick: () => { S.leader = l.key; S.ruleSet = 0; S.enemyStart = blankStart(); update(); } },
-      h('b', null, l.name), h('small', null, h('span', { class: 'dot', style: `background:${TYPE_COLOR[l.weakKey]}` }), '弱' + l.weak)));
+    L.append(h('button', { class: 'leader', type: 'button', 'aria-pressed': String(l.key === S.leader), onclick: () => selectGymStage(l.key) },
+      h('b', null, l.name), G.preview ? null : h('small', null, h('span', { class: 'dot', style: `background:${TYPE_COLOR[l.weakKey]}` }), '弱' + l.weak)));
   }
   const r = G.rounds[S.round - 1];
   $('round').value = S.round;
@@ -420,6 +439,15 @@ function renderTop() {
   const R = $('rules'); R.replaceChildren();
   const l = leaderOf();
   const sets = l.rules[S.round - 1] || [];
+  if (G.ruleOptions) {
+    if (extra) R.append(h('select', { 'aria-label': '額外對戰特殊規則', onchange: e => { S.ruleSet = Number(e.target.value); update(); } },
+      G.ruleOptions.map(([i, text]) => h('option', { value: i, selected: i === S.ruleSet }, text))));
+    const rules = E.rulesFor(G, l, S.round, S.ruleSet);
+    if (rules.includes('E')) R.append(h('span', { class: 'rule-chip' }, E.RULE_ZH.E));
+    if (rules.includes('D')) R.append(h('span', { class: 'muted' }, '只影響我方承傷，試算不計入。'));
+    R.append(h('span', { class: 'muted' }, G.note));
+    return;
+  }
   if (!sets.length) R.append(h('span', { class: 'muted', style: 'font-size:12.5px' }, '這一輪沒有特殊規則'));
   if (sets.length > 1) {
     const seg = h('span', { class: 'seg' });
@@ -522,7 +550,7 @@ function gridBox(pair, slot, i) {
 function foeCard(pos, e, startE) {
   const p = e.hp / e.maxHp * 100;
   return h('div', { class: 'foe' + (e.ko ? ' ko' : '') },
-    h('div', { class: 'nm' }, e.mon, h('small', null, `${POS_ZH[pos]}・${e.trainer}`)),
+    h('div', { class: 'nm' }, e.mon, e.trainer && h('small', null, `${POS_ZH[pos]}・${e.trainer}`)),
     h('div', { class: 'hpbar' }, h('i', { class: p < 33 ? 'red' : p < 50 ? 'low' : '', style: `width:${p.toFixed(1)}%` })),
     h('div', { class: 'hp' }, `${fmt(e.hp)} / ${fmt(e.maxHp)}（${p.toFixed(1)}%）`),
     h('div', null,
@@ -559,6 +587,7 @@ function stateBar(state, snap) {
       Object.entries(u.stages).filter(([, v]) => v).map(([k, v]) => `${{ atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速', acc: '命中', eva: '閃避', crit: '要害' }[k]}${v > 0 ? '+' : ''}${v} `).join('')) : null));
 }
 function renderRotation(P) {
+  const G = gymOf();
   if (SIM.error) { P.append(h('div', { class: 'card' }, h('h3', null, '模擬出錯'), h('pre', { style: 'white-space:pre-wrap;font-size:12px' }, SIM.error))); return; }
   const st = SIM.state;
   const start = SIM.start;
@@ -683,6 +712,7 @@ function startEditor() {
 // ───────────── 操作 ─────────────
 function doAction(act) { S.actions.push(act); S.isSample = false; S.pending = null; JUST_ACTED = true; update(); }
 function renderPlay(P) {
+  const G = gymOf();
   if (SIM.error) { P.append(h('div', { class: 'card' }, h('h3', null, '模擬出錯'), h('pre', { style: 'white-space:pre-wrap;font-size:12px' }, SIM.error))); return; }
   const st = SIM.state;
   const steps = SIM.steps;
@@ -808,11 +838,12 @@ function renderPlay(P) {
     h('button', { class: 'btn', type: 'button', disabled: !S.actions.length, onclick: () => { S.tab = 'rotation'; update(); } }, '看完整出招表'));
 
   P.append(h('div', { class: 'stage' }, hud, foes, banner, nowLine, blog, allies, ctrl));
-  P.append(h('p', { class: 'note', style: 'color:var(--white);margin:0' }, '一次按一步：按下就出招，計量槽不夠時會先等到夠用；時間跟著你的行動前進。對手共用一條計量槽，計量槽夠付輪到的招式就出招，順序是中央→右→中央→左，招式照資料裡的順序輪流（遊戲實際怎麼選招沒有公開），降速度、麻痺、畏縮這些效果會影響你的計量槽和行動，但不模擬 HP 損失。有機率的效果預設當作沒發生（可在「設定與說明」改）。每一步都會記進「排軸」分頁。'));
+  P.append(h('p', { class: 'note', style: 'color:var(--white);margin:0' }, G.preview ? '預覽只估算對手的行動時間，未模擬對手招式效果。可在「排軸」查看每一步。' : '一次按一步：按下就出招，計量槽不夠時會先等到夠用；時間跟著你的行動前進。對手共用一條計量槽，計量槽夠付輪到的招式就出招，順序是中央→右→中央→左，招式照資料裡的順序輪流（遊戲實際怎麼選招沒有公開），降速度、麻痺、畏縮這些效果會影響你的計量槽和行動，但不模擬 HP 損失。有機率的效果預設當作沒發生（可在「設定與說明」改）。每一步都會記進「排軸」分頁。'));
 }
 
 // ───────────── 傷害試算 ─────────────
 function renderCalc(P) {
+  const G = gymOf();
   const st0 = E.createBattle(setup());
   const C = S.calc;
   const ov = C.ov;
@@ -900,6 +931,7 @@ function renderCalc(P) {
 
 // ───────────── 分數與挑戰券 ─────────────
 function renderScore(P) {
+  const G = gymOf();
   const r = G.rounds[S.round - 1];
   const base = Number(String(r.score).replace(/,/g, ''));
   const total = r.center.hp + 2 * r.side.hp;
@@ -939,6 +971,8 @@ function renderScore(P) {
       h('div', { class: 'kpi' }, h('small', null, '估計要挑戰幾次'), h('b', null, tries ?? '—'), h('span', null, tries ? `約 ${tries * (S.round >= 4 ? S.tickets : 3)} 張券` : ''))),
     h('p', { class: 'note' }, '實際上會先打倒某一隻，剩下的目標變少，範圍招式的傷害也會變化；接手的人有聲援加成。這裡用整條軸的總傷害粗估。')));
 
+  // 預告尚未公布本期獎勵
+  if (!G.score) return;
   // 道館整體進度
   const cum = [];
   let acc = 0;
@@ -959,8 +993,12 @@ function renderScore(P) {
 
 // ───────────── 設定與說明 ─────────────
 function renderSettings(P) {
+  const G = gymOf();
   const groups = {};
-  for (const m of E.CONFIG_META) (groups[m.group] = groups[m.group] || []).push(m);
+  for (const m of E.CONFIG_META) {
+    if (G.preview && ['foeActs', 'seRuleMode'].includes(m.key)) continue;
+    (groups[m.group] = groups[m.group] || []).push(m);
+  }
   for (const [g, list] of Object.entries(groups)) {
     const box = h('div', { class: 'cfg' });
     for (const m of list) {
@@ -1002,7 +1040,8 @@ function renderSettings(P) {
     h('h3', { style: 'margin-top:14px' }, '資料來源'),
     h('ul', { class: 'notes' },
       h('li', null, '拍組、招式、被動技能、石盤：遊戲 2.75 解包資料（2.76 新增的拍組、石盤格和專屬幸運技能取自 2.76，官方繁中），經 ', h('a', { href: 'https://pokemon.brybry.ch/masters/', target: '_blank', rel: 'noopener' }, 'pokemon.brybry.ch'), ' 讀取。'),
-      h('li', null, '道館資料：', h('a', { href: 'https://github.com/absolutelypm/pokemas-datamine/tree/main/2.75', target: '_blank', rel: 'noopener' }, 'absolutelypm/pokemas-datamine 2.75'), '（2026/11/27 修正版）。'),
+      h('li', null, '第 6 次弱點與規則見', h('a', { href: 'https://pokemonmasters-game.com/ja-JP/announcements/Notice_8110_2W_1', target: '_blank', rel: 'noopener' }, '官方預告'), '。對手招式與被動的說明只適用於第 5 次。'),
+      h('li', null, '第 5 次道館資料：', h('a', { href: 'https://github.com/absolutelypm/pokemas-datamine/tree/main/2.75', target: '_blank', rel: 'noopener' }, 'absolutelypm/pokemas-datamine 2.75'), '（2026/11/27 修正版）。'),
       h('li', null, '公式：StDk〈Pokémon Masters Damage Formula Breakdown〉、PoMaTools、日文 wiki〈バトルの仕様・計算式〉、Bulbapedia。'),
       h('li', null, '活動規則：官方公告（繁中／英文／日文）與日文 wiki〈パシオジムバトル〉。'))));
 }

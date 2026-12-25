@@ -664,6 +664,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="data/challenge-lineups.js" charset="utf-8"></script>
 <script src="data/tower-portraits.js" charset="utf-8"></script>
 <script src="data/gym5.js" charset="utf-8"></script>
+<script src="data/gym-events.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
 <script src="calc-insights.js" charset="utf-8"></script>
@@ -678,7 +679,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
-const E = window.GymEngine, G = window.GYM5, PAIRS = window.PAIRS || {}, M = window.CalcModel;
+const E = window.GymEngine, gyms = window.GymEvents, PAIRS = window.PAIRS || {}, M = window.CalcModel;
 const POS = M.POS, POS_ZH = { left: '左', center: '中央', right: '右' }, SLOT_ZH = ['左', '中央', '右'];
 const MODE_ZH = { gym: '道館對戰', challenge: '傷害挑戰', sparring: '激鬥訓練', tower: '帕希歐塔' };
 const fmt = n => (Math.round(n) + 0).toLocaleString('en-US');   // + 0：-0 變成 0，不寫「-0」
@@ -709,7 +710,7 @@ const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
 const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: !!PAIRS[id]?.exRole, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
 const blankFoes = () => Object.fromEntries(POS.map(p => [p, { rebuff: {} }]));
-const RULE_ORDER = ['S', 'N', 'P', 'A', 'E', 'B', 'C'];   // 特殊規則在選單裡的順序（引擎 RULE_ZH 的代碼）
+const RULE_ORDER = ['S', 'N', 'P', 'A', 'E', 'B', 'C', 'D'];   // 特殊規則在選單裡的順序（引擎 RULE_ZH 的代碼）
 const SPARRING_PERIODS = {
   '2026/12/12': { number: 27, stages: ['hop', 'n', 'nemona'] },
   '2026/11/19': { number: 26, stages: ['tierno', 'cheren', 'marnie'] },
@@ -740,6 +741,7 @@ function readAlly(a, t, i) {
 }
 function shape(d) {
   d = obj(d);
+  const G = gyms.forLeader(d.leader);
   const team = [0, 1, 2].map(i => { const t = arr(d.team)[i]; return t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null; });
   return {
     mode: ['challenge', 'sparring', 'tower'].includes(d.mode) ? d.mode : 'gym',
@@ -1102,8 +1104,10 @@ function battleLabels(d) {
   if (d.mode === 'challenge') return [MODE_ZH.challenge, E.TYPE_ZH[d.challenge.weak] + '弱點', d.challenge.count === 3 ? '三體' : '單體', d.challenge.rule ? E.RULE_ZH[d.challenge.rule] : null, d.challenge.seRule ? E.RULE_ZH.S : null].filter(Boolean);
   if (d.mode === 'sparring') { const st = M.SPARRING[d.sparring.stage]; return [MODE_ZH.sparring, st ? st.trainer + '＆' + st.mon : d.sparring.stage]; }
   if (d.mode === 'tower') return [MODE_ZH.tower, E.TYPE_ZH[d.tower.type] + '塔', '第 ' + d.tower.floor + ' 層'];
+  const G = gyms.forLeader(d.leader);
   const ticket = d.round >= 4 && G.tickets.find(t => Number(t.n) === Number(d.tickets));
-  return [MODE_ZH.gym, G.leaders.find(l => l.key === d.leader)?.name, G.rounds.find(r => r.n === d.round)?.stage,
+  return [MODE_ZH.gym, G.label, G.leaders.find(l => l.key === d.leader)?.name, G.rounds.find(r => r.n === d.round)?.stage,
+    G.ruleOptions && d.round >= 4 && (d.rules ? '自訂規則' : G.ruleOptions[d.ruleSet]?.[1]),
     ticket ? `${ticket.n} 張券・氣魄 +${ticket.buff}` : null].filter(Boolean);
 }
 // 幸運技能的名稱。沒有的、舊存檔選過但選單已經拿掉的（引擎也當作沒有），都是空字串
@@ -1416,7 +1420,7 @@ function challengeLineup(d = S) {
   }
 }
 // 算一份資料的整串行動：正在編輯的就是 S，A/B 比較的另一個方案用它存著的資料
-const runPlan = d => M.run({ mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: G, pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
+const runPlan = d => M.run({ mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
     gearBonus: (unit, move, kind, type, field) => CalculatorOptimizer.gearBonus(GearModel, gearLabels, unit, move, kind, type, field) },
   foes: currentFoes(d), allies: d.allies, field: d.field, actions: d.actions });
 
@@ -1450,15 +1454,21 @@ function seModePick() {
   const base = S.config.seRuleMode || E.DEFAULT_CONFIG.seRuleMode;
   return seg('rules:seMode', '效果絕佳＋50% 怎麼算', S.seMode || base, [['additive', '加算'], ['multiply', '乘算']], v => { S.seMode = v === base ? null : v; });
 }
-// 預設是這一輪的規則，可以拿掉或另外加（包含這一次道館沒有的，例如物理攻擊傷害０）
-function rulesLine(R) {
+function selectGymStage(key) {
+  S.leader = key;
+  S.ruleSet = 0;
+  S.rules = null;
+  S.foes = blankFoes();
+}
+// 預設是這一輪的規則，可以拿掉或另外加
+function rulesLine(R, G) {
   const sets = G.leaders.find(l => l.key === S.leader).rules[S.round - 1] || [];
   const b = RULE_ORDER.filter(c => R.base.rules.includes(c)), cur = S.rules || b, zh = c => E.RULE_ZH[c] || c;
   const set = list => { S.rules = list.length === b.length && list.every(c => b.includes(c)) ? null : RULE_ORDER.filter(c => list.includes(c)); };
-  const rest = RULE_ORDER.filter(c => !cur.includes(c));
+  const rest = RULE_ORDER.filter(c => !cur.includes(c) && (c !== 'D' || G.preview));
   return more('gym:rules', '特殊規則', (S.rules ? '自訂・' : '') + '已套用 ' + cur.length + ' 項', () =>
     h('div', { class: 'rules' },
-    sets.length > 1 ? sel('battle:ruleSet', '這一輪的規則是哪一組', Math.min(S.ruleSet, sets.length - 1), sets.map((s, i) => [i, `第 ${i + 1} 組`]), v => { S.ruleSet = Number(v); S.rules = null; }, true) : null,
+    sets.length > 1 && !G.ruleOptions ? sel('battle:ruleSet', '這一輪的規則是哪一組', Math.min(S.ruleSet, sets.length - 1), sets.map((s, i) => [i, `第 ${i + 1} 組`]), v => { S.ruleSet = Number(v); S.rules = null; }, true) : null,
     cur.length ? cur.map(c => {
       const del = h('button', { type: 'button', class: 'btn', 'aria-label': `移除規則：${zh(c)}`, 'data-fk': `rules:del:${c}`,
         onclick: () => { set(cur.filter(x => x !== c)); focusNext = 'rules:add'; render(); } }, zh(c), h('span', { 'aria-hidden': 'true' }, '✕'));
@@ -2644,8 +2654,9 @@ function damageChart(R) {
 }
 
 function planSettings(d, result) {
-  const battle = d.mode === 'gym' ? { leader: G.leaders.find(l => l.key === d.leader)?.name, round: d.round,
-    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
+  const G = gyms.forLeader(d.leader);
+  const battle = d.mode === 'gym' ? { period: G.label, leader: G.leaders.find(l => l.key === d.leader)?.name, round: d.round,
+    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: G.ruleOptions?.[d.ruleSet]?.[1] ?? d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
     : d.mode === 'challenge' ? { ...d.challenge, ...(d.challenge.seRule && { seMode: d.seMode }) } : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
     : { stage: M.SPARRING[d.sparring.stage]?.trainer };
   const config = { ...d.config, ...luckCfg(d.config), damageRoll: damageMode(d) };
@@ -2672,7 +2683,7 @@ function settingRows(R, current) {
   const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
     team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
     gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'停用', moves:'招式',
-    leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
+    period:'期數', leader:'關卡', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時的被動已觸發或關閉', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
     ally:'我方目標', miss:'沒命中', syncCut:'額外減拍', foeMovePhys:'物理招式', seed:'擲骰種子', randomSeed:'整體亂數種子', damageRoll:'傷害亂數', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
@@ -2975,6 +2986,7 @@ function draw(failed) {
     workflow(), comparison && comparePanel(R), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveNote];
+  const G = gyms.forLeader(S.leader);
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
       h('div', { class: 'sec-h' }, h('h2', null, '對手'),
         sel('battle:mode', '對戰模式', S.mode, Object.entries(MODE_ZH), v => { S.mode = v; }, true),
@@ -2996,13 +3008,24 @@ function draw(failed) {
               value: t, name: E.TYPE_ZH[t] + '塔', icon: () => typeIcon(t),
             })), v => { S.tower.type = v; S.tower.foes = blankFoes(); }, '選擇屬性塔', 2),
           sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
-        ] : [sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), v => { S.leader = v; S.ruleSet = 0; S.rules = null; S.foes = blankFoes(); }, true),
+        ] : [
+        sel('battle:period', '道館對戰期數', G.number, gyms.events.map(g => [g.number, g.label]),
+          v => selectGymStage(gyms.events.find(g => g.number === Number(v)).leaders[0].key), true),
+        sel('battle:leader', G.preview ? '關卡弱點' : '館主', S.leader, G.leaders.map(l => [l.key, l.name]), selectGymStage, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
         S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
       S.mode === 'challenge' ? [h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。'),
         h('div', { class: 'rules' }, chk('challenge:seRule', E.RULE_ZH.S, S.challenge.seRule, v => { S.challenge.seRule = v; }), S.challenge.seRule && seModePick(),
           h('span', null, S.challenge.seRule ? '加算／乘算的選擇和道館對戰共用' : '第 5 次道館從額外對戰 4 起有這條規則'))] : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
-        R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : rulesLine(R),
+        R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : [
+        G.note && h('p', { class: 'sec-note' }, G.dates + '・' + G.note),
+        G.ruleOptions && S.round >= 4 && h('div', { class: 'rules' },
+          sel('battle:ruleSet', '額外對戰特殊規則', S.rules ? 'custom' : S.ruleSet,
+            S.rules ? [['custom', '自訂規則', true], ...G.ruleOptions] : G.ruleOptions,
+            v => { S.ruleSet = Number(v); S.rules = null; }, true),
+          (S.rules || R.base.rules).includes('E') && h('span', null, E.RULE_ZH.E),
+          (S.rules || R.base.rules).includes('D') && h('span', null, '只影響我方承傷，試算不計入。')),
+        rulesLine(R, G)],
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
         () => h('div', { class: 'line' }, [['def', '防禦'], ['spd', '特防']].map(([k, label]) =>
           fld(label, numIn('challenge:' + k, label, S.challenge[k], 1, 9999, v => { S.challenge[k] = v; }))))),
