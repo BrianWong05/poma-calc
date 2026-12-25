@@ -187,6 +187,14 @@ button.unit-h:active { background: var(--color-fill); }
 .unit-top .chev { grid-column: 4; }
 .unit-tool { border-color: transparent; background: transparent; }
 .unit-tool svg { width: 1.125rem; height: 1.125rem; }
+.unit-tool.is-swap { color: var(--color-accent); }
+.unit-tool.is-del { color: #bf2538; }
+:root[data-theme="dark"] .unit-tool.is-del { color: #fca5a5; }
+.unit-tool:is(.is-swap, .is-del) {
+  background: radial-gradient(circle, color-mix(in srgb, currentColor var(--tint, 12%), transparent) 14px, transparent 15px);
+}
+.unit-tool:is(:hover, :focus-visible) { --tint: 21%; }
+.unit-tool:active { --tint: 30%; }
 @media (max-width: 39.99rem) { .btn.unit-tool { width: 2rem; } }
 .setting-label { font-size: var(--text-sm); color: var(--color-accent); }
 .unit-b { display: grid; gap: var(--space-2xs); padding: 0 var(--space-sm) var(--space-sm); }
@@ -1600,7 +1608,7 @@ function allyCard(R, i) {
   });
   const pairSel = open ? grp('拍組', picker(`ally:${i}:pair`)) : null;
   // 標題右邊的兩顆按鈕：不用打開卡片就能換拍組、移除
-  const tool = (icon, fk, title, onclick) => withIcon(h('button', { type: 'button', class: 'btn is-icon unit-tool', 'data-fk': fk, title, 'aria-label': `${title}：${SLOT_ZH[i]}・${u ? u.name : '空位'}`, onclick }), icon);
+  const tool = (icon, fk, title, onclick) => withIcon(h('button', { type: 'button', class: `btn is-icon unit-tool is-${icon}`, 'data-fk': fk, title, 'aria-label': `${title}：${SLOT_ZH[i]}・${u ? u.name : '空位'}`, onclick }), icon);
   const swapFk = `ally:${i}:swap`, swap = tool(u ? 'swap' : 'insert', swapFk, u ? '更換拍組' : '選擇拍組');
   swap.setAttribute('aria-haspopup', 'dialog');
   const head = (...args) => h('div', { class: 'unit-top' }, unitHead('ally', i, SLOT_ZH[i], ...args), picker(swapFk, swap), u && tool('del', `ally:${i}:remove`, '移除拍組', remove));
