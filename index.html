@@ -1081,9 +1081,11 @@ function battleLabels(d) {
   return [MODE_ZH.gym, G.leaders.find(l => l.key === d.leader)?.name, G.rounds.find(r => r.n === d.round)?.stage,
     ticket ? `${ticket.n} 張券・氣魄 +${ticket.buff}` : null].filter(Boolean);
 }
+// 幸運技能的名稱。沒有的、舊存檔選過但選單已經拿掉的（引擎也當作沒有），都是空字串
+const luckyName = (t, pair) => E.LUCKY[t.lucky]?.name || pair?.luckyExclusive?.find(x => x.key === t.lucky)?.name || '';
 function buildLabels(t, pair) {
   const cells = (pair.grid || []).filter(c => t.grid.includes(c.cell));
-  const lucky = t.lucky && (E.LUCKY[t.lucky]?.name || pair.luckyExclusive?.find(x => x.key === t.lucky)?.name);
+  const lucky = luckyName(t, pair);
   const gear = t.gearSet ? Object.values(t.gearSet.pick).filter(Boolean).map(g => g.name).join('／')
     : [t.gearPct ? `招式 +${t.gearPct}%` : null, t.gearSyncPct ? `拍組招式 +${t.gearSyncPct}%` : null].filter(Boolean).join('・');
   return [[`Lv ${t.level}`, `招式等級 ${t.moveLevel || 1}`, pair.saPassive && t.sa ? `超覺醒 ${t.sa}` : null, t.ex6 ? '6★EX' : null, t.exRole ? 'EX 體系' : null].filter(Boolean).join('・'),
@@ -2605,7 +2607,7 @@ function planSettings(d, result) {
     : { stage: M.SPARRING[d.sparring.stage]?.trainer };
   const luck = luckCfg(d.config);
   return { mode: d.mode, battle, config: { ...d.config, ...luck }, field: d.field, foes: currentFoes(d), allies: d.allies,
-    team: d.team.map(t => t && { ...t, gridBudget: gridBudget(t), gearSet: t.gearSet && {
+    team: d.team.map(t => t && { ...t, lucky: luckyName(t, PAIRS[t.pairId]) && t.lucky, gridBudget: gridBudget(t), gearSet: t.gearSet && {
       ...Object.fromEntries(GearModel.SLOTS.map(s => [s.zh, t.gearSet.pick[s.key]?.name])),
       條件: t.gearSet.conds.join('、'),
     }, grid: t.grid.map(cell => {

@@ -239,42 +239,48 @@
                 "who": "hitTargets",
                 "stat": "def",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "spa",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "spd",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "spe",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "acc",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "eva",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               }
             ]
           }

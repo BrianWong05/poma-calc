@@ -632,7 +632,8 @@
                   "who": "self",
                   "stat": "spd",
                   "n": 1,
-                  "chance": 0.3
+                  "chance": 0.3,
+                  "sameRoll": true
                 }
               ]
             }

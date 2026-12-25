@@ -86433,7 +86433,8 @@
                     "who": "self",
                     "cat": "spec",
                     "n": 1,
-                    "chance": 0.3
+                    "chance": 0.3,
+                    "sameRoll": true
                   }
                 ]
               }
@@ -227268,7 +227269,8 @@
                   "who": "self",
                   "stat": "spd",
                   "n": 1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 }
               ]
             }
@@ -231374,42 +231376,48 @@
                 "who": "hitTargets",
                 "stat": "def",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "spa",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "spd",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "spe",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "acc",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               },
               {
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "eva",
                 "n": -1,
-                "chance": 0.5
+                "chance": 0.5,
+                "sameRoll": true
               }
             ]
           }
@@ -233815,28 +233823,32 @@
             "who": "self",
             "stat": "def",
             "n": 1,
-            "chance": 0.1
+            "chance": 0.1,
+            "sameRoll": true
           },
           {
             "op": "stat",
             "who": "self",
             "stat": "spa",
             "n": 1,
-            "chance": 0.1
+            "chance": 0.1,
+            "sameRoll": true
           },
           {
             "op": "stat",
             "who": "self",
             "stat": "spd",
             "n": 1,
-            "chance": 0.1
+            "chance": 0.1,
+            "sameRoll": true
           },
           {
             "op": "stat",
             "who": "self",
             "stat": "spe",
             "n": 1,
-            "chance": 0.1
+            "chance": 0.1,
+            "sameRoll": true
           }
         ]
       },
@@ -234962,7 +234974,7 @@
       "超級進化後的招式：第 2 招要害攻擊Ｇ＋ → 捨身衝撞（MonsterVariation form 1 的 move2Id 38）。引擎沒有逐格換招，要害攻擊Ｇ＋用 requires（notMega）、捨身衝撞用 requires（mega）區分；超級進化後多了被動「反衝傷害無效９」（13070101），不影響輸出，未模擬。",
       "被動「岩石屬性替換」常駐生效：破壞光線、捨身衝撞（遊戲資料屬性為一般）已直接編成岩石屬性，所以會吃到岩石屬性的本屬性加成和屬性相剋；引擎沒有屬性替換機制，因為這是固定生效，這樣編碼等價。",
       "「讓我看看你的本事！」：提高自己的攻擊、特攻 3 階，降低自己的防禦、特防 1 階；超級進化後再提高速度 3 階（編成 if mega 的追加效果）。",
-      "原始之力「有１０％的機率會提高自己的攻擊、防禦、特攻、特防和速度１階段」編成 5 個各 10% 的能力提升（有機率的追加效果，預設當作沒發生）；石盤「原始之力：提升機率↑1」依官方效果資料編成 ×２（每個 10% → 20%）。",
+      "原始之力「有１０％的機率會提高自己的攻擊、防禦、特攻、特防和速度１階段」編成 5 個能力提升，共用一次 10% 的判定（sameRoll；有機率的追加效果，預設當作沒發生）；石盤「原始之力：提升機率↑1」依官方效果資料編成 ×２（10% → 20%）。",
       "被動「攻擊時下次不消耗計量槽２」（30%）、石盤「招式後招式計量槽增加３」（40%）、「招式後計數加速１」（20%）、「招式後招式次數回復２」（30%）等機率效果依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具的石盤依規則用 afterTrainer 加 moveId。",
       "未編碼（只影響我方受到的傷害／HP／生存，不影響輸出）：無傷上場時挺住、首次拍組招式後挺住Ｇ、沙暴無效、反衝傷害無效９。「沙暴時招式計量槽加速２」依引擎的 gaugeAccel 編碼，「異常／畏縮／混亂無效」「全種類下降無效」「解除妨害狀態」用 immune／statImmune／cureFirst 表示。",
       "各種威力提升百分比（擊中要害時 +10%、沙暴時 +10%、效果絕佳時 +20%）依官方效果資料。「依攻擊升幅拍組招式↑」依官方效果資料 16010601 逐階計算。",
@@ -236065,28 +236077,32 @@
                   "who": "hitTargets",
                   "stat": "def",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 },
                 {
                   "op": "stat",
                   "who": "hitTargets",
                   "stat": "spa",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 },
                 {
                   "op": "stat",
                   "who": "hitTargets",
                   "stat": "spd",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 },
                 {
                   "op": "stat",
                   "who": "hitTargets",
                   "stat": "spe",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 }
               ]
             }
@@ -326458,7 +326474,8 @@
                   "who": "self",
                   "stat": "spd",
                   "n": 1,
-                  "chance": 0.3
+                  "chance": 0.3,
+                  "sameRoll": true
                 }
               ]
             }
@@ -413731,7 +413748,7 @@
       "拍組分類 seasonal（Trainer 表 exclusivity 3；PoMaTools meta.exclusivity 3）。體系 技術型（Trainer.role 3）。這個舊拍組的 Trainer 表沒有 exRole／EX 欄位；EX 體系 輔助型取自 PoMaTools（meta.exRole 2，2026-07-07 才開放，v2.70）；引擎 role 編號 0–6 = strikeP strikeS support tech sprint field multi。首次推出日期 2021-01-29 取自 PoMaTools 的 _startDate（1611900000000，UTC 06:00），資料版本 brybry 2.75。",
       "沒有超級進化、極巨化、太晶化、超覺醒或其他型態變化資料（MonsterVariation、TrainerSpecialAwaking 都沒有這組拍組），所以 max、saPassive 為 null。",
       "「敬請享用！」是訓練家招式，不耗計量槽（gauge 0），使用次數 2 次，對象是我方全體；石盤上掛在它身上的「招式後招式次數回復２」「招式後計數加速２」依規則用 afterTrainer 加 moveId。",
-      "沒有模擬的被動：晴天時 HP 回復，不影響這個計算器的輸出。石盤「麻痺粉：異常狀態命中率提升１」讓顯示的命中率 ×２（官方效果資料 18050301），引擎照樣當作命中。石盤「月亮之力：場地貫通攻擊」用 ignoreFoeFieldDR，月亮之力不受對手場地的減輕特殊傷害影響。",
+      "沒有模擬的被動：晴天時 HP 回復，不影響這個計算器的輸出。石盤「麻痺粉：異常狀態命中率提升１」把麻痺粉的命中率 ×２、最多 100%（官方效果資料 18050301），只影響顯示的命中率，引擎照樣當作命中。石盤「月亮之力：場地貫通攻擊」用 ignoreFoeFieldDR，月亮之力不受對手場地的減輕特殊傷害影響。",
       "「月亮之力」降特攻 30%、「招式後招式計量槽增加３」40%、「招式後招式計量槽增加２」30%、「招式後招式次數回復２」30%、「招式後計數加速２」30% 都依「有機率的追加效果」設定表示（預設當作沒發生）。",
       "「依對手特攻降幅威力↑」「依速度升幅威力提升」「依對手速度降幅威力提升」依官方效果資料 13011901、13012301、13013201，招式每階 +5%、最多 +30%；「對手麻痺時威力提升５」用階級 × 10% = +50%（FORMAT.md 的規則）；「晴天時招式計量槽加速３」的加速值 3 沿用等級 = 加速值的既有寫法。「依速度升幅拍組招式↑」依官方效果資料 16010501 逐階計算。",
       "石盤每格都附條件 AbilityReleaseCondition type 1（參數 1）；需要招式等級的格子另有 type 6 條件，已填 moveLevel。專屬幸運技能（PotentialItem 540000000289，PotentialLot 707006 三選一）：擊中要害時威力提升３、拍組招式效果絕佳時威力↑５、首次上場時拍組招式增強５。"

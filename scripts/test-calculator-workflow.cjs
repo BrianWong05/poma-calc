@@ -69,16 +69,21 @@ const { pathToFileURL } = require('node:url');
       await count(5);
       await click('↷ 重做');
       await count(6);
-      // 設定差異裡的專屬幸運技能要顯示名稱，不是內部代號
+      // 設定差異裡的專屬幸運技能要顯示名稱，不是內部代號；選單拿掉的技能（superduper2）和沒有幸運技能一樣
       const lucky = await p.evaluate(() => {
         const t = S.team.find((x) => PAIRS[x?.pairId]?.luckyExclusive?.length), was = t.lucky;
         const skill = PAIRS[t.pairId].luckyExclusive[0];
-        t.lucky = skill.key;
-        const row = settingRows(runPlan(S), editingPlan()).find((r) => r.label.endsWith('幸運技能'));
+        const shown = (key) => {
+          t.lucky = key;
+          const row = settingRows(runPlan(S), editingPlan()).find((r) => r.label.endsWith('幸運技能'));
+          return row ? (editingPlan() === 'A' ? row.a : row.b) : '沒有差異';
+        };
+        const rows = { own: shown(skill.key), removed: shown('superduper2'), none: shown('') };
         t.lucky = was;
-        return [editingPlan() === 'A' ? row.a : row.b, skill.name];
+        return { ...rows, name: skill.name };
       });
-      assert.equal(lucky[0], lucky[1]);
+      assert.equal(lucky.own, lucky.name);
+      assert.equal(lucky.removed, lucky.none);
       // 傷害挑戰的規則和聲援（開場、逐筆）也是
       assert.deepEqual(await p.evaluate(() => {
         const a = S.actions[0], { mode, challenge } = S, { field } = a;
