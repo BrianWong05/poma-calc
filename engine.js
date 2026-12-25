@@ -336,6 +336,8 @@
     stoic2: { id: 18040802, key: 'stoic2', name: '寶可夢出招後防禦↑２（Stoic 2）', desc: '在寶可夢使出招式時，有３０％的機率會提高自己的防禦１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1, chance: 0.3 }] }] },
     moveGaugeRefresh2: { id: 12020102, key: 'moveGaugeRefresh2', name: '招式後招式計量槽增加２（Move Gauge Refresh 2）', desc: '招式成功時，有３０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'afterMoveOrTrainer', requireHit: true, do: [{ op: 'gauge', n: 1, chance: 0.3 }] }] },
     revengeBoost4: { id: 12020404, key: 'revengeBoost4', name: '被攻擊時招式計量槽增加４（Revenge Boost 4）', desc: '受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'hitByMove', do: [{ op: 'gauge', n: 1, chance: 0.5 }] }] },
+    // 只影響顯示的命中率
+    troublemaker1: { id: 18050301, key: 'troublemaker1', name: '異常狀態命中率提升１（Troublemaker 1）', desc: '提高賦予異常狀態的變化招式的成功率。', accMultiplier: 2 },
     // 自己的能力不會降低、不會陷入異常／妨害狀態。睡眠無效（17010601）、束縛無效（17010901）沒有收錄：道館對手和我方拍組都不會讓我方陷入這兩種狀態（青木（浴衣）自己會睡著，但睡眠無效擋不了）
     headstrong: { id: 18020101, key: 'headstrong', name: '攻擊下降無效（Headstrong）', desc: '攻擊不會降低。', statImmune: ['atk'] },
     unbending: { id: 18020201, key: 'unbending', name: '防禦下降無效（Unbending）', desc: '防禦不會降低。', statImmune: ['def'] },
@@ -377,7 +379,7 @@
     const own = group('專屬'), power = group('威力提升'), entry = group('上場時'), battle = group('戰鬥中'), guard = group('能力下降、狀態無效'), resist = group('抗性');
     for (const x of pair.luckyExclusive || []) own.items.push([x.key, '專屬：' + x.name]);
     for (const x of Object.values(LUCKY)) {
-      if (x) (x.power ? power : !x.triggers ? (x.immune || x.statImmune ? guard : resist) : x.triggers[0].on === 'battleStart' ? entry : battle).items.push([x.key, nameOf(x.name)]);
+      if (x) (x.power ? power : x.accMultiplier ? battle : !x.triggers ? (x.immune || x.statImmune ? guard : resist) : x.triggers[0].on === 'battleStart' ? entry : battle).items.push([x.key, nameOf(x.name)]);
     }
     return [own, power, entry, battle, guard, resist].filter(g => g.items.length);
   }
@@ -1048,6 +1050,7 @@
     if (!effects) return;
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
     const statShown = new Set();
+    let hit = false;   // 前一個有機率的效果有沒有發生（sameRoll 用）
     for (let ef of effects) {
       // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
       if (ef.perHit) {
@@ -1074,12 +1077,14 @@
       }
       // 有機率的效果：依設定當作沒發生、發生或擲骰（status 自己處理，提示文字比較清楚）
       const chance = ef.chance != null ? chanceOf(state, actor, ef, ctx) : 1;
-      if (ef.op !== 'status' && chance < 1) {
-        const hit = chanceHappens(state, chance);
+      if (ef.sameRoll) {   // 說明只寫一個機率的好幾個效果：第二個起照第一個的結果，不再擲一次
+        if (!hit) continue;
+      } else if (ef.op !== 'status' && chance < 1) {
+        hit = chanceHappens(state, chance);
         if (state.cfg.chanceAssume === 'roll') note(state, `${src}${Math.round(chance * 100)}% 機率的效果，擲骰${hit ? '發生了' : '沒有發生'}`);
         else if (!hit) note(state, `${src}${Math.round(chance * 100)}% 機率的效果，假設沒有發生`);
         if (!hit) continue;
-      }
+      } else hit = true;
       // 隨機抽選的效果（隨機一種能力、隨機妨害狀態、隨機追加效果清單）：依設定當作沒發生、換成對傷害最有利的那一個，或擲骰抽
       if (ef.randomKind) {
         applyRandomStatus(state, actor, ef, ctx, src, chance);
@@ -1393,18 +1398,21 @@
             if (text) note(state, `${src}${text}`);
             break;
           }
-          const rollEach = chance < 1 && state.cfg.chanceAssume === 'roll';   // 擲骰時每個對手各擲一次
+          // 擲骰時每個對手各擲一次；「有Ｎ％的機率會讓對手全體…」（opps）只寫一個機率，只擲一次，其他對手照同一個結果
+          const rollEach = chance < 1 && state.cfg.chanceAssume === 'roll';
           if (chance < 1 && !rollEach && state.cfg.chanceAssume !== 'apply') { note(state, `${src}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，假設沒有發生`); break; }
-          let any = false;
+          let any = false, rolled;
           for (const e of enemiesFor(state, ef.who, ctx)) {
             const block = statusBlock(state, e, ef.kind);
             if (block === 'immune') { note(state, `${src}${e.mon}不會陷入${STATUS_ZH[ef.kind]}`); continue; }
             if (block === 'null') { note(state, `${src}${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[ef.kind]}`); continue; }
             if (block === 'has') continue;
             if (rollEach) {
-              const hit = roll(state) < chance;
-              note(state, `${src}${e.mon}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，擲骰${hit ? '發生了' : '沒有發生'}`);
-              if (!hit) continue;
+              if (rolled == null || ef.who !== 'opps') {
+                rolled = roll(state) < chance;
+                note(state, `${src}${ef.who === 'opps' ? '對手全體' : e.mon}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，擲骰${rolled ? '發生了' : '沒有發生'}`);
+              }
+              if (!rolled) continue;
             }
             if (e === state.enemies[ctx.target]) (ctx.inflictedOnTarget ??= new Set()).add(ef.kind);
             e.status[ef.kind] = foeStatusDuration(state, ef.kind);
@@ -2599,11 +2607,13 @@
     res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
     if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
-    // 「異常狀態命中率提升Ｎ」的石盤格（accMultiplier）只乘它綁定的那一招，全部乘完才以 100% 為上限（先後順序沒有資料，是假設）。
+    // 「異常狀態命中率提升Ｎ」（accMultiplier）只乘讓對手陷入異常狀態的變化招式，石盤格只乘它綁定的那一招，好幾個時把增加的部分相加（照 PasioNavi）；
+    // 全部乘完才以 100% 為上限（先後順序沒有資料，是假設）。
     // 指定沒命中時也記下來（res.acc，全體招式各對象不同時是最低的，最高的在 res.accMax），計算頁要寫在「沒命中」旁邊
     if ((isAttack || n) && kind === 'move' && move.acc && !sureHit) {
       const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
-      const accUp = u.passives.find(p => p.accMultiplier && p.moveId === move.id)?.accMultiplier || 1;
+      const ailing = !isAttack && [...(move.onUse || []), ...(move.onHit || [])].some(ef => ef.op === 'status' && ABNORMAL.includes(ef.kind));
+      const accUp = u.passives.reduce((sum, p) => sum + (ailing && p.accMultiplier && (!p.moveId || p.moveId === move.id) ? p.accMultiplier - 1 : 0), 1);
       const own = rate(u.stages.acc), ownAcc = own < 1 ? 1 - (1 - own) * (1 - 0.1 * dropResist(u, 'acc')) : own;
       const odds = eva => Math.min(100, Math.round(move.acc * accUp * ownAcc / rate(eva || 0)));
       const all = tg.length ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];

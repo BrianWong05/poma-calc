@@ -11179,8 +11179,8 @@ t('幸運技能選單：專屬的排最前面，通用的分成五組，每個�
   assert.deepStrictEqual(menu[0].items, pair.luckyExclusive.map(x => [x.key, '專屬：' + x.name]));
   assert.deepStrictEqual(menu.slice(1).flatMap(g => g.items).sort(), generic.map(x => [x.key, x.name]).sort());
   const groupOf = key => menu.find(g => g.items.some(([k]) => k === key)).label;
-  assert.deepStrictEqual(['critStrike3', 'powerFlux3', 'headStart1', 'grandEntry2', 'adrenaline1', 'madStrength2', 'revengeBoost4', 'haste', 'statusImmunity', 'lessenBurn9', 'lessenParalysis1', 'stoutHeart1', 'enlightenment9'].map(groupOf),
-    ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效', '抗性', '抗性', '抗性', '抗性']);
+  assert.deepStrictEqual(['critStrike3', 'powerFlux3', 'headStart1', 'grandEntry2', 'adrenaline1', 'madStrength2', 'revengeBoost4', 'troublemaker1', 'haste', 'statusImmunity', 'lessenBurn9', 'lessenParalysis1', 'stoutHeart1', 'enlightenment9'].map(groupOf),
+    ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效', '抗性', '抗性', '抗性', '抗性']);
   // 沒有專屬技能的拍組不列空的一組；名稱可以換一種寫法
   assert.deepStrictEqual(E.luckyMenu({}).map(g => g.label), menu.slice(1).map(g => g.label));
   assert.deepStrictEqual(E.luckyMenu({}, n => n.replace(/（.*/, ''))[0].items[0], ['superPowered1', '寶可夢招式及拍組招式效果絕佳時威力↑１']);
@@ -11851,8 +11851,10 @@ t('「異常狀態命中率提升１」的石盤格：綁定的招式顯示的�
   assert.deepStrictEqual([pair(sing, { eva: 3 }), pair(sing, { acc: -6 }), pair(stun, { acc: -1 }), pair(stun, { eva: 6 })], [[30, 60], [23, 45], [77, undefined], [45, 90]]);
   // 勾了「沒命中」照樣沒命中
   assert.deepStrictEqual(shown(...sing, { miss: true }), [90, true]);
-  // 只有綁定的那一招：兩組的月亮之力（命中 100）在命中率 −1 時都是 86
+  // 只有綁定的那一招：兩組的月亮之力（命中 100）在命中率 −1 時都是 86；多帶一招鬼火（命中 90），也不變
   assert.deepStrictEqual([sing, stun].map(([id, grid]) => pair([id, grid, 585], { acc: -1 })), [[86, 86], [86, 86]]);
+  const wisp = grid => { const st = tough(fxBattle(sing[0], { grid })); st.units[0].moves.push(realPair('10003100000').moves.find(m => m.id === 261)); return use(st, 261).acc; };
+  assert.deepStrictEqual([wisp([]), wisp(sing[1])], [90, 90]);
   // 說明有這句的格子都有編
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), found = [];
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) for (const c of require(path.join(dir, f)).grid) {
@@ -11861,6 +11863,26 @@ t('「異常狀態命中率提升１」的石盤格：綁定的招式顯示的�
     assert.deepStrictEqual([c.effect?.accMultiplier, !!c.moveId, c.encoded], [2, true, true], c.name);
   }
   assert.ok(found.length >= 2, String(found));
+});
+
+t('通用幸運技能「異常狀態命中率提升１」：賦予異常狀態的變化招式，顯示的命中率 ×2；和石盤的那一格合起來是 ×3', () => {
+  const shown = (id, moveId, eva, slot) => { const st = squad([id], slot); st.gauge = 6; st.enemies.center.stages.eva = eva; return use(st, moveId).acc; };
+  const lucky = 'troublemaker1', LILLIE = '10118420000', tile = cellsOf(LILLIE, '唱歌：異常狀態命中率提升１');
+  // 莉莉艾（2024冬季）的唱歌 45；對手閃避率 +6 是 ÷2
+  assert.deepStrictEqual([{}, { lucky }, { grid: tile }, { lucky, grid: tile }].map(slot => shown(LILLIE, 47, 6, slot)), [23, 45, 45, 68]);
+  assert.deepStrictEqual([{}, { lucky }].map(slot => shown(LILLIE, 47, 0, slot)), [45, 90]);
+  // 每一招有命中率的招式：說明寫「讓對手陷入（異常狀態）」的變化招式才加倍，攻擊招式、畏縮、混亂、束縛、降低能力的都不變
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), kinds = { 麻痺: 0, 中毒: 0, 劇毒: 0, 灼傷: 0, 睡眠: 0, 冰凍: 0 }; let same = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    for (const m of [...p.moves, ...(p.learnable || [])].filter(m => m.acc)) {
+      const [off, on] = [{}, { lucky }].map(slot => shown(p.id, m.id, 6, { ...slot, ...(p.learnable && { moves: [m.id] }) }));
+      const kind = m.cat === 'status' && m.desc.match(/讓對手陷入(麻痺|中毒|劇毒|灼傷|睡眠|冰凍)狀態/)?.[1];
+      if (kind) kinds[kind]++; else same++;
+      assert.strictEqual(on, kind && off && m.acc < 100 ? m.acc : kind ? undefined : off, `${p.name} ${m.name}`);   // 100% 以上和必中的不寫命中率
+    }
+  }
+  assert.ok(kinds.麻痺 >= 8 && kinds.劇毒 >= 10 && kinds.灼傷 >= 9 && kinds.睡眠 >= 6 && same >= 600, JSON.stringify({ ...kinds, same }));
 });
 
 t('下次必中：下一個寶可夢招式一定命中並用掉，訓練家招式、道具和拍組招式不用掉', () => {
@@ -12079,6 +12101,86 @@ t('全體招式打到好幾個對手時，賦予異常、妨害狀態的機率�
   // 擲骰時每個對手用降低後的機率各擲一次
   const paralyzed = (foes, rng) => Object.values(cast(ZAPDOS, 435, foes, { chanceAssume: 'roll', rng }).st.enemies).filter(e => e.status.paralysis).length;
   assert.deepStrictEqual([[1, .29], [1, .31], [2, .19], [2, .21], [3, .14], [3, .16]].map(x => paralyzed(...x)), [1, 0, 2, 0, 3, 0]);
+});
+
+t('說明只寫一個機率的好幾個效果：只擲一次骰，全部發生或全部沒發生；石盤的機率提升照樣有用', () => {
+  // 只留下要看的那個被動。第一個亂數剛好在機率的下面或上面，後面的都相反：多擲的話就會只發生一部分
+  const check = (id, moveId, skill, read, all, pct, { setup, cells = [] } = {}) => {
+    const got = [['skip'], ['apply'], ['roll', pct / 100 - 0.01], ['roll', pct / 100 + 0.01]].map(([chanceAssume, first]) => {
+      const draws = [first, ...Array(9).fill(first < pct / 100 ? 0.99 : 0)];
+      const st = squad([id], { grid: cells }), u = st.units[0];
+      u.passives = u.passives.filter(p => p.name === skill);
+      st.enemies.center.defDropImmune = false;
+      setup?.(st);
+      st.cfg.chanceAssume = chanceAssume; st.rng = () => draws.shift();
+      const before = read(st), rolls = st.rolls, r = useFull(st, moveId);
+      return [read(st).map((n, i) => n - before[i]).join(), st.rolls - rolls, r.events.filter(x => /機率的效果，/.test(x)).map(x => x.replace(/^［.*］/, '')).join()];
+    });
+    const none = all.replace(/-?\d+/g, '0');
+    assert.deepStrictEqual(got, [[none, 0, `${pct}% 機率的效果，假設沒有發生`], [all, 0, ''], [all, 1, `${pct}% 機率的效果，擲骰發生了`], [none, 1, `${pct}% 機率的效果，擲骰沒有發生`]], `${id} ${skill}`);
+  };
+  const own = (...keys) => st => keys.map(k => st.units[0].stages[k]), foe = (...keys) => st => keys.map(k => st.enemies.center.stages[k] || 0);
+  // 青綠（關都）的原始之力：石盤「提升機率↑1」讓 10% 變成 20%
+  const AERO = '10021800000', five = ['atk', 'def', 'spa', 'spd', 'spe'], up = '原始之力：提升機率↑1';
+  check(AERO, 246, '', own(...five), '1,1,1,1,1', 10);
+  check(AERO, 246, up, own(...five), '1,1,1,1,1', 20, { cells: cellsOf(AERO, up) });
+  // 美極套裝丹帝的被動；美極套裝大吾變成攻擊形態後的被動
+  check('10247100000', 744, '攻擊時７種能力下降4', foe(...five, 'acc', 'eva'), '-1,-1,-1,-1,-1,-1,-1', 50);
+  check('10090100000', 10907, '', st => ['phys', 'spec'].map(k => st.units[0].upNext[k]), '1,1', 30);
+  // 石盤：北尚、小菊兒（合眾）、大吾（偵探）
+  for (const [id, moveId, skill, read, all, pct, setup] of [
+    ['10108000000', 189, '沙暴時寶可夢出招後防禦特防提升１', own('def', 'spd'), '1,1', 20, st => { st.field.weather = { key: 'sandstorm', until: Infinity }; }],
+    ['10106800000', 609, '攻擊麻痺中的對手時5種能力下降1', foe(...five), '-1,-1,-1,-1,-1', 20, inflict('paralysis')],
+    ['10090410000', 10906, '訓練家出招後防禦特防提升２', own('def', 'spd'), '1,1', 30],
+  ]) check(id, moveId, skill, read, all, pct, { setup, cells: cellsOf(id, skill) });
+  // 前面有沒發生的效果也不影響，後面的照樣發生；機率提升到 100% 時，跟著的也一定發生
+  const stat = (key, chance, sameRoll) => ({ op: 'stat', who: 'self', stat: key, n: 1, chance, sameRoll });
+  const made = value => { const { u } = rndAct([{ name: '提升機率提升', statUpChanceMultiplier: value }], { setup: st => { st.units[0].moves = [{ ...rndMove, onHit: [stat('spe', 0.1), stat('def', 0.5), stat('spd', 0.5, true), stat('atk')] }]; } }); return ['spe', 'def', 'spd', 'atk'].map(k => u.stages[k]); };
+  assert.deepStrictEqual([made(1), made(2)], [[0, 0, 0, 1], [0, 1, 1, 1]]);
+});
+
+t('「有５０％的機率會讓對手全體拍組陷入相同的異常狀態」：只有一個機率，旁邊的對手一起陷入或一起沒陷入；招式自己的追加效果還是每個對手各擲一次', () => {
+  const cast = (id, moveId, draws, { grid, burned = [] } = {}) => {
+    const st = tough(fxBattle(id, { grid, config: { chanceAssume: 'roll' } }));
+    for (const p of burned) st.enemies[p].status.burn = { until: Infinity, acts: Infinity };
+    st.rng = () => draws.shift();
+    const rolls = st.rolls, r = useFull(st, moveId);
+    return [st.rolls - rolls, ...['left', 'right'].map(p => Object.keys(st.enemies[p].status).join()), ...r.events.filter(x => x.includes('擲骰')).map(x => x.replace(/^［.*］/, ''))];
+  };
+  const LANCE = '10111000001', grid = cellsOf(LANCE, '電磁波：變化招式賦予異常狀態Ｇ４'), [yes, no] = ['發生了', '沒有發生'].map(x => `對手全體麻痺機率 50%，擲骰${x}`);
+  assert.deepStrictEqual([cast(LANCE, 86, [0.49, 0.99], { grid }), cast(LANCE, 86, [0.51, 0], { grid })], [[1, 'paralysis', 'paralysis', yes], [1, '', '', no]]);
+  // 已經有異常狀態的不會再陷入；兩邊都有時不用擲
+  assert.deepStrictEqual([cast(LANCE, 86, [0.49], { grid, burned: ['left'] }), cast(LANCE, 86, [], { grid, burned: ['left', 'right'] })], [[1, 'burn', 'paralysis', yes], [0, 'burn', 'burn']]);
+  // 岩崩打三個對手
+  assert.deepStrictEqual(cast('10337000000', 157, [0.99, 0.14, 0.16]), [3, 'flinch', '', ...[['烈焰馬', '沒有發生'], ['九尾', '發生了'], ['風速狗', '沒有發生']].map(([mon, x]) => `${mon}畏縮機率 15%，擲骰${x}`)]);
+});
+
+t('說明寫幾個機率，資料最多就擲幾次骰：同一個機率的效果，第二個起要標 sameRoll', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [], shared = new Set();
+  // 一個技能裡的效果清單（裡面另外有說明的技能分開看）
+  const lists = o => !o || typeof o !== 'object' ? [] : [...(Array.isArray(o) && o.some(x => x?.op) ? [o] : []), ...Object.values(o).filter(x => !x?.desc).flatMap(lists)];
+  const check = (who, x) => {
+    if (!x || typeof x !== 'object') return;
+    if (typeof x.desc === 'string') for (const list of lists(x)) {
+      list.forEach((ef, i) => {
+        if (!ef.sameRoll) return;
+        shared.add(x.name);
+        const before = list[i - 1];
+        if (!before || before.chance !== ef.chance || [before, ef].some(e => !(e.chance < 1) || e.op === 'status' || e.if || e.hitTargetIf || e.perHit)
+          || ef.randomStat || ef.randomCat || before.op === 'cure') bad.push(`${who} ${x.name}：sameRoll 的寫法不對（看 FORMAT.md）`);
+      });
+      if (/分別有|每次攻擊命中時|隨機發動/.test(x.desc)) continue;   // 各自判定的：「分別有３０％的機率」、連續攻擊的每一下、敬請期待……！
+      const rolls = list.filter(ef => ef.chance < 1 && !ef.sameRoll), said = x.desc.match(/％的機率/g)?.length || 0;
+      // 條件不同的（薄霧球：超級進化前、後）不會一起擲
+      const most = Math.max(0, ...rolls.map(a => rolls.filter(b => JSON.stringify(a.if) === JSON.stringify(b.if)).length));
+      if (most > said) bad.push(`${who} ${x.name}：說明 ${said} 個機率，擲 ${most} 次`);
+    }
+    for (const v of Object.values(x)) check(who, v);
+  };
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) { const p = require(path.join(dir, f)); check(p.short, p); }
+  for (const x of Object.values(E.LUCKY)) check('幸運技能', x);
+  assert.deepStrictEqual(bad, []);
+  assert.deepStrictEqual([...shared].sort(), ['招式後賦予物理／特殊增強(１)２', '攻擊時７種能力下降4', '攻擊麻痺中的對手時5種能力下降1', '沙暴時寶可夢出招後防禦特防提升１', '原始之力', '訓練家出招後防禦特防提升２'].sort());
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -140,7 +140,7 @@ t('通用幸運技能的編號、名稱和等級：匯入時每一個都對得�
     18045901: 'fierceEntry1', 18045902: 'fierceEntry2', 18045101: 'grandEntry1', 18045102: 'grandEntry2', 18045601: 'sentryEntry1', 18045602: 'sentryEntry2',
     18046601: 'wiseEntry1', 18046602: 'wiseEntry2', 18041801: 'speedyEntry1', 18041802: 'speedyEntry2', 18041901: 'sharpEntry1', 18090102: 'pinpointEntry2',
     18040601: 'madStrength1', 18040602: 'madStrength2', 18097902: 'wittyHit2', 18040701: 'defenseCrush1', 18040702: 'defenseCrush2', 18046402: 'mindGames2',
-    18040501: 'fastTrack1', 18040502: 'fastTrack2', 18040801: 'stoic1', 18040802: 'stoic2', 12020102: 'moveGaugeRefresh2', 12020404: 'revengeBoost4',
+    18040501: 'fastTrack1', 18040502: 'fastTrack2', 18040801: 'stoic1', 18040802: 'stoic2', 12020102: 'moveGaugeRefresh2', 12020404: 'revengeBoost4', 18050301: 'troublemaker1',
     18020101: 'headstrong', 18020201: 'unbending', 18020301: 'dauntless', 18020401: 'stalwart', 18020501: 'haste', 18020601: 'acuity',
     17010101: 'antitoxin', 17010201: 'flameproof', 17010301: 'lithe', 17010401: 'antifreeze', 17010701: 'clearheaded', 17010801: 'unflappable',
     17011201: 'interferenceImmunity', 17011701: 'statusImmunity',

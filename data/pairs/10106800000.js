@@ -1090,28 +1090,32 @@
                   "who": "hitTargets",
                   "stat": "def",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 },
                 {
                   "op": "stat",
                   "who": "hitTargets",
                   "stat": "spa",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 },
                 {
                   "op": "stat",
                   "who": "hitTargets",
                   "stat": "spd",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 },
                 {
                   "op": "stat",
                   "who": "hitTargets",
                   "stat": "spe",
                   "n": -1,
-                  "chance": 0.2
+                  "chance": 0.2,
+                  "sameRoll": true
                 }
               ]
             }

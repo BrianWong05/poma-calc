@@ -153,6 +153,8 @@ While a pair is terastallized the engine multiplies its Pokémon moves and buddy
 
 Every effect may carry `if: Cond` to apply only when the condition holds.
 
+One chance for several effects (「有２０％的機率會提高自己的防禦和特防１階段」; PassiveSkillElement has one row of code 3): write the `chance` on each effect and add `sameRoll: true` to every one after the first. They follow the first one's result instead of rolling again, so all of them happen or none, with one line in the log. They stand right after it in the same list, with the same `chance` and no `if`, `hitTargetIf` or `perHit`. A random pick (`randomStat`, `randomCat`) goes first and a `cure` goes last. Not for `status`. 「分別有３０％的機率會發揮下列效果」 gives each effect its own chance: no `sameRoll`.
+
 | op | fields | meaning |
 |---|---|---|
 | `stat` | `who`, `stat` (atk def spa spd spe acc eva crit), `n`, `chance` (0..1, omit if 100%); `gain` (`'self'` / `'allies'`) for 「並且等量提高…」, with `stat` or `randomStat`; `randomStat`, `sameStat`, `times` for 「…中的一種能力」 (see Random effects for all four) | raise/lower stat stages. `who`: self, allies (whole team incl. self), otherAllies, allyTarget (the ally chosen when the move targets one ally), target (the enemy hit), opps (all live enemies), hitTargets |
@@ -184,7 +186,7 @@ Every effect may carry `if: Cond` to apply only when the condition holds.
 | `weather` | `key` (sunny rain sandstorm hail), `ex` | |
 | `clearField` | `fields`: any of `weather`, `terrain`, `zone`, `hazard`, `oppPhysDR`, `oppSpecDR` (not `circles`: it is an object, and null breaks the damage calculation) | removes those field states. `oppPhysDR` / `oppSpecDR`: 「解除對手場地的減輕物理傷害狀態和減輕特殊傷害狀態」 (劈瓦), put in `onHit`: the move's own hit still takes the reduction, later attacks do not (hit first, then clear, is a guess) |
 | `break` | `who`, `cat` | 物理／特殊招式爆擊狀態 on enemies |
-| `status` | `who` (`self` = 「讓自己陷入…狀態」, blocked by this pair's own immunities, its team's `teamImmune` and the state from `conditionNull`; it takes `kind` only, not `chance` or `randomKind`), `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze; restrained noEvade, see below the table), `chance` (0..1, omit if 100%); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
+| `status` | `who` (`self` = 「讓自己陷入…狀態」, blocked by this pair's own immunities, its team's `teamImmune` and the state from `conditionNull`; it takes `kind` only, not `chance` or `randomKind`), `kind` (confusion flinch trap poison toxic burn paralysis sleep freeze; restrained noEvade, see below the table), `chance` (0..1, omit if 100%; in `roll` mode each foe has its own roll, but a `kind` with `who: 'opps'`, 「有５０％的機率會讓對手全體拍組陷入…狀態」, has one for all); `randomKind` (list, replaces `kind`) for 「隨機陷入…其中一種狀態」 (see Random effects) | |
 | `loseMaxHp` | `percent` | 「受到自己最大ＨＰ的Ｎ％的傷害」 of the user; it faints when no HP is left. A passive with `noRecoil: true` (「反衝傷害無效」, optional `moveId`) cancels it. 「受到自己所剩ＨＰ的Ｎ％的傷害」 is `loseCurrentHp`, which never makes the user faint and is not cancelled |
 | `resistance` | `who` (default self), `type`, `n` | 「提高自己／我方全體拍組的Ｘ屬性抵抗」. It only matters to a move with `powerByResistance` (damage our side takes is not counted), so it is encoded only where a pair with such a move can get it |
 | `rebuff` | `who` (target/opps/hitTargets), `type` (`'weak'` = each enemy's own weakness type, 「對手的弱點屬性的屬性抵抗」), `n` (negative lowers the enemy's resistance); a Stellar attack also takes the target's lowered Normal resistance, and the two bonuses add (−3 and −3 = ×2.2) | 屬性抵抗 |
@@ -263,7 +265,7 @@ Amount by own HP: `byOwnHpSteps: [[min, amount], …]` instead of `n` reads the 
   maxHitsAllNoSpread: true,         // ...without the multi-target power reduction
   statusChanceMultiplier: 2,        // 「異常／妨害／異常狀態妨害機率提升Ｎ」: chance of a move's own status effects × this (see below)
   statusFamily: 'abnormal',         // with statusChanceMultiplier: 'abnormal' (異常) or 'interference' (妨害); omit for 異常狀態妨害 (both). `cond` limits it: 'crit' = 「擊中對手要害且…」
-  accMultiplier: 2,                 // 「異常狀態命中率提升Ｎ」 (提高賦予異常狀態的變化招式的成功率) on a grid tile bound to a move: that move's hit chance × this, before the 100% cap. N + 1 (PassiveSkillElement code 1087, `u7` ÷ 100). Only the hit chance shown changes: the engine still treats the move as a hit
+  accMultiplier: 2,                 // 「異常狀態命中率提升Ｎ」 (提高賦予異常狀態的變化招式的成功率): the hit chance of this pair's 變化招式 that give a foe an 異常狀態 × this, before the 100% cap. On a grid tile bound to a move (`moveId`), only that move. N + 1 (PassiveSkillElement code 1087, `u7` ÷ 100); several sources add their increases (×2 and ×2 = ×3, as in PasioNavi). Only the hit chance shown changes: the engine still treats the move as a hit
   spreadMoveDrop: { chance: 0.5 }, // 寶可夢招式下降Ｇ: on hit, roll once per single-target Pokémon move before its own drop chance. Spread drops to all live foes even if the hit KO'd the original target. Optional statusOnly: true for 變化招式. Honors moveId.
   statDropChanceMultiplier: 2,      // 「下降機率提升Ｎ」: chance of a move's own enemy stat drops × this
   statUpChanceMultiplier: 2,        // 「提升機率提升Ｎ」: chance of a move's own stat raises on its side × this
