@@ -505,6 +505,12 @@
                   "who": "self",
                   "moveId": 11091,
                   "n": 1
+                },
+                {
+                  "op": "restoreUse",
+                  "who": "self",
+                  "moveId": 8214,
+                  "n": 1
                 }
               ]
             }

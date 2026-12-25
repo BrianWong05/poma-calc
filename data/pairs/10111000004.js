@@ -227,6 +227,10 @@
             "stat": "crit",
             "n": 3,
             "chance": 1
+          },
+          {
+            "op": "loseCurrentHp",
+            "percent": 20
           }
         ]
       }

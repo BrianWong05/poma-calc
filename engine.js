@@ -508,7 +508,7 @@
     if (!alive(unit)) return;
     const seenTeamOnce = state._teamOnce || (state._teamOnce = new Set());
     for (const p of unit.passives) {
-      const skipOnReentry = ctx.reentry && /首次上場時/.test(p.desc || '');
+      const skipOnReentry = ctx.reentry && on === 'battleStart' && /首次上場時/.test(p.desc || '');   // 再發揮時引發的其他效果（使天氣生效時…）照常
       for (const tr of p.triggers || []) {
         if (skipOnReentry && !tr.refireOnMega) continue;   // 只有標了 refireOnMega 的再發揮：說明同時有「上場時」的那部分，或超級進化後才有的被動
         if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))) continue;
@@ -780,7 +780,10 @@
       if (p.cond && !checkCond(state, actor, p.cond, ctx)) continue;
       extra += p[field] - 1;
     }
-    return Math.min(1, base * (1 + extra));
+    // 全體招式打到好幾個對手時，賦予異常／妨害狀態的機率也降低：２個 ×2/3、３個 ×1/2（照 PasioNavi；遊戲只在例外的招式寫「威力與追加效果的成功率也不會降低」）。
+    // 降低能力的機率沒有一起降：PasioNavi 不降，遊戲裡還沒確認
+    const foes = field === 'statusChanceMultiplier' && ctx.move.target === 'oppAll' && !ctx.move.noSpread ? ctx.moveTargets.length : 1;
+    return Math.min(1, base * (1 + extra) * (foes > 1 ? 2 / (foes + 1) : 1));
   }
 
   // 「當作抽到對傷害最有利的」：
@@ -1137,8 +1140,8 @@
               return false;
             });
             if (!affected.length) break;
-            // 「當自己的能力提高時，提高的階段變成２倍」：誰提高的都算；擊中要害率不在這 7 種能力裡
-            const doubled = u => n > 0 && STAT_KEYS.includes(ef.stat) && u.passives.some(p => p.doublesOwnRaises);
+            // 「當自己的能力提高時，提高的階段變成２倍」：誰提高的都算，擊中要害率也算（遊戲的說明把它列為能力之一）
+            const doubled = u => n > 0 && u.passives.some(p => p.doublesOwnRaises);
             // 「當自己的能力降低時，不但不會降低反而等量提高該能力」：自己的招式造成的降低也算
             const reversed = affected.filter(u => n < 0 && reversesDrop(u));
             const dropped = [], raised = [];
@@ -1162,10 +1165,12 @@
             if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
             if (n > 0 && foes.length && foeRaiseBlocked(state)) { note(state, `${src}對手場地處於能力無法提升狀態，對手${STAT_ZH[ef.stat]}沒有提高`); break; }
             let absorbed = 0;
+            const mirror = n < 0 && !ctx.source && actor.passives.find(p => p.mirrorsFoeDrop?.[ef.stat]), mirrored = [];
             for (const e of foes) {
               if (ef.stat === 'def' && n < 0 && e.defDropImmune) { note(state, `${src}${e.mon}防禦不會降低`); continue; }
               const before = e.stages[ef.stat] || 0;
               e.stages[ef.stat] = clamp(before + n, -6, 6);
+              if (mirror && e.stages[ef.stat] < before) mirrored.push([e, e.stages[ef.stat] - before]);
               if (ef.gain) {
                 const drop = before - e.stages[ef.stat];
                 if (drop > 0) {
@@ -1179,6 +1184,9 @@
             const cat = n < 0 ? 'statDown' : 'statUp';
             if (!statShown.has('foe' + cat)) { statShown.add('foe' + cat); fx(cat); }
             if (absorbed) applyEffects(state, actor, [{ op: 'stat', who: ef.gain, stat: ef.stat, n: absorbed }], ctx);
+            // 「當招式的追加效果降低對手的防禦時，會讓特防也同等降低」：每個對手照這一次真的降低的階數
+            for (const [e, drop] of mirrored) applyEffects(state, actor, [{ op: 'stat', who: 'hitTargets', stat: mirror.mirrorsFoeDrop[ef.stat], n: drop }],
+              { ...ctx, hitTargets: Object.keys(state.enemies).filter(p => state.enemies[p] === e), source: mirror.name });
           }
           break;
         }
@@ -2466,9 +2474,6 @@
     const hpPct = u.hpPct;
     // 這一招打出去當下的樣子（拍組招式打完才太晶化的，這一招不算）
     res.mega = !!u.mega; res.tera = !!u.tera;
-    // 6★EX 場地型：第一次拍組招式之前，設定和拍組招式同屬性的場地效果（持續時間較長）
-    const syncZone = kind === 'sync' && !u.firstSyncDone && hasExRole(u, 'field') && move.type
-      && fieldRoleEffect(state, u, move.type);
 
     // 我方畏縮／冰凍：等到解除才能行動
     expireUs(state);
@@ -2565,6 +2570,14 @@
     else if (move.protect) { u.protecting = move.id; note(state, `${u.name}進入防禦狀態`); }
     const protectEntry = !!move.protect && !releasingProtect && move.cat !== 'status';   // 攻擊招式進入防禦狀態的那一次不打對手
     if (protectEntry) res.protectEntry = true;   // 計算頁、裝備比較頁：這一筆不攻擊，再選一次才會攻擊
+    // 拍組招式：倒數先回到起始值（遊戲畫面上，打中的時候倒數已經重設），6★EX 場地型再設定和拍組招式同屬性的場地效果（只有第一次，持續時間較長）。
+    // 所以設定場地效果引發的被動都在傷害之前發揮，減少的是重設之後的倒數（順序照 PasioNavi）
+    if (kind === 'sync') {
+      state.syncCd = cfg.syncCdStart;
+      delete state.syncCdUpTo;
+      note(state, `拍組倒數回到 ${cfg.syncCdStart}`);
+      if (!u.firstSyncDone && hasExRole(u, 'field') && move.type) fieldRoleEffect(state, u, move.type);
+    }
 
     // 傷害
     const used = move, drawn = drawMove(state, u, move, action);
@@ -2697,12 +2710,9 @@
     if (kind === 'sync') {
       const first = !u.firstSyncDone;
       state.syncCount++;
-      // 先回到起始倒數、加氣魄，再處理「使出拍組招式後」的效果（例如首次拍組招式後計數加速）
-      state.syncCd = cfg.syncCdStart;
-      delete state.syncCdUpTo;
+      // 先加氣魄，再處理「使出拍組招式後」的效果（例如首次拍組招式後計數加速）
       state.syncBuff += 1;
-      note(state, `拍組倒數回到 ${cfg.syncCdStart}，氣魄 → ${state.syncBuff}`);
-      if (syncZone) fireZoneTriggers(state, u, move.type);
+      note(state, `氣魄 → ${state.syncBuff}`);
       if (first) applyEffects(state, u, move.afterSync, ctx);
       fire(state, u, 'afterSync', { ...ctx, notFirst: !first });
       // 用拍組招式超級進化之後，自己「上場時」的效果再發揮一次（「首次上場時」的不會，除非標了 refireOnMega），在拍組倒數重設之後。
@@ -3130,8 +3140,7 @@
       state.field.zone = { type, ex, until: state.t + duration };
       note(state, `${src}${ex ? 'ＥＸ' : ''}${TYPE_ZH[type]}領域（${bonus ? '延長 ' + bonus + ' 秒' : secText(duration)}）`);
     }
-    if (!bonus) fireZoneTriggers(state, actor, type);
-    return true;
+    fireZoneTriggers(state, actor, type);
   }
 
   function fireZoneTriggers(state, actor, zoneType) {
@@ -3160,7 +3169,7 @@
         fireAll(state, 'teamSetTerrain', ctx);
       }
     } else {
-      return setZone(state, u, type, false, src, bonus);
+      setZone(state, u, type, false, src, bonus);
     }
   }
 
