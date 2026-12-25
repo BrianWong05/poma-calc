@@ -129,11 +129,11 @@
         "acc": 0,
         "gauge": 0,
         "uses": 2,
-        "target": "allyAll",
+        "target": "ally1",
         "onUse": [
           {
             "op": "healMaxHp",
-            "who": "allies",
+            "who": "allyTarget",
             "percent": 40
           }
         ]

@@ -644,6 +644,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -725,7 +726,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,

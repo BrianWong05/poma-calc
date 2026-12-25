@@ -10509,7 +10509,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -25450,7 +25451,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -26453,7 +26455,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -27978,7 +27981,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -33694,7 +33698,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -45458,6 +45463,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -45539,7 +45545,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -50283,11 +50290,11 @@
         "acc": 0,
         "gauge": 0,
         "uses": 2,
-        "target": "allyAll",
+        "target": "ally1",
         "onUse": [
           {
             "op": "healMaxHp",
-            "who": "allies",
+            "who": "allyTarget",
             "percent": 40
           }
         ]
@@ -52050,6 +52057,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -56593,7 +56601,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -62036,6 +62045,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -65827,7 +65837,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -85798,7 +85809,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -88759,6 +88771,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -92787,7 +92800,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -94499,7 +94513,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -102827,7 +102842,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -115584,7 +115600,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -136986,7 +137003,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -162022,7 +162040,8 @@
         "effect": {
           "id": null,
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -163465,7 +163484,8 @@
         "effect": {
           "id": null,
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,
@@ -195181,7 +195201,7 @@
           },
           {
             "op": "rebuff",
-            "who": "opps",
+            "who": "hitTargets",
             "type": "grass",
             "n": -1
           },
@@ -196193,7 +196213,7 @@
       "Trainer 表沒有超覺醒，沒有 EX 體系欄位；Trainer 表沒有 verbose 名稱，名稱取 trainer_name。",
       "「神奧的鬥志」減輕我方全體受到物理招式攻擊時的傷害（含神奧標籤加成）只影響我方受傷，未模擬。",
       "「洗翠流動的時間」：首次上場和使出拍組招式後把天氣變成日照強烈（weather sunny）；日照強烈時招式威力提升 +50% 依通用規則階級 × 10%。光合作用的回復量依天氣不同，用 healMaxHp 加天氣條件表示。",
-      "飛葉快刀・銳刃是對手全體的攻擊：降低防禦和草屬性抵抗套用在全體對手；日照強烈時再降低防禦 1 階段以 if: sunny 表示。",
+      "飛葉快刀・銳刃是對手全體的攻擊：降低防禦和草屬性抵抗套用在打中的對手；日照強烈時再降低防禦 1 階段以 if: sunny 表示。",
       "石盤「晴天時攻擊招式威力↓２」「首次拍組招式後下次傷害防禦」只影響受到的傷害，「ＨＰ回復招式回復量增加１」只影響 HP，皆未編碼。",
       "石盤「依對手防禦降幅威力↑」依官方效果資料 13013801，招式每階 +5%、最多 +30%。「依攻擊升幅拍組招式↑」依官方效果資料 16010601 逐階計算。",
       "石盤「晴天時拍組招式威力提升５」+50%、「擊中要害時威力提升２」+20%、「晴天時寶可夢招式及拍組招式↑Ｇ３」+30%，以及專屬幸運技能「晴天時拍組招式威力提升４」+40%，都依通用規則階級 × 10%。",
@@ -216052,6 +216072,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -220826,7 +220847,9 @@
         "effect": {
           "triggers": [
             {
-              "on": "firstPinch",
+              "on": "hpDrop",
+              "if": { "k": "and", "of": ["pinch", "selfStatDown"] },
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "clearDrops",
@@ -220835,7 +220858,7 @@
               ]
             }
           ],
-          "notes": "「陷入危機時（對戰中僅會發揮１次）」以 firstPinch 觸發。沒抽中時之後再陷入危機是否重抽沒有資料，引擎只在第一次陷入危機時判定一次。"
+          "notes": "官方效果資料 18080204 除了危機和 50%，還要自己有被降低的能力，沒有的話不算用掉（18080209「至多一次９」沒有這個條件），所以用 hpDrop 加 firstForTrigger，不用 firstPinch。已經在危機中、再扣 HP 時也會判定是推測。沒抽中也算用掉是引擎的簡化：說明只寫「僅會發揮１次」，遊戲裡可能還會再抽。"
         },
         "encoded": true,
         "desc": "在陷入危機時，有５０％的機率會讓自己被降低的能力回到初始狀態。此效果在對戰中僅會發揮１次。"
@@ -237500,11 +237523,12 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
           ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來（劇毒以 poison 一併擋下）。"
+          "notes": "對手的招式或被動造成這個效果時會擋下來。"
         },
         "encoded": true,
         "desc": "不會陷入異常狀態。"
@@ -237619,7 +237643,7 @@
       "綻放溫柔光輝之時光咆哮的「當領域為龍之領域時，威力會提高」遊戲資料沒有倍率數字，依通用規則（是／否條件 ×2）編碼。",
       "「龍之領域時威力提升２／拍組招式威力提升４」「特攻提升時威力提升１／拍組招式威力提升２」依官方效果資料（+20%、+40%、+10%、+20%）；「龍之領域時間延長３」依延長 N×10 秒編為 30 秒；「龍之領域時招式計量槽加速２」依引擎既有 gaugeAccel 規則。文字只寫「招式」的威力提升編成 scope move（含同步招式、不含拍組招式與極巨化招式），這是推測。「依速度升幅拍組招式↑」依官方效果資料 16010501 逐階計算。",
       "石盤有機率的效果（時光咆哮：招式後招式計量槽增加４ 50%、招式後計數加速１ 20%、攻擊時特防下降４ 50%、訓練家出招後下次效果絕佳威力提升４ 50%、各招式的招式次數回復 30%、龍之祈願：招式後招式計量槽增加３ 40%）依「有機率的追加效果」設定決定當作沒發生（預設）或發生。「攻擊時特攻下降９」說明沒有機率，編成命中時 100% 降低；對手的特防和特攻不影響我方輸出。",
-      "石盤未編碼的格子：沙暴無效（只影響我方受到的傷害）；解除異常狀態編為 cureFirst、異常無效編為 immune（睡眠、麻痺、中毒、灼傷、冰凍）、特攻下降無效編為 statImmune。",
+      "石盤未編碼的格子：沙暴無效（只影響我方受到的傷害）；解除異常狀態編為 cureFirst、異常無效編為 immune（睡眠、麻痺、中毒、劇毒、灼傷、冰凍）、特攻下降無效編為 statImmune。",
       "專屬幸運技能：PotentialItem 以 trainerId 查得兩種——專用的塔潛能餅乾１（PotentialLot 707006 三選一：擊中要害時威力提升３、效果絕佳時拍組招式威力提升５、首次上場時賦予拍組招式增強５）和專用的塔潛能餅乾２（PotentialLot 808007，只有一個「開始流動的時光」）。「開始流動的時光」的「首次使出拍組招式時，會將領域變成龍之領域」遊戲裡在拍組招式打出去之前設定，引擎的 afterSync 在拍組招式之後才設定，但首次上場時已先設定過龍之領域。",
       "沒有超級進化、極巨化、太晶化或拍組招式後形態轉換。"
     ]
@@ -270433,7 +270457,8 @@
         "id": 17064601,
         "name": "賦予對手中毒時賦予劇毒",
         "desc": "除了特定情況之外，當我方讓對手陷入中毒狀態時，會變成讓對手陷入劇毒狀態。",
-        "notes": "我方讓對手陷入中毒時變成劇毒：已直接把垃圾射擊的中毒、超極巨臭氣沖天的中毒編成劇毒（toxic）。"
+        "poisonToToxic": true,
+        "notes": "我方讓對手陷入中毒時變成劇毒：自己的垃圾射擊、超極巨臭氣沖天直接編成劇毒（toxic），隊友造成的中毒由 poisonToToxic 改成劇毒。"
       }
     ],
     "saPassive": {
@@ -444429,6 +444454,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -454405,6 +454431,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"
@@ -493399,6 +493426,7 @@
         "immune": [
           "paralysis",
           "poison",
+          "toxic",
           "burn",
           "sleep",
           "freeze"

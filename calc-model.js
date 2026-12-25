@@ -161,8 +161,8 @@
     applyStates(u, overrides, () => ({ until: Infinity, acts: st.cfg.restrainedActs }));
   }
 
-  // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁每次行動前計量槽都是滿的，只講計量槽增減的那幾行不列（隨機抽到什麼還是要列）；「模擬」的說法換掉
-  const plain = list => (list || []).filter(t => !/計量槽/.test(t.replace(/^［[^］]*］/, '')) || /隨機抽選，/.test(t))
+  // 引擎和拍組資料裡的說明是寫給對戰模擬器的：這一頁每次行動前計量槽都是滿的，只講計量槽增減的那幾行不列（隨機抽到什麼、講的是「招式計量槽填充」這一招的還是要列）；「模擬」的說法換掉
+  const plain = list => (list || []).filter(t => !/計量槽(?!填充)/.test(t.replace(/^［[^］]*］/, '')) || /隨機抽選，/.test(t))
     .map(t => t.replace(/模擬當作/g, '這裡當作').replace(/未模擬/g, '這裡不算'));
   // 命中率、要害機率寫在「沒命中」「擊中要害」旁邊（step.acc、hits[pos].pCrit），不另外列成注意事項；文字照 engine.js 的 res.warn
   const ODDS = /^命中率約 [\d–]+%|^對.+的要害機率 \d+%/;

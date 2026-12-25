@@ -941,6 +941,12 @@ t('傷藥：選定的隊友回復後，下一筆的 HP 和看 HP 的威力跟著
   assert.ok(healed.dmg > low.dmg, `${low.dmg} → ${healed.dmg}`);   // 威力隨ＨＰ提升５：不到 34% 沒有，超過 50% 加一半
 });
 
+t('招式的名字裡有「計量槽」的不是計量槽增減：「招式計量槽填充」的使用次數回復要列出來', () => {
+  const shown = (id, cell, actions) => soloRun(id, actions, { team: [{ pairId: id, level: 200, moveLevel: 5, grid: [cell] }, null, null] }).steps.map(s => s.events.filter(x => x.includes('計量槽')));
+  // 美極套裝丹瑜：用過一次（計量槽 +3 照舊不列），首次拍組招式後回復
+  assert.deepStrictEqual(shown('10356100000', 1035610047, [{ slot: 0, key: 'm19100' }, { slot: 0, key: 'sync' }]), [[], ['［首次拍組招式後訓練家招式次數回復１］招式計量槽填充的使用次數回復 1']]);
+});
+
 const NESSA = '10249400000', MELOETTA = '10101900000';
 t('手動換型態：露璃娜（2021冬季）可以開場就是解凍頭，或某一筆之前才變；使出冰雹變回結凍頭', () => {
   const hail = { slot: 0, key: 'm258' }, powder = { slot: 0, key: 'm181' }, run = (acts, allies) => soloRun(NESSA, acts, { rules: [], allies });
@@ -1069,9 +1075,9 @@ t('威力看下次拍組招式增強的招式（powerBySyncBoost）：皮拿 完
 });
 
 // 開場 HP：ids 依序放在三格，allies 是開場設定
-const openHp = (ids, allies, grids = {}) => M.run(ctx({
+const openHp = (ids, allies, grids = {}, over) => M.run(ctx({
   pairs: Object.fromEntries(ids.map(id => [id, require('../data/pairs/' + id + '.js')])), rules: [],
-  team: ids.map(pairId => ({ pairId, level: 200, moveLevel: 5, grid: grids[pairId] || [] })), allies, actions: [],
+  team: ids.map(pairId => ({ pairId, level: 200, moveLevel: 5, grid: grids[pairId] || [] })), allies, actions: [], ...over,
 }));
 
 t('開場 HP：首次危機的回復算在內，勾「開場前已觸發」就照輸入的 HP', () => {
@@ -1095,6 +1101,10 @@ t('開場 HP：三組一次設定，回復全體的被動和拍組的順序無�
   assert.deepStrictEqual(hp([SELENE, ARVEN], [{ hpPct: 10 }, { hpPct: 40 }]), [90, 90]);
   assert.deepStrictEqual(hp([ARVEN, LANCE], [{ hpPct: 40 }, { hpPct: 35 }], lance), [90, 100]);
   assert.deepStrictEqual(hp([LANCE, ARVEN], [{ hpPct: 35 }, { hpPct: 40 }], lance), [100, 90]);
+  // 看「危機」的 hpDrop 也一樣：弗拉達利＆伊裴爾塔爾的「危機時解除能力下降至多一次４」
+  const LYSANDRE = '10196000000', tile = require('../data/pairs/' + LYSANDRE + '.js').grid.find(c => c.name === '危機時解除能力下降至多一次４').cell;
+  const spa = ids => openHp(ids, ids.map(id => id === ARVEN ? { hpPct: 40 } : { hpPct: 30, spa: -2 }), { [LYSANDRE]: [tile] }, { config: { chanceAssume: 'apply' } }).units[ids.indexOf(LYSANDRE)].stages.spa;
+  assert.deepStrictEqual([spa([ARVEN, LYSANDRE]), spa([LYSANDRE, ARVEN])], [0, 0]);
 });
 
 t('開場 HP：彼特（競技服）和阿渡（快龍）的回復也能勾掉，之後的行動照輸入的 HP', () => {
