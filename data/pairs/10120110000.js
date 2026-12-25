@@ -830,7 +830,8 @@
         "name": "中毒無效",
         "effect": {
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,

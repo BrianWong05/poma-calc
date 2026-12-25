@@ -5504,7 +5504,7 @@ function healTeam(id, { hp = 10, ...opts } = {}) {
 const hpOf = st => st.units.map(u => u.hpPct);
 
 t('傷藥類招式：選定的隊友或我方全體回復說明寫的比例，最多回到滿血', () => {
-  for (const [id, moveId, n] of [['10019100000', 19000, 40], ['10187000000', 18500, 20], ['10206000000', 12060, 100]]) {
+  for (const [id, moveId, n] of [['10019100000', 19000, 40], ['10132900000', 19000, 40], ['10187000000', 18500, 20], ['10206000000', 12060, 100]]) {
     const st = healTeam(id);
     const r = trainerMove(st, moveId, 1);
     assert.deepStrictEqual(hpOf(st), [10, Math.min(100, 10 + n), 10], id);
@@ -5513,7 +5513,7 @@ t('傷藥類招式：選定的隊友或我方全體回復說明寫的比例，�
   const better = healTeam('10160400000');   // 好傷藥耗計量槽，算寶可夢招式
   E.act(better, { slot: 0, kind: 'move', moveId: 19002, target: 'center', allyTarget: 2 });
   assert.deepStrictEqual(hpOf(better), [10, 10, 70]);
-  for (const [id, moveId, n] of [['10011000001', 19001, 20], ['10132900000', 19000, 40], ['10162900000', 11627, 40]]) {
+  for (const [id, moveId, n] of [['10011000001', 19001, 20], ['10162900000', 11627, 40]]) {
     const st = healTeam(id, { hp: 70 });
     const r = trainerMove(st, moveId);
     assert.deepStrictEqual(hpOf(st), Array(3).fill(Math.min(100, 70 + n)), id);
@@ -5833,6 +5833,16 @@ t('說明寫不會陷入異常／妨害狀態的被動：對象、條件、狀�
   });
   assert.ok(seen.self >= 400 && seen.team >= 28 && seen.cond >= 73, JSON.stringify(seen));
 });
+t('不會陷入中毒的資料，中毒和劇毒兩個都要寫', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  const walk = (o, pair) => {
+    if (!o || typeof o !== 'object') return;
+    for (const list of [o.immune, o.teamImmune]) if (list?.includes('poison') !== list?.includes('toxic')) bad.push(`${pair} ${list}`);
+    Object.values(o).forEach(x => walk(x, pair));
+  };
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) walk(require(path.join(dir, f)), f);
+  assert.deepStrictEqual(bad, []);
+});
 t('說明寫能力不會降低的被動：對象、條件、能力都照說明文字，條件不成立就照常降低', () => {
   const seven = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];   // 擊中要害率不算在「所有的能力」裡驗
   const seen = checkGuards({
@@ -5909,6 +5919,20 @@ t('越橘：點了「惡顏領域時全種類↓無效」，惡顏領域時出�
 });
 
 const movesOf = p => [...p.moves, ...(p.learnable || []), ...(p.formMoves || []), p.teraMove, p.sync, p.max].filter(Boolean);
+
+t('給選定隊友的效果（allyTarget）：招式的目標要寫我方 1 位（ally1），計算頁才會問給誰', () => {
+  const bad = [];
+  let n = 0;
+  for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
+    for (const m of movesOf(realPair(f.slice(0, -3)))) {
+      if (!JSON.stringify([m.onUse, m.onHit]).includes('"who":"allyTarget"')) continue;
+      n++;
+      if (m.target !== 'ally1') bad.push(`${f} ${m.name}：${m.target}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+  assert.ok(n > 100, String(n));
+});
 
 // ── 綁定一招的「招式成功時」 ──
 t('綁定一招的觸發：訓練家招式和道具用 afterTrainer，寶可夢招式用 afterMove，用錯就永遠不會發動', () => {
@@ -6513,6 +6537,23 @@ t('解除能力下降的石盤：招式後、拍組招式後、首次陷入危�
     ['10247000000', '拍組招式後解除能力下降３', sync, true],
     ['10247000000', '危機時解除能力下降至多一次９', pinch],
   ]) assert.deepStrictEqual([run(id, null, use), run(id, cell, use), run(id, cell, use, 'skip')], [-2, 0, chance ? -2 : 0], `${id} ${cell}`);
+});
+
+t('「危機時解除能力下降至多一次４」（弗拉達利＆伊裴爾塔爾）：這時沒有被降低的能力就不算用掉，在危機中再扣 HP 時才發動（推測）；「至多一次９」（丹帝＆噴火龍）官方沒有這個條件，第一次陷入危機就用掉', () => {
+  // steps：[HP 降到多少, 這時的能力階段]；回傳這些能力之後的階段
+  const run = (id, name, steps, rolls) => {
+    const st = squad([id, '10090000000'], { grid: cellsOf(id, name) }), me = st.units[0];
+    st.cfg.chanceAssume = rolls ? 'roll' : 'apply';
+    if (rolls) st.rng = () => rolls.shift();
+    return steps.map(([hp, stages = {}]) => { setStages(me, 0); Object.assign(me.stages, stages); E.setAllyHp(st, me, hp); return Object.keys(stages).map(k => me.stages[k]).join(); });
+  };
+  const YVELTAL = ['10196000000', '危機時解除能力下降至多一次４'], down = { atk: -2 }, steps = [[60, down], [30], [25, { atk: 2 }], [20, down], [10, down]];
+  assert.deepStrictEqual([run(...YVELTAL, steps), run('10247000000', '危機時解除能力下降至多一次９', steps)], [['-2', '', '2', '0', '-2'], ['-2', '', '2', '-2', '-2']]);
+  for (const stat of ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva']) assert.deepStrictEqual(run(...YVELTAL, [[20, { [stat]: -1 }]]), ['0'], stat);   // 只有一種被降低也算
+  assert.deepStrictEqual(run(...YVELTAL, [[34, down], [33, { atk: 2, def: -1, spd: -1 }]]), ['-2', '2,0,0']);   // 危機是三分之一以下；提高的能力留著
+  // 沒抽中也算用掉（引擎的簡化）：第二次不再擲骰
+  const rolls = [0.9, 0.1];
+  assert.deepStrictEqual([run(...YVELTAL, [[30, down], [20, down]], rolls), rolls], [['-2', '-2'], [0.1]]);
 });
 
 // ── 開放條件看自己的 HP ──
@@ -7846,6 +7887,26 @@ t('沒命中但效果寫的是對手全體（使出時就發動）：能力下�
   const st = battle(testPair(mv)), r = E.act(st, { slot: 0, kind: 'move', moveId: 3, target: 'center', miss: true });
   assert.deepStrictEqual(['對手特防-1', ...NO_FOE_LOG.slice(1)].filter(x => !r.events.includes(x)), [], r.events.join('／'));
   assert.deepStrictEqual([st.enemies.center.stages.spd, st.enemies.center.rebuff.fighting, st.enemies.center.brk.phys > 0], [-1, -1, true]);
+});
+
+t('攻擊招式的追加效果：說明寫「對手全體」的才給場上全部的對手，其他的只給打中的對手（飛葉快刀・銳刃沒命中時，只有無法閃避的對手被降低）', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
+  const walk = (o, pair) => {
+    if (!o || typeof o !== 'object') return;
+    if (['phys', 'spec'].includes(o.cat) && typeof o.desc === 'string' && /"who":"opps"/.test(JSON.stringify([o.onHit, o.onUse])) && !o.desc.includes('對手全體')) bad.push(`${pair} ${o.name}`);
+    Object.values(o).forEach(x => walk(x, pair));
+  };
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) { const p = require(path.join(dir, f)); walk(p, p.short); }
+  assert.deepStrictEqual(bad, []);
+  const run = (miss, ...sure) => {
+    const st = tough(fxBattle('10284000000'));
+    st.units[0].open[6019] = true;
+    for (const p of sure) st.enemies[p].states.noEvade = { until: Infinity, acts: Infinity };
+    E.act(st, { slot: 0, kind: 'move', moveId: 6019, target: 'center', miss });
+    return FOES.map(p => [st.enemies[p].stages.def || 0, st.enemies[p].rebuff.grass || 0]);
+  };
+  // 自己的被動讓天氣變成日照強烈：防禦共 −2
+  assert.deepStrictEqual([run(false), run(true), run(true, FOES[0])], [Array(3).fill([-2, -1]), Array(3).fill([0, 0]), [[-2, -1], [0, 0], [0, 0]]]);
 });
 
 t('鎮星「帶有劇毒的爪子」：寫的是使出變化招式時，劇毒沒命中也降低對手全體特防', () => {
@@ -10435,6 +10496,18 @@ t('赤紅的鬥焰：場地變成電氣場地時延長 50 秒，其他場地不�
   assert.deepStrictEqual(setTerrain('grass'), ['grass', 0]);
 });
 
+t('對手把場地變成電氣場地（馬志士中央的雷丘）：場上的我方拍組「場地變成電氣場地的瞬間在場上時」照樣延長；倒下的不算，延長別種場地的不算', () => {
+  const extra = (ids, fainted = []) => {
+    const st = reflectTeam('surge', ids);
+    E.faintAllies(st, fainted);
+    const from = st.t;
+    E.act(st, { kind: 'foe', foe: 'center', slot: 1, all: false, move: gymMove('surge', 'center', '電氣場地') });
+    return [st.field.terrain.type, st.field.terrain.until - from - st.cfg.fieldSec];
+  };
+  const RED = '10000100000', ACEROLA = '10007100000', others = ['10250800000', '10090000000'];   // 美極套裝赤紅（異裝）延長電氣場地 50 秒，美極套裝阿塞蘿拉延長的是青草場地
+  assert.deepStrictEqual([extra([RED, ...others]), extra([RED, ...others], [0]), extra([ACEROLA, ...others])], [['electric', 50], ['electric', 0], ['electric', 0]]);
+});
+
 t('依單一能力升幅／降幅的拍組招式加成：12 種技能都用官方逐階倍率（+17%、33%、50%、67%、84%、100%）', () => {
   // PassiveSkillElement 16010501、16010601、16010701、16011301、16011501、16011601、16012201、16012801、16013601、16013801、16013901、16014401
   const TABLE = [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], own = stat => ({ stat, target: undefined }), foe = stat => ({ stat, target: 'enemy' });
@@ -12190,6 +12263,26 @@ t('說明寫幾個機率，資料最多就擲幾次骰：同一個機率的效�
   for (const x of Object.values(E.LUCKY)) check('幸運技能', x);
   assert.deepStrictEqual(bad, []);
   assert.deepStrictEqual([...shared].sort(), ['招式後賦予物理／特殊增強(１)２', '攻擊時７種能力下降4', '攻擊麻痺中的對手時5種能力下降1', '沙暴時寶可夢出招後防禦特防提升１', '原始之力', '訓練家出招後防禦特防提升２'].sort());
+});
+
+t('「當我方讓對手陷入中毒狀態時，會變成讓對手陷入劇毒狀態」（奧利薇）：隊友造成的也算，其他異常狀態照舊；沒上場、倒下了就還是中毒', () => {
+  const OLEANA = '10263000000', GEETA = '10295000000', BALL_GUY = '10282000000', KLARA = '10272000000';
+  const status = st => FOES.map(p => Object.keys(st.enemies[p].status).join());
+  const cast = (ids, moveId, setup) => { const st = squad(ids); st.cfg.chanceAssume = 'apply'; setup?.(st); const r = useFull(st, moveId); return [status(st), r.events.filter(x => /^對手(中毒|劇毒)/.test(x)).join()]; };
+  // 也慈的晶光轉轉一定讓打中的對手全部中毒
+  assert.deepStrictEqual(cast([GEETA, OLEANA], 866), [Array(3).fill('toxic'), '對手劇毒']);
+  for (const [ids, setup] of [[[GEETA]], [[GEETA, OLEANA], st => E.faintAllies(st, [1])]]) assert.deepStrictEqual(cast(ids, 866, setup), [Array(3).fill('poison'), '對手中毒']);
+  // 只給目標、有機率的也算：克拉拉的污泥炸彈
+  assert.deepStrictEqual([cast([KLARA], 188), cast([KLARA, OLEANA], 188)], [[['', 'poison', ''], '對手中毒'], [['', 'toxic', ''], '對手劇毒']]);
+  // 不會陷入劇毒的、已經有異常狀態的照舊
+  assert.deepStrictEqual(cast([GEETA, OLEANA], 866, st => { st.enemies.left.statusImmune = new Set(['poison', 'toxic']); inflict('burn')(st); })[0], ['', 'burn', 'toxic']);
+  // 阿球的被動隨機抽一種：抽到中毒也變成劇毒，抽到麻痺不變
+  const hit = rng => { const st = squad([BALL_GUY, OLEANA]); st.cfg.randomAssume = 'roll'; st.rng = () => rng; E.act(st, foeHit({ slot: 0 })); return status(st)[0]; };
+  assert.deepStrictEqual([hit(0), hit(0.5)], ['toxic', 'paralysis']);
+  // 「同步」（卡露妮）讓對手陷入相同的狀態：中毒還是中毒（推測，沒有資料）
+  const sync = reflectTeam('erika', ['10158000000', OLEANA]);
+  E.act(sync, { kind: 'foe', foe: 'right', slot: 0, move: gymMove('erika', 'right', '污泥波') });
+  assert.deepStrictEqual([sync.units[0].status, sync.enemies.right.status].map(s => Object.keys(s).join()), ['poison', 'poison']);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

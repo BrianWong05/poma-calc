@@ -1395,6 +1395,8 @@
             if (text) note(state, `${src}${text}`);
             break;
           }
+          // 「當我方讓對手陷入中毒狀態時，會變成讓對手陷入劇毒狀態」（奧利薇）：隊友造成的也算
+          if (ef.kind === 'poison' && state.units.some(u => alive(u) && u.passives.some(p => p.poisonToToxic))) ef = { ...ef, kind: 'toxic' };
           // 擲骰時每個對手各擲一次；「有Ｎ％的機率會讓對手全體…」（opps）只寫一個機率，只擲一次，其他對手照同一個結果
           const rollEach = chance < 1 && state.cfg.chanceAssume === 'roll';
           if (chance < 1 && !rollEach && state.cfg.chanceAssume !== 'apply') { note(state, `${src}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，假設沒有發生`); break; }
@@ -1575,9 +1577,8 @@
     const tgt = ctx.targetEnemy;
     switch (c.k) {
       case 'hpReduced': return unit.hpPct < 100;
-      case 'pinch': return unit.hpPct <= PINCH_HP_PCT;
       // 看觸發當下的 HP（ctx.hpPct：剛降到的、或使出招式時的），同一次已經回復的不算
-      case 'hpAtMost': return (ctx.actor === unit && ctx.hpPct !== undefined ? ctx.hpPct : unit.hpPct) <= c.n;
+      case 'pinch': case 'hpAtMost': return (ctx.actor === unit && ctx.hpPct !== undefined ? ctx.hpPct : unit.hpPct) <= (c.k === 'pinch' ? PINCH_HP_PCT : c.n);
       case 'hpAtLeastHalf': return unit.hpPct >= 50;
       case 'hpAtLeast': return unit.hpPct >= c.n;
       case 'targetHpHalf': return !!tgt && foeHpPct(tgt) <= 50;
@@ -1653,6 +1654,7 @@
       case 'foeMoveCat': return ctx.foeMoveCat === c.cat;   // 「若受到物理招式攻擊」：受到的對手招式是物理／特殊（onGuard、受到攻擊時的觸發）
       case 'teamMega': return state.units.some(u => u?.mega);
       case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
+      case 'selfStatDown': return STAT_KEYS.some(k => unit.stages[k] < 0);   // 自己有被降低的能力
       case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
       case 'statUpTotal': return STATS_WITH_CRIT.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」：擊中要害率也算（遊戲裡看過）
       case 'firstUse': return !ctx.notFirst;
@@ -2953,7 +2955,7 @@
         for (const o of Object.values(state.enemies)) if (!o.ko) o.stages[fx.stat] = clamp((o.stages[fx.stat] || 0) + fx.n, -6, 6);
         out.push(`對手全體${STAT_ZH[fx.stat]}+${fx.n}`);
       } else if (fx.who === 'field') {
-        const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec, byEnemy: true });
+        const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec + fieldExt(state, 'terrain', fx.terrain), byEnemy: true });
         out.push(message || `${TYPE_ZH[fx.terrain]}場地`);
       } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(r); }
     }

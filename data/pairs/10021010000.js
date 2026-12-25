@@ -1375,6 +1375,7 @@
           "immune": [
             "paralysis",
             "poison",
+            "toxic",
             "burn",
             "sleep",
             "freeze"

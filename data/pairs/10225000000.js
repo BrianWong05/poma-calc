@@ -365,7 +365,8 @@
         "effect": {
           "id": null,
           "immune": [
-            "poison"
+            "poison",
+            "toxic"
           ]
         },
         "encoded": true,

@@ -803,7 +803,9 @@
         "effect": {
           "triggers": [
             {
-              "on": "firstPinch",
+              "on": "hpDrop",
+              "if": { "k": "and", "of": ["pinch", "selfStatDown"] },
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "clearDrops",
@@ -812,7 +814,7 @@
               ]
             }
           ],
-          "notes": "「陷入危機時（對戰中僅會發揮１次）」以 firstPinch 觸發。沒抽中時之後再陷入危機是否重抽沒有資料，引擎只在第一次陷入危機時判定一次。"
+          "notes": "官方效果資料 18080204 除了危機和 50%，還要自己有被降低的能力，沒有的話不算用掉（18080209「至多一次９」沒有這個條件），所以用 hpDrop 加 firstForTrigger，不用 firstPinch。已經在危機中、再扣 HP 時也會判定是推測。沒抽中也算用掉是引擎的簡化：說明只寫「僅會發揮１次」，遊戲裡可能還會再抽。"
         },
         "encoded": true,
         "desc": "在陷入危機時，有５０％的機率會讓自己被降低的能力回到初始狀態。此效果在對戰中僅會發揮１次。"
