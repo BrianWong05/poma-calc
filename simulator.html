@@ -410,6 +410,7 @@ function selectGymStage(key) {
     S.calc.ov = {};
   }
   S.leader = key;
+  S.round = Math.min(S.round, gyms.forLeader(key).rounds.length);
   S.ruleSet = 0;
   S.enemyStart = blankStart();
   update();
@@ -426,6 +427,7 @@ function renderTop() {
       h('b', null, l.name), G.preview ? null : h('small', null, h('span', { class: 'dot', style: `background:${TYPE_COLOR[l.weakKey]}` }), '弱' + l.weak)));
   }
   const r = G.rounds[S.round - 1];
+  $('round').max = G.rounds.length;
   $('round').value = S.round;
   $('roundName').textContent = `${r.stage}・${r.tier}`;
   $('roundMeta').textContent = `基本分數 ${r.score}｜中央 HP ${fmt(r.center.hp)}｜左右各 ${fmt(r.side.hp)}`;
@@ -440,7 +442,7 @@ function renderTop() {
   const l = leaderOf();
   const sets = l.rules[S.round - 1] || [];
   if (G.ruleOptions) {
-    if (extra) R.append(h('span', { class: 'muted' }, G.ruleHint),
+    if (extra) R.append(h('span', { class: 'muted' }, G.ruleHint(S)),
       h('div', { class: 'rules', role: 'group', 'aria-label': '額外對戰特殊規則' },
         G.ruleOptions.map(([i, text]) => h('button', { type: 'button', class: i === S.ruleSet ? 'btn primary' : 'btn',
           'aria-pressed': String(i === S.ruleSet), onclick: () => { S.ruleSet = i; update(); } }, text))));

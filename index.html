@@ -1107,7 +1107,7 @@ function battleLabels(d) {
   const G = gyms.forLeader(d.leader);
   const ticket = d.round >= 4 && G.tickets.find(t => Number(t.n) === Number(d.tickets));
   return [MODE_ZH.gym, G.label, G.leaders.find(l => l.key === d.leader)?.name, G.rounds.find(r => r.n === d.round)?.stage,
-    G.ruleOptions && d.round >= 4 && (d.rules ? '自訂規則' : G.ruleOptions[d.ruleSet]?.[1]),
+    G.ruleOptions && d.round >= 4 && (d.rules ? '自訂規則' : G.ruleName(d)),
     ticket ? `${ticket.n} 張券・氣魄 +${ticket.buff}` : null].filter(Boolean);
 }
 // 幸運技能的名稱。沒有的、舊存檔選過但選單已經拿掉的（引擎也當作沒有），都是空字串
@@ -1456,6 +1456,7 @@ function seModePick() {
 }
 function selectGymStage(key) {
   S.leader = key;
+  S.round = Math.min(S.round, gyms.forLeader(key).rounds.length);
   S.ruleSet = 0;
   S.rules = null;
   S.foes = blankFoes();
@@ -2656,7 +2657,7 @@ function damageChart(R) {
 function planSettings(d, result) {
   const G = gyms.forLeader(d.leader);
   const battle = d.mode === 'gym' ? { period: G.label, leader: G.leaders.find(l => l.key === d.leader)?.name, round: d.round,
-    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: G.ruleOptions?.[d.ruleSet]?.[1] ?? d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
+    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: G.ruleName?.(d) ?? d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
     : d.mode === 'challenge' ? { ...d.challenge, ...(d.challenge.seRule && { seMode: d.seMode }) } : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
     : { stage: M.SPARRING[d.sparring.stage]?.trainer };
   const config = { ...d.config, ...luckCfg(d.config), damageRoll: damageMode(d) };
@@ -3020,7 +3021,7 @@ function draw(failed) {
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : [
         G.note && h('p', { class: 'sec-note' }, G.dates + '・' + G.note),
         G.ruleOptions && S.round >= 4 && [
-          h('p', { class: 'sec-note' }, G.ruleHint),
+          h('p', { class: 'sec-note' }, G.ruleHint(S)),
           h('div', { class: 'rules', role: 'group', 'aria-label': '額外對戰特殊規則' },
             G.ruleOptions.map(([i, text]) => {
               const active = !S.rules && S.ruleSet === i;
