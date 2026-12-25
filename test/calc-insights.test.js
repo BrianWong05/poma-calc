@@ -37,7 +37,18 @@ test('action differences keep A and B order and distinguish zero from missing', 
   ]);
 });
 
-const { hitRangeStats, compareActions } = require('../calc-insights');
+const { hitRangeStats, allKoChance, compareActions } = require('../calc-insights');
+test('all targets must independently reach their HP thresholds for the same strike count', () => {
+  const hit = { per: [9, 10], counts: [2, 2], hp: 20 };
+  assert.equal(allKoChance([hit, hit, hit]), 1 / 64);
+  const variable = { ...hit, counts: [2, 3] };
+  assert.equal(allKoChance([variable, variable]), (1 / 16 + 1) / 2);
+  assert.equal(allKoChance([hit, { hp: 30, zero: '沒命中' }]), 0);
+  assert.equal(allKoChance([{ hp: 30, zero: '規則：物理攻擊傷害０' }, hit]), 0);
+  assert.equal(allKoChance([hit, { hp: Infinity, zero: '沒命中' }]), null);
+  assert.equal(allKoChance([hit, { ...hit, hp: Infinity }]), null);
+  assert.equal(allKoChance([hit]), null);
+});
 test('KO counts ties and repeated rounded rolls and excludes infinite HP', () => {
   const hit = { per: [8, 9, 9, 10], counts: [1, 1], hp: 9 };
   assert.deepEqual(hitRangeStats(hit), { min: 8, max: 10, chance: 0.75 });
@@ -46,9 +57,24 @@ test('KO counts ties and repeated rounded rolls and excludes infinite HP', () =>
   assert.equal(hitRangeStats({ ...hit, hp: Infinity }).chance, null);
 });
 
-test('variable hit counts include both endpoints', () => {
+test('variable hit counts are equally likely, not weighted by the number of roll combinations', () => {
+  // Two hits need two tens (1/4), three always KO. Mix the two cases 50:50.
   assert.deepEqual(hitRangeStats({ per: [9, 10], counts: [2, 3], hp: 20 }),
-    { min: 18, max: 30, chance: 0.75 });
+    { min: 18, max: 30, chance: 0.625 });
+});
+
+test('five independent Water Shuriken hits: 252 of 11^5 combinations reach 1700 HP', () => {
+  const per = [309, 313, 316, 319, 323, 326, 330, 333, 337, 340, 344];
+  const hit = { per, counts: [5, 5], hp: 1700 };
+  assert.deepEqual(hitRangeStats(hit), { min: 1545, max: 1720, chance: 252 / 11 ** 5 });
+  assert.equal(hitRangeStats({ ...hit, hp: 1720 }).chance, 1 / 11 ** 5);
+  assert.equal(hitRangeStats({ ...hit, hp: 1614 }).chance, 124652 / 11 ** 5);
+});
+
+test('duplicate rolls keep their multiplicity, including different tables for successive hits', () => {
+  assert.equal(hitRangeStats({ per: [1, 2, 2], counts: [2, 2], hp: 4 }).chance, 4 / 9);
+  const strikes = [[9, 10], [18, 20], [27, 30]];
+  assert.deepEqual(hitRangeStats({ strikes, counts: [3, 3], hp: 58 }), { min: 54, max: 60, chance: 3 / 8 });
 });
 
 test('comparison keeps running totals for shorter and empty plans', () => {

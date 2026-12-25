@@ -288,7 +288,7 @@
     const seconds = Object.fromEntries(E.CONFIG_META.filter(m => m.label.includes('秒')).map(m => [m.key, m.def]));
     const st = E.createBattle({
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet, rules: ctx.rules,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), ...seconds, animOverrides: {}, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), ...seconds, animOverrides: {}, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: ctx.config?.damageRoll === 'roll' ? 'roll' : 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
     // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
     // 上限不看從模擬器帶過來的「計量槽上限」設定：這一頁看不到也改不了它
@@ -382,7 +382,7 @@
           warn: [], events: [], after: E.snapshot(st), fieldAfter: readField(st), rolled: false });
         continue;
       }
-      st.rng = E.makeRng(mixSeed(seed, a.seed ?? i));
+      E.seedRolls(st, mixSeed(seed, a.seed ?? i));
       const rolls = st.rolls;
       st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
       if (a.foe) {
@@ -406,7 +406,7 @@
         const res = E.act(st, { slot: a.slot, kind: 'faint' });
         still();
         steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
-          hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: notes(res.warn), events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: false });
+          hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: notes(res.warn), events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls });
         continue;
       }
       // 手動太晶化、超級進化、換型態要在列出招式之前：太晶化會換招式的形態，都可能改變場上狀態
