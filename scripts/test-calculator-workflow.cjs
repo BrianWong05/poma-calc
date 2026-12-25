@@ -196,6 +196,32 @@ const { pathToFileURL } = require('node:url');
       await fk('opt:orders').click();
       await p.getByText(/排除新增警告或招式不符的 1 組/).waitFor();
       assert.equal(await p.locator('.opt-row').count(), 0);
+      // 我方卡片標題的按鈕：卡片收著也能換拍組、移除；移除後就地復原，培養、開場狀態和行動都回來
+      await seed('10015900000', { team: [{ pairId: '10015900000', level: 150 }, { pairId: '10012900000' }], allies: [{ hpPct: 40 }], actions: [0, 0, 1].map((slot) => ({ slot, key: KICK, target: 'center' })) });
+      await p.evaluate(() => { S.open.ally = null; render(); });
+      await tab('我方隊伍');
+      const ally = () => p.evaluate(() => [S.team[0]?.pairId, S.team[0]?.level, S.allies[0].hpPct, S.actions.map((a) => a.key), S.open.ally]);
+      const start = await ally();
+      await fk('ally:0:remove').click();
+      assert.deepEqual(await p.evaluate(() => [S.team[0], S.team[1].pairId, S.actions.length]), [null, '10012900000', 3]);
+      assert.equal(await p.getByText(/^已移除「.+」，培養仍保留。有 2 筆行動沒有拍組。$/).count(), 1);
+      assert.equal(await fk('ally:0:remove').count(), 0);
+      await fk('undo').click();
+      assert.deepEqual(await ally(), start);
+      const swapTo = async (name) => {
+        const dialog = p.locator('.unit-top dialog[open]');
+        await fk('ally:0:swap').click();
+        await dialog.getByRole('searchbox').fill(name);
+        await dialog.locator('.pair-option:visible').first().click();
+      };
+      await swapTo('小勝');
+      assert.deepEqual(await p.evaluate(() => [PAIRS[S.team[0].pairId].name.includes('小勝'), S.open.ally, S.bench['10015900000'].level, document.activeElement.dataset.fk]), [true, null, 150, 'ally:0:swap']);
+      // 選擇視窗的「設為空位」和移除一樣能就地復原；空位的按鈕直接選拍組，換回來培養還在
+      await fk('ally:0:swap').click();
+      await click('設為空位');
+      assert.equal(await fk('undo').count(), 1);
+      await swapTo(await p.evaluate(() => PAIRS['10015900000'].name.split('＆')[1]));
+      assert.deepEqual(await p.evaluate(() => [S.team[0].pairId, S.team[0].level]), ['10015900000', 150]);
       // 套用存起來的一隊：說出有幾筆要重選
       await p.evaluate(() => {
         localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'x', name: '新隊', team: [{ pairId: '10012900000' }, null, null] }]));
@@ -290,7 +316,7 @@ const { pathToFileURL } = require('node:url');
       await level.fill('140');
       await press(p.locator('.pair-trigger').first());
       await p.waitForTimeout(100);
-      const box = p.locator('.pair-dialog').first();
+      const box = p.locator('.pair-dialog[open]');
       assert.equal(await box.isVisible(), true);
       assert.deepEqual([await total(), await stored()], [await real(), 140]);
       assert.notEqual(await total(), before);
