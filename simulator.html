@@ -59,7 +59,7 @@ button, input, select { font: inherit; color: inherit; }
 .top { position: relative; z-index: 20; background: var(--strip); border-bottom: 1px solid var(--line); }
 .top .wrap { padding-block: 8px; display: grid; gap: 8px; }
 .evt { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 5px var(--space-xs); font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
-.evt select, .rules select { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--white); padding: 4px 8px; font-size: 13px; }
+.evt select { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--white); padding: 4px 8px; font-size: 13px; }
 .rules .muted { font-size: 12.5px; }
 .leaders { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
 .leader { flex: none; width: 62px; height: 58px; border-radius: 10px; border: 2px solid transparent; background: var(--white); box-shadow: 0 1px 3px rgba(34, 49, 58, .15); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 1px; padding: 0; }
@@ -440,10 +440,12 @@ function renderTop() {
   const l = leaderOf();
   const sets = l.rules[S.round - 1] || [];
   if (G.ruleOptions) {
-    if (extra) R.append(h('select', { 'aria-label': '額外對戰特殊規則', onchange: e => { S.ruleSet = Number(e.target.value); update(); } },
-      G.ruleOptions.map(([i, text]) => h('option', { value: i, selected: i === S.ruleSet }, text))));
+    if (extra) R.append(h('span', { class: 'muted' }, G.ruleHint),
+      h('div', { class: 'rules', role: 'group', 'aria-label': '額外對戰特殊規則' },
+        G.ruleOptions.map(([i, text]) => h('button', { type: 'button', class: i === S.ruleSet ? 'btn primary' : 'btn',
+          'aria-pressed': String(i === S.ruleSet), onclick: () => { S.ruleSet = i; update(); } }, text))));
     const rules = E.rulesFor(G, l, S.round, S.ruleSet);
-    if (rules.includes('E')) R.append(h('span', { class: 'rule-chip' }, E.RULE_ZH.E));
+    if (rules.includes('E')) R.append(h('span', { class: 'rule-chip' }, G.commonRule));
     if (rules.includes('D')) R.append(h('span', { class: 'muted' }, '只影響我方承傷，試算不計入。'));
     R.append(h('span', { class: 'muted' }, G.note));
     return;

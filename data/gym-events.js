@@ -28,8 +28,10 @@
   const preview = {
     number: 6, preview: true, label: '第 6 次（預覽）', dates: '2027/02/03–02/10',
     leaders, rounds, tickets: gym5.tickets,
-    ruleOptions: choices.map((c, i) => [i, c ? E.RULE_ZH[c] : '未指定額外規則']),
-    note: '對手數值與分數暫用第 4 次，未計入館主被動與招式。各關規則待公布，可自行選擇。',
+    ruleOptions: choices.map((c, i) => [i, c ? E.RULE_ZH[c] : '不另加規則']),
+    ruleHint: '已公布三種特殊規則，各關的適用回合尚未公布。可選一項試算。',
+    commonRule: '額外對戰 4 起，只有效果絕佳的攻擊能造成傷害。',
+    note: '對手數值與分數暫用第 4 次，未計入館主被動與招式。',
   };
   const events = [preview, previous];
   const forLeader = key => events.find(g => g.leaders.some(l => l.key === key)) || previous;

@@ -23,7 +23,7 @@
 | 激鬥訓練 | 選擇期數及關卡，自動套用弱點、對手數量及特殊規則。 |
 | 帕希歐塔 | 選擇屬性塔與樓層，載入該層的對手與數值。 |
 
-第 6 次道館對戰預覽依[官方預告](https://pokemonmasters-game.com/ja-JP/announcements/Notice_8110_2W_1)提供八種弱點。額外對戰 4 起預設只有效果絕佳的攻擊能造成傷害。各關特殊規則可自行選擇，對手數值和分數暫用[第 4 次資料](https://github.com/absolutelypm/pokemas-datamine/blob/main/2.73/🥊%20Pasio%20Gym%20Battle%20No.%204.txt)。預覽未計入館主被動、招式效果與我方受到的傷害。
+第 6 次道館對戰預覽依[官方預告](https://pokemonmasters-game.com/ja-JP/announcements/Notice_8110_2W_1)提供八種弱點。額外對戰 4 起預設只有效果絕佳的攻擊能造成傷害。公告列出三種特殊規則，包括未陷入異常或妨害時傷害為零、物理攻擊傷害為零，以及對手招式傷害增加。各關的適用回合尚未公布，可選一項試算。對手數值和分數暫用[第 4 次資料](https://github.com/absolutelypm/pokemas-datamine/blob/main/2.73/🥊%20Pasio%20Gym%20Battle%20No.%204.txt)。預覽未計入館主被動、招式效果與我方受到的傷害。
 
 拍組與招式效果以專案已收錄的資料為準。
 

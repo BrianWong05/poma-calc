@@ -1466,7 +1466,7 @@ function rulesLine(R, G) {
   const b = RULE_ORDER.filter(c => R.base.rules.includes(c)), cur = S.rules || b, zh = c => E.RULE_ZH[c] || c;
   const set = list => { S.rules = list.length === b.length && list.every(c => b.includes(c)) ? null : RULE_ORDER.filter(c => list.includes(c)); };
   const rest = RULE_ORDER.filter(c => !cur.includes(c) && (c !== 'D' || G.preview));
-  return more('gym:rules', '特殊規則', (S.rules ? '自訂・' : '') + '已套用 ' + cur.length + ' 項', () =>
+  return more('gym:rules', G.preview ? '自訂規則' : '特殊規則', (S.rules ? '自訂・' : '') + '已套用 ' + cur.length + ' 項', () =>
     h('div', { class: 'rules' },
     sets.length > 1 && !G.ruleOptions ? sel('battle:ruleSet', '這一輪的規則是哪一組', Math.min(S.ruleSet, sets.length - 1), sets.map((s, i) => [i, `第 ${i + 1} 組`]), v => { S.ruleSet = Number(v); S.rules = null; }, true) : null,
     cur.length ? cur.map(c => {
@@ -3019,12 +3019,16 @@ function draw(failed) {
           h('span', null, S.challenge.seRule ? '加算／乘算的選擇和道館對戰共用' : '第 5 次道館從額外對戰 4 起有這條規則'))] : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
         R.base.rules.filter(c => c !== 'E').map(c => E.RULE_ZH[c]), h('p', null, E.RULE_ZH.E)) : S.mode === 'tower' ? towerRules(R) : [
         G.note && h('p', { class: 'sec-note' }, G.dates + '・' + G.note),
-        G.ruleOptions && S.round >= 4 && h('div', { class: 'rules' },
-          sel('battle:ruleSet', '額外對戰特殊規則', S.rules ? 'custom' : S.ruleSet,
-            S.rules ? [['custom', '自訂規則', true], ...G.ruleOptions] : G.ruleOptions,
-            v => { S.ruleSet = Number(v); S.rules = null; }, true),
-          (S.rules || R.base.rules).includes('E') && h('span', null, E.RULE_ZH.E),
-          (S.rules || R.base.rules).includes('D') && h('span', null, '只影響我方承傷，試算不計入。')),
+        G.ruleOptions && S.round >= 4 && [
+          h('p', { class: 'sec-note' }, G.ruleHint),
+          h('div', { class: 'rules', role: 'group', 'aria-label': '額外對戰特殊規則' },
+            G.ruleOptions.map(([i, text]) => {
+              const active = !S.rules && S.ruleSet === i;
+              return h('button', { type: 'button', class: active ? 'btn is-main' : 'btn', 'aria-pressed': String(active),
+                'data-fk': 'battle:ruleSet:' + i, onclick: () => { S.ruleSet = i; S.rules = null; render(); } }, text);
+            })),
+          (S.rules || R.base.rules).includes('E') && h('p', { class: 'sec-note' }, S.round >= 7 ? G.commonRule : E.RULE_ZH.E),
+          (S.rules || R.base.rules).includes('D') && h('p', { class: 'sec-note' }, '對手招式傷害增加只影響我方承傷，試算不計入。')],
         rulesLine(R, G)],
       S.mode === 'challenge' && more('challenge:defenses', '防禦／特防（估值）', S.challenge.def + '／' + S.challenge.spd,
         () => h('div', { class: 'line' }, [['def', '防禦'], ['spd', '特防']].map(([k, label]) =>

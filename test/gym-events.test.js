@@ -25,6 +25,20 @@ test('第 6 次的八個弱點均可試算所有輪次，不帶入第 5 次的�
   }
 });
 
+test('公告的三種特殊規則均可獨立試算，額外對戰 4 起一律追加效果絕佳限制', () => {
+  const codes = ['', 'B', 'P', 'D'];
+  assert.deepEqual(gym.ruleOptions.map(([, text]) => text), ['不另加規則', E.RULE_ZH.B, E.RULE_ZH.P, E.RULE_ZH.D]);
+  for (const leader of gym.leaders) {
+    for (const [i, code] of codes.entries()) {
+      const selected = code ? [code] : [];
+      assert.deepEqual(E.rulesFor(gym, leader, 4, i), selected);
+      assert.deepEqual(E.rulesFor(gym, leader, 6, i), selected);
+      assert.deepEqual(E.rulesFor(gym, leader, 7, i), [...selected, 'E']);
+      assert.deepEqual(E.rulesFor(gym, leader, 15, i), [...selected, 'E']);
+    }
+  }
+});
+
 test('額外對戰 4 起暫用第 4 次 HP，舊存檔仍用第 5 次的數值和規則', () => {
   const previous = forLeader('brock');
   assert.equal(previous.number, 5);
