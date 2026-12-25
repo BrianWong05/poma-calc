@@ -22,6 +22,63 @@ function battle(pair, over) {
   return E.createBattle(Object.assign({ gym: G, leader: 'brock', round: 1, tickets: 3, team: [{ pairId: 'test', level: 1, moveLevel: 1 }, null, null], pairs: { test: pair } }, over || {}));
 }
 
+t('飛水手裡劍：重現實戰五擊，獨立亂數的總傷害可以不是 5 的倍數', () => {
+  // https://www.youtube.com/watch?v=Go2ZH3XyjBs&t=393s  用測試面板重現單擊基準 344。
+  const pair = require('../data/pairs/10130900000');
+  const st = battle(pair, { config: { critAssume: 'hit', damageRoll: 'roll' } });
+  st.syncBuff = 0;
+  st.units[0].base.spa = 688;
+  Object.assign(st.enemies.center, { spd: 45, hp: 1700 });
+  const rolls = [90, 100, 90, 93, 97];
+  st.damageRng = () => (rolls.shift() - 90 + .5) / 11;
+  const r = E.act(st, { slot: 0, kind: 'move', moveId: 594, target: 'center' });
+  assert.deepStrictEqual(r.hits[0].d.sample, [309, 344, 309, 319, 333]);
+  assert.deepStrictEqual([r.dmg, st.enemies.center.hp], [1614, 86]);
+});
+
+t('全體連擊：每個目標的每一擊各抽一次。預覽、沒命中和無效傷害不抽，扣血和溢出照抽到的總和', () => {
+  const move = { id: 2, name: '連擊', group: 'move', type: 'water', cat: 'spec', power: 100, acc: 90, gauge: 1, target: 'oppAll', noSpread: true, hits: 2 };
+  const st = battle(testPair(move), { rules: [], config: { critAssume: 'miss', damageRoll: 'roll' } });
+  st.syncBuff = 0;
+  st.units[0].base.spa = 200;
+  for (const e of Object.values(st.enemies)) e.spd = 100;
+  const action = { kind: 'move', slot: 0, moveId: 2 };
+  const draws = [0, .99, .1, .2, .4, .8];
+  st.damageRng = () => { assert.ok(draws.length); return draws.shift(); };
+  E.calcDamage(st, st.units[0], move, 'center');
+  E.act(st, { ...action, miss: true });
+  st.rules.add('A');
+  E.act(st, action);
+  st.rules.clear();
+  assert.equal(draws.length, 6);
+  st.enemies.left.hp = 180;
+  const r = E.act(st, action);
+  assert.deepStrictEqual(r.hits.map(h => [h.pos, h.d.sample, h.dealt, h.overkill]), [
+    ['center', [90, 100], 190, 0], ['left', [91, 92], 180, 3], ['right', [94, 98], 192, 0],
+  ]);
+  assert.equal(r.dmg, 562);
+  assert.equal(draws.length, 0);
+});
+
+t('不定次數只抽一次，命中累計和逐擊效果都用實際次數，技能效果沿用原本的亂數序列', () => {
+  const move = { id: 2, name: '連擊', group: 'move', type: 'water', cat: 'spec', power: 100, acc: 100, gauge: 1,
+    target: 'opp1', hitRange: [2, 5], onHit: [{ op: 'stat', who: 'self', stat: 'atk', n: 1, perHit: true }] };
+  for (const [draw, count] of [[0, 2], [.99, 5]]) {
+    const st = battle(testPair(move), { config: { damageRoll: 'roll', randomSeed: 51, critAssume: 'miss' } });
+    st.units[0].base.spa = 200;
+    const draws = [draw, ...Array(count).fill(.5)];
+    st.damageRng = () => { assert.ok(draws.length); return draws.shift(); };
+    const r = E.act(st, { kind: 'move', slot: 0, moveId: 2 });
+    const d = r.hits[0].d, u = st.units[0];
+    assert.equal(d.min, d.analysis.per[0] * 2);
+    assert.equal(d.max, d.analysis.per.at(-1) * 5);
+    assert.ok(r.dmg >= d.min && r.dmg <= d.max);
+    assert.deepStrictEqual([d.hits, d.sample.length, u.ownHits, u.teamHits, u.stages.atk], Array(5).fill(count));
+    assert.equal(draws.length, 0);
+    assert.equal(st.rng(), E.makeRng(51)());
+  }
+});
+
 t('StDk 實例（Ethan）：威力 63、特攻 473、特防 78 → 171…191', () => {
   const mv = { id: 2, name: '噴射火焰', group: 'move', type: 'fire', cat: 'spec', power: 63, acc: 100, gauge: 2, target: 'opp1' };
   const st = battle(testPair(mv));
@@ -10010,6 +10067,34 @@ t('連續攻擊２～５次：每一下各自取整、各自封頂，再乘平�
   assert.strictEqual(Object.fromEntries(many.lines)['連續攻擊'], '平均 3.5 次（2～5 次隨機）');
   g.st.units[0].base.atk = 30000;
   assert.strictEqual(calc({ ...g.mv, id: 53, power: 1000, hitRange: [2, 5] }).max, Math.round(9999999 * 3.5));
+});
+
+t('種子機關槍：11 段平均加權要害後剛好 136.5，應進位到 137', () => {
+  const st = battle(realPair('10199000000'), { rules: [] }), u = st.units[0];
+  st.syncBuff = 0;
+  u.base.atk = 297;
+  u.stages.crit = 2;
+  st.enemies.center.def = 75;
+  // 未擊中要害的 11 段合計 305，要害 460，期望值 (305 + (460 - 305) × 0.8) × 3.5 ÷ 11。
+  assert.strictEqual(E.calcDamage(st, u, moveOf(st, 331), 'center').avg, 137);
+});
+
+t('春風之鱗射：抽到 3／4／5 擊依序增加隨機能力、下次零消耗、物理增強，文柚果另減拍', () => {
+  const run = (draw, used = 3, damageRoll = 'roll') => {
+    const st = fxBattle('10245420000', { config: { damageRoll, randomAssume: 'roll' } }), u = st.units[0];
+    u.stages.atk = 1;
+    u.uses[18500] = used;
+    st.rng = () => 0;   // 隨機能力選攻擊
+    st.damageRng = () => draw;
+    const before = st.syncCd, r = useMove(st, 6117);
+    return [r.hits[0].d.hits, u.stages.atk, u.freeNext, u.upNext.phys, u.uses[18500], before - st.syncCd];
+  };
+  assert.deepStrictEqual([0, .25, .5, .75].map(draw => run(draw)), [
+    [2, 1, false, 0, 3, 1], [3, 2, false, 0, 3, 1], [4, 2, true, 0, 3, 1], [5, 2, true, 3, 3, 1],
+  ]);
+  assert.deepStrictEqual(run(0, 1), [5, 2, true, 3, 2, 2]);
+  assert.deepStrictEqual(run(0, 2), [5, 2, true, 4, 3, 3]);   // 最後一顆另觸發被動
+  assert.deepStrictEqual(run(0, 3, 'avg'), [3, 2, false, 0, 3, 1]);
 });
 
 t('連續招式次數３次以上化：２～５次變成 3～5 次，傷害用平均 4 次，命中次數算 4 次', () => {

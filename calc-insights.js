@@ -45,15 +45,38 @@ function settingChanges(a, b) {
   return rows;
 }
 
-// Match the engine's single roll per attack. For variable hit counts each
-// count in the supported interval is equally likely, independent of the roll.
-function hitRangeStats({ per, counts: [low, high], hp }) {
-  let wins = 0;
-  for (let n = low; n <= high; n++) {
-    for (const damage of per) if (damage * n >= hp) wins++;
+// 每擊獨立。相同總傷害合併計數，保留取整或封頂造成的重複結果。
+function hitRangeStats({ per, strikes, counts: [low, high], hp }) {
+  const min = strikes ? strikes.reduce((sum, row) => sum + row[0], 0) : per[0] * low;
+  const max = strikes ? strikes.reduce((sum, row) => sum + row.at(-1), 0) : per.at(-1) * high;
+  if (!Number.isFinite(hp) || hp <= 0) return { min, max, chance: null };
+  if (hp <= min || hp > max) return { min, max, chance: hp <= min ? 1 : 0 };
+  let totals = new Map([[0, 1]]), ways = 1, chance = 0;
+  for (let n = 1; n <= high; n++) {
+    const row = strikes ? strikes[n - 1] : per;
+    const next = new Map();
+    for (const [sum, count] of totals) for (const damage of row) {
+      const total = Math.min(hp, sum + damage);
+      next.set(total, (next.get(total) || 0) + count);
+    }
+    totals = next;
+    ways *= row.length;
+    // 先算各次數自己的機率，避免組合較多的長連擊佔比較高。
+    if (n >= low) chance += (totals.get(hp) || 0) / ways;
   }
-  return { min: per[0] * low, max: per.at(-1) * high,
-    chance: Number.isFinite(hp) && hp > 0 ? wins / (per.length * (high - low + 1)) : null };
+  return { min, max, chance: chance / (high - low + 1) };
+}
+
+// 同一招只有一個連擊次數。固定次數後，各目標的擊倒機率才可直接相乘。
+function allKoChance(targets) {
+  if (targets.length < 2 || targets.some(t => !Number.isFinite(t?.hp) || t.hp <= 0)) return null;
+  if (targets.some(t => t.zero)) return 0;   // 沒命中或規則擋下，該目標不可能被這招打倒。
+  const [low, high] = targets[0].counts;
+  let chance = 0;
+  for (let n = low; n <= high; n++) {
+    chance += targets.reduce((p, t) => p * hitRangeStats({ ...t, counts: [n, n] }).chance, 1);
+  }
+  return chance / (high - low + 1);
 }
 
 function compareActions(a, b) {
@@ -65,4 +88,4 @@ function compareActions(a, b) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { damageSeries, settingChanges, hitRangeStats, compareActions };
+if (typeof module !== 'undefined') module.exports = { damageSeries, settingChanges, hitRangeStats, allKoChance, compareActions };

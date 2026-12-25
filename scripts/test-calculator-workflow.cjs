@@ -60,6 +60,13 @@ const { pathToFileURL } = require('node:url');
       await click('↶ 復原');
       await count(5);
       await click('A/B 比較');
+      // 只在抽取亂數時比較種子，切回最低仍保留種子供下次重播。
+      const comparesSeed = () => p.evaluate(() => settingRows(runPlan(S), editingPlan()).some(r => r.label.endsWith('整體亂數種子')));
+      const damageMode = p.getByLabel('傷害亂數', { exact: true });
+      await damageMode.selectOption('roll');
+      assert.equal(await comparesSeed(), true);
+      await damageMode.selectOption('min');
+      assert.equal(await comparesSeed(), false);
       await click('＋我方行動');
       await count(6);
       await p.locator('.plan').first().click();
@@ -476,6 +483,10 @@ const { pathToFileURL } = require('node:url');
         // 全體招式：各對手的機率不同時寫範圍
         await seed('10012900000', { actions: [{ slot: 0, key: 'm6186', target: 'center', foes: { center: { eva: 6 }, left: { eva: -6 } } }] });
         assert.equal(await miss(), '沒命中0–50%');
+        // 只有無法閃避的中央命中，兩側沒命中，全體擊倒率仍要列出。
+        await seed('10012900000', { rules: [], actions: [{ slot: 0, key: 'm6186', miss: true, foes: { center: { noEvade: true } } }] });
+        await p.evaluate(() => { S.det[`act:${S.actions[0].id}`] = true; render(); });
+        assert.equal(await p.locator('.stat-line').filter({ hasText: '同時擊倒全部目標' }).locator('b').textContent(), '0%');
         // 「對手全體」：場上每一隻的數值和「不計」都一樣才合寫；只有一隻時照寫位置
         const all = (foe) => ({ left: foe, center: foe, right: foe }), one = { mode: 'challenge', challenge: { weak: 'dark', count: 1, rule: 'I' } };
         const raised = ['我方 下次物理招式 ↑1', '我方 下次特殊招式 ↑1'], opened = [...raised, '我方 氣魄 ↑5'];   // 第 2 格可爾妮的「登場時物理／特殊增強」；道館的票券給氣魄

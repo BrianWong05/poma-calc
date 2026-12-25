@@ -907,6 +907,7 @@ t('瀕死時爆炸：瀕死退場那一筆列出大爆炸的傷害，算進累�
   assert.strictEqual(s.dmg, s.hits.left.dealt + s.hits.center.dealt + s.hits.right.dealt);
   assert.deepStrictEqual([r.total, r.foes.center.dealt], [s.dmg, s.hits.center.dealt]);
   assert.ok(s.events.some(e => /大爆炸/.test(e)));
+  assert.ok(soloRun(id, [{ slot: 0, key: 'faint' }], { config: { damageRoll: 'roll' } }).steps[0].rolled);
   const crit = soloRun(id, [{ slot: 0, key: 'faint', crit: '1' }]).steps[0];
   assert.ok(crit.hits.center.min > s.hits.center.min);
   assert.strictEqual(soloRun(id, [{ slot: 0, key: 'm412', actor: { hpPct: 0 } }]).total, r.total);
@@ -1520,6 +1521,21 @@ t('被動的追加傷害另外列在 step.extra，加進累計，不蓋掉招式
   assert.strictEqual(r.total, s.dmg);
 });
 
+t('傷害抽樣：同種子重現，重抽單一行動不改下一筆；未開啟時仍用最低亂數', () => {
+  const run = (seed, damageRoll) => one({ config: { damageRoll, randomSeed: 33 },
+    actions: [seed, 6].map(seed => ({ slot: 1, key: CROSS, seed })) });
+  const a = run(2, 'roll'), b = run(4, 'roll');
+  const amounts = r => r.steps.map(s => Object.values(s.hits).map(h => h.dealt + h.overkill));
+  assert.deepStrictEqual(amounts(a), amounts(run(2, 'roll')));
+  assert.notDeepStrictEqual(amounts(a)[0], amounts(b)[0]);
+  assert.deepStrictEqual(amounts(a)[1], amounts(b)[1]);
+  assert.ok(a.steps.every(s => s.rolled));
+  assert.equal(a.total, a.steps.reduce((sum, s) => sum + s.dmg, 0));
+  const normal = run(2);
+  assert.ok(normal.steps.every(s => !s.rolled));
+  assert.deepStrictEqual(amounts(normal), normal.steps.map(s => Object.values(s.hits).map(h => h.min)));
+});
+
 t('全體攻擊逐一保留取整後亂數、倍率、溢出與場地紀錄', () => {
   const r = one({ field: { weather: 'rain', zone: 'fighting' }, foes: { center: { hpPct: 0.01 } } });
   const step = r.steps[0];
@@ -1743,7 +1759,17 @@ t('三旋擊・碎：沒勾「擊中要害」時，要害率升到 100% 的那�
   const [none, one, two, all] = [run(0, false), run(1, false), run(2, false), run(0, true)];
   assert.ok(none.avg < one.avg && one.avg < two.avg && two.avg < all.avg, [none, one, two, all].map(x => x.avg).join());
   assert.deepStrictEqual([none, one].map(x => x.strikeCrit), [[.125, .5, .8], [.5, .8, 1]]);
-  for (const x of [none, one, two, all]) { const r = hitRangeStats(x.analysis); assert.ok(Math.abs(r.min - x.min) <= 1 && Math.abs(r.max - x.max) <= 1, `${r.min} ${x.min} ${r.max} ${x.max}`); }
+  for (const x of [none, one, two, all]) {
+    const r = hitRangeStats(x.analysis);
+    assert.deepStrictEqual([r.min, r.max], [x.min, x.max]);
+  }
+  assert.deepStrictEqual(one.analysis.strikes, [none.analysis.strikes[0], none.analysis.strikes[1], all.analysis.strikes[2]]);
+  assert.deepStrictEqual(two.analysis.strikes, [none.analysis.strikes[0], all.analysis.strikes[1], all.analysis.strikes[2]]);
+  const plain = soloRun('10133100000', [{ slot: 0, key: 'm813' }], { rules: [] }).steps[0].hits.center;
+  for (const hit of [none, plain]) {
+    const [first, second, third] = hit.analysis.strikes;
+    assert.ok(first.every((v, i) => second[i] >= v * 2 && second[i] < v * 2 + 2 && third[i] >= v * 3 && third[i] < v * 3 + 3));
+  }
   assert.ok(one.lines.some(([k, v]) => k === '各下要害機率' && v.includes('100%')));
 });
 

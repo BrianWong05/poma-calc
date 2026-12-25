@@ -674,6 +674,7 @@ const fmt = n => (Math.round(n) + 0).toLocaleString('en-US');   // + 0：-0 變�
 const wan = n => (n >= 1e8 ? (n / 1e8).toFixed(2) + ' 億' : n >= 1e4 ? (n / 1e4).toFixed(1) + ' 萬' : fmt(n));
 const sgn = v => (v > 0 ? '+' : '') + v;
 const pct = x => (x * 100).toFixed(1) + '%';
+const koPct = x => x > 0 && x < 0.000001 ? '<0.0001%' : x < 1 && x > 0.999999 ? '>99.9999%' : +(x * 100).toFixed(4) + '%';
 const app = document.getElementById('app');
 
 function h(tag, attrs, ...kids) {
@@ -1109,7 +1110,9 @@ const teamSummary = d => d.team.map((t, i) => {
   const pair = t && PAIRS[t.pairId];
   return pair ? { pos: SLOT_ZH[i], name: pair.name, icon: PairPicker.iconSrc(pair), build: buildLabels(t, pair) } : null;
 });
-const cardFooter = () => '傷害採最低亂數，照順序算。' + (location.protocol.startsWith('http') ? '　' + location.host + location.pathname.replace(/index\.html$/, '') : '');
+const damageMode = d => d.config.damageRoll === 'roll' ? 'roll' : 'min';
+const damageNote = d => damageMode(d) === 'roll' ? '每一擊、每個目標分別抽傷害。' : '傷害採最低亂數，照順序算。';
+const cardFooter = (d, other) => (other && damageMode(d) !== damageMode(other) ? 'A、B 使用不同的傷害亂數設定。' : damageNote(d)) + (location.protocol.startsWith('http') ? '　' + location.host + location.pathname.replace(/index\.html$/, '') : '');
 function resultSummary(d, R) {
   return {
     date: new Date().toLocaleDateString('zh-TW'),
@@ -1138,7 +1141,7 @@ function resultSummary(d, R) {
       return { n: i + 1, foe: !!s.foe, actor: s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : R.units[a.slot]?.name || SLOT_ZH[a.slot],
         icon: s.foe ? null : PairPicker.iconSrc(PAIRS[d.team[a.slot]?.pairId]), move: s.opt?.name || '未選招式', note, damage: damageSeries([s]).total };
     }),
-    footer: cardFooter(),
+    footer: cardFooter(d),
   };
 }
 // A/B 比較圖片：A 永遠在左邊，不管現在編輯哪一個
@@ -1158,7 +1161,7 @@ function compareModel(R) {
     changes: { rows: changes.slice(0, 12).map(c => [c.label, c.a, c.b]), more: changes.length > 12 ? `…另 ${changes.length - 12} 項` : '' },
     actions: { rows: actions.slice(0, 20).map((r, i) => ({ n: i + 1, a: point(r.first), b: point(r.second), delta: r.delta, cumulative: r.cumulative })),
       more: actions.length > 20 ? `…另 ${actions.length - 20} 筆` : '' },
-    footer: cardFooter(),
+    footer: cardFooter(A[0], B[0]),
   };
 }
 // 產生圖片後開一個視窗：下載、分享（手機的分享選單）、複製圖片
@@ -2351,7 +2354,8 @@ function actRow(R, s, idx) {
   // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列。只進入等待攻擊的那一筆，等待寫在下面的提示裡，不佔兩個名額
   const waiting = s.charging ? `進入等待攻擊狀態，再次選擇「${o.name}」才會攻擊` : s.protecting ? `進入防禦狀態，再次選擇「${o.name}」才會攻擊` : null;
   const told = s.events.filter(t => !rollNotes.includes(t) && !(waiting && (t.endsWith('進入等待攻擊狀態') || t.endsWith('進入防禦狀態')))), shown = s.foe ? told : told.slice(0, 2);
-  const sum = hitPos.reduce((t, p) => t + s.hits[p].min, 0) + extras.reduce((t, x) => t + (x.zero ? 0 : x.min), 0);
+  const rawDamage = hit => hit.dealt + hit.overkill;
+  const sum = [...Object.values(s.hits), ...extras].reduce((t, hit) => t + rawDamage(hit), 0);
   // 傷害是 0 的原因（規則、目標已被打倒…）寫在數字下面，不用打開算式才知道；勾了沒命中的不用再寫一次
   const zeroWhy = [...new Set(hitPos.map(p => s.hits[p].zero).filter(z => z && z !== '沒命中'))].map(z => {
     const at = hitPos.filter(p => s.hits[p].zero === z);
@@ -2388,8 +2392,8 @@ function actRow(R, s, idx) {
       stageSummary(s.activeStages),
       flags.length ? h('div', { class: 'flags' }, flags) : null,
       attacks ? h('div', { class: 'hits' + (hitPos.length + extras.length > 1 ? ' is-all' : '') },
-        hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 && !extras.length && !redirected ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(s.hits[p].zero ? 0 : s.hits[p].min)))),
-        extras.map(x => h('div', { class: 'hit' }, h('small', null, `${x.name}・${POS_ZH[x.pos]} ${R.foes[x.pos].mon}`), h('b', null, fmt(x.zero ? 0 : x.min)))),
+        hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 && !extras.length && !redirected ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(rawDamage(s.hits[p]))))),
+        extras.map(x => h('div', { class: 'hit' }, h('small', null, `${x.name}・${POS_ZH[x.pos]} ${R.foes[x.pos].mon}`), h('b', null, fmt(rawDamage(x))))),
         R.total > 0 && h('span', { class: 'portion' }, '佔總傷害 ' + pct(damageSeries([s]).total / R.total)),
         hitPos.length + extras.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null) : null,
     s.warn.length || rollNotes.length || zeroWhy.length || redirected || waiting || !o?.attack && s.events.length ? h('div', { class: 'notes' },
@@ -2404,6 +2408,7 @@ function actRow(R, s, idx) {
       actionFoes(R, s, idx),
       { key: `act:${a.id}`, title: '算式與經過', hint: s.events.length ? `${s.events.length} 個變化` : null, build: () => [
         s.events.length ? h('ul', { class: 'evs' }, s.events.map(t => h('li', null, t))) : h('p', { class: 'note' }, '這一筆沒有造成其他變化。'),
+        allKoSummary(hitPos.map(p => s.hits[p].analysis || { hp: R.foes[p].startHp, zero: s.hits[p].zero })),
         hitPos.map(p => hitDetails(R, p, s.hits[p], a.id)),
         extras.map(hit => hitDetails(R, hit.pos, hit, a.id)),
       ] },
@@ -2411,6 +2416,10 @@ function actRow(R, s, idx) {
 }
 
 // ── 底部：每隻對手的累計 ──
+function allKoSummary(targets) {
+  const chance = allKoChance(targets);
+  return chance == null ? null : h('div', { class: 'stat-line' }, '同時擊倒全部目標（不含追加傷害）', h('b', null, koPct(chance)));
+}
 function hitDetails(R, pos, hit, id) {
   const title = [hit.name, POS_ZH[pos] + '・' + R.foes[pos].mon].filter(Boolean).join(' → ');
   const info = hit.analysis;
@@ -2424,11 +2433,11 @@ function hitDetails(R, pos, hit, id) {
   return h('section', { class: 'hit-detail' }, h('strong', null, title),
     h('div', { class: 'roll-stats' }, metric('最低', fmt(min)), metric('平均', fmt(hit.avg)), metric('最高', fmt(max))),
     h('div', { class: 'stat-line' }, '攻擊前 HP ' + (Number.isFinite(info.hp) ? fmt(info.hp) : '∞'),
-      h('b', null, '擊倒機率 ' + (chance == null ? '不適用' : pct(chance)))),
+      h('b', null, '擊倒機率 ' + (chance == null ? '不適用' : koPct(chance)))),
     chance != null && h('div', { class: 'bar' }, h('i', { style: 'width:' + pct(chance) })),
     h('div', { class: 'stat-line' }, h('span', null, '實際扣血 ' + fmt(hit.dealt)), h('span', null, '溢出傷害 ' + fmt(hit.overkill))),
-    h('p', { class: 'note' }, '依本次命中、要害與攻擊前 HP，按 11 種等機率亂數估算。追加傷害分開計算。',
-      variable && '連擊次數等機率，整招共用一次亂數。主計算仍採平均次數。'),
+    h('p', { class: 'note' }, '依本次命中、要害與攻擊前 HP 估算。每一擊、每個目標各自從 11 段等機率抽取。追加傷害分開計算。',
+      variable && (damageMode(S) === 'roll' ? '連擊次數等機率抽取。' : '擊倒機率假設連擊次數等機率，主計算採平均次數。')),
     foldOut(`act:${id}:formula:${pos}:${hit.name || ''}`, 'formula-detail', false, '倍率拆解與完整算式',
       group('威力加算', info.additive, sgn(+info.bonus.toFixed(2)) + '%'),
       group('傷害乘算', info.factors, '×' + +info.multiplier.toFixed(4)),
@@ -2628,8 +2637,9 @@ function planSettings(d, result) {
     tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
     : d.mode === 'challenge' ? { ...d.challenge, ...(d.challenge.seRule && { seMode: d.seMode }) } : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
     : { stage: M.SPARRING[d.sparring.stage]?.trainer };
-  const luck = luckCfg(d.config);
-  return { mode: d.mode, battle, config: { ...d.config, ...luck }, field: d.field, foes: currentFoes(d), allies: d.allies,
+  const config = { ...d.config, ...luckCfg(d.config), damageRoll: damageMode(d) };
+  if (!rolling(d)) delete config.randomSeed;
+  return { mode: d.mode, battle, config, field: d.field, foes: currentFoes(d), allies: d.allies,
     team: d.team.map(t => t && { ...t, lucky: luckyName(t, PAIRS[t.pairId]) && t.lucky, gridBudget: gridBudget(t), gearSet: t.gearSet && {
       ...Object.fromEntries(GearModel.SLOTS.map(s => [s.zh, t.gearSet.pick[s.key]?.name])),
       條件: t.gearSet.conds.join('、'),
@@ -2654,7 +2664,7 @@ function settingRows(R, current) {
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時的被動已觸發或關閉', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
-    ally:'我方目標', miss:'沒命中', syncCut:'額外減拍', foeMovePhys:'物理招式', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
+    ally:'我方目標', miss:'沒命中', syncCut:'額外減拍', foeMovePhys:'物理招式', seed:'擲骰種子', randomSeed:'整體亂數種子', damageRoll:'傷害亂數', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
   const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
   function label(path) {
     return path.map((k, i) => {
@@ -2669,6 +2679,7 @@ function settingRows(R, current) {
   function value(k, v) {
     if (v == null || v === '') return '—';
     if (typeof v === 'boolean') return v ? '是' : '否';
+    if (k === 'damageRoll') return v === 'roll' ? '逐擊抽取' : '最低';
     if (k === 'rule') return E.RULE_ZH[v] || v;
     if (k === 'pairId') return PAIRS[v]?.name || v;
     if (k === 'lucky') return E.LUCKY[v]?.name || Object.values(PAIRS).flatMap(p => p.luckyExclusive || []).find(x => x.key === v)?.name || v;
@@ -2711,16 +2722,22 @@ const LUCK = {
 const luckCfg = c => ({ chanceAssume: c.chanceAssume || E.DEFAULT_CONFIG.chanceAssume, randomAssume: c.randomAssume || E.DEFAULT_CONFIG.randomAssume });
 // 沿用對戰模擬器的設定時可能不是這三種組合：顯示成「其他組合」，選任何一種都會生效
 const luckOf = c => { const v = luckCfg(c); return Object.keys(LUCK).find(k => LUCK[k].chanceAssume === v.chanceAssume && LUCK[k].randomAssume === v.randomAssume) || 'other'; };
-const rolling = () => { const v = luckCfg(S.config); return v.chanceAssume === 'roll' || v.randomAssume === 'roll'; };
-const newSeed = () => Math.floor(Math.random() * 2 ** 32);
+const rolling = (d = S) => { const v = luckCfg(d.config); return damageMode(d) === 'roll' || v.chanceAssume === 'roll' || v.randomAssume === 'roll'; };
+const newSeed = E.newSeed;
 function luckRow(R) {
   const luck = luckOf(S.config);
   const optLabel = key => { const v = luckCfg(S.config)[key], m = E.CONFIG_META.find(x => x.key === key); return (m.options.find(o => o[0] === v) || [v, v])[1]; };
   const options = Object.entries(LUCK).map(([k, x]) => [k, x.label]);
   if (luck === 'other') options.unshift(['other', `其他組合（機率：${optLabel('chanceAssume')}；隨機：${optLabel('randomAssume')}）`, true]);
+  function setLuck(v, changes) {
+    S.config = { ...S.config, ...changes };
+    if (v === 'roll' && S.config.randomSeed == null) S.config.randomSeed = newSeed();
+  }
   return h('div', { class: 'luck' },
+    sel('luck:damage', '傷害亂數', damageMode(S), [['min', '傷害：最低亂數'], ['roll', '傷害：逐擊、逐目標抽取']],
+      v => setLuck(v, { damageRoll: v }), true),
     sel('luck:mode', '有機率和隨機抽選的效果', luck, options,
-      v => { const { chanceAssume, randomAssume } = LUCK[v]; S.config = { ...S.config, chanceAssume, randomAssume, ...(v === 'roll' && S.config.randomSeed == null ? { randomSeed: newSeed() } : {}) }; }, true),
+      v => { const { chanceAssume, randomAssume } = LUCK[v]; setLuck(v, { chanceAssume, randomAssume }); }, true),
     rolling() ? h('button', { type: 'button', class: 'btn', 'data-fk': 'luck:reroll', onclick: () => { S.config = { ...S.config, randomSeed: newSeed() }; render(); } }, '全部重新抽') : null,
     rolling() && R.startRolls.length ? h('p', { class: 'sec-note' }, '開場：' + R.startRolls.join('；') + '（只有「全部重新抽」會換）') : null);
 }
@@ -2986,7 +3003,7 @@ function draw(failed) {
       themeNote(R),
       fieldStrip(R));
   const actions = h('section', { class: 'sec', 'aria-label': '行動' },
-      h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, '傷害採最低亂數，照順序算。'), toggle('acts:help', '計算方式說明'),
+      h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, damageNote(S)), toggle('acts:help', '計算方式說明'),
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
         h('div', { class: 'acts-tools' },
           S.actions.length > 0 && h('button', { type: 'button', class: batch ? 'btn is-main' : 'btn', 'data-fk': 'acts:batch',

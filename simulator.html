@@ -562,6 +562,7 @@ function renderRotation(P) {
   if (SIM.error) { P.append(h('div', { class: 'card' }, h('h3', null, '模擬出錯'), h('pre', { style: 'white-space:pre-wrap;font-size:12px' }, SIM.error))); return; }
   const st = SIM.state;
   const start = SIM.start;
+  const randomDamage = st.cfg.damageRoll === 'roll';
   // 摘要
   const used = Math.min(st.t, st.timeLimit);
   const score = E.scoreOf(G, S.round, SIM.total);
@@ -569,12 +570,15 @@ function renderRotation(P) {
   P.append(h('div', { class: 'card' },
     h('h3', null, '這條軸的結果', h('small', null, `${leaderOf().name}・${r.stage}${S.round >= 4 ? `・${S.tickets} 張券` : ''}${S.cheer ? '・有聲援' : ''}`)),
     h('div', { class: 'summary' },
-      h('div', { class: 'kpi' }, h('small', null, '總傷害（期望值）'), h('b', null, fmt(SIM.total)), h('span', null, `三隻 HP 總和的 ${pct(SIM.total, SIM.totalMax).toFixed(1)}%`)),
+      h('div', { class: 'kpi' }, h('small', null, randomDamage ? '總傷害（本次抽取）' : '總傷害（期望值）'), h('b', null, fmt(SIM.total)), h('span', null, `三隻 HP 總和的 ${pct(SIM.total, SIM.totalMax).toFixed(1)}%`)),
       h('div', { class: 'kpi' }, h('small', null, '這次挑戰的分數'), h('b', null, fmt(score)), h('span', null, `基本分數 ${r.score}`)),
       h('div', { class: 'kpi' }, h('small', null, '估計用時'), h('b', { class: SIM.overTime ? 'bad' : '' }, `${clock(st.t)} / ${clock(st.timeLimit)}`), h('span', null, SIM.overTime ? `超時的步驟不計分（整條軸共 ${fmt(SIM.totalAll)}）` : `剩 ${clock(st.timeLimit - st.t)}`)),
       h('div', { class: 'kpi' }, h('small', null, '拍組招式／氣魄'), h('b', null, `${st.syncCount} 次／${st.syncBuff}`), h('span', null, `開場計量槽每格約 ${E.secPerBar(E.createBattle(setup())).toFixed(1)} 秒`))),
     h('div', { class: 'enemies', style: 'margin-top:10px' }, ['left', 'center', 'right'].map(p => foeCard(p, { ...st.enemies[p], hp: SIM.lastInTime.enemies[p].hp, ko: SIM.lastInTime.enemies[p].ko }, SIM.lastInTime.enemies[p]))),
-    h('p', { class: 'note' }, '時間和計量槽速度是估計值（見「設定與說明」），傷害是 11 段亂數的平均。要害機率不到 100% 的招式用期望值計算。')));
+    h('p', { class: 'note' }, '時間和計量槽速度是估計值（見「設定與說明」）。',
+      randomDamage ? '每一擊、每個目標分別抽取傷害。' : '傷害是 11 段亂數的平均。',
+      st.cfg.critAssume === 'expected' && '要害機率不到 100% 的招式用期望值計算。'),
+    randomDamage && h('button', { type: 'button', class: 'btn small', onclick: () => { S.config.randomSeed = E.newSeed(); update(); } }, '重新抽取傷害')));
 
   // 步驟
   const list = h('div', { class: 'steps' });
@@ -962,7 +966,11 @@ function renderSettings(P) {
     for (const m of list) {
       const cur = S.config[m.key] ?? m.def;
       let input;
-      const set = v => { if (v === m.def || v === '' || v == null) delete S.config[m.key]; else S.config[m.key] = v; update(); };
+      const set = v => {
+        if (m.key === 'damageRoll' && v === 'roll' && S.config.randomSeed == null) S.config.randomSeed = E.newSeed();
+        if (v === m.def || v === '' || v == null) delete S.config[m.key]; else S.config[m.key] = v;
+        update();
+      };
       if (m.options) input = h('select', { onchange: e => { const o = m.options.find(x => String(x[0]) === e.target.value); set(o ? o[0] : m.def); } }, m.options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(cur) }, t)));
       else if (m.bool) input = h('input', { type: 'checkbox', checked: !!cur, onchange: e => set(e.target.checked) });
       else input = h('input', { type: 'number', min: m.min, max: m.max, step: m.step || 1, value: cur ?? '', placeholder: m.key === 'secPerBar' && SIM && !SIM.error ? `自動：約 ${E.secPerBar(SIM.state).toFixed(1)}` : '', onchange: e => set(e.target.value === '' ? null : Number(e.target.value)) });

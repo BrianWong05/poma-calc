@@ -57,6 +57,8 @@
       options: [[0.125, '12.5%（Bulbapedia）'], [0.05, '5%（日文 wiki）'], [1 / 24, '4.2%（GamePress、巴哈姆特）']] },
     { key: 'critAssume', group: '傷害', label: '要害機率不是 0% 或 100% 時', def: 'expected', conf: '—',
       options: [['expected', '傷害用期望值，「擊中要害時」效果在 ≥50% 時觸發'], ['hit', '一律當作擊中'], ['miss', '一律當作沒擊中']] },
+    { key: 'damageRoll', group: '傷害', label: '傷害亂數', def: 'avg', conf: '—',
+      options: [['avg', '取 11 段平均'], ['roll', '每一擊、每個目標分別抽取']] },
     // chanceAssume、randomAssume 另外接受 'roll'（用 randomSeed 擲骰）：只有傷害計算頁會設，模擬器的設定頁不列出來
     { key: 'chanceAssume', group: '傷害', label: '有機率的追加效果（例如 30% 畏縮）', def: 'skip', conf: '—',
       options: [['skip', '當作沒發生'], ['apply', '當作發生']] },
@@ -381,6 +383,7 @@
     return [own, power, entry, battle, guard, resist].filter(g => g.items.length);
   }
 
+  const newSeed = () => Math.floor(Math.random() * 2 ** 32);
   // 可重現的亂數（mulberry32）：同一個種子每次抽到的結果都一樣
   function makeRng(seed) {
     let a = seed >>> 0;
@@ -391,7 +394,13 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  // 傷害和技能效果使用不同序列，切換傷害模式不會改變同一筆的技能擲骰。
+  function seedRolls(state, seed) {
+    state.rng = makeRng(seed);
+    state.damageRng = makeRng(seed ^ 0xD1B54A35);
+  }
   const roll = state => { state.rolls++; return state.rng(); };
+  const drawDamageIndex = (state, size) => { state.rolls++; return Math.floor(state.damageRng() * size); };
   // 有機率的效果發不發生：skip 不發生、apply 發生、roll 擲骰
   const chanceHappens = (state, chance) => state.cfg.chanceAssume === 'apply' || (state.cfg.chanceAssume === 'roll' && roll(state) < chance);
 
@@ -435,9 +444,9 @@
       log: [],
       events: [],
       // 擲骰／隨機抽用的亂數；計算頁每一筆行動前會換成那一筆自己的亂數
-      rng: makeRng(cfg.randomSeed || 0),
       rolls: 0,
     };
+    seedRolls(state, cfg.randomSeed || 0);
     state.gauge = Math.min(cfg.gaugeStart, state.gaugeMax);
     state.foeGauge = clamp(Number(cfg.foeGaugeStart) || 0, 0, state.foeGaugeMax);
     state.units = setup.team.map((slot, i) => slot && slot.pairId && setup.pairs[slot.pairId] ? buildUnit(setup.pairs[slot.pairId], slot, i) : null);
@@ -1052,7 +1061,7 @@
       // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
       if (ef.perHit) {
         const { perHit, ...single } = ef;
-        const hits = Math.floor(avgHits(hitRange(state, baseCtx.actor || actor, baseCtx.move)));   // 次數看出招的拍組（被動可能是隊友的）
+        const hits = baseCtx.strikeCount ?? Math.floor(avgHits(hitRange(state, baseCtx.actor || actor, baseCtx.move)));
         for (let i = 0; i < hits; i++) applyEffects(state, actor, [single], baseCtx);
         continue;
       }
@@ -1610,6 +1619,10 @@
       }
       case 'enemyCount': return Object.values(state.enemies).filter(e => !e.ko).length === c.n;
       case 'hitCount': return (ctx.hitTargets || []).length === c.n;
+      case 'strikesAtLeast':
+        // 不抽次數時，沿用招式資料指定的假設。固定次數（例如消耗文柚果）仍照實判定。
+        if (ctx.move?.hitRange && ctx.strikeCount == null) return !!c.assume;
+        return (ctx.strikeCount ?? ctx.move?.hits ?? 1) >= c.n;
       // 「當使用３條自己的招式計量槽時」：這次行動用 variableGauge 多用的計量槽至少 n 條
       case 'spentGauge': return (ctx.spentGauge || 0) >= c.n;
       case 'hazard': return !!state.field.hazard && (!c.type || state.field.hazard === c.type);
@@ -1714,8 +1727,7 @@
     const max = n('maxHits');
     return max ? [max, max] : [Math.max(move.hitRange[0], n('minHits') || 0), move.hitRange[1]];
   }
-  // 傷害用平均次數（PasioNavi 在範圍內平均抽：2～5 次平均 3.5、3～5 次平均 4）；
-  // 要整數的地方（每次命中各判定的效果、命中次數的累計）無條件捨去
+  // 未抽樣時傷害用平均次數，逐擊效果和命中累計則無條件捨去。
   const avgHits = ([lo, hi]) => (lo + hi) / 2;
 
   /** 計算一次攻擊對一個目標的傷害（不改變 state） */
@@ -2075,31 +2087,41 @@
       return { m, parts };
     }
 
+    // 相同的各擊共用一張「可能傷害表」，抽取時仍每擊各抽一次。
+    // 不同威力或要害率的連擊則逐擊建表，先取整和封頂再相加。
+    const rates = strikeCrit || move.strikePower?.map(() => pCrit) || [pCrit];
+    const weightSum = move.strikePower?.reduce((a, b) => a + b, 0);
+    // 保留原本固定模式的平均次數。抽樣時，範圍要涵蓋最少到最多次。
+    const [minHits, maxHits] = cfg.damageRoll === 'roll' ? hr : [nHits, nHits];
+    const total = (rows, value, hits = nHits) => rows.reduce((sum, row, i) => sum + value(row, i), 0) * (hits / rows.length);
+    const rowSum = row => row.reduce((a, b) => a + b, 0);
+    const average = rows => total(rows, rowSum) / ROLLS.length;
     function rollsFor(isCrit) {
-      const pw = powerFor(isCrit);
-      const st = statsFor(isCrit);
-      const mu = multFor(isCrit);
-      const hits = nHits;   // 每一下各自取整、各自封頂，再乘次數（平均次數可能是 3.5）
+      const pw = powerFor(isCrit), st = statsFor(isCrit), mu = multFor(isCrit);
       const core = pw.p * st.A * 0.5 / st.D * mu.m;
-      const per = ROLLS.map(r => Math.min(DAMAGE_CAP, Math.floor(core * r)));
-      return { pw, st, mu, hits, per, capped: Math.floor(core) > DAMAGE_CAP, min: Math.round(per[0] * hits), max: Math.round(per[10] * hits), avg: per.reduce((a, b) => a + b, 0) / per.length * hits };
+      const bases = rates.map((_, i) => weightSum ? core * (move.strikePower[i] * rates.length / weightSum) : core);
+      const rows = bases.map(base => ROLLS.map(r => Math.min(DAMAGE_CAP, Math.floor(base * r))));
+      return { pw, st, mu, rows, capped: bases.some(base => Math.floor(base) > DAMAGE_CAP),
+        min: Math.round(total(rows, row => row[0], minHits)), max: Math.round(total(rows, row => row.at(-1), maxHits)), avg: average(rows) };
     }
 
-    // 傷害裡算成要害的比例：一定是要害的、可能是要害的、平均。每一下的要害機率不同時照各下的威力加權，其他招式就是 0、1 或 pCrit
-    const weights = strikeCrit ? move.strikePower || strikeCrit.map(() => 1) : [1], sum = weights.reduce((a, b) => a + b, 0);
-    const share = f => (strikeCrit || [pCrit]).reduce((a, p, i) => a + weights[i] * f(p), 0) / sum;
-    const sure = share(p => +(p >= 1)), may = share(p => +(p > 0)), mean = share(p => p);
-    const nc = sure < 1 ? rollsFor(false) : null;
-    const cr = may > 0 ? rollsFor(true) : null;
-    const mix = (s, get) => (s >= 1 ? get(cr) : s <= 0 ? get(nc) : s * get(cr) + (1 - s) * get(nc));
-    const used = cfg.critAssume === 'hit' ? may : cfg.critAssume === 'miss' ? sure : mean;
-    let min, max, avg;
-    if (br.zero) { min = max = avg = 0; }
-    else {
-      min = Math.round(mix(cfg.critAssume === 'hit' ? may : sure, r => r.min));
-      max = Math.round(mix(cfg.critAssume === 'miss' ? sure : may, r => r.max));
-      avg = mix(used, r => r.avg);
-    }
+    const nc = rates.some(p => p < 1) ? rollsFor(false) : null;
+    const cr = rates.some(p => p > 0) ? rollsFor(true) : null;
+    // 固定沒擊中要害時，必定要害的那幾擊照算。期望值模式保留要害機率加權。
+    const rows = rates.map((p, i) => {
+      if (p >= 1 || (p > 0 && cfg.critAssume === 'hit')) return cr.rows[i];
+      if (p <= 0 || cfg.critAssume === 'miss') return nc.rows[i];
+      return cr.rows[i].map((v, j) => p * v + (1 - p) * nc.rows[i][j]);
+    });
+    const expected = cfg.critAssume === 'expected';
+    const min = br.zero ? 0 : Math.round(total(rows, (row, i) => (expected && rates[i] < 1 ? nc.rows[i] : row)[0], minHits));
+    const max = br.zero ? 0 : Math.round(total(rows, (row, i) => (expected && rates[i] > 0 ? cr.rows[i] : row).at(-1), maxHits));
+    // 先加總各自的 11 段整數，再加權一次，避免逐段累加浮點誤差把 136.5 算成 136.499…。
+    const avg = br.zero ? 0 : expected && nc && cr ? total(rows, (_, i) => {
+      const plain = rowSum(nc.rows[i]);
+      return plain + rates[i] * (rowSum(cr.rows[i]) - plain);
+    }) / ROLLS.length : average(rows);
+    const mean = rates.reduce((a, p, i) => a + p * (move.strikePower?.[i] ?? 1), 0) / (weightSum || rates.length);
     const show = cr && (mean >= 0.5 || cfg.critAssume === 'hit') && cfg.critAssume !== 'miss' ? cr : (nc || cr);
     L('威力加算區', show.pw.b.parts.length ? show.pw.b.parts.join('、') + `＝+${+(show.pw.b.numerator / show.pw.b.denominator).toFixed(2)}%` : '無');
     if (show.pw.modParts.length) L('招式條件', show.pw.modParts.join('、'));
@@ -2113,13 +2135,16 @@
     L('防禦方', `${show.st.dk === 'def' ? '防禦' : '特防'} ${e[show.st.dk]}${show.st.dStage ? `，${show.st.dStage > 0 ? '+' : ''}${show.st.dStage} 階${show.st.dStage < 0 && show.st.mit ? `（下降抗性 ${show.st.mit}）` : ''}` : ''} → ${show.st.D}`);
     L('倍率', show.mu.parts.length ? show.mu.parts.join('、') + `＝×${+show.mu.m.toFixed(3)}` : '×1');
     if (show.capped) L('單發傷害上限', fmt(DAMAGE_CAP));
-    if (hr[1] > 1) L('連續攻擊', hr[0] === hr[1] ? `${hr[1]} 次` : `平均 ${nHits} 次（${hr[0]}～${hr[1]} 次隨機）`);
+    if (hr[1] > 1) {
+      const count = opts.strikeCount ? `本次 ${opts.strikeCount}` : `平均 ${nHits}`;
+      L('連續攻擊', hr[0] === hr[1] ? `${hr[1]} 次` : `${count} 次（${hr[0]}～${hr[1]} 次隨機）`);
+    }
     if (strikeCrit) L('各下要害機率', `${strikeCrit.map(p => `${Math.round(p * 100)}%`).join('、')}（每打中一下要害率 +${critPerHit}${move.strikePower ? `；威力 ${move.strikePower.join('：')}` : ''}）`);
     return {
-      zero: br.zero, min, max, avg: Math.round(avg), pCrit, ...(strikeCrit && { strikeCrit }), se, kind, hits: Math.floor(nHits),
+      zero: br.zero, min, max, avg: Math.round(avg), pCrit, ...(strikeCrit && { strikeCrit }), se, kind, hits: opts.strikeCount ?? Math.floor(nHits),
       // 計算頁固定要害與命中結果，保留同一次算式取整後的單發亂數。
-      ...(cfg.damageInsights && !br.zero ? { analysis: {
-        hp: e.hp, per: strikeCrit ? ROLLS.map((_, i) => mix(used, r => r.per[i])) : show.per, counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
+      ...((cfg.damageInsights || cfg.damageRoll === 'roll') && !br.zero ? { analysis: {
+        hp: e.hp, per: rows[0], ...(rows.length > 1 && { strikes: rows }), counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
         multiplier: show.mu.m, bonus: show.pw.b.numerator / show.pw.b.denominator,
       } } : {}),
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
@@ -2405,7 +2430,17 @@
   function strikeFoe(state, res, u, move, pos, opts) {
     const d = calcDamage(state, u, move, pos, opts);
     const e = state.enemies[pos];
-    const damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
+    let damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
+    if (!d.zero && state.cfg.damageRoll === 'roll') {
+      const { per, strikes } = d.analysis;
+      d.sample = Array.from({ length: d.hits }, (_, i) => {
+        const row = strikes ? strikes[i] : per;
+        return row[drawDamageIndex(state, row.length)];
+      });
+      damage = Math.round(d.sample.reduce((sum, x) => sum + x, 0));
+      const parts = d.hits > 1 && d.sample.every(Number.isInteger) ? d.sample.map(fmt).join(' ＋ ') + ' ＝ ' : '';
+      d.lines.push(['本次傷害', parts + fmt(damage)]);
+    }
     const dealt = Math.min(e.hp, damage);
     // 被動的追加傷害、招式讓自己瀕死時的大爆炸另外記，計算頁才不會蓋掉招式本身打同一隻的結果
     if (opts.extraDamage || opts.counter || opts.aside) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx } : {}), d, dealt, overkill: damage - dealt });
@@ -2634,6 +2669,12 @@
       if (cfg.chanceAssume === 'roll') note(state, `${move.name}的 ${pct}% 機率追加效果，擲骰${bonusHit ? '發生了' : '沒有發生'}`);
       else if (!bonusHit) note(state, `${move.name}的 ${pct}% 機率追加效果，假設沒有發生`);
     }
+    // 次數由整招決定，傷害則在 strikeFoe 內對各目標的每一擊分別抽取。
+    let strikeCount;
+    if (isAttack && n && !missed && move.hitRange && cfg.damageRoll === 'roll') {
+      const [low, high] = hitRange(state, u, move);
+      strikeCount = low === high ? low : low + drawDamageIndex(state, high - low + 1);
+    }
     const hitTargets = [];
     let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
     if (isAttack && n) {
@@ -2642,7 +2683,7 @@
         if (missedAt(pos)) { res.hits.push({ pos, mon: state.enemies[pos].mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
         const nT = spreadAll ? n : 1;
         const maxNoSpread = kind === 'max' && u.passives.some(p => p.maxHitsAllNoSpread);
-        const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars, chanceBonus: bonusHit });
+        const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars, chanceBonus: bonusHit, strikeCount });
         const e = state.enemies[pos];
         if (!d.zero) anyHit = true;
         if (!d.zero || cfg.zeroDamageHit) landedHits += d.hits;
@@ -2670,7 +2711,7 @@
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
     // 招式效果
-    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, target, moveTargets: tg, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, strikeCount, target, moveTargets: tg, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     const restores = move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx);   // 看招式效果發揮之前的樣子（木子果會被這一招用掉）
     if (move.onUse) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
@@ -3241,6 +3282,6 @@
   return {
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, makeRng, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });
