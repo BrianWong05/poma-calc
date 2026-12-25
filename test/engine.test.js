@@ -10508,6 +10508,32 @@ t('對手把場地變成電氣場地（馬志士中央的雷丘）：場上的�
   assert.deepStrictEqual([extra([RED, ...others]), extra([RED, ...others], [0]), extra([ACEROLA, ...others])], [['electric', 50], ['electric', 0], ['electric', 0]]);
 });
 
+t('紀錄寫的是場地在遊戲裡的名稱，ＥＸ也寫出來；ＥＸ場地還在時寫延長或無法設定：我方的招式、被動、6★EX 場地型、對手的招式', () => {
+  const logs = (st, action, up) => {   // up：這之前就有的ＥＸ場地
+    if (up) st.field.terrain = { type: up, ex: true, until: 100 };
+    return E.act(st, { slot: 0, target: 'center', ...action }).events.filter(x => x.includes('場地')).join('；');
+  };
+  const own = (type, ex, up) => {
+    const op = { op: 'terrain', type, ex }, use = { kind: 'move', moveId: atk.id };
+    return [logs(battle(testPair({ ...atk, onUse: [op] })), use, up),
+      logs(battle(testPair(atk, { passives: [{ name: '招式後', triggers: [{ on: 'afterMove', do: [op] }] }] })), use, up)];
+  };
+  const role = (type, up) => {
+    const pair = testPair(atk, { role: 'field' });
+    pair.sync = { ...pair.sync, type };
+    return logs(battle(pair, { team: [{ pairId: 'test', level: 200, moveLevel: 1, ex6: true }, null, null], config: { syncCdStart: 0 } }), { kind: 'sync' }, up);
+  };
+  const foe = up => logs(reflectTeam('surge', ['10250800000']), { kind: 'foe', foe: 'center', all: false, move: gymMove('surge', 'center', '電氣場地') }, up);
+  for (const [type, zh] of [['electric', '電氣場地'], ['grass', '青草場地'], ['psychic', '精神場地']]) {
+    assert.deepStrictEqual([own(type, false), own(type, true), role(type)], [[zh, `［招式後］${zh}`], [`ＥＸ${zh}`, `［招式後］ＥＸ${zh}`], `［6★EX 場地型］${zh}`]);
+  }
+  assert.strictEqual(foe(), '雷丘使出「電氣場地」：電氣場地');
+  for (const [up, text] of [['electric', 'ＥＸ場地延長 30 秒'], ['grass', 'ＥＸ場地期間無法設定其他場地']]) {
+    assert.deepStrictEqual([own('electric', false, up), role('electric', up), foe(up)], [[text, `［招式後］${text}`], `［6★EX 場地型］${text}`, `雷丘使出「電氣場地」：${text}`]);
+  }
+  assert.deepStrictEqual(own('electric', true, 'electric'), ['ＥＸ場地保留較長的剩餘時間', '［招式後］ＥＸ場地保留較長的剩餘時間']);
+});
+
 t('依單一能力升幅／降幅的拍組招式加成：12 種技能都用官方逐階倍率（+17%、33%、50%、67%、84%、100%）', () => {
   // PassiveSkillElement 16010501、16010601、16010701、16011301、16011501、16011601、16012201、16012801、16013601、16013801、16013901、16014401
   const TABLE = [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], own = stat => ({ stat, target: undefined }), foe = stat => ({ stat, target: 'enemy' });

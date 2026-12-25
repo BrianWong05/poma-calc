@@ -177,6 +177,9 @@ button.unit-h:active { background: var(--color-fill); }
 .unit.is-out .unit-h .nm { color: var(--color-muted); }
 .setting-label { font-size: var(--text-sm); color: var(--color-accent); }
 .unit-b { display: grid; gap: var(--space-2xs); padding: 0 var(--space-sm) var(--space-sm); }
+/* 「開場前已觸發」會列出好幾個被動：換行，勾選框不跟著縮 */
+.unit-b > .chk { white-space: normal; }
+.unit-b > .chk > input { flex: none; }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-sm); }
 .facts { font-size: var(--text-sm); color: var(--color-muted); }
 .facts b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-ink); }
@@ -2650,7 +2653,8 @@ function settingRows(R, current) {
     if (k === 'pairId') return PAIRS[v]?.name || v;
     if (k === 'lucky') return E.LUCKY[v]?.name || Object.values(PAIRS).flatMap(p => p.luckyExclusive || []).find(x => x.key === v)?.name || v;
     if (k === 'slot' || k === 'ally') return SLOT_ZH[v] || v;
-    return modes[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] || M.TERRAIN[v] ||
+    if (k === 'terrain') return M.TERRAIN[v] || v;   // electric 在這裡是電氣場地，不是屬性
+    return modes[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] ||
       ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || String(v);
   }
   return changes.map(([path, a, b]) => ({ label: label(path), a: value(path.at(-1), a), b: value(path.at(-1), b) }));
