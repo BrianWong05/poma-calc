@@ -404,7 +404,7 @@ t('6★EX 攻擊型：拍組招式打對手全體、不減威力', () => {
 
 t('6★EX 場地型：第一次拍組招式前設定同屬性領域', () => {
   const r = sim1(testPair(atk, { role: 'field' }), [{ slot: 0, kind: 'sync', target: 'center' }], { team: [{ pairId: 'test', level: 200, moveLevel: 1, ex6: true }, null, null], config: { syncCdStart: 0 } });
-  assert.ok(r.steps[0].hits[0].d.lines.some(([, v]) => v.includes('格鬥領域')));
+  assert.ok(r.steps[0].hits[0].d.lines.some(([, v]) => v.includes('拳頭領域')));
 });
 
 t('6★EX 技術型：拍組招式威力 ×1.5 無條件捨去；EX 體系也有效', () => {
@@ -1253,7 +1253,7 @@ t('屬性替換傷害驗證：艾莉絲（2022秋季）破壞光線吃弱毒 2 �
 
   st.field.zone = { type: 'poison', ex: false, until: Infinity };
   const inZone = E.calcDamage(st, st.units[0], beam, 'center', { forceCrit: false });
-  assert(inZone.lines.some(([, v]) => v.includes('毒領域 ×1.5')));
+  assert(inZone.lines.some(([, v]) => v.includes('劇毒領域 ×1.5')));
   assert(inZone.avg > weak.avg);
 
   st.rules.add('N');
@@ -1295,14 +1295,14 @@ t('珠貝（2025週年慶）：石盤「首次使出」的次數回復，第一�
   assert.strictEqual(uses(), before - 1);
 });
 
-t('星晶屬性招式吃一般領域的加成，算式裡寫的是一般領域（遊戲裡沒有星晶領域）', () => {
+t('星晶屬性招式吃淨空領域（一般屬性）的加成，算式裡寫的是淨空領域（遊戲裡沒有星晶領域）', () => {
   const pair = require('../data/pairs/10287400000.js');
   const st = rosterBattle('10287400000');
   E.terastallize(st, st.units[0]);
   const move = E.moveInForm(st.units[0], pair.moves[0]);
   assert.strictEqual(move.type, 'stellar');
   const lines = E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).lines;
-  assert(lines.some(([, v]) => v.includes('一般領域 ×1.5')));
+  assert(lines.some(([, v]) => v.includes('淨空領域 ×1.5')));
   assert(!lines.some(([, v]) => v.includes('星晶領域')));
 });
 
@@ -7807,16 +7807,16 @@ t('莉莉艾（洋裝）「茶會時間！」：全體特攻 +2 一定發動，�
   assert.deepStrictEqual(run('skip'), { spa: [2, 2], zone: undefined, ex: false, accel: false, crit: false, status: false, pick: '隨機抽選的效果，假設沒有發生' });
   // 當作最有利：沒有別的領域時取幽靈屬性的領域，有的話不換掉，改取計量槽加速
   const best = (zone, accel, name) => ({ spa: [2, 2], zone, ex: false, accel, crit: false, status: false, pick: `隨機抽選，當作抽到對傷害最有利的「${name}」` });
-  assert.deepStrictEqual([undefined, 'ghost', 'dark'].map(zone => run('best', 1, zone)), [best('ghost', false, '幽靈領域'), best('ghost', false, '幽靈領域'), best('dark', true, '我方場地變成招式計量槽加速狀態')]);
+  assert.deepStrictEqual([undefined, 'ghost', 'dark'].map(zone => run('best', 1, zone)), [best('ghost', false, '妖怪領域'), best('ghost', false, '妖怪領域'), best('dark', true, '我方場地變成招式計量槽加速狀態')]);
   // 擲骰：種類和機率照 Serebii，抽到的效果真的發動
   const seen = {};
   for (let seed = 1; seed <= 400; seed++) {
     const r = run('roll', seed), [, got, pct] = /擲骰抽到「(.+)」（機率 (\d+)%）/.exec(r.pick);
-    assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '幽靈領域' ? 'ghost' : undefined, ex: false, accel: got.includes('計量槽加速'), crit: got.includes('要害防禦'), status: got.includes('異常狀態防禦'), pick: r.pick });
+    assert.deepStrictEqual(r, { spa: [2, 2], zone: got === '妖怪領域' ? 'ghost' : undefined, ex: false, accel: got.includes('計量槽加速'), crit: got.includes('要害防禦'), status: got.includes('異常狀態防禦'), pick: r.pick });
     seen[got] = +pct;
   }
   assert.deepStrictEqual(seen, { '我方場地變成異常狀態防禦狀態': 19, '我方場地變成減輕特殊傷害狀態': 19, '我方場地變成減輕物理傷害狀態': 19,
-    '我方場地變成招式計量槽加速狀態': 19, '我方場地變成要害防禦狀態': 19, '幽靈領域': 5 });
+    '我方場地變成招式計量槽加速狀態': 19, '我方場地變成要害防禦狀態': 19, '妖怪領域': 5 });
 });
 
 t('解除自己的冰凍狀態的招式：冰凍時不用等就能使出，用完解除', () => {
@@ -10619,6 +10619,73 @@ t('紀錄寫的是場地在遊戲裡的名稱，ＥＸ也寫出來；ＥＸ場�
   assert.deepStrictEqual(own('electric', true, 'electric'), ['ＥＸ場地保留較長的剩餘時間', '［招式後］ＥＸ場地保留較長的剩餘時間']);
 });
 
+t('天氣、場地、領域的名稱就是拍組說明寫的：說明寫「變成拳頭領域」，紀錄也寫拳頭領域（說明裡的「日照強烈」是晴天）', () => {
+  const dir = path.join(__dirname, '../data/pairs'), seen = new Set(), bad = [];
+  for (const f of require('fs').readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    for (const x of [...p.moves, ...p.passives, p.saPassive, p.sync, p.max, ...p.grid].filter(Boolean)) {
+      const said = [...`${x.name}。${x.desc}`.replace(/日照強烈/g, '晴天').matchAll(/變成((?:ＥＸ)?(?:晴天|下雨|沙暴|冰雹|..場地|..領域))/g)].map(m => m[1]);
+      deepHas(x, o => {
+        if (!said.length || !['weather', 'terrain', 'zone'].includes(o.op)) return false;
+        seen.add(E.fieldName({ ...o, ex: false }));
+        if (!said.includes(E.fieldName(o))) bad.push(`${p.short} ${x.name}：${E.fieldName(o)}`);
+        return false;
+      });
+    }
+  }
+  assert.deepStrictEqual([bad, seen.size], [[], 4 + 3 + 13]);
+});
+
+t('變天氣也寫進紀錄；ＥＸ天氣還在時寫延長、無法設定或保留；解除天氣、場地、領域時寫解除了哪一個：招式、被動、6★EX 場地型', () => {
+  const run = (op, up) => [testPair({ ...atk, onUse: [op] }), testPair(atk, { passives: [{ name: '招式後', triggers: [{ on: 'afterMove', do: [op] }] }] })].map(pair => {
+    const st = battle(pair);
+    if (up) st.field.weather = { key: up, ex: true, until: 100 };
+    return E.act(st, { slot: 0, kind: 'move', moveId: atk.id, target: 'center' }).events.join('；');
+  });
+  for (const [key, ex, up, text] of [['sunny', false, null, '晴天'], ['rain', false, null, '下雨'], ['sandstorm', false, null, '沙暴'], ['hail', false, null, '冰雹'],
+    ['sunny', true, null, 'ＥＸ晴天'], ['rain', true, null, 'ＥＸ下雨'],
+    ['rain', false, 'rain', 'ＥＸ天氣延長 30 秒'], ['rain', false, 'sunny', 'ＥＸ天氣期間無法設定其他天氣'], ['rain', true, 'rain', 'ＥＸ天氣保留較長的剩餘時間']]) {
+    assert.deepStrictEqual(run({ op: 'weather', key, ex }, up), [text, `［招式後］${text}`]);
+  }
+  const clear = { op: 'clearField', fields: ['weather', 'terrain', 'zone', 'hazard'] };
+  const terrain = battle(testPair({ ...atk, onUse: [{ op: 'terrain', type: 'grass' }, { op: 'zone', type: 'dragon', ex: true }, clear] }));
+  terrain.field.hazard = 'rock';   // 對手的傷害場地解除時不寫
+  assert.deepStrictEqual([run(clear, 'rain'), run(clear, null), E.act(terrain, { slot: 0, kind: 'move', moveId: atk.id, target: 'center' }).events.slice(2)],
+    [['ＥＸ下雨解除了', '［招式後］ＥＸ下雨解除了'], ['', ''], ['青草場地解除了', 'ＥＸ龍之領域解除了']]);
+  const role = (type, up) => {
+    const pair = testPair(atk, { role: 'field' });
+    pair.sync = { ...pair.sync, type };
+    const st = battle(pair, { team: [{ pairId: 'test', level: 200, moveLevel: 1, ex6: true }, null, null], config: { syncCdStart: 0 } });
+    if (up) st.field.weather = { key: up, ex: true, until: 200 };
+    return E.act(st, { slot: 0, kind: 'sync', target: 'center' }).events.find(x => x.startsWith('［6★EX 場地型］'));
+  };
+  assert.deepStrictEqual([role('fire'), role('water'), role('fire', 'sunny'), role('water', 'sunny')], ['晴天', '下雨', 'ＥＸ天氣延長 30 秒', 'ＥＸ天氣期間無法設定其他天氣'].map(x => '［6★EX 場地型］' + x));
+});
+
+t('領域在紀錄和算式裡都是遊戲的名稱：變成、延長、保留、6★EX 場地型、傷害；時間到了寫哪一個天氣、場地、領域結束', () => {
+  const FIST = { op: 'zone', type: 'fighting' }, team = { team: [{ pairId: 'test', level: 200, moveLevel: 1, ex6: true }, null, null], config: { syncCdStart: 0 } };
+  const run = (op, up, kind = 'move') => {
+    const st = battle(testPair({ ...atk, onUse: op && [op] }, { role: 'field' }), team);
+    if (up) st.field.zone = { until: 200, ...up };
+    const r = E.act(st, { slot: 0, kind, moveId: atk.id, target: 'center' });
+    return [r.events.filter(x => x.includes('領域')).join('；'), /(ＥＸ)?..領域 ×[\d.]+/.exec(fxLines(st, st.units[0].moves[0])['倍率'])?.[0]];
+  };
+  assert.deepStrictEqual([run(FIST), run({ ...FIST, ex: true }), run(FIST, { type: 'fighting', ex: true }), run(FIST, { type: 'fighting', ex: false }), run({ ...FIST, ex: true }, { type: 'fighting', ex: true }), run(null, null, 'sync')], [
+    ['拳頭領域（50 秒）', '拳頭領域 ×1.5'], ['ＥＸ拳頭領域（50 秒）', 'ＥＸ拳頭領域 ×3'], ['ＥＸ拳頭領域延長 30 秒', 'ＥＸ拳頭領域 ×3'],
+    ['拳頭領域保留較長的剩餘時間', '拳頭領域 ×1.5'], ['ＥＸ拳頭領域保留較長的剩餘時間', 'ＥＸ拳頭領域 ×3'], ['［6★EX 場地型］拳頭領域（延長 50 秒）', '拳頭領域 ×1.5']]);
+  assert.deepStrictEqual(run(FIST, { type: 'ice', ex: false }), ['拳頭領域（50 秒）', '拳頭領域 ×1.5']);   // 換成別的領域：寫新的
+  // 遊戲沒有的領域，模擬器的「傷害試算」可以手動加：照屬性寫，不寫成場地
+  assert.deepStrictEqual(['fire', 'water', 'electric', 'grass', 'psychic'].map((type, i) => {
+    const st = battle(testPair({ ...atk, type }));
+    st.field.zone = { type, ex: i % 2 === 1, until: 200 };
+    return fxLines(st, st.units[0].moves[0])['倍率'].match(/[^、]+(?:領域|場地) ×[\d.]+/g).join();
+  }), ['火領域 ×1.5', 'ＥＸ水領域 ×3', '電領域 ×1.5', 'ＥＸ草領域 ×3', '超能力領域 ×1.5']);
+  const st = battle(testPair(atk));
+  Object.assign(st.field, { weather: { key: 'hail', until: 5 }, terrain: { type: 'psychic', ex: true, until: 5 }, zone: { type: 'dragon', until: 5 } });
+  st.t = 6;
+  assert.deepStrictEqual(E.act(st, { slot: 0, kind: 'move', moveId: atk.id, target: 'center' }).events, ['龍之領域結束了', '冰雹結束了', 'ＥＸ精神場地結束了']);
+});
+
 t('依單一能力升幅／降幅的拍組招式加成：12 種技能都用官方逐階倍率（+17%、33%、50%、67%、84%、100%）', () => {
   // PassiveSkillElement 16010501、16010601、16010701、16011301、16011501、16011601、16012201、16012801、16013601、16013801、16013901、16014401
   const TABLE = [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], own = stat => ({ stat, target: undefined }), foe = stat => ({ stat, target: 'enemy' });
@@ -12175,7 +12242,7 @@ t('6★EX 場地型的第一次拍組招式：倒數先回到起始值，再設�
     for (const mate of mates) assert.strictEqual(cd(id) - cd(id, mate), 1, `${id} ${mate}`);
   assert.deepStrictEqual([cd('10259410000'), cd('10194000001')], [8, 9]);
   // 氣魄照樣打完才提高；只有第一次拍組招式會設
-  const { st, r } = first('10194000001'), order = ['拍組倒數回到 9', '冰領域', '神奧鬥陣', '氣魄 → 6'].map(s => r.events.findIndex(x => x.includes(s)));
+  const { st, r } = first('10194000001'), order = ['拍組倒數回到 9', '冰柱領域', '神奧鬥陣', '氣魄 → 6'].map(s => r.events.findIndex(x => x.includes(s)));
   assert.ok(order[0] >= 0 && order.every((n, i) => !i || n > order[i - 1]), r.events.join('；'));
   assert.match(lines(r)['倍率'], /氣魄 5 /);
   st.field.zone = null; syncNow(st);

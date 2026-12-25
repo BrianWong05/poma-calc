@@ -324,7 +324,6 @@ const E = window.GymEngine, G = window.GYM5, PAIRS = window.PAIRS || {};
 const TYPE_COLOR = { normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', electric: '#e5c531', grass: '#7ac74c', ice: '#96d9d6', fighting: '#c22e28', poison: '#a33ea1', ground: '#e2bf65', flying: '#a98ff3', psychic: '#f95587', bug: '#a6b91a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#b7b7ce', fairy: '#d685ad' };
 const POS_ZH = { left: '左', center: '中央', right: '右' };
 const SLOT_ZH = ['左', '中', '右'];
-const WEATHER_ZH = { sunny: '晴天', rain: '下雨', sandstorm: '沙暴', hail: '冰雹' };
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = (a, b) => b ? (a / b * 100) : 0;
 const clock = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, '0')}`; };
@@ -548,9 +547,10 @@ function stateBar(state, snap) {
     h('span', null, '計量槽 ', gaugeEl(snap.gauge, state.gaugeMax), ' ', h('b', null, snap.gauge.toFixed(1))),
     h('span', null, '拍組倒數 ', h('b', null, snap.syncCd)),
     h('span', null, '氣魄 ', h('b', null, snap.syncBuff)),
-    f.zone ? h('span', { class: 'chip gold' }, `${f.zone.ex ? 'ＥＸ' : ''}${E.TYPE_ZH[f.zone.type]}領域`) : null,
+    f.zone ? h('span', { class: 'chip gold' }, E.fieldName(f.zone)) : null,
     Object.values(f.circles || {}).map(c => h('span', { class: 'chip gold' }, `${c.name}（${c.level}）`)),
-    f.weather ? h('span', { class: 'chip' }, `${f.weather.ex ? 'ＥＸ' : ''}${WEATHER_ZH[f.weather.key]}`) : null,
+    f.weather ? h('span', { class: 'chip' }, E.fieldName(f.weather)) : null,
+    f.terrain ? h('span', { class: 'chip' }, E.fieldName(f.terrain)) : null,
     f.oppPhysDR ? h('span', { class: 'chip warn' }, '對手減輕物理') : null,
     f.oppSpecDR ? h('span', { class: 'chip warn' }, '對手減輕特殊') : null,
     snap.units.map((u, i) => u && units[i] ? h('span', null, h('b', null, units[i].name), '：',
@@ -710,9 +710,10 @@ function renderPlay(P) {
     st.cfg.foeActs ? h('div', null, h('small', null, '對手拍組倒數'), h('b', null, st.foeSyncCd)) : null,
     foeNx ? h('div', null, h('small', null, `對手計量槽 ${st.foeGauge.toFixed(1)}／${st.foeGaugeMax}`), gaugeEl(st.foeGauge, st.foeGaugeMax)) : null,
     h('div', { class: 'fx' },
-      f.zone ? h('span', { class: 'chip' }, `${f.zone.ex ? 'ＥＸ' : ''}${E.TYPE_ZH[f.zone.type]}領域`) : null,
+      f.zone ? h('span', { class: 'chip' }, E.fieldName(f.zone)) : null,
       Object.values(f.circles || {}).map(c => h('span', { class: 'chip' }, `${c.name}（${c.level}）`)),
-      f.weather ? h('span', { class: 'chip' }, `${f.weather.ex ? 'ＥＸ' : ''}${WEATHER_ZH[f.weather.key]}`) : null,
+      f.weather ? h('span', { class: 'chip' }, E.fieldName(f.weather)) : null,
+      f.terrain ? h('span', { class: 'chip' }, E.fieldName(f.terrain)) : null,
       f.gaugeAccel ? h('span', { class: 'chip' }, h('img', { src: 'data/status/gauge-acceleration.png', alt: '' }), '計量槽加速') : null,
       f.oppPhysDR ? h('span', { class: 'chip' }, '對手減輕物理') : null,
       f.oppSpecDR ? h('span', { class: 'chip' }, '對手減輕特殊') : null));

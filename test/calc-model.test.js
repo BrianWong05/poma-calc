@@ -1631,6 +1631,9 @@ t('未指定招式時，停用行動仍保留我方及對手的預設招式名�
     assert.equal(paused.opt.name, '已停用・' + active.opt.name);
     assert.equal(paused.opt.key, active.opt.key);
   }
+  // 格子空著時沒有招式可以對：照選的寫名稱，不寫代號（不認得的才照原樣）
+  assert.deepStrictEqual([CROSS, 'sync', 'max', '', 'm1'].map(key => one({ team: [null, null, null], actions: [{ slot: 1, key, paused: true }] }).steps[0].opt.name),
+    ['剛強破壞之十字劈', '拍組招式', '極巨化招式', '行動', 'm1'].map(x => '已停用・' + x));
 });
 
 t('挑戰模式的對手 HP 沒有上限，當作 HP 全滿：鹽水不加倍，捏碎不降低；道館模式照對手的 HP %', () => {
@@ -1771,6 +1774,16 @@ t('三旋擊・碎：沒勾「擊中要害」時，要害率升到 100% 的那�
     assert.ok(first.every((v, i) => second[i] >= v * 2 && second[i] < v * 2 + 2 && third[i] >= v * 3 && third[i] < v * 3 + 3));
   }
   assert.ok(one.lines.some(([k, v]) => k === '各下要害機率' && v.includes('100%')));
+});
+
+t('變天氣的招式在結果裡寫出變成哪一種天氣，不會說「沒有造成其他變化」：阿泉的求雨', () => {
+  const [s] = soloRun('10224000000', [{ slot: 0, key: 'm240' }], { rules: [] }).steps;
+  assert.deepStrictEqual([s.events, s.beforeField.weather, s.fieldAfter.weather], [['下雨'], 'none', 'rain']);
+});
+
+t('領域選單：引擎有名稱的 13 種領域，各有一般和 ＥＸ，選了就是那一種', () => {
+  assert.deepStrictEqual([Object.keys(M.ZONE).length, M.ZONE.none, M.ZONE.fighting, M.ZONE['fighting+ex']], [1 + 13 * 2, '無', '拳頭領域', 'EX 拳頭領域']);
+  assert.deepStrictEqual(Object.keys(M.ZONE).map(zone => one({ field: { zone } }).steps[0].beforeField.zone), Object.keys(M.ZONE));
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

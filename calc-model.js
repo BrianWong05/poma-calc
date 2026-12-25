@@ -25,6 +25,7 @@
   const CIRCLE_CAT = { phys: '物理', spec: '特殊', def: '防禦' };
   const WEATHER = { none: '無', sunny: '晴天', 'sunny+ex': 'EX 晴天', rain: '下雨', 'rain+ex': 'EX 下雨', sandstorm: '沙暴', hail: '冰雹' };
   const TERRAIN = { none: '無', electric: '電氣場地', 'electric+ex': 'EX 電氣場地', grass: '青草場地', 'grass+ex': 'EX 青草場地', psychic: '精神場地', 'psychic+ex': 'EX 精神場地' };
+  const ZONE = { none: '無', ...Object.fromEntries(Object.entries(E.ZONE_ZH).flatMap(([type, zh]) => [[type, zh], [type + '+ex', 'EX ' + zh]])) };
 
   // 行動清單裡的「瀕死退場」：這一筆讓拍組退場，之後不能再行動
   const FAINT = { key: 'faint', kind: 'faint', name: '瀕死退場', attack: false };
@@ -51,6 +52,8 @@
       if (m) return m.name;
     }
   }
+  // 沒有算出招式的那一筆（拍組瀕死、格子空著）：照選的 key 寫，不認得的照原樣
+  const keyName = (pairs, key) => key === FAINT.key ? FAINT.name : moveName(Object.values(pairs), key) || GROUP_ZH[key] || key;
 
   function actionsOf(u) {
     const out = u.moves.map(m => ({ key: 'm' + m.id, kind: 'move', moveId: m.id, move: E.moveInForm(u, m) }));
@@ -377,7 +380,7 @@
         const foe = a.foe && (only ? 'center' : a.foe);
         const opts = foe ? foeActionsOf(st, st.enemies[foe]) : u ? actionsOf(u) : [];
         const move = !foe && a.key === FAINT.key ? FAINT : selectMove(opts, a.key, foe);
-        const opt = { ...move, name: '已停用・' + (move?.name || a.key || '行動') };
+        const opt = { ...move, name: '已停用・' + (move?.name || keyName(ctx.pairs, a.key) || '行動') };
         steps.push({ action: a, unit: foe ? null : u, foe, alive, opts, opt, hits: {}, dmg: 0,
           warn: [], events: [], after: E.snapshot(st), fieldAfter: readField(st), rolled: false });
         continue;
@@ -493,5 +496,5 @@
     };
   }
 
-  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, cheerKey, actionsOf, profileOf, run };
+  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, ZONE, FAINT, cheerKey, keyName, actionsOf, profileOf, run };
 });

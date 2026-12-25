@@ -30,7 +30,7 @@ const { pathToFileURL } = require('node:url');
       assert.match(await p.locator('.hit-detail').innerText(), /擊倒機率 0.0%/);
       assert.match(await p.locator('.hit-detail .stat-line').nth(1).innerText(), /^實際扣血 [\d,]+\s+溢出傷害 [\d,]+$/);
       await p.locator('.formula-detail summary').click();
-      assert.match(await p.locator('.factor-group').last().innerText(), /格鬥領域/);
+      assert.match(await p.locator('.factor-group').last().innerText(), /拳頭領域/);
       await toggle('acts:timeline');
       const timeline = p.locator('.timeline');
       await timeline.waitFor();
