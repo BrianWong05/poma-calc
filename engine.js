@@ -282,13 +282,10 @@
   // 通用幸運技能（只收錄跟傷害或節奏有關的）；id 是遊戲的被動技能編號，匯入 PoMaTools 連結時用
   const LUCKY = {
     none: null,
-    // 13016401–03「寶可夢招式及拍組招式效果絕佳時威力↑N」（Super Powered N）：寶可夢招式和拍組招式
-    superPowered1: { id: 13016401, key: 'superPowered1', name: '寶可夢招式及拍組招式效果絕佳時威力↑１（Super Powered 1）', power: [{ scope: 'moveAndSync', value: 0.1, cond: 'superEffective' }] },
-    superPowered2: { id: 13016402, key: 'superPowered2', name: '寶可夢招式及拍組招式效果絕佳時威力↑２（Super Powered 2）', power: [{ scope: 'moveAndSync', value: 0.2, cond: 'superEffective' }] },
+    // 13016403「寶可夢招式及拍組招式效果絕佳時威力↑３」（Super Powered 3）：寶可夢招式和拍組招式。１、２沒有餅乾會給，不列
     superPowered3: { id: 13016403, key: 'superPowered3', name: '寶可夢招式及拍組招式效果絕佳時威力↑３（Super Powered 3）', power: [{ scope: 'moveAndSync', value: 0.3, cond: 'superEffective' }] },
-    // 13010401–03「效果絕佳時威力提升N」（Superduper Effective N）：只有寶可夢招式
+    // 13010401、03「效果絕佳時威力提升N」（Superduper Effective N）：只有寶可夢招式。２沒有餅乾會給，不列
     superduper1: { id: 13010401, key: 'superduper1', name: '效果絕佳時威力提升１（Superduper Effective 1）', power: [{ scope: 'move', value: 0.1, cond: 'superEffective' }] },
-    superduper2: { id: 13010402, key: 'superduper2', name: '效果絕佳時威力提升２（Superduper Effective 2）', power: [{ scope: 'move', value: 0.2, cond: 'superEffective' }] },
     superduper3: { id: 13010403, key: 'superduper3', name: '效果絕佳時威力提升３（Superduper Effective 3）', power: [{ scope: 'move', value: 0.3, cond: 'superEffective' }] },
     critStrike1: { id: 13010601, key: 'critStrike1', name: '擊中要害時威力提升１（Critical Strike 1）', power: [{ scope: 'all', value: 0.1, cond: 'crit' }] },
     critStrike2: { id: 13010602, key: 'critStrike2', name: '擊中要害時威力提升２（Critical Strike 2）', power: [{ scope: 'all', value: 0.2, cond: 'crit' }] },

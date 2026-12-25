@@ -133,7 +133,7 @@ t('看不懂的輸入：給看得懂的錯誤', () => {
 
 t('通用幸運技能的編號、名稱和等級：匯入時每一個都對得上', () => {
   assert.deepStrictEqual(T.LUCKY_ID, {
-    13016401: 'superPowered1', 13016402: 'superPowered2', 13016403: 'superPowered3', 13010401: 'superduper1', 13010402: 'superduper2', 13010403: 'superduper3',
+    13016403: 'superPowered3', 13010401: 'superduper1', 13010403: 'superduper3',
     13010601: 'critStrike1', 13010602: 'critStrike2', 13010603: 'critStrike3', 13016303: 'weathered3', 15010101: 'headStart1', 15010301: 'adrenaline1', 17043701: 'supremeEntry',
     13010101: 'powerReserves1', 13010102: 'powerReserves2', 13010201: 'surgingSand1', 13010202: 'surgingSand2', 13010203: 'surgingSand3',
     13010301: 'gritty1', 13010302: 'gritty2', 13010303: 'gritty3', 13010501: 'powerFlux1', 13010502: 'powerFlux2', 13010503: 'powerFlux3',

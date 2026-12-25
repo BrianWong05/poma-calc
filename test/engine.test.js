@@ -11183,7 +11183,9 @@ t('幸運技能選單：專屬的排最前面，通用的分成五組，每個�
     ['威力提升', '威力提升', '上場時', '上場時', '戰鬥中', '戰鬥中', '戰鬥中', '戰鬥中', '能力下降、狀態無效', '能力下降、狀態無效', '抗性', '抗性', '抗性', '抗性']);
   // 沒有專屬技能的拍組不列空的一組；名稱可以換一種寫法
   assert.deepStrictEqual(E.luckyMenu({}).map(g => g.label), menu.slice(1).map(g => g.label));
-  assert.deepStrictEqual(E.luckyMenu({}, n => n.replace(/（.*/, ''))[0].items[0], ['superPowered1', '寶可夢招式及拍組招式效果絕佳時威力↑１']);
+  assert.deepStrictEqual(E.luckyMenu({}, n => n.replace(/（.*/, ''))[0].items[0], ['superPowered3', '寶可夢招式及拍組招式效果絕佳時威力↑３']);
+  // 選單拿掉的技能（superduper2）：舊存檔選過的當作沒有幸運技能
+  assert.deepStrictEqual(['superduper2', 'superduper3'].map(lucky => E.buildUnit(pair, { lucky }, 0).passives.filter(p => p.fromLucky).length), [0, 1]);
 });
 
 t('丹瑜 北上風格的款待：我方任何人每次使出拍組招式後，全隊下次物理／特殊威力增強 +1、回復最大 HP 的 20%；極巨化招式不算', () => {
