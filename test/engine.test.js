@@ -2844,8 +2844,9 @@ t('幸運技能：拍組招式效果絕佳時威力↑５ 效果絕佳時 +50%',
   assert(has());
 });
 
-t('石盤：刷刷茶炮「異常機率提升４」讓灼傷 20% 變 100%，預設不賭機率時也會灼傷', () => {
+t('石盤：刷刷茶炮「異常機率提升４」讓灼傷 20% 變 100%（打１個對手時），預設不賭機率時也會灼傷', () => {
   const [st, plain] = gridPair('10356000000', 1035600029);
+  for (const b of [st, plain]) b.enemies.left.ko = b.enemies.right.ko = true;
   for (const b of [st, plain]) useMove(b, 902);
   assert(st.enemies.center.status.burn);
   assert(!plain.enemies.center.status.burn);
@@ -4085,7 +4086,7 @@ t('水蓮（2026新春）上菜・宴：全隊已提高的能力變成 2 倍，�
   assert.deepStrictEqual([a.upNext.phys, a.upNext.spec], [2, 2]);
 });
 
-t('自身能力提升效果２倍：自己被提高時加倍（隊友給的也算），要害率、降低和隊友不加倍', () => {
+t('自身能力提升效果２倍：自己被提高時加倍（隊友給的、擊中要害率也算），降低和隊友不加倍', () => {
   const id = '10116410000', ally = '10304000000', pairs = { [id]: realPair(id), [ally]: realPair(ally) };
   const st = battle(pairs[id], { leader: 'blaine', pairs, team: [{ pairId: id, level: 150, moveLevel: 5 }, { pairId: ally, level: 150, moveLevel: 5 }, null],
     config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
@@ -4095,7 +4096,7 @@ t('自身能力提升效果２倍：自己被提高時加倍（隊友給的也�
   const r = E.act(st, { slot: 1, kind: 'trainer', moveId: 13040 });
   assert.deepStrictEqual([a.stages.spe, b.stages.spe], [4, 2], r.events.join('／'));
   E.act(st, { slot: 1, kind: 'trainer', moveId: 19083 });
-  assert.deepStrictEqual([a.stages.crit - crit, b.stages.crit], [2, 2]);
+  assert.deepStrictEqual([crit, a.stages.crit, b.stages.crit], [0, 3, 2]);   // +2 變成 +4，最多到 +3
 });
 
 t('能力下降效果２倍：招式、石盤和幸運技能的降低都加倍，別人造成的不加倍', () => {
@@ -11689,12 +11690,12 @@ t('2.76 石盤「首次攻擊時變成…」：第一次打中才變，之後不
   }
 });
 
-t('2.76 石盤「上場時…」：標「Ｇ」的給我方全體；小光的能力提升變成 2 倍，擊中要害率不變；波琵超級進化後再發揮一次', () => {
+t('2.76 石盤「上場時…」：標「Ｇ」的給我方全體；小光的能力提升（擊中要害率也算）變成 2 倍；波琵超級進化後再發揮一次', () => {
   const team = (id, ...names) => duo(id, { grid: cellsOf(id, ...names) }).units.slice(0, 2), up = (u, base) => [...SEVEN, 'crit'].map(k => u.stages[k] - base.stages[k]);
   for (const [id, names, mine, mate] of [
     ['10111400000', ['上場時擊中要害率提升３'], [0, 0, 0, 0, 0, 0, 0, 3], [0, 0, 0, 0, 0, 0, 0, 0]],
     ['10114400000', ['首次上場時防禦特防↑Ｇ３'], [0, 3, 0, 3, 0, 0, 0, 0], [0, 3, 0, 3, 0, 0, 0, 0]],
-    ['10116410000', ['上場時擊中要害率提升１', '首次上場時７種能力↑２'], [4, 4, 4, 4, 4, 4, 4, 1], [0, 0, 0, 0, 0, 0, 0, 0]],
+    ['10116410000', ['上場時擊中要害率提升１', '首次上場時７種能力↑２'], [4, 4, 4, 4, 4, 4, 4, 2], [0, 0, 0, 0, 0, 0, 0, 0]],
     ['10160400000', ['首次上場時７種能力↑Ｇ１'], [1, 1, 1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 1, 1, 0]],
   ]) { const on = team(id, ...names), off = team(id); assert.deepStrictEqual([0, 1].map(i => up(on[i], off[i])), [mine, mate], id); }
   assert.deepStrictEqual(team('10160400000', '首次上場時拍組招式增強Ｇ５').map(u => u.upNext), Array(2).fill({ phys: 0, spec: 0, sync: 5 }));
@@ -11943,6 +11944,141 @@ t('命中時擊中要害率提升９：吉尼亞的雙光束第 2 下照提高�
   // 只有一下的招式和拍組招式不受影響
   const st = tough(fxBattle(JACQ, { grid: CELL })); st.syncCd = 0;
   assert.strictEqual(E.act(st, { slot: 0, kind: 'sync', target: 'center' }).hits[0].d.strikeCrit, undefined);
+});
+
+t('6★EX 場地型的第一次拍組招式：倒數先回到起始值，再設場地效果；因此引發的被動都算進這一擊，減少的倒數也留得住', () => {
+  const lines = r => Object.fromEntries(r.hits.find(h => h.pos === 'center').d.lines);
+  const first = (...ids) => { const st = squad(ids, { ex6: true, exRole: true }), r = syncNow(st); return { st, r, lines: lines(r) }; };
+  // 設領域時引發的鬥陣（赤日＆瑪狃拉、小悠＆暴飛龍、索妮亞（學院）），和設天氣時引發的（瑪俐＆閃焰王牌）一樣
+  for (const [id, circle] of [['10194000001', '神奧鬥陣（物理）'], ['10019000002', '豐緣鬥陣（物理）'], ['10259410000', '伽勒爾鬥陣（防禦）'], ['10245000003', '伽勒爾鬥陣（防禦）']])
+    assert.ok(first(id).lines['倍率'].includes(circle), id);
+  // 鬥也（冠軍）設的冰柱領域讓隊友阿爾套裝古魯夏帶出冰雹，冰雹時全隊拍組招式 +50%
+  assert.match(first('10020900000', '10294900000').lines['威力加算區'], /開拓未來的熱情 \+50%/);
+  // 倒數：晴天、電氣場地讓隊友再減少 1 次；鋼鐵領域是索妮亞（學院）自己減少
+  const cd = (...ids) => first(...ids).st.syncCd;
+  for (const [id, ...mates] of [['10245000003', '10302000002'], ['10020000001', '10303000001', '10004900000', '10293400000']])
+    for (const mate of mates) assert.strictEqual(cd(id) - cd(id, mate), 1, `${id} ${mate}`);
+  assert.deepStrictEqual([cd('10259410000'), cd('10194000001')], [8, 9]);
+  // 氣魄照樣打完才提高；只有第一次拍組招式會設
+  const { st, r } = first('10194000001'), order = ['拍組倒數回到 9', '冰領域', '神奧鬥陣', '氣魄 → 6'].map(s => r.events.findIndex(x => x.includes(s)));
+  assert.ok(order[0] >= 0 && order.every((n, i) => !i || n > order[i - 1]), r.events.join('；'));
+  assert.match(lines(r)['倍率'], /氣魄 5 /);
+  st.field.zone = null; syncNow(st);
+  assert.deepStrictEqual([st.field.zone, st.syncCd], [null, 9]);
+  // 場上已經有ＥＸ領域：別的屬性時設不了，也不引發；同屬性時延長，照樣引發
+  const under = type => { const x = squad(['10259410000'], { ex6: true, exRole: true }); x.field.zone = { type, ex: true, until: Infinity }; syncNow(x); return [x.syncCd, Object.keys(x.field.circles).length]; };
+  assert.deepStrictEqual([under('dragon'), under('steel')], [[9, 0], [8, 1]]);
+});
+
+t('每一次拍組招式都先重設倒數，再發揮招式的效果：阿爾套裝可爾妮讓隊友美極套裝彼特的物理增強到 6 階，因此減少的 3 次留得住', () => {
+  const st = squad(['10012900000', '10246100000']); st.units[1].upNext.phys = 5;
+  syncNow(st);
+  assert.strictEqual(st.syncCd, 6);
+});
+
+t('超級進化後再發揮一次「上場時」的效果時，因此引發的被動照常發揮；不再發揮的只有「首次上場時」那部分', () => {
+  // 美極套裝卡露妮＆蒂安希的「皇家卡洛斯公主」：首次上場時倒數 −1、變成岩石領域；我方使天氣、場地或領域生效時全隊物理增強 +1。
+  // 隊友小銀（冠軍）＆班基拉斯超級進化後，再變成沙暴一次
+  for (const evolve of [st => E.megaEvolve(st, st.units[1]), st => { st.syncCd = 0; E.act(st, { slot: 1, kind: 'sync', target: 'center' }); }]) {
+    const st = squad(['10158100000', '10133900000'], { sa: 5 }), phys = () => st.units.slice(0, 2).map(u => u.upNext.phys), opened = phys(), cd = st.syncCd;
+    st.field.weather = st.field.zone = null;
+    evolve(st);
+    assert.deepStrictEqual([st.units[1].mega, st.field.weather?.key, st.field.zone, st.syncCd], [true, 'sandstorm', null, st.syncBuff > 5 ? 9 : cd]);
+    assert.deepStrictEqual(phys().map((n, i) => n - opened[i]), [1, 1]);
+  }
+});
+
+t('赫普（冠軍）的化朗的堅忍：自己的招式真的降了對手幾階防禦，特防就跟著降幾階；防禦不會降低、已經 −6 或沒命中時不降', () => {
+  const HOP = '10244900000';
+  const drop = (moveId, { def = 0, immune = false, miss, ...slot } = {}) => {
+    const st = squad([HOP], slot), e = st.enemies.center;
+    st.cfg.chanceAssume = 'apply'; st.gauge = 6; st.units[0].syncCuts = 6;
+    e.defDropImmune = immune; e.stages.def = def;
+    const r = use(st, moveId, { miss });
+    return [e.stages.def - def, e.stages.spd, r.events.filter(x => x.startsWith('［化朗的堅忍］')).join()];
+  };
+  const spd = n => `［化朗的堅忍］對手特防${n}`;
+  assert.deepStrictEqual([drop(823), drop(6011), drop(823, { def: 2 })], [[-1, -1, spd(-1)], [-3, -3, spd(-3)], [-1, -1, spd(-1)]]);
+  assert.deepStrictEqual([drop(6011, { def: -5 }), drop(6011, { def: -6 })], [[-1, -1, spd(-1)], [0, 0, '']]);   // 只剩 1 階可以降、已經 −6
+  assert.deepStrictEqual([drop(823, { immune: true }), drop(6011, { immune: true }), drop(823, { miss: true })], Array(3).fill([0, 0, '']));   // 小剛的對手防禦不會降低
+  assert.deepStrictEqual(drop(823, { lucky: 'defenseCrush1' }), [-2, -1, spd(-1)]);   // 幸運技能降的不是招式的追加效果
+  // 隊友降的也不算：雅典娜的刺耳聲
+  const st = squad([HOP, '10142000000']); st.enemies.center.defDropImmune = false; st.gauge = 6;
+  E.act(st, { slot: 1, kind: 'move', moveId: 103, target: 'center' });
+  assert.deepStrictEqual([st.enemies.center.stages.def, st.enemies.center.stages.spd], [-2, 0]);
+  use(st, 823); assert.deepStrictEqual(SIDES.map(p => st.enemies[p].stages.spd), [0, -1, 0]);   // 只有防禦降了的那一隻
+});
+
+t('瑪俐（2021夏季）的健美：提高的階段變成２倍，算一次提高；隊友青木（度假服）的「我方能力↑時…」每項能力只發揮一次', () => {
+  const st = squad(['10245400000', '10304400000']), u = st.units[0];
+  useFull(st, 339);
+  assert.deepStrictEqual([u.stages.atk, u.stages.def, u.upNext.sync], [2, 2, 2]);
+});
+
+t('望羅（馴化師）的毀壞世界之暗影潛襲：和暗影潛襲一樣，一次行動就攻擊，不用再使出一次', () => {
+  const st = tough(fxBattle('10359000000')), u = st.units[0];
+  syncNow(st); st.field.zone = null;   // 我方隊伍使出拍組招式後開放；沒有妖怪領域
+  const r = useFull(st, 6147);
+  assert.deepStrictEqual([r.hits.length, !!r.charging, u.uses[6147], u.stages.eva, isOpen(st, 6147)], [3, false, 1, 2, false]);
+});
+
+t('「受到自己所剩ＨＰ的Ｎ％的傷害」的招式都會扣自己的 HP；阿渡＆化石翼龍、阿爾套裝阿渡因此可以進入危機', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), found = [];
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) for (const m of require(path.join(dir, f)).moves) {
+    const pct = m.desc?.match(/受到自己所剩ＨＰ的([０-９]+)％的傷害/)?.[1].normalize('NFKC');
+    if (pct) { found.push(m.id); assert.deepStrictEqual((m.onUse || []).filter(ef => ef.op === 'loseCurrentHp').map(ef => ef.percent), [Number(pct)], m.name); }
+  }
+  assert.deepStrictEqual(found.filter(id => id === 11115 || id === 11118), [11115, 11118]);
+  for (const [id, moveId] of [['10111000004', 11115], ['10111900000', 11118]]) {
+    const hp = from => { const st = healTeam(id, { hp: from }); trainerMove(st, moveId); return hpOf(st); };
+    assert.deepStrictEqual([hp(100), hp(40)], [[80, 100, 100], [32, 40, 40]], id);
+  }
+});
+
+t('「會幫自己的訓練家招式的使用次數回復」：道具也是訓練家招式，有次數的每一招都回復 1 次', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'); let n = 0;
+  for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f)), limited = p.moves.filter(m => m.uses && ['trainer', 'item'].includes(m.group)).map(m => m.id).sort();
+    for (const x of [...p.passives, p.saPassive, ...p.grid].filter(Boolean)) if (/自己的訓練家招式的使用次數回復/.test(x.desc || '')) {
+      n++;
+      const back = (x.triggers || x.effect.triggers).flatMap(tr => tr.do).filter(ef => ef.op === 'restoreUse');
+      assert.deepStrictEqual([back.map(ef => ef.moveId).sort(), back.every(ef => ef.n === 1)], [limited, true], `${p.name} ${x.name}`);
+    }
+  }
+  assert.ok(n >= 25, String(n));
+  // 琴音（冠軍）＆炎帝：絕佳強化、噴湧力量的榮耀，只有第一次拍組招式後
+  const st = squad(['10002900000'], { grid: cellsOf('10002900000', '首次拍組招式後訓練家招式次數回復１') }), used = () => [19160, 10027].map(id => st.units[0].uses[id] || 0);
+  useFull(st, 19160); useFull(st, 19160); useFull(st, 10027);
+  const seen = [used()];
+  syncNow(st); seen.push(used());
+  syncNow(st); seen.push(used());
+  assert.deepStrictEqual(seen, [[2, 1], [1, 0], [1, 0]]);
+});
+
+t('全體招式打到好幾個對手時，賦予異常、妨害狀態的機率也降低：２個 ×2/3、３個 ×1/2；先乘機率提升，最後才以 100% 為上限', () => {
+  const cast = (id, moveId, foes, { grid = [], chanceAssume = 'skip', rng } = {}) => {
+    const st = tough(fxBattle(id, { grid, config: { chanceAssume } }));
+    for (const pos of ['left', 'right'].slice(0, 3 - foes)) st.enemies[pos].ko = true;
+    if (rng != null) st.rng = () => rng;
+    return { st, r: useFull(st, moveId) };
+  };
+  const odds = (id, moveId, grid) => [1, 2, 3].map(foes => { const x = cast(id, moveId, foes, { grid }).r.events.find(e => /\d+%/.test(e) && e.includes('機率')); return x ? Number(x.match(/(\d+)%/)[1]) : 100; });
+  const VICTINI = '10004100000', SINISTCHA = '10356000000', ZAPDOS = '10021900001';   // 美極套裝鬥子＆比克提尼、丹瑜＆來悲粗茶、青綠（冠軍）＆閃電鳥
+  assert.deepStrictEqual([odds(VICTINI, 545), odds('10337000000', 157)], Array(2).fill([30, 20, 15]));   // 火焰彈的灼傷、岩崩的畏縮
+  assert.deepStrictEqual(odds(VICTINI, 545, cellsOf(VICTINI, '異常機率提升３')), [100, 80, 60]);
+  assert.deepStrictEqual(odds(SINISTCHA, 902, cellsOf(SINISTCHA, '刷刷茶炮：異常機率提升４')), [100, 67, 50]);
+  assert.deepStrictEqual(odds(ZAPDOS, 435, cellsOf(ZAPDOS, '異常機率提升２')), [90, 60, 45]);
+  // 照舊的：寫明「威力與追加效果的成功率也不會降低」的全體招式，和被「寶可夢招式全體化」改打全體的單體招式
+  assert.deepStrictEqual([odds('10021400000', 6228), odds('10089400000', 551)], [[30, 30, 30], [20, 20, 20]]);
+  // 降低能力的機率也照舊（PasioNavi 不降，遊戲裡還沒確認）：溶解液，被動讓 10% 變 50%
+  assert.deepStrictEqual(odds('10142000000', 51), [50, 50, 50]);
+  assert.strictEqual(cast('10004400000', 591, 3).st.units[0].stages.def, 2);   // 提高自己能力的機率也是：鬥子（禮服）的鑽石風暴，被動讓 50% 變 100%
+  // 算的是出招時瞄準的對手，這一招打倒的也算
+  const fall = oneHp(tough(fxBattle('10337000000')), 'left'), log = useFull(fall, 157).events;
+  assert.ok(fall.enemies.left.ko && log.some(x => x.includes('畏縮機率 15%')), log.join('；'));
+  // 擲骰時每個對手用降低後的機率各擲一次
+  const paralyzed = (foes, rng) => Object.values(cast(ZAPDOS, 435, foes, { chanceAssume: 'roll', rng }).st.enemies).filter(e => e.status.paralysis).length;
+  assert.deepStrictEqual([[1, .29], [1, .31], [2, .19], [2, .21], [3, .14], [3, .16]].map(x => paralyzed(...x)), [1, 0, 2, 0, 3, 0]);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

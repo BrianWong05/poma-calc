@@ -788,6 +788,12 @@
                   "who": "self",
                   "moveId": 11029,
                   "n": 1
+                },
+                {
+                  "op": "restoreUse",
+                  "who": "self",
+                  "moveId": 8214,
+                  "n": 1
                 }
               ]
             }

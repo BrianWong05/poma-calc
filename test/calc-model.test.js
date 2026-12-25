@@ -1196,7 +1196,7 @@ t('出招前階段：對手的爆擊狀態和場上狀態也照傷害當下的�
   const rest = ['grass', 'rain', field.circles, true, false, false], ex = { ex6: true, exRole: true };
   assert.deepStrictEqual(shown('10335000000', { key: 'sync' }, ex), ['none', 'dragon', ...rest]);   // 八朔
   assert.deepStrictEqual(shown('10335000000', { key: 'm43' }, ex), ['none', 'none', ...rest]);
-  assert.deepStrictEqual(shown('10359000000', { key: 'm6147' }), ['none', 'none', ...rest]);   // 望羅（馴化師）的毀壞世界之暗影潛襲：等待攻擊，還沒打
+  assert.deepStrictEqual(shown('10089100000', { key: 'm553' }), ['none', 'none', ...rest]);   // 美極套裝N的冰凍伏特：等待攻擊，還沒打
   assert.deepStrictEqual(shown('10335000000', { key: 'sync', field: { ...field, zone: 'poison+ex' }, foes: { center: { brkPhys: true }, left: { brkPhys: false } } }), ['none', 'poison+ex', ...rest]);
 });
 
@@ -1433,8 +1433,8 @@ t('對手的能力改了，看那項能力的威力跟著變；提高的能力�
   const own = runWith('10012100000', [{ slot: 0, key: 'm672', target: 'center' }]).steps[0].activeStages.actor;
   assert.deepStrictEqual([steal.activeStages.actor.atk - own.atk, steal.activeStages.actor.crit - own.crit], [2, 3]);
   assert.deepStrictEqual([steal.activeStages.foes.center.atk, steal.activeStages.foes.center.crit], [0, 0]);
-  // 只進入等待攻擊、還沒攻擊的那一筆（望羅（馴化師）的毀壞世界之暗影潛襲）也列得出來
-  const wait = runWith('10359000000', [{ slot: 0, key: 'm6147', target: 'center', foes: { center: { spe: -6 } } }]).steps[0];
+  // 只進入等待攻擊、還沒攻擊的那一筆（美極套裝N的冰凍伏特）也列得出來
+  const wait = runWith('10089100000', [{ slot: 0, key: 'm553', target: 'center', foes: { center: { spe: -6 } } }]).steps[0];
   assert.deepStrictEqual([wait.charging, wait.activeStages.foes.center.spe], [true, -6]);
 });
 
