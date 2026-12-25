@@ -2285,9 +2285,9 @@ function actRow(R, s, idx) {
   });
   if (!s.foe && s.alive[a.slot]) moves.push({ value: M.FAINT.key, name: M.FAINT.name, detail: () => '這一步退場，之後不能再行動' });
   const who = actionPicker(`act:${a.id}:slot`, `第 ${idx + 1} 筆・誰行動`, s.foe || a.slot, [...allies, ...foes],
-    v => { if (POS.includes(v)) { a.foe = v; a.slot = hitSlot(R, v); } else { delete a.foe; a.slot = v; } a.key = ''; delete a.boosts; delete a.actor; delete a.all; delete a.miss; }, '選擇拍組');
+    v => { if (POS.includes(v)) { a.foe = v; a.slot = hitSlot(R, v); } else { delete a.foe; a.slot = v; } a.key = ''; delete a.boosts; delete a.actor; delete a.all; delete a.miss; delete a.syncCut; }, '選擇拍組');
   const mv = actionPicker(`act:${a.id}:key`, `第 ${idx + 1} 筆・招式`, o?.key, moves,
-    v => { a.key = v; delete a.boosts; delete a.all; if (a.actor?.hpPct === 0) delete a.actor.hpPct; }, '選擇招式', 1, !!a.key && a.key !== o?.key);
+    v => { a.key = v; delete a.syncCut; delete a.boosts; delete a.all; if (a.actor?.hpPct === 0) delete a.actor.hpPct; }, '選擇招式', 1, !!a.key && a.key !== o?.key);
   const living = allies.filter(({ value }) => s.alive[value]);
   const tg = o?.pickFoe ? actionPicker(`act:${a.id}:target`, `第 ${idx + 1} 筆・目標`,
     (S.mode === 'challenge' || S.mode === 'sparring') && !R.foes.left.present ? 'center' : a.target || 'center',
@@ -2341,7 +2341,10 @@ function actRow(R, s, idx) {
   if (s.foe) for (const x of extras) if (x.zero) zeroWhy.push(`${x.name}傷害是 0（${x.zero}）`);
   const form = o && formOf(s);
   const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
-  const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, ...foeTypes, reroll].filter(Boolean);
+  const syncCut = s.syncCutMax ? sel(`act:${a.id}:syncCut`, `第 ${idx + 1} 筆・首次命中額外減少拍組倒數`, a.syncCut ?? '',
+    [['', '額外減拍未指定'], ...Array.from({ length: s.syncCutMax + 1 }, (_, n) => [n, `額外減拍 ${n} 次`])],
+    v => { if (v === '') delete a.syncCut; else a.syncCut = Number(v); }, true) : null;
+  const flags = [s.beforeActor ? hpBadge(s.actingHpPct) : null, crit, miss, syncCut, ...foeTypes, reroll].filter(Boolean);
   if (folded) {
     const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
     return h('li', { class: 'act card is-folded' + syncClass },
@@ -2626,7 +2629,7 @@ function settingRows(R, current) {
     leader:'館主', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'關閉 HP 降低時的被動', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
-    ally:'我方目標', miss:'沒命中', foeMovePhys:'物理招式', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
+    ally:'我方目標', miss:'沒命中', syncCut:'額外減拍', foeMovePhys:'物理招式', seed:'擲骰種子', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
   const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
   function label(path) {
     return path.map((k, i) => {

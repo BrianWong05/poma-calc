@@ -9690,6 +9690,22 @@ t('allyStatUp：擊中要害率不算、奪來的能力不算；自己的效果�
   assert.deepStrictEqual(boost(903, []), [0, 0, 0, 2]);
 });
 
+t('八朔 巨劍突擊・頂：手動減拍只套用於首次命中，指定 0 也取消提醒', () => {
+  for (const syncCut of [0, 1, 2, 3, 4, -1, 5, 1.5]) {
+    const st = duo('10335000000');
+    st.units[0].hasUsedMove = true;
+    st.syncCd = 9;
+    const act = () => E.act(st, { slot: 0, kind: 'move', moveId: 6167, target: 'center', syncCut });
+    const valid = [0, 1, 2, 3, 4].includes(syncCut);
+    assert.strictEqual(act().syncCutMax, 4);
+    assert.strictEqual(st.syncCd, 8 - (valid ? syncCut : 0));
+    assert.strictEqual(!!st.syncCdUpTo, !valid);
+    st.units[0].uses[6167] = 0;
+    assert.strictEqual(act().syncCutMax, undefined);
+    assert.strictEqual(st.syncCd, 7 - (valid ? syncCut : 0));
+  }
+});
+
 t('八朔 巨劍突擊・頂：拍組倒數再減多少（0～4）不知道，不扣；剩 4 以下時，拍組招式的提醒改說不一定，用過拍組招式就不再提', () => {
   const run = (cd, first = true) => {
     const st = duo('10335000000');
