@@ -2140,10 +2140,11 @@ const menuKeys = (columns = 1) => e => {
 function actionPicker(fk, label, value, options, on, placeholder, columns = 1, unset = false) {
   const id = `picker-${fk}`;
   const selected = options.find(option => option.value === value);
+  const triggerName = selected?.triggerName || selected?.name || placeholder;
   const trigger = h('button', {
     type: 'button', class: 'inp action-trigger', 'data-fk': fk, popovertarget: id,
-    'aria-label': `${label}：${selected?.name || placeholder}`, disabled: !options.length,
-  }, selected?.icon?.(), h('span', null, selected?.name || placeholder));
+    'aria-label': `${label}：${triggerName}`, disabled: !options.length,
+  }, selected?.icon?.(), h('span', null, triggerName));
   const menu = h('div', { id, class: columns === 2 ? 'action-menu type-menu' : 'action-menu', popover: 'auto', role: 'group', 'aria-label': label,
     onbeforetoggle: e => {
       if (e.newState !== 'open') return;
@@ -3012,10 +3013,12 @@ function draw(failed) {
         ] : [
         sel('battle:period', '道館對戰期數', G.number, gyms.events.map(g => [g.number, g.label]),
           v => selectGymStage(gyms.events.find(g => g.number === Number(v)).leaders[0].key), true),
-        G.preview ? actionPicker('battle:leader', '關卡弱點', S.leader,
-          G.leaders.map(l => ({ value: l.key, name: l.name, icon: () => typeIcon(l.weakKey) })),
-          selectGymStage, '選擇弱點', 2)
-          : sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), selectGymStage, true),
+        actionPicker('battle:leader', G.preview ? '關卡弱點' : '館主', S.leader,
+          G.leaders.map(l => ({
+            value: l.key, name: l.name, icon: () => typeIcon(l.weakKey),
+            detail: G.preview ? null : () => '弱' + l.weak,
+            triggerName: G.preview ? l.name : l.name + '・弱' + l.weak,
+          })), selectGymStage, G.preview ? '選擇弱點' : '選擇館主', 2),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
         S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
       S.mode === 'challenge' ? [h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。'),
