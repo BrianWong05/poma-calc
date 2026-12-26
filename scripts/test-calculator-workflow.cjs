@@ -325,11 +325,13 @@ const { pathToFileURL } = require('node:url');
       assert.deepEqual(await p.evaluate(() => [S.team[0].pairId, S.team[0].level]), ['10015900000', 150]);
       // 套用存起來的一隊：說出有幾筆要重選
       await p.evaluate(() => {
+        const before = JSON.stringify([S.foes, S.field]);
         localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'x', name: '新隊', team: [{ pairId: '10012900000' }, null, null] }]));
         S.actions.forEach((a) => { a.key = 'm6244'; });
         useSaved('x', 'team');
+        if (before !== JSON.stringify([S.foes, S.field])) throw new Error('套用隊伍改動了對手或場上設定');
       });
-      assert.equal(await p.getByText('對手、場上沒動。有 2 筆行動的招式要重選。').count(), 1);
+      assert.equal(await p.getByText('已套用「新隊」。有 2 筆行動的招式要重選。').count(), 1);
       // 選的對手不在場或已經倒下：說出改打哪一隻；全部不在場時說出 0 的原因
       const PUNCH = await p.evaluate(() => 'm' + PAIRS['10250800000'].moves.find((m) => m.name === '爆裂拳').id);
       const punch = { slot: 0, key: PUNCH, target: 'center' };
@@ -660,10 +662,16 @@ const { pathToFileURL } = require('node:url');
         await seed('10250800000', { field: { circles: [{ region: '伽勒爾', cat: 'phys', level: 2 }] }, actions: [{ ...punch, field: { zone: 'dragon+ex' } }] });
         await tab('我方隊伍');
         const zones = (name) => p.getByRole('group', { name, exact: true }).getByRole('button').evaluateAll((list) => list.map((x) => (x.getAttribute('aria-label') || x.textContent) + (x.ariaPressed === 'true' ? '（選了）' : '')));
-        assert.deepEqual(await zones('領域'), ['無（選了）', '拳頭領域', 'EX 拳頭領域']);
+        await fk('field:zone').click();
+        assert.deepEqual(await zones('開場・領域'), ['拳頭領域']);
+        await fk('field:zone:mode:ex').click();
+        assert.deepEqual(await zones('開場・領域'), ['EX 拳頭領域']);
+        assert.equal(await p.evaluate(() => S.field.zone), undefined);
         await fk('field:zone:fighting+ex').click();
-        assert.deepEqual([await zones('領域'), await p.locator('.strip .field-picker').last().locator('small').textContent()], [['無', '拳頭領域', 'EX 拳頭領域（選了）'], '●開場是 無']);
-        await fk('field:zone:none').click();
+        await fk('field:zone').click();
+        assert.deepEqual(await zones('開場・領域'), ['EX 拳頭領域（選了）']);
+        await fk('field:zone:inherit').click();
+        assert.equal(await p.evaluate(() => S.field.zone), undefined);
         // 「場上」的鬥陣一列放得進卡片，移除鈕看得到
         for (const w of phone ? [320, 390] : [960, 1200, 1440]) {
           await p.setViewportSize({ width: w, height: 900 });
@@ -672,8 +680,47 @@ const { pathToFileURL } = require('node:url');
         }
         await p.setViewportSize({ width, height: 900 });
         await tab('行動計算');
-        await p.evaluate(() => { S.det[`act:${S.actions[0].id}:field`] = true; render(); });
-        assert.deepEqual(await zones('第 1 筆・領域'), ['沿用（無）', ...['淨空', '冰柱', '拳頭', '劇毒', '大地', '藍天', '玉蟲', '岩石', '妖怪', '龍之', '惡顏', '鋼鐵', '妖精'].flatMap((x) => [x + '領域', `EX ${x}領域${x === '龍之' ? '（選了）' : ''}`])]);
+        const fieldKey = await p.evaluate(() => `act:${S.actions[0].id}:field`);
+        const fieldButton = key => fk(fieldKey + ':' + key).click();
+        await fk('det:' + fieldKey).click();
+        await fieldButton('zone');
+        const zoneTypes = ['淨空', '冰柱', '拳頭', '劇毒', '大地', '藍天', '玉蟲', '岩石', '妖怪', '龍之', '惡顏', '鋼鐵', '妖精'];
+        const zoneLabels = prefix => zoneTypes.map(x => prefix + x + '領域' + (x === '龍之' ? '（選了）' : ''));
+        assert.deepEqual(await zones('第 1 筆・領域'), zoneLabels('EX '));
+        await fieldButton('zone:mode:normal');
+        assert.deepEqual(await zones('第 1 筆・領域'), zoneLabels(''));
+        assert.equal(await p.evaluate(() => S.actions[0].field.zone), 'dragon');
+        await fieldButton('zone:fighting');
+        const ordinary = await sum();
+        await fieldButton('zone');
+        await fieldButton('zone:mode:ex');
+        assert.ok(await sum() > ordinary);
+        await fieldButton('weather');
+        await fieldButton('weather:mode:ex');
+        assert.deepEqual(await zones('第 1 筆・天氣'), ['EX 晴天', 'EX 下雨']);
+        await fieldButton('weather:rain+ex');
+        await fieldButton('terrain');
+        await fieldButton('terrain:grass');
+        assert.deepEqual(await p.evaluate(() => S.actions[0].field), { zone: 'fighting+ex', weather: 'rain+ex', terrain: 'grass' });
+        await fieldButton('reset');
+        assert.equal(await p.evaluate(() => S.actions[0].field), undefined);
+        // 第二筆可解除第一筆的領域。全部沿用只清除本模式的場上修改。
+        await seed('10250800000', { actions: [
+          { ...punch, field: { zone: 'fighting+ex' } },
+          { ...punch, field: { syncBuff: 3, challengeCheer: true } },
+        ] });
+        const secondField = await p.evaluate(() => `act:${S.actions[1].id}:field`);
+        const amounts = () => p.evaluate(() => runPlan(S).steps.map(s => s.dmg));
+        const inherited = await amounts();
+        await fk('det:' + secondField).click();
+        await fk(secondField + ':zone').click();
+        await fk(secondField + ':zone:none').click();
+        const cleared = await amounts();
+        assert.equal(cleared[0], inherited[0]);
+        assert.ok(cleared[1] < inherited[1]);
+        await fk(secondField + ':reset').click();
+        assert.deepEqual(await amounts(), inherited);
+        assert.deepEqual(await p.evaluate(() => S.actions[1].field), { syncBuff: 3, challengeCheer: true });
         // 給對手的變化招式也寫沒命中的機率
         await seed('10101900000', { actions: [{ slot: 0, key: 'm47', target: 'center' }] });
         assert.equal(await miss(), '沒命中55%');
@@ -764,6 +811,7 @@ const { pathToFileURL } = require('node:url');
       await undoKey();
       assert.deepEqual([await mine(), await fk('batch:0').isChecked()], [own, true]);
       await tab('我方隊伍');
+      await fk('field:weather').click();
       await fk('field:weather:rain').click();
       assert.notEqual(await mine(), own);
       await undoKey();
