@@ -359,9 +359,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .action-option[aria-pressed="true"] { border-color: var(--color-accent); }
 .action-option:focus-visible { outline-offset: -2px; }
 .type-menu:popover-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4xs); }
-:is([id="picker-tower:type"], [id="picker-battle:leader"]) { padding: var(--space-2xs); border-radius: 14px; }
-:is([id="picker-tower:type"], [id="picker-battle:leader"]) .action-option { gap: .5rem; padding: .4rem .5rem; }
-:is([id="picker-tower:type"], [id="picker-battle:leader"]) .action-option[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; color: var(--color-accent); font-weight: 700; }
+.battle-pickers .action-trigger { background: var(--color-card); }
+.battle-pickers .action-menu { padding: var(--space-2xs); border-radius: 14px; }
+.battle-pickers .action-option { gap: .5rem; padding: .4rem .5rem; }
+.battle-pickers .action-option[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; color: var(--color-accent); font-weight: 700; }
 .action-option:disabled { color: var(--color-muted); cursor: not-allowed; }
 .flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); }
 .locked { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
@@ -1459,6 +1460,10 @@ function unitHead(kind, id, pos, name, sum, open, form) {
 function seModePick() {
   const base = S.config.seRuleMode || E.DEFAULT_CONFIG.seRuleMode;
   return seg('rules:seMode', '效果絕佳＋50% 怎麼算', S.seMode || base, [['additive', '加算'], ['multiply', '乘算']], v => { S.seMode = v === base ? null : v; });
+}
+function battlePicker(fk, label, value, options, on) {
+  // 門票等資料的編號可能是字串，和原生選單一樣以字串比對及回傳。
+  return actionPicker(fk, label, String(value), options.map(([v, name]) => ({ value: String(v), name })), on, label);
 }
 function selectGymStage(key) {
   S.leader = key;
@@ -2996,37 +3001,37 @@ function draw(failed) {
     saveNote];
   const G = gyms.forLeader(S.leader);
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
-      h('div', { class: 'sec-h' }, h('h2', null, '對手'),
-        sel('battle:mode', '對戰模式', S.mode, Object.entries(MODE_ZH), v => { S.mode = v; }, true),
+      h('div', { class: 'sec-h battle-pickers' }, h('h2', null, '對手'),
+        battlePicker('battle:mode', '對戰模式', S.mode, Object.entries(MODE_ZH), v => { S.mode = v; }),
         S.mode === 'challenge' ? [
           actionPicker('challenge:weak', '關卡弱點', S.challenge.weak,
             E.TYPE_KEYS.slice(2).map(t => ({ value: t, name: E.TYPE_ZH[t] + '弱點', icon: () => typeIcon(t) })),
             v => { S.challenge.weak = v; }, '選擇弱點', 2),
-          sel('challenge:count', '對手數量', S.challenge.count, [[1, '單體'], [3, '三體']], v => { S.challenge.count = Number(v); }, true),
-          sel('challenge:rule', '傷害激鬥規則', S.challenge.rule, [['', '無特殊規則'], ...CHALLENGE_RULES.map(c => [c, E.RULE_ZH[c]])], v => { S.challenge.rule = v; }, true),
+          battlePicker('challenge:count', '對手數量', S.challenge.count, [[1, '單體'], [3, '三體']], v => { S.challenge.count = Number(v); }),
+          battlePicker('challenge:rule', '傷害激鬥規則', S.challenge.rule, [['', '無特殊規則'], ...CHALLENGE_RULES.map(c => [c, E.RULE_ZH[c]])], v => { S.challenge.rule = v; }),
         ] : S.mode === 'sparring' ? [
-          sel('sparring:period', '激鬥訓練期數', period, Object.entries(SPARRING_PERIODS).map(([date, { number }]) => [date, `第 ${number} 次（${date}）`]),
-            date => { S.sparring.stage = SPARRING_PERIODS[date].stages[0]; S.sparring.foes = blankFoes(); }, true),
-          sel('sparring:stage', '激鬥訓練關卡', S.sparring.stage,
+          battlePicker('sparring:period', '激鬥訓練期數', period, Object.entries(SPARRING_PERIODS).map(([date, { number }]) => [date, `第 ${number} 次（${date}）`]),
+            date => { S.sparring.stage = SPARRING_PERIODS[date].stages[0]; S.sparring.foes = blankFoes(); }),
+          battlePicker('sparring:stage', '激鬥訓練關卡', S.sparring.stage,
             SPARRING_PERIODS[period].stages.map(key => [key, M.SPARRING[key].trainer + '＆' + M.SPARRING[key].mon]),
-            v => { S.sparring.stage = v; S.sparring.foes = blankFoes(); }, true),
+            v => { S.sparring.stage = v; S.sparring.foes = blankFoes(); }),
         ] : S.mode === 'tower' ? [
           actionPicker('tower:type', '屬性塔', S.tower.type,
             E.TYPE_KEYS.filter(t => Object.hasOwn(PasioTowers.types, t)).map(t => ({
               value: t, name: E.TYPE_ZH[t] + '塔', icon: () => typeIcon(t),
             })), v => { S.tower.type = v; S.tower.foes = blankFoes(); }, '選擇屬性塔', 2),
-          sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
+          battlePicker('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }),
         ] : [
-        sel('battle:period', '道館對戰期數', G.number, gyms.events.map(g => [g.number, g.label]),
-          v => selectGymStage(gyms.events.find(g => g.number === Number(v)).leaders[0].key), true),
+        battlePicker('battle:period', '道館對戰期數', G.number, gyms.events.map(g => [g.number, g.label]),
+          v => selectGymStage(gyms.events.find(g => g.number === Number(v)).leaders[0].key)),
         actionPicker('battle:leader', G.preview ? '關卡弱點' : '館主', S.leader,
           G.leaders.map(l => ({
             value: l.key, name: l.name, icon: () => typeIcon(l.weakKey),
             detail: G.preview ? null : () => '弱' + l.weak,
             triggerName: G.preview ? l.name : l.name + '・弱' + l.weak,
           })), selectGymStage, G.preview ? '選擇弱點' : '選擇館主', 2),
-        sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
-        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
+        battlePicker('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }),
+        S.round >= 4 ? battlePicker('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }) : null], compact.matches ? null : resetButton),
       S.mode === 'challenge' ? [h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。'),
         h('div', { class: 'rules' }, chk('challenge:seRule', E.RULE_ZH.S, S.challenge.seRule, v => { S.challenge.seRule = v; }), S.challenge.seRule && seModePick(),
           h('span', null, S.challenge.seRule ? '加算／乘算的選擇和道館對戰共用' : '第 5 次道館從額外對戰 4 起有這條規則'))] : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
