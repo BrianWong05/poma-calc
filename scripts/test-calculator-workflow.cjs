@@ -20,6 +20,16 @@ const { pathToFileURL } = require('node:url');
       const count = async (n) => assert.equal(await p.locator('.act').count(), n);
       await go('index');
       assert.deepEqual(await p.evaluate(() => [panel, simpleActions]), ['foes', false]);
+      if (width >= 960) {
+        await p.getByLabel('對戰模式', { exact: true }).focus();
+        await p.keyboard.press('Tab');
+        assert.ok(await p.getByLabel('道館對戰期數', { exact: true }).evaluate(el => {
+          const style = getComputedStyle(el);
+          const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          const top = el.closest('.settings').getBoundingClientRect().top;
+          return el.matches(':focus-visible') && ring > 0 && el.getBoundingClientRect().top - ring >= top;
+        }), '期數選單的焦點外框不應被設定欄頂端裁切');
+      }
       // 第 5 次館主選單與收起時的按鈕都標示弱點。
       const leader = p.locator('[data-fk="battle:leader"]');
       assert.equal(await leader.innerText(), '小剛・弱格鬥');

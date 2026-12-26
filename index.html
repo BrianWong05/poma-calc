@@ -134,7 +134,13 @@ details.more > .in { display: grid; gap: var(--space-3xs); padding-bottom: var(-
 @media (min-width: 60rem) {
   .action-column { container-type: inline-size; }
   .calc-layout { display: grid; grid-template-columns: clamp(24rem, 34vw, 30rem) minmax(0, 1fr); gap: var(--space-md); align-items: start; margin-top: var(--space-sm); }
-  .settings { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; padding: 0 var(--space-3xs) var(--space-md); }
+  .settings {
+    position: sticky; top: 0; max-height: 100dvh; overflow-y: auto;
+    /* 為焦點外框留白，並保持兩欄標題對齊。 */
+    padding: var(--space-3xs) var(--space-3xs) var(--space-md);
+    margin-top: calc(-1 * var(--space-3xs));
+    scroll-padding-top: var(--space-3xs);
+  }
   .calc-layout .sec:first-child { margin-top: 0; }
 }
 .unit { min-width: 0; }
