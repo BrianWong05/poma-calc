@@ -103,7 +103,6 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 .rowc .lab small.is-hint { color: var(--color-muted); }
 .foe-fields > .fld:has(> .status-options) { grid-column: 1 / -1; }
 .status-options { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
-.foe-fields > .crit-options { grid-column: 1 / -1; flex-wrap: nowrap; align-items: flex-start; }
 .btn.status-btn { gap: var(--space-3xs); padding-inline: var(--space-2xs); border-radius: var(--radius-row); font-size: var(--text-sm); white-space: normal; }
 .status-btn .ex-mark { color: var(--color-accent); font-size: var(--text-2xs); font-weight: 700; }
 .field-picker { grid-column: 1 / -1; }
@@ -398,6 +397,43 @@ button.hex:focus-visible::before { inset: 4px; }
 /* 手機：只寫短名，四個排成一行 */
 @media (max-width: 39.99rem) { .toggles { column-gap: var(--space-sm); } .toggle .tl-tail { display: none; } }
 .panel { display: grid; gap: var(--space-3xs); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); }
+.panel > .seg { width: min(100%, 27rem); justify-self: center; grid-template-columns: 1fr 1fr 1.5fr; }
+.panel > .seg small { display: inline-block; min-width: 1.4em; margin-left: .3em; padding-inline: .25em; border-radius: var(--radius-pill); background: color-mix(in oklab, currentColor 15%, transparent); color: inherit; font-size: var(--text-xs); }
+@media (max-width: 25rem) { .panel > .seg button { font-size: var(--text-sm); } }
+.matrix-break { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--color-card); }
+.matrix-break .chk { min-height: 2rem; justify-content: center; flex: 1; }
+.matrix-break button { position: absolute; right: 0; border: 0; background: transparent; color: var(--color-accent); cursor: pointer; padding: 0 3px; min-height: 2rem; }
+.foe-matrix { min-width: 0; padding: var(--space-2xs); background: var(--color-paper); border-radius: var(--radius-row); container-type: inline-size; }
+.foe-matrix .line { justify-content: space-between; color: var(--color-muted); }
+.foe-matrix table { width: 100%; table-layout: fixed; border-spacing: 4px; font-size: var(--text-sm); }
+.foe-matrix th { font-weight: 500; color: var(--color-muted); }
+.foe-matrix th:first-child { text-align: start; width: 10rem; }
+.foe-matrix th[colspan] { border-top: 1px solid var(--color-rule); padding-top: var(--space-3xs); color: var(--color-accent); }
+.matrix-label { display: flex; align-items: center; gap: 4px; color: var(--color-ink); }
+.matrix-label img { width: 1.2rem; height: 1.2rem; }
+.matrix-label .sel { width: 3.5rem; margin-left: auto; }
+.foe-matrix .inp, .foe-matrix .btn { min-height: 2rem; font-size: var(--text-sm); }
+.foe-matrix .sel::after { right: 5px; }
+.matrix-label select.inp { padding: 0 12px 0 2px; border: none; color: var(--color-accent); }
+.foe-matrix td { --tone: var(--color-muted); }
+.foe-matrix .lower { --tone: var(--color-warn); }
+.foe-matrix :is(.raise,.fixed) { --tone: var(--color-accent); }
+.foe-matrix td select.inp { padding: 0; border-radius: 8px; background: var(--color-card); color: transparent; }
+.foe-matrix td option { color: var(--color-ink); }
+.foe-matrix td:is(.lower,.raise,.fixed) select { background: color-mix(in oklab, var(--tone) 12%, var(--color-card)); }
+.foe-matrix td.fixed select { border-color: var(--tone); }
+.foe-matrix [data-level]::before { content: attr(data-level); position: absolute; inset: 0; display: grid; place-items: center; color: var(--tone); pointer-events: none; font-weight: 600; }
+.foe-matrix > .sel { width: fit-content; margin: 4px auto 0; }
+@container (max-width: 28rem) {
+  .foe-matrix table { border-spacing: 2px; font-size: var(--text-xs); }
+  .foe-matrix th:first-child { width: 6.7rem; }
+  .matrix-label img { display: none; }
+  .matrix-label .sel { width: 2.8rem; }
+  .matrix-label select.inp { font-size: var(--text-xs); }
+  .foe-matrix td .sel::after { right: 2px; }
+  .matrix-break .chk { padding-right: 6px; }
+  .matrix-break button { padding: 0 2px; }
+}
 .panel h3 { font-size: var(--text-sm); font-weight: 600; }
 .res { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--space-2xs); }
 .cell { display: grid; gap: var(--space-3xs); min-width: 0; padding: var(--space-2xs); border-radius: var(--radius-row); background: var(--color-paper); }
@@ -2026,41 +2062,131 @@ function actionActorStatus(s, idx) {
   ] };
 }
 
-const foeChanged = f => Object.keys(f || {}).filter(k => k !== 'rebuff').length + Object.keys(f?.rebuff || {}).length;
+function foeCounts(foe = {}) {
+  const counts = { status: 0, defense: 0, break: Object.keys(foe.rebuff || {}).length };
+  for (const key of Object.keys(foe)) {
+    if (key === 'rebuff') continue;
+    if (key in stageLabels) counts.defense++;
+    else if (key in BREAKS) counts.break++;
+    else counts.status++;
+  }
+  return counts;
+}
 function actionFoes(R, s, idx) {
   const shown = POS.filter(p => s.beforeFoes[p]);
   if (!shown.length) return null;
-  const changed = shown.reduce((n, p) => n + foeChanged(s.action.foes?.[p]), 0);
-  return { key: `act:${s.action.id}:foes`, title: '對手狀態', short: '對手', full: '出招前的對手狀態', hint: changed ? `已改 ${changed} 項` : null,
-    build: () => h('div', { class: 'res' }, shown.map(p => actionFoeStatus(R, s, idx, p))) };
+  const counts = shown.map(p => foeCounts(s.action.foes?.[p]));
+  const total = group => counts.reduce((n, c) => n + c[group], 0);
+  const changed = total('status') + total('defense') + total('break');
+  const key = `act:${s.action.id}:foes`, tab = key + ':group', filter = key + ':filter:';
+  // 收合後重新判斷；同一次展開期間，兩個分頁各自保留篩選。
+  if (!S.det[key]) {
+    delete S.det[filter + 'defense'];
+    delete S.det[filter + 'break'];
+  }
+  const group = S.det[tab] || 'status';
+  const option = (id, label) => {
+    const n = total(id);
+    return [id, n ? [label, h('small', null, n)] : label];
+  };
+  return { key, title: '對手狀態', short: '對手', full: '出招前的對手狀態', hint: changed ? `已改 ${changed} 項` : null,
+    build: () => [
+      seg(tab, '對手設定類別', group, [option('status', '狀態'), option('defense', '能力'), option('break', '抵抗・爆擊')], v => { S.det[tab] = v; }),
+      group === 'status' ? h('div', { class: 'res' }, shown.map((p, i) => actionFoeStatus(R, s, idx, p, counts[i].status))) :
+        foeMatrix(R, s, idx, shown, filter + group, group === 'break'),
+    ] };
 }
-function actionFoeStatus(R, s, idx, p) {
+
+function setFoeOverride(a, p, key, value, group) {
+  if (value == null) {
+    const foe = a.foes?.[p], target = group ? foe?.[group] : foe;
+    if (!target) return;
+    delete target[key];
+    if (group && !Object.keys(target).length) delete foe[group];
+    if (!Object.keys(foe).length) delete a.foes[p];
+    if (!Object.keys(a.foes).length) delete a.foes;
+  } else {
+    a.foes ||= {};
+    const foe = a.foes[p] ||= {};
+    const target = group ? (foe[group] ||= {}) : foe;
+    target[key] = value;
+  }
+}
+
+function foeMatrix(R, s, idx, shown, filter, resistance) {
+  const a = s.action, prefix = `第 ${idx + 1} 筆・`;
+  const types = new Set([...R.profile.types, ...shown.flatMap(p => Object.keys(a.foes?.[p]?.rebuff || {}))]);
+  const heading = resistance ? '屬性抵抗' : '能力';
+  const rows = resistance
+    ? Array.from(types, key => ({ key, label: E.TYPE_ZH[key] + '抵抗', group: 'rebuff' }))
+    : Object.entries(stageLabels).map(([key, label]) => ({ key, label }));
+  const stored = ({ key, group }, p) => group ? a.foes?.[p]?.rebuff?.[key] : a.foes?.[p]?.[key];
+  const changed = row => shown.some(p => stored(row, p) != null);
+  const hasChanges = rows.some(changed);
+  const view = S.det[filter] ||= { only: hasChanges, added: [] };
+  if (!hasChanges) { view.only = false; view.added = []; }
+  const visible = row => !view.only || changed(row) || view.added.includes(row.key);
+  const hidden = rows.filter(row => !visible(row));
+
+  function rowControls(row) {
+    const { key, label, group } = row;
+    const ranges = shown.map(p => group ? [-3, 3] : foeStatRange(R.foes[p], key));
+    const common = stageOptions(Math.max(...ranges.map(r => r[0])), Math.min(...ranges.map(r => r[1])));
+    const set = (p, v) => setFoeOverride(a, p, key, v === 'inherit' ? null : Number(v), group);
+    const all = shown.length > 1 && sel(filter + ':all:' + key, prefix + '全體・' + label, '',
+      [['', '全體', true], ['inherit', '全部沿用'], ...common], v => shown.forEach(p => set(p, v)));
+    return h('tr', null,
+      h('th', { scope: 'row' }, h('div', { class: 'matrix-label' },
+        group ? typeIcon(key, -1) : foeStatIcon(key, 0), label, all)),
+      shown.map((p, i) => {
+        const before = s.beforeFoes[p], base = group ? before.rebuff[key] || 0 : before[key];
+        const fixed = stored(row, p), value = fixed == null ? base : Math.max(fixed, ranges[i][0]);
+        const name = prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・' + label;
+        const control = sel(`act:${a.id}:${p}:${key}`, name, fixed == null ? 'inherit' : value,
+          [['inherit', `沿用（${sgn(base)}）`], ...stageOptions(...ranges[i])], v => set(p, v));
+        control.dataset.level = sgn(value);
+        control.title = (fixed == null ? '沿用 ' : '指定 ') + sgn(value);
+        return h('td', { class: fixed == null ? '' : value < 0 ? 'lower' : value > 0 ? 'raise' : 'fixed' }, control);
+      }));
+  }
+  function breakRow([key, label]) {
+    const all = shown.length > 1 && sel(filter + ':all:' + key, prefix + '全體・' + label, '',
+      [['', '全體', true], ['inherit', '全部沿用'], ['on', '全部開啟'], ['off', '全部關閉']],
+      v => shown.forEach(p => setFoeOverride(a, p, key, v === 'inherit' ? null : v === 'on')));
+    return h('tr', null,
+      h('th', { scope: 'row' }, h('div', { class: 'matrix-label' }, statusIcon(key), label.slice(0, -2), all)),
+      shown.map(p => {
+        const fk = `act:${a.id}:${p}:${key}`, name = prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・' + label;
+        const fixed = a.foes?.[p]?.[key], base = s.beforeFoes[p][key];
+        return h('td', null, h('div', { class: 'matrix-break' },
+          h('label', { class: 'chk' }, h('input', { type: 'checkbox', 'data-fk': fk, 'aria-label': name, checked: fixed ?? base,
+            onchange: e => { setFoeOverride(a, p, key, e.target.checked === base ? null : e.target.checked); render(); } })),
+          fixed != null && h('button', { type: 'button', title: '恢復沿用', 'aria-label': name + '・恢復沿用',
+            onclick: () => { setFoeOverride(a, p, key, null); focusNext = fk; render(); } }, '↺')));
+      }));
+  }
+  return h('div', { class: 'foe-matrix' },
+    h('div', { class: 'line' }, h('small', null, '灰字為沿用，外框為指定 0'),
+      hasChanges && rows.length > 1 && h('button', { type: 'button', class: 'btn', 'data-fk': filter,
+        onclick: () => { view.only = !view.only; view.added = []; render(); } }, resistance ? (view.only ? '顯示全部抵抗' : '只看已改抵抗') : (view.only ? '顯示全部' : '只看已改'))),
+    h('table', { 'aria-label': prefix + (resistance ? '對手抵抗與爆擊' : '對手能力') },
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, heading),
+        shown.map(p => h('th', { scope: 'col', title: R.foes[p].mon }, POS_ZH[p] + '對手')))),
+      h('tbody', null, rows.filter(visible).map(rowControls)),
+      resistance && h('tbody', null, h('tr', null, h('th', { colspan: shown.length + 1, scope: 'rowgroup' }, '爆擊狀態')),
+        Object.entries(BREAKS).map(breakRow))),
+    hidden.length > 0 && sel(filter + ':add', '新增' + heading, '',
+      [['', '＋ 新增' + heading, true], ...hidden.map(r => [r.key, r.label])], key => {
+        view.added.push(key);
+        focusNext = `act:${a.id}:${shown[0]}:${key}`;
+      }, true));
+}
+
+function actionFoeStatus(R, s, idx, p, changed) {
   const a = s.action, before = s.beforeFoes[p];
   const name = `${POS_ZH[p]}・${R.foes[p].mon}`;
   const overrides = a.foes?.[p] || {};
-  const changed = foeChanged(overrides);
-  function setOverride(key, value, group) {
-    if (value == null) {
-      const target = group ? overrides[group] : overrides;
-      delete target[key];
-      if (group && !Object.keys(target).length) delete overrides[group];
-      if (!Object.keys(overrides).length) delete a.foes[p];
-      if (!Object.keys(a.foes).length) delete a.foes;
-    } else {
-      a.foes ||= {};
-      const foe = a.foes[p] ||= {};
-      const target = group ? (foe[group] ||= {}) : foe;
-      target[key] = value;
-    }
-  }
-  function control(key, label, current, choices, group) {
-    const stored = group ? overrides[group]?.[key] : overrides[key];
-    const value = stored == null ? stored : Math.max(stored, choices[0][0]);   // 同 foeCard：低過選單最小的當作最小的
-    const stage = value ?? current;
-    const icon = group === 'rebuff' ? typeIcon(key, stage || -1) : foeStatIcon(key, stage);
-    return statField(label, icon, sel(`act:${a.id}:${p}:${key}`, `第 ${idx + 1} 筆・${name}・${label}`, value ?? 'inherit',
-      inheritedOptions(choices, current, value, sgn(current)), v => setOverride(key, v === 'inherit' ? null : Number(v), group)));
-  }
+  const setOverride = (key, value) => setFoeOverride(a, p, key, value);
   function flag(key, label, inherited, icon = key) {
     const fk = `act:${a.id}:${p}:${key}`;
     const active = overrides[key] ?? inherited;
@@ -2070,33 +2196,20 @@ function actionFoeStatus(R, s, idx, p) {
         'aria-label': `第 ${idx + 1} 筆・${name}・沿用${label}`,
         onclick: () => { setOverride(key, null); focusNext = fk; render(); } }, '沿用') : null);
   }
-  const fk = `act:${a.id}:foes:${p}:group`;
-  const group = S.det[fk] || 'status';
   let fields;
-  if (group === 'defense') {
+  const others = grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・其他狀態` },
+    M.STATES.map(k => flag(k, E.OTHER_STATES[k], before.states.includes(k), STATE_ICONS[k]))));
+  if (R.base.rules.includes('I')) fields = [h('p', { class: 'field-picker' }, E.RULE_ZH.I), others];
+  else {
+    const inherited = before.status.find(k => M.AILMENTS.includes(k));
     fields = [
-      ...Object.entries(stageLabels).map(([key, label]) => control(key, label, before[key], stageOptions(...foeStatRange(R.foes[p], key)))),
-      ...[...new Set([...R.profile.types, ...Object.keys(overrides.rebuff || {})])].map(t => control(t, E.TYPE_ZH[t] + '抵抗', before.rebuff[t] || 0, stageOptions(-3, 3), 'rebuff'))];
-  } else if (group === 'break') {
-    fields = [h('div', { class: 'status-options crit-options', role: 'group', 'aria-label': `${name}・爆擊狀態` },
-      flag('brkPhys', '物理爆擊狀態', before.brkPhys),
-      flag('brkSpec', '特殊爆擊狀態', before.brkSpec))];
-  } else {
-    const others = grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・其他狀態` },
-      M.STATES.map(k => flag(k, E.OTHER_STATES[k], before.states.includes(k), STATE_ICONS[k]))));
-    if (R.base.rules.includes('I')) fields = [h('p', { class: 'field-picker' }, E.RULE_ZH.I), others];
-    else {
-      const inherited = before.status.find(k => M.AILMENTS.includes(k));
-      fields = [
-        grp('異常狀態', actionAilmentPicker(`act:${a.id}:${p}:ailment`, `第 ${idx + 1} 筆・${name}・異常狀態`,
-          overrides.ailment, inherited, v => setOverride('ailment', v))),
-        grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・妨害狀態` },
-          E.INTERFERENCE.map(k => flag(k, E.STATUS_ZH[k], before.status.includes(k))))),
-        others];
-    }
+      grp('異常狀態', actionAilmentPicker(`act:${a.id}:${p}:ailment`, `第 ${idx + 1} 筆・${name}・異常狀態`,
+        overrides.ailment, inherited, v => setOverride('ailment', v))),
+      grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・妨害狀態` },
+        E.INTERFERENCE.map(k => flag(k, E.STATUS_ZH[k], before.status.includes(k))))),
+      others];
   }
   return h('div', { class: 'cell' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`, changed ? `・已改 ${changed} 項` : null),
-    seg(fk, `${name}・設定類別`, group, [['status', '狀態'], ['defense', '能力／抵抗'], ['break', '爆擊']], v => { S.det[fk] = v; }),
     h('div', { class: 'foe-fields' }, fields));
 }
 
