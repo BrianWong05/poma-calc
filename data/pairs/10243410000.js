@@ -230,6 +230,10 @@
       "gauge": 3,
       "uses": 0,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onHit": [
         {
           "op": "stat",
@@ -322,6 +326,9 @@
         "triggers": [
           {
             "on": "afterAttackHit",
+            "if": {
+              "k": "tera"
+            },
             "do": [
               {"op": "note", "text": "回復我方全體的 HP：沒有公布回復量，沒有加進 HP"},
               {"op": "stat", "who": "allies", "stat": "def", "n": 2},

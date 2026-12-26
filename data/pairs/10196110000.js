@@ -1388,6 +1388,10 @@
       "gauge": 3,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "noSpread": true,
       "onHit": [
         {

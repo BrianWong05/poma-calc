@@ -1211,6 +1211,10 @@
       "gauge": 2,
       "uses": 1,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onUse": [
         {
           "op": "upNext",

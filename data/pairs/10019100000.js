@@ -251,6 +251,9 @@
         "triggers": [
           {
             "on": "hitByMove",
+            "if": {
+              "k": "notMega"
+            },
             "do": [
               {
                 "op": "freeNext",
@@ -1341,7 +1344,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2022-07-31 核對 PoMaTools 的 _startDate（2022-07-31T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 sprint（2024-07-19 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "超級進化：拍組招式「憶起歡樂時光之流星群」讓拉帝歐斯超級進化（MonsterVariation form 1），能力倍率 atk 100、def 110、spa 100、spd 130、spe 100（megaScale）；超級進化後的招式與進化前相同，沒有換招。超級進化後多了被動「被攻擊時下次不消耗計量槽９」（17044609，MonsterVariation form 1 的 passive2Id），受到招式攻擊時才發動。",
+      "超級進化：拍組招式「憶起歡樂時光之流星群」讓拉帝歐斯超級進化（MonsterVariation form 1），能力倍率 atk 100、def 110、spa 100、spd 130、spe 100（megaScale）；超級進化後的招式與進化前相同，沒有換招。超級進化後，被動「被攻擊時下次不消耗計量槽４」（17044604）換成「被攻擊時下次不消耗計量槽９」（17044609，MonsterVariation form 1 的 passive2Id），都是受到招式攻擊時才發動。",
       "被動「下降機率＆效果２倍」常駐：潔淨光芒的降低特防已直接編成降低２階段；成功率依官方效果資料 22010701 編成 ×２（50% → 100%）。",
       "馬力全開吧！（訓練家招式）：「使用最多３條自己的招式計量槽，使用的量越多特攻和特防提高得越多，最多可提高４階段」沿用「光的引導！」的編碼（提高階段 = 1 + 使用條數，上限 4）；「使用３條時我方全體下次計量槽消耗０」以 freeNext 加條件 spentGauge n 3 表示（PoMaTools、PasioNavi 一致）。",
       "傷藥回復約 40% HP，用 healMaxHp 表示；石盤「傷藥：ＨＰ回復招式回復量增加１」只影響 HP，未模擬。",

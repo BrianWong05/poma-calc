@@ -1978,13 +1978,8 @@
           "id": null,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "firstDepleteMove",
               "moveId": 6185,
-              "if": {
-                "k": "usesLeft",
-                "moveId": 6185,
-                "n": 0
-              },
               "do": [
                 {
                   "op": "circle",
@@ -1996,7 +1991,7 @@
               ]
             }
           ],
-          "notes": "波導彈・神氣用完第 3 次時重新設定卡洛斯鬥陣（特殊）。"
+          "notes": "波導彈・神氣的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（特殊）。"
         },
         "encoded": true,
         "desc": "當「波導彈・神氣」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（特殊）。"
@@ -2486,13 +2481,8 @@
           "id": null,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "firstDepleteMove",
               "moveId": 6186,
-              "if": {
-                "k": "usesLeft",
-                "moveId": 6186,
-                "n": 0
-              },
               "do": [
                 {
                   "op": "circle",
@@ -2504,7 +2494,7 @@
               ]
             }
           ],
-          "notes": "碎岩・天破用完第 3 次時重新設定卡洛斯鬥陣（物理）。"
+          "notes": "碎岩・天破的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（物理）。"
         },
         "encoded": true,
         "desc": "當「碎岩・天破」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（物理）。"
@@ -3963,6 +3953,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -3999,6 +3990,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -4035,6 +4027,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -4071,6 +4064,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -6761,6 +6755,10 @@
       "gauge": 3,
       "uses": 0,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onHit": [
         {
           "op": "stat",
@@ -6853,6 +6851,9 @@
         "triggers": [
           {
             "on": "afterAttackHit",
+            "if": {
+              "k": "tera"
+            },
             "do": [
               {"op": "note", "text": "回復我方全體的 HP：沒有公布回復量，沒有加進 HP"},
               {"op": "stat", "who": "allies", "stat": "def", "n": 2},
@@ -8078,6 +8079,10 @@
       "gauge": 3,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "powerByStatStage": "atk",
       "statStageTable": [1, 1.2, 1.4, 1.6, 1.8, 2, 2.2],
       "noSpread": true,
@@ -20501,6 +20506,10 @@
       "gauge": 3,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onHit": [
         {
           "op": "gauge",
@@ -28618,6 +28627,10 @@
       "gauge": 1,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "noSpread": true,
       "onHit": [
         {
@@ -35299,6 +35312,10 @@
       "gauge": 4,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "noSpread": true,
       "onHit": [
         {
@@ -57180,6 +57197,7 @@
         "triggers": [
           {
             "on": "afterMove",
+            "requireHit": true,
             "moveId": 86,
             "firstForTrigger": true,
             "do": [
@@ -58312,7 +58330,8 @@
       }
     ],
     "notes": [
-      "精確 HP、受傷減輕、部分隨機或防禦效果尚未模擬；石盤保留了未模擬格子的原始說明。道館模擬使用預設招式時間。"
+      "精確 HP、受傷減輕、部分隨機或防禦效果尚未模擬；石盤保留了未模擬格子的原始說明。道館模擬使用預設招式時間。",
+      "被動「對手首次中寶可夢變化招式時賦予特殊爆擊＆變成龍之領域」：名稱是「對手首次中…」，所以要命中才算（requireHit），沒命中的那一次不會用掉。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -70533,6 +70552,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -70588,6 +70608,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -71057,6 +71078,10 @@
       "gauge": 4,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "noSpread": true,
       "onHit": [
         {
@@ -72462,6 +72487,10 @@
       "gauge": 3,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "noSpread": true,
       "onHit": [
         {
@@ -85494,6 +85523,7 @@
           "power": [
             {
               "scope": "move",
+              "moveId": 593,
               "stat": "spa",
               "perStage": 0.05,
               "cap": 0.3
@@ -100641,6 +100671,9 @@
         "triggers": [
           {
             "on": "teamSync",
+            "if": {
+              "k": "tera"
+            },
             "do": [
               {
                 "op": "healMaxHp",
@@ -101758,7 +101791,8 @@
       }
     ],
     "notes": [
-      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。"
+      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
+      "被動「北上風格的款待」是太晶形態才有的被動；首次上場就太晶化，所以一直有效。"
     ],
     "category": "pokefair",
     "teraMove": {
@@ -101773,6 +101807,10 @@
       "gauge": 0,
       "uses": 1,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "alwaysCrit": true,
       "onUse": [
         {
@@ -119753,6 +119791,10 @@
       "gauge": 1,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onUse": [
         {
           "op": "stat",
@@ -121151,6 +121193,10 @@
       "gauge": 1,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onHit": [
         {
           "op": "stat",
@@ -124857,6 +124903,10 @@
       "gauge": 2,
       "uses": 1,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onUse": [
         {
           "op": "upNext",
@@ -126114,6 +126164,10 @@
       "gauge": 1,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onHit": [
         {
           "op": "stat",
@@ -127827,6 +127881,7 @@
         "triggers": [
           {
             "on": "allyFainted",
+            "maxTimes": 2,
             "do": [
               {
                 "op": "syncCd",
@@ -131389,6 +131444,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 469,
               "do": [
                 {
@@ -131530,6 +131586,10 @@
       "gauge": 2,
       "uses": 1,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "alwaysCrit": true,
       "onUse": [
         {
@@ -133080,6 +133140,10 @@
       "gauge": 2,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "alwaysCrit": true,
       "noSpread": true,
       "onHit": [
@@ -136507,6 +136571,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 6203,
               "do": [
                 {
@@ -137453,6 +137518,10 @@
       "gauge": 1,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onHit": [
         {
           "op": "stat",
@@ -143198,6 +143267,11 @@
         "gauge": 0,
         "uses": 2,
         "target": "oppAll",
+        "requires": {
+          "k": "selfStatusKind",
+          "kind": "sleep"
+        },
+        "requiresLabel": "自己陷入睡眠狀態時",
         "onUse": [
           {
             "op": "stat",
@@ -143219,7 +143293,7 @@
             "tag": "帕底亞"
           }
         ],
-        "notes": "開放條件是自己陷入睡眠狀態；樹枕尾熊因「療癒系睡臉」一直處於睡眠，視為一直開放。"
+        "notes": "樹枕尾熊因「療癒系睡臉」一直處於睡眠狀態，所以一直開放；計算頁手動清除睡眠時才會封印。"
       },
       {
         "id": 13043,
@@ -143357,6 +143431,7 @@
         "id": 99041601,
         "name": "療癒系睡臉",
         "desc": "除了特定情況之外，不會陷入睡眠狀態以外的異常狀態。除了特定情況之外，首次上場時，會讓自己陷入睡眠狀態。（無視電氣場地等不會陷入睡眠狀態的效果）除了特定情況之外，不會解除自己的睡眠狀態。自己的睡眠狀態的持續時間變成永久。即使自己陷入睡眠狀態時，仍可使出寶可夢招式。無視睡眠狀態所造成的招式計量槽增加速度下降。",
+        "immune": ["poison", "toxic", "burn", "paralysis", "freeze"],
         "permanentStatus": "sleep"
       },
       {
@@ -143364,9 +143439,17 @@
         "name": "酣睡放鬆時刻",
         "desc": "當自己陷入睡眠狀態且使出招式攻擊成功時，會讓對手陷入睡眠狀態。當自己陷入睡眠狀態時，自己以外的我方全體拍組不會陷入異常狀態。",
         "teamImmune": ["poison", "toxic", "burn", "paralysis", "sleep", "freeze"],
+        "immuneIf": {
+          "k": "selfStatusKind",
+          "kind": "sleep"
+        },
         "triggers": [
           {
             "on": "afterAttackHit",
+            "if": {
+              "k": "selfStatusKind",
+              "kind": "sleep"
+            },
             "do": [
               {
                 "op": "status",
@@ -143377,7 +143460,7 @@
             ]
           }
         ],
-        "notes": "自己一直處於睡眠狀態，所以攻擊成功時都會讓對手睡眠，隊友也一直不會陷入異常。teamImmune 連自己也算進去：「療癒系睡臉」本來就讓自己不會陷入睡眠以外的異常。"
+        "notes": "自己一直處於睡眠狀態，所以攻擊成功時都會讓對手睡眠，隊友也一直不會陷入異常。teamImmune 連自己也算進去：自己睡著時本來就不會再陷入別的異常。"
       }
     ],
     "saPassive": null,
@@ -143529,6 +143612,10 @@
           "triggers": [
             {
               "on": "afterAttackHit",
+              "if": {
+                "k": "selfStatusKind",
+                "kind": "sleep"
+              },
               "do": [
                 {
                   "op": "stat",
@@ -143547,7 +143634,7 @@
               ]
             }
           ],
-          "notes": "自己一直處於睡眠狀態（見「療癒系睡臉」），所以不另外加條件。「…中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          "notes": "自己一直處於睡眠狀態（見「療癒系睡臉」），所以攻擊成功時都會發動。「…中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
         "encoded": true,
         "desc": "當自己陷入睡眠狀態且使出招式攻擊成功時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
@@ -144267,10 +144354,11 @@
         "power": [
           {
             "scope": "sync",
-            "value": 0.4
+            "value": 0.4,
+            "cond": "selfAilment"
           }
         ],
-        "notes": "樹枕尾熊一直處於睡眠（異常狀態），視為一直發動。",
+        "notes": "樹枕尾熊一直處於睡眠（異常狀態），所以一直發動。",
         "key": "arcLucky16017204"
       },
       {
@@ -144306,7 +144394,7 @@
     ],
     "notes": [
       "精確 HP、受傷減輕、部分隨機或防禦效果尚未模擬；石盤保留了未模擬格子的原始說明。道館模擬使用預設招式時間。",
-      "「療癒系睡臉」：開場就陷入睡眠，一直不會解除（permanentStatus）。睡眠中照常使出招式、計量槽不變慢：引擎的睡眠本來就不影響這兩項，不用另外寫。睡眠以外的異常無效由「酣睡放鬆時刻」的 teamImmune 一起處理。"
+      "「療癒系睡臉」：開場就陷入睡眠，一直不會解除（permanentStatus）。睡眠中照常使出招式、計量槽不變慢：引擎的睡眠本來就不影響這兩項，不用另外寫。睡眠以外的異常無效用 immune 表示。計算頁可以手動清除睡眠，這時「自己陷入睡眠狀態時」的效果都不發動，「溫馨之撒嬌」也會封印。"
     ]
   };
   (root.PAIRS = root.PAIRS || {})[PAIR.id] = PAIR;
@@ -157069,6 +157157,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -157105,6 +157194,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -157141,6 +157231,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -157177,6 +157268,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 182,
               "do": [
                 {
@@ -175752,6 +175844,7 @@
         "triggers": [
           {
             "on": "afterMove",
+            "requireHit": true,
             "cat": "status",
             "firstForTrigger": true,
             "do": [
@@ -175776,7 +175869,7 @@
             ]
           }
         ],
-        "notes": "降低的是「火屬性抵抗」１階段：說明文字裡的參照訊息 40000231，依相鄰編號（40000230 一般、40000234 草、40000236 格鬥屬性抵抗）推得是火。"
+        "notes": "降低的是「火屬性抵抗」１階段：說明文字裡的參照訊息 40000231，依相鄰編號（40000230 一般、40000234 草、40000236 格鬥屬性抵抗）推得是火。「首次使出以對手為對象的寶可夢的變化招式時」要命中才算（requireHit），沒命中的那一次不會用掉：說明沒有寫，是照同一句話的「對手首次中寶可夢變化招式時…」（19065401、17064101）推測。"
       },
       {
         "id": 17012301,
@@ -205170,6 +205263,7 @@
           "triggers": [
             {
               "on": "battleStart",
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "syncCd",
@@ -205179,7 +205273,7 @@
               ]
             }
           ],
-          "notes": "20％ 機率，依「有機率的追加效果」設定；「此效果在對戰中僅會發揮１次」本來就只在上場時判定一次。"
+          "notes": "20％ 機率，依「有機率的追加效果」設定；「此效果在對戰中僅會發揮１次」用 firstForTrigger 表示。"
         },
         "encoded": true,
         "desc": "上場時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
@@ -218531,6 +218625,7 @@
           "triggers": [
             {
               "on": "battleStart",
+              "firstForTrigger": true,
               "do": [
                 {
                   "op": "syncCd",
@@ -218540,7 +218635,7 @@
               ]
             }
           ],
-          "notes": "30% 機率（說明文字給的數字），依「有機率的追加效果」設定；上場時只觸發一次，符合「對戰中僅會發揮１次」。"
+          "notes": "30% 機率（說明文字給的數字），依「有機率的追加效果」設定；「此效果在對戰中僅會發揮１次」用 firstForTrigger 表示。"
         },
         "encoded": true,
         "desc": "上場時，有３０％的機率會讓自己發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
@@ -252326,6 +252421,9 @@
         "triggers": [
           {
             "on": "hitByMove",
+            "if": {
+              "k": "notMega"
+            },
             "do": [
               {
                 "op": "freeNext",
@@ -253416,7 +253514,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2022-07-31 核對 PoMaTools 的 _startDate（2022-07-31T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 support、EX 體系 sprint（2024-07-19 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。",
-      "超級進化：拍組招式「憶起歡樂時光之流星群」讓拉帝歐斯超級進化（MonsterVariation form 1），能力倍率 atk 100、def 110、spa 100、spd 130、spe 100（megaScale）；超級進化後的招式與進化前相同，沒有換招。超級進化後多了被動「被攻擊時下次不消耗計量槽９」（17044609，MonsterVariation form 1 的 passive2Id），受到招式攻擊時才發動。",
+      "超級進化：拍組招式「憶起歡樂時光之流星群」讓拉帝歐斯超級進化（MonsterVariation form 1），能力倍率 atk 100、def 110、spa 100、spd 130、spe 100（megaScale）；超級進化後的招式與進化前相同，沒有換招。超級進化後，被動「被攻擊時下次不消耗計量槽４」（17044604）換成「被攻擊時下次不消耗計量槽９」（17044609，MonsterVariation form 1 的 passive2Id），都是受到招式攻擊時才發動。",
       "被動「下降機率＆效果２倍」常駐：潔淨光芒的降低特防已直接編成降低２階段；成功率依官方效果資料 22010701 編成 ×２（50% → 100%）。",
       "馬力全開吧！（訓練家招式）：「使用最多３條自己的招式計量槽，使用的量越多特攻和特防提高得越多，最多可提高４階段」沿用「光的引導！」的編碼（提高階段 = 1 + 使用條數，上限 4）；「使用３條時我方全體下次計量槽消耗０」以 freeNext 加條件 spentGauge n 3 表示（PoMaTools、PasioNavi 一致）。",
       "傷藥回復約 40% HP，用 healMaxHp 表示；石盤「傷藥：ＨＰ回復招式回復量增加１」只影響 HP，未模擬。",
@@ -266403,7 +266501,11 @@
             "chance": 0.1
           }
         ],
-        "notes": "10% 冰凍，依「有機率的追加效果」設定（預設當作沒發生）；石盤「異常機率提升２」見該格 notes。「當天氣為冰雹時，攻擊必定會命中」：這組的被動「必中化」讓所有招式必中，所以命中率 70 在這組實際不會落空。"
+        "sureHitIf": {
+          "k": "weather",
+          "key": "hail"
+        },
+        "notes": "10% 冰凍，依「有機率的追加效果」設定（預設當作沒發生）；石盤「異常機率提升２」見該格 notes。這組的被動「必中化」讓所有招式必中，所以命中率 70 在這組實際不會落空，不是冰雹時也一樣。"
       },
       {
         "id": 6021,
@@ -267518,7 +267620,7 @@
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeS、EX 體系 tech（2024-05-20 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX，與首次推出同日），EX 立繪只記在這裡。沒有極巨化、超級進化或太晶化資料（PoMaTools features 的 dynamax、megaEvolution、tera 都是 false），max 為 null。",
       "水君是閃光（色違）造型的水君（MonsterBase 21024500，isShiny），名稱照 monster_name 表（monsterNameId 20024500）是「水君」；訓練家名取自 trainer_name 表（ch0216）。形態沒有影響計算。",
       "清淨之衝浪的 20% 畏縮依「有機率的追加效果」設定（預設當作沒發生）。",
-      "被動「必中化」讓所有招式必中，暴風雪「當天氣為冰雹時必中」因此不另編；「對手束縛時寶可夢招式及拍組招式↑５」依官方效果資料是 +50%，以對手束縛（targetStatusKind trap）為條件；「命中時招式計量槽增加９」這組的寶可夢招式都不是連續攻擊，所以每次命中 +1 條。",
+      "被動「必中化」讓所有招式必中，暴風雪「當天氣為冰雹時必中」（sureHitIf）因此不影響結果；「對手束縛時寶可夢招式及拍組招式↑５」依官方效果資料是 +50%，以對手束縛（targetStatusKind trap）為條件；「命中時招式計量槽增加９」這組的寶可夢招式都不是連續攻擊，所以每次命中 +1 條。",
       "超覺醒被動「追尋著奔馳北風的人」（TrainerSpecialAwaking 32013201，超覺醒 5 解鎖）：首次訓練家招式後計數加速１、首次拍組招式後變成下雨、寶可夢首次出招後特殊增強２。",
       "石盤「天氣變化時…」依官方日文「天気が変化しているときだけ」指有任一天氣生效的期間；「對手束縛時威力提升３」「對手束縛時拍組招式↑５」依官方效果資料；「依特攻升幅拍組招式↑」依官方效果資料 16014401 逐階計算；「異常機率提升２」依官方效果資料編成 ×３（暴風雪冰凍 10% 變 30%）。",
       "石盤有機率的效果（攻擊時賦予束縛 50%、效果絕佳時下次不消耗計量槽 50%、招式後招式計量槽增加３ 40%、招式後招式次數回復２ 30%、暴風雪冰凍 10%）依「有機率的追加效果」設定（預設當作沒發生）；「使出招式打倒對手時…」用 afterKO；訓練家招式的石盤依規則用 afterTrainer 加 moveId。",
@@ -270303,39 +270405,32 @@
         "gauge": 2,
         "uses": 0,
         "target": "oppAll",
+        "failsUnless": {
+          "k": "targetStatusKind",
+          "kind": "poison"
+        },
+        "failsLabel": "對手未陷入中毒或劇毒狀態",
         "onUse": [
           {
             "op": "stat",
             "who": "hitTargets",
             "stat": "atk",
-            "n": -3,
-            "hitTargetIf": {
-              "k": "targetStatusKind",
-              "kind": "poison"
-            }
+            "n": -3
           },
           {
             "op": "stat",
             "who": "hitTargets",
             "stat": "spa",
-            "n": -3,
-            "hitTargetIf": {
-              "k": "targetStatusKind",
-              "kind": "poison"
-            }
+            "n": -3
           },
           {
             "op": "stat",
             "who": "hitTargets",
             "stat": "spe",
-            "n": -3,
-            "hitTargetIf": {
-              "k": "targetStatusKind",
-              "kind": "poison"
-            }
+            "n": -3
           }
         ],
-        "notes": "「當對手陷入中毒或劇毒狀態時，會降低對手的攻擊、特攻和速度１階段；未陷入中毒狀態時會失敗」：條件用 targetStatusKind: poison（含劇毒），逐個對手判斷，只降低中毒中的對手。被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」（18108102）讓降低的階段變成３倍，所以直接編成各 −3。"
+        "notes": "「當對手未陷入中毒或劇毒狀態時，則會失敗」用 failsUnless 表示（targetStatusKind: poison，含劇毒）：逐個對手判斷，只降低中毒中的對手；沒有對手中毒就是招式失敗，「招式成功時…」的石盤和幸運技能不會發動。有對手中毒、有對手沒中毒時當作成功，是推測。被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」（18108102）讓降低的階段變成３倍，所以直接編成各 −3。"
       },
       {
         "id": 12630,
@@ -271479,7 +271574,7 @@
       "寶可夢名稱：Monster 表的 monsterBaseId 是 20056901，名稱表要用 MonsterBase 的 monsterNameId 20056900（灰塵山）查。",
       "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨臭氣沖天」（moveDynamax1Id 7048）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招「極巨防壁」（7039）在 otherMax，效果未編碼。",
       "被動「賦予對手中毒時賦予劇毒」：垃圾射擊（30%）與超極巨臭氣沖天的中毒都直接編成劇毒（toxic）；「對手中毒」類條件（targetStatusKind: poison）也包含劇毒。劇毒的持續傷害與「對手中毒傷害增加２」不模擬。",
-      "毒液陷阱：只有對手中毒或劇毒時才有效，條件用 targetStatusKind: poison 逐個對手判斷；中毒中的對手攻擊、特攻、速度各 −3（被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」把 1 階變成 3 階）。",
+      "毒液陷阱：只有對手中毒或劇毒時才有效，逐個對手判斷；沒有對手中毒就是招式失敗（failsUnless）。中毒中的對手攻擊、特攻、速度各 −3（被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」把 1 階變成 3 階）。",
       "被動「對手中拍組極巨化招式後毒屬性抵抗↓Ｇ１」編成超極巨臭氣沖天後降低對手全體毒屬性抵抗１階段（rebuff，afterMax 加 moveId 7048；極巨防壁不發動）。",
       "超覺醒被動「馬洛科蒙的優秀秘書」（TrainerSpecialAwaking 32010601，超覺醒 5 解鎖）：首次上場時拍組倒數 −1、使出拍組極巨化招式後倒數 −2、下次物理招式威力增強 +2。",
       "請離開！：拍組倒數 −1、自己攻擊 +4、命中率 +2、擊中要害率 +3。招式計量槽填充：增加 3 條計量槽。",
@@ -276624,7 +276719,8 @@
         "target": "opp1",
         "requires": {
           "k": "ownActions",
-          "n": 5
+          "n": 5,
+          "reseal": true
         },
         "requiresLabel": "自己使出招式、拍組招式或拍組極巨化招式共５次時",
         "onHit": [
@@ -276639,7 +276735,7 @@
             "percent": 50
           }
         ],
-        "notes": "開放條件「自己使出招式、拍組招式或拍組極巨化招式共５次時」以 ownActions 表示；封印條件「使出此招式時」，用完即封印（次數 1）。回復自己約 50% 最大 HP，用 healMaxHp 表示。"
+        "notes": "開放條件「自己使出招式、拍組招式或拍組極巨化招式共５次時」以 ownActions 表示；封印條件「使出此招式時」用 reseal 表示，使出後從 0 重新累計（次數只有 1，所以不影響結果）。回復自己約 50% 最大 HP，用 healMaxHp 表示。"
       },
       {
         "id": 11340,
@@ -358746,6 +358842,7 @@
         "triggers": [
           {
             "on": "afterMove",
+            "requireHit": true,
             "cat": "status",
             "firstForTrigger": true,
             "do": [
@@ -358758,7 +358855,7 @@
             ]
           }
         ],
-        "notes": "降低的是「龍屬性抵抗」１階段：說明文字裡的參照訊息 40000244，依相鄰編號（40000230 一般、40000234 草、40000236 格鬥）推得是龍。阿渡以對手為對象的寶可夢變化招式只有電磁波。"
+        "notes": "降低的是「龍屬性抵抗」１階段：說明文字裡的參照訊息 40000244，依相鄰編號（40000230 一般、40000234 草、40000236 格鬥）推得是龍。阿渡以對手為對象的寶可夢變化招式只有電磁波。技能名稱是「對手首次中…」，所以要命中才算（requireHit）：沒命中的那一次不會用掉。"
       }
     ],
     "saPassive": null,

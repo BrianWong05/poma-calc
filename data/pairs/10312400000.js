@@ -289,6 +289,7 @@
         "triggers": [
           {
             "on": "allyFainted",
+            "maxTimes": 2,
             "do": [
               {
                 "op": "syncCd",
