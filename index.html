@@ -2229,18 +2229,23 @@ function stageSummary(stages) {
     return { label: E.STATUS_ZH[k] || E.OTHER_STATES[k], n: true, icon: icon ? () => statusIcon(icon) : null };
   });
   for (const { label, n, icon } of conditions(stages.actor.status)) add('我方', label, n, null, icon);
-  const foes = Object.keys(stages.foes);
+  const foes = POS.filter(p => stages.foes[p]);
   const lines = foes.flatMap(p => [
     ...Object.entries(stageLabels).map(([key, label]) => ({ p, label, n: stages.foes[p][key], why: stages.ignored.foes[p]?.[key],
       icon: () => stageIcon(key, stages.foes[p][key]) })),
     ...Object.entries(stages.foes[p].rebuff).map(([type, n]) => ({ p, label: E.TYPE_ZH[type] + '抵抗', n, icon: () => typeIcon(type, n) })),
     ...Object.entries(BREAKS).map(([key, label]) => ({ p, label, n: stages.foes[p][key], icon: () => statusIcon(key) })),
     ...conditions(stages.foes[p].status).map(x => ({ p, ...x }))]);
-  // 場上每一隻對手都一樣的只寫一個「對手全體」
-  for (const { p, label, n, why, icon } of lines) {
+  // 先列「對手全體」的共用狀態，再按左、中央、右列出個別狀態。
+  const individual = [];
+  for (const line of lines) {
+    const { p, label, n, why, icon } = line;
+    if (!n) continue;
     const all = foes.length > 1 && lines.filter(x => x.label === label && x.n === n && x.why === why).length === foes.length;
-    if (!all || p === foes[0]) add(all ? '對手全體' : POS_ZH[p], label, n, why, icon);
+    if (!all) individual.push(line);
+    else if (p === foes[0]) add('對手全體', label, n, why, icon);
   }
+  for (const { p, label, n, why, icon } of individual) add(POS_ZH[p], label, n, why, icon);
   return chips.length ? h('div', { class: 'stage-summary' }, '出招前', chips) : null;
 }
 
