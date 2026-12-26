@@ -26,3 +26,18 @@ function budgetControl(h, slot, key, label, refresh, typed = refresh) {
       onchange: e => Number.isFinite(e.target.valueAsNumber) ? set(e.target.valueAsNumber, typed) : typed() }),
     button(2));
 }
+
+function gridEnergyStatus(h, used, budget, count) {
+  const left = budget - used;
+  const state = left < 0 ? ' is-over' : left === 0 ? ' is-full' : '';
+  const balance = left < 0 ? `⚠ 超出 ${-left} 點` : left === 0 ? '已用完' : `剩餘 ${left} 點`;
+  return {
+    hint: h('span', { class: 'grid-energy-hint' + state },
+      h('strong', null, balance), `・${used}/${budget} 點・${count} 格`),
+    meter: () => h('div', { class: 'grid-energy' + state, role: 'status' },
+      h('span', null, '已用能量 ', h('b', { class: 'num' }, used), ` / ${budget}`),
+      h('strong', null, balance),
+      h('div', { class: 'grid-energy-track', 'aria-hidden': 'true' },
+        h('div', { style: `width:${Math.min(100, used / budget * 100)}%` }))),
+  };
+}

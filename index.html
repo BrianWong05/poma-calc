@@ -1697,8 +1697,8 @@ function allyCard(R, i) {
   ]));
   const energy = cells.reduce((sum, c) => sum + (on.has(c.cell) ? c.energy || 0 : 0), 0);
   const budget = gridBudget(slot);
-  const balance = energy > budget ? `超出 ${energy - budget}` : `剩 ${budget - energy}`;
-  body.push(more(`ally:${i}:grid`, '石盤', `${on.size} 格・能量 ${energy}/${budget}・${balance}`, () => {
+  const usage = gridEnergyStatus(h, energy, budget, on.size);
+  body.push(more(`ally:${i}:grid`, '石盤', usage.hint, () => {
     const info = h('p', { class: 'hexinfo' });
     const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
     show(cells.find(c => c.cell === hexSeen[i]));
@@ -1712,6 +1712,7 @@ function allyCard(R, i) {
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:all`, onclick: () => { slot.grid = cells.map(c => c.cell); render(); } }, '全選'),
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:none`, onclick: () => { slot.grid = []; render(); } }, '清除'),
       hexZoomCtl(`${i}:${pair.id}`)),
+    usage.meter(),
     h('div', { class: 'hexwrap', 'data-hex': `${i}:${pair.id}` },
       h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
         h('div', { class: 'hex is-core', style: at(all[0]) }, h('span', null, pair.mon)),
