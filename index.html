@@ -297,6 +297,7 @@ button.hex:focus-visible::before { inset: 4px; }
   /* 每一組按鈕排在同一行、不折行，標題都對齊上緣 */
   .strip { display: flex; flex-wrap: wrap; align-items: start; column-gap: var(--space-xs); margin-top: var(--space-sm); }
   .strip h3 { flex-basis: 100%; }
+  .strip .crow { display: flex; }   /* 左欄放不下一整列，和手機一樣排兩列 */
 }
 
 /* ── 行動清單 ── */
@@ -1413,7 +1414,7 @@ function challengeLineup(d = S) {
   }
 }
 // 算一份資料的整串行動：正在編輯的就是 S，A/B 比較的另一個方案用它存著的資料
-const runPlan = d => M.run({ mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
+const runPlan = (d, { refreshCircles = false } = {}) => M.run({ refreshCircles, mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
     gearBonus: (unit, move, kind, type, field) => CalculatorOptimizer.gearBonus(GearModel, gearLabels, unit, move, kind, type, field) },
   foes: currentFoes(d), allies: d.allies, field: d.field, actions: d.actions });
 
@@ -1569,7 +1570,7 @@ const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-labe
   h('button', { type: 'button', 'aria-label': '放大', 'data-dir': '1', 'data-fk': `zoom:${key}:+`, onclick: () => HexZoom.step(key, 1) }, '+'));
 const hexSeen = {}, hexScroll = {};   // 每一欄最後點的格子、盤面捲到哪裡（重畫之後要放回去；不存檔）
 // 換拍組時，原本那一組的培養設定先留著，換回來還在；build＝指定要用的培養（套用隊伍時）
-function setPair(i, id, build) {
+function replaceSlot(i, id, build) {
   const old = S.team[i];
   if (old) S.bench[old.pairId] = old;
   S.team[i] = id ? (build || S.bench[id] || blankSlot(id)) : null;
@@ -1579,15 +1580,24 @@ function setPair(i, id, build) {
     delete a.boosts;
     delete a.actor;
   }
+  return old?.pairId !== S.team[i]?.pairId;
+}
+function setPair(i, id) {
+  if (replaceSlot(i, id)) refreshTeamCircles();
+}
+function refreshTeamCircles() {
+  if (S.field.circles?.length || S.actions.some(a => a.field?.circles?.length)) runPlan(S, { refreshCircles: true });
 }
 // 套用一整隊：只換三格的拍組和培養。哪一格的拍組沒換，那一格的開場狀態和行動的增強設定照留
 function useTeam(team, text, where = 'team') {
   undoable(where, text, () => {
+    let changed = false;
     team.forEach((t, i) => {
       if (t && S.team[i] && S.team[i].pairId === t.pairId) S.team[i] = t;
-      else setPair(i, t ? t.pairId : '', t);
+      else if (replaceSlot(i, t ? t.pairId : '', t)) changed = true;
     });
     for (const t of S.team) if (t) delete S.bench[t.pairId];
+    if (changed) refreshTeamCircles();
   });
 }
 // 套用存起來的一隊（我方的選單，或從隊伍頁按「套用到計算器」過來）；找不到就回傳 false
@@ -1596,7 +1606,7 @@ function useSaved(id, where) {
   if (x) useTeam([0, 1, 2].map(i => copySlot(x.team[i])), () => {
     let n = 0;
     try { n = runPlan(S).steps.filter(s => s.repick).length; } catch {}
-    return `已套用「${x.name}」：只換了三格的拍組和培養，對手、場上${n ? `沒動。有 ${n} 筆行動的招式要重選。` : '、行動清單沒動。'}`;
+    return `已套用「${x.name}」。${n ? `有 ${n} 筆行動的招式要重選。` : ''}`;
   }, where);
   return !!x;
 }
@@ -1743,8 +1753,6 @@ function spiritRow(R) {
 }
 
 // ── 場上 ──
-const NON_ZONE_TYPES = new Set(['fire', 'water', 'electric', 'grass', 'psychic', 'stellar']);
-const isZoneType = type => Object.hasOwn(E.TYPE_ZH, type) && !NON_ZONE_TYPES.has(type);
 function fieldPicker(fk, label, accessibleLabel, value, choices, on, note) {
   const buttons = choices.map(([key, text, iconKey = key]) => {
     const base = iconKey.replace('+ex', '');
@@ -1760,13 +1768,9 @@ function fieldStrip(R) {
   const o = S.field, b = R.base;
   const battle = { gym: S, challenge: S.challenge }[S.mode];   // 開場的聲援勾在哪裡；激鬥訓練和塔沒有聲援
   const note = (k, t) => (o[k] != null ? h('small', null, changedDot(true), `開場是 ${t}`) : null);
-  const zoneOpts = [['none', '無'], ...R.profile.types.filter(isZoneType).flatMap(t => [[t, `${E.TYPE_ZH[t]}領域`], [t + '+ex', `ＥＸ${E.TYPE_ZH[t]}領域`]])];
-  const baseZoneType = b.zone.replace('+ex', '');
-  if (isZoneType(baseZoneType) && !zoneOpts.some(([value]) => value === b.zone)) {
-    zoneOpts.push([b.zone, `${b.zone.endsWith('+ex') ? 'ＥＸ' : ''}${E.TYPE_ZH[baseZoneType]}領域`]);
-  }
-  const zoneZh = v => (zoneOpts.find(x => x[0] === v) || [0, v])[1];
-  const zone = fieldPicker('field:zone', '領域', '領域', o.zone ?? b.zone, zoneOpts, v => ovSet(o, 'zone', v, b.zone), note('zone', zoneZh(b.zone)));
+  const zones = ['none', ...R.profile.types.flatMap(t => [t, t + '+ex']).filter(z => M.ZONE[z])];
+  if (!zones.includes(b.zone)) zones.push(b.zone);
+  const zone = fieldPicker('field:zone', '領域', '領域', o.zone ?? b.zone, zones.map(z => [z, M.ZONE[z]]), v => ovSet(o, 'zone', v, b.zone), note('zone', M.ZONE[b.zone]));
   const environment = (key, label, choices) => {
     const base = b[key];
     return fieldPicker(`field:${key}`, label, label, o[key] ?? base, Object.entries(choices),
@@ -1792,7 +1796,7 @@ function circleList(R, o = S.field, b = R.base.circles, prefix = 'field', update
   const set = update || (list => { if (JSON.stringify(list) === JSON.stringify(b)) delete o.circles; else o.circles = list; });
   const id = c => c.region + '|' + c.cat;
   const nameOf = c => `${c.region}鬥陣（${M.CIRCLE_CAT[c.cat]}）`;
-  const lvOf = region => Math.min(3, Math.max(1, R.regionCount[region]));
+  const lvOf = region => M.circleLevel(R.regionCount[region]);
   // 隊伍裡拍組多的地區排前面
   const regions = M.REGIONS.map(r => r[1]).sort((x, y) => R.regionCount[y] - R.regionCount[x]);
   const kinds = regions.flatMap(region => Object.keys(M.CIRCLE_CAT).map(cat => ({ region, cat })));
@@ -1884,9 +1888,7 @@ const stageOptions = (min, max) => Array.from({ length: max - min + 1 }, (_, i) 
 const foeStatRange = (foe, key) => key === 'crit' ? [0, 3] : [key === 'def' && foe.defDropImmune ? 0 : -6, 6];
 // 天氣、場地、領域、鬥陣的名稱：「出招前」和狀態時間軸共用
 function fieldLabels(field) {
-  const [type, ex] = field.zone.split('+');
-  return [M.WEATHER[field.weather], M.TERRAIN[field.terrain],
-    type !== 'none' && (ex ? 'EX ' : '') + E.TYPE_ZH[type] + '領域',
+  return [M.WEATHER[field.weather], M.TERRAIN[field.terrain], M.ZONE[field.zone],
     ...field.circles.map(c => c.region + M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level)].filter(t => t && t !== '無');
 }
 const BREAKS = { brkPhys: '物理爆擊狀態', brkSpec: '特殊爆擊狀態' };
@@ -2125,7 +2127,7 @@ function actionField(R, s, idx) {
   return { key: prefix, title: '場上狀態', short: '場上', full: '出招前的場上狀態', hint: count ? `已改 ${count} 項` : null, build: () => [
     h('div', { class: 'foe-fields' },
       choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
-      choice('zone', '領域', [['none', '無'], ...Object.entries(E.TYPE_ZH).filter(([k]) => isZoneType(k)).flatMap(([k, t]) => [[k, t + '領域'], [k + '+ex', 'EX ' + t + '領域']])])),
+      choice('zone', '領域', Object.entries(M.ZONE))),
     h('div', { class: 'line' }, cheer && flag(cheer, '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('physDR', '我方物理減傷', 'oppPhysDR'), flag('specDR', '我方特殊減傷', 'oppSpecDR'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null), flag('oppNoRaise', '對手能力無法提升', null)),
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
 }
@@ -2639,9 +2641,10 @@ function damageChart(R) {
 }
 
 function planSettings(d, result) {
+  const firstMove = slot => result?.units[slot] && M.actionsOf(result.units[slot])[0]?.name;   // 沒有指定招式時用的那一招
   const G = gyms.forLeader(d.leader);
-  const battle = d.mode === 'gym' ? { period: G.label, leader: G.leaders.find(l => l.key === d.leader)?.name, round: d.round,
-    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: G.ruleName?.(d) ?? d.ruleSet, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
+  const battle = d.mode === 'gym' ? { period: G.label, leader: G.leaders.find(l => l.key === d.leader)?.name, round: G.rounds.find(r => r.n === d.round)?.stage,
+    tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: G.ruleName?.(d) ?? `第 ${d.ruleSet + 1} 組`, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
     : d.mode === 'challenge' ? { ...d.challenge, ...(d.challenge.seRule && { seMode: d.seMode }) } : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
     : { stage: M.SPARRING[d.sparring.stage]?.trainer };
   const config = { ...d.config, ...luckCfg(d.config), damageRoll: damageMode(d) };
@@ -2649,25 +2652,33 @@ function planSettings(d, result) {
   return { mode: d.mode, battle, config, field: d.field, foes: currentFoes(d), allies: d.allies,
     team: d.team.map(t => t && { ...t, lucky: luckyName(t, PAIRS[t.pairId]) && t.lucky, gridBudget: gridBudget(t), gearSet: t.gearSet && {
       ...Object.fromEntries(GearModel.SLOTS.map(s => [s.zh, t.gearSet.pick[s.key]?.name])),
-      條件: t.gearSet.conds.join('、'),
-    }, grid: t.grid.map(cell => {
+      條件: arr(t.gearSet.conds).map(c => gearLabels[`3001${String(c).padStart(2, '0')}03`]?.replace(/招式威力提升.*$/, '') || c).join('、'),
+    }, moves: arr(t.moves).map(id => M.keyName(PAIRS, 'm' + id)).join('、') || null, grid: t.grid.map(cell => {
       const grid = PAIRS[t.pairId]?.grid || [];
       const index = grid.findIndex(c => c.cell === cell);
       return index < 0 ? String(cell) : `第 ${index + 1} 格・${grid[index].name}`;
     }) }),
     actions: d.actions.map(({ id, fold, seed, key, crit, ...a }, i) => ({
-      ...a, paused: !!a.paused, key: result?.steps[i]?.opt?.name?.replace(/^已停用・/, '') || key || '預設招式', crit: crit === '1',
+      ...a, paused: !!a.paused, key: result?.steps[i]?.opt?.name?.replace(/^已停用・/, '') || M.keyName(PAIRS, key) || firstMove(a.slot) || '預設招式', crit: crit === '1',
       seed: result?.steps[i]?.rolled ? seed : undefined,
     })) };
 }
 
 // 兩個方案設定不同的地方：[{ label, a, b }]，A 一定在前面
 function settingRows(R, current) {
-  const here = planSettings(S, R), other = planSettings(shape(comparison.data), otherCache.result);
+  const theirs = shape(comparison.data), here = planSettings(S, R), other = planSettings(theirs, otherCache.result);
+  // 選的招式一樣，只是有一邊沒有發動（瀕死、空位、停用）：不算換了招式
+  const idle = (d, result, i) => d.actions[i].paused || !result?.steps[i]?.opt?.key;
+  theirs.actions.slice(0, S.actions.length).forEach(({ key }, i) => {
+    if (key === S.actions[i].key && (idle(S, R, i) || idle(theirs, otherCache.result, i))) here.actions[i].key = other.actions[i].key;
+  });
   const changes = current === 'A' ? settingChanges(here, other) : settingChanges(other, here);
-  const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
+  // 從模擬器帶過來的設定照模擬器寫的名稱，去掉括號裡的說明；自訂的動畫這一頁不用，不列
+  const labels = { ...Object.fromEntries(E.CONFIG_META.map(m => [m.key, m.label.replace(/（[^）]*）/g, '')])), ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
+    ...BREAKS, ...E.OTHER_STATES, ...BOOST_LABEL, upPhys:BOOST_LABEL.phys, upSpec:BOOST_LABEL.spec, upSync:BOOST_LABEL.sync, seNext:'下次效果絕佳威力提升', critNext:'下次必中要害', boosts:'下次增強',
+    gaugeAccel:'我方招式計量槽加速', physDR:'我方物理減傷', specDR:'我方特殊減傷', oppPhysDR:'對手物理減傷', oppSpecDR:'對手特殊減傷', oppSyncBuff:'對手氣魄提高', oppNoRaise:'對手能力無法提升', all:'打我方全體', foeMoveType:'招式屬性',
     team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
-    gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'停用', moves:'招式',
+    gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', hp:'HP', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'停用', moves:'招式',
     period:'期數', leader:'關卡', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時的被動已觸發或關閉', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
@@ -2680,7 +2691,8 @@ function settingRows(R, current) {
       if (i === 1 && ['team','allies'].includes(path[0])) return SLOT_ZH[k];
       if (k === 'crit' && path[0] === 'actions' && i === 2) return '擊中要害';
       if (k === 'field' && path[i + 1] === 'syncBuff') return '我方';
-      return POS_ZH[k] || labels[k] || E.TYPE_ZH[k] || k;
+      if (path[i - 1] === 'circles') return `第 ${Number(k) + 1} 個`;
+      return POS_ZH[k] || labels[k] || E.TYPE_ZH[k] || E.STATUS_ZH[k] || k;
     }).join('・');
   }
   function value(k, v) {
@@ -2691,11 +2703,13 @@ function settingRows(R, current) {
     if (k === 'pairId') return PAIRS[v]?.name || v;
     if (k === 'lucky') return E.LUCKY[v]?.name || Object.values(PAIRS).flatMap(p => p.luckyExclusive || []).find(x => x.key === v)?.name || v;
     if (k === 'slot' || k === 'ally') return SLOT_ZH[v] || v;
-    if (k === 'terrain') return M.TERRAIN[v] || v;   // electric 在這裡是電氣場地，不是屬性
+    // 同一個代號在不同欄位是不同的東西：electric 是電氣場地、poison 是中毒，不是屬性
+    const own = { terrain: M.TERRAIN, zone: M.ZONE, cat: M.CIRCLE_CAT, ailment: E.STATUS_ZH }[k];
+    if (own) return own[v] || v;
     return modes[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] ||
-      ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || String(v);
+      ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || E.CONFIG_META.find(m => m.key === k)?.options?.find(o => o[0] === v)?.[1] || String(v);
   }
-  return changes.map(([path, a, b]) => ({ label: label(path), a: value(path.at(-1), a), b: value(path.at(-1), b) }));
+  return changes.filter(([path]) => path[1] !== 'animOverrides').map(([path, a, b]) => ({ label: label(path), a: value(path.at(-1), a), b: value(path.at(-1), b) }));
 }
 function compareSettings(R, current) {
   const changes = settingRows(R, current);

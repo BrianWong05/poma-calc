@@ -144,16 +144,67 @@ const { pathToFileURL } = require('node:url');
         a.field = own;
         return labels.filter((l) => /syncBuff|氣魄/.test(l)).sort();
       }), ['我方・氣魄', '行動・第 1 筆・我方・氣魄']);
-      // 場地（開場、逐筆）也寫場地的名稱，不是屬性「電」
+      // 場上和雙方的狀態（開場、逐筆）都寫遊戲的名稱，不是內部代號；同一個代號也是屬性的（電、毒、格鬥），寫的是場地、異常狀態、領域
       assert.deepEqual(await p.evaluate(() => {
-        const a = S.actions[0], { field } = S, own = a.field;
-        S.field = { ...field, terrain: 'electric' };
-        a.field = { terrain: 'grass+ex' };
-        const rows = settingRows(runPlan(S), editingPlan()).filter((r) => r.label.endsWith('・場地'));
-        S.field = field;
-        a.field = own;
-        return rows.map((r) => [r.label, editingPlan() === 'A' ? r.a : r.b]);
-      }), [['場地效果・場地', '電氣場地'], ['行動・第 1 筆・場地效果・場地', 'EX 青草場地']]);
+        const a = S.actions[0], { field, foes, allies } = S, own = { ...a }, on = (keys) => Object.fromEntries(keys.split(' ').map((k) => [k, true]));
+        const circles = [{ region: '伽勒爾', cat: 'phys', level: 2 }, { region: '關都', cat: 'def', level: 1 }];
+        S.field = { ...field, weather: 'rain+ex', terrain: 'electric', zone: 'poison+ex', ...on('gaugeAccel physDR specDR oppPhysDR oppSpecDR oppSyncBuff oppNoRaise'), circles };
+        S.foes = { ...foes, center: { ailment: 'poison', ...on('brkPhys brkSpec confusion flinch trap restrained noEvade'), rebuff: { poison: -1 } } };
+        S.allies = [{ ailment: 'sleep', upPhys: 3, upSpec: 2, upSync: 1 }, ...allies.slice(1)];
+        Object.assign(a, { field: { weather: 'hail', terrain: 'grass+ex', zone: 'fighting', circles: circles.slice(0, 1) }, actor: { ailment: 'toxic' }, boosts: { phys: 3, spec: 2, sync: 1, seNext: true, critNext: true }, foes: { left: { ailment: 'freeze' } }, all: true, foeMoveType: 'fire' });
+        const rows = settingRows(runPlan(S), editingPlan()).filter((r) => /^(場地效果|對手|我方開場|行動・第 1 筆)・/.test(r.label));
+        Object.assign(S, { field, foes, allies });
+        for (const k of Object.keys(a)) delete a[k];
+        Object.assign(a, own);
+        return rows.map((r) => r.label + '：' + (editingPlan() === 'A' ? r.a : r.b));
+      }), [
+        ...['天氣：EX 下雨', '場地：電氣場地', '領域：EX 劇毒領域', '我方招式計量槽加速：是', '我方物理減傷：是', '我方特殊減傷：是', '對手物理減傷：是', '對手特殊減傷：是', '對手氣魄提高：是', '對手能力無法提升：是',
+          '鬥陣・第 1 個・地區：伽勒爾', '鬥陣・第 1 個・類別：物理', '鬥陣・第 1 個・等級：2', '鬥陣・第 2 個・地區：關都', '鬥陣・第 2 個・類別：防禦', '鬥陣・第 2 個・等級：1'].map((x) => '場地效果・' + x),
+        ...['抵抗・毒：-1', '異常狀態：中毒', '物理爆擊狀態：是', '特殊爆擊狀態：是', '混亂：是', '畏縮：是', '束縛：是', '禁止替換：是', '無法閃避：是'].map((x) => '對手・中央・' + x),
+        ...['異常狀態：睡眠', '下次物理招式↑：3', '下次特殊招式↑：2', '下次拍組招式↑：1'].map((x) => '我方開場・左・' + x),
+        ...['場地效果・天氣：冰雹', '場地效果・場地：EX 青草場地', '場地效果・領域：拳頭領域', '場地效果・鬥陣・第 1 個・地區：伽勒爾', '場地效果・鬥陣・第 1 個・類別：物理', '場地效果・鬥陣・第 1 個・等級：2', '行動者・異常狀態：劇毒',
+          '下次增強・下次物理招式↑：3', '下次增強・下次特殊招式↑：2', '下次增強・下次拍組招式↑：1', '下次增強・下次效果絕佳威力提升：是', '下次增強・下次必中要害：是', '對手・左・異常狀態：冰凍', '打我方全體：是', '招式屬性：火'].map((x) => '行動・第 1 筆・' + x),
+      ]);
+      // 計算、對戰、我方也是：從模擬器帶過來的設定、輪次和規則組、裝備的條件、匯入裝備的 HP、學院拍組選的招式。模擬器裡自訂的動畫這一頁不用，不列
+      assert.deepEqual(await p.evaluate(() => {
+        const { round, ruleSet, config, team } = S;
+        Object.assign(S, { round: 15, ruleSet: 1, config: { critAssume: 'hit', gaugeStart: 4, chanceAssume: 'roll', randomSeed: 5, animOverrides: { '10242410001:818': 2 } },
+          team: [{ ...blankSlot('10242410001'), moves: [818, 249], extra: { hp: 120 }, gearSet: { pick: {}, conds: [3, 15, 24] } }, { ...blankSlot('10250800000'), gearSet: { pick: {} } }, null] });
+        const rows = settingRows(runPlan(S), editingPlan()).filter((r) => /^(計算|對戰)・|^我方・左・(招式|額外能力・HP|推薦裝備・條件)$/.test(r.label));
+        Object.assign(S, { round, ruleSet, config, team });
+        return rows.map((r) => r.label + '：' + (editingPlan() === 'A' ? r.a : r.b));
+      }), ['對戰・輪次：額外對戰 12（含之後）', '對戰・規則組：第 2 組', '計算・機率效果：擲骰', '計算・要害機率不是 0% 或 100% 時：一律當作擊中', '計算・開場計量槽：4', '計算・整體亂數種子：5',
+        '我方・左・額外能力・HP：120', '我方・左・招式：水流連打、碎岩', '我方・左・推薦裝備・條件：擊中要害時、晴天時、拳頭領域時']);
+      // 招式沒換，只是有一邊沒有發動（瀕死、空位、停用）：不列成換了招式，也不多一列空的。會換型態的拍組（大吾）也一樣
+      const moveRows = (pairId, keys, ...plans) => p.evaluate(([pairId, keys, plans]) => {
+        const was = { ...S }, kept = comparison;
+        const plan = ({ keys: own = keys, paused, ...over }) => shape({ team: [{ pairId }], actions: own.map((key) => ({ slot: 0, key, target: 'center', paused })), ...over });
+        const rows = plans.map(([a, b]) => {
+          const [inB, inA] = [['A', a, b], ['B', b, a]].map(([name, other, own]) => {
+            comparison = { name, data: plan(other) };
+            adopt(plan(own));
+            otherTotal();
+            return settingRows(runPlan(S), editingPlan()).filter((r) => r.label.endsWith('・招式')).map((r) => [r.label, r.a, r.b].join('｜'));
+          });
+          if (String(inA) !== String(inB)) throw new Error(`在 A 編輯：${inA}\n在 B 編輯：${inB}`);
+          return inB;
+        });
+        comparison = kept;
+        Object.assign(S, was);
+        return rows;
+      }, [pairId, keys, plans]);
+      const all = ['m6244', 'sync', 'max', '', 'faint'], forms = ['m10908', 'm354', '', 'sync'], ko = { allies: [{ ko: true }] }, none = { team: [] }, paused = { paused: true };
+      assert.deepEqual(await moveRows('10250800000', all, [{}, ko], [{}, none], [ko, none], [{}, paused], [none, { ...none, ...paused }]), [[], [], [], [], []]);
+      assert.deepEqual(await moveRows('10090100000', forms, [{}, ko], [{}, none], [paused, {}]), [[], [], []]);
+      // 一邊沒有指定招式（用第一招）、另一邊指定了同一招，瀕死時也不算換
+      assert.deepEqual(await moveRows('10250800000', [''], [{}, { keys: ['m223'] }], [ko, { keys: ['m223'] }], [ko, { ...ko, keys: ['m223'] }]), [[], [], []]);
+      // 真的換了、換拍組跟著變的照列；沒有發動的那一邊照代號寫名稱，停用的不寫「已停用」
+      assert.deepEqual(await moveRows('10250800000', ['m6244'], [{}, { ...paused, keys: ['m223'] }]), [['行動・第 1 筆・招式｜剛強破壞之十字劈｜爆裂拳']]);
+      assert.deepEqual(await moveRows('10090100000', forms, [ko, { ...ko, keys: ['m10908', 'm322', '', 'sync'] }]), [['行動・第 2 筆・招式｜精神突進｜宇宙力量']]);
+      assert.deepEqual(await moveRows('10250800000', all, [{}, { ...none, keys: ['sync', 'max', 'faint', 'm6244', ''] }], [{}, { team: [{ pairId: '10012900000' }], keys: ['m6244'] }]), [
+        ['剛強破壞之十字劈｜拍組招式', '擊碎牆壁之格鬥衝擊｜極巨化招式', '超極巨會心一擊｜瀕死退場', '爆裂拳｜剛強破壞之十字劈', '瀕死退場｜預設招式'],
+        ['剛強破壞之十字劈｜吸取拳', '擊碎牆壁之格鬥衝擊｜—', '超極巨會心一擊｜—', '爆裂拳｜—', '瀕死退場｜—'],
+      ].map((list) => list.map((x, i) => `行動・第 ${i + 1} 筆・招式｜${x}`)));
       // 舊存檔的「開場前已觸發」：小青、小勝的轉成「不要發動」；有「首次ＨＰ減半時」格子的、阿渡的照舊
       const half = (pairId, name) => p.evaluate(([pairId, name]) => shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }],
         allies: [{ hpPct: 40, halfHpUsed: true }] }).allies[0], [pairId, name]);
@@ -536,8 +587,8 @@ const { pathToFileURL } = require('node:url');
         const chipsOf = async (id, over) => { await seed(id, over); return p.locator('.stage-summary span').allTextContents(); };
         assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, crit: '1', foes: all({ def: 2 }) }] }), [...opened, '左 防禦 ↑2', '對手全體 格鬥抵抗 ↓1', '中央 防禦 ↑2 要害不計', '右 防禦 ↑2']);
         // 天氣、場地、領域、鬥陣和雙方的狀態也列；狀態時間軸也寫爆擊狀態
-        const field = { weather: 'rain', terrain: 'grass+ex', zone: 'poison', circles: [{ region: '帕底亞', cat: 'spec', level: 3 }] };
-        assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, field, actor: { ailment: 'burn' }, foes: { ...all({ brkPhys: true, ailment: 'toxic' }), left: { brkPhys: true, brkSpec: true, ailment: 'toxic', noEvade: true } } }] }), ['下雨', 'EX 青草場地', '毒領域', '帕底亞特殊鬥陣 Lv.3', ...opened, '我方 灼傷', '對手全體 格鬥抵抗 ↓1', '對手全體 物理爆擊狀態', '左 特殊爆擊狀態', '對手全體 劇毒', '左 無法閃避']);
+        const field = { weather: 'rain', terrain: 'grass+ex', zone: 'poison+ex', circles: [{ region: '帕底亞', cat: 'spec', level: 3 }] };
+        assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, field, actor: { ailment: 'burn' }, foes: { ...all({ brkPhys: true, ailment: 'toxic' }), left: { brkPhys: true, brkSpec: true, ailment: 'toxic', noEvade: true } } }] }), ['下雨', 'EX 青草場地', 'EX 劇毒領域', '帕底亞特殊鬥陣 Lv.3', ...opened, '我方 灼傷', '對手全體 格鬥抵抗 ↓1', '對手全體 物理爆擊狀態', '左 特殊爆擊狀態', '對手全體 劇毒', '左 無法閃避']);
         await p.evaluate(() => { S.det['acts:timeline'] = true; render(); });
         assert.deepEqual([await p.getByText('— → 物理爆擊狀態、特殊爆擊狀態、劇毒、無法閃避', { exact: true }).count(), await p.getByText('— → 物理爆擊狀態、劇毒', { exact: true }).count()], [1, 1]);
         // 下次威力增強和氣魄也列（沒用到的分類也列），用掉之後的那一筆就沒有
@@ -605,6 +656,24 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual([await spirit.textContent(), await p.evaluate(() => S.actions[0].field), await edited()], ['5', { weather: 'rain' }, [[], ['已改 1 項']]]);
         await spiritButton('+').click();
         assert.deepEqual(await p.evaluate(() => [S.actions[0].field.syncBuff, S.field.syncBuff]), [6, 5]);
+        // 領域的選項寫遊戲的名稱：開場只列隊伍會打的屬性，逐筆全部都列
+        await seed('10250800000', { field: { circles: [{ region: '伽勒爾', cat: 'phys', level: 2 }] }, actions: [{ ...punch, field: { zone: 'dragon+ex' } }] });
+        await tab('我方隊伍');
+        const zones = (name) => p.getByRole('group', { name, exact: true }).getByRole('button').evaluateAll((list) => list.map((x) => (x.getAttribute('aria-label') || x.textContent) + (x.ariaPressed === 'true' ? '（選了）' : '')));
+        assert.deepEqual(await zones('領域'), ['無（選了）', '拳頭領域', 'EX 拳頭領域']);
+        await fk('field:zone:fighting+ex').click();
+        assert.deepEqual([await zones('領域'), await p.locator('.strip .field-picker').last().locator('small').textContent()], [['無', '拳頭領域', 'EX 拳頭領域（選了）'], '●開場是 無']);
+        await fk('field:zone:none').click();
+        // 「場上」的鬥陣一列放得進卡片，移除鈕看得到
+        for (const w of phone ? [320, 390] : [960, 1200, 1440]) {
+          await p.setViewportSize({ width: w, height: 900 });
+          await p.locator('.strip').getByRole('button', { name: /^移除/ }).click({ trial: true });
+          assert.deepEqual(await p.locator('.strip').evaluate((card) => [...card.querySelectorAll('.crow > *')].filter((x) => x.getBoundingClientRect().right > card.getBoundingClientRect().right).map((x) => x.textContent)), [], `${w} px`);
+        }
+        await p.setViewportSize({ width, height: 900 });
+        await tab('行動計算');
+        await p.evaluate(() => { S.det[`act:${S.actions[0].id}:field`] = true; render(); });
+        assert.deepEqual(await zones('第 1 筆・領域'), ['沿用（無）', ...['淨空', '冰柱', '拳頭', '劇毒', '大地', '藍天', '玉蟲', '岩石', '妖怪', '龍之', '惡顏', '鋼鐵', '妖精'].flatMap((x) => [x + '領域', `EX ${x}領域${x === '龍之' ? '（選了）' : ''}`])]);
         // 給對手的變化招式也寫沒命中的機率
         await seed('10101900000', { actions: [{ slot: 0, key: 'm47', target: 'center' }] });
         assert.equal(await miss(), '沒命中55%');

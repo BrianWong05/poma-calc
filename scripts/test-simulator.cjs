@@ -50,13 +50,14 @@ const { pathToFileURL } = require('node:url');
       assert.ok((await readable('.hud small, .hud .chip')).some(text => text.startsWith('對手計量槽')));
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
 
-      // 天氣寫中文，ＥＸ 天氣和 ＥＸ 領域一樣標出來
-      for (const [weather, text] of [[{ key: 'sunny' }, '晴天'], [{ key: 'rain', ex: true }, 'ＥＸ下雨'], [{ key: 'hail' }, '冰雹'], [{ key: 'sandstorm' }, '沙暴']]) {
-        const chips = await p.evaluate(weather => {
+      // 天氣、場地、領域寫遊戲的名稱，ＥＸ 的也標出來
+      for (const [field, text] of [[{ weather: { key: 'sunny' } }, '晴天'], [{ weather: { key: 'rain', ex: true } }, 'ＥＸ下雨'], [{ weather: { key: 'hail' } }, '冰雹'], [{ weather: { key: 'sandstorm' } }, '沙暴'],
+        [{ terrain: { type: 'electric' } }, '電氣場地'], [{ terrain: { type: 'grass', ex: true } }, 'ＥＸ青草場地'], [{ zone: { type: 'ice' } }, '冰柱領域'], [{ zone: { type: 'fighting', ex: true } }, 'ＥＸ拳頭領域']]) {
+        const chips = await p.evaluate(field => {
           SIM.steps = [];
-          SIM.start = { ...SIM.start, field: { ...SIM.start.field, weather } };
+          SIM.start = { ...SIM.start, field: { ...SIM.start.field, ...field } };
           return ['rotation', 'play'].map(tab => { S.tab = tab; render(); return [...document.querySelectorAll('.statebar .chip, .hud .chip')].map(x => x.textContent); });
-        }, weather);
+        }, field);
         for (const list of chips) assert.ok(list.includes(text), `${text}：${list}`);
       }
 

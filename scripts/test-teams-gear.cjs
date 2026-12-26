@@ -258,6 +258,7 @@ const { pathToFileURL } = require('node:url');
         await p.evaluate(zone);
         assert.equal(await ticks(), '15,24,35');
         assert.deepEqual([await fk('cond:29').isDisabled(), await fk('cond:35').isDisabled(), await fk('cond:15').isDisabled()], [true, true, false]);
+        assert.match(await p.getByRole('group', { name: '領域' }).locator('[aria-pressed=true]').getAttribute('aria-label'), /^(EX )?拳頭領域$/);
       }
       await p.evaluate(() => { D.field = {}; D.over = { calc: [null, null, false] }; D.slot = 2; edit(); });   // 選到空位也看得到勾選
       assert.equal(await ticks(), '15,29,35');
