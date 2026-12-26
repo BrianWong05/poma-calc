@@ -42,10 +42,6 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .inp:hover { border-color: var(--color-muted); }
 input.inp[type="number"] { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
-.sel { position: relative; display: block; min-width: 0; }
-/* 箭頭用 CSS 畫，不用「▾▸」字元：內文是裝置內建字型，各家字型裡的這兩個字大小差很多 */
-.sel::after { content: ""; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; width: .58em; height: .29em; background: var(--color-muted); clip-path: polygon(0 0, 100% 0, 50% 100%); font-size: .8em; pointer-events: none; }
-.sel select { appearance: none; padding-inline: var(--space-sm) var(--space-lg); text-overflow: ellipsis; cursor: pointer; }
 .fld { display: grid; gap: var(--space-4xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
 .fld > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
@@ -67,16 +63,6 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 /* 選招式的選單：和傷害計算行動清單裡選招式的一樣（圖示、名稱、屬性・分類） */
 .type-label { display: inline-flex; align-items: center; gap: var(--space-3xs); vertical-align: middle; }
 .type-label img { flex: none; width: 1rem; height: 1rem; object-fit: contain; }
-.action-trigger { display: flex; align-items: center; gap: var(--space-2xs); padding-inline-end: var(--space-lg); text-align: start; cursor: pointer; }
-.action-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.action-trigger img, .action-option > img { flex: none; width: 1.5rem; height: 1.5rem; object-fit: contain; }
-.action-menu { position: fixed; inset: auto; margin: 0; padding: var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-card); color: var(--color-ink); box-shadow: 0 6px 20px var(--color-shadow); overflow: auto; overscroll-behavior: contain; }
-.action-option { display: flex; width: 100%; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); padding: var(--space-3xs) var(--space-2xs); text-align: start; border: 1px solid transparent; border-radius: var(--radius-row); background: transparent; cursor: pointer; }
-.action-option > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.action-option small { color: var(--color-muted); font-size: var(--text-xs); }
-.action-option:hover, .action-option[aria-pressed="true"] { background: var(--color-fill); }
-.action-option[aria-pressed="true"] { border-color: var(--color-accent); }
-.action-option:focus-visible { outline-offset: -2px; }
 
 /* ── 簡單比較：A、B 兩套 ── */
 .mode { max-width: 20rem; margin-top: var(--space-2xs); }
@@ -234,6 +220,8 @@ button.hex:focus-visible::before { inset: 4px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
 </style>
+<link rel="stylesheet" href="dropdown.css">
+<script src="dropdown.js"></script>
 </head>
 <body>
 <main id="app"></main>
@@ -444,25 +432,8 @@ function actionPicker(fk, label, value, options, on) {
   const trigger = h('button', { type: 'button', class: 'inp action-trigger', 'data-fk': fk, popovertarget: id, 'aria-label': `${label}：${selected.name}` },
     selected.icon?.(), h('span', null, selected.name));
   const menu = h('div', { id, class: 'action-menu', popover: 'auto', role: 'group', 'aria-label': label,
-    onbeforetoggle: e => {
-      if (e.newState !== 'open') return;
-      const rect = trigger.getBoundingClientRect();
-      const width = Math.min(Math.max(rect.width, 240), document.documentElement.clientWidth - 16);
-      const below = innerHeight - rect.bottom;
-      const above = below < 180 && rect.top > below;
-      Object.assign(menu.style, {
-        width: `${width}px`, left: `${Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8))}px`,
-        top: above ? 'auto' : `${rect.bottom + 4}px`, bottom: above ? `${innerHeight - rect.top + 4}px` : 'auto',
-        maxHeight: `${Math.min(320, (above ? rect.top : below) - 12)}px`,
-      });
-    },
-    onkeydown: e => {
-      const offset = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-      if (!offset) return;
-      e.preventDefault();
-      const buttons = [...menu.querySelectorAll('button:enabled')];
-      buttons[(buttons.indexOf(document.activeElement) + offset + buttons.length) % buttons.length]?.focus();
-    },
+    onbeforetoggle: e => { if (e.newState === 'open') positionPicker(menu, trigger); },
+    onkeydown: menuKeys(),
   }, options.map(o => h('button', { type: 'button', class: 'action-option', autofocus: o === selected, 'aria-pressed': String(o === selected),
     onclick: () => {
       menu.hidePopover();
