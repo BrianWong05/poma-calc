@@ -42,10 +42,6 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 .inp:disabled { background: var(--color-fill); color: var(--color-muted); cursor: not-allowed; }
 textarea.inp { min-height: 5.5rem; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-row); resize: vertical; font-size: var(--text-sm); line-height: 1.4; }
 textarea.inp.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
-.sel { position: relative; display: block; min-width: 0; }
-/* 箭頭用 CSS 畫，不用「▾▸」字元：內文是裝置內建字型，各家字型裡的這兩個字大小差很多 */
-.sel::after { content: ""; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; width: .58em; height: .29em; background: var(--color-muted); clip-path: polygon(0 0, 100% 0, 50% 100%); font-size: .8em; pointer-events: none; }
-.sel select { appearance: none; padding-inline: var(--space-sm) var(--space-lg); text-overflow: ellipsis; cursor: pointer; }
 .fld { display: grid; gap: var(--space-4xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
 .fld > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
@@ -146,6 +142,8 @@ button.hex:focus-visible::before { inset: 4px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
 </style>
+<link rel="stylesheet" href="dropdown.css">
+<script src="dropdown.js"></script>
 </head>
 <body>
 <main id="app"></main>

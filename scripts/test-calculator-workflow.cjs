@@ -20,16 +20,26 @@ const { pathToFileURL } = require('node:url');
       const count = async (n) => assert.equal(await p.locator('.act').count(), n);
       await go('index');
       assert.deepEqual(await p.evaluate(() => [panel, simpleActions]), ['foes', false]);
+      const mode = p.getByRole('button', { name: /^對戰模式：/ });
       if (width >= 960) {
-        await p.getByLabel('對戰模式', { exact: true }).focus();
+        await mode.focus();
         await p.keyboard.press('Tab');
-        assert.ok(await p.getByLabel('道館對戰期數', { exact: true }).evaluate(el => {
+        assert.ok(await p.getByRole('button', { name: /^道館對戰期數：/ }).evaluate(el => {
           const style = getComputedStyle(el);
           const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
           const top = el.closest('.settings').getBoundingClientRect().top;
           return el.matches(':focus-visible') && ring > 0 && el.getBoundingClientRect().top - ring >= top;
         }), '期數選單的焦點外框不應被設定欄頂端裁切');
       }
+      await mode.click();
+      const modes = p.getByRole('group', { name: '對戰模式', exact: true });
+      assert.equal(await modes.locator('[aria-pressed="true"]').innerText(), '道館對戰');
+      await p.keyboard.press('ArrowDown');
+      await p.keyboard.press('Enter');
+      assert.equal(await mode.innerText(), '傷害挑戰');
+      assert.ok(await mode.evaluate(el => el === document.activeElement));
+      await mode.click();
+      await modes.getByRole('button', { name: '道館對戰' }).click();
       // 第 5 次館主選單與收起時的按鈕都標示弱點。
       const leader = p.locator('[data-fk="battle:leader"]');
       assert.equal(await leader.innerText(), '小剛・弱格鬥');
@@ -82,7 +92,11 @@ const { pathToFileURL } = require('node:url');
       // 只在抽取亂數時比較種子，切回最低仍保留種子供下次重播。
       const comparesSeed = () => p.evaluate(() => settingRows(runPlan(S), editingPlan()).some(r => r.label.endsWith('整體亂數種子')));
       const damageMode = p.getByLabel('傷害亂數', { exact: true });
-      await damageMode.selectOption('roll');
+      await damageMode.click();
+      const current = p.locator('select:open option:checked, .select-menu:popover-open [aria-pressed="true"]');
+      assert.ok(await current.evaluate(el => getComputedStyle(el, '::after').content.includes('✓')));
+      await p.keyboard.press('ArrowDown');
+      await p.keyboard.press('Enter');
       assert.equal(await comparesSeed(), true);
       await damageMode.selectOption('min');
       assert.equal(await comparesSeed(), false);

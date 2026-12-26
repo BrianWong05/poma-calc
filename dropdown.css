@@ -1,0 +1,89 @@
+/* 全站下拉選單。圖示選單用 popover，文字選單保留 select 的分組、鍵盤操作與表單事件。 */
+.sel { position: relative; display: block; min-width: 0; }
+.sel::after {
+  content: "";
+  position: absolute;
+  right: var(--space-xs);
+  top: 50%;
+  translate: 0 -50%;
+  width: .58em;
+  height: .29em;
+  background: var(--color-muted);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  font-size: .8em;
+  pointer-events: none;
+}
+.sel select, .action-trigger { padding-inline-end: var(--space-lg); text-overflow: ellipsis; cursor: pointer; }
+.sel select { appearance: none; }
+.action-trigger { display: flex; align-items: center; gap: var(--space-2xs); text-align: start; }
+.action-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.action-trigger img, .action-option > img { flex: none; width: 1.5rem; height: 1.5rem; object-fit: contain; }
+.action-option > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.action-option small { color: var(--color-muted); font-size: var(--text-xs); }
+.action-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: var(--space-2xs);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-row);
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: 0 6px 20px var(--color-shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.action-option, select option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: var(--ctl-h);
+  padding: .4rem var(--space-2xs);
+  text-align: start;
+  border: 1px solid transparent;
+  border-radius: var(--radius-row);
+  background: transparent;
+  cursor: pointer;
+}
+:is(.action-option, option):enabled:hover,
+.action-option[aria-pressed="true"], select option:checked { background: var(--color-fill); }
+.action-option[aria-pressed="true"], select option:checked { border-color: var(--color-accent); }
+.action-option[aria-pressed="true"]::after, select option:checked::after {
+  content: '✓';
+  margin-inline-start: auto;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+:is(.action-option, option):focus-visible { outline-offset: -2px; }
+:is(.action-option, option, select):disabled { color: var(--color-muted); cursor: not-allowed; }
+
+.select-menu { font: var(--text-base)/1.5 var(--font-body); }
+.select-menu > div { padding: var(--space-3xs) var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm); }
+.select-menu .action-option { font-weight: 700; overflow-wrap: anywhere; }
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select, .sel select, select::picker(select) { appearance: base-select; }
+  select { align-items: center; min-width: 0; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .sel select::picker-icon, option::checkmark { display: none; }
+  select::picker(select) {
+    padding: var(--space-2xs);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-row);
+    background: var(--color-card);
+    color: var(--color-ink);
+    box-shadow: 0 6px 20px var(--color-shadow);
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin-block: var(--space-3xs);
+    width: max(15rem, anchor-size(width));
+    max-width: calc(100vw - 1rem);
+    max-height: min(20rem, 50dvh);
+    font: var(--text-base)/1.5 var(--font-body);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  select option { white-space: normal; overflow-wrap: anywhere; font-weight: 700; color: var(--color-ink); }
+  select optgroup { color: var(--color-muted); font-size: var(--text-sm); }
+  select optgroup option { font-size: var(--text-base); }
+}

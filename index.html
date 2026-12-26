@@ -72,10 +72,6 @@ input.inp.share-url { flex: 1 1 100%; font-family: var(--font-body); text-align:
 .inp:disabled { background: var(--color-fill); color: var(--color-muted); cursor: not-allowed; }
 input.inp { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
-.sel { position: relative; display: block; min-width: 0; }
-/* 箭頭用 CSS 畫，不用「▾▸」字元：內文是裝置內建字型，各家字型裡的這兩個字大小差很多 */
-.sel::after { content: ""; position: absolute; right: var(--space-xs); top: 50%; translate: 0 -50%; width: .58em; height: .29em; background: var(--color-muted); clip-path: polygon(0 0, 100% 0, 50% 100%); font-size: .8em; pointer-events: none; }
-.sel select { appearance: none; padding-inline-end: var(--space-lg); text-overflow: ellipsis; cursor: pointer; }
 .sel.is-fit { display: inline-block; max-width: 100%; }
 .sel.is-fit select { field-sizing: content; width: auto; max-width: 100%; background: var(--color-card); }
 .fld { display: grid; gap: var(--space-4xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
@@ -343,26 +339,13 @@ button.hex:focus-visible::before { inset: 4px; }
   .act { grid-template-areas: "face who who" "face mv mv" "tg tg tg" "sum sum sum" "notes notes notes" "states states states" "tools tools tools"; }
   .tools .btn { width: var(--ctl-h); }
 }
-.action-trigger { display: flex; align-items: center; gap: var(--space-2xs); padding-inline-end: var(--space-lg); text-align: start; cursor: pointer; }
-.action-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.action-trigger img, .action-option > img { flex: none; width: 1.5rem; height: 1.5rem; object-fit: contain; }
-.action-menu { position: fixed; inset: auto; margin: 0; padding: var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-card); color: var(--color-ink); box-shadow: 0 6px 20px var(--color-shadow); overflow: auto; overscroll-behavior: contain; }
-.action-option { display: flex; width: 100%; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); padding: var(--space-3xs) var(--space-2xs); text-align: start; border: 1px solid transparent; border-radius: var(--radius-row); background: transparent; cursor: pointer; }
-.action-option > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .action-option > .foe-portraits { --portrait-size: 2.5rem; --badge-size: 1.375rem; width: var(--portrait-size); }
 .tg .action-trigger > .foe-portraits { --portrait-size: 2rem; --badge-size: 1.125rem; width: 2rem; }
 .tg .action-option > img { width: 2.5rem; height: 2.5rem; }
 .tg .action-trigger > img { width: 2rem; height: 2rem; }
 :is(.action-option, .action-trigger) .foe-portraits .pokemon { bottom: 0; padding: 0; border-width: 1px; }
-.action-option small { color: var(--color-muted); font-size: var(--text-xs); }
-.action-option:hover, .action-option[aria-pressed="true"] { background: var(--color-fill); }
-.action-option[aria-pressed="true"] { border-color: var(--color-accent); }
-.action-option:focus-visible { outline-offset: -2px; }
 .type-menu:popover-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4xs); }
-:is([id="picker-tower:type"], [id="picker-battle:leader"]) { padding: var(--space-2xs); border-radius: 14px; }
-:is([id="picker-tower:type"], [id="picker-battle:leader"]) .action-option { gap: .5rem; padding: .4rem .5rem; }
-:is([id="picker-tower:type"], [id="picker-battle:leader"]) .action-option[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; color: var(--color-accent); font-weight: 700; }
-.action-option:disabled { color: var(--color-muted); cursor: not-allowed; }
+.battle-pickers .action-trigger { background: var(--color-card); }
 .flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); }
 .locked { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .chk .odds { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
@@ -657,6 +640,8 @@ button.hex:focus-visible::before { inset: 4px; }
   .tf-hp { display: none; }
 }
 </style>
+<link rel="stylesheet" href="dropdown.css">
+<script src="dropdown.js"></script>
 </head>
 <body>
 <main id="app"></main>
@@ -1460,6 +1445,10 @@ function seModePick() {
   const base = S.config.seRuleMode || E.DEFAULT_CONFIG.seRuleMode;
   return seg('rules:seMode', '效果絕佳＋50% 怎麼算', S.seMode || base, [['additive', '加算'], ['multiply', '乘算']], v => { S.seMode = v === base ? null : v; });
 }
+function battlePicker(fk, label, value, options, on) {
+  // 門票等資料的編號可能是字串，和原生選單一樣以字串比對及回傳。
+  return actionPicker(fk, label, String(value), options.map(([v, name]) => ({ value: String(v), name })), on, label);
+}
 function selectGymStage(key) {
   S.leader = key;
   S.round = Math.min(S.round, gyms.forLeader(key).rounds.length);
@@ -2132,16 +2121,6 @@ function actionField(R, s, idx) {
     circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
 }
 
-// 選單裡用方向鍵移動，到底就繞回另一頭；兩欄的選單左右鍵也能移動
-const menuKeys = (columns = 1) => e => {
-  const offset = { ArrowDown: columns, ArrowUp: -columns,
-    ...(columns === 2 ? { ArrowRight: 1, ArrowLeft: -1 } : {}) }[e.key];
-  if (!offset) return;
-  e.preventDefault();
-  const buttons = [...e.currentTarget.querySelectorAll('button:enabled')];
-  const next = buttons.indexOf(document.activeElement) + offset;
-  buttons[(next + buttons.length) % buttons.length]?.focus();
-};
 // unset：現在顯示的不是使用者選的（原本選的不能用，先照這個算），再按一次同一項就是選定它
 function actionPicker(fk, label, value, options, on, placeholder, columns = 1, unset = false) {
   const id = `picker-${fk}`;
@@ -2152,18 +2131,7 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1, u
     'aria-label': `${label}：${triggerName}`, disabled: !options.length,
   }, selected?.icon?.(), h('span', null, triggerName));
   const menu = h('div', { id, class: columns === 2 ? 'action-menu type-menu' : 'action-menu', popover: 'auto', role: 'group', 'aria-label': label,
-    onbeforetoggle: e => {
-      if (e.newState !== 'open') return;
-      const rect = trigger.getBoundingClientRect();
-      const width = Math.min(Math.max(rect.width, columns === 2 ? 288 : 240), document.documentElement.clientWidth - 16);
-      const below = innerHeight - rect.bottom;
-      const above = below < 180 && rect.top > below;
-      Object.assign(menu.style, {
-        width: `${width}px`, left: `${Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8))}px`,
-        top: above ? 'auto' : `${rect.bottom + 4}px`, bottom: above ? `${innerHeight - rect.top + 4}px` : 'auto',
-        maxHeight: `${Math.min(320, (above ? rect.top : below) - 12)}px`,
-      });
-    },
+    onbeforetoggle: e => { if (e.newState === 'open') positionPicker(menu, trigger, columns); },
     onkeydown: menuKeys(columns),
   }, options.map(option => h('button', {
     type: 'button', class: 'action-option', disabled: option.disabled,
@@ -2996,37 +2964,37 @@ function draw(failed) {
     saveNote];
   const G = gyms.forLeader(S.leader);
   const foes = h('section', { class: 'sec', 'aria-label': '對手' },
-      h('div', { class: 'sec-h' }, h('h2', null, '對手'),
-        sel('battle:mode', '對戰模式', S.mode, Object.entries(MODE_ZH), v => { S.mode = v; }, true),
+      h('div', { class: 'sec-h battle-pickers' }, h('h2', null, '對手'),
+        battlePicker('battle:mode', '對戰模式', S.mode, Object.entries(MODE_ZH), v => { S.mode = v; }),
         S.mode === 'challenge' ? [
           actionPicker('challenge:weak', '關卡弱點', S.challenge.weak,
             E.TYPE_KEYS.slice(2).map(t => ({ value: t, name: E.TYPE_ZH[t] + '弱點', icon: () => typeIcon(t) })),
             v => { S.challenge.weak = v; }, '選擇弱點', 2),
-          sel('challenge:count', '對手數量', S.challenge.count, [[1, '單體'], [3, '三體']], v => { S.challenge.count = Number(v); }, true),
-          sel('challenge:rule', '傷害激鬥規則', S.challenge.rule, [['', '無特殊規則'], ...CHALLENGE_RULES.map(c => [c, E.RULE_ZH[c]])], v => { S.challenge.rule = v; }, true),
+          battlePicker('challenge:count', '對手數量', S.challenge.count, [[1, '單體'], [3, '三體']], v => { S.challenge.count = Number(v); }),
+          battlePicker('challenge:rule', '傷害激鬥規則', S.challenge.rule, [['', '無特殊規則'], ...CHALLENGE_RULES.map(c => [c, E.RULE_ZH[c]])], v => { S.challenge.rule = v; }),
         ] : S.mode === 'sparring' ? [
-          sel('sparring:period', '激鬥訓練期數', period, Object.entries(SPARRING_PERIODS).map(([date, { number }]) => [date, `第 ${number} 次（${date}）`]),
-            date => { S.sparring.stage = SPARRING_PERIODS[date].stages[0]; S.sparring.foes = blankFoes(); }, true),
-          sel('sparring:stage', '激鬥訓練關卡', S.sparring.stage,
+          battlePicker('sparring:period', '激鬥訓練期數', period, Object.entries(SPARRING_PERIODS).map(([date, { number }]) => [date, `第 ${number} 次（${date}）`]),
+            date => { S.sparring.stage = SPARRING_PERIODS[date].stages[0]; S.sparring.foes = blankFoes(); }),
+          battlePicker('sparring:stage', '激鬥訓練關卡', S.sparring.stage,
             SPARRING_PERIODS[period].stages.map(key => [key, M.SPARRING[key].trainer + '＆' + M.SPARRING[key].mon]),
-            v => { S.sparring.stage = v; S.sparring.foes = blankFoes(); }, true),
+            v => { S.sparring.stage = v; S.sparring.foes = blankFoes(); }),
         ] : S.mode === 'tower' ? [
           actionPicker('tower:type', '屬性塔', S.tower.type,
             E.TYPE_KEYS.filter(t => Object.hasOwn(PasioTowers.types, t)).map(t => ({
               value: t, name: E.TYPE_ZH[t] + '塔', icon: () => typeIcon(t),
             })), v => { S.tower.type = v; S.tower.foes = blankFoes(); }, '選擇屬性塔', 2),
-          sel('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }, true),
+          battlePicker('tower:floor', '樓層', S.tower.floor, PasioTowers.types[S.tower.type].map((_, i) => [i + 1, '第 ' + (i + 1) + ' 層']), v => { S.tower.floor = Number(v); S.tower.foes = blankFoes(); }),
         ] : [
-        sel('battle:period', '道館對戰期數', G.number, gyms.events.map(g => [g.number, g.label]),
-          v => selectGymStage(gyms.events.find(g => g.number === Number(v)).leaders[0].key), true),
+        battlePicker('battle:period', '道館對戰期數', G.number, gyms.events.map(g => [g.number, g.label]),
+          v => selectGymStage(gyms.events.find(g => g.number === Number(v)).leaders[0].key)),
         actionPicker('battle:leader', G.preview ? '關卡弱點' : '館主', S.leader,
           G.leaders.map(l => ({
             value: l.key, name: l.name, icon: () => typeIcon(l.weakKey),
             detail: G.preview ? null : () => '弱' + l.weak,
             triggerName: G.preview ? l.name : l.name + '・弱' + l.weak,
           })), selectGymStage, G.preview ? '選擇弱點' : '選擇館主', 2),
-        sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
-        S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
+        battlePicker('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }),
+        S.round >= 4 ? battlePicker('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }) : null], compact.matches ? null : resetButton),
       S.mode === 'challenge' ? [h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。'),
         h('div', { class: 'rules' }, chk('challenge:seRule', E.RULE_ZH.S, S.challenge.seRule, v => { S.challenge.seRule = v; }), S.challenge.seRule && seModePick(),
           h('span', null, S.challenge.seRule ? '加算／乘算的選擇和道館對戰共用' : '第 5 次道館從額外對戰 4 起有這條規則'))] : S.mode === 'sparring' ? stageRules('激鬥訓練規則',
