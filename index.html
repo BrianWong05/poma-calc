@@ -410,7 +410,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .foe-matrix th:first-child { text-align: start; width: 10rem; }
 .foe-matrix th[colspan] { border-top: 1px solid var(--color-rule); padding-top: var(--space-3xs); color: var(--color-accent); }
 .matrix-label { display: flex; align-items: center; gap: 4px; color: var(--color-ink); }
-.matrix-label img { width: 1.2rem; height: 1.2rem; }
+.matrix-name { display: inline-flex; align-items: center; gap: 4px; }
+.matrix-name img { width: 1.2rem; height: 1.2rem; }
+.matrix-help { display: none; }
+.matrix-tip { position: fixed; inset: auto; margin: 0; padding: 4px 10px; border: 0; border-radius: 8px; background: var(--color-ink); color: var(--color-card); font-size: var(--text-sm); }
 .matrix-label .sel { width: 3.5rem; margin-left: auto; }
 .foe-matrix .inp, .foe-matrix .btn { min-height: 2rem; font-size: var(--text-sm); }
 .foe-matrix .sel::after { right: 5px; }
@@ -431,8 +434,14 @@ button.hex:focus-visible::before { inset: 4px; }
 .foe-matrix > .sel { width: fit-content; margin: 4px auto 0; }
 @container (max-width: 28rem) {
   .foe-matrix table { border-spacing: 2px; font-size: var(--text-xs); }
-  .foe-matrix th:first-child { width: 6.7rem; }
-  .matrix-label > img { display: none; }
+  .foe-matrix th:first-child { width: 5.4rem; }
+  .foe-matrix thead th span, .matrix-name, .foe-matrix .action-trigger img + span { display: none; }
+  .matrix-help { display: grid; place-items: center; width: 2rem; height: 2.25rem; border: 0; padding: 0; background: transparent; cursor: help; }
+  .matrix-help img, .foe-matrix .action-trigger img { width: 1.5rem; height: 1.5rem; }
+  .matrix-label { gap: 2px; }
+  .matrix-label .sel { flex-shrink: 0; }
+  .matrix-text { max-width: 2.5em; line-height: 1.2; text-align: center; }
+  .matrix-text .long { display: none; }
   .foe-matrix .action-trigger { font-size: var(--text-xs); }
   .matrix-label .sel { width: 2.8rem; }
   .matrix-label select.inp { font-size: var(--text-xs); }
@@ -440,8 +449,6 @@ button.hex:focus-visible::before { inset: 4px; }
   .matrix-flag .chk { padding-right: 6px; }
   .matrix-flag button { padding: 0 2px; }
 }
-@container (max-width: 17rem) { .foe-matrix thead th span { display: none; } }
-@container (max-width: 21rem) { .foe-matrix .action-trigger img { display: none; } }
 .panel h3 { font-size: var(--text-sm); font-weight: 600; }
 .foe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-2xs); }
 .panel .stat-field > :first-child { grid-area: 1 / 2; }
@@ -2116,6 +2123,21 @@ function setFoeOverride(a, p, key, value, group) {
   }
 }
 
+function matrixLabel(label, icon, all) {
+  const wrap = (...content) => h('th', { scope: 'row' }, h('div', { class: 'matrix-label' }, content, all));
+  if (!icon) return wrap(h('span', { class: 'matrix-text' }, label));
+  const button = h('button', { class: 'matrix-help', type: 'button', 'aria-label': label }, icon.cloneNode());
+  const tip = h('span', { class: 'matrix-tip', popover: 'auto', onbeforetoggle: e => {
+    if (e.newState !== 'open') return;
+    const rect = button.getBoundingClientRect();
+    tip.style.left = rect.left + 'px';
+    tip.style.top = (rect.top > 48 ? rect.top - 4 : rect.bottom + 4) + 'px';
+    tip.style.transform = rect.top > 48 ? 'translateY(-100%)' : '';
+  } }, label);
+  button.popoverTargetElement = tip;
+  return wrap(h('span', { class: 'matrix-name' }, icon, label), button, tip);
+}
+
 function foeTableHead(R, shown, heading) {
   return h('thead', null, h('tr', null, h('th', { scope: 'col' }, heading),
     shown.map(p => h('th', { scope: 'col', title: R.foes[p].mon }, POS_ZH[p], h('span', null, '對手')))));
@@ -2144,8 +2166,7 @@ function foeMatrix(R, s, idx, shown, filter, resistance) {
     const all = shown.length > 1 && sel(filter + ':all:' + key, prefix + '全體・' + label, '',
       [['', '全體', true], ['inherit', '全部沿用'], ...common], v => shown.forEach(p => set(p, v)));
     return h('tr', null,
-      h('th', { scope: 'row' }, h('div', { class: 'matrix-label' },
-        group ? typeIcon(key, -1) : foeStatIcon(key, 0), label, all)),
+      matrixLabel(label, group ? typeIcon(key, -1) : foeStatIcon(key, 0), all),
       shown.map((p, i) => {
         const before = s.beforeFoes[p], base = group ? before.rebuff[key] || 0 : before[key];
         const fixed = stored(row, p), value = fixed == null ? base : Math.max(fixed, ranges[i][0]);
@@ -2179,7 +2200,7 @@ function foeFlagRow(R, s, idx, shown, key, label, icon, inherited) {
     [['', '全體', true], ['inherit', '全部沿用'], ['on', '全部開啟'], ['off', '全部關閉']],
     v => shown.forEach(p => setFoeOverride(a, p, key, v === 'inherit' ? null : v === 'on')));
   return h('tr', null,
-    h('th', { scope: 'row' }, h('div', { class: 'matrix-label' }, icon && statusIcon(icon), label, all)),
+    matrixLabel(label, icon && statusIcon(icon), all),
     shown.map(p => {
       const fk = `act:${a.id}:${p}:${key}`, name = prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・' + label;
       const fixed = a.foes?.[p]?.[key], base = inherited(s.beforeFoes[p]);
@@ -2200,7 +2221,7 @@ function actionFoeStatus(R, s, idx, shown) {
     const all = shown.length > 1 && actionPicker(`act:${a.id}:foes:all:ailment`, prefix + '全體・異常狀態', null,
       [{ value: 'inherit', name: '全部沿用' }, { value: '', name: '全部清除' }, ...ailments],
       v => shown.forEach(p => setFoeOverride(a, p, 'ailment', v === 'inherit' ? null : v)), '全體');
-    return h('tr', null, h('th', { scope: 'row' }, h('div', { class: 'matrix-label' }, '異常狀態', all)),
+    return h('tr', null, matrixLabel(['異常', h('span', { class: 'long' }, '狀態')], null, all),
       shown.map(p => {
         const base = s.beforeFoes[p].status.find(k => M.AILMENTS.includes(k));
         const fixed = a.foes?.[p]?.ailment;
