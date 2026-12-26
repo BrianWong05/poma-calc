@@ -52,6 +52,7 @@ if (!CSS.supports('(appearance: base-select) and selector(::picker(select))') &&
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'action-option';
+      if (option.dataset.swatch) item.dataset.swatch = option.dataset.swatch;
       item.disabled = option.matches(':disabled');
       item.autofocus = option.selected;
       item.setAttribute('aria-pressed', String(option.selected));
