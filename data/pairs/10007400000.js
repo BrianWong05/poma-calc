@@ -289,7 +289,8 @@
             ]
           }
         ],
-        "notes": "形態被動（MonsterBase.formPassiveId）。受到招式攻擊就變成現形的樣子，計算頁也可以手動變；「受到招式攻擊時不會產生傷害」不影響輸出，未模擬。"
+        "notCounted": "受到招式攻擊時不會產生傷害：不計算我方受到的傷害。",
+        "notes": "形態被動（MonsterBase.formPassiveId）。受到招式攻擊就變成現形的樣子，計算頁也可以手動變。"
       }
     ],
     "saPassive": null,

@@ -33,6 +33,12 @@ const { pathToFileURL } = require('node:url');
       assert.ok((await readable('.composer .mv .n')).length > 12);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
 
+      // 隊伍：真的有一部分沒有計算的被動才標「（部分未計入）」，原因在提示文字；註記只是資料來源、編碼說明的不標
+      await show('team', ['10133900000', '10263000000', '10111900000']);
+      const marks = Object.fromEntries(await p.locator('.plist > div').evaluateAll(els => els.map(el => [el.querySelector('b').textContent, el.querySelector('span') && [el.querySelector('span').textContent, el.querySelector('span').title]])));
+      assert.deepEqual(['破壞的本能', '寶可夢對中毒中的對手使出變化招式時能力下降效果３倍', '歷盡千辛萬苦'].map(name => marks[name]),
+        [null, null, ['（部分未計入）', '減輕受到的傷害：不計算我方受到的傷害。回復ＨＰ：說明沒有寫回復多少。']]);
+
       // 排軸、操作：開放條件寫在按鈕裡面，不會超出去
       for (const tab of ['rotation', 'play']) assert.deepEqual(await p.evaluate(tab => {
         S.tab = tab; render();

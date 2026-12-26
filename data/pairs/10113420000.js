@@ -244,7 +244,8 @@
             ]
           }
         ],
-        "notes": "PassiveSkillChild：18125204、18125303、17088701。「當自己首次將我方場地變成城都鬥陣（特殊）時」用 selfSetCircle＋firstForTrigger＋setField（johto_spec）；「讓我方全體拍組變成挺住狀態」引擎不模擬挺住，未編碼。"
+        "notCounted": "挺住狀態：不計算我方受到的傷害。",
+        "notes": "PassiveSkillChild：18125204、18125303、17088701。「當自己首次將我方場地變成城都鬥陣（特殊）時」用 selfSetCircle＋firstForTrigger＋setField（johto_spec）。"
       },
       {
         "id": 99035201,

@@ -354,15 +354,15 @@
     interferenceImmunity: { id: 17011201, key: 'interferenceImmunity', name: '妨害狀態無效（Interference Immunity）', desc: '不會陷入畏縮狀態、混亂狀態或束縛狀態。', immune: ['flinch', 'confusion', 'trap'] },
     statusImmunity: { id: 17011701, key: 'statusImmunity', name: '異常無效（Status Immunity）', desc: '不會陷入異常狀態。', immune: ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'] },
     // 灼傷抗性：減輕的灼傷傷害沒有模擬，只算攻擊少降多少
-    lessenBurn1: { id: 17020401, key: 'lessenBurn1', name: '灼傷抗性１（Lessen Burn 1）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.1 },
-    lessenBurn2: { id: 17020402, key: 'lessenBurn2', name: '灼傷抗性２（Lessen Burn 2）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.2 },
-    lessenBurn3: { id: 17020403, key: 'lessenBurn3', name: '灼傷抗性３（Lessen Burn 3）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.3 },
-    lessenBurn4: { id: 17020404, key: 'lessenBurn4', name: '灼傷抗性４（Lessen Burn 4）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.4 },
-    lessenBurn5: { id: 17020405, key: 'lessenBurn5', name: '灼傷抗性５（Lessen Burn 5）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.5 },
-    lessenBurn6: { id: 17020406, key: 'lessenBurn6', name: '灼傷抗性６（Lessen Burn 6）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.6 },
-    lessenBurn7: { id: 17020407, key: 'lessenBurn7', name: '灼傷抗性７（Lessen Burn 7）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.7 },
-    lessenBurn8: { id: 17020408, key: 'lessenBurn8', name: '灼傷抗性８（Lessen Burn 8）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.8 },
-    lessenBurn9: { id: 17020409, key: 'lessenBurn9', name: '灼傷抗性９（Lessen Burn 9）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.9 },
+    lessenBurn1: { id: 17020401, key: 'lessenBurn1', name: '灼傷抗性１（Lessen Burn 1）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.1, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn2: { id: 17020402, key: 'lessenBurn2', name: '灼傷抗性２（Lessen Burn 2）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.2, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn3: { id: 17020403, key: 'lessenBurn3', name: '灼傷抗性３（Lessen Burn 3）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.3, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn4: { id: 17020404, key: 'lessenBurn4', name: '灼傷抗性４（Lessen Burn 4）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.4, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn5: { id: 17020405, key: 'lessenBurn5', name: '灼傷抗性５（Lessen Burn 5）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.5, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn6: { id: 17020406, key: 'lessenBurn6', name: '灼傷抗性６（Lessen Burn 6）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.6, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn7: { id: 17020407, key: 'lessenBurn7', name: '灼傷抗性７（Lessen Burn 7）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.7, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn8: { id: 17020408, key: 'lessenBurn8', name: '灼傷抗性８（Lessen Burn 8）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.8, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
+    lessenBurn9: { id: 17020409, key: 'lessenBurn9', name: '灼傷抗性９（Lessen Burn 9）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.9, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
   };
   // 麻痺抗性、能力下降抗性：１～９級，每級少 10%。只抗防禦或特防下降的沒有收錄：我方受到的傷害沒有模擬
   for (const [id, key, zh, en, desc, effect] of [
