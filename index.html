@@ -364,7 +364,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .actor-base .type-label { font-size: var(--text-sm); min-height: 1.5rem; }
 .actor-base .stp { margin-top: var(--space-4xs); }
 .actor-base .line { margin-top: var(--space-4xs); color: var(--color-muted); }
-.actor-base ~ .seg { grid-template-columns: 1fr 1.4fr 1fr; margin-block: var(--space-3xs); }
+.panel > .actor-base ~ .seg { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: var(--space-3xs); }
 .actor-grid { grid-template-columns: repeat(4,minmax(0,1fr)); margin-block: var(--space-2xs); }
 .actor-grid .sel::before { content: attr(data-level); position: absolute; inset: 0; display: grid; place-items: center; color: var(--tone,var(--color-muted)); font-weight: 600; pointer-events: none; }
 .actor-grid select.inp { color: transparent; border-radius: 8px; min-height: 2rem; }
