@@ -23,6 +23,18 @@
   // key 跟拍組資料一樣是「地區_種類」：同一個 key 後放的取代先放的，不同 key（含同類不同地區）同時存在、倍率相乘
   const REGIONS = [['kanto', '關都'], ['johto', '城都'], ['hoenn', '豐緣'], ['sinnoh', '神奧'], ['unova', '合眾'], ['kalos', '卡洛斯'], ['alola', '阿羅拉'], ['galar', '伽勒爾'], ['paldea', '帕底亞'], ['pasio', '帕希歐']];
   const CIRCLE_CAT = { phys: '物理', spec: '特殊', def: '防禦' };
+
+  const circleLevel = count => Math.min(3, Math.max(1, count));
+  function refreshCircleLevels({ team, field, actions }, pairs) {
+    const members = team.map(slot => slot && pairs[slot.pairId]);
+    for (const f of [field, ...actions.map(a => a.field)]) {
+      if (!Array.isArray(f?.circles)) continue;
+      for (const c of f.circles) {
+        if (c?.region) c.level = circleLevel(members.filter(pair => pair?.tags?.includes(c.region)).length);
+      }
+    }
+  }
+
   const WEATHER = { none: '無', sunny: '晴天', 'sunny+ex': 'EX 晴天', rain: '下雨', 'rain+ex': 'EX 下雨', sandstorm: '沙暴', hail: '冰雹' };
   const TERRAIN = { none: '無', electric: '電氣場地', 'electric+ex': 'EX 電氣場地', grass: '青草場地', 'grass+ex': 'EX 青草場地', psychic: '精神場地', 'psychic+ex': 'EX 精神場地' };
 
@@ -493,5 +505,5 @@
     };
   }
 
-  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, WEATHER, TERRAIN, FAINT, cheerKey, actionsOf, profileOf, run };
+  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, circleLevel, refreshCircleLevels, WEATHER, TERRAIN, FAINT, cheerKey, actionsOf, profileOf, run };
 });

@@ -1571,6 +1571,7 @@ function setPair(i, id, build) {
   const old = S.team[i];
   if (old) S.bench[old.pairId] = old;
   S.team[i] = id ? (build || S.bench[id] || blankSlot(id)) : null;
+  if (old?.pairId !== S.team[i]?.pairId) M.refreshCircleLevels(S, PAIRS);
   delete S.bench[id];
   S.allies[i] = {};
   for (const a of S.actions) if (a.slot === i) {
@@ -1594,7 +1595,7 @@ function useSaved(id, where) {
   if (x) useTeam([0, 1, 2].map(i => copySlot(x.team[i])), () => {
     let n = 0;
     try { n = runPlan(S).steps.filter(s => s.repick).length; } catch {}
-    return `已套用「${x.name}」：只換了三格的拍組和培養，對手、場上${n ? `沒動。有 ${n} 筆行動的招式要重選。` : '、行動清單沒動。'}`;
+    return `已套用「${x.name}」。${n ? `有 ${n} 筆行動的招式要重選。` : ''}`;
   }, where);
   return !!x;
 }
@@ -1790,7 +1791,7 @@ function circleList(R, o = S.field, b = R.base.circles, prefix = 'field', update
   const set = update || (list => { if (JSON.stringify(list) === JSON.stringify(b)) delete o.circles; else o.circles = list; });
   const id = c => c.region + '|' + c.cat;
   const nameOf = c => `${c.region}鬥陣（${M.CIRCLE_CAT[c.cat]}）`;
-  const lvOf = region => Math.min(3, Math.max(1, R.regionCount[region]));
+  const lvOf = region => M.circleLevel(R.regionCount[region]);
   // 隊伍裡拍組多的地區排前面
   const regions = M.REGIONS.map(r => r[1]).sort((x, y) => R.regionCount[y] - R.regionCount[x]);
   const kinds = regions.flatMap(region => Object.keys(M.CIRCLE_CAT).map(cat => ({ region, cat })));
