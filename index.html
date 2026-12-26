@@ -400,9 +400,9 @@ button.hex:focus-visible::before { inset: 4px; }
 .panel > .seg { width: min(100%, 27rem); justify-self: center; grid-template-columns: 1fr 1fr 1.5fr; }
 .panel > .seg small { display: inline-block; min-width: 1.4em; margin-left: .3em; padding-inline: .25em; border-radius: var(--radius-pill); background: color-mix(in oklab, currentColor 15%, transparent); color: inherit; font-size: var(--text-xs); }
 @media (max-width: 25rem) { .panel > .seg button { font-size: var(--text-sm); } }
-.matrix-break { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--color-card); }
-.matrix-break .chk { min-height: 2rem; justify-content: center; flex: 1; }
-.matrix-break button { position: absolute; right: 0; border: 0; background: transparent; color: var(--color-accent); cursor: pointer; padding: 0 3px; min-height: 2rem; }
+.matrix-flag { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--color-card); }
+.matrix-flag .chk { min-height: 2rem; justify-content: center; flex: 1; }
+.matrix-flag button { position: absolute; right: 0; border: 0; background: transparent; color: var(--color-accent); cursor: pointer; padding: 0 3px; min-height: 2rem; }
 .foe-matrix { min-width: 0; padding: var(--space-2xs); background: var(--color-paper); border-radius: var(--radius-row); container-type: inline-size; }
 .foe-matrix .line { justify-content: space-between; color: var(--color-muted); }
 .foe-matrix table { width: 100%; table-layout: fixed; border-spacing: 4px; font-size: var(--text-sm); }
@@ -415,6 +415,11 @@ button.hex:focus-visible::before { inset: 4px; }
 .foe-matrix .inp, .foe-matrix .btn { min-height: 2rem; font-size: var(--text-sm); }
 .foe-matrix .sel::after { right: 5px; }
 .matrix-label select.inp { padding: 0 12px 0 2px; border: none; color: var(--color-accent); }
+.foe-matrix .action-trigger { padding: 0 12px 0 3px; gap: 3px; justify-content: center; border-radius: 8px; background: var(--color-card); }
+.foe-matrix .action-trigger img { width: 1.2rem; height: 1.2rem; }
+.foe-matrix .inherited .action-trigger { color: var(--color-muted); }
+.foe-matrix .assigned .action-trigger { border-color: var(--color-accent); color: var(--color-accent); }
+.matrix-label .action-trigger { border: 0; background: transparent; color: var(--color-accent); }
 .foe-matrix td { --tone: var(--color-muted); }
 .foe-matrix .lower { --tone: var(--color-warn); }
 .foe-matrix :is(.raise,.fixed) { --tone: var(--color-accent); }
@@ -427,20 +432,18 @@ button.hex:focus-visible::before { inset: 4px; }
 @container (max-width: 28rem) {
   .foe-matrix table { border-spacing: 2px; font-size: var(--text-xs); }
   .foe-matrix th:first-child { width: 6.7rem; }
-  .matrix-label img { display: none; }
+  .matrix-label > img { display: none; }
+  .foe-matrix .action-trigger { font-size: var(--text-xs); }
   .matrix-label .sel { width: 2.8rem; }
   .matrix-label select.inp { font-size: var(--text-xs); }
   .foe-matrix td .sel::after { right: 2px; }
-  .matrix-break .chk { padding-right: 6px; }
-  .matrix-break button { padding: 0 2px; }
+  .matrix-flag .chk { padding-right: 6px; }
+  .matrix-flag button { padding: 0 2px; }
 }
+@container (max-width: 17rem) { .foe-matrix thead th span { display: none; } }
+@container (max-width: 21rem) { .foe-matrix .action-trigger img { display: none; } }
 .panel h3 { font-size: var(--text-sm); font-weight: 600; }
-.res { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--space-2xs); }
-.cell { display: grid; gap: var(--space-3xs); min-width: 0; padding: var(--space-2xs); border-radius: var(--radius-row); background: var(--color-paper); }
-.cell > small { overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
 .foe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-2xs); }
-/* 單筆行動的狀態：圖示放在名稱旁邊，選單才夠寬，「沿用（+6）」不會被切掉；對手一格最窄 16rem，能力排得成兩欄 */
-.cell .foe-fields { grid-template-columns: repeat(auto-fit, minmax(min(7.25rem, 100%), 1fr)); }
 .panel .stat-field > :first-child { grid-area: 1 / 2; }
 .panel .stat-field > .sel { grid-column: 1 / -1; }
 .notes { display: grid; gap: var(--space-4xs); font-size: var(--text-sm); color: var(--color-muted); }
@@ -2092,7 +2095,7 @@ function actionFoes(R, s, idx) {
   return { key, title: '對手狀態', short: '對手', full: '出招前的對手狀態', hint: changed ? `已改 ${changed} 項` : null,
     build: () => [
       seg(tab, '對手設定類別', group, [option('status', '狀態'), option('defense', '能力'), option('break', '抵抗・爆擊')], v => { S.det[tab] = v; }),
-      group === 'status' ? h('div', { class: 'res' }, shown.map((p, i) => actionFoeStatus(R, s, idx, p, counts[i].status))) :
+      group === 'status' ? actionFoeStatus(R, s, idx, shown) :
         foeMatrix(R, s, idx, shown, filter + group, group === 'break'),
     ] };
 }
@@ -2111,6 +2114,11 @@ function setFoeOverride(a, p, key, value, group) {
     const target = group ? (foe[group] ||= {}) : foe;
     target[key] = value;
   }
+}
+
+function foeTableHead(R, shown, heading) {
+  return h('thead', null, h('tr', null, h('th', { scope: 'col' }, heading),
+    shown.map(p => h('th', { scope: 'col', title: R.foes[p].mon }, POS_ZH[p], h('span', null, '對手')))));
 }
 
 function foeMatrix(R, s, idx, shown, filter, resistance) {
@@ -2149,32 +2157,15 @@ function foeMatrix(R, s, idx, shown, filter, resistance) {
         return h('td', { class: fixed == null ? '' : value < 0 ? 'lower' : value > 0 ? 'raise' : 'fixed' }, control);
       }));
   }
-  function breakRow([key, label]) {
-    const all = shown.length > 1 && sel(filter + ':all:' + key, prefix + '全體・' + label, '',
-      [['', '全體', true], ['inherit', '全部沿用'], ['on', '全部開啟'], ['off', '全部關閉']],
-      v => shown.forEach(p => setFoeOverride(a, p, key, v === 'inherit' ? null : v === 'on')));
-    return h('tr', null,
-      h('th', { scope: 'row' }, h('div', { class: 'matrix-label' }, statusIcon(key), label.slice(0, -2), all)),
-      shown.map(p => {
-        const fk = `act:${a.id}:${p}:${key}`, name = prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・' + label;
-        const fixed = a.foes?.[p]?.[key], base = s.beforeFoes[p][key];
-        return h('td', null, h('div', { class: 'matrix-break' },
-          h('label', { class: 'chk' }, h('input', { type: 'checkbox', 'data-fk': fk, 'aria-label': name, checked: fixed ?? base,
-            onchange: e => { setFoeOverride(a, p, key, e.target.checked === base ? null : e.target.checked); render(); } })),
-          fixed != null && h('button', { type: 'button', title: '恢復沿用', 'aria-label': name + '・恢復沿用',
-            onclick: () => { setFoeOverride(a, p, key, null); focusNext = fk; render(); } }, '↺')));
-      }));
-  }
   return h('div', { class: 'foe-matrix' },
     h('div', { class: 'line' }, h('small', null, '灰字為沿用，外框為指定 0'),
       hasChanges && rows.length > 1 && h('button', { type: 'button', class: 'btn', 'data-fk': filter,
         onclick: () => { view.only = !view.only; view.added = []; render(); } }, resistance ? (view.only ? '顯示全部抵抗' : '只看已改抵抗') : (view.only ? '顯示全部' : '只看已改'))),
     h('table', { 'aria-label': prefix + (resistance ? '對手抵抗與爆擊' : '對手能力') },
-      h('thead', null, h('tr', null, h('th', { scope: 'col' }, heading),
-        shown.map(p => h('th', { scope: 'col', title: R.foes[p].mon }, POS_ZH[p] + '對手')))),
+      foeTableHead(R, shown, heading),
       h('tbody', null, rows.filter(visible).map(rowControls)),
       resistance && h('tbody', null, h('tr', null, h('th', { colspan: shown.length + 1, scope: 'rowgroup' }, '爆擊狀態')),
-        Object.entries(BREAKS).map(breakRow))),
+        Object.entries(BREAKS).map(([key, label]) => foeFlagRow(R, s, idx, shown, key, label.slice(0, -2), key, before => before[key])))),
     hidden.length > 0 && sel(filter + ':add', '新增' + heading, '',
       [['', '＋ 新增' + heading, true], ...hidden.map(r => [r.key, r.label])], key => {
         view.added.push(key);
@@ -2182,35 +2173,56 @@ function foeMatrix(R, s, idx, shown, filter, resistance) {
       }, true));
 }
 
-function actionFoeStatus(R, s, idx, p, changed) {
-  const a = s.action, before = s.beforeFoes[p];
-  const name = `${POS_ZH[p]}・${R.foes[p].mon}`;
-  const overrides = a.foes?.[p] || {};
-  const setOverride = (key, value) => setFoeOverride(a, p, key, value);
-  function flag(key, label, inherited, icon = key) {
-    const fk = `act:${a.id}:${p}:${key}`;
-    const active = overrides[key] ?? inherited;
-    return h('div', { class: 'line' },
-      statusButton(fk, label, active, () => setOverride(key, !active), icon),
-      active !== inherited ? h('button', { type: 'button', class: 'btn',
-        'aria-label': `第 ${idx + 1} 筆・${name}・沿用${label}`,
-        onclick: () => { setOverride(key, null); focusNext = fk; render(); } }, '沿用') : null);
+function foeFlagRow(R, s, idx, shown, key, label, icon, inherited) {
+  const a = s.action, prefix = `第 ${idx + 1} 筆・`;
+  const all = shown.length > 1 && sel(`act:${a.id}:foes:all:${key}`, prefix + '全體・' + label, '',
+    [['', '全體', true], ['inherit', '全部沿用'], ['on', '全部開啟'], ['off', '全部關閉']],
+    v => shown.forEach(p => setFoeOverride(a, p, key, v === 'inherit' ? null : v === 'on')));
+  return h('tr', null,
+    h('th', { scope: 'row' }, h('div', { class: 'matrix-label' }, icon && statusIcon(icon), label, all)),
+    shown.map(p => {
+      const fk = `act:${a.id}:${p}:${key}`, name = prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・' + label;
+      const fixed = a.foes?.[p]?.[key], base = inherited(s.beforeFoes[p]);
+      return h('td', null, h('div', { class: 'matrix-flag' },
+        h('label', { class: 'chk' }, h('input', { type: 'checkbox', 'data-fk': fk, 'aria-label': name, checked: fixed ?? base,
+          onchange: e => { setFoeOverride(a, p, key, e.target.checked === base ? null : e.target.checked); render(); } })),
+        fixed != null && h('button', { type: 'button', title: '恢復沿用', 'aria-label': name + '・恢復沿用',
+          onclick: () => { setFoeOverride(a, p, key, null); focusNext = fk; render(); } }, '↺')));
+    }));
+}
+
+function actionFoeStatus(R, s, idx, shown) {
+  const a = s.action, prefix = `第 ${idx + 1} 筆・`;
+  const immune = R.base.rules.includes('I');
+  const ailments = M.AILMENTS.map(key => ({ value: key, name: E.STATUS_ZH[key], icon: () => statusIcon(key) }));
+  const clear = { value: '', name: '清除', triggerName: '無' };
+  function ailmentRow() {
+    const all = shown.length > 1 && actionPicker(`act:${a.id}:foes:all:ailment`, prefix + '全體・異常狀態', null,
+      [{ value: 'inherit', name: '全部沿用' }, { value: '', name: '全部清除' }, ...ailments],
+      v => shown.forEach(p => setFoeOverride(a, p, 'ailment', v === 'inherit' ? null : v)), '全體');
+    return h('tr', null, h('th', { scope: 'row' }, h('div', { class: 'matrix-label' }, '異常狀態', all)),
+      shown.map(p => {
+        const base = s.beforeFoes[p].status.find(k => M.AILMENTS.includes(k));
+        const fixed = a.foes?.[p]?.ailment;
+        const text = E.STATUS_ZH[base] || '無';
+        const inherit = { value: 'inherit', name: `沿用（${text}）`, triggerName: text, icon: base && (() => statusIcon(base)) };
+        const choices = [inherit, ...(base || fixed === '' ? [clear] : []), ...ailments.filter(o => o.value !== base || fixed === base)];
+        return h('td', { class: fixed == null ? 'inherited' : 'assigned' },
+          actionPicker(`act:${a.id}:${p}:ailment`, prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・異常狀態',
+            fixed ?? 'inherit', choices, v => setFoeOverride(a, p, 'ailment', v === 'inherit' ? null : v)));
+      }));
   }
-  let fields;
-  const others = grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・其他狀態` },
-    M.STATES.map(k => flag(k, E.OTHER_STATES[k], before.states.includes(k), STATE_ICONS[k]))));
-  if (R.base.rules.includes('I')) fields = [h('p', { class: 'field-picker' }, E.RULE_ZH.I), others];
-  else {
-    const inherited = before.status.find(k => M.AILMENTS.includes(k));
-    fields = [
-      grp('異常狀態', actionAilmentPicker(`act:${a.id}:${p}:ailment`, `第 ${idx + 1} 筆・${name}・異常狀態`,
-        overrides.ailment, inherited, v => setOverride('ailment', v))),
-      grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `第 ${idx + 1} 筆・${name}・妨害狀態` },
-        E.INTERFERENCE.map(k => flag(k, E.STATUS_ZH[k], before.status.includes(k))))),
-      others];
-  }
-  return h('div', { class: 'cell' }, h('small', null, `${POS_ZH[p]} ${R.foes[p].mon}`, changed ? `・已改 ${changed} 項` : null),
-    h('div', { class: 'foe-fields' }, fields));
+  const section = (title, rows) => h('tbody', null,
+    h('tr', null, h('th', { scope: 'rowgroup', colspan: shown.length + 1 }, title)), rows);
+  return h('div', { class: 'foe-matrix' },
+    immune && h('p', { class: 'field-picker' }, E.RULE_ZH.I),
+    h('table', { 'aria-label': prefix + '對手狀態' },
+      foeTableHead(R, shown, '狀態'),
+      !immune && h('tbody', null, ailmentRow()),
+      !immune && section('妨害狀態', E.INTERFERENCE.map(key =>
+        foeFlagRow(R, s, idx, shown, key, E.STATUS_ZH[key], key, before => before.status.includes(key)))),
+      section('其他狀態', M.STATES.map(key =>
+        foeFlagRow(R, s, idx, shown, key, E.OTHER_STATES[key], STATE_ICONS[key], before => before.states.includes(key))))));
 }
 
 function actionField(R, s, idx) {
