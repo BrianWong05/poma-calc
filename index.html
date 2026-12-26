@@ -354,11 +354,42 @@ button.hex:focus-visible::before { inset: 4px; }
 /* 刪掉的那一筆：原來的位置放復原的提示 */
 .act-gone .notice, .trio > .notice { margin: 0; padding: var(--space-2xs) var(--space-sm); border: 1px dashed var(--color-rule); border-radius: var(--radius-card); }
 .luck { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-bottom: var(--space-2xs); }
-.line.action-spirit { row-gap: var(--space-2xs); padding-block: var(--space-2xs); }
-.action-spirit .stp { width: 9.25rem; }
-.act-boosts { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); }
-.act-boosts .fld { flex: 0 1 10rem; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2xs); }
-@media (max-width: 39.99rem) { .act-boosts .fld { flex: 1 1 8rem; } }
+.actor-base, .actor-pane { container-type: inline-size; min-width: 0; }
+.actor-base, .actor-grid, .actor-status { display: grid; gap: var(--space-2xs); }
+.actor-base { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.actor-base > div, .actor-pane { background: var(--color-paper); padding: var(--space-2xs); border-radius: var(--radius-row); }
+.actor-base .stp, .actor-pane .inp, .actor-pane .stp { background: var(--color-card); }
+.actor-base .line, .actor-pane .line { gap: var(--space-3xs); }
+.actor-base .btn, .actor-pane .btn { min-height: 2rem; font-size: var(--text-sm); padding-inline: var(--space-2xs); }
+.actor-base .type-label { font-size: var(--text-sm); min-height: 1.5rem; }
+.actor-base .stp { margin-top: var(--space-4xs); }
+.actor-base .line { margin-top: var(--space-4xs); color: var(--color-muted); }
+.actor-base ~ .seg { grid-template-columns: 1fr 1.4fr 1fr; margin-block: var(--space-3xs); }
+.actor-grid { grid-template-columns: repeat(4,minmax(0,1fr)); margin-block: var(--space-2xs); }
+.actor-grid .sel::before { content: attr(data-level); position: absolute; inset: 0; display: grid; place-items: center; color: var(--tone,var(--color-muted)); font-weight: 600; pointer-events: none; }
+.actor-grid select.inp { color: transparent; border-radius: 8px; min-height: 2rem; }
+.actor-grid option { color: var(--color-ink); }
+.actor-grid .up, .actor-grid .fixed { --tone: var(--color-accent); }
+.actor-grid .down { --tone: var(--color-warn); }
+.actor-grid .fixed select { border-color: var(--tone); }
+.actor-grid :is(.up,.down) select { background: color-mix(in oklab,var(--tone) 12%,var(--color-card)); }
+.actor-pane small { color: var(--color-muted); }
+.actor-boost { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs); font-size: var(--text-sm); }
+.actor-boost + .actor-boost { border-top: 1px solid var(--color-rule); }
+.actor-boost > .type-label { margin-right: auto; }
+.actor-boost .stp { width: min(100%, 14rem); }
+.actor-boost select.inp { border-radius: 0; border-block: 0; text-align: center; font-size: var(--text-sm); }
+.actor-status { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); align-items: start; }
+.actor-status .status-options { align-items: center; }
+.actor-status .action-trigger { font-size: var(--text-sm); }
+@container (min-width: 35rem) { .actor-status { grid-template-columns: 1fr 2fr 1fr; } }
+@container (max-width: 31rem) {
+  .actor-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .actor-boost .btn span { display: none; }
+  .actor-boost .btn { min-width: 2rem; }
+  .actor-boost:has(.stp) > .type-label { flex-basis: 100%; }
+  .actor-boost .stp { flex: 1 1 11rem; }
+}
 .act > .notes { grid-area: notes; }
 .act > .sum { grid-area: sum; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); min-height: var(--ctl-h); }
 .act > .states { grid-area: states; }
@@ -1364,7 +1395,7 @@ function stepper(fk, label, v, min, max, on, o) {
   o = o || {};
   return h('div', { class: 'stp', role: 'group', 'aria-label': label },
     h('button', { type: 'button', class: 'stp-b', 'aria-label': '減少', disabled: v <= min, 'data-fk': fk + ':-', onclick: () => { on(Math.max(min, v - 1)); render(); } }, '−'),
-    h('output', { class: 'stp-v num' }, (o.signed ? sgn(v) : v) + (o.unit || '')),
+    o.control || h('output', { class: 'stp-v num' }, (o.signed ? sgn(v) : v) + (o.unit || '')),
     h('button', { type: 'button', class: 'stp-b', 'aria-label': '增加', disabled: v >= max, 'data-fk': fk + ':+', onclick: () => { on(Math.min(max, v + 1)); render(); } }, '+'));
 }
 function seg(fk, label, cur, options, on) {
@@ -1403,12 +1434,13 @@ function ailmentPicker(fk, label, value, choices, on) {
     [...choices.filter(choice => choice !== inherited), ...ailments]
       .map(([key, text, icon]) => statusButton(`${fk}:${key}`, text, value === key, () => on(key), icon, false, key === 'inherit')));
 }
-function actionAilmentPicker(fk, label, value, inherited, on) {
-  const choices = inherited
-    ? [['inherit', `沿用（${E.STATUS_ZH[inherited]}）`, inherited], ['', '清除']]
-    : [['inherit', '無']];
-  const selected = value == null || value === (inherited ?? '') ? 'inherit' : value;
-  return ailmentPicker(fk, label, selected, choices, v => on(v === 'inherit' ? null : v));
+const actionAilments = () => M.AILMENTS.map(key => ({ value: key, name: E.STATUS_ZH[key], icon: () => statusIcon(key) }));
+function actionAilmentPicker(fk, label, fixed, base, on) {
+  const clear = { value: '', name: '清除', triggerName: '無' };
+  const text = E.STATUS_ZH[base] || '無';
+  const inherit = { value: 'inherit', name: `沿用（${text}）`, triggerName: text, icon: base && (() => statusIcon(base)) };
+  const choices = [inherit, ...(base || fixed === '' ? [clear] : []), ...actionAilments().filter(o => o.value !== base || fixed === base)];
+  return actionPicker(fk, label, fixed ?? 'inherit', choices, v => on(v === 'inherit' ? null : v));
 }
 const chk = (fk, label, checked, on, off, icon) => h('label', { class: 'chk' },
   h('input', { type: 'checkbox', checked, disabled: off, 'data-fk': fk, onchange: e => { on(e.target.checked); render(); } }),
@@ -1903,20 +1935,31 @@ function actionBoosts(a, before, idx) {
   }
   const ups = before.both ? Object.entries(before.both) : before.stages != null ? [[before.kind, before.stages]] : [];
   const fk = `act:${a.id}:seNext`;
-  const seNext = a.boosts?.seNext;
-  const seActive = seNext ?? before.seNext;
   return [
     ups.map(([kind, stages]) => {
-      const stageOverride = a.boosts?.[kind];
-      const stageChoices = inheritedOptions(BOOST_STAGES, stages, stageOverride, `${stages} 階`, '');
-      return h('label', { class: 'fld', title: BOOST_LABEL[kind] }, statusIcon(BOOST_ICONS[kind]),
-        sel(`act:${a.id}:${kind}`, `第 ${idx + 1} 筆・${BOOST_LABEL[kind]}`, stageOverride ?? '',
-        stageChoices, v => setBoost(kind, v === '' ? null : Number(v))));
+      const fixed = a.boosts?.[kind], fk = `act:${a.id}:${kind}`;
+      const label = BOOST_LABEL[kind].replace('↑', '威力提升');
+      const name = `第 ${idx + 1} 筆・${label}`;
+      const set = v => setBoost(kind, v === stages ? null : v);
+      const control = sel(fk, name, fixed ?? '', inheritedOptions(BOOST_STAGES, stages, fixed, `${stages} 階`, ''),
+        v => set(v === '' ? null : Number(v)));
+      return h('div', { class: 'actor-boost' },
+        h('span', { class: 'type-label stage-label' }, statusIcon(BOOST_ICONS[kind]), label),
+        fixed != null && h('button', { type: 'button', class: 'btn', 'aria-label': name + '・恢復沿用',
+          onclick: () => { set(null); focusNext = fk; render(); } }, '↺', h('span', null, `沿用 ${stages}`)),
+        stepper(fk, name, fixed ?? stages, 0, BOOST_STAGES.length - 1, set, { control }));
     }),
-    h('div', { class: 'line' },
-      statusButton(fk, '下次效果絕佳威力提升', seActive, () => setBoost('seNext', !seActive), 'seNext'),
-      seActive !== before.seNext ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆・沿用下次效果絕佳威力提升`,
-        onclick: () => { setBoost('seNext', null); focusNext = fk; render(); } }, `沿用（${before.seNext ? '有' : '無'}）`) : null)];
+    actorFlag(fk, '下次效果絕佳威力提升', 'seNext', before.seNext, a.boosts?.seNext, v => setBoost('seNext', v)),
+  ];
+}
+
+function actorFlag(fk, label, icon, base, fixed, set) {
+  return h('div', { class: 'actor-boost' },
+    h('span', { class: 'type-label stage-label' }, statusIcon(icon), label),
+    fixed != null && h('button', { type: 'button', class: 'btn', 'aria-label': label + '・恢復沿用',
+      onclick: () => { set(null); focusNext = fk; render(); } }, '↺', h('span', null, `沿用${base ? '有' : '無'}`)),
+    h('label', { class: 'chk' }, h('input', { type: 'checkbox', 'aria-label': label, 'data-fk': fk, checked: fixed ?? base,
+      onchange: e => { set(e.target.checked === !!base ? null : e.target.checked); render(); } })));
 }
 
 function legacyBoostNotice() {
@@ -1990,17 +2033,38 @@ function actionActorStatus(s, idx) {
       if (!Object.keys(a.actor).length) delete a.actor;
     }
   }
-  function flag(key, label, inherited, icon) {
-    const fixed = overrides[key];
-    const choices = inheritedOptions([['true', '有'], ['false', '無']], String(!!inherited), String(fixed));
-    return statField(label, statusIcon(icon), sel(`${prefix}:${key}`, `${name}・${label}`, fixed ?? 'inherit', choices,
-      v => setOverride(key, v === 'inherit' ? null : v === 'true')));
+  function abilities() {
+    const quick = (key, label, value) => h('button', { type: 'button', class: 'btn', 'data-fk': prefix + ':quick:' + key,
+      onclick: () => { setOverride(key, value); render(); } }, label);
+    return [
+      h('div', { class: 'line' }, quick('atk', '攻擊 +6', 6), quick('spa', '特攻 +6', 6), quick('crit', '要害 +3', 3),
+        h('button', { type: 'button', class: 'btn', 'data-fk': prefix + ':resetStages',
+          onclick: () => { Object.keys(stageLabels).forEach(k => setOverride(k, null)); render(); } }, '能力全部沿用')),
+      h('div', { class: 'actor-grid' }, Object.entries(stageLabels).map(([key, label]) => {
+        const base = before.stages[key], fixed = overrides[key], value = fixed ?? base;
+        const choices = key === 'crit' ? stageOptions(0, 3) : stageOptions(-6, 6);
+        const control = sel(`${prefix}:${key}`, `${name}・${label}`, fixed ?? 'inherit',
+          [['inherit', `沿用（${sgn(base)}）`], ...choices], v => setOverride(key, v === 'inherit' ? null : Number(v)));
+        control.dataset.level = sgn(value);
+        if (fixed != null) control.classList.add(value > 0 ? 'up' : value < 0 ? 'down' : 'fixed');
+        return statField(label, statusIcon(key + (value < 0 ? '-lower' : '-raise')), control);
+      })),
+      h('small', null, '灰字為沿用，外框為指定 0'),
+    ];
   }
-  function level(key, label, icon, min, max, base, value, show, set) {
-    const levels = Array.from({ length: max - min + 1 }, (_, i) => [min + i, show(min + i)]);
-    const choices = inheritedOptions(levels, base, value, show(base));
-    return statField(label, statusIcon(icon), sel(`${prefix}:${key}`, `${name}・${label}`, value ?? 'inherit', choices,
-      v => set(v === 'inherit' ? null : Number(v))));
+  function condition(key, label, base, icon = key) {
+    const fk = `${prefix}:${key}`, active = overrides[key] ?? base;
+    return h('div', { class: 'line' },
+      h('button', { type: 'button', class: 'btn status-btn', 'data-fk': fk, 'aria-pressed': String(active),
+        onclick: () => { setOverride(key, active === base ? !active : null); render(); } }, statusIcon(icon), label),
+      overrides[key] != null && h('button', { type: 'button', class: 'btn', 'aria-label': name + '・沿用' + label,
+        onclick: () => { setOverride(key, null); focusNext = fk; render(); } }, '沿用'));
+  }
+  function conditions() {
+    return h('div', { class: 'actor-status' },
+      grp('異常狀態', actionAilmentPicker(prefix + ':ailment', name + '・異常狀態', overrides.ailment, inherited, v => setOverride('ailment', v))),
+      grp('妨害狀態', h('div', { class: 'status-options' }, E.INTERFERENCE.map(k => condition(k, E.STATUS_ZH[k], before.status.includes(k))))),
+      grp('其他狀態', condition('restrained', E.OTHER_STATES.restrained, before.states.includes('restrained'), STATE_ICONS.restrained)));
   }
 
   const inherited = before.status.find(k => M.AILMENTS.includes(k));
@@ -2029,46 +2093,28 @@ function actionActorStatus(s, idx) {
   ];
   const item = { key: prefix, title: '我方狀態', short: '我方', full: '我方出招前狀態', hint: changed ? `已改 ${changed} 項` : null };
   if (s.actingHpPct === 0) return { ...item, build: hpControls };
+  const tabKey = prefix + ':group', tab = S.det[tabKey] || 'ability';
+  const count = keys => keys.filter(k => overrides[k] != null).length;
+  const option = (id, title, n) => [id, n ? [title, h('small', null, n)] : title];
   return { ...item, build: () => [
-    ...hpControls(),
-    h('div', { class: 'line action-spirit' },
-      h('span', { class: 'type-label stage-label' }, statusIcon('sync-move'), '氣魄'),
-      stepper(spiritKey, name + '・氣魄', spirit ?? s.beforeField.syncBuff, 0, 20, v => setActionField(a, 'syncBuff', v)),
-      spirit == null ? h('small', null, '沿用目前氣魄') :
-        h('button', { type: 'button', class: 'btn', 'data-fk': spiritKey + ':reset',
-          onclick: () => { setActionField(a, 'syncBuff', null); focusNext = spiritKey + (s.beforeField.syncBuff < 20 ? ':+' : ':-'); render(); } },
-          `恢復沿用（${s.beforeField.syncBuff}）`)),
-    tera,
-    mega,
-    form,
-    h('div', { class: 'foe-fields' }, Object.entries(stageLabels).map(([key, label]) => {
-      const min = key === 'crit' ? 0 : -6, max = key === 'crit' ? 3 : 6;
-      const base = before.stages[key], stage = overrides[key] ?? base;
-      return level(key, label, `${key}-${min < 0 && stage < 0 ? 'lower' : 'raise'}`, min, max, base, overrides[key], sgn, v => setOverride(key, v));
-    }), flag('critNext', '下次必中要害', before.critNext, 'sure-crit-next'),
-    grp('異常狀態', actionAilmentPicker(`${prefix}:ailment`, `${name}・異常狀態`, overrides.ailment, inherited,
-      v => setOverride('ailment', v))),
-    grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${name}・妨害狀態` },
-      E.INTERFERENCE.map(k => {
-        const fk = `${prefix}:${k}`, label = E.STATUS_ZH[k];
-        const active = overrides[k] ?? before.status.includes(k);
-        return h('div', { class: 'line' },
-          statusButton(fk, label, active, () => setOverride(k, !active), k),
-          overrides[k] != null ? h('button', { type: 'button', class: 'btn',
-            'aria-label': `${name}・沿用${label}`,
-            onclick: () => { setOverride(k, null); focusNext = fk; render(); } }, '沿用') : null);
-      })))),
-    // 我方只看得到禁止替換（派帕的可以開動囉！要自己禁止替換）；沒有拍組看自己無法閃避。威力提升也放在同一行
-    grp('其他狀態', h('div', { class: 'act-boosts', role: 'group', 'aria-label': `${name}・其他狀態` },
-      ['restrained'].map(k => {
-        const fk = `${prefix}:${k}`, label = E.OTHER_STATES[k];
-        const active = overrides[k] ?? before.states.includes(k);
-        return h('div', { class: 'line' },
-          statusButton(fk, label, active, () => setOverride(k, !active), STATE_ICONS[k]),
-          overrides[k] != null ? h('button', { type: 'button', class: 'btn',
-            'aria-label': `${name}・沿用${label}`,
-            onclick: () => { setOverride(k, null); focusNext = fk; render(); } }, '沿用') : null);
-      }), beforeBoosts ? actionBoosts(a, beforeBoosts, idx) : null)),
+    h('div', { class: 'actor-base' },
+      h('div', null, hpControls()),
+      h('div', null, h('span', { class: 'type-label stage-label' }, statusIcon('sync-move'), '氣魄'),
+        stepper(spiritKey, name + '・氣魄', spirit ?? s.beforeField.syncBuff, 0, 20, v => setActionField(a, 'syncBuff', v)),
+        h('div', { class: 'line' }, spirit == null ? h('small', null, '沿用目前氣魄') :
+          h('button', { type: 'button', class: 'btn', 'data-fk': spiritKey + ':reset',
+            onclick: () => { setActionField(a, 'syncBuff', null); focusNext = spiritKey + (s.beforeField.syncBuff < 20 ? ':+' : ':-'); render(); } },
+            `恢復沿用（${s.beforeField.syncBuff}）`)))),
+    tera, mega, form,
+    seg(tabKey, name + '・我方設定類別', tab, [
+      option('ability', '能力', count(Object.keys(stageLabels))),
+      option('boost', '招式強化', Object.keys(a.boosts || {}).length + count(['critNext'])),
+      option('status', '狀態', count(['ailment', ...E.INTERFERENCE, 'restrained'])),
+    ], v => { S.det[tabKey] = v; }),
+    h('div', { class: 'actor-pane' }, tab === 'ability' ? abilities() : tab === 'status' ? conditions() : [
+      beforeBoosts && actionBoosts(a, beforeBoosts, idx),
+      actorFlag(prefix + ':critNext', '下次必中要害', 'sure-crit-next', before.critNext, overrides.critNext, v => setOverride('critNext', v)),
+    ]),
   ] };
 }
 
@@ -2215,22 +2261,17 @@ function foeFlagRow(R, s, idx, shown, key, label, icon, inherited) {
 function actionFoeStatus(R, s, idx, shown) {
   const a = s.action, prefix = `第 ${idx + 1} 筆・`;
   const immune = R.base.rules.includes('I');
-  const ailments = M.AILMENTS.map(key => ({ value: key, name: E.STATUS_ZH[key], icon: () => statusIcon(key) }));
-  const clear = { value: '', name: '清除', triggerName: '無' };
   function ailmentRow() {
     const all = shown.length > 1 && actionPicker(`act:${a.id}:foes:all:ailment`, prefix + '全體・異常狀態', null,
-      [{ value: 'inherit', name: '全部沿用' }, { value: '', name: '全部清除' }, ...ailments],
+      [{ value: 'inherit', name: '全部沿用' }, { value: '', name: '全部清除' }, ...actionAilments()],
       v => shown.forEach(p => setFoeOverride(a, p, 'ailment', v === 'inherit' ? null : v)), '全體');
     return h('tr', null, matrixLabel(['異常', h('span', { class: 'long' }, '狀態')], null, all),
       shown.map(p => {
         const base = s.beforeFoes[p].status.find(k => M.AILMENTS.includes(k));
         const fixed = a.foes?.[p]?.ailment;
-        const text = E.STATUS_ZH[base] || '無';
-        const inherit = { value: 'inherit', name: `沿用（${text}）`, triggerName: text, icon: base && (() => statusIcon(base)) };
-        const choices = [inherit, ...(base || fixed === '' ? [clear] : []), ...ailments.filter(o => o.value !== base || fixed === base)];
         return h('td', { class: fixed == null ? 'inherited' : 'assigned' },
-          actionPicker(`act:${a.id}:${p}:ailment`, prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・異常狀態',
-            fixed ?? 'inherit', choices, v => setFoeOverride(a, p, 'ailment', v === 'inherit' ? null : v)));
+          actionAilmentPicker(`act:${a.id}:${p}:ailment`, prefix + POS_ZH[p] + '・' + R.foes[p].mon + '・異常狀態',
+            fixed, base, v => setFoeOverride(a, p, 'ailment', v)));
       }));
   }
   const section = (title, rows) => h('tbody', null,
