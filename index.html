@@ -331,6 +331,35 @@ button.hex:focus-visible::before { inset: 4px; }
 /* 手機：第一行地區＋移除，第二行種類、對數各半 */
 .crow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .crow > .sel { flex: 1 1 calc(100% - var(--ctl-h) - var(--space-2xs) - 1px); min-width: 0; }
+/* 地區鬥陣的雙色斜切，選單與場上摘要共用。 */
+[data-swatch="關都"] { --swatch: #558b2f 50%, #d32f2f 50%; }
+[data-swatch="城都"] { --swatch: #c0a143 50%, #9e9e9e 50%; }
+[data-swatch="豐緣"] { --swatch: #d32f2f 50%, #1976d2 50%; }
+[data-swatch="神奧"] { --swatch: #1565c0 50%, #c2185b 50%; }
+[data-swatch="合眾"] { --swatch: #212121 50%, #9e9e9e 50%; }
+[data-swatch="卡洛斯"] { --swatch: #0d47a1 50%, #ad1457 50%; }
+[data-swatch="阿羅拉"] { --swatch: #f57c00 50%, #4fc3f7 50%; }
+[data-swatch="伽勒爾"] { --swatch: #00acc1 50%, #e91e63 50%; }
+[data-swatch="帕底亞"] { --swatch: #b71c1c 50%, #7b1fa2 50%; }
+[data-swatch="帕希歐"] { --swatch: #304ffe 50%, #90caf9 50%; }
+.crow select.inp, b[data-swatch] {
+  background: linear-gradient(120deg, var(--swatch));
+  color: white;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000c, 0 0 3px #0008;
+}
+.crow select.inp { padding-inline: 1.25rem; text-align: center; text-align-last: center; justify-content: center; }
+.crow .sel::after { background: white; }
+.crow option, .crow optgroup { color: var(--color-ink); background-color: var(--color-card); text-shadow: none; text-align: start; text-align-last: auto; }
+:is(option, .action-option)[data-swatch]::before {
+  content: "";
+  width: 1.5rem;
+  height: 1rem;
+  border-radius: 4px;
+  background: linear-gradient(120deg, var(--swatch));
+}
+:is(option, .action-option)[data-swatch]:disabled::before { opacity: .4; }
+b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border-radius: var(--radius-pill); margin-inline-end: var(--space-3xs); }
 .crow > .btn { order: 1; }
 .crow > .seg { order: 2; flex: 1 1 calc(50% - var(--space-2xs)); }
 @container field-body (min-width: 31rem) {
@@ -1481,7 +1510,7 @@ function numIn(fk, label, value, min, max, on, step) {
 function sel(fk, label, value, options, on, fit) {
   return h('span', { class: 'sel' + (fit ? ' is-fit' : '') }, h('select', { class: 'inp', 'aria-label': label, 'data-fk': fk, onchange: e => { on(e.target.value); render(); } },
     options.map(o => (Array.isArray(o) ? opt(o) : h('optgroup', { label: o.label }, o.items.map(opt))))));
-  function opt([v, t, off]) { return h('option', { value: v, selected: String(v) === String(value), disabled: off }, t); }
+  function opt([v, t, off, swatch]) { return h('option', { value: v, selected: String(v) === String(value), disabled: off, 'data-swatch': swatch }, t); }
 }
 function stepper(fk, label, v, min, max, on, o) {
   o = o || {};
@@ -2031,7 +2060,7 @@ function fieldEditor(R, step, idx) {
     changes.push(current(key) === 'none' ? '無' + label : fieldName(names, current(key)));
   }
   if (changed('circles')) changes.push(...(current('circles').length
-    ? current('circles').map(c => c.region + M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level) : ['無鬥陣']));
+    ? current('circles').map(circleLabel) : ['無鬥陣']));
   for (const [key, side, label] of effects) if (changed(key)) {
     changes.push((side === '共用' ? '' : side) + label + (current(key) ? '' : '（關）'));
   }
@@ -2058,6 +2087,9 @@ function fieldEditor(R, step, idx) {
 }
 
 // 鬥陣：照地區分開。同地區同類只能有一個；同類不同地區可以同時在場上，倍率相乘
+function circleLabel(c) {
+  return [h('b', { 'data-swatch': c.region }, c.region), M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level];
+}
 function circleList(R, o = S.field, b = R.base.circles, prefix = 'field', update) {
   const cur = o.circles || b;
   const set = update || (list => { if (JSON.stringify(list) === JSON.stringify(b)) delete o.circles; else o.circles = list; });
@@ -2070,7 +2102,7 @@ function circleList(R, o = S.field, b = R.base.circles, prefix = 'field', update
   const used = cur.map(id);
   const takenBy = (i, region, cat) => cur.some((x, j) => j !== i && x.region === region && x.cat === cat);
   const regionOpts = (i, c) => {
-    const o = r => [r, r, takenBy(i, r, c.cat)];
+    const o = r => [r, r, takenBy(i, r, c.cat), r];
     const mine = regions.filter(r => R.regionCount[r] > 0), other = regions.filter(r => !R.regionCount[r]);
     return mine.length && other.length ? [{ label: '隊伍裡有的', items: mine.map(o) }, { label: '其他地區', items: other.map(o) }] : regions.map(o);
   };
@@ -2083,7 +2115,7 @@ function circleList(R, o = S.field, b = R.base.circles, prefix = 'field', update
   const baseText = b.length ? b.map(c => `${nameOf(c)} ${c.level} 對`).join('、') : '無';
   return h('div', { class: 'circles' },
     h('p', { class: 'circles-h' }, changedDot(!update && !!o.circles), '鬥陣', o.circles ? h('small', null, `${update ? '沿用' : '開場是'} ${baseText}`) : null),
-    cur.length ? h('ul', { class: 'cl' }, cur.map((c, i) => h('li', { class: 'crow' },
+    cur.length ? h('ul', { class: 'cl' }, cur.map((c, i) => h('li', { class: 'crow', 'data-swatch': c.region },
       sel(`${prefix}:circle:${i}:region`, `第 ${i + 1} 個鬥陣・地區`, c.region, regionOpts(i, c),
         v => { set(cur.map((x, j) => (j === i ? { ...x, region: v, level: v === c.region ? c.level : lvOf(v) } : x))); }),
       seg(`${prefix}:circle:${i}:cat`, `第 ${i + 1} 個鬥陣・種類`, c.cat, Object.entries(M.CIRCLE_CAT).map(([k, t]) => [k, t, takenBy(i, c.region, k)]),
@@ -2167,7 +2199,7 @@ const foeStatRange = (foe, key) => key === 'crit' ? [0, 3] : [key === 'def' && f
 // 天氣、場地、領域、鬥陣的名稱：「出招前」和狀態時間軸共用
 function fieldLabels(field) {
   return [M.WEATHER[field.weather], M.TERRAIN[field.terrain], M.ZONE[field.zone],
-    ...field.circles.map(c => c.region + M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level)].filter(t => t && t !== '無');
+    ...field.circles.map(circleLabel)].filter(t => t && t !== '無');
 }
 const BREAKS = { brkPhys: '物理爆擊狀態', brkSpec: '特殊爆擊狀態' };
 function stageSummary(stages) {
