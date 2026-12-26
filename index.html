@@ -270,9 +270,59 @@ button.hex:focus-visible::before { inset: 4px; }
 .hexinfo b { font-weight: 500; color: var(--color-ink); }
 
 /* ── 場上 ── */
-.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-2xs) var(--space-sm); margin-top: var(--space-2xs); padding: var(--space-xs) var(--space-sm); }
-.strip h3 { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); }
-.field-flags { grid-column: 1 / -1; flex-basis: 100%; }
+.strip { margin-top: var(--space-sm); padding: var(--space-xs) var(--space-sm); }
+.strip h3 { margin-bottom: var(--space-2xs); font: var(--text-lg) var(--font-display); }
+.field-editor { min-width: 0; container: field / inline-size; font-size: var(--text-sm); }
+.field-layout, .field-body, .field-options, .field-effects { display: grid; min-width: 0; gap: var(--space-xs); }
+.field-body { container: field-body / inline-size; grid-template-columns: minmax(0, 1fr); }
+.field-editor .btn, .field-editor .seg, .field-editor .inp { min-height: 2.25rem; border-radius: 10px; font-size: var(--text-sm); }
+.field-editor .seg button, .field-editor .lnk { font-size: var(--text-sm); }
+.field-editor .lnk { min-height: 2rem; padding: 0 var(--space-3xs); border: 0; background: transparent; cursor: pointer; }
+.field-editor .status-icon { width: 1rem; height: 1rem; }
+.field-editor .ex-mark { color: var(--color-accent); font-size: var(--text-2xs); font-weight: 700; }
+.field-changes, .field-head, .field-flag { display: flex; align-items: center; gap: var(--space-3xs); }
+.field-changes { flex-wrap: wrap; margin-bottom: var(--space-xs); padding-bottom: var(--space-2xs); border-bottom: 1px solid var(--color-rule); }
+.field-changes .lnk { margin-inline-start: auto; }
+.field-row, .field-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xs); }
+.field-tabs .btn, .field-trigger.btn { padding-inline: var(--space-3xs); gap: var(--space-3xs); }
+.field-tabs small { color: inherit; font-size: var(--text-2xs); }
+.field-choice { display: grid; grid-template-rows: auto 1fr; gap: var(--space-3xs); }
+.field-choice small, .field-group strong { color: var(--color-muted); font-size: var(--text-xs); font-weight: 600; }
+.field-trigger.btn { white-space: normal; line-height: 1.25; }
+.field-trigger.is-set { background: var(--color-fill); color: var(--color-accent); border-color: var(--color-accent); }
+.field-trigger[aria-expanded=true] { box-shadow: 0 0 0 2px var(--color-accent); }
+.field-options, .field-effects { border-top: 1px solid var(--color-rule); padding-top: var(--space-xs); gap: var(--space-2xs); }
+.field-head { justify-content: space-between; }
+.field-head .seg { width: 6.5rem; }
+.field-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: var(--space-3xs); }
+.field-tiles .btn { justify-content: start; }
+.field-flag .chk { font-size: var(--text-sm); min-height: 2.25rem; }
+.field-group { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2xs); }
+.field-group strong { padding-top: var(--space-2xs); }
+.field-back { justify-self: end; }
+/* 六個分類在窄欄排成兩行，放得下時改成單行，寬卡片才用側欄。 */
+@container field (26rem <= width < 40rem) {
+  .field-tabs { grid-template-columns: repeat(4, 1fr) 1.45fr 1fr; }
+  .field-tabs small { display: none; }
+}
+@container field (min-width: 40rem) {
+  .field-layout { grid-template-columns: 8.25rem minmax(0, 1fr); gap: var(--space-sm); }
+  .field-tabs { grid-template-columns: 1fr; align-content: start; border-right: 1px solid var(--color-rule); padding-right: var(--space-xs); }
+  .field-tabs .btn { justify-content: space-between; padding-inline: var(--space-2xs); border-color: transparent; }
+}
+@container field-body (min-width: 26rem) {
+  .field-trigger.btn { padding-inline: var(--space-2xs); justify-content: start; }
+  .field-trigger span:last-child { margin-inline-start: auto; }
+  .field-tiles, .field-row { gap: var(--space-2xs); }
+}
+@container field-body (max-width: 25.99rem) {
+  .field-trigger.btn { font-size: var(--text-xs); padding-inline: 2px; }
+  .field-trigger .status-icon, .field-trigger span:last-child { display: none; }
+  .field-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-tiles .btn { padding-inline: var(--space-3xs); font-size: var(--text-xs); }
+  .field-body .seg button { font-size: var(--text-xs); }
+}
+@container field (max-width: 20rem) { .field-tabs small { display: none; } }
 .circles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
 .circles-h { font-size: var(--text-xs); color: var(--color-muted); }
 .circles-h small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
@@ -283,20 +333,15 @@ button.hex:focus-visible::before { inset: 4px; }
 .crow > .sel { flex: 1 1 calc(100% - var(--ctl-h) - var(--space-2xs) - 1px); min-width: 0; }
 .crow > .btn { order: 1; }
 .crow > .seg { order: 2; flex: 1 1 calc(50% - var(--space-2xs)); }
-@media (min-width: 40rem) {
-  .crow { display: grid; grid-template-columns: minmax(6rem, 1fr) 11rem 10rem auto; grid-template-areas: "reg cat lv del"; }
+@container field-body (min-width: 31rem) {
+  .crow { display: grid; grid-template-columns: minmax(6rem, 1fr) 9.5rem 9.5rem auto; grid-template-areas: "reg cat lv del"; }
   .crow > .sel { grid-area: reg; }
   .crow > .seg:nth-child(2) { grid-area: cat; }
   .crow > .seg:nth-child(3) { grid-area: lv; }
   .crow > .btn { grid-area: del; }
 }
 @media (min-width: 60rem) {
-  .circles { flex: 1 0 100%; }
   .cl { grid-template-columns: repeat(auto-fill, minmax(min(100%, 33rem), 1fr)); column-gap: var(--space-sm); }
-  /* 每一組按鈕排在同一行、不折行，標題都對齊上緣 */
-  .strip { display: flex; flex-wrap: wrap; align-items: start; column-gap: var(--space-xs); margin-top: var(--space-sm); }
-  .strip h3 { flex-basis: 100%; }
-  .strip .crow { display: flex; }   /* 左欄放不下一整列，和手機一樣排兩列 */
 }
 
 /* ── 行動清單 ── */
@@ -1512,13 +1557,6 @@ const toggles = items => h('div', { class: 'states' },
   items.filter(x => S.det[x.key]).map(x => h('section', { class: 'panel' }, h('h3', null, x.full || x.title), x.build())));
 // 開場狀態的欄位：沒改過就照開場（含首次上場時的被動），改過的在名稱下面寫原本的值
 const ovSet = (o, key, v, base) => { if (String(v) === String(base)) delete o[key]; else o[key] = v; };
-function openingFlag(fk, label, overrides, key, base, icon = key) {
-  const active = overrides[key] ?? base;
-  return h('div', { class: 'line' },
-    changedDot(overrides[key] != null), statusButton(fk, label, active, () => ovSet(overrides, key, !active, base), icon),
-    overrides[key] != null ? h('button', { type: 'button', class: 'btn', 'aria-label': `${label}回到開場設定`,
-      onclick: () => { delete overrides[key]; focusNext = fk; render(); } }, `照開場（${base ? '開' : '關'}）`) : null);
-}
 const changedDot = changed => changed && h('span', { class: 'changed-dot', title: '已修改', 'aria-hidden': 'true' }, '●');
 function stageControl(fk, label, value, min, set) {
   return h('div', null, stepper(fk, label, value, min, 6, set, { signed: true }),
@@ -1879,41 +1917,144 @@ function spiritRow(R) {
 }
 
 // ── 場上 ──
-function fieldPicker(fk, label, accessibleLabel, value, choices, on, note) {
-  const buttons = choices.map(([key, text, iconKey = key]) => {
-    const base = iconKey.replace('+ex', '');
-    const icon = base && base !== 'none' ? 'field-' + base : null;
-    return statusButton(`${fk}:${key}`, text, value === key, () => on(key), icon, iconKey.endsWith('+ex'), key === '');
-  });
-  const group = grp(label, h('div', { class: 'status-options', role: 'group', 'aria-label': accessibleLabel }, buttons), note);
-  group.classList.add('field-picker');
-  return group;
+// 開場與逐筆共用選單。頁籤及瀏覽中的 EX 分類只放在 S.det，不寫進計算或分享資料。
+const environments = [
+  ['weather', '天氣', M.WEATHER], ['terrain', '場地', M.TERRAIN], ['zone', '領域', M.ZONE],
+];
+function fieldEffects(cheer) {
+  return [
+    ...(cheer ? [[cheer, '共用', '聲援']] : []),
+    ['gaugeAccel', '我方', '計量槽加速', 'gaugeAccel'],
+    ['physDR', '我方', '物理減傷', 'oppPhysDR'], ['specDR', '我方', '特殊減傷', 'oppSpecDR'],
+    ['oppPhysDR', '對手', '物理減傷', 'oppPhysDR'], ['oppSpecDR', '對手', '特殊減傷', 'oppSpecDR'],
+    ['oppSyncBuff', '對手', '氣魄提高'], ['oppNoRaise', '對手', '能力無法提升'],
+  ];
 }
-
 function fieldStrip(R) {
-  const o = S.field, b = R.base;
-  const battle = { gym: S, challenge: S.challenge }[S.mode];   // 開場的聲援勾在哪裡；激鬥訓練和塔沒有聲援
-  const note = (k, t) => (o[k] != null ? h('small', null, changedDot(true), `開場是 ${t}`) : null);
-  const zones = ['none', ...R.profile.types.flatMap(t => [t, t + '+ex']).filter(z => M.ZONE[z])];
-  if (!zones.includes(b.zone)) zones.push(b.zone);
-  const zone = fieldPicker('field:zone', '領域', '領域', o.zone ?? b.zone, zones.map(z => [z, M.ZONE[z]]), v => ovSet(o, 'zone', v, b.zone), note('zone', M.ZONE[b.zone]));
-  const environment = (key, label, choices) => {
-    const base = b[key];
-    return fieldPicker(`field:${key}`, label, label, o[key] ?? base, Object.entries(choices),
-      v => ovSet(o, key, v, base), note(key, choices[base]));
-  };
-  return h('div', { class: 'strip card' }, h('h3', null, '場上'),
-    environment('weather', '天氣', M.WEATHER), environment('terrain', '場地', M.TERRAIN), zone,
-    h('div', { class: 'line field-flags' },
-      battle && chk('field:cheer', [changedDot(battle.cheer), '有聲援'], battle.cheer, v => { battle.cheer = v; }),
-      openingFlag('field:gaugeAccel', '我方招式計量槽加速', o, 'gaugeAccel', b.gaugeAccel),
-      openingFlag('field:physDR', '我方物理減傷', o, 'physDR', b.physDR, 'oppPhysDR'),
-      openingFlag('field:specDR', '我方特殊減傷', o, 'specDR', b.specDR, 'oppSpecDR'),
-      openingFlag('field:oppPhysDR', '對手物理減傷', o, 'oppPhysDR', b.oppPhysDR),
-      openingFlag('field:oppSpecDR', '對手特殊減傷', o, 'oppSpecDR', b.oppSpecDR),
-      openingFlag('field:oppSyncBuff', '對手氣魄提高', o, 'oppSyncBuff', b.oppSyncBuff, null),
-      openingFlag('field:oppNoRaise', '對手能力無法提升', o, 'oppNoRaise', b.oppNoRaise, null)),
-    circleList(R));
+  return h('div', { class: 'strip card' }, h('h3', null, '場上'), fieldEditor(R));
+}
+function fieldEditor(R, step, idx) {
+  const action = step?.action, base = step ? step.beforeField : R.base;
+  const prefix = action ? `act:${action.id}:field` : 'field';
+  const scope = action ? `第 ${idx + 1} 筆・` : '開場・';
+  const inherit = action ? '沿用' : '照開場';
+  const cheer = M.cheerKey(S.mode), effects = fieldEffects(cheer);
+  const battle = S.mode === 'challenge' ? S.challenge : S;
+  const overrides = action ? action.field || {} : S.field;
+  // 開場聲援屬於對戰模式。逐筆聲援才存放在行動的 field，氣魄則由我方狀態管理。
+  const openingCheer = key => !action && key === cheer;
+  const changed = key => openingCheer(key) ? battle.cheer : overrides[key] != null;
+  const current = key => openingCheer(key) ? battle.cheer : overrides[key] ?? base[key];
+  function set(key, value) {
+    if (action) setActionField(action, key, value);
+    else if (openingCheer(key)) battle.cheer = !!value;
+    else if (value == null) delete overrides[key];
+    else ovSet(overrides, key, value, base[key]);
+  }
+  const tabKey = prefix + ':tab', modeKey = prefix + ':browseEx';
+  const tab = S.det[tabKey] || 'overview';
+  const selected = environments.find(([key]) => key === tab);
+  function show(key) {
+    S.det[tabKey] = key;
+    delete S.det[modeKey];
+  }
+  function button(id, title, on, cls = 'btn', attrs = {}) {
+    return h('button', { type: 'button', class: cls, 'data-fk': prefix + ':' + id, ...attrs,
+      onclick: () => { on(); render(); } }, title);
+  }
+  function back(key) {
+    show('overview');
+    focusNext = prefix + ':' + (key || 'tab:overview');
+  }
+  function fieldName(names, value) {
+    if (value === 'none') return '無';
+    const type = value.replace(/\+ex$/, '');
+    return [statusIcon('field-' + type), value !== type && h('span', { class: 'ex-mark' }, 'EX'), names[type] || type];
+  }
+  function trigger([key, label, names]) {
+    const value = current(key), expanded = tab === key;
+    const text = action && !changed(key) ? `沿用（${names[value]}）` : names[value];
+    return h('div', { class: 'field-choice' }, h('small', null, label),
+      button(key, [value === 'none' ? text : fieldName(names, value), h('span', { 'aria-hidden': 'true' }, expanded ? '▴' : '▾')],
+        () => show(expanded ? 'overview' : key), 'btn field-trigger' + (changed(key) ? ' is-set' : ''),
+        { 'aria-expanded': String(expanded), 'aria-label': scope + label + '：' + text, title: text }));
+  }
+  function picker([key, label, names]) {
+    const value = current(key), type = value.replace(/\+ex$/, '');
+    const hasEx = Object.hasOwn(names, type + '+ex');
+    // 尚未選擇或是沙暴、冰雹時，EX 只切換可選清單，不產生不存在的場上效果。
+    const ex = hasEx ? value.endsWith('+ex') : !!S.det[modeKey];
+    // 開場優先顯示隊伍用得到的領域，並保留開場被動和已選的種類。逐筆列出全部。
+    const types = key === 'zone' && !action
+      ? new Set([...R.profile.types, base.zone.replace(/\+ex$/, ''), type]) : null;
+    const options = Object.keys(names).filter(v => v !== 'none' && v.endsWith('+ex') === ex
+      && (!types || types.has(v.replace(/\+ex$/, ''))));
+    if (base[key] !== 'none' || overrides[key] === 'none') options.unshift('none');
+    function choose(v) {
+      set(key, v === base[key] ? null : v);
+      back(key);
+    }
+    return h('div', { class: 'field-options' },
+      h('div', { class: 'field-head' }, h('strong', null, label),
+        seg(prefix + ':' + key + ':mode', scope + label + '種類', ex ? 'ex' : 'normal', [['normal', '一般'], ['ex', 'EX']], mode => {
+          S.det[modeKey] = mode === 'ex';
+          if (hasEx && ex !== S.det[modeKey]) {
+            const next = type + (S.det[modeKey] ? '+ex' : '');
+            set(key, next === base[key] ? null : next);
+          }
+        }),
+        button(key + ':inherit', '↺ ' + inherit, () => { set(key, null); back(key); }, 'lnk',
+          { 'aria-label': inherit + label + '（' + names[base[key]] + '）' })),
+      base[key] !== 'none' && h('small', { class: 'note' }, inherit + '：' + names[base[key]]),
+      options.length === 0 ? h('p', { class: 'note' }, '目前隊伍沒有對應的領域。') :
+      h('div', { class: 'field-tiles', role: 'group', 'aria-label': scope + label }, options.map(v =>
+        button(key + ':' + v, fieldName(names, v), () => choose(v), 'btn status-btn', { 'aria-pressed': String(value === v), 'aria-label': names[v] }))));
+  }
+  const effectKeys = effects.map(([k]) => k);
+  const counts = { effects: effectKeys.filter(changed).length + ' 項', circles: current('circles').length + ' 個' };
+  const categories = [['overview', '總覽'], ...environments, ['effects', '場上效果'], ['circles', '鬥陣']];
+  function flags() {
+    return h('div', { class: 'field-effects' }, (cheer ? ['共用', '我方', '對手'] : ['我方', '對手']).map(side =>
+      h('div', { class: 'field-group' }, h('strong', null, side), h('div', { class: 'status-options' },
+        effects.filter(([, group]) => group === side).map(([key, , label, icon]) => {
+          const active = !!current(key), name = key === cheer ? '有聲援' : side + label;
+          return h('div', { class: 'field-flag' },
+            key === cheer ? chk(prefix + ':' + (action ? key : 'cheer'), [changedDot(changed(key)), name], active, v => set(key, v)) :
+            button(key, [changedDot(changed(key)), icon && statusIcon(icon), label], () => set(key, !active), 'btn status-btn',
+              { 'aria-pressed': String(active), 'aria-label': scope + name }),
+            changed(key) && !openingCheer(key) && button(key + ':inherit', '↺', () => { set(key, null); focusNext = prefix + ':' + key; },
+              'lnk', { 'aria-label': inherit + name, title: inherit + (base[key] ? '（開）' : '（關）') }));
+        })))));
+  }
+  const changes = [];
+  for (const [key, label, names] of environments) if (changed(key)) {
+    changes.push(current(key) === 'none' ? '無' + label : fieldName(names, current(key)));
+  }
+  if (changed('circles')) changes.push(...(current('circles').length
+    ? current('circles').map(c => c.region + M.CIRCLE_CAT[c.cat] + '鬥陣 Lv.' + c.level) : ['無鬥陣']));
+  for (const [key, side, label] of effects) if (changed(key)) {
+    changes.push((side === '共用' ? '' : side) + label + (current(key) ? '' : '（關）'));
+  }
+  return h('div', { class: 'field-editor' },
+    changes.length > 0 && h('div', { class: 'field-changes' }, changes.map(t => h('span', { class: 'chip' }, t)),
+      button('reset', '↺ 全部' + inherit, () => {
+        for (const key of [...environments.map(([k]) => k), ...effectKeys, 'circles']) set(key, null);
+        back();
+      }, 'lnk')),
+    h('div', { class: 'field-layout' },
+      h('div', { class: 'field-tabs', role: 'group', 'aria-label': scope + '場上分類' }, categories.map(([key, title]) =>
+        button('tab:' + key, [title, key !== 'overview' && h('small', null, counts[key] || (changed(key) ? '已改' : inherit))],
+          () => show(key), 'btn' + (tab === key ? ' is-main' : ''), { 'aria-pressed': String(tab === key) }))),
+      h('div', { class: 'field-body' },
+        h('div', { class: 'field-row' }, environments.map(trigger)),
+        selected && picker(selected),
+        (tab === 'overview' || tab === 'effects') && flags(),
+        (tab === 'overview' || tab === 'circles') && [
+          circleList(R, overrides, base.circles, prefix, action ? list => set('circles', list) : null),
+          changed('circles') && button('circles:inherit', '↺ ' + inherit + '鬥陣', () => {
+            set('circles', null); focusNext = prefix + ':circle:add';
+          }, 'lnk')],
+        tab !== 'overview' && button('back', '返回總覽', () => back(), 'btn is-main field-back'))));
 }
 
 // 鬥陣：照地區分開。同地區同類只能有一個；同類不同地區可以同時在場上，倍率相乘
@@ -2335,36 +2476,10 @@ function actionFoeStatus(R, s, idx, shown) {
 }
 
 function actionField(R, s, idx) {
-  const a = s.action, b = s.beforeField, o = a.field || {}, cheer = M.cheerKey(S.mode);
-  const prefix = `act:${a.id}:field`;
-  const set = (key, value) => setActionField(a, key, value);
-  function choice(key, label, choices) {
-    const options = inheritedOptions(choices, b[key], o[key], b[key], '');
-    const inherited = options.find(([v]) => v === '');
-    if (o[key] !== b[key] && typeof b[key] === 'string') inherited.push(b[key]);
-    const name = `第 ${idx + 1} 筆・${label}`;
-    return fieldPicker(`${prefix}:${key}`, label, name, o[key] ?? '', options, v => set(key, v === '' ? null : v));
-  }
-  function reset(key, label) {
-    const same = key === 'circles' ? JSON.stringify(o[key]) === JSON.stringify(b[key]) : o[key] === b[key];
-    return o[key] != null && !same ? h('button', { type: 'button', class: 'btn', 'aria-label': `沿用${label}`,
-      onclick: () => { set(key, null); render(); } }, '沿用') : null;
-  }
-  function flag(key, label, icon = key) {
-    const fk = `${prefix}:${key}`;
-    const active = o[key] ?? b[key];
-    const control = key === cheer
-      ? chk(fk, label, active, v => set(key, v))
-      : statusButton(fk, label, active, () => set(key, !active), icon);
-    return h('div', { class: 'line' }, control, reset(key, label));
-  }
-  const count = Object.keys(o).filter(k => k !== 'syncBuff' && (k === cheer || !/cheer/i.test(k))).length;   // 氣魄算在我方狀態，別的模式勾的聲援不算
-  return { key: prefix, title: '場上狀態', short: '場上', full: '出招前的場上狀態', hint: count ? `已改 ${count} 項` : null, build: () => [
-    h('div', { class: 'foe-fields' },
-      choice('weather', '天氣', Object.entries(M.WEATHER)), choice('terrain', '場地', Object.entries(M.TERRAIN)),
-      choice('zone', '領域', Object.entries(M.ZONE))),
-    h('div', { class: 'line' }, cheer && flag(cheer, '有聲援'), flag('gaugeAccel', '我方招式計量槽加速'), flag('physDR', '我方物理減傷', 'oppPhysDR'), flag('specDR', '我方特殊減傷', 'oppSpecDR'), flag('oppPhysDR', '對手物理減傷'), flag('oppSpecDR', '對手特殊減傷'), flag('oppSyncBuff', '對手氣魄提高', null), flag('oppNoRaise', '對手能力無法提升', null)),
-    circleList(R, o, b.circles, prefix, list => set('circles', list)), reset('circles', '鬥陣')] };
+  const a = s.action, cheer = M.cheerKey(S.mode);
+  const count = Object.keys(a.field || {}).filter(k => k !== 'syncBuff' && (k === cheer || !/cheer/i.test(k))).length;
+  return { key: `act:${a.id}:field`, title: '場上狀態', short: '場上', full: '出招前的場上狀態',
+    hint: count ? `已改 ${count} 項` : null, build: () => fieldEditor(R, s, idx) };
 }
 
 // unset：現在顯示的不是使用者選的（原本選的不能用，先照這個算），再按一次同一項就是選定它
