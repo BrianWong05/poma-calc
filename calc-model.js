@@ -25,13 +25,12 @@
   const CIRCLE_CAT = { phys: '物理', spec: '特殊', def: '防禦' };
 
   const circleLevel = count => Math.min(3, Math.max(1, count));
-  function refreshCircleLevels({ team, field, actions }, pairs) {
-    const members = team.map(slot => slot && pairs[slot.pairId]);
-    for (const f of [field, ...actions.map(a => a.field)]) {
-      if (!Array.isArray(f?.circles)) continue;
-      for (const c of f.circles) {
-        if (c?.region) c.level = circleLevel(members.filter(pair => pair?.tags?.includes(c.region)).length);
-      }
+  const countRegion = (units, region) => units.filter(u => u && !u.ko && u.pair.tags?.includes(region)).length;
+  // 只在換隊時回寫設定。開場和每筆行動各自依當下還在場的拍組計算。
+  function refreshCircleLevels(units, field) {
+    if (!Array.isArray(field?.circles)) return;
+    for (const c of field.circles) {
+      if (c?.region) c.level = circleLevel(countRegion(units, c.region));
     }
   }
 
@@ -355,6 +354,7 @@
         return [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
       })),
     });
+    if (ctx.refreshCircles) refreshCircleLevels(st.units, fieldIn);
     applyField(st, fieldIn, cheerKey(ctx.mode));
     for (const p of POS) {
       const f = foesIn[p] || {}, e = st.enemies[p];
@@ -381,6 +381,7 @@
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
+      if (ctx.refreshCircles) refreshCircleLevels(st.units, a.field);
       const alive = st.units.map(x => !!x && !x.ko);
       const hpFaint = a.key !== FAINT.key && zeroHp(a.actor);
       const only = challenge && challenge.count === 1;
@@ -501,9 +502,9 @@
     return {
       steps, opening, startRolls, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),
       base, startSurvivor, startForms, profile, units: st.units, theme: st.theme, final: E.snapshot(st), syncCd: st.syncCd, syncBuff: st.syncBuff,
-      regionCount: Object.fromEntries(REGIONS.map(([, zh]) => [zh, st.units.filter(u => u && !u.ko && (u.pair.tags || []).includes(zh)).length])),
+      regionCount: Object.fromEntries(REGIONS.map(([, zh]) => [zh, countRegion(st.units, zh)])),
     };
   }
 
-  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, circleLevel, refreshCircleLevels, WEATHER, TERRAIN, FAINT, cheerKey, actionsOf, profileOf, run };
+  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, circleLevel, WEATHER, TERRAIN, FAINT, cheerKey, actionsOf, profileOf, run };
 });
