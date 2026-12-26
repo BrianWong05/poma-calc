@@ -1412,7 +1412,7 @@ function challengeLineup(d = S) {
   }
 }
 // 算一份資料的整串行動：正在編輯的就是 S，A/B 比較的另一個方案用它存著的資料
-const runPlan = d => M.run({ mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
+const runPlan = (d, { refreshCircles = false } = {}) => M.run({ refreshCircles, mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
     gearBonus: (unit, move, kind, type, field) => CalculatorOptimizer.gearBonus(GearModel, gearLabels, unit, move, kind, type, field) },
   foes: currentFoes(d), allies: d.allies, field: d.field, actions: d.actions });
 
@@ -1568,7 +1568,7 @@ const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-labe
   h('button', { type: 'button', 'aria-label': '放大', 'data-dir': '1', 'data-fk': `zoom:${key}:+`, onclick: () => HexZoom.step(key, 1) }, '+'));
 const hexSeen = {}, hexScroll = {};   // 每一欄最後點的格子、盤面捲到哪裡（重畫之後要放回去；不存檔）
 // 換拍組時，原本那一組的培養設定先留著，換回來還在；build＝指定要用的培養（套用隊伍時）
-function setPair(i, id, build) {
+function replaceSlot(i, id, build) {
   const old = S.team[i];
   if (old) S.bench[old.pairId] = old;
   S.team[i] = id ? (build || S.bench[id] || blankSlot(id)) : null;
@@ -1578,15 +1578,24 @@ function setPair(i, id, build) {
     delete a.boosts;
     delete a.actor;
   }
+  return old?.pairId !== S.team[i]?.pairId;
+}
+function setPair(i, id) {
+  if (replaceSlot(i, id)) refreshTeamCircles();
+}
+function refreshTeamCircles() {
+  if (S.field.circles?.length || S.actions.some(a => a.field?.circles?.length)) runPlan(S, { refreshCircles: true });
 }
 // 套用一整隊：只換三格的拍組和培養。哪一格的拍組沒換，那一格的開場狀態和行動的增強設定照留
 function useTeam(team, text, where = 'team') {
   undoable(where, text, () => {
+    let changed = false;
     team.forEach((t, i) => {
       if (t && S.team[i] && S.team[i].pairId === t.pairId) S.team[i] = t;
-      else setPair(i, t ? t.pairId : '', t);
+      else if (replaceSlot(i, t ? t.pairId : '', t)) changed = true;
     });
     for (const t of S.team) if (t) delete S.bench[t.pairId];
+    if (changed) refreshTeamCircles();
   });
 }
 // 套用存起來的一隊（我方的選單，或從隊伍頁按「套用到計算器」過來）；找不到就回傳 false
@@ -1595,7 +1604,7 @@ function useSaved(id, where) {
   if (x) useTeam([0, 1, 2].map(i => copySlot(x.team[i])), () => {
     let n = 0;
     try { n = runPlan(S).steps.filter(s => s.repick).length; } catch {}
-    return `已套用「${x.name}」：只換了三格的拍組和培養，對手、場上${n ? `沒動。有 ${n} 筆行動的招式要重選。` : '、行動清單沒動。'}`;
+    return `已套用「${x.name}」。${n ? `有 ${n} 筆行動的招式要重選。` : ''}`;
   }, where);
   return !!x;
 }
@@ -1785,7 +1794,7 @@ function circleList(R, o = S.field, b = R.base.circles, prefix = 'field', update
   const set = update || (list => { if (JSON.stringify(list) === JSON.stringify(b)) delete o.circles; else o.circles = list; });
   const id = c => c.region + '|' + c.cat;
   const nameOf = c => `${c.region}鬥陣（${M.CIRCLE_CAT[c.cat]}）`;
-  const lvOf = region => Math.min(3, Math.max(1, R.regionCount[region]));
+  const lvOf = region => M.circleLevel(R.regionCount[region]);
   // 隊伍裡拍組多的地區排前面
   const regions = M.REGIONS.map(r => r[1]).sort((x, y) => R.regionCount[y] - R.regionCount[x]);
   const kinds = regions.flatMap(region => Object.keys(M.CIRCLE_CAT).map(cat => ({ region, cat })));
