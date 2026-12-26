@@ -324,6 +324,7 @@ function column(x, i) {
   const potMax = E.potentialMax(pair, t);
   const cells = pair.grid || [], on = new Set(t.grid), picked = cells.filter(c => on.has(c.cell));
   const used = picked.reduce((a, c) => a + (c.energy || 0), 0), orbs = picked.reduce((a, c) => a + (c.orbs || 0), 0), power = gridBudget(t) - used;
+  const usage = gridEnergyStatus(h, used, gridBudget(t), on.size);
   const lucky = [['', '沒有幸運技能'], ...E.luckyMenu(pair, shortName)];
   return h('article', { class: 'col card', 'aria-label': `${SLOT_ZH[i]}：${pair.name}` }, head, pairSel,
     sel(`ed:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, t.lucky || '', lucky, v => set('lucky', v), 'lucky'),
@@ -339,8 +340,9 @@ function column(x, i) {
       h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, s]) => fld('額外' + s, numIn(`ed:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${s}`, t.extra[k] || 0, -999, 9999, v => { t.extra[k] = v; })))),
       h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)]),
     // 石盤和計算頁一樣預設收起：三組並排時三個盤面全開，頁面太長
-    more(`ed:${i}:grid`, '石盤', `${on.size} 格・能量 ${used}/${gridBudget(t)}`, () => [
+    more(`ed:${i}:grid`, '石盤', usage.hint, () => [
       h('div', { class: 'fld' }, h('span', null, '能量預算（自訂）'), budgetControl(h, t, `ed:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, edit, typed)),
+      usage.meter(),
       gridBoard(x, t, pair, i)]));
 }
 // 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
