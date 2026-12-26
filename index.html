@@ -353,9 +353,9 @@ button.hex:focus-visible::before { inset: 4px; }
 .action-option[aria-pressed="true"] { border-color: var(--color-accent); }
 .action-option:focus-visible { outline-offset: -2px; }
 .type-menu:popover-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4xs); }
-[id="picker-tower:type"] { padding: var(--space-2xs); border-radius: 14px; }
-[id="picker-tower:type"] .action-option { gap: .5rem; padding: .4rem .5rem; }
-[id="picker-tower:type"] .action-option[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; color: var(--color-accent); font-weight: 700; }
+:is([id="picker-tower:type"], [id="picker-battle:leader"]) { padding: var(--space-2xs); border-radius: 14px; }
+:is([id="picker-tower:type"], [id="picker-battle:leader"]) .action-option { gap: .5rem; padding: .4rem .5rem; }
+:is([id="picker-tower:type"], [id="picker-battle:leader"]) .action-option[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; color: var(--color-accent); font-weight: 700; }
 .action-option:disabled { color: var(--color-muted); cursor: not-allowed; }
 .flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); }
 .locked { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
@@ -2148,7 +2148,7 @@ function actionPicker(fk, label, value, options, on, placeholder, columns = 1, u
     onbeforetoggle: e => {
       if (e.newState !== 'open') return;
       const rect = trigger.getBoundingClientRect();
-      const width = Math.min(Math.max(rect.width, 240), document.documentElement.clientWidth - 16);
+      const width = Math.min(Math.max(rect.width, columns === 2 ? 288 : 240), document.documentElement.clientWidth - 16);
       const below = innerHeight - rect.bottom;
       const above = below < 180 && rect.top > below;
       Object.assign(menu.style, {
@@ -3012,7 +3012,10 @@ function draw(failed) {
         ] : [
         sel('battle:period', '道館對戰期數', G.number, gyms.events.map(g => [g.number, g.label]),
           v => selectGymStage(gyms.events.find(g => g.number === Number(v)).leaders[0].key), true),
-        sel('battle:leader', G.preview ? '關卡弱點' : '館主', S.leader, G.leaders.map(l => [l.key, l.name]), selectGymStage, true),
+        G.preview ? actionPicker('battle:leader', '關卡弱點', S.leader,
+          G.leaders.map(l => ({ value: l.key, name: l.name, icon: () => typeIcon(l.weakKey) })),
+          selectGymStage, '選擇弱點', 2)
+          : sel('battle:leader', '館主', S.leader, G.leaders.map(l => [l.key, l.name]), selectGymStage, true),
         sel('battle:round', '輪數', S.round, G.rounds.map(r => [r.n, r.stage]), v => { S.round = Number(v); S.ruleSet = 0; S.rules = null; }, true),
         S.round >= 4 ? sel('battle:tickets', '門票', S.tickets, G.tickets.map(t => [t.n, `${t.n} 張券・氣魄 +${t.buff}`]), v => { S.tickets = Number(v); }, true) : null], compact.matches ? null : resetButton),
       S.mode === 'challenge' ? [h('p', { class: 'sec-note' }, '只有命中弱點才會造成傷害。防禦和特防被降時的下降抗性是 5。'),
