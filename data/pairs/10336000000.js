@@ -261,7 +261,7 @@
         "id": 21010101,
         "name": "擊中要害無效",
         "desc": "對手的攻擊不會擊中要害。",
-        "notes": "敵方要害判定尚未模擬。"
+        "notCounted": "對手的攻擊不會擊中要害：不計算我方受到的傷害。"
       },
       {
         "id": 99035301,
@@ -1283,6 +1283,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 469,
               "do": [
                 {
@@ -1424,6 +1425,10 @@
       "gauge": 2,
       "uses": 1,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "alwaysCrit": true,
       "onUse": [
         {

@@ -1187,7 +1187,7 @@
         "id": 13022102,
         "name": "惡顏領域時攻擊招式威力↓２",
         "desc": "當領域為惡顏領域時，會減輕受到招式攻擊時的傷害。",
-        "notes": "此效果尚未模擬。",
+        "notCounted": "減輕受到的傷害：不計算我方受到的傷害。",
         "key": "arcLucky13022102"
       },
       {
@@ -1270,6 +1270,10 @@
       "gauge": 1,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "onUse": [
         {
           "op": "stat",

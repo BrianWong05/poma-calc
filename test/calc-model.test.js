@@ -1786,4 +1786,21 @@ t('領域選單：引擎有名稱的 13 種領域，各有一般和 ＥＸ，選
   assert.deepStrictEqual(Object.keys(M.ZONE).map(zone => one({ field: { zone } }).steps[0].beforeField.zone), Object.keys(M.ZONE));
 });
 
+t('青木（浴衣）：這一筆之前清除睡眠，「異常狀態時」的幸運技能不加、同步招式又封印；換成別的異常狀態，幸運技能照加', () => {
+  const AOKI = '10304410000';
+  const run = (key, ailment, lucky) => soloRun(AOKI, [{ slot: 0, key, actor: ailment == null ? {} : { ailment } }], { rules: [], team: [{ pairId: AOKI, level: 200, moveLevel: 5, lucky }, null, null] }).steps[0];
+  const dmg = (ailment, lucky) => run('sync', ailment, lucky).dmg, plain = dmg(null);
+  assert.deepStrictEqual([dmg(null, 'arcLucky16017204') > plain, dmg('', 'arcLucky16017204') === plain, dmg('', undefined) === plain], [true, true, true]);
+  assert.strictEqual(dmg('paralysis', 'arcLucky16017204'), dmg(null, 'arcLucky16017204'));
+  const locked = ailment => run('m6193', ailment).warn.filter(w => w.includes('尚未開放'));
+  assert.deepStrictEqual([locked(null), locked('').length, locked('paralysis').length], [[], 1, 1]);
+});
+
+t('毒液陷阱（奧利薇）：對手沒中毒時這一筆寫「招式失敗」，不是「沒命中」；中央的對手設成劇毒就照常', () => {
+  const run = foes => soloRun('10263000000', [{ slot: 0, key: 'm599' }], { rules: [], foes }).steps[0];
+  const look = s => [s.missed, s.warn, ['center', 'left'].map(p => s.after.enemies[p].stages.atk || 0)];
+  assert.deepStrictEqual(look(run({})), [false, ['毒液陷阱失敗（對手未陷入中毒或劇毒狀態）'], [0, 0]]);
+  assert.deepStrictEqual(look(run({ center: { ailment: 'toxic' } })), [false, [], [-3, 0]]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

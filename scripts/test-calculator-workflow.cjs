@@ -20,6 +20,25 @@ const { pathToFileURL } = require('node:url');
       const count = async (n) => assert.equal(await p.locator('.act').count(), n);
       await go('index');
       assert.deepEqual(await p.evaluate(() => [panel, simpleActions]), ['foes', false]);
+      if (width >= 960) {
+        await p.getByLabel('對戰模式', { exact: true }).focus();
+        await p.keyboard.press('Tab');
+        assert.ok(await p.getByLabel('道館對戰期數', { exact: true }).evaluate(el => {
+          const style = getComputedStyle(el);
+          const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          const top = el.closest('.settings').getBoundingClientRect().top;
+          return el.matches(':focus-visible') && ring > 0 && el.getBoundingClientRect().top - ring >= top;
+        }), '期數選單的焦點外框不應被設定欄頂端裁切');
+      }
+      // 第 5 次館主選單與收起時的按鈕都標示弱點。
+      const leader = p.locator('[data-fk="battle:leader"]');
+      assert.equal(await leader.innerText(), '小剛・弱格鬥');
+      await leader.click();
+      const leaders = p.getByRole('group', { name: '館主', exact: true });
+      assert.deepEqual(await leaders.locator('button').evaluateAll(items => items.map(item => [
+        item.querySelector('strong').textContent, item.querySelector('small').textContent, item.querySelector('img').getAttribute('src'),
+      ])), require('../data/gym5').leaders.map(l => [l.name, '弱' + l.weak, 'data/types/' + l.weakKey + '.png']));
+      await p.keyboard.press('Escape');
       if (width < 960) await click('行動計算');
       await count(1);
       await click('＋我方行動');

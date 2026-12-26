@@ -192,6 +192,10 @@
       "gauge": 3,
       "uses": 0,
       "target": "oppAll",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "powerByStatStage": "atk",
       "statStageTable": [1, 1.2, 1.4, 1.6, 1.8, 2, 2.2],
       "noSpread": true,

@@ -3495,6 +3495,12 @@ t('隨機異常狀態：當作最有利時跳過對手免疫的，照隊伍條�
   assert.deepStrictEqual(kinds(), ['paralysis']);
   assert.deepStrictEqual(kinds([{ name: '對手冰凍時', power: [{ scope: 'move', value: 0.1, cond: { k: 'targetStatusKind', kind: 'freeze' } }] }]), ['freeze']);
   assert.deepStrictEqual(kinds([{ name: '自己冰凍時', power: [{ scope: 'move', value: 0.1, cond: { k: 'selfStatusKind', kind: 'freeze' } }] }]), ['paralysis']);   // 看自己的條件和對手無關
+  // 「對手沒有冰凍就會失敗」的招式也算隊伍條件：管整招，有幾個效果就算幾次（最少一次）
+  const down = { op: 'stat', who: 'hitTargets', stat: 'def', n: -1 }, poisoned = { on: 'afterSync', if: { k: 'targetStatusKind', kind: 'poison' }, do: [down] };
+  const withFailing = (over, poison) => Object.keys(rndAct([ef, { name: '對手中毒時', triggers: Array(poison).fill(poisoned) }], { setup: st => {
+    st.units[0].moves.push({ id: 99, name: '測試', group: 'move', type: 'normal', cat: 'status', power: 0, target: 'opp1', failsUnless: { k: 'targetStatusKind', kind: 'freeze' }, failsLabel: '對手沒有冰凍', ...over });
+  } }).e.status).join();
+  assert.deepStrictEqual([withFailing({}, 0), withFailing({}, 1), withFailing({ onUse: [down], onHit: [down, down] }, 2), withFailing({ onUse: [down], onHit: [down, down] }, 3)], ['freeze', 'poison', 'freeze', 'poison']);   // 一樣多時中毒排在前面
 });
 
 t('隨機物理或特殊增強：當作最有利時照隊伍主力', () => {
@@ -3943,13 +3949,68 @@ const fxLines = (st, move) => Object.fromEntries(E.calcDamage(st, st.units[0], m
 const fxAvg = (st, move) => E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).avg;
 const moveOf = (st, id) => st.units[0].moves.find(m => m.id === id);
 
-t('每個拍組的被動和超覺醒：沒有編碼效果的都要在 notes 寫原因', () => {
-  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bare = [];
+// 每個會列在道館模擬器隊伍頁的被動：被動、超覺醒、形態換上的被動、專屬幸運技能，還有引擎共用的幸運技能
+function eachPassive(fn) {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
   for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
-    const pair = require(path.join(dir, f));
-    for (const p of [...pair.passives, pair.saPassive].filter(Boolean)) if (Object.keys(p).every(k => ['id', 'name', 'desc'].includes(k))) bare.push(`${pair.short} ${p.name}`);
+    const pair = require(path.join(dir, f)), forms = Object.values(pair.forms || {}).flatMap(form => Object.values(form.passives || {}));
+    for (const p of [...pair.passives, pair.saPassive, ...forms, ...(pair.luckyExclusive || [])].filter(Boolean)) fn(p, `${pair.short} ${p.name}`);
   }
+  for (const p of Object.values(E.LUCKY).filter(Boolean)) fn(p, `共用幸運技能 ${p.name}`);
+}
+
+t('每個被動：沒有編碼效果的都要寫原因（沒有計算寫 notCounted，已經編在別處寫 notes）', () => {
+  const bare = [];
+  eachPassive((p, at) => { if (Object.keys(p).every(k => ['id', 'key', 'name', 'desc'].includes(k))) bare.push(at); });
   assert.deepStrictEqual(bare, []);
+});
+
+// notCounted 是給玩家看的：隊伍頁只在有它的時候標「（部分未計入）」，並把它當成原因。notes 只給維護的人看（FORMAT.md）
+t('被動的 notCounted 和 notes 不能混用：沒有計算的部分只寫在 notCounted，寫成玩家看得懂的「效果：原因。」', () => {
+  const bad = [];
+  eachPassive((p, at) => {
+    if ('notCounted' in p && !/^([^：。]+：[^：。]+。)+$/.test(p.notCounted)) bad.push(`${at}：notCounted 不是「效果：原因。」：${p.notCounted}`);
+    if (/引擎|編碼|未模擬/.test(p.notCounted)) bad.push(`${at}：notCounted 有玩家看不懂的字：${p.notCounted}`);
+    if (/未編碼|未模擬|不模擬|沒有模擬|未計入|沒有計算|不計算/.test(p.notes)) bad.push(`${at}：notes 裡沒有計算的部分要改寫在 notCounted：${p.notes}`);
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
+t('被動的 notCounted：引擎沒有計算的效果，說明有寫的都要標，說明沒寫的不能標', () => {
+  // [notCounted 的字, 說明的句子, 有這個編碼就有算, 不是在講這個效果的句子]
+  const rules = [
+    [/減輕受到的傷害/, /(減輕|減少).*(受到|造成).*傷害|傷害(減輕＋|就減輕)/, null, /減輕(物理|特殊)傷害狀態|無視|反衝|灼傷/],
+    [/不會擊中要害/, /不會擊中.*要害/],
+    [/挺住/, /挺住/, null, /無視/],
+    [/下次傷害防禦/, /下次傷害防禦/],
+    [/附帶回復/, /附帶回復/],
+    [/回復ＨＰ/, /回復.*ＨＰ/, /"op":"healMaxHp"/],
+    [/屬性抵抗/, /提高.*屬性抵抗/, /"op":"resistance"/],
+    [/防禦和特防變成/, /防禦.*變成.*倍/],
+    [/減輕灼傷/, /減輕灼傷狀態所造成的傷害/],
+    [/不會受到(冰雹|沙暴|灼傷)/, /不會受到(冰雹|沙暴|灼傷).*傷害/],
+    [/不會產生傷害/, /不會產生傷害/],
+  ];
+  const bad = [], used = new Set();
+  eachPassive((p, at) => {
+    const fx = JSON.stringify(p.triggers || []), options = [...fx.matchAll(/"op":"note","text":"([^"]*)"/g)].map(m => m[1]);   // 隨機抽選的選項不在說明裡
+    const text = [...(p.desc || '').split('。'), ...options];
+    for (const [mark, says, counted, except] of rules) {
+      const need = text.some(x => says.test(x) && !except?.test(x)) && !counted?.test(fx), has = mark.test(p.notCounted || '');
+      if (need) used.add(mark);
+      if (need !== has) bad.push(`${at}：${need ? '沒有標' : '說明沒寫卻標了'} ${mark.source}`);
+    }
+  });
+  assert.deepStrictEqual(bad, []);
+  assert.strictEqual(used.size, rules.length);   // 每一條規則都真的有拍組用到
+});
+
+t('被動的 notCounted：全部都有計算的不標，道館對手沒有的效果也不標', () => {
+  const find = (id, name) => require('../data/pairs/' + id).passives.find(p => p.name === name);
+  const silver = find('10133900000', '破壞的本能'), olivia = find('10263000000', '寶可夢對中毒中的對手使出變化招式時能力下降效果３倍');
+  assert.deepStrictEqual([silver, olivia].map(p => [!!p.notes, p.notCounted]), [[true, undefined], [true, undefined]]);   // 註記是資料來源和編碼說明
+  // 「傷害貫通攻擊」的無視避免要害的被動、無視挺住：每一期已知的對手都沒有這兩種。哪一期有了，就要編進引擎或標 notCounted
+  for (const gym of require('../data/gym-events').events) assert.doesNotMatch(JSON.stringify(gym.leaders), /不會擊中[^"。]*要害|挺住/, gym.label);
 });
 
 t('弗拉達利：惡屬性威力 +50%；超覺醒讓全隊飛行、惡屬性招式 +20%、拍組倒數 −2', () => {
@@ -6441,14 +6502,14 @@ t('瑪俐（學院）命中時計量槽增加按每一下判定，包括石盤',
   }
 });
 
-t('同步招式的開放條件欄位只缺青木（浴衣）', () => {
+t('同步招式的【開放條件】都有編碼', () => {
   const FIELDS = ['requires', 'lockedUntilOwnMove', 'lockedUntilOwnSync', 'lockedUntilTeamSync', 'opensOnceStatRaised', 'requiresRaisedStat'];
   const open = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
     for (const m of p.moves) if (/^【開放條件】/.test(m.desc || '') && !FIELDS.some(k => m[k])) open.push(m.id);
   }
-  assert.deepStrictEqual(open.sort(), [6193]);   // 青木（浴衣）：一直處於睡眠狀態
+  assert.deepStrictEqual(open, []);
 });
 
 t('說明以【開放條件】開頭的招式就是同步招式（group buddy），同步招式的說明也都以【開放條件】開頭', () => {
@@ -6473,9 +6534,7 @@ t('同步招式會不會再次封印，和官方說明的【封印條件】一�
       if (!!m.opensOnce !== (seal === '無' && kinds.some(k => !stays.includes(k)))) bad.push(`${p.short} ${m.name}`);
       if (!open || (seal !== '使出此招式時' && !/使出|命中|受到/.test(open))) continue;
       const reseals = !!(m.lockedUntilOwnMove || m.lockedUntilOwnSync || m.lockedUntilTeamSync || m.requires?.reseal || ['ownHits', 'teamHits', 'syncCuts'].includes(m.requires?.k));
-      // ownActions 使出後不會重新累計，只能用在只能使出 1 次的招式
-      const once = m.requires?.k === 'ownActions' && m.uses === 1;
-      if (!(reseals || m.requires) || (reseals || once) !== (seal !== '無')) bad.push(`${p.short} ${m.name}`);
+      if (!(reseals || m.requires) || reseals !== (seal !== '無')) bad.push(`${p.short} ${m.name}`);
     }
   }
   assert.deepStrictEqual(bad, []);
@@ -6499,7 +6558,7 @@ t('綁定一招的石盤，觸發都要寫那一招：Ｎ（2021週年慶）的�
   const bad = [];
   for (const f of require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x))) {
     const p = realPair(f.slice(0, -3));
-    for (const c of p.grid || []) for (const tr of c.effect?.triggers || []) if (c.moveId && /^after(Move|Trainer|MoveOrTrainer|AttackHit)$/.test(tr.on) && tr.moveId !== c.moveId) bad.push(`${p.short} ${c.name}`);
+    for (const c of p.grid || []) for (const tr of c.effect?.triggers || []) if (c.moveId && /^(after(Move|Trainer|MoveOrTrainer|AttackHit)|firstDepleteMove)$/.test(tr.on) && tr.moveId !== c.moveId) bad.push(`${p.short} ${c.name}`);
   }
   assert.deepStrictEqual(bad, []);
   const N = '10089400000', spe = moveId => { const st = duo(N, { grid: cellsOf(N, '青焰：招式後速度提升Ｇ１') }); useMove(st, moveId); return st.units[1].stages.spe; };
@@ -7565,14 +7624,14 @@ t('受到招式攻擊時：提高速度、防禦或計量槽，會影響傷害�
     ['10263000000', '被攻擊時速度提升２階段９', 'me spe+2'],
     ['10057000001', '', '', { sync: true }],
   ]) assert.strictEqual(takeHit(id, { ...(part && { grid: cellsOf(id, part) }), ...opts }).join(), want, `${id} ${part}`);
-  // 美極套裝小悠：50% 機率；超級進化後一定會
+  // 美極套裝小悠：50% 機率（４）；超級進化後換成一定會的（９），４不再發動
   const run = mega => {
     const st = fxBattle('10019100000', { grid: [] });
     if (mega) E.megaEvolve(st, st.units[0]);
-    E.act(st, foeHit());
-    return st.units[0].freeNext;
+    const r = E.act(st, foeHit());
+    return [st.units[0].freeNext, r.events.map(x => x.match(/被攻擊時下次不消耗計量槽(.)/)?.[1]).filter(Boolean).join()];
   };
-  assert.deepStrictEqual([run(false), run(true)], [false, true]);
+  assert.deepStrictEqual([run(false), run(true)], [[false, '４'], [true, '９']]);
 });
 
 t('青木（度假服）：首次受到拍組招式攻擊時我方全體回復 20%，石盤那格 10%，各只有一次', () => {
@@ -7627,12 +7686,11 @@ t('對手的打雷、暴風雪在下雨、冰雹時必中，勾了也不會沒�
   assert.deepStrictEqual([got('打雷'), got('打雷', 'hail'), got('打雷', 'rain'), got('暴風雪'), got('暴風雪', 'rain'), got('暴風雪', 'hail')], [1, 1, 0, 1, 1, 0]);
 });
 
-t('拍組招式說明寫「當天氣為下雨／冰雹時，攻擊必定會命中」的：有命中率，sureHitIf 對上那個天氣（有必中被動的拍組不用）', () => {
+t('拍組招式說明寫「當天氣為下雨／冰雹時，攻擊必定會命中」的：有命中率，sureHitIf 對上那個天氣', () => {
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [];
   let n = 0;
   for (const f of fs.readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
     const pair = require(path.join(dir, f));
-    if (pair.passives.some(p => p.sureHit)) continue;   // 例如水京的必中化：每一招都必中
     for (const m of pair.moves) {
       const when = /當天氣為(下雨|冰雹)時，攻擊必定會命中/.exec(m.desc);
       if (!when) continue;
@@ -12461,6 +12519,201 @@ t('「當我方讓對手陷入中毒狀態時，會變成讓對手陷入劇毒�
   const sync = reflectTeam('erika', ['10158000000', OLEANA]);
   E.act(sync, { kind: 'foe', foe: 'right', slot: 0, move: gymMove('erika', 'right', '污泥波') });
   assert.deepStrictEqual([sync.units[0].status, sync.enemies.right.status].map(s => Object.keys(s).join()), ['poison', 'poison']);
+});
+
+// ── 補上的條件：對手首次中、則會失敗、睡眠狀態時、最多發揮Ｎ次 ──
+// 每一對拍組的每個被動、超覺醒、專屬幸運技能、其他型態的被動和石盤格
+const eachSkill = visit => {
+  const dir = path.join(__dirname, '..', 'data', 'pairs');
+  for (const f of require('fs').readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    const cells = (p.grid || []).map(c => ({ ...c.effect, name: c.name, desc: c.desc, moveId: c.moveId, isCell: true }));
+    for (const x of [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...Object.values(p.forms || {}).flatMap(y => Object.values(y.passives || {})), ...cells]) if (x) visit(x, x.desc || '', x.triggers || [], `${p.short} ${x.name}`);
+  }
+};
+
+t('「對手首次中寶可夢變化招式時…」（杜若、阿渡）和葉子（冠軍）的同一句：第一次沒命中不算首次，命中那一次才發動，之後不再發動', () => {
+  const run = (id, moveId, look) => {
+    const st = squad([id]);
+    return [true, false, false].map(miss => {
+      st.gauge = 6;
+      st.field.zone = null;
+      for (const p of FOES) Object.assign(st.enemies[p], { brk: { phys: 0, spec: 0 }, rebuff: {} });
+      E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+      return FOES.map(p => look(st, st.enemies[p]) || 0).join();
+    });
+  };
+  assert.deepStrictEqual(run('10360000000', 86, (st, e) => (e.brk.spec > 0) + (st.field.zone?.type === 'dragon')), ['0,0,0', '1,2,1', '0,0,0']);   // 只有中央中了，領域是全場的
+  assert.deepStrictEqual(run('10111000001', 86, (st, e) => e.rebuff.dragon), ['0,0,0', '0,-1,0', '0,0,0']);
+  assert.deepStrictEqual(run('10017900000', 43, (st, e) => e.rebuff.fire), ['0,0,0', '-1,-1,-1', '0,0,0']);   // 瞪眼打全體
+  let seen = 0;
+  eachSkill((x, desc, triggers, who) => {
+    if (!/首次使出以對手為對象的寶可夢的變化招式時/.test(desc)) return;
+    seen++;
+    for (const tr of triggers) if (tr.on !== 'afterSync') assert.deepStrictEqual([tr.on, tr.requireHit, tr.firstForTrigger], ['afterMove', true, true], who);
+  });
+  assert.strictEqual(seen, 3);
+});
+
+t('毒液陷阱（奧利薇）：沒有對手中毒或劇毒就是招式失敗：沒有效果，也不算招式成功，計量槽和拍組倒數照扣；只降低中毒的對手', () => {
+  const OLEANA = '10263000000', [free, refund] = cellsOf(OLEANA, '毒液陷阱：寶可夢出招後下次不消耗計量槽９', '毒液陷阱：招式後招式計量槽增加３');
+  const use = (kinds, miss) => {
+    const st = cellBattle(OLEANA, null, 599, { grid: [free, refund], lucky: 'moveGaugeRefresh2' }), u = st.units[0], cd = st.syncCd;
+    FOES.forEach((p, i) => { if (kinds[i]) st.enemies[p].status[kinds[i]] = { until: Infinity, acts: Infinity }; });
+    st.gauge = 4;
+    const r = E.act(st, { slot: 0, kind: 'move', moveId: 599, target: 'center', miss });
+    return { drops: FOES.map(p => ['atk', 'spa', 'spe'].map(k => st.enemies[p].stages[k] || 0).join()), bars: r.events.filter(x => /計量槽\+1/.test(x)).length,
+      free: u.freeNext, cd: st.syncCd - cd, paid: st.gauge < 4, failed: u.lastMove.failed, warn: r.warn.filter(w => /失敗/.test(w)), missed: !!r.missed };
+  };
+  const ZERO = '0,0,0', DOWN = '-3,-3,-3', none = [ZERO, ZERO, ZERO], all = [DOWN, DOWN, DOWN], WARN = ['毒液陷阱失敗（對手未陷入中毒或劇毒狀態）'];
+  const pick = ({ drops, bars, failed, warn, missed }) => [drops, bars, failed, warn, missed];
+  const fail = use([]);
+  assert.deepStrictEqual(pick(fail), [none, 0, true, WARN, false]);
+  assert.deepStrictEqual([fail.cd, fail.paid, fail.free], [-1, true, true]);   // 「在寶可夢使出招式時」不看成不成功
+  assert.deepStrictEqual(pick(use(['burn', 'sleep', 'paralysis'])), [none, 0, true, WARN, false]);
+  assert.deepStrictEqual(pick(use(['toxic', 'toxic', 'poison'])), [all, 2, false, [], false]);
+  // 選的是中央，中毒的是左邊那隻：對它有效就算成功（推測）
+  assert.deepStrictEqual(pick(use(['poison', 'burn'])), [[DOWN, ZERO, ZERO], 2, false, [], false]);
+  // 沒命中是沒命中，不再寫招式失敗
+  assert.deepStrictEqual(pick(use(['toxic', 'toxic', 'poison'], true)), [none, 0, true, [], true]);
+  assert.deepStrictEqual(pick(use([], true)), [none, 0, true, [], true]);
+});
+
+t('招式失敗（failsUnless）：計量槽、次數照扣，不發動 onMiss，也不算「首次招式成功時」的首次；之後成功才發動', () => {
+  const mv = { id: 9, name: '測試', group: 'move', type: 'normal', cat: 'status', power: 0, acc: 100, gauge: 1, uses: 3, target: 'opp1', failsUnless: { k: 'targetStatusKind', kind: 'poison' }, failsLabel: '對手沒中毒',
+    onUse: [{ op: 'stat', who: 'self', stat: 'atk', n: 1 }], onMiss: [{ op: 'stat', who: 'self', stat: 'def', n: 1 }] };
+  const st = battle(testPair(mv, { passives: [
+    { name: '首次', triggers: [{ on: 'afterMove', requireHit: true, firstMoveUse: true, moveId: 9, do: [{ op: 'stat', who: 'self', stat: 'spa', n: 1 }] }] },
+    { name: '每次', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 1 }, { op: 'stat', who: 'hitTargets', stat: 'spd', n: -1 }] }] }] })), u = st.units[0];
+  st.gauge = 6;
+  const was = ['atk', 'def', 'spa', 'spe'].map(k => u.stages[k]);
+  const use = () => { const g = st.gauge, r = useMove(st, 9); return [...['atk', 'def', 'spa', 'spe'].map((k, i) => u.stages[k] - was[i]), u.uses[9], r.warn.includes('測試失敗（對手沒中毒）'), st.gauge < g, r.events.some(x => x.includes('對手特防'))]; };
+  assert.deepStrictEqual(use(), [0, 0, 0, 1, 1, true, true, false]);   // 沒有對象，不寫「對手特防-1」
+  inflict('toxic')(st);
+  assert.deepStrictEqual([use(), use()], [[1, 0, 1, 2, 2, false, true, true], [2, 0, 1, 3, 3, false, true, true]]);
+  // 對手都倒下了：沒有對象，不寫招式失敗
+  u.uses[9] = 0;
+  st.gauge = 6;
+  for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 0, ko: true });
+  assert.ok(!useMove(st, 9).warn.some(w => /失敗/.test(w)));
+});
+
+t('隨機異常狀態當作最有利時，failsUnless 照這一招有幾個效果算：超極巨異毒電場抽到中毒，奧利薇的毒液陷阱才不會失敗', () => {
+  // 毒液陷阱的三個效果都看中毒，算三次；只算一次的話，美極套裝赤紅（異裝）、小菊兒（合眾，超覺醒）的麻痺條件比較多
+  for (const mate of ['10000100000', '10106800000']) {
+    const st = squad([mate, '10011100000', '10263000000'], { sa: 5 });
+    st.cfg.randomAssume = 'best';
+    E.act(st, { slot: 1, kind: 'max', moveId: 7051, target: 'center' });
+    assert.deepStrictEqual(Object.keys(st.enemies.center.status), ['toxic'], mate);   // 奧利薇會把中毒變成劇毒
+    assert.deepStrictEqual(E.act(st, { slot: 2, kind: 'move', moveId: 599, target: 'center' }).warn, [], mate);
+  }
+});
+
+t('說明寫「則會失敗」的招式都有 failsUnless 和 failsLabel，沒寫的都沒有', () => {
+  const dir = path.join(__dirname, '..', 'data', 'pairs'), bad = [], got = [];
+  for (const f of require('fs').readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const p = require(path.join(dir, f));
+    for (const m of [...movesOf(p), ...(p.otherMax || []), p.followUpMove].filter(Boolean)) {
+      if (/則會失敗/.test(m.desc || '')) got.push(m.id);
+      if (/則會失敗/.test(m.desc || '') !== !!(m.failsUnless && m.failsLabel && m.cat === 'status')) bad.push(`${p.short} ${m.name}`);
+    }
+  }
+  assert.deepStrictEqual([bad, got], [[], [599]]);
+});
+
+t('青木（浴衣）沒有睡著時：同步招式封印，攻擊不讓對手睡眠、不提高能力，隊友也會陷入異常；陷入別的異常狀態也一樣。自己還是只會睡著', () => {
+  const ADAMAN = '10284400000', ID = '10304410000';
+  const run = (own, hitBy = 'freeze') => {   // own：把自己的異常狀態換成這一種（'' 是沒有），沒寫就照樣睡著；hitBy：對手的攻擊會讓自己陷入的
+    const st = squad([ID, ADAMAN], { grid: cellsOf(ID, '睡眠時攻擊時能力↑９') }), u = st.units[0];
+    st.cfg.randomAssume = 'best';
+    st.mech = { onUs: [{ name: '測試', from: 1, on: 'attack', fx: [{ status: hitBy }] }] };
+    if (own != null) ail(u, own);
+    const locked = !!whyLocked(st, 6193), raised = SEVEN.reduce((n, k) => n - u.stages[k], 0);
+    useMove(st, 317);
+    const got = [locked, !!st.enemies.center.status.sleep, raised + SEVEN.reduce((n, k) => n + u.stages[k], 0)];
+    E.act(st, { slot: 1, kind: 'trainer', moveId: 12844, target: 'center' });   // 剛石讓自己灼傷
+    E.act(st, { kind: 'foe', foe: 'center', slot: 0, move: { zh: '冰凍拳', cat: '物理', target: '單體', typeKey: 'ice', acc: null } });
+    return [...got, !!st.units[1].status.burn, Object.keys(u.status).join()];
+  };
+  assert.deepStrictEqual([run(), run(''), run('paralysis')], [[false, true, 1, false, 'sleep'], [true, false, 0, true, ''], [true, false, 0, true, 'paralysis']]);
+  assert.deepStrictEqual(['poison', 'toxic', 'burn', 'paralysis', 'freeze', 'sleep'].map(k => run('', k).pop()), ['', '', '', '', '', 'sleep']);
+  const st = squad([ID]);
+  ail(st.units[0], '');
+  assert.strictEqual(whyLocked(st, 6193), '尚未開放（自己陷入睡眠狀態時）');
+});
+
+t('觸發的 maxTimes：整場最多發動Ｎ次；「最多發揮Ｎ次」「對戰中僅會發揮１次」的說明都有對應的欄位', () => {
+  const mv = { id: 9, name: '測試', group: 'move', type: 'normal', cat: 'status', power: 0, acc: 0, gauge: 0, uses: 0, target: 'self' };
+  const st = battle(testPair(mv, { passives: [{ name: '兩次', triggers: [{ on: 'afterMove', maxTimes: 2, do: [{ op: 'stat', who: 'self', stat: 'spa', n: 1 }] }] }] }));
+  const from = st.units[0].stages.spa;
+  assert.deepStrictEqual([1, 2, 3, 4].map(() => { useMove(st, 9); return st.units[0].stages.spa - from; }), [1, 2, 2, 2]);
+  // 幾個觸發各自算次數；條件不成立的那幾次不算
+  const up = (stat, over) => ({ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat, n: 1 }], ...over });
+  const two = battle(testPair(mv, { passives: [{ name: '各自', triggers: [up('spa', { maxTimes: 2 }), up('spd', { maxTimes: 1, if: { k: 'enemyStatus', kind: 'poison' } })] }] })), own = two.units[0], was = [own.stages.spa, own.stages.spd];
+  const use = () => { useMove(two, 9); return `${own.stages.spa - was[0]},${own.stages.spd - was[1]}`; };
+  const seen = [use(), use()];
+  inflict('poison')(two);
+  assert.deepStrictEqual([...seen, use(), use()], ['1,0', '2,0', '2,1', '2,1']);
+  // 火夏（２０２６夏季）：隊友每倒下一對減 9 次，兩對都倒下剛好 2 次
+  const arezu = squad(['10312400000', '10090000000', '10250800000']), cuts = [];
+  for (const i of [1, 2]) { arezu.syncCd = 20; E.faintAllies(arezu, [i]); cuts.push(arezu.syncCd); }
+  assert.deepStrictEqual(cuts, [11, 11]);
+  const bad = [], num = s => Number(s.replace(/[０-９]/g, c => c.charCodeAt(0) - 0xFF10));
+  let most = 0, once = 0;
+  eachSkill((x, desc, triggers, who) => {
+    const n = desc.match(/在對戰中最多發揮([０-９]+)次/)?.[1];
+    if (n) { most++; if (!triggers.some(tr => tr.maxTimes === num(n))) bad.push(who); }
+    if (/在對戰中僅會發揮１次/.test(desc)) { once++; if (!triggers.some(tr => tr.first || tr.firstForTrigger || /^first/.test(tr.on))) bad.push(who); }
+  });
+  assert.deepStrictEqual([bad, most], [[], 1]);
+  assert.ok(once >= 20, String(once));
+});
+
+t('「自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時」開放、使出後封印（reseal）：使出後從 0 重新累計，那一次不算', () => {
+  const self = { group: 'move', type: 'normal', cat: 'status', power: 0, acc: 0, gauge: 0, uses: 0, target: 'self' };
+  const run = reseal => {
+    const pair = testPair({ ...self, id: 9, name: '測試', group: 'buddy', requires: { k: 'ownActions', n: 2, reseal }, requiresLabel: '２次' });
+    pair.moves.push({ ...self, id: 10, name: '練習' });
+    const st = battle(pair), open = () => !whyLocked(st, 9), log = [open()];
+    for (const id of [10, 10, 9, 10, 10]) { useMove(st, id); log.push(open()); }
+    return log;
+  };
+  assert.deepStrictEqual(run(true), [false, false, true, false, false, true]);
+  assert.deepStrictEqual(run(undefined), [false, false, true, true, true, true]);   // 沒寫 reseal 就一直開放
+  // 桄榔的Ｇ・終極衝擊：第 5 次行動後開放，使出後又封印（次數只有 1）
+  const palmer = squad(['10134000000']), why = () => whyLocked(palmer, 6028) || '', use = id => { palmer.gauge = 6; useMove(palmer, id); return why(); };
+  const got = [why(), ...[462, 462, 462, 462, 462, 6028].map(use)];
+  assert.deepStrictEqual(got.map(w => /尚未開放/.test(w)), [true, true, true, true, true, false, true], got.join('／'));
+});
+
+t('太晶形態才有的被動要太晶化才發動：小優（2025週年慶）攻擊後下次不消耗計量槽、丹瑜在隊友使出拍組招式後提高下次特殊增強', () => {
+  const run = (id, play, look) => [true, false].map(tera => {
+    const st = duo(id), u = st.units[0], was = look(u);
+    Object.assign(u, { tera });
+    play(st);
+    return look(u) - was;
+  });
+  assert.deepStrictEqual(run('10243410000', st => useMove(st, 780), u => +!!u.freeNext), [1, 0]);
+  assert.deepStrictEqual(run('10356000000', mateSync, u => u.upNext.spec || 0), [1, 0]);
+});
+
+t('石盤、被動的寫法：「招式成功時」要命中，「使用次數首次變成０時」用 firstDepleteMove，綁定一招的威力要寫那一招；太晶招式都要拍組太晶化', () => {
+  const bad = [], seen = { success: 0, deplete: 0, power: 0, tera: 0 };
+  eachSkill((x, desc, triggers, who) => {
+    for (const tr of triggers) {
+      // 說明裡另外有「使出招式時」「使出招式攻擊成功時」的不看：分不出這個觸發是哪一句
+      if (/招式成功時/.test(desc) && !/攻擊成功時|使出(變化|攻擊)?招式時/.test(desc) && /^afterMove/.test(tr.on)) { seen.success++; if (!tr.requireHit) bad.push(`${who}：沒有 requireHit`); }
+      if (/使用次數首次變成０時/.test(desc)) { seen.deplete++; if (tr.on !== 'firstDepleteMove' || !tr.moveId) bad.push(`${who}：${tr.on}`); }
+    }
+    if (x.isCell && x.moveId) for (const w of x.power || []) { seen.power++; if (w.moveId !== x.moveId) bad.push(`${who}：威力沒有寫是哪一招`); }
+  });
+  const dir = path.join(__dirname, '..', 'data', 'pairs');
+  for (const f of require('fs').readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {
+    const { short, teraMove: m } = require(path.join(dir, f));
+    if (m) { seen.tera++; if (m.requires?.k !== 'tera' || !m.requiresLabel) bad.push(`${short} ${m.name}`); }
+  }
+  assert.deepStrictEqual(bad, []);
+  assert.ok(seen.success > 1000 && seen.deplete >= 29 && seen.power >= 93 && seen.tera >= 22, JSON.stringify(seen));
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
