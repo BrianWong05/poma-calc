@@ -3949,13 +3949,68 @@ const fxLines = (st, move) => Object.fromEntries(E.calcDamage(st, st.units[0], m
 const fxAvg = (st, move) => E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).avg;
 const moveOf = (st, id) => st.units[0].moves.find(m => m.id === id);
 
-t('每個拍組的被動和超覺醒：沒有編碼效果的都要在 notes 寫原因', () => {
-  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs'), bare = [];
+// 每個會列在道館模擬器隊伍頁的被動：被動、超覺醒、形態換上的被動、專屬幸運技能，還有引擎共用的幸運技能
+function eachPassive(fn) {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
   for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
-    const pair = require(path.join(dir, f));
-    for (const p of [...pair.passives, pair.saPassive].filter(Boolean)) if (Object.keys(p).every(k => ['id', 'name', 'desc'].includes(k))) bare.push(`${pair.short} ${p.name}`);
+    const pair = require(path.join(dir, f)), forms = Object.values(pair.forms || {}).flatMap(form => Object.values(form.passives || {}));
+    for (const p of [...pair.passives, pair.saPassive, ...forms, ...(pair.luckyExclusive || [])].filter(Boolean)) fn(p, `${pair.short} ${p.name}`);
   }
+  for (const p of Object.values(E.LUCKY).filter(Boolean)) fn(p, `共用幸運技能 ${p.name}`);
+}
+
+t('每個被動：沒有編碼效果的都要寫原因（沒有計算寫 notCounted，已經編在別處寫 notes）', () => {
+  const bare = [];
+  eachPassive((p, at) => { if (Object.keys(p).every(k => ['id', 'key', 'name', 'desc'].includes(k))) bare.push(at); });
   assert.deepStrictEqual(bare, []);
+});
+
+// notCounted 是給玩家看的：隊伍頁只在有它的時候標「（部分未計入）」，並把它當成原因。notes 只給維護的人看（FORMAT.md）
+t('被動的 notCounted 和 notes 不能混用：沒有計算的部分只寫在 notCounted，寫成玩家看得懂的「效果：原因。」', () => {
+  const bad = [];
+  eachPassive((p, at) => {
+    if ('notCounted' in p && !/^([^：。]+：[^：。]+。)+$/.test(p.notCounted)) bad.push(`${at}：notCounted 不是「效果：原因。」：${p.notCounted}`);
+    if (/引擎|編碼|未模擬/.test(p.notCounted)) bad.push(`${at}：notCounted 有玩家看不懂的字：${p.notCounted}`);
+    if (/未編碼|未模擬|不模擬|沒有模擬|未計入|沒有計算|不計算/.test(p.notes)) bad.push(`${at}：notes 裡沒有計算的部分要改寫在 notCounted：${p.notes}`);
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
+t('被動的 notCounted：引擎沒有計算的效果，說明有寫的都要標，說明沒寫的不能標', () => {
+  // [notCounted 的字, 說明的句子, 有這個編碼就有算, 不是在講這個效果的句子]
+  const rules = [
+    [/減輕受到的傷害/, /(減輕|減少).*(受到|造成).*傷害|傷害(減輕＋|就減輕)/, null, /減輕(物理|特殊)傷害狀態|無視|反衝|灼傷/],
+    [/不會擊中要害/, /不會擊中.*要害/],
+    [/挺住/, /挺住/, null, /無視/],
+    [/下次傷害防禦/, /下次傷害防禦/],
+    [/附帶回復/, /附帶回復/],
+    [/回復ＨＰ/, /回復.*ＨＰ/, /"op":"healMaxHp"/],
+    [/屬性抵抗/, /提高.*屬性抵抗/, /"op":"resistance"/],
+    [/防禦和特防變成/, /防禦.*變成.*倍/],
+    [/減輕灼傷/, /減輕灼傷狀態所造成的傷害/],
+    [/不會受到(冰雹|沙暴|灼傷)/, /不會受到(冰雹|沙暴|灼傷).*傷害/],
+    [/不會產生傷害/, /不會產生傷害/],
+  ];
+  const bad = [], used = new Set();
+  eachPassive((p, at) => {
+    const fx = JSON.stringify(p.triggers || []), options = [...fx.matchAll(/"op":"note","text":"([^"]*)"/g)].map(m => m[1]);   // 隨機抽選的選項不在說明裡
+    const text = [...(p.desc || '').split('。'), ...options];
+    for (const [mark, says, counted, except] of rules) {
+      const need = text.some(x => says.test(x) && !except?.test(x)) && !counted?.test(fx), has = mark.test(p.notCounted || '');
+      if (need) used.add(mark);
+      if (need !== has) bad.push(`${at}：${need ? '沒有標' : '說明沒寫卻標了'} ${mark.source}`);
+    }
+  });
+  assert.deepStrictEqual(bad, []);
+  assert.strictEqual(used.size, rules.length);   // 每一條規則都真的有拍組用到
+});
+
+t('被動的 notCounted：全部都有計算的不標，道館對手沒有的效果也不標', () => {
+  const find = (id, name) => require('../data/pairs/' + id).passives.find(p => p.name === name);
+  const silver = find('10133900000', '破壞的本能'), olivia = find('10263000000', '寶可夢對中毒中的對手使出變化招式時能力下降效果３倍');
+  assert.deepStrictEqual([silver, olivia].map(p => [!!p.notes, p.notCounted]), [[true, undefined], [true, undefined]]);   // 註記是資料來源和編碼說明
+  // 「傷害貫通攻擊」的無視避免要害的被動、無視挺住：每一期已知的對手都沒有這兩種。哪一期有了，就要編進引擎或標 notCounted
+  for (const gym of require('../data/gym-events').events) assert.doesNotMatch(JSON.stringify(gym.leaders), /不會擊中[^"。]*要害|挺住/, gym.label);
 });
 
 t('弗拉達利：惡屬性威力 +50%；超覺醒讓全隊飛行、惡屬性招式 +20%、拍組倒數 −2', () => {

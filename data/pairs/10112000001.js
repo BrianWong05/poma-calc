@@ -243,7 +243,7 @@
         "sureHit": true,
         "targetsAllScope": "moveAndSync",
         "alwaysCritScope": "moveAndSync",
-        "notes": "子技能：必中化 13030101（sureHit）、寶可夢招式及拍組招式全體化 23012101（原本打單體的招式和拍組招式改打對手全體，威力不分攤；targetsAllScope: moveAndSync）、寶可夢招式及拍組招式擊中要害化 18051501（alwaysCritScope: moveAndSync）。「除了特定情況之外」的例外不模擬。"
+        "notes": "子技能：必中化 13030101（sureHit）、寶可夢招式及拍組招式全體化 23012101（原本打單體的招式和拍組招式改打對手全體，威力不分攤；targetsAllScope: moveAndSync）、寶可夢招式及拍組招式擊中要害化 18051501（alwaysCritScope: moveAndSync）。「除了特定情況之外」的例外說明沒有寫，當作沒有例外。"
       },
       {
         "id": 18093304,

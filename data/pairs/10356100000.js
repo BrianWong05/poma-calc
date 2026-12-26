@@ -230,7 +230,7 @@
             "sec": 30
           }
         ],
-        "notes": "我方受傷減輕尚未模擬。",
+        "notCounted": "減輕受到的傷害：不計算我方受到的傷害。",
         "power": [
           {
             "scope": "moveAndSync",

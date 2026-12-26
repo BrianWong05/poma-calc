@@ -240,7 +240,8 @@
         "desc": "對手的攻擊不會擊中要害。當使出對象為自己或１隻寶可夢的寶可夢攻擊招式成功時，該攻擊對象會變成全體。拍組招式的攻擊對象會變成全體。受到此被動技能效果影響的招式或拍組招式的攻擊，即使對象為複數，威力與追加效果的成功率也不會降低。除了特定情況之外，只要寶可夢招式或拍組招式的攻擊命中就必定會擊中要害。",
         "targetsAllScope": "moveAndSync",
         "alwaysCritScope": "moveAndSync",
-        "notes": "「對手的攻擊不會擊中要害」只影響我方受到的傷害，未編碼。「寶可夢攻擊招式及拍組招式全體化」（威力不分攤）與「必定擊中要害」以 targetsAllScope、alwaysCritScope 的 moveAndSync 編碼；「除了特定情況之外」的例外不模擬。PassiveSkillChild：21010101、23012101、18051501。"
+        "notCounted": "對手的攻擊不會擊中要害：不計算我方受到的傷害。",
+        "notes": "「寶可夢攻擊招式及拍組招式全體化」（威力不分攤）與「必定擊中要害」以 targetsAllScope、alwaysCritScope 的 moveAndSync 編碼；「除了特定情況之外」的例外說明沒有寫，當作沒有例外。PassiveSkillChild：21010101、23012101、18051501。"
       },
       {
         "id": 18045906,

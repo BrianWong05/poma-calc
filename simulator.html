@@ -525,7 +525,7 @@ function slotCard(slot, i) {
   if (u) {
     const st = k => Math.floor(E.survivorStat(u, k, u.base[k] + u.flat[k]));
     card.append(h('div', { class: 'statline' }, ['hp', 'atk', 'spa', 'spe'].map(k => h('span', null, { hp: 'HP', atk: '攻擊', spa: '特攻', spe: '速度' }[k], ' ', h('b', null, st(k)))))) ;
-    card.append(h('div', { class: 'plist' }, u.passives.filter(p => !p.fromGrid).map(p => h('div', { title: p.desc || '' }, h('b', null, p.name), p.notes ? h('span', { class: 'muted' }, '（部分未計入）') : null))));
+    card.append(h('div', { class: 'plist' }, u.passives.filter(p => !p.fromGrid).map(p => h('div', { title: p.desc || '' }, h('b', null, p.name), p.notCounted ? h('span', { class: 'muted', title: p.notCounted }, '（部分未計入）') : null))));
   }
   return card;
 }
