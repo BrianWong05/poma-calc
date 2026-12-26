@@ -266,6 +266,30 @@ t('鬥陣照地區分開：同類不同地區同時存在、倍率相乘，不�
   assert.strictEqual(one({ field: { circles: [{ region: '火星', cat: 'phys', level: 3 }, { region: '卡洛斯', cat: 'x', level: 3 }] } }).total, base.total);
 });
 
+t('換拍組時同步開場與出招前的鬥陣拍組數，移除後最低為 1 對', () => {
+  const field = { circles: [{ region: '卡洛斯', cat: 'phys', level: 1 }] };
+  const action = { slot: 1, key: CROSS, field: { circles: [{ region: '卡洛斯', cat: 'spec', level: 1 }] } };
+  const plan = ctx({ field, actions: [action, { slot: 2 }] });
+  const extra = require('../data/pairs/10003000008');
+  plan.pairs = { ...PAIRS, [extra.id]: extra };
+  plan.team[0] = { pairId: extra.id };
+  M.run({ ...plan, refreshCircles: true });
+  assert.strictEqual(field.circles[0].level, 2);
+  assert.strictEqual(action.field.circles[0].level, 2);
+  assert.strictEqual(plan.actions[1].field, undefined);
+  plan.actions.unshift({ slot: 0, key: 'faint' });
+  M.run({ ...plan, refreshCircles: true });
+  assert.strictEqual(field.circles[0].level, 2);
+  assert.strictEqual(action.field.circles[0].level, 1);
+  plan.allies = [{ ko: true }];
+  M.run({ ...plan, refreshCircles: true });
+  assert.strictEqual(field.circles[0].level, 1);
+  plan.team[0] = plan.team[2] = null;
+  M.run({ ...plan, refreshCircles: true });
+  assert.strictEqual(field.circles[0].level, 1);
+  assert.strictEqual(action.field.circles[0].level, 1);
+});
+
 t('行動放出同地區同類的鬥陣時取代手動設定的，等級照隊伍裡這個地區的拍組數', () => {
   const r = M.run(ctx({ field: { circles: [{ region: '伽勒爾', cat: 'phys', level: 3 }] }, actions: [{ slot: 1, key: 'm8221' }] }));
   const c = r.final.field.circles;
