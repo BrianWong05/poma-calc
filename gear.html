@@ -555,7 +555,6 @@ function fieldCard(R) {
     g.classList.add('field-picker');
     return g;
   };
-  const zoneZh = v => (v === 'none' ? '無' : `${v.endsWith('+ex') ? 'ＥＸ' : ''}${E.TYPE_ZH[v.replace('+ex', '')]}領域`);
   // 領域只列隊伍會打的屬性（和傷害計算一樣），加上現在設的、開場的那一個
   const zones = ['none', ...R.profile.types.filter(t => GM.ZONE_TYPES.includes(t)).flatMap(t => [t, t + '+ex'])];
   for (const z of [b.zone, f.zone]) if (!zones.includes(z)) zones.push(z);
@@ -577,7 +576,7 @@ function fieldCard(R) {
   return h('section', { class: 'sec', 'aria-labelledby': 'h-field' },
     h('div', { class: 'sec-h' }, h('h2', { id: 'h-field' }, '場上')),
     h('div', { class: 'strip card' },
-      picker('weather', '天氣', Object.entries(M.WEATHER)), picker('terrain', '場地', Object.entries(M.TERRAIN)), picker('zone', '領域', zones.map(z => [z, zoneZh(z)])),
+      picker('weather', '天氣', Object.entries(M.WEATHER)), picker('terrain', '場地', Object.entries(M.TERRAIN)), picker('zone', '領域', zones.map(z => [z, M.ZONE[z]])),
       h('div', { class: 'circles' },
         h('p', { class: 'circles-h' }, '鬥陣', o.circles ? h('small', null, `開場是 ${baseText}`) : null),
         cur.length ? h('ul', { class: 'cl' }, cur.map((c, i) => h('li', { class: 'crow' },

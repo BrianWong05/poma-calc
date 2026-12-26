@@ -14,7 +14,10 @@
   // ───────────────────────── 常數 ─────────────────────────
   const TYPE_KEYS = [null, 'normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
   const TYPE_ZH = { normal: '一般', fire: '火', water: '水', electric: '電', grass: '草', ice: '冰', fighting: '格鬥', poison: '毒', ground: '地面', flying: '飛行', psychic: '超能力', bug: '蟲', rock: '岩石', ghost: '幽靈', dragon: '龍', dark: '惡', steel: '鋼', fairy: '妖精', stellar: '星晶' };
-  const TERRAIN_ZH = { electric: '電氣場地', grass: '青草場地', psychic: '精神場地' };   // 場地的名稱不是屬性名加「場地」
+  // 場上的天氣（key）、場地和領域（type）在遊戲裡的名稱；場地、領域的不是屬性名加「場地」「領域」
+  const ZONE_ZH = { normal: '淨空領域', ice: '冰柱領域', fighting: '拳頭領域', poison: '劇毒領域', ground: '大地領域', flying: '藍天領域', bug: '玉蟲領域', rock: '岩石領域', ghost: '妖怪領域', dragon: '龍之領域', dark: '惡顏領域', steel: '鋼鐵領域', fairy: '妖精領域' };
+  const FIELD_ZH = { sunny: '晴天', rain: '下雨', sandstorm: '沙暴', hail: '冰雹', electric: '電氣場地', grass: '青草場地', psychic: '精神場地', ...ZONE_ZH };
+  const fieldName = f => (f.ex ? 'ＥＸ' : '') + FIELD_ZH[f.key || f.type];
   const STAGE_MULT = [0.55, 0.58, 0.62, 0.66, 0.71, 0.80, 1, 1.25, 1.40, 1.50, 1.60, 1.70, 1.80];
   const SPEED_MULT = [0.38, 0.41, 0.45, 0.50, 0.55, 0.66, 1, 1.5, 1.8, 2.0, 2.2, 2.4, 2.6];
   const ROLLS = [0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1.00];
@@ -981,7 +984,7 @@
       : ef.op === 'upNext' ? `${WHO_ZH[ef.who] || ''}下次${UP_ZH[ef.cat]}招式威力增強+${ef.n}`
         : ef.op === 'critNext' ? `${WHO_ZH[ef.who] || ''}下次必中要害`
         : ef.op === 'status' ? `對手${STATUS_ZH[ef.kind]}`
-          : ef.op === 'zone' ? `${TYPE_ZH[ef.type]}領域`
+          : ef.op === 'zone' ? fieldName(ef)
             : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
               : ef.op === 'freeNext' ? '下次計量槽消耗０'
                 : ef.op === 'seNext' ? `${WHO_ZH[ef.who] || ''}下次效果絕佳威力提升`
@@ -1376,7 +1379,7 @@
         case 'terrain': {
           const until = state.t + state.cfg.fieldSec + fieldExt(state, 'terrain', ef.type);
           const message = setWeatherOrTerrain(state, 'terrain', { type: ef.type, ex: !!ef.ex, until });
-          note(state, src + (message || (ef.ex ? 'ＥＸ' : '') + TERRAIN_ZH[ef.type]));
+          note(state, src + (message || fieldName(ef)));
           fx('field');
           if (state.field.terrain?.type === ef.type) {
             const fieldCtx = { ...ctx, actor, fieldKey: ef.type };
@@ -1388,7 +1391,7 @@
         case 'weather': {
           if (state.field.weather && state.field.weather.permanent && state.field.weather.byEnemy) note(state, `${src}蓋掉對手的永久晴天（推測可行，改成一般持續時間）`);
           const message = setWeatherOrTerrain(state, 'weather', { key: ef.key, ex: !!ef.ex, until: state.t + state.cfg.fieldSec + fieldExt(state, 'weather', ef.key) });
-          if (message) note(state, src + message);
+          note(state, src + (message || fieldName(ef)));
           if (state.field.weather?.key === ef.key) {
             const fieldCtx = { ...ctx, actor, fieldKey: ef.key };
             fire(state, actor, 'selfSetWeather', fieldCtx);
@@ -1476,7 +1479,10 @@
             if (key === 'oppPhysDR' || key === 'oppSpecDR') {
               if (state.field[key]) note(state, `${src}解除對手場地的減輕${key === 'oppPhysDR' ? '物理' : '特殊'}傷害狀態`);
               state.field[key] = false;
-            } else state.field[key] = null;
+            } else {
+              if (key !== 'hazard' && state.field[key]) note(state, `${src}${fieldName(state.field[key])}解除了`);
+              state.field[key] = null;
+            }
           }
           break;
         // 對手場地的傷害場地（隱形岩等）：只記種類，持續傷害和持續時間不模擬
@@ -2042,7 +2048,8 @@
       if (kind !== 'trainer') mul(1 + 0.5 * state.syncBuff, `氣魄 ${state.syncBuff}`);
       // 天氣／場地／領域
       const f = state.field;
-      if (f.zone && f.zone.type === fieldType) mul(f.zone.ex ? 3 : 1.5, `${f.zone.ex ? 'ＥＸ' : ''}${TYPE_ZH[f.zone.type]}領域`);
+      // 遊戲沒有的領域（火、水、電、草、超能力）只有模擬器的「傷害試算」會加：照屬性寫，不要和場地混在一起
+      if (f.zone && f.zone.type === fieldType) mul(f.zone.ex ? 3 : 1.5, (f.zone.ex ? 'ＥＸ' : '') + (ZONE_ZH[f.zone.type] || TYPE_ZH[f.zone.type] + '領域'));
       if (f.weather && ((f.weather.key === 'sunny' && type === 'fire') || (f.weather.key === 'rain' && type === 'water'))) mul(f.weather.ex ? 3 : 1.5, '天氣');
       if (f.terrain && f.terrain.type === type) mul(f.terrain.ex ? 3 : 1.5, '場地');
       // 鬥陣（招式和拍組招式，不含極巨化招式）
@@ -3016,7 +3023,7 @@
         out.push(`對手全體${STAT_ZH[fx.stat]}+${fx.n}`);
       } else if (fx.who === 'field') {
         const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec + fieldExt(state, 'terrain', fx.terrain), byEnemy: true });
-        out.push(message || TERRAIN_ZH[fx.terrain]);
+        out.push(message || FIELD_ZH[fx.terrain]);
       } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(r); }
     }
     const round = state.setup.round;
@@ -3187,7 +3194,7 @@
     }
     for (const k of ['zone', 'weather', 'terrain']) {
       if (f[k] && f[k].until != null && !f[k].permanent && state.t >= f[k].until) {
-        note(state, `${k === 'zone' ? (f[k].ex ? 'ＥＸ' : '') + TYPE_ZH[f[k].type] + '領域' : '天氣／場地'}結束了`);
+        note(state, `${fieldName(f[k])}結束了`);
         f[k] = null;
       }
     }
@@ -3202,12 +3209,12 @@
         return;
       }
       cur.until += 30;
-      note(state, `${src}ＥＸ${TYPE_ZH[type]}領域延長 30 秒`);
+      note(state, `${src}${fieldName(cur)}延長 30 秒`);
     } else if (!bonus && cur && cur.type === type && cur.ex === ex && cur.until > state.t + duration) {
-      note(state, `${src}${TYPE_ZH[type]}領域保留較長的剩餘時間`);
+      note(state, `${src}${fieldName(cur)}保留較長的剩餘時間`);
     } else {
       state.field.zone = { type, ex, until: state.t + duration };
-      note(state, `${src}${ex ? 'ＥＸ' : ''}${TYPE_ZH[type]}領域（${bonus ? '延長 ' + bonus + ' 秒' : secText(duration)}）`);
+      note(state, `${src}${fieldName(state.field.zone)}（${bonus ? '延長 ' + bonus + ' 秒' : secText(duration)}）`);
     }
     fireZoneTriggers(state, actor, type);
   }
@@ -3223,7 +3230,7 @@
     if (type === 'fire' || type === 'water') {
       const key = type === 'fire' ? 'sunny' : 'rain';
       const message = setWeatherOrTerrain(state, 'weather', { key, ex: false, until: state.t + cfg.fieldSec + bonus + fieldExt(state, 'weather', key) });
-      note(state, src + (message || (key === 'sunny' ? '晴天' : '下雨')));
+      note(state, src + (message || FIELD_ZH[key]));
       if (state.field.weather?.key === key) {
         const ctx = { actor: u, fieldKey: key };
         fire(state, u, 'selfSetWeather', ctx);
@@ -3231,7 +3238,7 @@
       }
     } else if (type === 'electric' || type === 'grass' || type === 'psychic') {
       const message = setWeatherOrTerrain(state, 'terrain', { type, ex: false, until: state.t + cfg.fieldSec + bonus + fieldExt(state, 'terrain', type) });
-      note(state, src + (message || TERRAIN_ZH[type]));
+      note(state, src + (message || FIELD_ZH[type]));
       if (state.field.terrain?.type === type) {
         const ctx = { actor: u, fieldKey: type };
         fire(state, u, 'selfSetTerrain', ctx);
@@ -3299,7 +3306,7 @@
   }
 
   return {
-    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
+    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, fieldName, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
