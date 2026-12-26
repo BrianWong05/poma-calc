@@ -377,6 +377,10 @@ button.hex:focus-visible::before { inset: 4px; }
 .actor-boost { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs); font-size: var(--text-sm); }
 .actor-boost + .actor-boost { border-top: 1px solid var(--color-rule); }
 .actor-boost > .type-label { margin-right: auto; }
+.actor-flag { position: relative; isolation: isolate; }
+.actor-flag .chk::before { content: ""; position: absolute; inset: 0; }
+.actor-flag .btn, .actor-flag input { position: relative; z-index: 1; }
+.actor-flag:hover { background: var(--color-fill); }
 .actor-boost .stp { width: min(100%, 14rem); }
 .actor-boost select.inp { border-radius: 0; border-block: 0; text-align: center; font-size: var(--text-sm); }
 .actor-status { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); align-items: start; }
@@ -1954,7 +1958,7 @@ function actionBoosts(a, before, idx) {
 }
 
 function actorFlag(fk, label, icon, base, fixed, set) {
-  return h('div', { class: 'actor-boost' },
+  return h('div', { class: 'actor-boost actor-flag' },
     h('span', { class: 'type-label stage-label' }, statusIcon(icon), label),
     fixed != null && h('button', { type: 'button', class: 'btn', 'aria-label': label + '・恢復沿用',
       onclick: () => { set(null); focusNext = fk; render(); } }, '↺', h('span', null, `沿用${base ? '有' : '無'}`)),
