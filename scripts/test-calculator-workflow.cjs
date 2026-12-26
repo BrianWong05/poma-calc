@@ -92,7 +92,11 @@ const { pathToFileURL } = require('node:url');
       // 只在抽取亂數時比較種子，切回最低仍保留種子供下次重播。
       const comparesSeed = () => p.evaluate(() => settingRows(runPlan(S), editingPlan()).some(r => r.label.endsWith('整體亂數種子')));
       const damageMode = p.getByLabel('傷害亂數', { exact: true });
-      await damageMode.selectOption('roll');
+      await damageMode.click();
+      const current = p.locator('select:open option:checked, .select-menu:popover-open [aria-pressed="true"]');
+      assert.ok(await current.evaluate(el => getComputedStyle(el, '::after').content.includes('✓')));
+      await p.keyboard.press('ArrowDown');
+      await p.keyboard.press('Enter');
       assert.equal(await comparesSeed(), true);
       await damageMode.selectOption('min');
       assert.equal(await comparesSeed(), false);
