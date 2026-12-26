@@ -443,10 +443,9 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .actor-grid .sel::before { content: attr(data-level); position: absolute; inset: 0; display: grid; place-items: center; color: var(--tone,var(--color-muted)); font-weight: 600; pointer-events: none; }
 .actor-grid select.inp { color: transparent; border-radius: 8px; min-height: 2rem; }
 .actor-grid option { color: var(--color-ink); }
-.actor-grid .up, .actor-grid .fixed { --tone: var(--color-accent); }
-.actor-grid .down { --tone: var(--color-warn); }
+.actor-grid :is(.changed,.fixed) { --tone: var(--color-accent); }
 .actor-grid .fixed select { border-color: var(--tone); }
-.actor-grid :is(.up,.down) select { background: color-mix(in oklab,var(--tone) 12%,var(--color-card)); }
+.actor-grid .changed select { background: color-mix(in oklab,var(--tone) 12%,var(--color-card)); }
 .actor-pane small { color: var(--color-muted); }
 .actor-boost { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs); font-size: var(--text-sm); }
 .actor-boost + .actor-boost { border-top: 1px solid var(--color-rule); }
@@ -533,11 +532,10 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .foe-matrix .assigned .action-trigger { border-color: var(--color-accent); color: var(--color-accent); }
 .matrix-label .action-trigger { border: 0; background: transparent; color: var(--color-accent); }
 .foe-matrix td { --tone: var(--color-muted); }
-.foe-matrix .lower { --tone: var(--color-warn); }
-.foe-matrix :is(.raise,.fixed) { --tone: var(--color-accent); }
+.foe-matrix td:is(.changed,.fixed) { --tone: var(--color-warn); }
 .foe-matrix td select.inp { padding: 0; border-radius: 8px; background: var(--color-card); color: transparent; }
 .foe-matrix td option { color: var(--color-ink); }
-.foe-matrix td:is(.lower,.raise,.fixed) select { background: color-mix(in oklab, var(--tone) 12%, var(--color-card)); }
+.foe-matrix td:is(.changed,.fixed) select { background: color-mix(in oklab, var(--tone) 12%, var(--color-card)); }
 .foe-matrix td.fixed select { border-color: var(--tone); }
 .foe-matrix [data-level]::before { content: attr(data-level); position: absolute; inset: 0; display: grid; place-items: center; color: var(--tone); pointer-events: none; font-weight: 600; }
 .foe-matrix > .sel { width: fit-content; margin: 4px auto 0; }
@@ -668,8 +666,8 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .stage-summary .ignored { color: var(--color-muted); }
 .stage-summary .field { color: var(--color-ink); }
 .stage-summary > span:has(> .status-icon) { display: inline-flex; align-items: center; gap: var(--space-3xs); white-space: nowrap; }
-.up { color: var(--color-accent); }
-.down { color: var(--color-warn); }
+.stage-summary .ally { color: var(--color-accent); }
+.stage-summary .foe { color: var(--color-warn); }
 .grip { display: grid; place-items: center; width: 2rem; min-height: var(--ctl-h); font-size: 1.4rem; color: var(--color-muted); cursor: grab; touch-action: none; user-select: none; }
 .sorting { opacity: .55; }
 .sorting .grip { cursor: grabbing; }
@@ -2211,24 +2209,25 @@ function stageSummary(stages) {
   if (!stages) return null;
   const chips = fieldLabels(stages.field, true).map(t => h('span', { class: 'field' }, t));
   // why：要害或招式效果讓公式沒算這個階段，照列但改成灰色並註明
-  function add(who, label, n, why, icon) {
+  function add(target, label, n, why, icon) {
     if (!n) return;
     // 爆擊、異常、妨害等狀態沒有階段
     const change = n === true ? '' : (n < 0 ? ' ↓' : ' ↑') + Math.abs(n) + (why ? ` ${why}不計` : '');
-    const cls = why ? 'ignored' : n === true || n < 0 ? 'down' : 'up';
+    const who = target === 'ally' ? '我方' : target === 'all' ? '對手全體' : POS_ZH[target];
+    const cls = why ? 'ignored' : target === 'ally' ? 'ally' : 'foe';
     chips.push(h('span', { class: cls }, who + ' ', icon?.(), label + change));
   }
-  for (const [key, label] of Object.entries(stageLabels)) add('我方', label, stages.actor[key], stages.ignored.actor[key], () => stageIcon(key, stages.actor[key]));
+  for (const [key, label] of Object.entries(stageLabels)) add('ally', label, stages.actor[key], stages.ignored.actor[key], () => stageIcon(key, stages.actor[key]));
   for (const [key, label] of Object.entries(BOOST_LABEL)) {
-    add('我方', label.replace('↑', ''), stages.actor.upNext[key], null, () => statusIcon(BOOST_ICONS[key]));
+    add('ally', label.replace('↑', ''), stages.actor.upNext[key], null, () => statusIcon(BOOST_ICONS[key]));
   }
-  if (stages.actor.seNext) chips.push(h('span', { class: 'up' }, '我方 ', statusIcon('seNext'), '下次效果絕佳威力提升'));
-  add('我方', '氣魄', stages.actor.syncBuff, null, () => statusIcon('sync-move'));
+  add('ally', '下次效果絕佳威力提升', stages.actor.seNext, null, () => statusIcon('seNext'));
+  add('ally', '氣魄', stages.actor.syncBuff, null, () => statusIcon('sync-move'));
   const conditions = list => list.map(k => {
     const icon = E.STATUS_ZH[k] ? k : STATE_ICONS[k];
     return { label: E.STATUS_ZH[k] || E.OTHER_STATES[k], n: true, icon: icon ? () => statusIcon(icon) : null };
   });
-  for (const { label, n, icon } of conditions(stages.actor.status)) add('我方', label, n, null, icon);
+  for (const { label, n, icon } of conditions(stages.actor.status)) add('ally', label, n, null, icon);
   const foes = POS.filter(p => stages.foes[p]);
   const lines = foes.flatMap(p => [
     ...Object.entries(stageLabels).map(([key, label]) => ({ p, label, n: stages.foes[p][key], why: stages.ignored.foes[p]?.[key],
@@ -2243,9 +2242,9 @@ function stageSummary(stages) {
     if (!n) continue;
     const all = foes.length > 1 && lines.filter(x => x.label === label && x.n === n && x.why === why).length === foes.length;
     if (!all) individual.push(line);
-    else if (p === foes[0]) add('對手全體', label, n, why, icon);
+    else if (p === foes[0]) add('all', label, n, why, icon);
   }
-  for (const { p, label, n, why, icon } of individual) add(POS_ZH[p], label, n, why, icon);
+  for (const { p, label, n, why, icon } of individual) add(p, label, n, why, icon);
   return chips.length ? h('div', { class: 'stage-summary' }, '出招前', chips) : null;
 }
 
@@ -2285,7 +2284,7 @@ function actionActorStatus(s, idx) {
         const control = sel(`${prefix}:${key}`, `${name}・${label}`, fixed ?? 'inherit',
           [['inherit', `沿用（${sgn(base)}）`], ...choices], v => setOverride(key, v === 'inherit' ? null : Number(v)));
         control.dataset.level = sgn(value);
-        if (fixed != null) control.classList.add(value > 0 ? 'up' : value < 0 ? 'down' : 'fixed');
+        if (fixed != null) control.classList.add(value === 0 ? 'fixed' : 'changed');
         return statField(label, statusIcon(key + (value < 0 ? '-lower' : '-raise')), control);
       })),
       h('small', null, '灰字為沿用，外框為指定 0'),
@@ -2460,7 +2459,7 @@ function foeMatrix(R, s, idx, shown, filter, resistance) {
           [['inherit', `沿用（${sgn(base)}）`], ...stageOptions(...ranges[i])], v => set(p, v));
         control.dataset.level = sgn(value);
         control.title = (fixed == null ? '沿用 ' : '指定 ') + sgn(value);
-        return h('td', { class: fixed == null ? '' : value < 0 ? 'lower' : value > 0 ? 'raise' : 'fixed' }, control);
+        return h('td', { class: fixed == null ? '' : value === 0 ? 'fixed' : 'changed' }, control);
       }));
   }
   return h('div', { class: 'foe-matrix' },
