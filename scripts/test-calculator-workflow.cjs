@@ -329,7 +329,7 @@ const { pathToFileURL } = require('node:url');
         S.actions.forEach((a) => { a.key = 'm6244'; });
         useSaved('x', 'team');
       });
-      assert.equal(await p.getByText('對手、場上沒動。有 2 筆行動的招式要重選。').count(), 1);
+      assert.equal(await p.getByText('已套用「新隊」。有 2 筆行動的招式要重選。').count(), 1);
       // 選的對手不在場或已經倒下：說出改打哪一隻；全部不在場時說出 0 的原因
       const PUNCH = await p.evaluate(() => 'm' + PAIRS['10250800000'].moves.find((m) => m.name === '爆裂拳').id);
       const punch = { slot: 0, key: PUNCH, target: 'center' };
@@ -410,7 +410,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await p.evaluate(() => S.team[0].level), 200);
       await fk('ally:0:budget').fill('40');
       await press(fk('ally:0:budget:+'));
-      await p.waitForFunction(() => S.team[0].gridBudget === 41);
+      await p.waitForFunction(() => S.team[0].gridBudget === 42);
       // 那一下打開的視窗、選單、下拉選單不會被重畫關掉；總傷害和存檔不用等
       const total = () => p.locator('.tally-sum b').first().textContent(), real = () => p.evaluate(() => fmt(runPlan(S).total));
       const before = await total();

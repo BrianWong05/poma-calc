@@ -781,11 +781,11 @@ test('stored captions that disagree about a bar do not help the reader',async()=
 test('the page and the offline page load the reader in a working order',()=>{
   const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
   const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'gear-scan.html'),'utf8');
-  const files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(file=>!/gear-rec-(runtime|model)|gear-scan-ui/.test(file));
+  const files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(file=>!/gear-rec-(runtime|model)|gear-scan-ui|dropdown/.test(file));
   const page=vm.createContext({window:{}});
   vm.runInContext(files.map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n'),page);
   assert.deepEqual(vm.runInContext('[typeof GearDraw.rank,typeof createGearPipeline]',page).join(),'function,function');
   assert.match(fs.readFileSync(path.join(root,'gear-scan-ui.js'),'utf8'),/createGearPipeline\(\{[^}]*GearDraw/);
   const offline=require('node:child_process').execFileSync('node',[path.join(root,'scripts/build-gear-scan.cjs')],{maxBuffer:1e8,encoding:'utf8'});
-  assert.ok(!offline.includes('<script src='));
+  assert.ok(!/<script src=|<link rel="stylesheet"/.test(offline));
 });

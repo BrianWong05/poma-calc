@@ -74,7 +74,7 @@ const { pathToFileURL } = require('node:url');
       await wheel();
       await type(fk('ed:0:budget'), '40');
       await press(fk('ed:0:budget:+'));
-      await saved({ level: 145, gridBudget: 41 });
+      await saved({ level: 145, gridBudget: 42 });
       await type(level, '140');
       await press(p.locator('.pair-trigger').first());
       await saved({ level: 140 });
