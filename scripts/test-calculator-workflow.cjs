@@ -127,7 +127,7 @@ const { pathToFileURL } = require('node:url');
       // 傷害挑戰的規則和聲援（開場、逐筆）也是
       assert.deepEqual(await p.evaluate(() => {
         const a = S.actions[0], { mode, challenge } = S, { field } = a;
-        a.field = { challengeCheer: true };
+        a.field = { challengeCheer: false };
         Object.assign(S, { mode: 'challenge', challenge: { ...challenge, seRule: true, cheer: true } });
         const labels = settingRows(runPlan(S), editingPlan()).map((r) => r.label);
         Object.assign(S, { mode, challenge });
@@ -151,7 +151,7 @@ const { pathToFileURL } = require('node:url');
         S.field = { ...field, weather: 'rain+ex', terrain: 'electric', zone: 'poison+ex', ...on('gaugeAccel physDR specDR oppPhysDR oppSpecDR oppSyncBuff oppNoRaise'), circles };
         S.foes = { ...foes, center: { ailment: 'poison', ...on('brkPhys brkSpec confusion flinch trap restrained noEvade'), rebuff: { poison: -1 } } };
         S.allies = [{ ailment: 'sleep', upPhys: 3, upSpec: 2, upSync: 1 }, ...allies.slice(1)];
-        Object.assign(a, { field: { weather: 'hail', terrain: 'grass+ex', zone: 'fighting', circles: circles.slice(0, 1) }, actor: { ailment: 'toxic' }, boosts: { phys: 3, spec: 2, sync: 1, seNext: true, critNext: true }, foes: { left: { ailment: 'freeze' } }, all: true, foeMoveType: 'fire' });
+        Object.assign(a, { field: { weather: 'hail', terrain: 'grass+ex', zone: 'fighting', circles: circles.slice(0, 1) }, actor: { ailment: 'toxic' }, boosts: { phys: 3, spec: 2, sync: 1, seNext: true, critNext: true }, foes: { left: { ailment: 'freeze' } } });
         const rows = settingRows(runPlan(S), editingPlan()).filter((r) => /^(場地效果|對手|我方開場|行動・第 1 筆)・/.test(r.label));
         Object.assign(S, { field, foes, allies });
         for (const k of Object.keys(a)) delete a[k];
@@ -163,7 +163,7 @@ const { pathToFileURL } = require('node:url');
         ...['抵抗・毒：-1', '異常狀態：中毒', '物理爆擊狀態：是', '特殊爆擊狀態：是', '混亂：是', '畏縮：是', '束縛：是', '禁止替換：是', '無法閃避：是'].map((x) => '對手・中央・' + x),
         ...['異常狀態：睡眠', '下次物理招式↑：3', '下次特殊招式↑：2', '下次拍組招式↑：1'].map((x) => '我方開場・左・' + x),
         ...['場地效果・天氣：冰雹', '場地效果・場地：EX 青草場地', '場地效果・領域：拳頭領域', '場地效果・鬥陣・第 1 個・地區：伽勒爾', '場地效果・鬥陣・第 1 個・類別：物理', '場地效果・鬥陣・第 1 個・等級：2', '行動者・異常狀態：劇毒',
-          '下次增強・下次物理招式↑：3', '下次增強・下次特殊招式↑：2', '下次增強・下次拍組招式↑：1', '下次增強・下次效果絕佳威力提升：是', '下次增強・下次必中要害：是', '對手・左・異常狀態：冰凍', '打我方全體：是', '招式屬性：火'].map((x) => '行動・第 1 筆・' + x),
+          '下次增強・下次物理招式↑：3', '下次增強・下次特殊招式↑：2', '下次增強・下次拍組招式↑：1', '下次增強・下次效果絕佳威力提升：是', '下次增強・下次必中要害：是', '對手・左・異常狀態：冰凍'].map((x) => '行動・第 1 筆・' + x),
       ]);
       // 計算、對戰、我方也是：從模擬器帶過來的設定、輪次和規則組、裝備的條件、匯入裝備的 HP、學院拍組選的招式。模擬器裡自訂的動畫這一頁不用，不列
       assert.deepEqual(await p.evaluate(() => {
@@ -205,6 +205,29 @@ const { pathToFileURL } = require('node:url');
         ['剛強破壞之十字劈｜拍組招式', '擊碎牆壁之格鬥衝擊｜極巨化招式', '超極巨會心一擊｜瀕死退場', '爆裂拳｜剛強破壞之十字劈', '瀕死退場｜預設招式'],
         ['剛強破壞之十字劈｜吸取拳', '擊碎牆壁之格鬥衝擊｜—', '超極巨會心一擊｜—', '爆裂拳｜—', '瀕死退場｜—'],
       ].map((list) => list.map((x, i) => `行動・第 ${i + 1} 筆・招式｜${x}`)));
+      // 兩個同名的極巨化招式（青綠（關都）的極巨火爆）：換成另一個也列得出來
+      assert.deepEqual(await moveRows('10021800001', ['max'], [{}, { keys: ['max7021'] }]), [['行動・第 1 筆・招式｜極巨火爆（特殊）｜極巨火爆（物理）']]);
+      // 推薦裝備：名稱一樣、數值換了也要列；截圖加入的寫標籤和技能
+      const slotRows = (...slots) => p.evaluate((slots) => {
+        const { team } = S, kept = comparison, plan = (x) => [{ ...blankSlot('10250800000'), ...x }, null, null];
+        comparison = { name: 'A', data: { ...JSON.parse(pack()), team: plan(slots[0]) } };
+        S.team = plan(slots[1]);
+        otherTotal();
+        const rows = settingRows(runPlan(S), 'B').map((r) => [r.label, r.a, r.b].join('｜'));
+        S.team = team;
+        comparison = kept;
+        return rows;
+      }, slots), gearRows = (...list) => slotRows(...list.map((bracelet) => ({ gearSet: { pick: { bracelet, bandana: null, pin: null }, conds: [] } })));
+      const typed = { id: '1', name: 'A', atk: 60, spa: 0, move: 5, sync: 0 }, scanned = { ...typed, move: 0, tags: ['20010001', '20020008'], skills: ['30010103', '30021704'] };
+      assert.deepEqual(await gearRows(typed, { ...typed, id: '2' }), []);
+      assert.deepEqual(await gearRows(typed, { ...typed, move: 15, sync: 3 }), ['我方・左・推薦裝備・手繩｜A、招式 +5%｜A、招式 +15%、拍組招式 +3%']);
+      assert.deepEqual(await gearRows(scanned, { ...scanned, tags: ['20020008'], skills: ['30011704'] }), ['我方・左・推薦裝備・手繩｜A、標籤：一般／伽勒爾、物理招式威力提升3％、冰雹時拍組招式威力提升4％｜A、標籤：伽勒爾、冰雹時招式威力提升4％']);
+      assert.deepEqual(await gearRows(typed, { ...scanned, tags: [] }), ['我方・左・推薦裝備・手繩｜A、招式 +5%｜A、物理招式威力提升3％、冰雹時拍組招式威力提升4％']);
+      assert.deepEqual(await gearRows(typed, null), ['我方・左・推薦裝備・手繩｜A、招式 +5%｜—']);
+      assert.deepEqual(await slotRows({ extra: { atk: 50 } }, { extra: { atk: 0 } }), ['我方・左・額外能力・攻擊｜50｜0']);
+      // 匯入裝備留下的 0、兩邊都寫「—」的不列
+      const bare = { extra: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, gearSet: { pick: {}, conds: [] } };
+      assert.deepEqual([await slotRows({}, bare), await slotRows(bare, {})], [[], []]);
       // 舊存檔的「開場前已觸發」：小青、小勝的轉成「不要發動」；有「首次ＨＰ減半時」格子的、阿渡的照舊
       const half = (pairId, name) => p.evaluate(([pairId, name]) => shape({ team: [{ pairId, grid: PAIRS[pairId].grid.filter((c) => c.name === name).map((c) => c.cell) }],
         allies: [{ hpPct: 40, halfHpUsed: true }] }).allies[0], [pairId, name]);
@@ -659,6 +682,22 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual(await zones('領域'), ['無（選了）', '拳頭領域', 'EX 拳頭領域']);
         await fk('field:zone:fighting+ex').click();
         assert.deepEqual([await zones('領域'), await p.locator('.strip .field-picker').last().locator('small').textContent()], [['無', '拳頭領域', 'EX 拳頭領域（選了）'], '●開場是 無']);
+        // 換成不打那個屬性的隊伍：領域照樣算，選單上也看得到選了哪一個
+        assert.deepEqual(await p.evaluate(() => {
+          const { team } = S, picked = () => [...document.querySelectorAll('[data-fk^="field:zone:"][aria-pressed="true"]')].map((x) => x.ariaLabel);
+          S.team = [blankSlot('10141000000'), null, null];
+          render();
+          const swapped = picked();
+          S.team = team;
+          render();
+          const back = picked(), { field } = S;
+          S.field = { zone: 'fire' };   // 這一頁不認得的領域（別的版本的分享連結）：不列，頁面照樣畫得出來
+          render();
+          const unknown = document.querySelectorAll('[data-fk^="field:zone:"]').length;
+          S.field = field;
+          render();
+          return [swapped, back, unknown];
+        }), [['EX 拳頭領域'], ['EX 拳頭領域'], 3]);
         await fk('field:zone:none').click();
         // 「場上」的鬥陣一列放得進卡片，移除鈕看得到
         for (const w of phone ? [320, 390] : [960, 1200, 1440]) {
@@ -670,6 +709,159 @@ const { pathToFileURL } = require('node:url');
         await tab('行動計算');
         await p.evaluate(() => { S.det[`act:${S.actions[0].id}:field`] = true; render(); });
         assert.deepEqual(await zones('第 1 筆・領域'), ['沿用（無）', ...['淨空', '冰柱', '拳頭', '劇毒', '大地', '藍天', '玉蟲', '岩石', '妖怪', '龍之', '惡顏', '鋼鐵', '妖精'].flatMap((x) => [x + '領域', `EX ${x}領域${x === '龍之' ? '（選了）' : ''}`])]);
+        // 改了再改回來就和沒改過一樣，A/B 比較不多列一項。沒寫值的按兩下；數字、選單（第幾個）先改成前面的值再改成後面的；後面的是名稱就依序按那幾顆
+        const changeBack = (list) => p.evaluate((list) => {
+          const kept = comparison, bad = [];
+          comparison = { name: 'A', data: JSON.parse(pack()) };
+          const rows = () => { otherTotal(); return settingRows(runPlan(S), 'B').map((r) => r.label); };
+          const set = (fk, v) => {
+            const el = document.querySelector(`[data-fk="${fk}"]`);
+            if (v == null) return el.click();
+            if (el.type !== 'number') return document.getElementById('picker-' + fk).querySelectorAll('button')[v].click();
+            el.value = v;
+            el.dispatchEvent(new Event('change'));
+            render();
+          };
+          for (const [fk, other, was] of list) {
+            if (fk.startsWith('ally:')) { S.open.ally = Number(fk[5]); S.det[fk.slice(0, 7) + 'advanced'] = true; render(); }
+            set(fk, other);
+            const changed = rows();
+            if (Array.isArray(was)) was.forEach((x) => set(x));
+            else set(fk, was);
+            if (!changed.length || rows().length) bad.push([fk, changed, rows()]);
+          }
+          comparison = kept;
+          return bad;
+        }, list);
+        const openAll = () => p.evaluate(() => {
+          S.open.foe = 'center';
+          for (const a of S.actions) {
+            const key = `act:${a.id}`;
+            Object.assign(S.det, { [key + ':actor']: true, [key + ':field']: true, [key + ':foes']: true, [key + ':foes:left:group']: 'break' });
+          }
+          render();
+          return S.actions.map((a) => 'act:' + a.id);
+        });
+        await seed('10015900000', { team: ['10015900000', '10246800000', '10124400000'].map((pairId) => ({ pairId })), field: { circles: [{ region: '伽勒爾', cat: 'phys', level: 2 }] },
+          actions: [{ slot: 0, key: 'm6172', target: 'center' }, { slot: 0, key: 'm19000', target: 'center' }, { slot: 1, foe: 'center', key: '又強又硬之岩崩' }] });
+        const [hit, help, foe] = await openAll();
+        assert.deepEqual(await changeBack([['foe:center:present'], ['foe:center:hp', 40, 100],
+          ['ally:0:hp', 40, 100], ['ally:0:ko'], ['ally:0:hpDropUsed'], ['ally:1:teamPinchOff'], ['ally:2:halfHpUsed'], ...['atk', 'spa', 'spe'].map((k) => ['ally:0:ex:' + k, 50, 0]),
+          ...['seNext', 'field:physDR', 'field:cheer', 'center:flinch', 'center:noEvade', 'left:brkPhys', 'left:brkSpec', 'actor:flinch', 'actor:restrained', 'actor:confusion'].map((k) => [`${hit}:${k}`]), [hit + ':actor:hpPct', 40, 100],
+          [hit + ':field:circle:0:lv:3', null, [hit + ':field:circle:0:lv:2']], [hit + ':field:circle:add', null, [hit + ':field:circle:1:del']], [help + ':ally', 1, 0], [foe + ':hits', 0, 3],
+          [hit + ':field:cheer', null, [help + ':field:cheer', hit + ':field:cheer']]]), []);   // 前面打開、後面關掉，再把前面關掉
+        // 沿用的是「有」、剩餘 HP 不是 100%（有小數）也一樣；複製來的行動自己也記著同樣的設定。自己的混亂、禁止替換有次數，重新設定會重算：沿用的照列
+        const on = { field: { physDR: true, circles: [{ region: '伽勒爾', cat: 'phys', level: 2 }] }, foes: { center: { flinch: true, noEvade: true, ailment: 'poison' }, left: { brkPhys: true } }, actor: { confusion: true, restrained: true, ailment: 'burn' } };
+        for (const [copy, left] of [[{}, 1], [{ ...on, actor: { ...on.actor, hpPct: 90.13 }, boosts: { seNext: true } }, 0]]) {
+          await seed('10015900000', { allies: [{ hpPct: 40.125, seNext: true }], actions: [{ slot: 0, key: 'm10159', ...on }, { slot: 0, key: 'm6172', ...structuredClone(copy) }] });
+          const [, later] = await openAll();
+          assert.deepEqual(await changeBack([...['seNext', 'field:physDR', 'center:flinch', 'center:noEvade', 'left:brkPhys'].map((k) => [`${later}:${k}`]),
+            ...['actor', 'center'].map((k) => [`${later}:${k}:ailment:`, null, [`${later}:${k}:ailment:inherit`]]),
+            [later + ':field:circle:0:lv:3', null, [later + ':field:circle:0:lv:2']], [later + ':actor:hpPct', 100, 90.13]]), []);   // 40.125% 開場，被動回復 50%，欄位寫 90.13
+          for (const k of ['confusion', 'restrained']) assert.equal((await changeBack([[`${later}:actor:${k}`]])).length, left);
+        }
+        await seed('10042000001', { mode: 'challenge', actions: [{ slot: 1, foe: 'center', key: '' }] });
+        const [plain] = await openAll();
+        assert.deepEqual(await changeBack([['ally:0:pinchUsed'], [plain + ':hits', 2, 1]]), []);
+        // 換過招式、誰行動之後，之前選的目標和勾選還留著：這一筆用得到的才列
+        const state = { field: { weather: 'rain' }, foes: { left: { def: -1 } }, actor: { atk: 3 } };
+        const leftover = { target: 'left', ally: 1, miss: true, crit: '1', syncCut: 1, foeMoveType: 'fire', foeMovePhys: true, ...state };
+        const listed = (pairId, act, more = leftover, mode = 'gym', battle = {}, opening = {}) => p.evaluate(([pairId, act, more, mode, battle, opening]) => {
+          const kept = comparison, plan = (x) => ({ mode, team: [{ pairId }, { pairId: '10002900000' }], actions: [{ slot: 0, target: 'center', ...act, ...x }], ...battle });
+          comparison = { name: 'A', data: plan() };
+          adopt(shape({ ...plan(more), ...opening }));
+          otherTotal();
+          const rows = settingRows(runPlan(S), 'B').map((r) => [r.label.replace('行動・第 1 筆・', ''), r.a, r.b].join('｜'));
+          comparison = kept;
+          return rows;
+        }, [pairId, act, more, mode, battle, opening]);
+        const [TARGET, CRIT, MISS, ...around] = ['目標｜中央｜左', '擊中要害｜否｜是', '沒命中｜—｜是', '場地效果・天氣｜—｜下雨', '對手・左・防禦｜—｜-1', '行動者・攻擊｜—｜3'];
+        assert.deepEqual(await listed('10250800000', punch), [TARGET, CRIT, MISS, ...around]);
+        const gone = { foes: Object.fromEntries(['left', 'center', 'right'].map((x) => [x, { present: false }])) };
+        assert.deepEqual(await listed('10250800000', punch, leftover, 'gym', gone), [TARGET, CRIT, MISS, ...around]);   // 沒有對手可以打
+        assert.deepEqual(await listed('10250800000', { ...punch, actor: { critNext: true } }, { ...leftover, actor: { critNext: true } }), [TARGET, MISS, ...around.slice(0, 2)]);
+        assert.deepEqual(await listed('10250800000', { key: KICK }), [CRIT, ...around]);
+        assert.deepEqual(await listed('10250800000', { key: 'faint' }), []);
+        assert.deepEqual(await listed('10250800000', { key: 'faint' }, { ...punch, actor: { hpPct: 0 } }), ['行動者・HP %｜—｜0']);
+        assert.deepEqual(await listed('10015900000', { key: 'm19000' }), ['我方目標｜左｜中央', ...around]);
+        assert.deepEqual(await listed('10335000000', { key: 'm6167' }), ['額外減拍｜—｜1', ...around]);
+        for (const [pairId, key] of [['10089100000', 'm553'], ['10294000000', 'm6043']]) assert.deepEqual(await listed(pairId, { key }), [TARGET, ...around]);   // 等待攻擊、防禦狀態
+        for (const [pairId, row] of [['10329000000', '招式屬性｜—｜火'], ['10249400000', '物理招式｜—｜是']]) assert.deepEqual(await listed(pairId, { foe: 'center' }, leftover, 'tower'), [MISS, row]);
+        // 換誰行動、只有一邊用得到的照列；沒有發動的（停用、空位）也照列
+        assert.deepEqual(await listed('10250800000', { key: 'faint' }, { slot: 1 }), ['我方位置｜左｜中央']);
+        assert.deepEqual(await listed('10250800000', { key: KICK }, { ...punch, target: 'left' }), [TARGET, '招式｜剛強破壞之十字劈｜爆裂拳']);
+        for (const idle of [{ paused: true }, { slot: 2 }]) assert.deepEqual(await listed('10250800000', { ...punch, ...idle }, { target: 'left', ...state }), [TARGET, ...around]);
+        assert.deepEqual(await listed('10329000000', { foe: 'center', paused: true }, { slot: 1, foeMoveType: 'fire' }, 'tower'), ['我方位置｜左｜中央', '招式屬性｜—｜火']);
+        // 只有一邊選過的，另一邊照卡片上寫的比：打中央、給自己，對手的拍組招式打全體；卡片上沒有這一欄的寫「—」，空位照預設的
+        const unset = { ...punch, target: undefined }, hits = { foe: 'center', key: '招式攻擊' };
+        assert.deepEqual([await listed('10250800000', unset, { target: 'center' }), await listed('10250800000', unset, { target: 'left' }), await listed('10250800000', { ...unset, slot: 2 }, { target: 'left' })], [[], [TARGET], [TARGET]]);
+        assert.deepEqual([await listed('10250800000', { ...unset, key: KICK }, { ...punch, target: 'left' }), await listed('10250800000', { ...unset, key: KICK }, { key: punch.key })],
+          [['目標｜—｜左', '招式｜剛強破壞之十字劈｜爆裂拳'], ['招式｜剛強破壞之十字劈｜爆裂拳']]);
+        assert.deepEqual([await listed('10015900000', { key: 'm19000' }, { ally: 0 }), await listed('10015900000', { key: 'm19000', ally: 1 }, { slot: 1, key: 'm19160', ally: undefined })],
+          [[], ['我方位置｜左｜中央', '招式｜傷藥｜絕佳強化']]);
+        assert.deepEqual([await listed('10250800000', hits, { all: false }, 'tower'), await listed('10250800000', hits, { all: true }, 'tower'), await listed('10250800000', { ...hits, all: true }, { key: '拍組招式', all: undefined }, 'tower')],
+          [[], ['打我方全體｜否｜是'], ['招式｜招式攻擊｜拍組招式']]);
+        assert.deepEqual(await listed('10250800000', { ...hits, all: true }, { slot: 2, foe: undefined, key: '', all: undefined }, 'tower'), ['我方位置｜左｜右', '對手位置｜中央｜—', '打我方全體｜是｜—', '招式｜招式攻擊｜預設招式']);
+        // 選單看得出「固定」和「沿用」：值一樣也列
+        assert.deepEqual(await listed('10250800000', punch, { field: { weather: 'none', terrain: 'none', zone: 'none', syncBuff: 5 }, actor: { critNext: false, atk: 0 } }),
+          ['場地效果・天氣｜—｜無', '場地效果・場地｜—｜無', '場地效果・領域｜—｜無', '我方・氣魄｜—｜5', '行動者・下次必中要害｜—｜否', '行動者・攻擊｜—｜0']);
+        // 和自己沿用的一樣才不列：開場不同時，改回沿用的一樣不列；一邊在開場打開、一邊在這一筆打開，兩個都列；前面打開、後面關掉的也列。兩邊都設過的照列
+        const both = { field: { physDR: true }, foes: { center: { flinch: true } } };
+        assert.deepEqual(await listed('10250800000', punch, both, 'gym', { rules: [] }, both), ['場地效果・我方物理減傷｜—｜是', '對手・中央・畏縮｜—｜是']);
+        assert.deepEqual(await listed('10250800000', { ...punch, field: { physDR: true } }, { field: undefined }, 'gym', {}, { field: { physDR: true } }), ['場地效果・我方物理減傷｜—｜是', '場地效果・我方物理減傷｜是｜—']);
+        assert.deepEqual(await listed('10250800000', punch, { field: { physDR: false } }, 'gym', {}, { field: { physDR: true } }), ['場地效果・我方物理減傷｜—｜是', '場地效果・我方物理減傷｜—｜否']);
+        const set = (v) => ({ field: { physDR: v }, foes: { left: { flinch: v } } });
+        assert.deepEqual(await listed('10250800000', { ...punch, ...set(false) }, set(true)), ['場地效果・我方物理減傷｜否｜是', '對手・左・畏縮｜否｜是']);
+        // 有一邊停用這一筆，或沒有那隻對手：改了又改回來的一樣不列
+        const { field: off, foes: calm } = set(false);
+        assert.deepEqual([await listed('10250800000', { ...punch, paused: true }, { paused: false, field: off, foes: calm }), await listed('10250800000', punch, { paused: true, field: off, foes: calm })], [['停用｜是｜否'], ['停用｜否｜是']]);
+        assert.deepEqual(await listed('10250800000', punch, { actor: { hpPct: 0 }, field: off, foes: calm }), ['招式｜爆裂拳｜瀕死退場', '行動者・HP %｜—｜0']);
+        for (const [was, now, row] of [[false, true, '否｜是'], [true, false, '是｜否']]) {
+          const foes = (present) => ({ foes: { left: { present } } });
+          assert.deepEqual(await listed('10250800000', punch, { foes: calm }, 'gym', foes(was), foes(now)), ['對手・左・在場｜' + row]);
+        }
+        // 只有一邊有的那一筆也一樣
+        const longer = [punch, { ...punch, field: off, foes: calm, actor: { hpPct: 40 } }];
+        const added = ['我方位置｜左', '目標｜中央', '行動者・HP %｜40', '停用｜否', '招式｜爆裂拳', '擊中要害｜否'].map((x) => '行動・第 2 筆・' + x + '｜—');
+        assert.deepEqual(await listed('10250800000', punch, {}, 'gym', { actions: longer }, { actions: [punch] }), added);
+        assert.deepEqual(await listed('10250800000', punch, {}, 'gym', { actions: [punch] }, { actions: longer }), added.map((x) => x.replace(/｜(.*)｜—/, '｜—｜$1')));
+        // 另一個方案算不出來也列得出來
+        assert.deepEqual(await p.evaluate(() => {
+          const kept = [comparison, otherCache], a = S.actions[0], { field } = a;
+          comparison = { name: 'A', data: JSON.parse(pack()) };
+          otherCache = { plan: comparison, result: null };
+          Object.assign(a, { field: { physDR: true, specDR: false } });
+          const rows = settingRows(runPlan(S), 'B').map((r) => [r.label, r.a, r.b].join('｜'));
+          a.field = field;
+          [comparison, otherCache] = kept;
+          return rows;
+        }), ['行動・第 1 筆・場地效果・我方物理減傷｜—｜是']);
+        // 塔和激鬥訓練的對手另外存
+        assert.deepEqual(await listed('10250800000', punch, {}, 'tower', {}, { tower: { foes: { center: { hpPct: 40 } } } }), ['對手・中央・HP %｜—｜40']);
+        // 清除異常狀態和沿用不一樣；設成和沿用的一樣，按鈕看起來也一樣
+        const poison = { ailment: 'poison' }, ail = (ailment, battle) => listed('10250800000', punch, { actor: { ailment }, foes: { center: { ailment } } }, 'gym', battle);
+        const poisoned = { rules: [], foes: { center: poison } }, dazed = { rules: [], foes: { center: { flinch: true } } };
+        assert.deepEqual([await ail('', poisoned), await ail('poison', poisoned), await ail(''), await ail('', dazed)], [['對手・中央・異常狀態｜—｜無'], ['行動者・異常狀態｜—｜中毒'], [], []]);
+        // 對手的招式打我方全體時，之前選過哪一組也一樣
+        const hitRows = (key, all) => listed('10250800000', { foe: 'center', key, all }, { slot: 1 });
+        assert.deepEqual([await hitRows('狂舞揮打'), await hitRows('力量強化Ｇ'), await hitRows('又強又硬之岩崩'), await hitRows('又強又硬之岩崩', false), await hitRows('尖石攻擊')], [[], [], [], ['我方位置｜左｜中央'], ['我方位置｜左｜中央']]);
+        // 被動帶來的開場鬥陣整個移除（小光（冠軍））：開場、逐筆都要列
+        await seed('10116900000', { actions: [punch] });
+        const [only] = await openAll();
+        for (const [fk, row] of [[only + ':field', '行動・第 1 筆・場地效果・鬥陣｜—｜無'], ['field', '場地效果・鬥陣｜—｜無']]) assert.deepEqual(await p.evaluate((fk) => {
+          const kept = comparison;
+          comparison = { name: 'A', data: JSON.parse(pack()) };
+          document.querySelector(`[data-fk="${fk}:circle:0:del"]`).click();
+          otherTotal();
+          const rows = settingRows(runPlan(S), 'B').map((r) => [r.label, r.a, r.b].join('｜'));
+          comparison = kept;
+          return rows;
+        }, fk), [row]);
+        // 要害機率也看追加的傷害（羽毛舞）；每一下不同的寫範圍（三旋擊・碎）
+        for (const [pairId, key, text] of [['10116410000', 'm297', '擊中要害13%'], ['10133100000', 'm6022', '擊中要害13–80%']]) {
+          await seed(pairId, { actions: [{ slot: 0, key, target: 'center' }] });
+          assert.equal(await p.locator('.act').getByText('擊中要害').textContent(), text);
+        }
         // 給對手的變化招式也寫沒命中的機率
         await seed('10101900000', { actions: [{ slot: 0, key: 'm47', target: 'center' }] });
         assert.equal(await miss(), '沒命中55%');

@@ -1528,6 +1528,21 @@ t('多個極巨化招式：每一招都排得進清單；舊的 key「max」照 
   assert.deepStrictEqual([first.after.field.weather, second.after.field.weather?.key], [null, 'sunny']);   // 極巨火爆讓天氣變成日照強烈
 });
 
+t('同名的兩個極巨化招式寫出物理、特殊；每一組的行動清單都沒有同名的招式', () => {
+  const fs = require('fs'), dir = path.join(root, 'data', 'pairs'), twins = {};
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f)), list = M.actionsOf(E.buildUnit(pair, { level: 200, moveLevel: 5 }, 0));
+    assert.strictEqual(new Set(list.map(o => o.name)).size, list.length, pair.name);
+    const renamed = list.filter(o => o.name !== o.move.name);
+    if (renamed.length) twins[pair.id] = renamed.map(o => o.key + ' ' + o.name).join('、');
+  }
+  assert.deepStrictEqual(twins, {
+    10000100000: 'max 超極巨萬雷轟頂（特殊）、max7042 超極巨萬雷轟頂（物理）', 10000800001: 'max 極巨草原（物理）、max7026 極巨草原（特殊）',
+    10021800001: 'max 極巨火爆（特殊）、max7021 極巨火爆（物理）', 10106800000: 'max 極巨閃電（特殊）、max7027 極巨閃電（物理）',
+    10252000000: 'max 超極巨百火焚野（特殊）、max7052 超極巨百火焚野（物理）', 10272000000: 'max 極巨酸毒（特殊）、max7009 極巨酸毒（物理）',
+  });
+});
+
 t('換型態後清單裡的拍組招式跟著換（小優（競技服）極巨飛衝後是飛行型態的拍組招式）', () => {
   const ids = first => runWith('10243810000', [{ slot: 0, key: first, target: 'center' }, { slot: 0, key: 'sync', target: 'center' }]).steps.map(x => x.opt.move.id);
   assert.deepStrictEqual([ids('max'), ids('max7007'), ids('max7005')], [[7050, 98800], [7007, 98900], [7005, 99000]]);
@@ -1825,6 +1840,13 @@ t('毒液陷阱（奧利薇）：對手沒中毒時這一筆寫「招式失敗�
   const look = s => [s.missed, s.warn, ['center', 'left'].map(p => s.after.enemies[p].stages.atk || 0)];
   assert.deepStrictEqual(look(run({})), [false, ['毒液陷阱失敗（對手未陷入中毒或劇毒狀態）'], [0, 0]]);
   assert.deepStrictEqual(look(run({ center: { ailment: 'toxic' } })), [false, [], [-3, 0]]);
+});
+
+t('打全體的招式沒有目標選單：換招式之前選過的目標不影響結果（珠貝（2025週年慶）的平息對戰的幫手，看對手有沒有異常狀態）', () => {
+  const run = (target, at) => soloRun('10285410000', [{ slot: 0, key: 'm6146', target }, { slot: 0, key: 'sync', target: 'center' }], { rules: [], foes: { [at]: { ailment: 'poison' } } });
+  const look = r => [r.total, r.steps[0].events];
+  assert.deepStrictEqual(look(run('left', 'left')), look(run('center', 'left')));
+  assert.notDeepStrictEqual(look(run('center', 'center')), look(run('center', 'left')));
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

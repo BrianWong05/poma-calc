@@ -75,7 +75,8 @@
     return out.map(o => {
       const attack = o.move.cat === 'phys' || o.move.cat === 'spec';
       const all = o.move.target === 'oppAll' || (o.kind === 'max' && u.passives.some(p => p.maxTargetsAll)) || (o.kind === 'sync' && strike) || E.targetsAllByPassive(u, o.move);
-      return { ...o, name: o.move.name, group: GROUP_ZH[o.move.group] || '招式', attack, canMiss: o.kind === 'move' && o.move.acc > 0 && (attack || o.move.target === 'oppAll' || o.move.target === 'opp1') && !u.passives.some(p => p.sureHit), pickFoe: o.move.target === 'opp1' && !all, pickAlly: o.move.target === 'ally1' };
+      const twin = out.some(x => x !== o && x.move.name === o.move.name);   // 有 6 組的兩個極巨化招式同名，一個物理、一個特殊
+      return { ...o, name: o.move.name + (twin ? `（${CIRCLE_CAT[o.move.cat]}）` : ''), group: GROUP_ZH[o.move.group] || '招式', attack, canMiss: o.kind === 'move' && o.move.acc > 0 && (attack || o.move.target === 'oppAll' || o.move.target === 'opp1') && !u.passives.some(p => p.sureHit), pickFoe: o.move.target === 'opp1' && !all, pickAlly: o.move.target === 'ally1' };
     });
   }
 
@@ -487,7 +488,8 @@
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
       // 在下次必中狀態，或這時的天氣讓它必中（下雨時的打雷、枯葉風暴這類 sureHitIf）：和對手的招式一樣，不給勾「沒命中」
       if (opt?.canMiss && E.sureHitNow(st, u, opt.move)) opt = { ...opt, canMiss: false };
-      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only ? 'center' : a.target, allyTarget: a.ally, syncCut: a.syncCut, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
+      // 沒有目標選單的招式（打全體）照預設的中央：之前選過的目標留著，但畫面上看不到
+      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only || !opt.pickFoe ? 'center' : a.target, allyTarget: a.ally, syncCut: a.syncCut, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
       still();
       const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, Object.keys(beforeFoes), res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,

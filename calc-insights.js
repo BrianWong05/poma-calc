@@ -36,6 +36,8 @@ function settingChanges(a, b) {
       return;
     }
     if ((x && typeof x === 'object') || (y && typeof y === 'object')) {
+      // 清單清空了，和沒有設定（照開場的）不一樣
+      if (Array.isArray(x) !== Array.isArray(y) && !(x ?? y).length) rows.push([path, x, y]);
       for (const k of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) {
         visit(x?.[k], y?.[k], [...path, k]);
       }
