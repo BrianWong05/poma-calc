@@ -662,7 +662,18 @@ const { pathToFileURL } = require('node:url');
         await seed('10250800000', { field: { circles: [{ region: '伽勒爾', cat: 'phys', level: 2 }] }, actions: [{ ...punch, field: { zone: 'dragon+ex' } }] });
         await tab('我方隊伍');
         const zones = (name) => p.getByRole('group', { name, exact: true }).getByRole('button').evaluateAll((list) => list.map((x) => (x.getAttribute('aria-label') || x.textContent) + (x.ariaPressed === 'true' ? '（選了）' : '')));
-        await fk('field:zone').click();
+        // 窄欄也要能直接從鬥陣切到天氣、場地、領域。
+        const checkFieldTabs = async prefix => {
+          await fk(prefix + ':tab:circles').click();
+          for (const key of ['weather', 'terrain', 'zone']) {
+            const button = fk(prefix + ':tab:' + key);
+            assert.ok(await button.isVisible(), prefix + ':tab:' + key);
+            await button.click();
+            assert.equal(await button.getAttribute('aria-pressed'), 'true');
+            assert.ok(await fk(prefix + ':' + key + ':mode:ex').isVisible());
+          }
+        };
+        await checkFieldTabs('field');
         assert.deepEqual(await zones('開場・領域'), ['拳頭領域']);
         await fk('field:zone:mode:ex').click();
         assert.deepEqual(await zones('開場・領域'), ['EX 拳頭領域']);
@@ -683,7 +694,7 @@ const { pathToFileURL } = require('node:url');
         const fieldKey = await p.evaluate(() => `act:${S.actions[0].id}:field`);
         const fieldButton = key => fk(fieldKey + ':' + key).click();
         await fk('det:' + fieldKey).click();
-        await fieldButton('zone');
+        await checkFieldTabs(fieldKey);
         const zoneTypes = ['淨空', '冰柱', '拳頭', '劇毒', '大地', '藍天', '玉蟲', '岩石', '妖怪', '龍之', '惡顏', '鋼鐵', '妖精'];
         const zoneLabels = prefix => zoneTypes.map(x => prefix + x + '領域' + (x === '龍之' ? '（選了）' : ''));
         assert.deepEqual(await zones('第 1 筆・領域'), zoneLabels('EX '));

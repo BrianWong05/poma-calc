@@ -286,7 +286,6 @@ button.hex:focus-visible::before { inset: 4px; }
 .field-row, .field-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xs); }
 .field-tabs .btn, .field-trigger.btn { padding-inline: var(--space-3xs); gap: var(--space-3xs); }
 .field-tabs small { color: inherit; font-size: var(--text-2xs); }
-.field-tabs .btn:nth-child(n+2):nth-child(-n+4) { display: none; }
 .field-choice { display: grid; grid-template-rows: auto 1fr; gap: var(--space-3xs); }
 .field-choice small, .field-group strong { color: var(--color-muted); font-size: var(--text-xs); font-weight: 600; }
 .field-trigger.btn { white-space: normal; line-height: 1.25; }
@@ -301,10 +300,15 @@ button.hex:focus-visible::before { inset: 4px; }
 .field-group { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2xs); }
 .field-group strong { padding-top: var(--space-2xs); }
 .field-back { justify-self: end; }
+/* 六個分類在窄欄排成兩行，放得下時改成單行，寬卡片才用側欄。 */
+@container field (26rem <= width < 40rem) {
+  .field-tabs { grid-template-columns: repeat(4, 1fr) 1.45fr 1fr; }
+  .field-tabs small { display: none; }
+}
 @container field (min-width: 40rem) {
   .field-layout { grid-template-columns: 8.25rem minmax(0, 1fr); gap: var(--space-sm); }
   .field-tabs { grid-template-columns: 1fr; align-content: start; border-right: 1px solid var(--color-rule); padding-right: var(--space-xs); }
-  .field-tabs .btn, .field-tabs .btn:nth-child(n+2):nth-child(-n+4) { display: flex; justify-content: space-between; padding-inline: var(--space-2xs); border-color: transparent; }
+  .field-tabs .btn { justify-content: space-between; padding-inline: var(--space-2xs); border-color: transparent; }
 }
 @container field-body (min-width: 26rem) {
   .field-trigger.btn { padding-inline: var(--space-2xs); justify-content: start; }
