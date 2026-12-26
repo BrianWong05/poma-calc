@@ -556,6 +556,12 @@
           if (unit.firedTriggers.has(once)) continue;
           unit.firedTriggers.add(once);
         }
+        if (tr.maxTimes) {   // 「此效果在對戰中最多發揮Ｎ次」
+          unit.timesFired ||= new Map();
+          const n = unit.timesFired.get(tr) || 0;
+          if (n >= tr.maxTimes) continue;
+          unit.timesFired.set(tr, n + 1);
+        }
         if (tr.oncePerTarget) {   // 「此效果針對各個對手僅會發揮１次」
           hitTargets = (hitTargets || []).filter(pos => {
             const firedBy = state.enemies[pos].firedBy ||= new Set();
@@ -812,7 +818,7 @@
   }
   // 這一招看對手的哪一項。defStat：「不根據對手的特防，而根據對手的防禦給予傷害」
   const defenseStat = move => move.defStat || (move.cat === 'phys' ? 'def' : 'spd');
-  const COND_KEYS = new Set(['cond', 'if', 'hitTargetIf', 'requires', 'sureHitIf']);
+  const COND_KEYS = new Set(['cond', 'if', 'hitTargetIf', 'requires', 'sureHitIf', 'failsUnless']);
   // 走過還在場的拍組的被動、招式和拍組招式：每個字串和物件都交給 visit，inCond＝是不是在條件裡
   function walkTeam(state, visit) {
     const walk = (x, inCond) => {
@@ -820,7 +826,11 @@
       if (typeof x === 'string') { visit(x, inCond); return; }
       if (!x || typeof x !== 'object') return;
       visit(x, inCond);
-      for (const [k, v] of Object.entries(x)) walk(v, inCond || COND_KEYS.has(k));
+      for (const [k, v] of Object.entries(x)) {
+        // failsUnless 管整招：有幾個效果就算幾次，和每個效果各寫一個 hitTargetIf 一樣
+        const times = k === 'failsUnless' ? Math.max(1, (x.onUse?.length || 0) + (x.onHit?.length || 0)) : 1;
+        for (let i = 0; i < times; i++) walk(v, inCond || COND_KEYS.has(k));
+      }
     };
     for (const u of state.units) if (alive(u)) walk([u.passives, u.moves, u.sync], false);
   }
@@ -1174,7 +1184,7 @@
             allyStatUp(state, raised);
           } else {
             const foes = enemiesFor(state, ef.who, ctx);
-            if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
+            if (!foes.length && ctx.missed) break;   // 這招沒命中（計算頁指定）或失敗：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
             if (n > 0 && foes.length && foeRaiseBlocked(state)) { note(state, `${src}對手場地處於能力無法提升狀態，對手${STAT_ZH[ef.stat]}沒有提高`); break; }
             let absorbed = 0;
             const mirror = n < 0 && !ctx.source && actor.passives.find(p => p.mirrorsFoeDrop?.[ef.stat]), mirrored = [];
@@ -1388,7 +1398,7 @@
         }
         case 'break': {
           const foes = enemiesFor(state, ef.who, ctx);
-          if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄
+          if (!foes.length && ctx.missed) break;   // 這招沒命中（計算頁指定）或失敗：沒有對象就不寫紀錄
           for (const e of foes) e.brk[ef.cat] = Math.max(e.brk[ef.cat], state.cfg.breakActs);
           note(state, `${src}對手${ef.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
           break;
@@ -1432,7 +1442,7 @@
         }
         case 'rebuff': {
           const foes = enemiesFor(state, ef.who, ctx), typeOf = e => (ef.type === 'weak' ? e.weak : ef.type);   // weak：各個對手自己的弱點屬性
-          if (!foes.length && ctx.missed) break;   // 計算頁指定這招沒命中：沒有對象就不寫紀錄
+          if (!foes.length && ctx.missed) break;   // 這招沒命中（計算頁指定）或失敗：沒有對象就不寫紀錄
           for (const e of foes) e.rebuff[typeOf(e)] = clamp((e.rebuff[typeOf(e)] || 0) + effN(state, ef, actor, ctx), -3, 3);
           const types = ef.type === 'weak' ? [...new Set(foes.map(typeOf))] : [ef.type];
           if (types.length) note(state, `${src}對手${types.map(type => TYPE_ZH[type]).join('、')}屬性抵抗${ef.n}`);
@@ -1575,6 +1585,7 @@
   }
 
   const teamMoveCount = (state, c) => (c.trainer ? state.movesUsed : state.pokemonMoves) || 0;
+  const ownActionCount = unit => Object.values(unit.casts || {}).reduce((a, b) => a + b, 0);
   // 還在持續的天氣、場地、領域或鬥陣：時間到了但還沒清掉的（拍組招式後不會清）不算
   const liveField = (state, f) => (f && !(f.until <= state.t) ? f : null);
 
@@ -1648,7 +1659,7 @@
       case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && statusOrState(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
-      case 'ownActions': return Object.values(unit.casts || {}).reduce((a, b) => a + b, 0) >= c.n;   // 「自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時」
+      case 'ownActions': return ownActionCount(unit) - (unit.ownActionsAtSeal || 0) >= c.n;   // 「自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時」
       case 'ownHits': case 'teamHits': case 'syncCuts': return (unit[c.k] || 0) >= c.n;   // 「封印狀態下自己／我方使出招式攻擊命中Ｎ次時」「…發動拍組招式所需的行動數減少Ｎ次時」
       case 'foeHits': return !state.cfg.foeActs || (unit.foeHits || 0) >= c.n;   // 「受到Ｎ次招式攻擊時」；對手不出招就算不出來，當作成立
       // 「我方的寶可夢使出Ｎ次招式時」；trainer：沒寫「寶可夢」的（「我方使出Ｎ次招式時」），訓練家招式和道具也算
@@ -1664,7 +1675,7 @@
       case 'targetBreak': return tgt && tgt.brk[c.cat || 'phys'] > 0;
       case 'unscathed': return unit.hpPct >= 100;
       case 'mega': return unit.mega;
-      case 'lastMoveFailed': return !!unit.lastMove?.failed;   // 「當自己上次使出的招式失敗時」：上一次寶可夢招式沒命中
+      case 'lastMoveFailed': return !!unit.lastMove?.failed;   // 「當自己上次使出的招式失敗時」：上一次寶可夢招式沒命中或失敗
       case 'foeMoveCat': return ctx.foeMoveCat === c.cat;   // 「若受到物理招式攻擊」：受到的對手招式是物理／特殊（onGuard、受到攻擊時的觸發）
       case 'teamMega': return state.units.some(u => u?.mega);
       case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
@@ -2639,6 +2650,12 @@
     const canMiss = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
     const missedAt = p => canMiss && !noEvade(p);
     const missed = canMiss && tg.every(missedAt);   // 整招都沒命中
+    // 「當對手未陷入…時，則會失敗」（failsUnless，變化招式）：打到的對手逐隻看，一隻都不符合就是招式失敗。
+    // 失敗的招式沒有效果，也不算招式成功；計量槽、次數、拍組倒數照算。只有部分對手符合時算成功（沒有資料，是推測）
+    const aimed = tg.filter(p => !missedAt(p));
+    const reached = move.failsUnless ? matchingHits(state, u, move.failsUnless, { hitTargets: aimed, move }) : aimed;
+    const failed = aimed.length > 0 && !reached.length;
+    if (failed) res.warn.push(`${move.name}失敗（${move.failsLabel}）`);
     res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
     if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
@@ -2659,7 +2676,7 @@
       }
     }
     // 「…後攻擊」：這些效果在傷害之前發揮（奪走對手提高的能力後攻擊），沒命中的對手不算
-    if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: tg.filter(p => !missedAt(p)), hit: !missed, missed });
+    if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: aimed, hit: !missed, missed });
     // 傷害當下的樣子（等計量槽時對手出招、beforeHit、拍組招式之前設的場地效果都可能改過），計算頁的「出招前」照這個列
     res.stagesAtHit = stagesNow(state, u);
     // 「有Ｎ％的機率還會再發揮下列所有效果」（chanceBonus）：每次使出只判定一次，威力倍率和 onHit 一起發生或一起不發生
@@ -2711,11 +2728,11 @@
     if (kind === 'move' && n && u.sureNext) { u.sureNext = false; note(state, `${u.name}下次必中用掉`); }   // 只有以對手為對象的寶可夢招式用掉，照 PasioNavi
     if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
 
-    // 招式效果
-    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, strikeCount, target, moveTargets: tg, hitTargets: isAttack ? (landed ? hitTargets : []) : tg.filter(p => !missedAt(p)), hit: isAttack ? landed : !missed, missed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    // 招式效果。missed：沒命中或失敗（onMiss 和 res.missed 只看沒命中）
+    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, strikeCount, target, moveTargets: tg, hitTargets: isAttack ? (landed ? hitTargets : []) : reached, hit: isAttack ? landed : !missed && !failed, missed: missed || failed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
     const restores = move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx);   // 看招式效果發揮之前的樣子（木子果會被這一招用掉）
-    if (move.onUse) applyEffects(state, u, move.onUse, ctx);
-    // 攻擊招式要打中；變化招式只要沒被標記沒命中就算（和 ctx.hit 相同）
+    if (move.onUse && !failed) applyEffects(state, u, move.onUse, ctx);
+    // 攻擊招式要打中；變化招式只要沒失敗、沒被標記沒命中就算（和 ctx.hit 相同）
     if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
     if (move.onMiss && missed) applyEffects(state, u, move.onMiss, ctx);
     if (bonusHit && ctx.hit) applyEffects(state, u, move.chanceBonus.onHit, ctx);
@@ -2729,10 +2746,10 @@
       applyEffects(state, u, effects, ctx);
     }
     if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
-    if (landed || (!isAttack && !missed)) u.firstHitDone[move.id] = true;
+    if (ctx.hit) u.firstHitDone[move.id] = true;
     // 上一次寶可夢招式的結果（跺腳的「上次使出的招式失敗時」、千重濤的「連續成功時」）；拍組招式、訓練家招式、道具不算也不中斷
     if (kind === 'move') {
-      const ok = protectEntry || (isAttack ? landed : !missed), prev = u.lastMove;
+      const ok = protectEntry || ctx.hit, prev = u.lastMove;
       u.lastMove = { id: move.id, failed: !ok, streak: ok ? (prev?.id === move.id ? prev.streak : 0) + 1 : 0 };
     }
     if (move.uses && !releasingProtect) {
@@ -2804,6 +2821,7 @@
       const { k, reseal } = move.requires || {};
       if (['ownHits', 'teamHits', 'syncCuts'].includes(k) || (k === 'foeHits' && reseal)) u[k] = 0;
       if (k === 'teamMoves' && reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
+      if (k === 'ownActions' && reseal) u.ownActionsAtSeal = ownActionCount(u);
       fire(state, u, 'afterMove', drawn ? { ...ctx, move: used } : ctx);   // 揮指本身是變化招式
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）。

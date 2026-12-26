@@ -929,6 +929,7 @@
           "power": [
             {
               "scope": "move",
+              "moveId": 593,
               "stat": "spa",
               "perStage": 0.05,
               "cap": 0.3

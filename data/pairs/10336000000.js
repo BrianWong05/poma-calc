@@ -1283,6 +1283,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 469,
               "do": [
                 {
@@ -1424,6 +1425,10 @@
       "gauge": 2,
       "uses": 1,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "alwaysCrit": true,
       "onUse": [
         {

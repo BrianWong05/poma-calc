@@ -136,39 +136,32 @@
         "gauge": 2,
         "uses": 0,
         "target": "oppAll",
+        "failsUnless": {
+          "k": "targetStatusKind",
+          "kind": "poison"
+        },
+        "failsLabel": "對手未陷入中毒或劇毒狀態",
         "onUse": [
           {
             "op": "stat",
             "who": "hitTargets",
             "stat": "atk",
-            "n": -3,
-            "hitTargetIf": {
-              "k": "targetStatusKind",
-              "kind": "poison"
-            }
+            "n": -3
           },
           {
             "op": "stat",
             "who": "hitTargets",
             "stat": "spa",
-            "n": -3,
-            "hitTargetIf": {
-              "k": "targetStatusKind",
-              "kind": "poison"
-            }
+            "n": -3
           },
           {
             "op": "stat",
             "who": "hitTargets",
             "stat": "spe",
-            "n": -3,
-            "hitTargetIf": {
-              "k": "targetStatusKind",
-              "kind": "poison"
-            }
+            "n": -3
           }
         ],
-        "notes": "「當對手陷入中毒或劇毒狀態時，會降低對手的攻擊、特攻和速度１階段；未陷入中毒狀態時會失敗」：條件用 targetStatusKind: poison（含劇毒），逐個對手判斷，只降低中毒中的對手。被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」（18108102）讓降低的階段變成３倍，所以直接編成各 −3。"
+        "notes": "「當對手未陷入中毒或劇毒狀態時，則會失敗」用 failsUnless 表示（targetStatusKind: poison，含劇毒）：逐個對手判斷，只降低中毒中的對手；沒有對手中毒就是招式失敗，「招式成功時…」的石盤和幸運技能不會發動。有對手中毒、有對手沒中毒時當作成功，是推測。被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」（18108102）讓降低的階段變成３倍，所以直接編成各 −3。"
       },
       {
         "id": 12630,
@@ -1312,7 +1305,7 @@
       "寶可夢名稱：Monster 表的 monsterBaseId 是 20056901，名稱表要用 MonsterBase 的 monsterNameId 20056900（灰塵山）查。",
       "極巨化：MonsterVariation form 4（極巨化形態），拍組極巨化招式取第 1 招「超極巨臭氣沖天」（moveDynamax1Id 7048）；引擎把極巨化當成每場一次的單一行動，極巨化期間的形態變化不另外模擬（能力倍率 scale 全部 100，不需 megaScale）。第 3 招「極巨防壁」（7039）在 otherMax，效果未編碼。",
       "被動「賦予對手中毒時賦予劇毒」：垃圾射擊（30%）與超極巨臭氣沖天的中毒都直接編成劇毒（toxic）；「對手中毒」類條件（targetStatusKind: poison）也包含劇毒。劇毒的持續傷害與「對手中毒傷害增加２」不模擬。",
-      "毒液陷阱：只有對手中毒或劇毒時才有效，條件用 targetStatusKind: poison 逐個對手判斷；中毒中的對手攻擊、特攻、速度各 −3（被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」把 1 階變成 3 階）。",
+      "毒液陷阱：只有對手中毒或劇毒時才有效，逐個對手判斷；沒有對手中毒就是招式失敗（failsUnless）。中毒中的對手攻擊、特攻、速度各 −3（被動「寶可夢對中毒中的對手使出變化招式時能力下降效果３倍」把 1 階變成 3 階）。",
       "被動「對手中拍組極巨化招式後毒屬性抵抗↓Ｇ１」編成超極巨臭氣沖天後降低對手全體毒屬性抵抗１階段（rebuff，afterMax 加 moveId 7048；極巨防壁不發動）。",
       "超覺醒被動「馬洛科蒙的優秀秘書」（TrainerSpecialAwaking 32010601，超覺醒 5 解鎖）：首次上場時拍組倒數 −1、使出拍組極巨化招式後倒數 −2、下次物理招式威力增強 +2。",
       "請離開！：拍組倒數 −1、自己攻擊 +4、命中率 +2、擊中要害率 +3。招式計量槽填充：增加 3 條計量槽。",

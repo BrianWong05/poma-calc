@@ -666,13 +666,8 @@
           "id": null,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "firstDepleteMove",
               "moveId": 6185,
-              "if": {
-                "k": "usesLeft",
-                "moveId": 6185,
-                "n": 0
-              },
               "do": [
                 {
                   "op": "circle",
@@ -684,7 +679,7 @@
               ]
             }
           ],
-          "notes": "波導彈・神氣用完第 3 次時重新設定卡洛斯鬥陣（特殊）。"
+          "notes": "波導彈・神氣的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（特殊）。"
         },
         "encoded": true,
         "desc": "當「波導彈・神氣」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（特殊）。"
@@ -1174,13 +1169,8 @@
           "id": null,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "firstDepleteMove",
               "moveId": 6186,
-              "if": {
-                "k": "usesLeft",
-                "moveId": 6186,
-                "n": 0
-              },
               "do": [
                 {
                   "op": "circle",
@@ -1192,7 +1182,7 @@
               ]
             }
           ],
-          "notes": "碎岩・天破用完第 3 次時重新設定卡洛斯鬥陣（物理）。"
+          "notes": "碎岩・天破的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（物理）。"
         },
         "encoded": true,
         "desc": "當「碎岩・天破」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（物理）。"

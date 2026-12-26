@@ -274,6 +274,9 @@
         "triggers": [
           {
             "on": "teamSync",
+            "if": {
+              "k": "tera"
+            },
             "do": [
               {
                 "op": "healMaxHp",
@@ -1391,7 +1394,8 @@
       }
     ],
     "notes": [
-      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。"
+      "精確 HP、受傷減輕及部分隨機效果尚未模擬；石盤已保留未模擬格子的原始說明。道館模擬使用預設招式時間。",
+      "被動「北上風格的款待」是太晶形態才有的被動；首次上場就太晶化，所以一直有效。"
     ],
     "category": "pokefair",
     "teraMove": {
@@ -1406,6 +1410,10 @@
       "gauge": 0,
       "uses": 1,
       "target": "opp1",
+      "requires": {
+        "k": "tera"
+      },
+      "requiresLabel": "需要拍組太晶化",
       "alwaysCrit": true,
       "onUse": [
         {
