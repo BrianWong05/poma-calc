@@ -17,9 +17,9 @@ function budgetControl(h, slot, key, label, refresh, typed = refresh) {
     'aria-label': (delta < 0 ? '減少' : '增加') + label,
     disabled: delta < 0 ? value === 0 : value === 200, onclick: () => set(gridBudget(slot) + delta),
   }, delta < 0 ? '−' : '+');
-  return h('div', { class: 'stp', role: 'group', 'aria-label': label }, button(-1),
-    h('input', { class: 'stp-v num', type: 'number', inputmode: 'numeric', min: 0, max: 200, step: 1,
+  return h('div', { class: 'stp', role: 'group', 'aria-label': label }, button(-2),
+    h('input', { class: 'stp-v num', type: 'number', inputmode: 'numeric', min: 0, max: 200, step: 2,
       value, 'data-fk': key, 'aria-label': label,
       onchange: e => Number.isFinite(e.target.valueAsNumber) ? set(e.target.valueAsNumber, typed) : typed() }),
-    button(1));
+    button(2));
 }
