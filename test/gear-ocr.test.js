@@ -778,14 +778,24 @@ test('stored captions that disagree about a bar do not help the reader',async()=
   assert.equal(await run(water),'');
 });
 
-test('the page and the offline page load the reader in a working order',()=>{
+test('the scanner page loads the reader scripts in a working order',()=>{
   const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
   const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'gear-scan.html'),'utf8');
   const files=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(file=>!/gear-rec-(runtime|model)|gear-scan-ui/.test(file));
-  const page=vm.createContext({window:{}});
+  // 模擬支援原生選單的瀏覽器，讓 dropdown.js 不需要安裝 DOM 事件。
+  const page=vm.createContext({window:{},CSS:{supports:()=>true}});
   vm.runInContext(files.map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n'),page);
   assert.deepEqual(vm.runInContext('[typeof GearDraw.rank,typeof createGearPipeline]',page).join(),'function,function');
   assert.match(fs.readFileSync(path.join(root,'gear-scan-ui.js'),'utf8'),/createGearPipeline\(\{[^}]*GearDraw/);
-  const offline=require('node:child_process').execFileSync('node',[path.join(root,'scripts/build-gear-scan.cjs')],{maxBuffer:1e8,encoding:'utf8'});
-  assert.ok(!offline.includes('<script src='));
+});
+
+test('the offline scanner embeds scripts and stylesheets, including the dropdown',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const root=path.join(__dirname,'..');
+  const offline=require('node:child_process').execFileSync(process.execPath,[path.join(root,'scripts/build-gear-scan.cjs')],{maxBuffer:1e8,encoding:'utf8'});
+  const external=offline.match(/<script\b[^>]*\bsrc\s*=[^>]*>|<link\b[^>]*\brel\s*=\s*["']stylesheet["'][^>]*>/gi);
+  assert.deepEqual(external,null);
+  for(const file of ['dropdown.js','dropdown.css']){
+    assert.ok(offline.includes(fs.readFileSync(path.join(root,file),'utf8')),file+' missing from offline scanner');
+  }
 });
