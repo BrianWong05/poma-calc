@@ -69,6 +69,26 @@ function hitRangeStats({ per, strikes, counts: [low, high], hp }) {
   return { min, max, chance: chance / (high - low + 1) };
 }
 
+// 範圍相同不代表算式相同。各目標的 HP 和這次抽到的亂數只屬於該列。
+function hitComparison(hits) {
+  const groups = new Map();
+  const rows = Object.entries(hits).map(([pos, hit]) => {
+    if (!hit.analysis) return { pos, hit };
+    const { hp, ...formula } = hit.analysis;
+    const lines = hit.lines.filter(([k]) => k !== '本次傷害');
+    const sample = hit.lines.find(([k]) => k === '本次傷害')?.[1];
+    const row = { pos, hit, sample, ...hitRangeStats(hit.analysis) };
+    const key = JSON.stringify([formula, lines]);
+    if (!groups.has(key)) groups.set(key, { lines, rows: [] });
+    groups.get(key).rows.push(row);
+    return row;
+  });
+  const first = rows[0];
+  const sharedRange = rows.length > 0 && rows.every(r => r.hit.analysis &&
+    r.min === first.min && r.hit.avg === first.hit.avg && r.max === first.max);
+  return { rows, sharedRange, formulas: [...groups.values()] };
+}
+
 // 同一招只有一個連擊次數。固定次數後，各目標的擊倒機率才可直接相乘。
 function allKoChance(targets) {
   if (targets.length < 2 || targets.some(t => !Number.isFinite(t?.hp) || t.hp <= 0)) return null;
@@ -90,4 +110,4 @@ function compareActions(a, b) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { damageSeries, settingChanges, hitRangeStats, allKoChance, compareActions };
+if (typeof module !== 'undefined') module.exports = { damageSeries, settingChanges, hitRangeStats, hitComparison, allKoChance, compareActions };

@@ -44,7 +44,39 @@ test('action differences keep A and B order and distinguish zero from missing', 
   ]);
 });
 
-const { hitRangeStats, allKoChance, compareActions } = require('../calc-insights');
+const { hitRangeStats, hitComparison, allKoChance, compareActions } = require('../calc-insights');
+test('shared formulas keep HP, actual rolls and KO chances on each target', () => {
+  const hit = (hp, damage) => ({
+    avg: 10, analysis: { hp, per: [9, 10, 11], counts: [1, 1] },
+    lines: [['防禦方', '特防 80'], ['本次傷害', String(damage)]],
+  });
+  const result = hitComparison({ left: hit(8, 9), center: hit(11, 10), right: hit(Infinity, 11) });
+  assert.equal(result.sharedRange, true);
+  assert.deepEqual(result.rows.map(r => [r.pos, r.sample, r.chance]),
+    [['left', '9', 1], ['center', '10', 1 / 3], ['right', '11', null]]);
+  assert.equal(result.formulas.length, 1);
+  assert.deepEqual(result.formulas[0].lines, [['防禦方', '特防 80']]);
+});
+
+test('only matching ranges and matching formula details are merged', () => {
+  const analysis = { hp: 11, per: [9, 10, 11], counts: [1, 1], factors: ['氣魄 ×2'] };
+  const left = { avg: 10, analysis, lines: [['防禦方', '防禦 80']] };
+  const right = { ...left, analysis: { ...analysis, hp: 30 } };
+  for (const center of [{ ...left, lines: [['防禦方', '防禦 81']] },
+    { ...left, analysis: { ...analysis, factors: ['效果絕佳 ×2'] } }]) {
+    const result = hitComparison({ left, center, right });
+    assert.equal(result.sharedRange, true);
+    assert.deepEqual(result.formulas.map(f => f.rows.map(r => r.pos)), [['left', 'right'], ['center']]);
+  }
+  const miss = { zero: '沒命中' };
+  const result = hitComparison({ left, center: miss, right });
+  assert.equal(result.sharedRange, false);
+  assert.equal(result.rows[1].hit, miss);
+  assert.equal(result.formulas[0].rows.length, 2);
+  assert.equal(hitComparison({ left, right: { ...right, avg: 11 } }).sharedRange, false);
+  assert.equal(hitComparison({ left, right: { ...right, analysis: { ...analysis, per: [8, 10, 12] } } }).sharedRange, false);
+  assert.equal(hitComparison({}).sharedRange, false);
+});
 test('all targets must independently reach their HP thresholds for the same strike count', () => {
   const hit = { per: [9, 10], counts: [2, 2], hp: 20 };
   assert.equal(allKoChance([hit, hit, hit]), 1 / 64);
