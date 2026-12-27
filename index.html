@@ -102,6 +102,8 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 .rowc .lab small { display: block; font-size: var(--text-xs); color: var(--color-accent); }
 .rowc .lab small.is-hint { color: var(--color-muted); }
 .foe-start { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
+.foe-start > details.more > summary { flex-wrap: wrap; row-gap: 0; }
+.foe-start > details.more > summary small { white-space: normal; text-align: end; }
 .foe-start > .more > .in { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
 .foe-start .rowc:has(.stage-control) { grid-template-columns: auto minmax(0, 1fr); }
 .foe-start .stage-control { display: flex; flex-flow: row-reverse wrap; gap: var(--space-3xs) var(--space-2xs); }
@@ -1532,10 +1534,8 @@ function hpBadge(pct, showValue = true) {
     : pct < 100 ? ['reduced', '非滿血'] : ['full', '滿血'];
   return h('span', { class: 'hp-badge hp-' + tone }, showValue ? [h('span', { class: tone === 'full' ? 'hp-val' : null }, `HP ${+pct.toFixed(2)}% · `), label] : label);
 }
-function hpField(fk, name, label, value, on) {
+function hpField(fk, name, label, value, on, min = 0) {
   const title = `${name}・${label}`;
-  const foe = fk.startsWith('foe:');
-  const min = foe ? 1 : 0;   // 對手退場由「在場」控制
   const badge = hpBadge(value, false);
   const number = numIn(fk, title, +value.toFixed(2), min, 100, on, 0.1);
   const slider = h('input', { type: 'range', min, max: 100, step: 0.1, value,
@@ -1556,7 +1556,7 @@ function hpField(fk, name, label, value, on) {
     slider.value = number.value;
     preview(slider.valueAsNumber);
   };
-  return grp([changedDot((foe || fk.startsWith('ally:')) && value !== 100), label + '　'], h('div', { class: 'hp-input' }, slider, number), badge);
+  return grp([changedDot((fk.startsWith('foe:') || fk.startsWith('ally:')) && value !== 100), label + '　'], h('div', { class: 'hp-input' }, slider, number), badge);
 }
 function numIn(fk, label, value, min, max, on, step) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'decimal', 'aria-label': label, min, max, step: step || 1, value: value == null ? '' : value, 'data-fk': fk,
@@ -1753,7 +1753,9 @@ function foeCard(R, p) {
     h('span', { class: 'facts' }, 'HP ', h('b', null, f.maxHp === Infinity ? '∞' : fmt(f.maxHp)), '　弱點 ', h('b', null, typeLabel(f.weak))))];
   if (open && f.present) {
     if (S.mode === 'tower' || S.mode === 'sparring') body.push(h('div', { class: 'facts' }, '防禦 ' + f.def + '　特防 ' + f.spd));
-    if (Number.isFinite(f.maxHp)) body.push(hpField(`foe:${p}:hp`, POS_ZH[p], '開場時的 HP %', o.hpPct ?? 100, v => { o.hpPct = v; }));
+    // 對手退場由「在場」控制，手動輸入的百分比和滑桿一樣以 0.1% 為單位。
+    if (Number.isFinite(f.maxHp)) body.push(hpField(`foe:${p}:hp`, POS_ZH[p], '開場時的 HP %', o.hpPct ?? 100,
+      v => { o.hpPct = Math.round(v * 10) / 10; }, 1));
     const quick = new Set([...defs, ...dropStats]);
     for (const key of quick) {
       const label = stageLabels[key];
