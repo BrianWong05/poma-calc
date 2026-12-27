@@ -584,32 +584,52 @@ const { pathToFileURL } = require('node:url');
         const sync = { slot: 0, key: 'sync', target: 'center' }, dmg = () => p.evaluate(() => runPlan(S).steps.map((s) => s.dmg));
         await seed('10141000000', { mode: 'challenge', challenge: { weak: 'dark', count: 3 }, actions: [sync, { ...sync }] });   // 阿波羅的拍組招式：對手的速度降得越低越強（降 6 階 2 倍），打完再降 2 階
         await tab('行動計算');
-        const [first, second] = await p.evaluate(() => {
-          S.open.foe = 'center';
-          for (const a of S.actions) { S.det[`act:${a.id}:foes`] = true; for (const at of POS) S.det[`act:${a.id}:foes:${at}:group`] = 'defense'; }
-          render();
-          return S.actions.map((a) => a.id);
-        });
-        const was = await dmg(), doubled = async () => (await dmg()).map((n, i) => Math.round(n / was[i] * 10) / 10), chips = p.locator('.act').nth(1).locator('.stage-summary');
-        assert.deepEqual((await p.locator('.cell').first().locator('.stat-field > :first-child').allTextContents()).slice(0, 9), ['攻擊', '特攻', '防禦', '特防', '速度', '命中率', '閃避率', '要害等級', '惡抵抗']);
-        assert.equal(await p.locator('.cell select').nth(2).evaluate((s) => s.options[0].value), '-6');   // 只有「防禦不會下降」的對手從 0 開始
-        // 一格最窄的時候：排成兩欄，圖示在名稱旁邊，選單和格子一樣寬
+        const foeTab = (id, group) => fk(`act:${id}:foes:group:${group}`).click();
+        const openFoes = async (id, group) => {
+          await fk(`det:act:${id}:foes`).click();
+          if (group) await foeTab(id, group);
+        };
+        const ability = p.getByRole('table', { name: '第 1 筆・對手能力' });
+        const resistance = p.getByRole('table', { name: '第 1 筆・對手抵抗與爆擊' });
+        const [first, second] = await p.evaluate(() => S.actions.map(a => a.id));
+        await openFoes(first, 'defense');
+        await openFoes(second, 'defense');
+        const was = await dmg(), doubled = async () => (await dmg()).map((n, i) => Math.round(n / was[i] * 10) / 10);
+        const speedChips = () => p.locator('.act').nth(1).locator('.stage-chip.foe').filter({ hasText: '速度' }).allTextContents();
+        assert.deepEqual(await ability.locator('thead th').allTextContents(), ['能力', '左對手', '中央對手', '右對手']);
+        assert.deepEqual(await ability.locator('.matrix-name').allTextContents(), ['攻擊', '特攻', '防禦', '特防', '速度', '命中率', '閃避率', '要害等級']);
+        assert.equal(await fk(`act:${first}:center:def`).locator('option[value="-6"]').count(), 1);
+        await foeTab(first, 'break');
+        assert.ok((await resistance.locator('.matrix-name').allTextContents()).includes('惡抵抗'));
+        await foeTab(first, 'defense');
+        // 窄欄以可點的圖示代替名稱，三個位置的選單仍能完整顯示。
         await p.setViewportSize({ width: phone ? 320 : 1000, height: 900 });
-        await p.waitForFunction(() => document.querySelector('.cell').offsetWidth < 270);
-        assert.deepEqual(await p.locator('.cell .stat-field').first().evaluate((el) => {
-          const [name, icon, menu] = [...el.children].map((x) => x.getBoundingClientRect());
-          return [getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length, icon.top < name.bottom, name.width > 60, Math.round(menu.width) === el.offsetWidth];
-        }), [2, true, true, true]);
+        assert.ok(await ability.evaluate(table => {
+          const bounds = table.getBoundingClientRect();
+          return [...table.tBodies[0].rows].every(row => {
+            const menus = row.querySelectorAll('td select');
+            return menus.length === 3 && [...menus].every(menu => {
+              const rect = menu.getBoundingClientRect();
+              return rect.width > 0 && rect.left >= bounds.left && rect.right <= bounds.right;
+            });
+          });
+        }));
+        if (phone) {
+          await ability.getByRole('button', { name: '速度', exact: true }).click();
+          assert.equal(await ability.locator('.matrix-tip:popover-open').textContent(), '速度');
+          await p.keyboard.press('Escape');
+        } else assert.ok(await ability.locator('.matrix-name').first().isVisible());
         await p.setViewportSize({ width, height: 900 });
         await fk(`act:${first}:center:spe`).selectOption('-6');
         assert.deepEqual([await doubled(), await fk(`act:${second}:center:spe`).locator('option:checked').textContent()], [[2, 1.5], '沿用（-6）']);
-        assert.match(await chips.textContent(), /中央 速度 ↓6/);
-        for (const at of ['left', 'right']) await fk(`act:${first}:${at}:spe`).selectOption('-6');
-        assert.match(await chips.textContent(), /^(?!.*中央).*對手全體 速度 ↓6/);
-        for (const at of ['left', 'center', 'right']) await fk(`act:${first}:${at}:spe`).selectOption('inherit');
+        assert.deepEqual(await speedChips(), ['左 速度 ↓2', '中央 速度 ↓6', '右 速度 ↓2']);
+        const allSpeed = ability.getByLabel('第 1 筆・全體・速度', { exact: true });
+        await allSpeed.selectOption('-6');
+        assert.deepEqual(await speedChips(), ['對手全體 速度 ↓6']);
+        await allSpeed.selectOption('inherit');
         assert.deepEqual([await dmg(), await p.evaluate(() => S.actions[0].foes)], [was, undefined]);
         await tab('對手設定');
-        await p.evaluate(() => { S.det['foe:center:start'] = true; render(); });
+        await p.evaluate(() => { S.open.foe = 'center'; S.det['foe:center:start'] = true; render(); });
         await fk('foe:center:spe').selectOption('-6');
         assert.deepEqual([await doubled(), await p.getByText('改了 1 項').isVisible(), await p.getByText('開場是 0').isVisible()], [[2, 1.5], true, true]);
         await fk('foe:center:spe').selectOption('0');
@@ -620,13 +640,28 @@ const { pathToFileURL } = require('node:url');
         const miss = () => p.locator('.act').getByText('沒命中').textContent();
         assert.equal(await miss(), '沒命中75%');
         // 選單的範圍和圖示：小剛的對手防禦最低 0，要害等級 0～3
-        await p.evaluate(() => { S.det[`act:${S.actions[0].id}:foes`] = true; render(); });
-        await p.getByRole('button', { name: '能力／抵抗' }).nth(1).click();
-        const cell = p.locator('.cell').nth(1);
-        assert.deepEqual(await cell.locator('select').evaluateAll((list) => list.map((s) => s.options[0].text + '~' + s.options[s.length - 1].text)), ['-6~+6', '-6~+6', '沿用（0）~+6', '-6~+6', '-6~+6', '-6~+6', '-6~+6', '沿用（0）~+3', '-3~+3']);
-        await p.waitForFunction(() => [...document.querySelectorAll('.cell .status-icon')].every((i) => i.complete));
-        assert.deepEqual(await cell.locator('.status-icon').evaluateAll((list) => list.map((i) => i.naturalWidth > 0 && i.src.match(/(\w+-\w+)\.png$/)[1])), ['atk-lower', 'spa-lower', 'def-lower', 'spd-lower', 'spe-lower', 'acc-lower', 'eva-raise', 'crit-raise', 'fighting-lower']);
-        await cell.locator('select').last().selectOption('-3');
+        const punchId = await p.evaluate(() => S.actions[0].id);
+        await openFoes(punchId, 'defense');
+        const abilityNames = () => ability.locator('.matrix-name').allTextContents();
+        assert.deepEqual(await abilityNames(), ['閃避率']);
+        assert.equal(await fk(`act:${punchId}:center:eva`).inputValue(), '6');
+        await click('顯示全部');
+        const ranges = menus => menus.evaluateAll(list => list.map(s => [s.options[0].value, s.options[1].value, s.options[s.length - 1].value]));
+        const normal = ['inherit', '-6', '6'];
+        assert.deepEqual(await ranges(ability.locator('td select[data-fk*=":center:"]')),
+          [normal, normal, ['inherit', '0', '6'], normal, normal, normal, normal, ['inherit', '0', '3']]);
+        const icons = table => table.locator('.matrix-label img:visible').evaluateAll(list => Promise.all(list.map(async img => {
+          await img.decode();
+          return img.src.split('/').pop();
+        })));
+        assert.deepEqual(await icons(ability), ['atk-lower.png', 'spa-lower.png', 'def-lower.png', 'spd-lower.png', 'spe-lower.png', 'acc-lower.png', 'eva-lower.png', 'crit-raise.png']);
+        await click('只看已改');
+        assert.deepEqual(await abilityNames(), ['閃避率']);
+        await foeTab(punchId, 'break');
+        const fighting = fk(`act:${punchId}:center:fighting`);
+        assert.deepEqual(await ranges(fighting), [['inherit', '-3', '3']]);
+        assert.ok((await icons(resistance)).includes('fighting-lower.png'));
+        await fighting.selectOption('-3');
         assert.deepEqual(await p.evaluate(() => S.actions[0].foes.center), { eva: 6, rebuff: { fighting: -3 } });
         // 全體招式：各對手的機率不同時寫範圍
         await seed('10012900000', { actions: [{ slot: 0, key: 'm6186', target: 'center', foes: { center: { eva: 6 }, left: { eva: -6 } } }] });
@@ -662,8 +697,12 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual(await chipsOf('10141000000', { foes: { left: { present: false } }, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), [...opened, '對手全體 速度 ↓6', '對手全體 格鬥抵抗 ↓1']);
         assert.deepEqual(await chipsOf('10141000000', { ...one, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), [...raised, '中央 速度 ↓6', '中央 格鬥抵抗 ↓1']);
         // 規則「對手不會陷入異常…」的那一句佔一整列，不會擠成一欄
-        await p.evaluate(() => { S.det[`act:${S.actions[0].id}:foes`] = true; render(); });
-        assert.ok(await p.locator('.cell .foe-fields > p').evaluate((el) => el.offsetWidth === el.parentElement.clientWidth));
+        const immuneId = await p.evaluate(() => S.actions[0].id);
+        await openFoes(immuneId);
+        const warning = p.locator('.foe-matrix > p.field-picker');
+        assert.equal(await warning.textContent(), await p.evaluate(() => E.RULE_ZH.I));
+        assert.ok(await warning.evaluate(el => el.offsetWidth === el.parentElement.querySelector('table').offsetWidth));
+        assert.equal(await fk(`act:${immuneId}:center:ailment`).count(), 0);
         // 開場狀態的選單：拍組開場就降低的能力（小悠＆暴飛龍）從那個數值開始，也能改回 0；防禦已經有加減鈕，不重複給
         await seed('10019000002', { team: [{ pairId: '10019000002' }], foes: { center: { eva: 1, crit: 2 } } });
         await tab('對手設定');
@@ -677,17 +716,19 @@ const { pathToFileURL } = require('node:url');
         const [id, { types, cats }] = await p.evaluate(() => {
           const { id } = S.actions[0], key = `act:${id}`;
           S.open.foe = 'center';
-          Object.assign(S.det, { 'foe:center:start': true, [key + ':foes']: true, [key + ':foes:left:group']: 'defense', [key + ':foes:center:group']: 'defense', [key + ':actor']: true });
+          Object.assign(S.det, { 'foe:center:start': true, [key + ':actor']: true });
           render();
           return [id, runPlan(S).profile];
         });
         assert.deepEqual([types.includes('poison'), cats], [false, ['phys']]);
-        assert.deepEqual([await fk('foe:center:brkSpec').count(), await fk(`act:${id}:center:poison`).count()], [1, 0]);
+        assert.equal(await fk('foe:center:brkSpec').count(), 1);
         await fk('foe:center:reb:poison:+').click();
         await fk('foe:center:brkSpec').click();
         assert.deepEqual([await p.evaluate(() => S.foes.center), await fk('foe:center:reb:poison:+').count(), await fk('foe:center:brkSpec').count()], [{ rebuff: {} }, 0, 0]);
         await tab('行動計算');
         assert.deepEqual(await fk(`act:${id}:actor:atk`).evaluate((el) => { const f = el.closest('.stat-field'), [name, icon] = [...f.children].map((x) => x.getBoundingClientRect()); return [icon.top < name.bottom, el.offsetWidth === f.offsetWidth]; }), [true, true]);
+        await openFoes(id, 'break');
+        assert.equal(await fk(`act:${id}:center:poison`).inputValue(), 'inherit');
         await fk(`act:${id}:left:poison`).selectOption('inherit');
         assert.deepEqual([await p.evaluate(() => S.actions[0].foes), await fk(`act:${id}:left:poison`).count()], [undefined, 0]);
         // 換成防禦不會下降的對手（小剛）之後，之前選的負數顯示成實際在算的 0；選的值還留著，換回來照用
@@ -696,7 +737,7 @@ const { pathToFileURL } = require('node:url');
           Object.assign(S, { mode, leader: 'brock' });
           Object.assign(S.det, { 'foe:center:start': true });
           S.open.foe = 'center';
-          for (const a of S.actions) Object.assign(S.det, { [`act:${a.id}:foes`]: true, [`act:${a.id}:foes:center:group`]: 'defense' });
+          for (const a of S.actions) Object.assign(S.det, { [`act:${a.id}:foes`]: true, [`act:${a.id}:foes:group`]: 'defense' });
           render();
           return [document.querySelector('[data-fk="foe:center:def:+"]').parentElement.querySelector('output').textContent, ...S.actions.map((a) => document.querySelector(`[data-fk="act:${a.id}:center:def"]`).selectedOptions[0].textContent)];
         }, mode);
@@ -709,9 +750,9 @@ const { pathToFileURL } = require('node:url');
         assert.equal(await p.evaluate(() => S.field.syncBuff), 4);
         await tab('行動計算');
         const own = await p.evaluate(() => { const key = `act:${S.actions[0].id}`; Object.assign(S.det, { [key + ':actor']: true, [key + ':field']: true }); render(); return key; });
-        const spirit = p.locator('.action-spirit output'), spiritButton = key => fk(own + ':actor:syncBuff:' + key);
+        const spirit = p.locator('.actor-base').getByRole('group', { name: /氣魄/ }).locator('output'), spiritButton = key => fk(own + ':actor:syncBuff:' + key);
         const edited = () => Promise.all(['actor', 'field'].map((k) => fk(`det:${own}:${k}`).locator('small').allTextContents()));
-        assert.deepEqual([await p.locator('.foe-fields .action-spirit').count(), await spirit.textContent(), await edited()], [0, '7', [['已改 1 項'], ['已改 1 項']]]);
+        assert.deepEqual([await p.locator('.act [data-fk$=":syncBuff:+"]').count(), await spirit.textContent(), await edited()], [1, '7', [['已改 1 項'], ['已改 1 項']]]);
         await spiritButton('-').click();
         await spiritButton('-').click();
         await p.evaluate(() => { S.field.syncBuff = 5; render(); });
