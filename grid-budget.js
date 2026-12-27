@@ -14,8 +14,9 @@ function gridBudget(slot) {
 // typed：直接打數字時用的重畫（傷害計算頁要等按著的那一下放開），沒給就和按鈕一樣
 function budgetControl(h, slot, key, label, refresh, typed = refresh) {
   const value = gridBudget(slot), max = maxGridBudget(slot);
+  const clamp = n => Math.round(Math.max(MIN_GRID_BUDGET, Math.min(max, n)));
   function set(n, done = refresh) {
-    const next = Math.round(Math.max(MIN_GRID_BUDGET, Math.min(max, n)));
+    const next = clamp(n);
     if (next === max) delete slot.gridBudget;
     else slot.gridBudget = next;
     done();
@@ -23,13 +24,22 @@ function budgetControl(h, slot, key, label, refresh, typed = refresh) {
   const button = delta => h('button', {
     type: 'button', class: 'stp-b', 'data-fk': key + (delta < 0 ? ':-' : ':+'),
     'aria-label': (delta < 0 ? '減少' : '增加') + label,
-    disabled: delta < 0 ? value === MIN_GRID_BUDGET : value === max, onclick: () => set(gridBudget(slot) + delta),
+    onclick: () => set(gridBudget(slot) + delta),
   }, delta < 0 ? '−' : '+');
-  return h('div', { class: 'stp', role: 'group', 'aria-label': label }, button(-2),
+  const minus = button(-2), plus = button(2);
+  // 按下按鈕時 change 還沒發生，輸入時先更新按鈕，確認後才存值和重畫。
+  function syncButtons(n) {
+    const current = Number.isFinite(n) ? clamp(n) : gridBudget(slot);
+    minus.disabled = current === MIN_GRID_BUDGET;
+    plus.disabled = current === max;
+  }
+  syncButtons(value);
+  return h('div', { class: 'stp', role: 'group', 'aria-label': label }, minus,
     h('input', { class: 'stp-v num', type: 'number', inputmode: 'numeric', min: MIN_GRID_BUDGET, max, step: 2,
       value, 'data-fk': key, 'aria-label': label,
+      oninput: e => syncButtons(e.target.valueAsNumber),
       onchange: e => Number.isFinite(e.target.valueAsNumber) ? set(e.target.valueAsNumber, typed) : typed() }),
-    button(2));
+    plus);
 }
 
 function gridEnergyStatus(h, used, budget, count) {

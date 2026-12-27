@@ -450,9 +450,21 @@ const { pathToFileURL } = require('node:url');
       assert.deepEqual(await p.evaluate(() => [S.team[0].level, S.team[0].ex6]), [150, true]);
       await click('↶ 復原');
       assert.equal(await p.evaluate(() => S.team[0].level), 200);
-      await fk('ally:0:budget').fill('40');
-      await press(fk('ally:0:budget:+'));
-      await p.waitForFunction(() => S.team[0].gridBudget === 41);
+      // 上下限原本停用的按鈕，輸入新預算時就應能按，第一次按下就調整 2 點。
+      const budget = fk('ally:0:budget'), plus = fk('ally:0:budget:+'), minus = fk('ally:0:budget:-');
+      assert.ok(await plus.isDisabled());
+      await budget.fill('64');
+      assert.ok(await plus.isEnabled());
+      await press(plus);
+      await p.waitForFunction(() => S.team[0].gridBudget === 66);
+      await budget.fill('40');
+      await budget.press('Enter');
+      await p.waitForFunction(() => S.team[0].gridBudget === 60 && !redrawDue);
+      assert.ok(await minus.isDisabled());
+      await budget.fill('64');
+      assert.ok(await minus.isEnabled());
+      await press(minus);
+      await p.waitForFunction(() => S.team[0].gridBudget === 62);
       // 那一下打開的視窗、選單、下拉選單不會被重畫關掉；總傷害和存檔不用等
       const total = () => p.locator('.tally-sum b').first().textContent(), real = () => p.evaluate(() => fmt(runPlan(S).total));
       const before = await total();
