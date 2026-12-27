@@ -12745,6 +12745,13 @@ t('對手使出拍組招式：打完後解除自己的睡眠、冰凍、畏縮�
   };
   for (const k of ['sleep', 'freeze', 'flinch']) assert.deepStrictEqual([run(true, k), run(false, k)], [[[], [k], true], [[k], [k], false]], k);
   assert.deepStrictEqual(run(true, 'paralysis', 'confusion', 'trap'), [['paralysis', 'confusion', 'trap'], ['paralysis', 'confusion', 'trap'], false]);
+  // 整招處理完才解除：被這一招打到時發動的被動，看到的對手還在睡
+  const st = battle(testPair({ id: 2, name: '撞擊', group: 'move', type: 'normal', cat: 'phys', power: 40, acc: 0, gauge: 0, target: 'opp1' }, {
+    passives: [{ name: '測試', triggers: [{ on: 'hitBySync', hitTargetIf: { k: 'targetStatusKind', kind: 'sleep' }, do: [{ op: 'stat', who: 'self', stat: 'atk', n: 1 }] }] }],
+  }), { rules: [] });
+  st.enemies.center.status.sleep = { ...lasting };
+  E.act(st, foeHit({ foe: 'center', sync: true }));
+  assert.deepStrictEqual([st.units[0].stages.atk, Object.keys(st.enemies.center.status)], [1, []]);
 });
 
 t('自己睡眠：使出拍組招式、極巨化招式後醒來，那一招還算在睡眠中；一般招式不會，青木（浴衣）一直睡', () => {
@@ -12758,6 +12765,19 @@ t('自己睡眠：使出拍組招式、極巨化招式後醒來，那一招還�
   assert.deepStrictEqual([run('10000100000', 'sync'), run('10000100000', 'max'), run('10000100000', 'sync', null, 'burn')], [[], [], ['burn']]);
   assert.deepStrictEqual(run('10000100000', 'move', realPair('10000100000').moves.find(m => m.group === 'move').id), ['sleep']);
   assert.deepStrictEqual(run('10304410000', 'sync', null, null), ['sleep']);
+  // 那一招的威力和使出後發動的被動，都還看到自己在睡
+  const during = (kind, on) => ['sleep', null].map(status => {
+    const id = '10000100000', cond = { k: 'selfStatusKind', kind: 'sleep' };
+    const passives = [{ name: '測試', power: [{ scope: 'all', value: 0.5, cond }], triggers: [{ on, if: cond, do: [{ op: 'stat', who: 'self', stat: 'def', n: 1 }] }] }];
+    const st = tough(battle(null, { team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], pairs: { [id]: { ...realPair(id), passives } }, rules: [] })), u = st.units[0];
+    ail(u, status); st.syncCd = 0;
+    return [E.act(st, { slot: 0, kind, target: 'center' }).dmg, u.stages.def];
+  });
+  for (const [kind, on] of [['sync', 'afterSync'], ['max', 'afterMax']]) {
+    const [asleep, awake] = during(kind, on);
+    assert.ok(Math.abs(asleep[0] / awake[0] - 1.5) < 0.01, `${kind} ${asleep[0]} ${awake[0]}`);
+    assert.deepStrictEqual([asleep[1], awake[1]], [1, 0], kind);
+  }
   // 琴音（2020夏季）：睡眠中的閃亮登場！多提升 1 階，拍組招式之後只有 1 階
   const st = squad(['10002400000']), u = st.units[0];
   ail(u, 'sleep'); st.syncCd = 0;

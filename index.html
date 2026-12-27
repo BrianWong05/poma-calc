@@ -3688,7 +3688,7 @@ function draw(failed) {
           h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !!batch || !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
           // 分享選單：連結、圖片和展示模式。複製好了按鈕本身也變色，手指按的地方就看得到
           shareMenu()),
-        S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間，每次行動前計量槽都當作是滿的。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害；對手的拍組招式會解除牠自己的睡眠、冰凍和畏縮，其他狀態不會因此結束）。') : null),
+        S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間，每次行動前計量槽都當作是滿的。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害；對手的拍組招式會解除牠自己的睡眠、冰凍和畏縮，在道館和帕希歐塔，解除後牠會變成「異常／妨害無效」，一直到最後一筆；其他狀態不會因此結束）。') : null),
       shareDone(),
       luckRow(R),
       legacyBoostNotice(),

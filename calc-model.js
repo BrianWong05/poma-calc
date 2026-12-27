@@ -298,7 +298,7 @@
       const gym = {
         leaders: [{ key: 'challenge', weakKey: weak, npcs, rules: [[['E', ...(rule ? [rule] : []), ...(seRule ? ['S'] : [])]]] }],
         rounds: [{ center: stats, side: stats }],
-        // 下降抗性：防禦、特防都是 5（校正影片 2–4）。沒有「異常狀態妨害解除後無效」（照 PasioNavi 的傷害挑戰）
+        // 下降抗性：防禦、特防都是 5（校正影片 2–4）。沒有「異常狀態妨害解除後無效」（傷害挑戰照 PasioNavi；激鬥訓練沒有資料，是推測）
         mechanics: { challenge: { defMit: 5, spdMit: 5, noStatusNull: true } },
         tickets: Array(3).fill({ buff: 0, time: '3:00' }),
       };
