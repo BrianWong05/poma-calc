@@ -423,10 +423,10 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .flags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); }
 .locked { display: inline-flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .chk .odds { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.flags .chk:is([data-icon="tera"], [data-icon="mega"]) > .status-icon { width: 1.5rem; height: 1.5rem; object-fit: contain; }
 /* 手機：精簡血量和要害提示，保留太晶化、超級進化圖示。 */
 @media (max-width: 39.99rem) {
   .act .flags .hp-val, .act .flags .chk[data-icon="sure-crit-next"] > .status-icon { display: none; }
-  .act .flags .chk > .status-icon { width: 1rem; height: 1rem; object-fit: contain; }
 }
 /* 刪掉的那一筆：原來的位置放復原的提示 */
 .act-gone .notice, .trio > .notice { margin: 0; padding: var(--space-2xs) var(--space-sm); border: 1px dashed var(--color-rule); border-radius: var(--radius-card); }
