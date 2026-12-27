@@ -97,6 +97,14 @@ const server = http.createServer((req, res) => {
       await click(p, '＋我方行動');
       const totalB = await p.evaluate(() => runPlan(S).total);
       assert.equal(await image(p, 'A/B 比較圖片'), await p.evaluate(([a, b]) => damageDifference(a, b), [total, totalB]));
+      // The settings table draws the whole text: two pieces of gear with one name may differ only in the last skill.
+      assert.ok(await p.evaluate(async () => {
+        const gear = 'A、標籤：格鬥／伽勒爾／道館館主、特殊招式威力提升1％、物理招式威力提升3％', drawn = [], { fillText } = CanvasRenderingContext2D.prototype;
+        CanvasRenderingContext2D.prototype.fillText = function (text, ...at) { drawn.push(text); fillText.call(this, text, ...at); };
+        await CalcCard.compare({ ...compareModel(runPlan(S)), changes: { rows: [['手繩', gear, gear]], more: '' } });
+        CanvasRenderingContext2D.prototype.fillText = fillText;
+        return drawn.join('').includes(gear + gear);
+      }));
       await click(p, '移除方案 B');
       await click(p, '保留方案 A 並結束比較');
       assert.equal(await p.evaluate(() => runPlan(S).total), total);

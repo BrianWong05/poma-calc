@@ -29,6 +29,13 @@ test('grid order is irrelevant and added cells show which plan selected them', (
   assert.deepEqual(settingChanges({ grid: [1, 2] }, { grid: [2, 1, 3] }), [[['grid', 3], false, true]]);
 });
 
+test('a list emptied on purpose differs from a list that was never set', () => {
+  assert.deepEqual(settingChanges({ circles: [] }, {}), [[['circles'], [], undefined]]);
+  assert.deepEqual(settingChanges({}, { circles: [] }), [[['circles'], undefined, []]]);
+  assert.deepEqual(settingChanges({ circles: [], rebuff: {} }, { circles: [] }), []);
+  for (const a of [{ circles: [] }, {}]) assert.deepEqual(settingChanges(a, { circles: [{ level: 2 }] }), [[['circles', '0', 'level'], undefined, 2]]);
+});
+
 test('action differences keep A and B order and distinguish zero from missing', () => {
   const a = { actions: [{ slot: 1 }] }, b = { actions: [{ slot: 0 }, { slot: 1 }] };
   assert.deepEqual(settingChanges(a, b), [

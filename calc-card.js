@@ -195,7 +195,7 @@ const CalcCard = (() => {
           p.line(PAD, y, W - PAD);
           let bottom = y + 10;
           row.forEach((cell, i) => {
-            bottom = Math.max(bottom, p.text(cell, xs[i] + (i ? 8 : 0), y + 10, { size: 20, width: widths[i] - 16, lines: 2, weight: i ? 400 : 700 }));
+            bottom = Math.max(bottom, p.text(cell, xs[i] + (i ? 8 : 0), y + 10, { size: 20, width: widths[i] - 16, weight: i ? 400 : 700 }));
           });
           y = bottom + 10;
         }
