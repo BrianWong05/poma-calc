@@ -21,7 +21,7 @@ function t(name, fn) {
 
 t('profileOf 未提供對手時沿用招式原本的屬性', () => {
   const unit = { slot: {}, passives: [{ typeToFoeWeakness: ['fire'] }], moves: [{ group: 'move', cat: 'spec', type: 'bug' }] };
-  assert.deepStrictEqual(M.profileOf([unit]), { types: ['bug'], cats: ['spec'], defs: ['spd'] });
+  assert.deepStrictEqual(M.profileOf([unit]), { types: ['bug'], cats: ['spec'], defs: ['spd'], dropStats: [] });
 });
 
 t('石盤：每個拍組的每一格都有位置，不重疊也不占中心格', () => {
@@ -907,6 +907,22 @@ t('對手卡片的屬性抵抗：鬥也的攻擊招式會變成對手的弱點�
 });
 
 const soloRun = (id, actions, over) => M.run(ctx({ pairs: { [id]: require(path.join(root, 'data', 'pairs', id + '.js')) }, team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions, ...over }));
+t('對手開場：招式和被動指定的降幅只列一次，依七種能力降幅總和增傷不展開整張表', () => {
+  assert.deepStrictEqual(soloRun('10133100000', []).profile.dropStats, ['spe']); // 美極套裝小銀的拍組招式
+  assert.deepStrictEqual(soloRun('10141000000', []).profile.dropStats, ['spe']); // 阿波羅的拍組招式和被動
+  assert.deepStrictEqual(soloRun('10089900000', []).profile.dropStats, []);
+  const unit = { slot: {}, moves: [], passives: [{ power: [{ target: 'enemy', stat: 'spa', perStage: 0.05 }] }] };
+  assert.deepStrictEqual(M.profileOf([unit]).dropStats, ['spa']);
+});
+
+t('對手開場：只看已選石盤的對手降速增傷，不把自己升速增傷算進去', () => {
+  const drops = (pairId, grid) => soloRun(pairId, [], { team: [{ pairId, level: 200, moveLevel: 5, grid }, null, null] }).profile.dropStats;
+  assert.deepStrictEqual(drops('10004000001', []), []);
+  assert.deepStrictEqual(drops('10004000001', [1000400136]), ['spe']); // 依降幅增傷
+  assert.deepStrictEqual(drops('10244900000', [1024490032]), ['def']); // 依自身速度升幅增傷
+  assert.deepStrictEqual(drops('10244900000', [1024490014, 1024490044]), ['def', 'spe']); // 速度低於 0 即增傷
+});
+
 t('型態變化：換型態之後的行動列出新的四個招式，欄位也照新招式的分類', () => {
   const id = '10090100000', names = s => s.opts.map(o => o.name);
   const r = soloRun(id, [{ slot: 0, key: 'm10907' }, { slot: 0, key: 'm354' }, { slot: 0, key: 'm428' }, { slot: 0, key: 'sync' }], { rules: [] });

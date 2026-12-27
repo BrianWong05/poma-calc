@@ -652,10 +652,11 @@ const { pathToFileURL } = require('node:url');
         await allSpeed.selectOption('inherit');
         assert.deepEqual([await dmg(), await p.evaluate(() => S.actions[0].foes)], [was, undefined]);
         await tab('對手設定');
-        await p.evaluate(() => { S.open.foe = 'center'; S.det['foe:center:start'] = true; render(); });
-        await fk('foe:center:spe').selectOption('-6');
-        assert.deepEqual([await doubled(), await p.getByText('改了 1 項').isVisible(), await p.getByText('開場是 0').isVisible()], [[2, 1.5], true, true]);
-        await fk('foe:center:spe').selectOption('0');
+        // 阿波羅依速度降幅增傷，開場速度可以直接調整，不用展開進階設定。
+        await p.evaluate(() => { S.open.foe = 'center'; render(); });
+        await fk('foe:center:spe:set:-6').click();
+        assert.deepEqual([await doubled(), await fk('det:foe:center:start').locator('small').textContent(), await p.locator('.foe-start').getByText('開場是 0').isVisible()], [[2, 1.5], '照開場', true]);
+        await fk('foe:center:spe:set:0').click();
         assert.deepEqual([await dmg(), await p.evaluate(() => S.foes.center)], [was, { rebuff: {} }]);
         // 對手的閃避率算進「沒命中」旁邊的機率
         await seed('10250800000', { actions: [{ ...punch, foes: { center: { eva: 6 } } }] });
@@ -729,11 +730,29 @@ const { pathToFileURL } = require('node:url');
         // 開場狀態的選單：拍組開場就降低的能力（小悠＆暴飛龍）從那個數值開始，也能改回 0；防禦已經有加減鈕，不重複給
         await seed('10019000002', { team: [{ pairId: '10019000002' }], foes: { center: { eva: 1, crit: 2 } } });
         await tab('對手設定');
-        await p.evaluate(() => { S.open.foe = 'center'; S.det['foe:center:start'] = true; render(); });
+        await p.evaluate(() => { S.open.foe = 'center'; render(); });
+        const hp = fk('foe:center:hp'), slider = fk('foe:center:hp:slider');
+        for (const [typed, expected] of [['99.99', '100'], ['50.01', '50'], ['0', '1']]) {
+          await hp.fill(typed);
+          await hp.press('Tab');
+          await p.waitForFunction(() => !redrawDue);
+          assert.deepEqual([await hp.inputValue(), await slider.inputValue(), await p.evaluate(() => S.foes.center.hpPct)], [expected, expected, Number(expected)]);
+        }
+        await slider.fill('37.5');
+        assert.equal(await hp.inputValue(), '37.5');
+        const advanced = fk('det:foe:center:start');
+        await advanced.click();
+        await fk('foe:center:atk').waitFor();
         assert.deepEqual(await p.locator('.unit-b .foe-fields select').evaluateAll((list) => list.map((s) => [s.getAttribute('aria-label'), s.value, s.length].join())), ['攻擊,-2,13', '特攻,-2,13', '特防,0,13', '速度,0,13', '命中率,0,13', '閃避率,1,13', '要害等級,2,4'].map((x) => '對手中央・' + x));
         await fk('foe:center:atk').selectOption('0');
         assert.deepEqual([await fk('foe:center:atk').inputValue(), await p.getByText('開場是 -2').count(), await p.getByText('改了 3 項').count()], ['0', 1, 1]);
         assert.match(await p.locator('.stat-field', { has: fk('foe:center:eva') }).locator('img').getAttribute('src'), /eva-raise/);
+        await advanced.click();
+        await fk('foe:center:atk').waitFor({ state: 'detached' });
+        if (phone) await p.setViewportSize({ width: 320, height: 900 });
+        assert.match(await advanced.textContent(), /攻擊 0.*閃避率 \+1.*要害等級 \+2/);
+        assert.ok(await advanced.locator('small').evaluate(el => el.scrollWidth <= el.clientWidth));
+        if (phone) await p.setViewportSize({ width, height: 900 });
         // 換了拍組之後，隊伍用不到、但已經改過的抵抗和爆擊照樣列出來，改回去就不列；我方狀態的選單也和欄位一樣寬
         await seed('10141000000', { mode: 'challenge', challenge: { weak: 'dark', count: 3 }, team: [{ pairId: '10141000000' }], foes: { center: { rebuff: { poison: -1 }, brkSpec: true } }, actions: [{ ...sync, foes: { left: { rebuff: { poison: -3 } } } }] });
         const [id, { types, cats }] = await p.evaluate(() => {
