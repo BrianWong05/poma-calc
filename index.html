@@ -576,7 +576,7 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
   .matrix-flag button { padding: 0 2px; }
 }
 .panel h3 { font-size: var(--text-sm); font-weight: 600; }
-.foe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-2xs); }
+.foe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: var(--space-2xs); }
 .panel .stat-field > :first-child { grid-area: 1 / 2; }
 .panel .stat-field > .sel { grid-column: 1 / -1; }
 .notes { display: grid; gap: var(--space-4xs); font-size: var(--text-sm); color: var(--color-muted); }
@@ -1784,14 +1784,15 @@ function foeCard(R, p) {
     if (common.length) body.push(h('div', { class: 'foe-conditions' }, common));
 
     const stats = Object.entries(stageLabels).filter(([key]) => !quick.has(key));
-    const changed = [...stats.map(([key]) => key), ...(immune ? [] : E.INTERFERENCE), ...M.STATES].filter(k => o[k] != null).length;
-    body.push(more(`foe:${p}:start`, '進階設定・開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
-      const summary = stats.filter(([key]) => o[key] != null).map(([key, label]) => label + ' ' + sgn(o[key])).join('、');
-      const abilities = more(`foe:${p}:stats`, '其他能力階段', summary || '照開場', () => h('div', { class: 'foe-fields' }, stats.map(([key, label]) => {
+    const edits = stats.filter(([key]) => o[key] != null).map(([key, label]) => label + ' ' + sgn(o[key]));
+    const changed = edits.length + [...(immune ? [] : E.INTERFERENCE), ...M.STATES].filter(k => o[k] != null).length;
+    const summary = changed ? `改了 ${changed} 項` + (edits.length ? ' · ' + edits.join('、') : '') : '照開場';
+    body.push(more(`foe:${p}:start`, '進階設定・狀態與能力', summary, () => {
+      const abilities = h('div', { class: 'foe-fields', role: 'group', 'aria-label': `${POS_ZH[p]}・其他能力階段` }, stats.map(([key, label]) => {
         const value = o[key] ?? b[key];
         return statField([label, o[key] != null ? h('small', null, changedDot(true), `開場是 ${sgn(b[key])}`) : null], stageIcon(key, value),
           sel(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}`, value, stageOptions(...foeStatRange(f, key)), v => ovSet(o, key, Number(v), b[key])));
-      })));
+      }));
       const conditions = [];
       if (!immune) {
         conditions.push(grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・妨害狀態` }, E.INTERFERENCE.map(k => {
