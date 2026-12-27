@@ -1826,6 +1826,22 @@ t('領域選單：引擎有名稱的 13 種領域，各有一般和 ＥＸ，選
   assert.deepStrictEqual(Object.keys(M.ZONE).map(zone => one({ field: { zone } }).steps[0].beforeField.zone), Object.keys(M.ZONE));
 });
 
+t('開場設定讓「封印條件：無」的招式開放過，第一筆改掉也不會說尚未開放：阿爾套裝竹蘭的地震・破天', () => {
+  const warn = (field, first) => soloRun('10091900000', [{ slot: 0, key: 'm6076', field: first }], { rules: [], field }).steps[0].warn.filter(w => w.includes('尚未開放')).length;
+  assert.deepStrictEqual([warn({ weather: 'sandstorm' }), warn({ weather: 'sandstorm' }, { weather: 'none' }), warn({}), warn({ weather: 'none' }, { weather: 'sandstorm' })], [0, 0, 1, 0]);
+});
+
+t('對手的拍組招式解除牠的睡眠之後：道館會變成無效化，再使出的睡眠不發生；傷害挑戰和激鬥訓練不會', () => {
+  // 中央睡著 → 對手的招式 → 鳴依（冠軍）的唱歌
+  const run = (key, over) => soloRun('10101900000', [{ slot: 0, foe: 'center', key }, { slot: 0, key: 'm47', target: 'center' }], { foes: { center: { ailment: 'sleep' } }, rules: [], ...over })
+    .steps.map(s => s.after.enemies.center.status.join());
+  const brock = G.leaders.find(l => l.key === 'brock').npcs.center;
+  assert.deepStrictEqual([run(brock.sync.zh), run(brock.moves.find(m => m.cat === '物理').zh)], [['', ''], ['sleep', 'sleep']]);
+  for (const mode of [{ mode: 'challenge', challenge: { weak: 'fire', count: 3 } }, { mode: 'sparring', sparringStage: 'hop' }]) {
+    assert.deepStrictEqual([run('拍組招式', mode), run('招式攻擊', mode)], [['', 'sleep'], ['sleep', 'sleep']], mode.mode);
+  }
+});
+
 t('青木（浴衣）：這一筆之前清除睡眠，「異常狀態時」的幸運技能不加、同步招式又封印；換成別的異常狀態，幸運技能照加', () => {
   const AOKI = '10304410000';
   const run = (key, ailment, lucky) => soloRun(AOKI, [{ slot: 0, key, actor: ailment == null ? {} : { ailment } }], { rules: [], team: [{ pairId: AOKI, level: 200, moveLevel: 5, lucky }, null, null] }).steps[0];

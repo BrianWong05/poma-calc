@@ -297,8 +297,8 @@
       const gym = {
         leaders: [{ key: 'challenge', weakKey: weak, npcs, rules: [[['E', ...(rule ? [rule] : []), ...(seRule ? ['S'] : [])]]] }],
         rounds: [{ center: stats, side: stats }],
-        // 下降抗性：防禦、特防都是 5（校正影片 2–4）
-        mechanics: { challenge: { defMit: 5, spdMit: 5 } },
+        // 下降抗性：防禦、特防都是 5（校正影片 2–4）。沒有「異常狀態妨害解除後無效」（照 PasioNavi 的傷害挑戰）
+        mechanics: { challenge: { defMit: 5, spdMit: 5, noStatusNull: true } },
         tickets: Array(3).fill({ buff: 0, time: '3:00' }),
       };
       ctx = { ...ctx, gym, leader: 'challenge', round: 1, cheer: challenge.cheer, rules: null, ruleSet: 0 };
@@ -376,6 +376,7 @@
       const f = foesIn[p] || {}, e = st.enemies[p];
       applyFoeStatus(e, f, st.rules);
     }
+    E.keepOpen(st);   // 開場設定讓「封印條件：無」的招式開放過，第一筆再改掉也一直開放
 
     // 開場（首次上場時的被動、手動超級進化等）擲骰抽到的結果：用整頁的種子，只有換整頁的種子才會重抽
     const startRolls = plain(st.events).filter(t => t.includes('擲骰'));

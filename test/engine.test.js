@@ -12716,4 +12716,64 @@ t('石盤、被動的寫法：「招式成功時」要命中，「使用次數�
   assert.ok(seen.success > 1000 && seen.deplete >= 29 && seen.power >= 93 && seen.tera >= 22, JSON.stringify(seen));
 });
 
+t('電氣場地：對手不會陷入睡眠，已經睡著的不會醒；別種異常狀態、別的場地不擋', () => {
+  const run = (terrain, kind, was) => {
+    const st = battle(testPair({ id: 2, name: '變化', group: 'move', type: 'normal', cat: 'status', power: 0, acc: 0, gauge: 0, target: 'opp1', onUse: [{ op: 'status', who: 'opps', kind }] }), { rules: [] });
+    if (terrain) st.field.terrain = { type: terrain, ex: false, until: Infinity };
+    if (was) st.enemies.center.status[was] = lasting;
+    const r = useMove(st, 2);
+    return [Object.keys(st.enemies.center.status), r.events.some(x => x.includes('受到電氣場地的保護，不會陷入睡眠'))];
+  };
+  assert.deepStrictEqual([run('electric', 'sleep'), run('electric', 'sleep', 'sleep'), run('electric', 'paralysis')], [[[], true], [['sleep'], true], [['paralysis'], false]]);
+  assert.deepStrictEqual([run(null, 'sleep'), run('grass', 'sleep')], [[['sleep'], false], [['sleep'], false]]);
+  // 反彈給對手的睡眠一樣擋下
+  const reflected = type => {
+    const st = battle(testPair({ id: 2, name: '撞擊', group: 'move', type: 'normal', cat: 'phys', power: 40, acc: 0, gauge: 0, target: 'opp1' }), { gym: { ...G, enemyMoveFx: { 測試: [{ status: 'sleep' }] } }, rules: [] });
+    Object.assign(st.field, { statusReflect: { until: Infinity }, terrain: { type, ex: false, until: Infinity } });
+    E.act(st, foeHit());
+    return Object.keys(st.enemies.left.status);
+  };
+  assert.deepStrictEqual([reflected('electric'), reflected('grass')], [[], ['sleep']]);
+});
+
+t('對手使出拍組招式：打完後解除自己的睡眠、冰凍、畏縮，變成無效化；麻痺、混亂和別的對手不變，一般招式不解除', () => {
+  const run = (sync, ...kinds) => {
+    const st = squad(['10090000000']);
+    for (const pos of ['center', 'left']) for (const k of kinds) st.enemies[pos].status[k] = { ...lasting };
+    E.act(st, foeHit({ foe: 'center', sync }));
+    return [...['center', 'left'].map(pos => Object.keys(st.enemies[pos].status)), E.snapshot(st).enemies.center.nullified];
+  };
+  for (const k of ['sleep', 'freeze', 'flinch']) assert.deepStrictEqual([run(true, k), run(false, k)], [[[], [k], true], [[k], [k], false]], k);
+  assert.deepStrictEqual(run(true, 'paralysis', 'confusion', 'trap'), [['paralysis', 'confusion', 'trap'], ['paralysis', 'confusion', 'trap'], false]);
+});
+
+t('自己睡眠：使出拍組招式、極巨化招式後醒來，那一招還算在睡眠中；一般招式不會，青木（浴衣）一直睡', () => {
+  const run = (id, kind, moveId, status = 'sleep') => {
+    const st = duo(id), u = st.units[0];
+    st.syncCd = 0;
+    if (status) u.status[status] = { ...lasting };
+    E.act(st, { slot: 0, kind, moveId, target: 'center' });
+    return Object.keys(u.status);
+  };
+  assert.deepStrictEqual([run('10000100000', 'sync'), run('10000100000', 'max'), run('10000100000', 'sync', null, 'burn')], [[], [], ['burn']]);
+  assert.deepStrictEqual(run('10000100000', 'move', realPair('10000100000').moves.find(m => m.group === 'move').id), ['sleep']);
+  assert.deepStrictEqual(run('10304410000', 'sync', null, null), ['sleep']);
+  // 琴音（2020夏季）：睡眠中的閃亮登場！多提升 1 階，拍組招式之後只有 1 階
+  const st = squad(['10002400000']), u = st.units[0];
+  ail(u, 'sleep'); st.syncCd = 0;
+  E.act(st, { slot: 0, kind: 'sync', target: 'center' });
+  const before = u.stages.atk;
+  trainerMove(st, 10024);
+  assert.strictEqual(u.stages.atk - before, 1);
+});
+
+t('奇巴納＆鋁鋼龍的鐵蹄光線：有沒有命中都扣最大ＨＰ的 5%（減輕反衝傷害９之後）；點了「反衝傷害無效９」不扣', () => {
+  const hp = (grid, opts) => {
+    const st = squad(['10257000000'], { grid });
+    E.act(st, { slot: 0, kind: 'move', moveId: 796, target: 'center', ...opts });
+    return st.units[0].hpPct;
+  };
+  assert.deepStrictEqual([hp([]), hp([], { miss: true }), hp([1025700015]), hp([1025700015], { miss: true })], [95, 95, 100, 100]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

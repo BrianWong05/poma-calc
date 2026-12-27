@@ -707,13 +707,13 @@
   const stagesNow = (state, u) => ({ actor: { ...u.stages, upNext: { ...u.upNext }, seNext: u.seNext, syncBuff: state.syncBuff, status: statusOrState(u, state.t) },
     foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: statusOrState(e, state.t) }])),
     field: { ...state.field, circles: { ...state.field.circles } } });
-  // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、null 可以
+  // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、'terrain' 電氣場地擋下睡眠、null 可以
   function statusBlock(state, e, kind) {
     if (e.statusImmune.has(kind) || (state.rules.has('I') && [...ABNORMAL, ...INTERFERENCE].includes(kind))) return 'immune';
     if (e.nullUntil > state.t) return 'null';
     const live = liveStatus(e, state.t);
     if (live.includes(kind) || (ABNORMAL.includes(kind) && live.some(k => ABNORMAL.includes(k)))) return 'has';
-    return null;
+    return kind === 'sleep' && state.field.terrain?.type === 'electric' ? 'terrain' : null;
   }
   /** 對手陷入的狀態 kind 持續多久：畏縮照秒數，混亂、束縛照次數，異常狀態不會自然解除 */
   function foeStatusDuration(state, kind) {
@@ -733,6 +733,7 @@
   }
   function endStatus(state, e, k, at) {
     delete e.status[k];
+    if (state.mech.noStatusNull) { note(state, `${e.mon}的${STATUS_ZH[k]}解除`); return; }
     e.nullUntil = (at != null ? at : state.t) + state.cfg.nullSec;
     note(state, `${e.mon}的${STATUS_ZH[k]}解除，${state.cfg.nullSec} 秒內不會再陷入異常／妨害`);
   }
@@ -1428,6 +1429,7 @@
             const block = statusBlock(state, e, ef.kind);
             if (block === 'immune') { note(state, `${src}${e.mon}不會陷入${STATUS_ZH[ef.kind]}`); continue; }
             if (block === 'null') { note(state, `${src}${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[ef.kind]}`); continue; }
+            if (block === 'terrain') { note(state, `${src}${e.mon}受到電氣場地的保護，不會陷入睡眠`); continue; }
             if (block === 'has') continue;
             if (rollEach) {
               if (rolled == null || ef.who !== 'opps') {
@@ -2836,6 +2838,7 @@
     if (kos && kind !== 'sync' && kind !== 'max') fire(state, u, 'afterKO', ctx);
     foesFainted(state);
     if (kind === 'move') countRestrained(state, u);
+    if (kind === 'sync' || kind === 'max') for (const k of curable(u, { kinds: SYNC_CURES }, state.t)) { delete u.status[k]; note(state, `${u.name}的${STATUS_ZH[k]}解除了`); }
 
     // 對手行動：我方每 enemyEvery 次行動（拍組招式、極巨化不計），對手依 中央→右→中央→左 行動一次
     if (kind !== 'sync' && kind !== 'max') {
@@ -2872,6 +2875,8 @@
 
   const ABNORMAL = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'];
   const INTERFERENCE = ['flinch', 'confusion', 'trap'];
+  // 「會隨著時間經過，或藉由使用拍組招式／拍組極巨化招式而解除」（遊戲的載入提示）：使出的那一方，整招處理完才解除，照 PasioNavi
+  const SYNC_CURES = ['sleep', 'freeze', 'flinch'];
   /** kinds 有沒有被擋下：自己被動的 own 欄位，或在場拍組（含自己）的 team 欄位有列到；有 immuneIf 的要條件成立 */
   function guarded(state, u, own, team, ...kinds) {
     const blocks = (x, field) => x.passives.some(p => kinds.some(k => p[field]?.includes(k)) && checkCond(state, x, p.immuneIf, {}));
@@ -2899,6 +2904,7 @@
     const block = statusBlock(state, e, k);
     if (block === 'immune') return `${e.mon}不會陷入${STATUS_ZH[k]}`;
     if (block === 'null') return `${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[k]}`;
+    if (block === 'terrain') return `${e.mon}受到電氣場地的保護，不會陷入睡眠`;
     if (block === 'has') return `${e.mon}已經有異常狀態，不會陷入${STATUS_ZH[k]}`;
     e.status[k] = foeStatusDuration(state, k);
     return `${e.mon}${STATUS_ZH[k]}`;
@@ -3056,6 +3062,7 @@
     }
     if (missed) for (const u of targets) fire(state, u, 'foeMiss', { actor: u, hitTargets: [pos] });
     else if (isAttack) takeHits(state, targets, pos, m, isSync);
+    if (isSync) for (const k of SYNC_CURES) if (e.status[k]) endStatus(state, e, k);
     state.anim = anim;
     return m;
   }
@@ -3308,6 +3315,6 @@
   return {
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, fieldName, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, keepOpen, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });
