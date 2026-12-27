@@ -332,9 +332,49 @@ const { pathToFileURL } = require('node:url');
         if (before !== JSON.stringify([S.foes, S.field])) throw new Error('套用隊伍改動了對手或場上設定');
       });
       assert.equal(await p.getByText('已套用「新隊」。有 2 筆行動的招式要重選。').count(), 1);
-      // 選的對手不在場或已經倒下：說出改打哪一隻；全部不在場時說出 0 的原因
       const PUNCH = await p.evaluate(() => 'm' + PAIRS['10250800000'].moves.find((m) => m.name === '爆裂拳').id);
       const punch = { slot: 0, key: PUNCH, target: 'center' };
+      // 出招前超過兩行才收合。摘要顯示每組的數量、圖示和階段，滑鼠提示保留所有位置。
+      {
+        const field = { zone: 'fighting+ex', circles: [{ region: '卡洛斯', cat: 'spec', level: 1 }], syncBuff: 9 };
+        const shared = { spd: -6, rebuff: { fighting: -3 } };
+        const foes = {
+          left: { ...shared, def: -4, brkPhys: true, ailment: 'poison', flinch: true, confusion: true, restrained: true },
+          center: { ...shared, atk: 3, def: -3, brkSpec: true, ailment: 'toxic', flinch: true, trap: true },
+          right: { ...shared, def: -3, brkPhys: true, brkSpec: true, ailment: 'toxic', confusion: true, trap: true },
+        };
+        const action = { ...punch, field, foes, actor: { spa: 6, spe: 2, crit: 3 }, boosts: { phys: 3 } };
+        await seed('10250800000', { mode: 'challenge', challenge: { weak: 'fighting', count: 3 }, actions: [action, action] });
+        await tab('行動計算');
+        const summary = p.locator('.stage-summary').first(), toggle = summary.locator('.stage-toggle');
+        await toggle.waitFor();
+        assert.deepEqual(await toggle.locator('.stage-count b:not([data-swatch])').allTextContents(), ['2', '6', '20']);
+        assert.equal(await toggle.locator('[data-swatch]').textContent(), '卡洛斯');
+        assert.match(await toggle.locator('.ally .stage-peek').textContent(), /↑6/);
+        assert.match(await toggle.locator('.foe').getAttribute('title'), /對手全體 特防 ↓6[\s\S]*中央 攻擊 ↑3[\s\S]*右 束縛/);
+        assert.equal(await summary.locator('.stage-list').isVisible(), false);
+        const before = await p.evaluate(() => pack());
+        await toggle.press('Enter');
+        assert.deepEqual(await summary.locator('.stage-list > strong').allInnerTexts(), ['場上', '我方', '對手全體', '左', '中央', '右']);
+        assert.equal(await summary.locator('.stage-chip:visible').count(), 28);
+        assert.equal(await p.locator('.stage-toggle[aria-expanded="true"]').count(), 1);
+        await p.evaluate(() => render());
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+        await toggle.click();
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        assert.equal(await p.evaluate(() => pack()), before);
+        if (!phone) {
+          // 同一筆行動換欄寬，兩行內直接列出，縮窄後再收合。
+          await seed('10250800000', { actions: [{ ...punch, actor: { spa: 3, spe: -2, crit: 3, def: 2, acc: 3 } }] });
+          await summary.locator('.stage-list').waitFor();
+          await p.setViewportSize({ width: 960, height: 900 });
+          await toggle.waitFor();
+          await p.setViewportSize({ width, height: 900 });
+          await toggle.waitFor({ state: 'hidden' });
+          assert.equal(await summary.locator('.stage-chip:visible').count(), 9);
+        }
+      }
+      // 選的對手不在場或已經倒下：說出改打哪一隻；全部不在場時說出 0 的原因
       await seed('10250800000', { actions: [punch, punch], foes: { center: { hpPct: 0.01 } } });
       assert.equal(await p.getByText(/^中央 .+已經倒下，改打左 /).count(), 1);
       await seed('10250800000', { actions: [punch], foes: { center: { present: false } } });
@@ -586,11 +626,11 @@ const { pathToFileURL } = require('node:url');
         // 「對手全體」：場上每一隻的數值和「不計」都一樣才合寫；只有一隻時照寫位置
         const all = (foe) => ({ left: foe, center: foe, right: foe }), one = { mode: 'challenge', challenge: { weak: 'dark', count: 1, rule: 'I' } };
         const raised = ['我方 下次物理招式 ↑1', '我方 下次特殊招式 ↑1'], opened = [...raised, '我方 氣魄 ↑5'];   // 第 2 格可爾妮的「登場時物理／特殊增強」；道館的票券給氣魄
-        const chipsOf = async (id, over) => { await seed(id, over); return p.locator('.stage-summary > span').allTextContents(); };
+        const chipsOf = async (id, over) => { await seed(id, over); return p.locator('.stage-chip').allTextContents(); };
         assert.deepEqual(await chipsOf('10250800000', { actions: [{ ...punch, crit: '1', foes: all({ def: 2 }) }] }), [...opened, '對手全體 格鬥抵抗 ↓1', '左 防禦 ↑2', '中央 防禦 ↑2 要害不計', '右 防禦 ↑2']);
         // 顏色區分我方與對手，升降看箭頭。
         await seed('10250800000', { actions: [{ ...punch, actor: { spa: 3, spe: -2, ailment: 'burn' }, foes: { center: { atk: 3, spd: -6 } } }] });
-        const colors = await p.locator('.stage-summary > span').evaluateAll(chips =>
+        const colors = await p.locator('.stage-chip').evaluateAll(chips =>
           Object.fromEntries(chips.map(chip => [chip.textContent, getComputedStyle(chip).color])));
         assert.ok(colors['我方 特攻 ↑3'] && colors['中央 攻擊 ↑3']);
         assert.notEqual(colors['我方 特攻 ↑3'], colors['中央 攻擊 ↑3']);
@@ -605,7 +645,7 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual([await p.getByText('— → 物理爆擊狀態、特殊爆擊狀態、劇毒、無法閃避', { exact: true }).count(), await p.getByText('— → 物理爆擊狀態、劇毒', { exact: true }).count()], [1, 1]);
         // 下次威力增強和氣魄也列（沒用到的分類也列），用掉之後的那一筆就沒有
         await seed('10250800000', { field: { syncBuff: 2 }, allies: [{ upSpec: 4, upSync: 3 }], actions: [{ ...punch, boosts: { phys: 10, seNext: true } }, punch] });
-        assert.deepEqual(await p.locator('.act').evaluateAll((list) => list.map((act) => [...act.querySelectorAll('.stage-summary .ally')].map((x) => x.textContent))),
+        assert.deepEqual(await p.locator('.act').evaluateAll((list) => list.map((act) => [...act.querySelectorAll('.stage-chip.ally')].map((x) => x.textContent))),
           [['我方 下次物理招式 ↑10', '我方 下次特殊招式 ↑4', '我方 下次拍組招式 ↑3', '我方 下次效果絕佳威力提升', '我方 氣魄 ↑2'], ['我方 下次特殊招式 ↑4', '我方 下次拍組招式 ↑3', '我方 氣魄 ↑2']]);
         assert.deepEqual(await chipsOf('10141000000', { foes: { left: { present: false } }, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), [...opened, '對手全體 速度 ↓6', '對手全體 格鬥抵抗 ↓1']);
         assert.deepEqual(await chipsOf('10141000000', { ...one, actions: [{ ...sync, foes: all({ spe: -6 }) }] }), [...raised, '中央 速度 ↓6', '中央 格鬥抵抗 ↓1']);

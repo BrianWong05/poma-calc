@@ -661,13 +661,43 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
   .calc-tabs { position: static; }
   .tally-sum span:first-child b { font-size: 1.25rem; }
 }
-.stage-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; flex-basis: 100%; font-size: var(--text-sm); color: var(--color-muted); }
-.stage-summary > span { padding: .125rem .5rem; border-radius: var(--radius-pill); background: var(--color-fill); }
-.stage-summary .ignored { color: var(--color-muted); }
+.stage-summary { flex: 0 0 100%; min-width: 0; container-type: inline-size; font-size: var(--text-sm); color: var(--color-muted); }
+.stage-list, .stage-summary.is-open .stage-items { display: flex; flex-wrap: wrap; gap: .375rem; }
+.stage-list > span { align-self: center; }
+.stage-items { display: contents; }
+.stage-chip, .stage-count { display: inline-flex; align-items: center; gap: var(--space-3xs); padding: .125rem .5rem; border-radius: var(--radius-pill); background: var(--color-fill); white-space: nowrap; }
 .stage-summary .field { color: var(--color-ink); }
-.stage-summary > span:has(> .status-icon) { display: inline-flex; align-items: center; gap: var(--space-3xs); white-space: nowrap; }
 .stage-summary .ally { color: var(--color-accent); }
 .stage-summary .foe { color: var(--color-warn); }
+.stage-summary .ignored { color: var(--color-muted); }
+.stage-toggle, .stage-list > strong { display: none; }
+/* 保留原本的換行，欄寬改變時仍能量出完整清單的高度。 */
+.stage-summary.is-long:not(.is-open) .stage-body { height: 0; overflow: hidden; visibility: hidden; }
+.stage-summary:is(.is-long,.is-open) .stage-toggle { width: 100%; min-height: var(--ctl-h); padding: 0; border: 0; background: none; display: flex; align-items: center; gap: .375rem; cursor: pointer; white-space: nowrap; }
+.stage-toggle::after { content: ''; width: .5rem; height: .5rem; flex: none; margin: 0 .25rem .25rem auto; border: solid var(--color-accent); border-width: 0 2px 2px 0; rotate: 45deg; }
+.stage-toggle:hover { color: var(--color-accent); }
+.stage-count { min-width: 0; }
+.stage-count.ally, .stage-count.foe { background: color-mix(in oklab, currentColor 10%, var(--color-card)); }
+.stage-peek { display: flex; flex-wrap: wrap; gap: var(--space-3xs); height: 1.25rem; overflow: clip; min-width: 0; font-size: var(--text-xs); }
+.stage-peek > span { display: inline-flex; align-items: center; height: 1.25rem; }
+.stage-peek b[data-swatch] { padding-inline: var(--space-3xs); margin: 0; }
+@container (max-width: 40rem) { .stage-peek .peek-name { display: none; } }
+.stage-summary.is-open .stage-toggle::after { rotate: 225deg; margin-block: .25rem 0; }
+.stage-summary.is-open :is(.stage-peek, .stage-who, .stage-list > span) { display: none; }
+.stage-summary.is-open .stage-list { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-2xs) var(--space-xs); padding-block: var(--space-2xs); border-block: 1px solid var(--color-rule); }
+.stage-summary.is-open .stage-list > strong { display: block; padding-block: .125rem; text-align: end; }
+@container (max-width: 29rem) {
+  .stage-count { flex: 1; flex-direction: column; gap: 0; padding-inline: .25rem; border-radius: var(--radius-row); }
+  .stage-peek { justify-content: center; max-width: 100%; }
+  .stage-peek:empty { display: none; }
+  .stage-summary.is-open .stage-count { flex: none; padding-inline: .5rem; }
+  .stage-summary.is-open .stage-list { column-gap: var(--space-3xs); }
+  .stage-chip { max-width: 100%; white-space: normal; }
+}
+@media print {
+  .stage-summary.is-long:not(.is-open) .stage-body { height: auto; overflow: visible; visibility: visible; }
+  .stage-summary.is-long:not(.is-open) .stage-toggle { display: none; }
+}
 .grip { display: grid; place-items: center; width: 2rem; min-height: var(--ctl-h); font-size: 1.4rem; color: var(--color-muted); cursor: grab; touch-action: none; user-select: none; }
 .sorting { opacity: .55; }
 .sorting .grip { cursor: grabbing; }
@@ -2205,17 +2235,32 @@ function fieldLabels(field, withIcons = false) {
   return [...labels, ...field.circles.map(circleLabel)];
 }
 const BREAKS = { brkPhys: '物理爆擊狀態', brkSpec: '特殊爆擊狀態' };
-function stageSummary(stages) {
-  if (!stages) return null;
-  const chips = fieldLabels(stages.field, true).map(t => h('span', { class: 'field' }, t));
+// 只有超過兩行才換成摘要。展開時清單改成分組排列，收合後才再量行數。
+const stageSizes = new ResizeObserver(entries => {
+  const sizes = [];
+  for (const { target, contentRect } of entries) {
+    const box = target.closest('.stage-summary');
+    if (!contentRect.width || box.classList.contains('is-open')) continue;
+    const rows = new Set();
+    for (const chip of target.querySelectorAll('.stage-chip')) {
+      rows.add(chip.offsetTop);
+      if (rows.size > 2) break;
+    }
+    sizes.push([box, rows.size > 2]);
+  }
+  for (const [box, long] of sizes) box.classList.toggle('is-long', long);
+});
+function stageGroups(stages) {
+  const groups = {
+    field: fieldLabels(stages.field, true).map(parts => ({ parts })),
+    ally: [], all: [], left: [], center: [], right: [],
+  };
   // why：要害或招式效果讓公式沒算這個階段，照列但改成灰色並註明
   function add(target, label, n, why, icon) {
     if (!n) return;
     // 爆擊、異常、妨害等狀態沒有階段
-    const change = n === true ? '' : (n < 0 ? ' ↓' : ' ↑') + Math.abs(n) + (why ? ` ${why}不計` : '');
-    const who = target === 'ally' ? '我方' : target === 'all' ? '對手全體' : POS_ZH[target];
-    const cls = why ? 'ignored' : target === 'ally' ? 'ally' : 'foe';
-    chips.push(h('span', { class: cls }, who + ' ', icon?.(), label + change));
+    const change = n === true ? '' : (n < 0 ? ' ↓' : ' ↑') + Math.abs(n);
+    groups[target].push({ parts: [icon?.(), label + change + (why ? ` ${why}不計` : '')], label, change, why });
   }
   for (const [key, label] of Object.entries(stageLabels)) add('ally', label, stages.actor[key], stages.ignored.actor[key], () => stageIcon(key, stages.actor[key]));
   for (const [key, label] of Object.entries(BOOST_LABEL)) {
@@ -2235,17 +2280,58 @@ function stageSummary(stages) {
     ...Object.entries(stages.foes[p].rebuff).map(([type, n]) => ({ p, label: E.TYPE_ZH[type] + '抵抗', n, icon: () => typeIcon(type, n) })),
     ...Object.entries(BREAKS).map(([key, label]) => ({ p, label, n: stages.foes[p][key], icon: () => statusIcon(key) })),
     ...conditions(stages.foes[p].status).map(x => ({ p, ...x }))]);
-  // 先列「對手全體」的共用狀態，再按左、中央、右列出個別狀態。
-  const individual = [];
-  for (const line of lines) {
-    const { p, label, n, why, icon } = line;
+  // 共用狀態只列一次，顯示順序由 groups 決定。
+  for (const { p, label, n, why, icon } of lines) {
     if (!n) continue;
     const all = foes.length > 1 && lines.filter(x => x.label === label && x.n === n && x.why === why).length === foes.length;
-    if (!all) individual.push(line);
-    else if (p === foes[0]) add('all', label, n, why, icon);
+    if (!all || p === foes[0]) add(all ? 'all' : p, label, n, why, icon);
   }
-  for (const { p, label, n, why, icon } of individual) add(p, label, n, why, icon);
-  return chips.length ? h('div', { class: 'stage-summary' }, '出招前', chips) : null;
+  return groups;
+}
+
+function stageSummary(stages, id) {
+  if (!stages) return null;
+  const names = { field: '場上', ally: '我方', all: '對手全體', ...POS_ZH };
+  const rows = [], previews = { field: [], ally: [], foe: [] };
+  for (const [target, items] of Object.entries(stageGroups(stages))) {
+    if (!items.length) continue;
+    const side = target === 'field' || target === 'ally' ? target : 'foe';
+    const name = names[target];
+    const chips = items.map(item => {
+      const { parts, why } = item;
+      const who = target !== 'field' && h('span', { class: 'stage-who' }, name + ' ');
+      const chip = h('span', { class: 'stage-chip ' + (why ? 'ignored' : side) }, who, parts);
+      previews[side].push({ ...item, target, text: chip.textContent });
+      return chip;
+    });
+    rows.push(h('strong', { class: side }, name), h('div', { class: 'stage-items' }, chips));
+  }
+  if (!rows.length) return null;
+  const key = `act:${id}:stages`, open = !!S.det[key];
+  const counts = Object.entries(previews).map(([side, items]) => {
+    if (!items.length) return null;
+    const name = side === 'foe' ? '對手' : names[side];
+    // 預覽只放算入傷害的項目。每項連同位置、圖示和階段一起換行，只露出排得下的一行。
+    const peek = items.filter(item => !item.why).slice(0, 3).map(({ target, parts, label, change }, i) => {
+      const position = side === 'foe' ? (target === 'all' ? '全' : names[target][0]) : '';
+      const icons = parts.slice(0, -1).filter(Boolean).map(node => node.cloneNode(true));
+      const short = label || parts.at(-1);
+      return h('span', null, position, icons, !icons.length ? short :
+        i === 0 && short.length <= 5 && h('span', { class: 'peek-name' }, short), change);
+    });
+    return h('span', { class: 'stage-count ' + side, title: items.map(item => item.text).join('\n') },
+      h('span', null, name + ' ', h('b', null, items.length)),
+      h('span', { class: 'stage-peek', 'aria-hidden': 'true' }, peek));
+  });
+  const toggle = h('button', { type: 'button', class: 'stage-toggle', 'data-fk': key, 'aria-expanded': String(open),
+    onclick() {
+      S.det[key] = box.classList.toggle('is-open');
+      this.setAttribute('aria-expanded', String(S.det[key]));
+    } }, '出招前', counts);
+  const list = h('div', { class: 'stage-list' }, h('span', null, '出招前'), rows);
+  const box = h('div', { class: 'stage-summary' + (open ? ' is-open is-long' : '') }, toggle, h('div', { class: 'stage-body' }, list));
+  stageSizes.observe(list);
+  return box;
 }
 
 // 改這一筆的場上設定（氣魄也存在這裡），null 是改回沿用
@@ -2797,7 +2883,7 @@ function actRow(R, s, idx) {
     tg ? h('div', { class: 'tg' }, tg) : null,
     tools,
     attacks || flags.length ? h('div', { class: 'sum' },
-      stageSummary(s.activeStages),
+      stageSummary(s.activeStages, a.id),
       flags.length ? h('div', { class: 'flags' }, flags) : null,
       attacks ? h('div', { class: 'hits' + (hitPos.length + extras.length > 1 ? ' is-all' : '') },
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 && !extras.length && !redirected ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(rawDamage(s.hits[p]))))),
@@ -3384,6 +3470,7 @@ function store(snap) {
   try { if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap); saveFailed = false; } catch (e) { saveFailed = true; }
 }
 function draw(failed) {
+  stageSizes.disconnect();
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   const missing = teamMissing;
   focusNext = null; teamMissing = false;
