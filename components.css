@@ -11,6 +11,8 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 /* 計算器與隊伍編輯器共用的數值控制 */
 .stp { display: grid; grid-template-columns: var(--ctl-h) minmax(0, 1fr) var(--ctl-h); min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
 .stp-b { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+:is(.stp, .hexzoom) > button:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
+:is(.stp, .hexzoom) > button:last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
 .stp-b:hover { background: var(--color-fill); }
 .stp-b:active { background: var(--color-rule); }
 .stp-b:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
