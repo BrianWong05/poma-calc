@@ -101,7 +101,23 @@ input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { mar
 @media (max-width: 22.49rem) { .rowc { grid-template-columns: minmax(0, 1fr) 8.75rem; } .rowc .lab { font-size: var(--text-sm); } }
 .rowc .lab small { display: block; font-size: var(--text-xs); color: var(--color-accent); }
 .rowc .lab small.is-hint { color: var(--color-muted); }
-.foe-fields > .fld:has(> .status-options) { grid-column: 1 / -1; }
+.foe-start { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
+.foe-start > .more > .in { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+.foe-start .rowc:has(.stage-control) { grid-template-columns: auto minmax(0, 1fr); }
+.foe-start .stage-control { display: flex; flex-flow: row-reverse wrap; gap: var(--space-3xs) var(--space-2xs); }
+.foe-start .stage-control .stp { flex: 1 1 7.625rem; max-width: 9.25rem; }
+.foe-start .stage-shortcuts { margin-top: 0; }
+@container (max-width: 22rem) {
+  .foe-start .stage-suffix { display: none; }
+  .foe-start .rowc:has(.stage-control), .foe-start .stage-control { gap: var(--space-3xs); }
+  .foe-start .stage-shortcuts .btn { min-width: 1.5rem; padding-inline: .375rem; }
+}
+.foe-conditions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); align-items: end; }
+.foe-conditions .btn.status-btn { position: relative; padding-inline: calc(var(--space-2xs) - 1px); }
+.foe-conditions .status-btn .changed-dot { position: absolute; top: var(--space-3xs); right: var(--space-3xs); margin: 0; font-size: .5rem; line-height: 1; }
+@container (max-width: 17rem) {
+  .foe-conditions .status-options { column-gap: 1px; }
+}
 .status-options { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
 .btn.status-btn { gap: var(--space-3xs); padding-inline: var(--space-2xs); border-radius: var(--radius-row); font-size: var(--text-sm); white-space: normal; }
 .status-btn .ex-mark { color: var(--color-accent); font-size: var(--text-2xs); font-weight: 700; }
@@ -1621,7 +1637,7 @@ const toggles = items => h('div', { class: 'states' },
 const ovSet = (o, key, v, base) => { if (String(v) === String(base)) delete o[key]; else o[key] = v; };
 const changedDot = changed => changed && h('span', { class: 'changed-dot', title: '已修改', 'aria-hidden': 'true' }, '●');
 function stageControl(fk, label, value, min, set) {
-  return h('div', null, stepper(fk, label, value, min, 6, set, { signed: true }),
+  return h('div', { class: 'stage-control' }, stepper(fk, label, value, min, 6, set, { signed: true }),
     h('div', { class: 'stage-shortcuts' }, [-6, 0, 6].filter(n => n >= min).map(n => h('button', {
       type: 'button', class: 'btn', 'aria-pressed': String(n === value), 'data-fk': fk + ':set:' + n,
       'aria-label': `${label}設為 ${sgn(n)}`, onclick: () => { set(n); render(); }
@@ -1724,64 +1740,77 @@ function towerRules(R) {
     R.units.some(u => u && !eligible(u)) ? h('p', { role: 'status' }, '目前隊伍有未符合入場條件的拍組。') : null);
 }
 function foeCard(R, p) {
-  const f = R.foes[p], o = currentFoes()[p], b = R.base.foes[p], { cats, defs } = R.profile;
+  const f = R.foes[p], o = currentFoes()[p], b = R.base.foes[p], { cats, defs, dropStats } = R.profile;
   const open = S.open.foe === p;
   const body = [h('strong', { class: 'setting-label' }, '常用設定'), h('div', { class: 'line' }, S.mode === 'gym' && chk(`foe:${p}:present`, '在場', f.present, v => { o.present = v; }),
     h('span', { class: 'facts' }, 'HP ', h('b', null, f.maxHp === Infinity ? '∞' : fmt(f.maxHp)), '　弱點 ', h('b', null, typeLabel(f.weak))))];
-  if (f.present) {
+  if (open && f.present) {
     if (S.mode === 'tower' || S.mode === 'sparring') body.push(h('div', { class: 'facts' }, '防禦 ' + f.def + '　特防 ' + f.spd));
     if (Number.isFinite(f.maxHp)) body.push(h('div', { class: 'rowc' }, h('span', { class: 'lab' }, changedDot(o.hpPct != null && o.hpPct !== 100), '開場時的 HP %'), numIn(`foe:${p}:hp`, `${POS_ZH[p]}開場時的 HP %`, o.hpPct == null ? 100 : o.hpPct, 1, 100, v => { o.hpPct = v; }, 0.1)));
+    const quick = new Set([...defs, ...dropStats]);
+    for (const key of quick) {
+      const label = stageLabels[key];
+      const [min] = foeStatRange(f, key);
+      const hint = min === 0 ? '不會下降' : dropStats.includes(key) ? '降低時增傷' : null;
+      const value = Math.max(min, o[key] ?? b[key]);   // 換成不會降防禦的對手（小剛）之後，留著的負數不算
+      const title = h('span', { class: 'type-label stage-label' }, stageIcon(key, value),
+        h('span', null, label, h('span', { class: 'stage-suffix' }, '階段')));
+      body.push(ovRow(title, o[key] != null, sgn(b[key]),
+        stageControl(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}階段`, value, min, v => ovSet(o, key, v, b[key])), hint));
+    }
+    // 換隊後仍保留已改過的抵抗，讓使用者能調回開場值。
     const reb = o.rebuff;
-    const changed = [...Object.keys(stageLabels), 'brkPhys', 'brkSpec', 'ailment', ...E.INTERFERENCE, ...M.STATES].filter(k => o[k] != null).length + Object.keys(reb).length;
+    for (const t of new Set([...R.profile.types, ...Object.keys(reb)])) {
+      const bv = b.rebuff[t] || 0;
+      const current = reb[t] ?? bv;
+      body.push(ovRow(typeLabel(t, '抵抗', current), reb[t] != null, sgn(bv),
+        stepper(`foe:${p}:reb:${t}`, `${POS_ZH[p]}・${E.TYPE_ZH[t]}抵抗`, current, -3, 3, v => ovSet(reb, t, v, bv), { signed: true })));
+    }
+    const immune = R.base.rules.includes('I');
+    const common = [];
+    if (!immune) {
+      const ailment = b.status.find(k => M.AILMENTS.includes(k)) || '';
+      common.push(grp('異常狀態',
+        ailmentPicker(`foe:${p}:ailment`, `${POS_ZH[p]}・異常狀態`, o.ailment ?? ailment, [['', '無']], v => ovSet(o, 'ailment', v, ailment)),
+        o.ailment != null ? h('small', null, changedDot(true), `開場是 ${E.STATUS_ZH[ailment] || '無'}`) : null));
+    }
+    const breaks = [];
+    for (const [cat, key] of [['phys', 'brkPhys'], ['spec', 'brkSpec']]) {
+      if (!cats.includes(cat) && o[key] == null) continue;
+      const active = o[key] ?? b[key];
+      breaks.push(statusButton(`foe:${p}:${key}`, BREAKS[key], active, () => ovSet(o, key, !active, b[key]), key, false, false, o[key] != null));
+    }
+    if (breaks.length) common.push(grp('爆擊狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・爆擊狀態` }, breaks)));
+    if (common.length) body.push(h('div', { class: 'foe-conditions' }, common));
+
+    const stats = Object.entries(stageLabels).filter(([key]) => !quick.has(key));
+    const changed = [...stats.map(([key]) => key), ...(immune ? [] : E.INTERFERENCE), ...M.STATES].filter(k => o[k] != null).length;
     body.push(more(`foe:${p}:start`, '進階設定・開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => {
-      const rows = [];
-      const stage = (key, label, min, hint) => {
-        const value = Math.max(min, o[key] ?? b[key]);   // 換成不會降防禦的對手（小剛）之後，留著的負數不算
-        const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${key}-${value > 0 ? 'raise' : 'lower'}`), label);
-        rows.push(ovRow(title, o[key] != null, sgn(b[key]),
-          stageControl(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}`, value, min, v => ovSet(o, key, v, b[key])), hint));
-      };
-      const flag = (key, label) => {
-        const active = o[key] ?? b[key];
-        return statusButton(`foe:${p}:${key}`, label, active, () => ovSet(o, key, !active, b[key]), key, false, false, o[key] != null);
-      };
-      if (defs.includes('def')) stage('def', '防禦階段', f.defDropImmune ? 0 : -6, f.defDropImmune ? '不會下降' : null);
-      if (defs.includes('spd')) stage('spd', '特防階段', -6);
-      // 隊伍現在用不到、但已經改過的抵抗和爆擊也要列：換了拍組之後還在算，才改得回來
-      for (const t of new Set([...R.profile.types, ...Object.keys(reb)])) {
-        const bv = b.rebuff[t] || 0;
-        const current = reb[t] ?? bv;
-        rows.push(ovRow(typeLabel(t, '抵抗', current), reb[t] != null, sgn(bv),
-          stepper(`foe:${p}:reb:${t}`, `${POS_ZH[p]}・${E.TYPE_ZH[t]}抵抗`, current, -3, 3, v => ovSet(reb, t, v, bv), { signed: true })));
-      }
-      rows.push(h('div', { class: 'line' }, cats.includes('phys') || o.brkPhys != null ? flag('brkPhys', '物理爆擊狀態') : null, cats.includes('spec') || o.brkSpec != null ? flag('brkSpec', '特殊爆擊狀態') : null));
-      rows.push(h('div', { class: 'foe-fields' }, Object.entries(stageLabels).filter(([key]) => !defs.includes(key)).map(([key, label]) => {
+      const summary = stats.filter(([key]) => o[key] != null).map(([key, label]) => label + ' ' + sgn(o[key])).join('、');
+      const abilities = more(`foe:${p}:stats`, '其他能力階段', summary || '照開場', () => h('div', { class: 'foe-fields' }, stats.map(([key, label]) => {
         const value = o[key] ?? b[key];
         return statField([label, o[key] != null ? h('small', null, changedDot(true), `開場是 ${sgn(b[key])}`) : null], stageIcon(key, value),
           sel(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}`, value, stageOptions(...foeStatRange(f, key)), v => ovSet(o, key, Number(v), b[key])));
       })));
-      // 禁止替換、無法閃避不是異常／妨害狀態：規則「異常／妨害無效」時也能設
-      const others = () => grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・其他狀態` }, M.STATES.map(k => {
-        const base = b.states.includes(k);
-        const active = o[k] ?? base;
-        return statusButton(`foe:${p}:${k}`, E.OTHER_STATES[k], active, () => ovSet(o, k, !active, base), STATE_ICONS[k], false, false, o[k] != null);
-      })));
-      if (R.base.rules.includes('I')) return [...rows, others()];
-      const ailment = b.status.find(k => M.AILMENTS.includes(k)) || '';
-      rows.push(grp('異常狀態',
-        ailmentPicker(`foe:${p}:ailment`, `${POS_ZH[p]}・異常狀態`, o.ailment ?? ailment, [['', '無']], v => ovSet(o, 'ailment', v, ailment)),
-        o.ailment != null ? h('small', null, changedDot(true), `開場是 ${E.STATUS_ZH[ailment] || '無'}`) : null));
-      rows.push(grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・妨害狀態` }, E.INTERFERENCE.map(k => {
+      const conditions = [];
+      if (!immune) {
+        conditions.push(grp('妨害狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・妨害狀態` }, E.INTERFERENCE.map(k => {
           const base = b.status.includes(k);
           const active = o[k] ?? base;
           return statusButton(`foe:${p}:${k}`, E.STATUS_ZH[k], active, () => ovSet(o, k, !active, base), k, false, false, o[k] != null);
         }))));
-      rows.push(others());
-      return rows;
+      }
+      // 禁止替換、無法閃避不是異常／妨害狀態：規則「異常／妨害無效」時也能設
+      conditions.push(grp('其他狀態', h('div', { class: 'status-options', role: 'group', 'aria-label': `${POS_ZH[p]}・其他狀態` }, M.STATES.map(k => {
+        const base = b.states.includes(k);
+        const active = o[k] ?? base;
+        return statusButton(`foe:${p}:${k}`, E.OTHER_STATES[k], active, () => ovSet(o, k, !active, base), STATE_ICONS[k], false, false, o[k] != null);
+      }))));
+      return [h('div', { class: 'foe-conditions' }, conditions), abilities];
     }));
   }
   return h('article', { class: 'unit card' + (f.present ? '' : ' is-out'), 'aria-label': `${POS_ZH[p]}的對手` },
-    unitHead('foe', p, POS_ZH[p], f.mon, f.present ? `HP ${f.maxHp === Infinity ? '∞' : wan(f.maxHp)}` : '不在場', open), open ? h('div', { class: 'unit-b' }, body) : null);
+    unitHead('foe', p, POS_ZH[p], f.mon, f.present ? `HP ${f.maxHp === Infinity ? '∞' : wan(f.maxHp)}` : '不在場', open), open ? h('div', { class: 'unit-b foe-start' }, body) : null);
 }
 
 // ── 我方一欄 ──

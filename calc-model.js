@@ -81,7 +81,11 @@
 
   // 隊伍會打出哪些屬性、物理還是特殊、看對手的防禦還是特防：決定對手和我方卡片上要列哪些欄位
   function profileOf(units, foes = []) {
-    const types = [], cats = [], defs = [];
+    const types = [], cats = [], defs = [], dropStats = new Set();
+    const addCondition = cond => {
+      if (cond?.k === 'targetStatDown') dropStats.add(cond.stat);
+      if (cond?.k === 'and' || cond?.k === 'or') cond.of.forEach(addCondition);
+    };
     for (const u of units) {
       if (!u) continue;
       // 設定欄位也要涵蓋每一種型態的招式和瀕死前的被動攻擊。
@@ -94,16 +98,25 @@
         if (!cats.includes(move.cat)) cats.push(move.cat);
         const def = move.defStat || (move.cat === 'phys' ? 'def' : 'spd');
         if (!defs.includes(def)) defs.push(def);
+        // 只把指定能力的降幅放到前面；看七種能力總降幅的招式保留收合。
+        const drops = move.powerByTargetDrops;
+        if (drops && drops.length < 7) for (const stat of drops) dropStats.add(stat);
+        for (const bonus of move.powerIf || []) addCondition(bonus.cond);
         // 「鬥也的策略」這類被動：招式屬性會變成對手的弱點屬性，那些屬性也要列
         for (const m of [move, ...foes.map(e => E.moveAgainst(u, move, e))]) {
           const t = m.type || u.pair.type;
           if (t && !types.includes(t)) types.push(t);
         }
       }
+      // 已套用的被動包含所選的石盤與潛能。自己升能力增傷不需要對手欄位。
+      for (const passive of u.passives) for (const bonus of passive.power || []) {
+        if (bonus.target === 'enemy' && bonus.stat) dropStats.add(bonus.stat);
+        addCondition(bonus.cond);
+      }
       // 揮指會使出的招式物理、特殊都有；屬性太多，不列
       if (moves.some(m => E.METRONOME[m.id])) for (const [list, all] of [[cats, ['phys', 'spec']], [defs, ['def', 'spd']]]) list.push(...all.filter(x => !list.includes(x)));
     }
-    return { types, cats, defs };
+    return { types, cats, defs, dropStats: [...dropStats] };
   }
 
   // 這一組有沒有「拍組太晶化」的被動（開場還沒太晶化的才需要手動開關）
