@@ -658,7 +658,7 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .hits { margin-inline-start: auto; min-width: 0; }
 .hits:not(.is-all) .hit { align-items: center; gap: .875rem; }
 .hits:not(.is-all) small { font-size: .875rem; }
-.hits:not(.is-all) b { color: var(--color-ink); font-size: 1.6875rem; }
+.hits:not(.is-all) .hit b { color: var(--color-ink); font-size: 1.6875rem; }
 .flags .chk { min-height: 44px; }
 .flags .chk:has(:checked) { color: var(--color-accent); }
 .calc-layout :is(.sec, .settings, .addrow)[hidden] { display: none; }
@@ -695,7 +695,10 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .stage-summary .field { color: var(--color-ink); }
 .stage-summary .ally { color: var(--color-accent); }
 .stage-summary .foe { color: var(--color-warn); }
-.stage-summary .ignored { color: var(--color-muted); }
+.stage-summary .ignored { background: transparent; color: var(--color-muted); outline: 1px dashed var(--color-rule); outline-offset: -1px; }
+.stage-summary.is-open .stage-chip:not(.ignored) { background: color-mix(in oklab, currentColor 8%, var(--color-card)); }
+.stage-summary.is-open .stage-items { min-width: 0; }
+.stage-toggle b, .stage-chip { font-variant-numeric: tabular-nums; }
 .stage-toggle, .stage-list > strong { display: none; }
 /* 保留原本的換行，欄寬改變時仍能量出完整清單的高度。 */
 .stage-summary.is-long:not(.is-open) .stage-body { height: 0; overflow: hidden; visibility: hidden; }
@@ -711,12 +714,11 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .stage-summary.is-open .stage-toggle::after { rotate: 225deg; margin-block: .25rem 0; }
 .stage-summary.is-open :is(.stage-peek, .stage-who, .stage-list > span) { display: none; }
 .stage-summary.is-open .stage-list { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-2xs) var(--space-xs); padding-block: var(--space-2xs); border-block: 1px solid var(--color-rule); }
-.stage-summary.is-open .stage-list > strong { display: block; padding-block: .125rem; text-align: end; }
+.stage-summary.is-open .stage-list > strong { display: block; padding-block: .125rem; text-align: end; white-space: nowrap; }
 @container (max-width: 29rem) {
   .stage-count { flex: 1; flex-direction: column; gap: 0; padding-inline: .25rem; border-radius: var(--radius-row); }
   .stage-peek { justify-content: center; max-width: 100%; }
   .stage-peek:empty { display: none; }
-  .stage-summary.is-open .stage-count { flex: none; padding-inline: .5rem; }
   .stage-summary.is-open .stage-list { column-gap: var(--space-3xs); }
   .stage-chip { max-width: 100%; white-space: normal; }
 }
@@ -790,6 +792,21 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .hit-row .hit-label::before, .damage-fold > summary::before { content: ""; flex: none; width: .4em; height: .4em; border: solid currentColor; border-width: 1px 1px 0 0; rotate: 45deg; }
 .hit-row[open] .hit-label::before, .damage-fold[open] > summary::before { rotate: 135deg; }
 .hit-extra { display: flex; flex-wrap: wrap; gap: var(--space-3xs) var(--space-xs); padding: 0 var(--space-2xs) var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.hp-change { flex-basis: 100%; display: grid; gap: var(--space-3xs); margin-block: var(--space-3xs); }
+.hp-track { height: .5rem; border-radius: var(--radius-pill); background: var(--color-fill); display: flex; overflow: hidden; }
+.hp-track span:first-child { background: var(--color-accent); }
+.hp-track span + span { background: repeating-linear-gradient(115deg, var(--color-warn) 0 2px, transparent 2px 4px); }
+.formula-core { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); background: var(--color-paper); padding-block: var(--space-2xs); border-radius: var(--radius-row); text-align: center; }
+.formula-core > div + div { border-inline-start: 1px solid var(--color-rule); }
+.formula-core small, .formula-rule { font-size: var(--text-xs); color: var(--color-muted); }
+.formula-core b { display: block; font-size: var(--text-md); }
+.formula-rule { margin-top: var(--space-3xs); }
+.formula-detail .bd { padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
+@container (max-width: 24rem) {
+  .formula-core { grid-template-columns: 1fr 1fr; row-gap: var(--space-2xs); }
+  .formula-core > div:nth-child(3) { border: 0; }
+  .formula-detail .bd { grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr); }
+}
 .damage-details .over { color: var(--color-warn); font-weight: 600; }
 .hit-narrow { display: none; }
 .all-ko { padding: var(--space-2xs) var(--space-3xs); border-top: 1px solid var(--color-rule); }
@@ -889,7 +906,9 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
   padding: var(--space-4xs) var(--space-2xs);
   white-space: nowrap;
 }
-.hits:has(.portion) { flex-wrap: wrap; }
+.hit-account { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-2xs); font-size: var(--text-sm); }
+.hit-account > span { white-space: nowrap; }
+.hit-account .over { color: var(--color-warn); }
 .tf-hp { display: block; color: var(--color-accent); }
 @media (width < 60rem) {
   .tf-hp { display: none; }
@@ -2298,8 +2317,12 @@ const stageSizes = new ResizeObserver(entries => {
 function stageGroups(stages) {
   const groups = {
     field: fieldLabels(stages.field, true).map(parts => ({ parts })),
-    ally: [], all: [], left: [], center: [], right: [],
+    boost: [], ally: [], all: [], left: [], center: [], right: [],
   };
+  for (const [key, side, label, icon] of fieldEffects('cheer')) {
+    if (!stages.field[key]) continue;
+    groups.field.push({ parts: [icon && statusIcon(icon), (side === '共用' ? '' : side) + label] });
+  }
   // why：要害或招式效果讓公式沒算這個階段，照列但改成灰色並註明
   function add(target, label, n, why, icon) {
     if (!n) return;
@@ -2309,22 +2332,25 @@ function stageGroups(stages) {
   }
   for (const [key, label] of Object.entries(stageLabels)) add('ally', label, stages.actor[key], stages.ignored.actor[key], () => stageIcon(key, stages.actor[key]));
   for (const [key, label] of Object.entries(BOOST_LABEL)) {
-    add('ally', label.replace('↑', ''), stages.actor.upNext[key], null, () => statusIcon(BOOST_ICONS[key]));
+    add('boost', label.replace('↑', ''), stages.actor.upNext[key], null, () => statusIcon(BOOST_ICONS[key]));
   }
-  add('ally', '下次效果絕佳威力提升', stages.actor.seNext, null, () => statusIcon('seNext'));
-  add('ally', '氣魄', stages.actor.syncBuff, null, () => statusIcon('sync-move'));
-  const conditions = list => list.map(k => {
+  add('boost', '下次必中要害', stages.actor.critNext, null, () => statusIcon('sure-crit-next'));
+  add('boost', '下次效果絕佳威力提升', stages.actor.seNext, null, () => statusIcon('seNext'));
+  add('boost', '氣魄', stages.actor.syncBuff, null, () => statusIcon('sync-move'));
+  const conditions = ({ status, remaining }) => status.map(k => {
     const icon = E.STATUS_ZH[k] ? k : STATE_ICONS[k];
-    return { label: E.STATUS_ZH[k] || E.OTHER_STATES[k], n: true, icon: icon ? () => statusIcon(icon) : null };
+    const left = remaining[k];
+    const duration = left ? '（剩 ' + left + (k === 'restrained' ? ' 次寶可夢招式' : ' 次行動') + '）' : '';
+    return { label: (E.STATUS_ZH[k] || E.OTHER_STATES[k]) + duration, n: true, icon: icon ? () => statusIcon(icon) : null };
   });
-  for (const { label, n, icon } of conditions(stages.actor.status)) add('ally', label, n, null, icon);
+  for (const { label, n, icon } of conditions(stages.actor)) add('ally', label, n, null, icon);
   const foes = POS.filter(p => stages.foes[p]);
   const lines = foes.flatMap(p => [
     ...Object.entries(stageLabels).map(([key, label]) => ({ p, label, n: stages.foes[p][key], why: stages.ignored.foes[p]?.[key],
       icon: () => stageIcon(key, stages.foes[p][key]) })),
     ...Object.entries(stages.foes[p].rebuff).map(([type, n]) => ({ p, label: E.TYPE_ZH[type] + '抵抗', n, icon: () => typeIcon(type, n) })),
     ...Object.entries(BREAKS).map(([key, label]) => ({ p, label, n: stages.foes[p][key], icon: () => statusIcon(key) })),
-    ...conditions(stages.foes[p].status).map(x => ({ p, ...x }))]);
+    ...conditions(stages.foes[p]).map(x => ({ p, ...x }))]);
   // 共用狀態只列一次，顯示順序由 groups 決定。
   for (const { p, label, n, why, icon } of lines) {
     if (!n) continue;
@@ -2336,15 +2362,15 @@ function stageGroups(stages) {
 
 function stageSummary(stages, id) {
   if (!stages) return null;
-  const names = { field: '場上', ally: '我方', all: '對手全體', ...POS_ZH };
+  const names = { field: '場上', boost: '我方增強', ally: '我方', all: '對手全體', ...POS_ZH };
   const rows = [], previews = { field: [], ally: [], foe: [] };
   for (const [target, items] of Object.entries(stageGroups(stages))) {
     if (!items.length) continue;
-    const side = target === 'field' || target === 'ally' ? target : 'foe';
+    const side = target === 'field' ? 'field' : ['boost', 'ally'].includes(target) ? 'ally' : 'foe';
     const name = names[target];
     const chips = items.map(item => {
       const { parts, why } = item;
-      const who = target !== 'field' && h('span', { class: 'stage-who' }, name + ' ');
+      const who = target !== 'field' && h('span', { class: 'stage-who' }, (target === 'boost' ? '我方' : name) + ' ');
       const chip = h('span', { class: 'stage-chip ' + (why ? 'ignored' : side) }, who, parts);
       previews[side].push({ ...item, target, text: chip.textContent });
       return chip;
@@ -2368,13 +2394,13 @@ function stageSummary(stages, id) {
       h('span', null, name + ' ', h('b', null, items.length)),
       h('span', { class: 'stage-peek', 'aria-hidden': 'true' }, peek));
   });
-  const toggle = h('button', { type: 'button', class: 'stage-toggle', 'data-fk': key, 'aria-expanded': String(open),
+  const toggle = h('button', { type: 'button', class: 'stage-toggle', 'data-fk': key, 'aria-controls': key, 'aria-expanded': String(open),
     onclick() {
       S.det[key] = box.classList.toggle('is-open');
       this.setAttribute('aria-expanded', String(S.det[key]));
-    } }, '出招前', counts);
+    } }, h('b', null, '出招前'), counts);
   const list = h('div', { class: 'stage-list' }, h('span', null, '出招前'), rows);
-  const box = h('div', { class: 'stage-summary' + (open ? ' is-open is-long' : '') }, toggle, h('div', { class: 'stage-body' }, list));
+  const box = h('div', { class: 'stage-summary' + (open ? ' is-open is-long' : '') }, toggle, h('div', { class: 'stage-body', id: key }, list));
   stageSizes.observe(list);
   return box;
 }
@@ -2894,7 +2920,10 @@ function actRow(R, s, idx) {
   const waiting = s.charging ? `進入等待攻擊狀態，再次選擇「${o.name}」才會攻擊` : s.protecting ? `進入防禦狀態，再次選擇「${o.name}」才會攻擊` : null;
   const told = s.events.filter(t => !rollNotes.includes(t) && !(waiting && (t.endsWith('進入等待攻擊狀態') || t.endsWith('進入防禦狀態')))), shown = s.foe ? told : told.slice(0, 2);
   const rawDamage = hit => hit.dealt + hit.overkill;
-  const sum = [...Object.values(s.hits), ...extras].reduce((t, hit) => t + rawDamage(hit), 0);
+  const hits = [...Object.values(s.hits), ...extras];
+  const sum = hits.reduce((t, hit) => t + rawDamage(hit), 0);
+  const dealt = hits.reduce((t, hit) => t + hit.dealt, 0);
+  const share = R.total > 0 && h('span', { class: 'portion' }, '佔總傷害 ' + pct(dealt / R.total));
   // 傷害是 0 的原因（規則、目標已被打倒…）寫在數字下面，不用打開算式才知道；勾了沒命中的不用再寫一次
   const zeroWhy = [...new Set(hitPos.map(p => s.hits[p].zero).filter(z => z && z !== '沒命中'))].map(z => {
     const at = hitPos.filter(p => s.hits[p].zero === z);
@@ -2918,7 +2947,7 @@ function actRow(R, s, idx) {
       h('div', { class: 'face', 'aria-hidden': 'true' }, face),
       h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
         h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? (s.protecting ? '（防禦狀態）' : '（等待攻擊）') : '', s.warn.length ? '（注意）' : ''),
-        attacks ? h('b', null, fmt(sum), R.total > 0 && h('small', null, ` (${pct(damageSeries([s]).total / R.total)})`)) : null), tools);
+        attacks ? h('b', null, fmt(sum), R.total > 0 && h('small', null, ` (${pct(dealt / R.total)})`)) : null), tools);
   }
   const actorStatus = s.beforeActor ? actionActorStatus(s, idx) : null;
   const flags = [actorStatus ? hpBadge(s.actingHpPct) : null, ...(actorStatus?.quickForms || []), crit, miss, syncCut, ...foeTypes, reroll].filter(Boolean);
@@ -2934,8 +2963,9 @@ function actRow(R, s, idx) {
       attacks ? h('div', { class: 'hits' + (hitPos.length + extras.length > 1 ? ' is-all' : '') },
         hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 && !extras.length && !redirected ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(rawDamage(s.hits[p]))))),
         extras.map(x => h('div', { class: 'hit' }, h('small', null, `${x.name}・${POS_ZH[x.pos]} ${R.foes[x.pos].mon}`), h('b', null, fmt(rawDamage(x))))),
-        R.total > 0 && h('span', { class: 'portion' }, '佔總傷害 ' + pct(damageSeries([s]).total / R.total)),
-        hitPos.length + extras.length !== 1 ? h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))) : null) : null) : null,
+        hits.length !== 1 && h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))),
+        sum > dealt ? h('div', { class: 'hit-account' },
+          h('span', null, '實際扣血 ', h('b', null, fmt(dealt))), h('span', { class: 'over' }, '溢出 ', fmt(sum - dealt)), share) : share) : null) : null,
     s.warn.length || rollNotes.length || zeroWhy.length || redirected || waiting || !o?.attack && s.events.length ? h('div', { class: 'notes' },
       redirected ? h('p', null, redirected) : null,
       zeroWhy.map(t => h('p', null, t)),
@@ -2998,6 +3028,7 @@ function hitTable(R, { rows, sharedRange, formulas }, key) {
       const rolls = info.strikes?.[0] || info.per;
       const maxHp = R.foes[pos].maxHp;
       const portion = Number.isFinite(maxHp) && maxHp > 0 ? hit.dealt / maxHp : null;
+      const after = info.hp - hit.dealt;
       return foldOut(key + ':target:' + pos, 'hit-row', false,
         h('span', { class: grid },
           h('b', { class: 'hit-label' }, h('span', null, POS_ZH[pos], wide('・' + R.foes[pos].mon))),
@@ -3008,9 +3039,16 @@ function hitTable(R, { rows, sharedRange, formulas }, key) {
           sharedRange && h('span', { class: over }, fmt(hit.overkill)),
           h('b', { class: 'chance' }, chance == null ? '不適用' : koPct(chance))),
         h('div', { class: 'hit-extra' },
-          h('span', { class: sharedRange ? 'hit-narrow' : '' }, h('span', { class: 'hit-narrow' }, R.foes[pos].mon + '　'), '攻擊前 HP ' + hp),
-          !sharedRange && [h('span', null, '實際扣血 ' + fmt(hit.dealt)), h('span', { class: over }, '溢出傷害 ' + fmt(hit.overkill))],
-          h('span', null, portion == null ? '此目標不計算扣血比例。' : `佔最大 HP（${fmt(maxHp)}）的 ${koPct(portion)}`),
+          h('span', { class: 'hit-narrow' }, R.foes[pos].mon),
+          portion == null ? h('span', null, '攻擊前 HP ' + hp + '，不計算扣血比例。') :
+            h('div', { class: 'hp-change' },
+              h('div', { class: 'stat-line' }, h('b', null, 'HP ', hp, ' → ', fmt(after), after === 0 ? '（擊倒）' : ''),
+                h('span', null, '最大 HP ', fmt(maxHp), '・扣血 ', koPct(portion))),
+              h('div', { class: 'hp-track', 'aria-hidden': 'true' },
+                h('span', { style: 'width:' + (100 * after / maxHp) + '%' }),
+                h('span', { style: 'width:' + (100 * portion) + '%' }))),
+          (!sharedRange || hit.overkill > 0) && h('span', null, '實際扣血 ', fmt(hit.dealt),
+            hit.overkill > 0 && h('span', { class: over }, ' ＋ 溢出 ', fmt(hit.overkill), ' ＝ ', fmt(hit.dealt + hit.overkill))),
           chance != null && single && h('span', null, `${rolls.length} 段亂數中有 ${rolls.filter(n => n >= info.hp).length} 段可擊倒`),
           sample && h('span', null, '本次傷害 ' + sample)));
     }),
@@ -3030,10 +3068,15 @@ function hitFormula(key, title, { rows, lines }) {
     h('div', { class: 'stat-line' }, name, h('b', null, total)),
     parts.map(text => h('span', { class: 'chip' }, text)));
   return foldOut(key, 'damage-fold formula-detail', false, [title, h('small', null, `威力 ${bonus}　傷害 ${multiplier}`)],
-    group('威力加算', info.additive, bonus),
-    group('傷害乘算', info.factors, multiplier),
+    h('div', { class: 'formula-core' },
+      [['最終威力', fmt(info.power)], [stageLabels[info.attackStat], fmt(info.attack)], [stageLabels[info.defenseStat], fmt(info.defense)], ['傷害倍率', multiplier]]
+        .map(([name, value]) => h('div', null, h('small', null, name), h('b', { class: 'num' }, value)))),
+    info.counts[1] === 1 && h('p', { class: 'formula-rule' },
+      `最終威力 × ${stageLabels[info.attackStat]} × 0.5 ÷ ${stageLabels[info.defenseStat]} × 傷害倍率 × 亂數（0.90～1.00），無條件捨去小數。`),
+    info.additive.length > 0 && group('威力加算', info.additive, bonus),
+    info.factors.length > 0 && group('傷害乘算', info.factors, multiplier),
     h('dl', { class: 'bd', 'aria-label': title },
-      lines.filter(([k]) => !['倍率', '威力加算區'].includes(k)).map(([k, t]) => [h('dt', null, k), h('dd', null, t)])));
+      lines.filter(([k]) => !['倍率', '威力加算區', '最終威力'].includes(k)).map(([k, t]) => [h('dt', null, k), h('dd', null, t)])));
 }
 
 function actionComparison(R, current) {

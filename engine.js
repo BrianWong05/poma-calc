@@ -704,9 +704,23 @@
   function liveStates(x, t) { return Object.keys(x.states || {}).filter(k => x.states[k].until > t && x.states[k].acts > 0); }
   const statusOrState = (x, t) => liveStatus(x, t).concat(liveStates(x, t));
   // 這時的能力階段、下次威力增強、氣魄、異常／妨害等狀態、對手的爆擊狀態和場上狀態（計算頁的「出招前」）
-  const stagesNow = (state, u) => ({ actor: { ...u.stages, upNext: { ...u.upNext }, seNext: u.seNext, syncBuff: state.syncBuff, status: statusOrState(u, state.t) },
-    foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: statusOrState(e, state.t) }])),
-    field: { ...state.field, circles: { ...state.field.circles } } });
+  function stageStatus(x, t) {
+    const status = statusOrState(x, t);
+    // 在招式消耗次數之前複製數值。按秒解除的狀態沒有剩餘行動次數。
+    const remaining = {};
+    for (const k of status) {
+      const acts = (x.status[k] || x.states[k])?.acts;
+      if (Number.isFinite(acts) && k !== 'noEvade') remaining[k] = acts;
+    }
+    return { status, remaining };
+  }
+  const stagesNow = (state, u) => ({
+    t: state.t, cheer: state.cheer, syncBuff: state.syncBuff, foeSyncBuff: state.foeSyncBuff,
+    actor: { ...u.stages, upNext: { ...u.upNext }, seNext: u.seNext, critNext: u.critNext, syncBuff: state.syncBuff, ...stageStatus(u, state.t) },
+    foes: Object.fromEntries(Object.entries(state.enemies).map(([p, e]) => [p, { ...e.stages, rebuff: { ...e.rebuff },
+      brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, ...stageStatus(e, state.t) }])),
+    field: { ...state.field, circles: { ...state.field.circles } },
+  });
   // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、'terrain' 電氣場地擋下睡眠、null 可以
   function statusBlock(state, e, kind) {
     if (e.statusImmune.has(kind) || (state.rules.has('I') && [...ABNORMAL, ...INTERFERENCE].includes(kind))) return 'immune';
@@ -2166,6 +2180,7 @@
       // 計算頁固定要害與命中結果，保留同一次算式取整後的單發亂數。
       ...((cfg.damageInsights || cfg.damageRoll === 'roll') && !br.zero ? { analysis: {
         hp: e.hp, per: rows[0], ...(rows.length > 1 && { strikes: rows }), counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
+        power: show.pw.p, attack: show.st.A, defense: show.st.D, attackStat: show.st.sk, defenseStat: show.st.dk,
         multiplier: show.mu.m, bonus: show.pw.b.numerator / show.pw.b.denominator,
       } } : {}),
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,

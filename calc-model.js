@@ -271,7 +271,7 @@
   function shownStages(before, present, res) {
     if (!before) return null;
     const at = res.stagesAtHit || before;
-    const out = { actor: at.actor, foes: Object.fromEntries(present.map(p => [p, at.foes[p]])), field: readZones(at.field) };
+    const out = { actor: at.actor, foes: Object.fromEntries(present.map(p => [p, at.foes[p]])), field: readField(at) };
     const ignored = { actor: {}, foes: {} };
     const used = res.hits.map(hh => [hh.pos, hh.d.usedStages]).filter(([, x]) => x);
     for (const [p, x] of used) {

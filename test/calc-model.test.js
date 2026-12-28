@@ -1267,6 +1267,19 @@ t('出招前階段：氣魄照傷害當下的，拍組招式打完才提高的�
   assert.deepStrictEqual(runWith('10250800000', actions, { field: { syncBuff: 2 } }).steps.map(s => s.activeStages.actor.syncBuff), [2, 3, 5]);
 });
 
+t('出招前保留當次的增強、場地效果和剩餘次數，後續消耗不回寫上一筆', () => {
+  const move = { slot: 1, key: 'm223', target: 'center' };
+  const actions = [{ ...move, actor: { critNext: true, confusion: true, restrained: true, noEvade: true },
+    field: { physDR: true, oppSpecDR: true, gaugeAccel: true, oppNoRaise: true } }, move];
+  const [a, b] = one({ actions, rules: [], config: { confusionActs: 2, restrainedActs: 5 } }).steps;
+  assert.deepStrictEqual(a.activeStages.actor.remaining, { confusion: 2, restrained: 5 });
+  assert.deepStrictEqual(b.activeStages.actor.remaining, { confusion: 1, restrained: 4 });
+  assert.ok(a.activeStages.actor.critNext && !b.activeStages.actor.critNext);
+  for (const k of ['physDR', 'oppSpecDR', 'gaugeAccel', 'oppNoRaise']) assert.strictEqual(a.activeStages.field[k], true, k);
+  const { power, attack, defense, multiplier, per } = a.hits.center.analysis;
+  assert.strictEqual(Math.floor(power * attack * 0.5 / defense * multiplier), per.at(-1));
+});
+
 t('出招前階段：我方和對手的異常、妨害、禁止替換、無法閃避也列；自己的畏縮和冰凍輪到行動時就解除，不列；規則「異常／妨害無效」時對手的不列', () => {
   const shown = (actor, center, over) => { const { actor: us, foes } = runWith('10250800000', [{ slot: 0, key: 'm223', target: 'center', actor, foes: { center } }], over).steps[0].activeStages; return [us.status, foes.center.status, foes.left.status]; };
   assert.deepStrictEqual(shown({ ailment: 'burn', confusion: true, restrained: true }, { ailment: 'toxic', flinch: true, noEvade: true }), [['burn', 'confusion', 'restrained'], ['toxic', 'flinch', 'noEvade'], []]);
