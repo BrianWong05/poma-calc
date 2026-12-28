@@ -47,7 +47,7 @@ function gearImport(h,labels,apply){
       slots.map(slot=>{
         const options=cards.map((c,i)=>c.slot===slot?h('option',{value:i},'#'+(i+1)+' '+c.tags.map(id=>labels[id]).join('／')+' · '+c.stats.map(x=>x.type+'+'+x.value).join(' ')):null);
         const list=h('div');
-        const select=h('select',{'aria-label':slot,style:'max-width:100%'},h('option',{value:''},'不使用'),options);
+        const select=h('select',{'aria-label':slot,style:'max-width:100%;background:var(--color-paper,white)'},h('option',{value:''},'不使用'),options);
         select.onchange=()=>{
           list.replaceChildren();picks.delete(slot);
           if(select.value!==''){

@@ -65,7 +65,8 @@
 @supports (appearance: base-select) and selector(::picker(select)) {
   select, .sel select, select::picker(select) { appearance: base-select; }
   select { align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-  /* 文字太長時箭頭留在右邊、蓋住後面的字；padding 用 gap 和負的 margin 抵掉，文字放得下時位置不變 */
+  /* 文字太長時箭頭留在右邊、蓋住後面的字；padding 用 gap 和負的 margin 抵掉，在 Chrome 文字放得下時位置不變。
+     底色跟著選單：選單要有自己的底色，不能是透明的 */
   select { gap: .25em; }
   select::picker-icon { position: sticky; inset-inline-end: -1rem; margin-inline-end: -1rem; padding-inline: .25em 1rem; background: inherit; }
   .sel select::picker-icon, option::checkmark { display: none; }
