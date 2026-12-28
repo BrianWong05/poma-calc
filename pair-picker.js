@@ -410,8 +410,9 @@ window.PairPicker = (() => {
     10294900000: 'Grusha_0975_2_5',
   };
   const pairIconSrc = pair => (pairIcons[pair?.id] ? `data/pokemon/${pairIcons[pair.id]}.png` : null);
-  const pairIcon = (h, pair) => pairIconSrc(pair)
-    ? h('img', { src: pairIconSrc(pair), alt: '' })
+  // loading 要寫在 src 前面，設好 src 就會開始下載
+  const pairIcon = (h, pair, loading) => pairIconSrc(pair)
+    ? h('img', { loading, src: pairIconSrc(pair), alt: '' })
     : null;
 
   // 體系圖示來自 https://pomatools.site/assets/images/icon_role_*.png；物理／特殊攻擊型共用同一個
@@ -488,7 +489,7 @@ window.PairPicker = (() => {
         const role = roles[pair.role];
         const state = used ? '已在隊伍中' : active ? '已選擇' : null;
         const button = h('button', { type: 'button', class: 'pair-option', disabled: used, 'aria-pressed': String(active),
-          onclick: () => choose(pair.id) }, pairIcon(h, pair), h('strong', null, trainer), h('small', null, pokemon),
+          onclick: () => choose(pair.id) }, pairIcon(h, pair, 'lazy'), h('strong', null, trainer), h('small', null, pokemon),
           h('span', { class: 'pair-tags' }, tag(h, 'types', pair.type, type), roleIcon(h, pair.role, role),
             pair.exRole ? h('span', { class: 'pair-ex' }, 'EX', exRoleIcon(h, pair.exRole, roles[pair.exRole])) : null),
           state ? h('small', null, state) : null);

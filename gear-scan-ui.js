@@ -204,9 +204,27 @@ function draw(card,parent,lang,canvas,keys){
 }
 // One multilingual model gives the character probabilities of a crop. The
 // returned function ranks the captions of a language against them.
-let session,reader;
+let session,reader,model;
+// 模型和執行環境共約 21 MB，按「選擇截圖」或第一次要用時才下載。離線版已經內嵌。
+function loadModel(){
+  const script=src=>new Promise((resolve,reject)=>{
+    const node=document.createElement('script');
+    node.src=src;
+    node.onload=resolve;
+    node.onerror=()=>{node.remove();reject(Error('辨識模型下載失敗，請檢查網路後再選一次截圖。'));};
+    document.head.append(node);
+  });
+  return model??=Promise.all([
+    typeof gearRecRuntime==='undefined' && script('data/gear-rec-runtime.js'),
+    typeof gearRecModel==='undefined' && script('data/gear-rec-model.js')
+  ]).catch(error=>{model=null;throw error;});
+}
 async function read(image,box,variant){
   if(!session){
+    const status=$('status').textContent;
+    $('status').textContent='正在準備辨識模型，第一次使用要下載約 21 MB…';
+    await loadModel();
+    $('status').textContent=status;
     const bytes=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
     ort.env.wasm.numThreads=1;
     ort.env.wasm.wasmBinary=bytes(gearRecRuntime.wasm).buffer;
@@ -261,7 +279,10 @@ $('next').onclick=()=>{
   const field=$('results').querySelector('.unknown');
   if(field){field.scrollIntoView({block:'center'});field.focus();}
 };
-$('choose').onclick=()=>$('files').click();
+$('choose').onclick=()=>{
+  if($('ocr').value!=='off')loadModel().catch(()=>{});   // 選圖的時候先下載，失敗的話辨識時會再試並說明
+  $('files').click();
+};
 $('files').onchange=e=>{scan([...e.target.files]);e.target.value='';};
 document.ondragover=e=>{e.preventDefault();$('drop').classList.add('over');};
 document.ondragleave=()=>$('drop').classList.remove('over');
