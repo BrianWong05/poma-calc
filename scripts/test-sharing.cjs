@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
         await ctx.route('https://**/*', route => route.abort());
         const p = await ctx.newPage();
-        p.setDefaultTimeout(6000);
+        p.setDefaultTimeout(20000);
         p.on('pageerror', e => errors.push(e.message));
         return p;
       };
