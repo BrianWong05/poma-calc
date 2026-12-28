@@ -3422,10 +3422,16 @@ function optimizer(R) {
     slots.map(i => h('option', { value: i, selected: i === optimizerSlot }, SLOT_ZH[i] + '・' + PAIRS[S.team[i].pairId].name)));
   const stop = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => { stopped = true; } }, '停止搜尋');
   const modes = [['best','最佳石盤'], ['grid','石盤收益'], ['equipment','裝備推薦'], ['lucky','幸運技能'], ['training','培養收益'], ['orders','最佳排軸']];
+  // 剛打完數字、還沒重畫：先重畫再算一次，結果才不會照舊的數字算，也不會跟著舊的畫面一起消失
+  function retyped(mode) {
+    if (!redrawDue) return false;
+    render();
+    app.querySelector(`[data-fk="opt:${mode}"]`)?.click();
+    return true;
+  }
   const buttons = modes.map(([mode, label]) => h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', 'data-fk': 'opt:' + mode,
     onclick: () => {
-      // 剛打完數字、還沒重畫：先重畫，結果才不會照舊的數字算，也不會跟著舊的畫面一起消失
-      if (redrawDue) { render(); app.querySelector(`[data-fk="opt:${mode}"]`)?.click(); return; }
+      if (retyped(mode)) return;
       search(mode).catch(err => { stop.hidden = true; status.textContent = '分析失敗：' + err.message; });
     } }, label));
   const keep = h('label', { class: 'chk', hidden: true }, h('input', { type: 'checkbox', checked: keepGrid, 'data-fk': 'opt:keep',
@@ -3442,7 +3448,11 @@ function optimizer(R) {
   reset();
   const signed = n => (n > 0 ? '+' : '') + fmt(n);
   const gainOf = delta => R.total ? '（' + (delta > 0 ? '+' : '') + pct(delta / R.total) + '）' : '';
-  // 連著中心、不超過能量預算的石盤裡，整隊傷害最高的一個。扣血一樣（對手都倒下了）就比溢出前的傷害
+  // 招式要重選的提示在配置檢查列過了，和這裡比較的配置無關
+  const warned = s => s.warn.filter(w => w !== s.lost);
+  // 目前沒問題、換了配置才出問題的行動，例如少了倒數加速，拍組招式還不能使出（傷害照樣算進總傷害）
+  const broken = result => result.steps.flatMap((s, k) => warned(R.steps[k]).length ? [] : warned(s).map(w => `第 ${k + 1} 筆・${w}`));
+  // 連著中心、不超過能量預算的石盤裡，整隊傷害最高的一個。先避開會讓行動出問題的；扣血一樣（對手都倒下了）就比溢出前的傷害
   async function searchGrid(i, slot, pair) {
     const version = revision, budget = gridBudget(slot), faults = O.gridFaults(slot, pair, budget);
     const planOf = grid => runPlan({ ...S, team: S.team.map((t, k) => k === i ? { ...slot, grid } : t) });
@@ -3457,10 +3467,10 @@ function optimizer(R) {
         last = performance.now();
       }
       const result = planOf(step.value.grid);
-      step = steps.next(result.total + overflowOf(result) / 1e6);
+      step = steps.next(result.total + overflowOf(result) / 1e6 - broken(result).length * 1e9);
     }
     stop.hidden = true;
-    status.textContent = '只看傷害，計量槽、回復、防禦這類格子可能被換掉；要留的先選好，再勾上面的「保留」。只選連得到中心、招式等級足夠的格子，不超過能量預算 ' + budget + ' 點。已試算 ' + count + ' 組。';
+    status.textContent = (rolling() ? '目前用擲骰計算，這是照這一次擲出的結果找的，重擲後不一定最好。' : '') + '先避開會讓招式放不出來的石盤，再比傷害；計量槽、回復、防禦這類格子可能被換掉，要留的先選好，再勾上面的「保留」。只選連得到中心、招式等級足夠的格子，不超過能量預算 ' + budget + ' 點。已試算 ' + count + ' 組。';
     const grid = step.value, cells = ids => pair.grid.filter(c => ids.includes(c.cell));
     const bad = [faults.over && `超出 ${faults.over} 點能量`, faults.apart && `${faults.apart} 格沒有連到中心`, faults.locked && `${faults.locked} 格的招式等級不夠`].filter(Boolean).join('、');
     output.append(h('div', { class: 'opt-best' },
@@ -3468,8 +3478,9 @@ function optimizer(R) {
       grid ? found() : h('p', { class: 'note' }, '目前選的格子沒辦法全部保留。請先取消一些格子，或不要勾選保留。')));
     function found() {
       const added = cells(grid.filter(c => !slot.grid.includes(c))), removed = cells(slot.grid.filter(c => !grid.includes(c)));
-      if (!added.length && !removed.length) return h('strong', null, '找不到傷害更高的石盤，目前的就是最好的。');
-      const result = planOf(grid), delta = result.total - R.total, extra = overflowOf(result) - overflowOf(R);
+      const result = planOf(grid), delta = result.total - R.total, extra = overflowOf(result) - overflowOf(R), problems = broken(result);
+      if (!result.total) return h('p', { class: 'note' }, '目前的行動沒有造成傷害，沒有東西可以比較。');
+      if (!added.length && !removed.length) return h('strong', null, keepGrid && slot.grid.length ? '保留目前的格子，加不出更多傷害。' : '找不到傷害更高的石盤，目前的就是最好的。');
       const used = cells(grid).reduce((sum, c) => sum + (c.energy || 0), 0);
       // 名稱一樣的格子合成一項
       const chips = (label, list) => list.length > 0 && h('div', null, h('small', null, `${label} ${list.length} 格`), h('div', { class: 'chips' },
@@ -3477,9 +3488,10 @@ function optimizer(R) {
       return [h('div', { class: 'opt-row' }, h('div', null, h('strong', null, '總傷害 ' + fmt(result.total)),
           h('p', { class: 'note' }, '比目前 ' + signed(delta) + gainOf(delta) + (!delta && extra > 0 ? '，扣血已經到頂；溢出傷害多 ' + fmt(extra) : '')),
           h('small', null, `能量 ${used}/${budget}・${grid.length} 格`)),
-        h('button', { type: 'button', class: 'btn is-main', onclick: () => undoable('acts', '已套用最佳石盤。', () => { slot.grid = grid; }) }, '套用')),
+        h('button', { type: 'button', class: 'btn is-main', onclick: () => retyped('best') || undoable('acts', '已套用最佳石盤。', () => { slot.grid = grid; }) }, '套用')),
+        problems.length > 0 && h('p', { class: 'notice is-warn' }, '套用後會多出的問題：' + problems.join('、')),
         chips('加入', added), chips('移除', removed),
-        used < budget && h('p', { class: 'note' }, `剩下的 ${budget - used} 點能量加不出更多傷害，可以自己選其他格子。`)];
+        [...O.grid({ ...slot, grid }, pair, budget)].some(r => !r.selected) && h('p', { class: 'note' }, `剩下的 ${budget - used} 點能量加不出更多傷害，可以自己選其他格子。`)];
     }
   }
   async function search(mode) {
@@ -3491,8 +3503,6 @@ function optimizer(R) {
     const order = mode === 'orders', gear = mode === 'equipment', grid = mode === 'grid';
     const turns = S.actions.filter(a => !a.foe && !a.paused).length;
     const originalKeys = new Map(R.steps.map((step, index) => [S.actions[index], step.opt?.key]));
-    // 招式要重選的提示在配置檢查列過了，和這裡比較的配置無關
-    const warned = s => s.warn.filter(w => w !== s.lost);
     // 目前排軸已有警告的行動，換順序後仍有警告不算新問題；只排除多出警告的排軸
     const originalWarned = new Set(R.steps.flatMap((step, index) => warned(step).length ? [S.actions[index]] : []));
     const description = order ? (turns <= 6 ? '固定對手行動和已停用的行動位置，全排列我方行動。' : '固定對手行動和已停用的行動位置，搜尋所有兩筆互換。') :
@@ -3544,7 +3554,7 @@ function optimizer(R) {
             h('p', { class: 'note' }, '總傷害 ' + fmt(row.total) + '・差值 ' + signed(row.delta) + gainOf(row.delta)),
             grid && h('small', null, '能量 ' + row.energy + (row.cells > 1 ? '・這 ' + row.cells + ' 格貢獻 ' : '・此格貢獻 ') + signed(contribution) + efficiency),
             row.warnings.length > 0 && h('p', { class: 'warn' }, row.warnings.join('、'))),
-          h('button', { type: 'button', class: 'btn', onclick: () => undoable('acts', '已套用：' + row.label, () => {
+          h('button', { type: 'button', class: 'btn', onclick: () => grid && retyped('grid') || undoable('acts', '已套用：' + row.label, () => {
             if (order) { S.actions = row.actions; S.det = { 'acts:optimize': true }; }
             else Object.assign(slot, row.patch, gear && { extra: { ...slot.extra, atk: row.patch.extra.atk, spa: row.patch.extra.spa } });   // 額外速度照現在的
           }) }, '套用'));

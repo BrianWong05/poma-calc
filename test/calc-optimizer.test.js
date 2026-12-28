@@ -107,6 +107,10 @@ test('the best grid is legal, beats single additions, and keeps what it is told 
   const every = { ...slot, grid: pair.grid.map(c => c.cell) };
   assert.equal(solve(every, pair, 70, true, score), null);
   assert.ok(legal(pair, slot, solve(every, pair, 70, false, score), 70));
+  // a picked cell above the move level cannot be kept either
+  const high = { ...slot, moveLevel: 1, grid: [pair.grid.find(c => c.moveLevel === 3).cell] };
+  assert.equal(solve(high, pair, 70, true, score), null);
+  assert.ok(legal(pair, high, solve(high, pair, 70, false, score), 70));
 });
 
 test('of two cells with the same effect only the cheaper one is taken', () => {
