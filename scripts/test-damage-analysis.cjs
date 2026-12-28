@@ -36,7 +36,22 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await idle.locator('li').first().isVisible(), false);
       await idle.locator('summary').click();
       const confused = idle.locator('li', { hasText: '對手混亂時威力提升3' });
-      assert.match(await confused.innerText(), /\+30%\s+需要：對手混亂/);
+      // 補上條件之後的傷害，和真的把這一筆的對手改成混亂一樣；前面還有別筆（伽勒爾的熱情）時，也從那一筆之後的狀態算起
+      const dealt = async () => Number((await p.locator('.act .hit b').first().innerText()).replaceAll(',', ''));
+      const totals = [];
+      for (const first of [false, true]) {
+        if (first) await p.evaluate(() => { S.actions.unshift({ id: 99, slot: 1, key: M.actionsOf(runPlan(S).units[1]).find(o => o.name === '伽勒爾的熱情').key }); render(); });
+        const [, percent, now, met] = (await confused.innerText()).match(/^需要：對手混亂\s+\+([\d.]+)%\s+對手混亂時威力提升3 \+30%\s+([\d,]+) → ([\d,]+)$/).map(x => Number(x.replaceAll(',', '')));
+        assert.equal(percent, +(met / now * 100 - 100).toFixed(2));
+        assert.match(await idle.locator('summary').innerText(), new RegExp(`補上最多 \\+${percent}%`));
+        assert.equal(await dealt(), now);
+        await p.evaluate(() => { S.actions.at(-1).foes = { center: { confusion: true } }; render(); });
+        assert.deepEqual([await dealt(), await confused.count()], [met, 0]);
+        await p.evaluate(() => { delete S.actions.at(-1).foes; render(); });
+        totals.push(now);
+      }
+      assert.ok(totals[1] > totals[0]);
+      await p.evaluate(() => { S.actions.shift(); render(); });
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       await p.evaluate(() => { S.foes.center.confusion = true; render(); });
       assert.equal(await confused.count(), 0);
@@ -67,6 +82,36 @@ const { pathToFileURL } = require('node:url');
       assert.match(await p.locator('.analysis-body').innerText(), /總溢出傷害 [1-9]/);
       assert.deepEqual(await chances.allTextContents(), ['0%', '100%', '0%']);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      // 打三個目標、傷害用隨機亂數：合計等於真的把條件補上之後的傷害，加最多的在前面，變少的寫負的
+      const gains = await p.evaluate(() => {
+        const id = '10098100000', sum = R => Object.values(R.steps[0].hits).reduce((n, hit) => n + hit.avg, 0);   // 美極套裝哈烏的瘋狂電網
+        S.team = [{ ...blankSlot(id), grid: PAIRS[id].grid.map(c => c.cell) }, null, null];
+        S.rules = [];
+        S.foes.center.hpPct = 100;
+        Object.assign(S.field, { weather: 'none', zone: 'none', terrain: 'electric' });
+        S.config.damageRoll = 'roll';
+        const base = { id: 1, slot: 0, key: 'm6015' }, all = x => Object.fromEntries(M.POS.map(pos => [pos, x]));
+        const met = [['妖精領域', { field: { zone: 'fairy' } }], ['對手的速度降低', { foes: all({ spe: -1 }) }], ['精神場地', { field: { terrain: 'psychic' } }]];
+        const now = sum(runPlan({ ...S, actions: [base] }));
+        const want = met.map(([need, over]) => {
+          const damage = sum(runPlan({ ...S, actions: [{ ...base, ...over }] })), change = +((damage / now - 1) * 100).toFixed(2);
+          return [need, (change > 0 ? '+' : '−') + Math.abs(change) + '%', `平均 合計 ${fmt(now)} → ${fmt(damage)}`];
+        });
+        S.actions = [base];
+        render();
+        return want;
+      });
+      const shown = await p.locator('.inactive li').evaluateAll(rows => rows.map(li => [li.querySelector('.stat-line').firstChild.textContent.replace('需要：', ''), ...[...li.querySelectorAll('.num')].map(x => x.textContent)]));
+      assert.deepEqual(shown.filter(row => row.length > 1), gains);
+      assert.match(gains[2][1], /^−/);
+      // 條件補上了也不會生效的（小剛的對手防禦不會降低）沒有數字
+      await p.evaluate(() => {
+        const id = '10111900000';   // 阿爾套裝阿渡的破壞光線
+        S.team = [{ ...blankSlot(id), grid: PAIRS[id].grid.map(c => c.cell) }, null, null];
+        S.actions = [{ id: 1, slot: 0, key: 'm63', target: 'center' }];
+        render();
+      });
+      assert.deepEqual(await p.locator('.inactive li', { hasText: '需要：對手的防禦降低' }).evaluateAll(rows => rows.map(li => li.querySelectorAll('.num').length)), [0]);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px damage analysis passed');

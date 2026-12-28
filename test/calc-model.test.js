@@ -1899,7 +1899,7 @@ const idleOf = (id, action, over, pos = 'center') => soloRun(id, [{ slot: 0, cri
 t('沒有生效的加成：缺的條件補上之後，那一項從清單移到加算來源，加的正好是清單寫的數字', () => {
   const team = [{ pairId: BEA, level: 200, moveLevel: 5, grid: [1025080017] }, null, null];
   const look = foes => idleOf(BEA, { key: 'm223' }, { team, foes });
-  const skill = { name: '對手混亂時威力提升3', bonus: '+30%', need: '對手混亂' };
+  const skill = { name: '對手混亂時威力提升3', bonus: '+30%', need: '對手混亂', cond: 'targetConfused' };
   const off = look({}), on = look({ center: { confusion: true } });
   assert.deepStrictEqual(off.inactive.filter(x => x.name === skill.name), [skill]);
   assert.deepStrictEqual(on.inactive.filter(x => x.name === skill.name), []);
@@ -1911,7 +1911,7 @@ t('沒有生效的加成：只列用得上的招式，依能力升幅的寫最�
   // 美極套裝阿響「依特攻升幅拍組招式↑」只加拍組招式
   const name = '依特攻升幅拍組招式↑', has = (key, actor) => idleOf('10112100000', { key, actor }).inactive.filter(x => x.name === name);
   const move = M.actionsOf(soloRun('10112100000', []).units[0]).find(a => a.attack && a.kind !== 'sync').key;
-  assert.deepStrictEqual(has('sync', { spa: 0 }), [{ name, bonus: '最多 +100%', need: '自己的特攻提高' }]);
+  assert.deepStrictEqual(has('sync', { spa: 0 }), [{ name, bonus: '最多 +100%', need: '自己的特攻提高', cond: { k: 'selfStatUp', stat: 'spa' } }]);
   assert.deepStrictEqual(has('sync', { spa: 1 }), []);
   assert.deepStrictEqual(has(move, { spa: 0 }), []);
 });
@@ -1927,7 +1927,7 @@ t('沒有生效的加成：招式自己的條件和攻擊能力值的倍率', ()
   assert.deepStrictEqual([icicle(0), icicle(1), icicle(4)], [['×1.5', '×2', '×2.5', '×3'], ['×1.5 → ×2', '×1.5 → ×2.5', '×1.5 → ×3'], []]);
   // 小青的肚子咕嚕叫的脈動：晴天時攻擊 ×1.3
   const pulse = weather => idleOf('10287000000', { key: 'sync' }, { field: { weather } }).inactive.filter(x => x.name === '肚子咕嚕叫的脈動');
-  assert.deepStrictEqual([pulse('none'), pulse('sunny')], [[{ name: '肚子咕嚕叫的脈動', bonus: '攻擊 ×1.3', need: '晴天' }], []]);
+  assert.deepStrictEqual([pulse('none'), pulse('sunny')], [[{ name: '肚子咕嚕叫的脈動', bonus: '攻擊 ×1.3', need: '晴天', cond: 'sunny' }], []]);
   // 火夏的靈魂纏繞其身的怒氣：只剩自己時威力 +90%，攻擊也 ×1.5
   const team = [{ pairId: '10312400000', level: 200, moveLevel: 5 }, { pairId: BEA, level: 200, moveLevel: 5 }, null];
   const pairs = { ...PAIRS, 10312400000: require(path.join(root, 'data', 'pairs', '10312400000.js')) };
@@ -1943,6 +1943,72 @@ t('沒有生效的加成：隊友的被動看的是隊友自己的能力時，�
     actions: [{ slot: 0, key: M.actionsOf(M.run(ctx({ pairs, team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null] })).units[0]).find(a => a.attack && a.kind !== 'sync').key, target: 'center', actor: zero }, { slot: 1, key: 'm223', target: 'center' }] }))
     .steps[first ? 0 : 1].hits.center.analysis.inactive.filter(x => x.name === '依能力升幅威力↑Ｇ').map(x => x.need);
   assert.deepStrictEqual([run(true), run(false)], [['自己的能力提高'], [`${suiren.short}的能力提高`]]);
+});
+
+t('補上缺的條件：每個拍組的每一招，照條件改了這一筆的設定，那一項就不再是沒有生效', () => {
+  const dir = path.join(root, 'data', 'pairs'), kind = c => (typeof c === 'string' ? c : c.of ? `${c.k}(${[].concat(c.of).map(kind)})` : c.k);
+  const unsettable = new Set(), unmet = new Set();
+  let met = 0;
+  for (const f of require('fs').readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f)), id = f.slice(0, -3);
+    const over = { leader: 'misty', rules: [], team: [{ pairId: id, level: 200, moveLevel: 5, ex6: true, exRole: true, grid: pair.grid.map(c => c.cell) }, null, null] };
+    for (const { key } of M.actionsOf(soloRun(id, [], over).units[0]).filter(o => o.attack)) {
+      const R = soloRun(id, [{ slot: 0, key, target: 'left' }], over), step = R.steps[0];
+      for (const x of step.hits.left?.analysis?.inactive || []) {
+        const action = M.meetAction(x.cond, step, ['left'], R);
+        if (!action) { unsettable.add(x.cond ? kind(x.cond) : x.need); continue; }
+        const after = soloRun(id, [action], over).steps[0].hits.left.analysis.inactive;
+        if (after.some(y => y.name === x.name && y.need === x.need)) unmet.add(kind(x.cond)); else met++;
+      }
+    }
+  }
+  assert.ok(met > 900, String(met));
+  // 對手的弱點和 HP、傷害場地、用過幾次、只剩自己、別人瀕死…：這一筆的設定裡沒有
+  assert.deepStrictEqual([...unsettable].sort(), ['and(noSyncBuff,cast)', 'and(superEffective,form)', 'cast', 'faintedAllies', 'form', 'hazard', 'lastMoveFailed', 'lastSurvivor', 'superEffective', 'targetHpHalf', 'usesLeft', '上一次也使出這一招並成功']);
+  assert.deepStrictEqual([...unmet].sort(), ['crit', 'pinch']);   // 要害率 0% 的拍組招式；HP 一到就回復的拍組
+});
+
+t('補上缺的條件：沒指定哪一種的，算出來的是只有那一項加成的傷害，不會剛好用到另有加成的那一種', () => {
+  const dir = path.join(root, 'data', 'pairs'), weathers = ['sunny', 'rain', 'sandstorm', 'hail'].map(weather => ({ field: { weather } })), terrains = ['electric', 'grass', 'psychic'].map(terrain => ({ field: { terrain } }));
+  const ailments = M.AILMENTS.map(ailment => ({ foes: { left: { ailment } } })), interference = E.INTERFERENCE.map(k => ({ foes: { left: { [k]: true } } }));
+  const kinds = { weather: weathers, anyField: [...weathers, ...terrains], anyTerrain: terrains, targetAilment: ailments, targetInterference: interference, targetStatus: [...ailments, ...interference],
+    anyCircle: M.REGIONS.flatMap(([, region]) => ['phys', 'spec', 'def'].map(cat => ({ field: { circles: [{ region, cat, level: 1 }] } }))) };
+  const seen = {};
+  for (const f of require('fs').readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f)), id = f.slice(0, -3);
+    const over = { leader: 'misty', rules: [], team: [{ pairId: id, level: 200, moveLevel: 5, grid: pair.grid.map(c => c.cell), lucky: 'surgingSand3' }, null, null] };
+    for (const { key } of M.actionsOf(soloRun(id, [], over).units[0]).filter(o => o.attack)) {
+      const base = { slot: 0, key, target: 'left' }, R = soloRun(id, [base], over), damage = a => soloRun(id, [a], over).steps[0].hits.left.min;
+      const conds = (R.steps[0].hits.left?.analysis?.inactive || []).map(x => x.cond).filter(c => c && !c.key);
+      for (const k of new Set(conds.map(c => c.k || c))) {
+        if (!kinds[k]) continue;
+        assert.strictEqual(damage(M.meetAction(k, R.steps[0], ['left'], R)), Math.min(...kinds[k].map(x => damage({ ...base, ...x }))), `${pair.name} ${key} ${k}`);
+        seen[k] = (seen[k] || 0) + 1;
+      }
+    }
+  }
+  assert.deepStrictEqual(Object.keys(seen).sort(), Object.keys(kinds).sort());
+});
+
+t('補上缺的條件：招式會變成對手的弱點屬性時，降的是那一種屬性抵抗', () => {
+  // 美極套裝鬥也的高科技光炮（蟲）：打弱火的對手時是火屬性
+  const id = '10020100000', at = weak => { const R = soloRun(id, [{ slot: 0, key: 'm546', target: 'center' }], { mode: 'challenge', challenge: { weak, count: 1, def: 100, spd: 100 } }); return M.meetAction('targetRebuff', R.steps[0], ['center'], R).foes.center.rebuff; };
+  assert.deepStrictEqual([at('fire'), at('water')], [{ fire: -1 }, { water: -1 }]);
+});
+
+t('補上缺的條件：原本的設定留著，看對手的條件每個目標都設', () => {
+  const field = { syncBuff: 3, circles: [{ region: '關都', cat: 'phys', level: 2 }] };
+  const base = { slot: 0, key: 'm223', target: 'center', actor: { atk: 2 }, foes: { left: { def: -1 } }, field };
+  const R = soloRun(BEA, [base], { rules: [] }), meet = (cond, at = ['center']) => M.meetAction(cond, R.steps[0], at, R);
+  assert.deepStrictEqual(meet('targetConfused', ['left', 'center']), { ...base, foes: { left: { def: -1, confusion: true }, center: { confusion: true } } });
+  assert.deepStrictEqual(meet({ k: 'circle', key: 'galar_def' }), { ...base, field: { syncBuff: 3, circles: [...field.circles, { region: '伽勒爾', cat: 'def', level: 1 }] } });
+  assert.deepStrictEqual(meet({ k: 'and', of: ['pinch', { k: 'selfStatUp', stat: 'spe' }, { k: 'not', of: 'specDR' }] }), { ...base, actor: { atk: 2, hpPct: 33, spe: 1 }, field: { ...field, specDR: false } });
+  assert.deepStrictEqual([meet('hasSyncBuff'), meet('physBoost')], [{ ...base, field: { ...field, syncBuff: 1 } }, { ...base, boosts: { phys: 1 } }]);   // 1 級、1 階就好
+  // 別種屬性抵抗、開場就有的鬥陣也留著
+  const R2 = soloRun(BEA, [{ slot: 0, key: 'm223', target: 'center', foes: { center: { rebuff: { fire: -2 } } } }], { rules: [], field: { circles: field.circles } }), meet2 = cond => M.meetAction(cond, R2.steps[0], ['center'], R2);
+  assert.deepStrictEqual([meet2('targetRebuff').foes.center, meet2({ k: 'circle', key: 'galar_def' }).field.circles.map(c => c.region)], [{ rebuff: { fire: -2, fighting: -1 } }, ['關都', '伽勒爾']]);
+  assert.deepStrictEqual([meet('superEffective'), meet({ k: 'and', of: ['pinch', 'superEffective'] }), meet(null)], [null, null, null]);
+  assert.deepStrictEqual(R.steps[0].action, base);   // 沒有改到原本那一筆
 });
 
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
