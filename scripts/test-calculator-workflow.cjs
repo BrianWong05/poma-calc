@@ -629,6 +629,21 @@ const { pathToFileURL } = require('node:url');
           const note = app.querySelector('[data-fk="undo"]').closest('.notice'), { top, bottom } = note.getBoundingClientRect(), [from, to] = clearRoom();
           return [note.firstChild.textContent, top >= from - 1, bottom <= to + 1, note.nextElementSibling.className];
         }), ['已批次編輯 12 筆行動。', true, true, 'acts']);
+        // 下一次編輯會收掉提示：按的那張卡片留在原位（提示已經捲到上面，或還看得到）
+        for (const n of [7, 0]) {
+          const card = p.locator('.act').nth(n);
+          if (n) await card.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - tabsHeight() - 60));
+          const { top } = await box(card);
+          assert.equal(await p.evaluate(() => app.querySelector('[data-fk="undo"]').getBoundingClientRect().top > tabsHeight()), n === 0);
+          await card.locator('[data-fk$=":pause"]').click();
+          assert.equal(await p.locator('[data-fk="undo"]').count(), 0);
+          assert.ok(Math.abs((await box(card)).top - top) < 1);
+          await undo.click();
+          await undo.click();
+          await click('批次編輯');
+          await click('全選');
+          await left.click();
+        }
         await p.locator('[data-fk="undo"]').click();
         assert.equal(await p.evaluate(() => S.actions.some((a) => a.target === 'left')), false);
         await undo.click();

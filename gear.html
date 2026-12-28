@@ -369,7 +369,7 @@ function change(where, back, text, fn, grid) {
   U.done = { where, back, text, before, after: snapshot(), grid };
   focusNext = 'undo';
   render();
-  if (grid) app.querySelector('[data-fk="undo"]')?.scrollIntoView({ block: 'nearest' });   // 按鈕在畫面最底時，提示會被切掉
+  if (grid) app.querySelector('[data-fk="undo"]')?.closest('.notice').scrollIntoView({ block: 'nearest' });   // 按鈕在畫面最底時，提示會被切掉
 }
 function undo() {
   const d = U.done, was = JSON.parse(d.before), after = JSON.parse(d.after);

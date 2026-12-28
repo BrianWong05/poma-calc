@@ -231,7 +231,7 @@ function change(where, id, text, fn, slot, was) {
   U.done = { where, id, text, before, after: JSON.stringify(teams), slot, was };
   focusNext = 'undo';
   render();
-  if (was) app.querySelector('[data-fk="undo"]')?.scrollIntoView({ block: 'nearest' });   // 按鈕在畫面最底時，提示會被切掉
+  if (was) app.querySelector('[data-fk="undo"]')?.closest('.notice').scrollIntoView({ block: 'nearest' });   // 按鈕在畫面最底時，提示會被切掉
 }
 function undo() {
   const d = U.done;
