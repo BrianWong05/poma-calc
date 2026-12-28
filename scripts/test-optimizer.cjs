@@ -138,6 +138,43 @@ const { pathToFileURL } = require('node:url');
       await p.evaluate(() => { S.round = 3; S.team[1].grid = EXAMPLE.team[1].grid; render(); });
       assert.match(await findBest(), /總傷害 11,088,000\s+比目前 0（0\.0%），扣血已經到頂；溢出傷害多 [\d,]+/);
 
+      // 分析目標：預設是實際扣血，已經到頂時提示改選；改選後比得出差別，套用後就是列出來的數字
+      const goal = box.getByRole('combobox', { name: '分析目標' }), result = box.locator('.opt-results');
+      assert.equal(await goal.inputValue(), 'dealt');
+      assert.match(await box.innerText(), /對手已經全部倒下[^]*改成「溢出前傷害」/);
+      await run('幸運技能');
+      assert.match(await result.innerText(), /目前總傷害 11,088,000\s+試算過的配置都沒有比目前好/);
+      const measured = kind => p.evaluate(kind => CalculatorOptimizer.measure(kind, runPlan(S), o => runPlan(S, o)).value, kind);
+      for (const [kind, name, mode] of [['raw', '溢出前傷害', '石盤收益'], ['move:1:m6244', '「剛強破壞之十字劈」的傷害', '最佳排軸']]) {
+        await goal.selectOption(kind);
+        assert.equal(await result.innerText(), '');
+        await run(mode);
+        const row = await box.locator('.opt-row').first().innerText(), value = Number(row.match(/傷害 ([\d,]+)・差值 \+/)[1].replaceAll(',', ''));
+        assert.ok(row.includes(name + ' ' + shown(value)), row);
+        assert.ok(value > await measured(kind));
+        await box.locator('.opt-row').first().getByText('套用').click();
+        assert.equal(await measured(kind), value);
+        assert.equal(await goal.inputValue(), kind);
+        await click('↶ 復原');
+      }
+      await goal.selectOption('fewest');
+      assert.match(await findBest(), /12 筆行動打倒全部對手\s+和目前一樣，溢出前傷害 \+[\d,]+/);
+      // 取消 6★EX 之後拍組招式放不出來：照樣打得倒，但不算成功
+      await goal.selectOption('chance');
+      await run('培養收益');
+      assert.match(await result.innerText(), /^目前擊倒成功率 100%/);
+      assert.match(await box.locator('.opt-row', { hasText: '取消 6★EX' }).innerText(), /擊倒成功率 0%・差值 -100 個百分點[^]*拍組倒數/);
+      await findBest();
+      // 那一招不在行動裡了，或對手打不倒：回到實際扣血
+      await goal.selectOption('move:1:m6244');
+      await p.evaluate(() => { S.actions = S.actions.filter(a => a.key !== 'm6244'); render(); });
+      assert.equal(await goal.inputValue(), 'dealt');
+      await goal.selectOption('chance');
+      await p.evaluate(() => { S.mode = 'challenge'; render(); });
+      assert.equal(await goal.inputValue(), 'dealt');
+      assert.deepEqual(await goal.locator('> option').allInnerTexts(), ['實際扣血（道館對戰）', '溢出前傷害（測試輸出上限）']);
+      await p.evaluate(() => { undoable('top', '', () => swapAll(shape(EXAMPLE))); render(); });
+
       // 石盤收益：加入的每一列都接得到中心、不超過預算
       await p.evaluate(() => { S.round = 7; S.team[1].grid = []; render(); });
       await run('石盤收益');
@@ -182,7 +219,7 @@ const { pathToFileURL } = require('node:url');
 
       // 有剩能量也有格子可以加時才提示；學院拍組的格子全選了，沒有別的可以加
       await p.evaluate(() => { S.team[0].grid = []; render(); });
-      assert.match(await findBest(), /剩下的 \d+ 點能量加不出更多傷害/);
+      assert.match(await findBest(), /剩下的 \d+ 點能量加不出更好的結果/);
       const solo = (id, grid, moves) => p.evaluate(([id, find, moves]) => {
         const pair = PAIRS[id], slot = { ...blankSlot(id), moveLevel: 5, grid: [] };
         if (find) slot.grid = [...CalculatorOptimizer.grid(slot, pair, 70)].find(r => r.label.includes(find)).patch.grid;
@@ -217,7 +254,7 @@ const { pathToFileURL } = require('node:url');
       // 保留之後沒有更好的，不會說成「目前的就是最好的」
       await findBest();
       await box.getByRole('checkbox').check();
-      await box.getByText('保留目前的格子，加不出更多傷害。').waitFor();
+      await box.getByText('保留目前的格子，加不出更好的結果。').waitFor();
       await box.getByRole('checkbox').uncheck();
       await box.getByText('目前的就是最好的').waitFor();
       // 目前的石盤不合規則，換成合規則的一定會少掉倒數加速：說明會多出什麼問題

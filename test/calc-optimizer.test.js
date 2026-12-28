@@ -225,3 +225,62 @@ test('paused moves neither use power tiles nor complete a charged attack', () =>
   release.action.paused = false;
   assert.doesNotMatch(notes(), /本次沒有使用|等待攻擊後未再次出招/);
 });
+
+// ── What the searches compare ──
+const plan = (actions, { hp = {}, t = slot, round = 3, foes } = {}) => options => M.run({ gym, pairs: { [pair.id]: pair }, team: [null, t, null],
+  leader: 'brock', round, tickets: 3, field: {}, foes: foes || Object.fromEntries(['left', 'center', 'right'].map(p => [p, { hpPct: hp[p] ?? 100 }])),
+  actions, ...options });
+const punch = { slot: 1, key: 'm223', target: 'center' };
+const measure = (goal, rerun, ...rest) => O.measure(goal, rerun(), rerun, ...rest);
+const alone = pct => ({ left: { present: false }, right: { present: false }, center: { hpPct: pct } });
+
+test('damage before overflow keeps counting after every foe is down', () => {
+  const free = plan([punch, punch, punch], { foes: alone(100) }), all = measure('raw', free).value, hits = free().steps.map(s => s.hits.center.dealt);
+  assert.equal(all, free().total);   // nobody falls: the same as the normal run
+  const pct = 100 * (hits[0] + 1) / free().foes.center.maxHp;
+  const short = plan([punch, punch, punch], { foes: alone(pct) }), R = short();
+  assert.deepEqual(R.steps.map(s => Object.keys(s.hits).length), [1, 1, 0]);   // the third move has no target left
+  assert.equal(measure('dealt', short).value, R.total);
+  assert.equal(measure('raw', short).value, all);
+  assert.equal(measure('move:1:m223', short).value, all);
+  assert.equal(measure('move:0:m223', short).value, 0);
+});
+
+test('the count of moves until every foe is down leaves out foe moves, paused moves and fainting', () => {
+  const hit = plan([punch], { foes: alone(100) })().total, max = plan([], { foes: alone(100) })().foes.center.maxHp;
+  const hp = n => alone(100 * hit * n / max);
+  const paused = { ...punch, paused: true }, foe = { foe: 'center', slot: 1 };
+  const three = measure('fewest', plan([punch, paused, foe, punch, punch, punch], { foes: hp(1.5) }));
+  assert.equal(three.value, 2);
+  const one = measure('fewest', plan([punch, punch], { foes: hp(.5) })), never = measure('fewest', plan([punch, punch], { foes: hp(50) }));
+  assert.equal(one.value, 1);
+  assert.equal(never.value, null);
+  assert.ok(one.score > three.score && three.score > never.score);
+  const faint = plan([{ slot: 0, key: 'faint' }, punch], { foes: hp(.5) });
+  assert.equal(measure('fewest', options => faint({ team: [slot, slot, null], ...options })).value, 1);
+});
+
+test('the knockout chance follows the rolls, the crit rate and the hit rate', () => {
+  const I = require('../calc-insights');
+  const max = plan([], { foes: alone(100) })().foes.center.maxHp;
+  const normal = plan([punch], { foes: alone(100) })().steps[0], crit = plan([{ ...punch, crit: '1' }], { foes: alone(100) })().steps[0];
+  const land = normal.acc == null ? 1 : normal.acc / 100, p = normal.hits.center.pCrit;
+  const exact = hp => land * [[1 - p, normal], [p, crit]].reduce((sum, [odds, s]) => sum + odds * I.hitRangeStats({ ...s.hits.center.analysis, hp }).chance, 0);
+  assert.ok(land < 1 && p > 0 && p < 1);
+  const { min, max: top } = I.hitRangeStats(normal.hits.center.analysis), critTop = I.hitRangeStats(crit.hits.center.analysis).max;
+  for (const hp of [1, Math.round((min + top) / 2), top + 1, critTop + 100]) {
+    const foes = alone(100 * hp / max), at = plan([punch], { foes })().foes.center.startHp;
+    const got = measure('chance', plan([punch], { foes }), 4000).value;
+    assert.ok(Math.abs(got - exact(at)) < .03, `HP ${at}: ${got} instead of ${exact(at)}`);
+    // the ticks on the page do not change it, and it is the same every time
+    assert.equal(measure('chance', plan([{ ...punch, crit: '1', miss: true }], { foes }), 200).value, measure('chance', plan([punch], { foes }), 200).value);
+  }
+});
+
+test('a plan whose sync move is not ready yet does not count as a knockout, unless the user accepted it', () => {
+  const actions = [{ slot: 1, key: 'sync', target: 'center' }], sync = plan(actions, { foes: alone(.01) });
+  assert.equal(sync().steps[0].unusable, true);
+  assert.equal(measure('fewest', sync).value, 1);
+  assert.equal(measure('chance', sync, 20).value, 0);
+  assert.equal(measure('chance', sync, 20, new Set(actions)).value, 1);
+});
