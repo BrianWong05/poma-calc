@@ -64,7 +64,7 @@
 
 @supports (appearance: base-select) and selector(::picker(select)) {
   select, .sel select, select::picker(select) { appearance: base-select; }
-  select { align-items: center; min-width: 0; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  select { align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
   .sel select::picker-icon, option::checkmark { display: none; }
   select::picker(select) {
     padding: var(--space-2xs);

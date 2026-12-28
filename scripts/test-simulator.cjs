@@ -13,6 +13,11 @@ const { pathToFileURL } = require('node:url');
       p.on('pageerror', e => errors.push(e.message));
       await p.route('https://**/*', route => route.abort());
       await p.goto(pathToFileURL('simulator.html').href);
+      // 選單的文字再長，每個分頁都不會比畫面寬
+      for (const tab of ['play', 'team', 'rotation', 'calc', 'score', 'settings']) assert.equal(await p.evaluate(tab => {
+        S.tab = tab; update();
+        return document.documentElement.scrollWidth;
+      }, tab), width, tab);
       const show = (tab, ids, actions = [], config = {}) => p.evaluate(([tab, ids, actions, config]) => {
         const team = ids.map(pairId => ({ pairId, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: false, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] }));
         S = { ...S, tab, team, actions, config: { foeActs: false, ...config }, isSample: false };
