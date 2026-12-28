@@ -1,14 +1,138 @@
 // Candidates describe a single edit. The caller runs the same battle as the calculator.
 const CalculatorOptimizer = (() => {
-  function* grid(slot, pair) {
-    const selected = new Set(slot.grid);
-    for (const [i, cell] of (pair.grid || []).entries()) {
-      const on = selected.has(cell.cell);
-      if (!on && cell.moveLevel > slot.moveLevel) continue;
-      const grid = on ? slot.grid.filter(id => id !== cell.cell) : [...slot.grid, cell.cell];
-      yield { label: (on ? '移除' : '加入') + `第 ${i + 1} 格・${cell.name}`, energy: cell.energy || 0,
-        selected: on, patch: { grid } };
+  // The board: a cell opens next to the centre or to an open cell, and the open cells share an energy budget.
+  const CENTRE = { x: 0, z: 0 };
+  const near = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z), Math.abs(a.x + a.z - b.x - b.z)) === 1;
+  const energyOf = cells => cells.reduce((sum, c) => sum + (c.energy || 0), 0);
+  const openCells = (slot, pair) => (pair.grid || []).filter(c => !(c.moveLevel > slot.moveLevel));
+  const picked = (slot, pair) => (pair.grid || []).filter(c => slot.grid.includes(c.cell));
+  function linked(cells) {
+    const found = [CENTRE];
+    for (const at of found) found.push(...cells.filter(c => !found.includes(c) && near(at, c)));
+    return found.slice(1);
+  }
+
+  // What keeps the picked cells from being a board of the game.
+  function gridFaults(slot, pair, budget) {
+    const cells = picked(slot, pair);
+    return { over: Math.max(0, energyOf(cells) - budget), apart: cells.length - linked(cells).length,
+      locked: cells.filter(c => c.moveLevel > slot.moveLevel).length };
+  }
+
+  // The cheapest cells to open so that each cell is linked. Picked cells cost nothing.
+  function routes(slot, pair) {
+    const on = picked(slot, pair), found = new Map([[CENTRE, []]]), done = new Set();
+    for (;;) {
+      const at = [...found.keys()].filter(c => !done.has(c)).sort((a, b) => energyOf(found.get(a)) - energyOf(found.get(b)) || found.get(a).length - found.get(b).length)[0];
+      if (!at) return found;
+      done.add(at);
+      for (const c of openCells(slot, pair)) {
+        if (done.has(c) || !near(at, c)) continue;
+        const route = on.includes(c) ? found.get(at) : [...found.get(at), c], old = found.get(c);
+        if (!old || energyOf(route) < energyOf(old) || energyOf(route) === energyOf(old) && route.length < old.length) found.set(c, route);
+      }
     }
+  }
+
+  // Remove one cell, or add one together with the cells that link it, within the budget.
+  function* grid(slot, pair, budget) {
+    const left = budget - energyOf(picked(slot, pair)), found = routes(slot, pair), number = c => pair.grid.indexOf(c) + 1;
+    for (const cell of pair.grid || []) {
+      const on = slot.grid.includes(cell.cell), route = on ? [cell] : found.get(cell);
+      if (!route || !on && energyOf(route) > left) continue;
+      const via = route.filter(c => c !== cell).map(number);
+      yield { label: (on ? '移除' : '加入') + `第 ${number(cell)} 格・${cell.name}` + (via.length ? `（連同第 ${via.join('、')} 格）` : ''),
+        energy: energyOf(route), cells: route.length, selected: on,
+        patch: { grid: on ? slot.grid.filter(id => id !== cell.cell) : [...slot.grid, ...route.map(c => c.cell)] } };
+    }
+  }
+
+  // The linked cells within the budget with the highest summed worth, the cheaper ones on a tie; null when the
+  // cells in `must` do not fit. Exact: it decides cell by cell and remembers only how the cells that still touch
+  // undecided ones are grouped (0 = closed, 1 = linked to the centre, 2+ = not linked yet), with the best sum per energy.
+  function heaviest(cells, budget, worth, must) {
+    const order = [...cells].sort((a, b) => a.x - b.x || a.z - b.z);
+    let edge = [], states = new Map([['', { groups: [], best: [{ sum: 0 }] }]]);
+    order.forEach((cell, i) => {
+      const rest = order.slice(i + 1), all = [...edge, cell], stays = all.map(c => rest.some(d => near(c, d)));
+      const touches = edge.map(c => near(c, cell)), inner = near(CENTRE, cell), innerLeft = rest.some(c => near(CENTRE, c));
+      const next = new Map();
+      for (const { groups, best } of states.values()) for (const take of must(cell) ? [true] : [false, true]) {
+        const joins = take ? groups.filter((g, k) => g && touches[k]) : [];
+        if (take && inner) joins.push(1);
+        const own = !take ? 0 : joins.length ? Math.min(...joins) : Infinity;
+        const now = [...groups.map(g => joins.includes(g) ? own : g), own], kept = now.filter((_, k) => stays[k]);
+        // a group that can no longer reach the centre
+        if (now.some(g => g > 1 && !kept.includes(g)) || !innerLeft && !kept.includes(1) && kept.some(Boolean)) continue;
+        const names = [0, 1, ...new Set(kept.filter(g => g > 1))], ids = kept.map(g => names.indexOf(g)), key = ids.join();
+        if (!next.has(key)) next.set(key, { groups: ids, best: [] });
+        const to = next.get(key).best;
+        best.forEach((from, energy) => {
+          const at = energy + (take ? cell.energy || 0 : 0), sum = from.sum + (take ? worth(cell) : 0);
+          if (at <= budget && !(to[at]?.sum >= sum)) to[at] = take ? { sum, cell, from } : from;
+        });
+      }
+      // dearer and not better: drop
+      for (const { best } of next.values()) {
+        let top = -Infinity;
+        best.forEach((b, energy) => { if (b.sum > top) top = b.sum; else delete best[energy]; });
+      }
+      edge = all.filter((_, k) => stays[k]);
+      states = next;
+    });
+    let last = null;
+    states.get('')?.best.forEach(b => { last = b; });
+    if (!last) return null;
+    const found = [];
+    for (; last.cell; last = last.from) found.push(last.cell);
+    return found;
+  }
+
+  // The board with the highest score. Yields grids to score; send each score back with next(). Returns the grid,
+  // or null when the picked cells have to stay (keep) and do not fit. Each round measures every cell against the
+  // current board and takes the heaviest board of those worths; cells rarely affect each other, so a few rounds settle it.
+  // On equal scores the picked cells stay, so cells that do not add damage (healing, defence) are kept where they fit;
+  // then the cheaper board wins.
+  function* bestGrid(slot, pair, budget, keep) {
+    const cells = openCells(slot, pair), now = picked(slot, pair), scores = new Map();
+    function* score(set) {
+      const grid = pair.grid.filter(c => set.includes(c)).map(c => c.cell), key = grid.join();
+      if (!scores.has(key)) scores.set(key, yield { grid });
+      return scores.get(key);
+    }
+    const faults = gridFaults(slot, pair, budget);
+    let best = null;
+    function* consider(set) {
+      const value = yield* score(set), kept = set.filter(c => now.includes(c)).length, energy = energyOf(set);
+      if (!best || value > best.value || value === best.value && (kept > best.kept || kept === best.kept && energy < best.energy))
+        best = { set, value, kept, energy };
+      return value;
+    }
+    if (!faults.over && !faults.apart && !faults.locked) yield* consider(now);
+    if (cells.every(c => !c.energy)) yield* consider(linked(cells));   // Academy boards have no budget
+    else for (const start of [now.filter(c => cells.includes(c)), cells]) {
+      let at = start, value = -Infinity;
+      for (let round = 0; round < 8; round++) {
+        // Two cells with the same effect both look worthless while both are in: take spare cells out first, dear ones first
+        for (const c of [...at].sort((a, b) => (b.energy || 0) - (a.energy || 0))) {
+          const without = at.filter(x => x !== c);
+          if ((yield* score(without)) >= (yield* score(at))) at = without;
+        }
+        const base = yield* score(at), worth = new Map();
+        for (const c of cells) {
+          const change = at.includes(c) ? base - (yield* score(at.filter(x => x !== c))) : (yield* score([...at, c])) - base;
+          worth.set(c, change + (now.includes(c) ? 1e-5 : 0));
+        }
+        const free = c => !c.energy && near(CENTRE, c) && worth.get(c) >= 0;
+        const set = heaviest(cells, budget, c => worth.get(c), c => free(c) || keep && now.includes(c));
+        if (!set || keep && faults.locked) return null;
+        const next = yield* consider(set);
+        if (next <= value) break;
+        value = next;
+        at = set;
+      }
+    }
+    return pair.grid.filter(c => best.set.includes(c)).map(c => c.cell);
   }
 
   function* training(slot, pair) {
@@ -132,6 +256,6 @@ const CalculatorOptimizer = (() => {
     return [...new Set(notes)];
   }
 
-  return { grid, training, lucky, equipment, gearBonus, orders, issues };
+  return { gridFaults, grid, heaviest, bestGrid, training, lucky, equipment, gearBonus, orders, issues };
 })();
 if (typeof module !== 'undefined') module.exports = CalculatorOptimizer;
