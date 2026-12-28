@@ -12813,4 +12813,31 @@ t('沒有生效的加成：每一種影響威力或攻擊能力值的條件都�
   assert.strictEqual(E.needText('沒有這種條件'), undefined);
 });
 
+t('沒有生效的加成：缺甚麼要寫對誰、寫對方向', () => {
+  const unit = battle(testPair({ id: 1, name: '拳', group: 'move', type: 'fighting', cat: 'phys', power: 100, target: 'opp1' }, { forms: { full: { name: '滿腹花紋' } } })).units[0];
+  for (const [cond, text] of [
+    ['pinch', '自己的 HP 33% 以下'], ['hpReduced', '自己的 HP 不是全滿'], ['unscathed', '自己的 HP 全滿'], ['hpAtLeastHalf', '自己的 HP 50% 以上'],
+    [{ k: 'selfStatUp', stat: 'spa' }, '自己的特攻提高'], [{ k: 'targetStatDown', stat: 'def' }, '對手的防禦降低'],
+    [{ k: 'selfStatusKind', kind: 'poison' }, '自己中毒'], [{ k: 'targetStatusKind', kind: 'poison' }, '對手中毒或劇毒'], [{ k: 'targetStatusKind', kind: 'burn' }, '對手灼傷'],
+    [{ k: 'circle', key: 'kalos_spec' }, '卡洛斯鬥陣（特殊）'], [{ k: 'terrain', type: 'electric' }, '電氣場地'], [{ k: 'zone', type: 'steel' }, '鋼鐵領域'],
+    [{ k: 'form', form: 'full' }, '滿腹花紋'], [{ k: 'usesLeft', moveId: 1, n: 2 }, '「拳」剩餘次數 2'],
+    [{ k: 'not', of: 'mega' }, '不是超級進化'], [{ k: 'and', of: [{ k: 'zone', type: 'steel' }, 'mega'] }, '鋼鐵領域、超級進化'],
+  ]) assert.strictEqual(E.needText(cond, unit), text);
+});
+
+t('沒有生效的加成：隨氣魄、HP、計量槽、下次威力增強變動的，和招式自己的倍率', () => {
+  const move = { id: 1, name: '拳', group: 'move', type: 'fighting', cat: 'phys', power: 100, target: 'opp1',
+    pinchMultiplier: 1.5, powerByStreak: { per: .2, cap: .6 }, powerByTargetStatus: { burn: .25, confusion: .25 } };
+  const passives = [['氣魄', { perSyncBuff: .1, cap: .5 }], ['HP', { byOwnHp: true, value: .3 }], ['每格', { perGauge: .05 }], ['計量槽', { syncPowerFlux: true }], ['增強', { perBoost: .05, boost: 'phys' }]]
+    .map(([name, pw], i) => ({ id: 10 + i, name, power: [{ scope: 'move', ...pw }] }));
+  const st = battle(testPair(move, { passives }), { rules: [], config: { damageInsights: true } }), [u] = st.units, e = st.enemies.center;
+  const look = () => E.calcDamage(st, u, move, 'center', { gaugeBars: 0 }).analysis.inactive.map(x => `${x.name} ${x.bonus} ${x.need}`);
+  st.syncBuff = 0; u.hpPct = 10;
+  assert.deepStrictEqual(look(), ['氣魄 最多 +50% 氣魄提高', 'HP 最多 +30% 自己的 HP 34% 以上', '每格 每格 +5% 有招式計量槽', '計量槽 最多 +100% 有招式計量槽',
+    '增強 每階 +5% 自己的下次物理招式威力增強', '拳 ×1.2 上一次也使出這一招並成功', '拳 ×1.25 對手灼傷', '拳 ×1.25 對手混亂']);
+  // 已經灼傷：再混亂是總共 ×1.5，不是再乘 1.25
+  st.syncBuff = 1; u.hpPct = 100; u.upNext.phys = 1; e.status.burn = { until: Infinity, acts: Infinity };
+  assert.deepStrictEqual(look(), ['每格 每格 +5% 有招式計量槽', '計量槽 最多 +100% 有招式計量槽', '拳 ×1.5 自己的 HP 33% 以下', '拳 ×1.2 上一次也使出這一招並成功', '拳 ×1.25 → ×1.5 對手混亂']);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -1724,7 +1724,7 @@
   function needText(cond, unit) {
     const c = typeof cond === 'string' ? { k: cond } : cond;
     const moveName = () => `「${unit.moves.find(m => m.id === c.moveId)?.name}」`;
-    const kind = k => (k === 'poison' ? '中毒或劇毒' : STATUS_ZH[k] || OTHER_STATES[k]);
+    const kind = k => STATUS_ZH[k] || OTHER_STATES[k];
     switch (c.k) {
       case 'superEffective': return '效果絕佳';
       case 'crit': return '擊中要害';
@@ -1741,7 +1741,7 @@
       case 'targetRebuff': return '對手的屬性抵抗降低';
       case 'targetAilment': return '對手陷入異常狀態';
       case 'targetInterference': return '對手陷入妨害狀態（畏縮、混亂、束縛）';
-      case 'targetStatusKind': return '對手' + kind(c.kind);
+      case 'targetStatusKind': return '對手' + (c.kind === 'poison' ? '中毒或劇毒' : kind(c.kind));
       case 'targetConfused': return '對手混亂';
       case 'targetFlinched': return '對手畏縮';
       case 'hazard': return `對手${TYPE_ZH[c.type]}傷害場地`;
@@ -1765,17 +1765,19 @@
       default: return undefined;
     }
   }
-  // 被動的 power 這次沒有加成：成立時加多少、缺甚麼。met 是 cond 有成立、但依能力階數等算出來是 0
-  function idlePower(name, pw, met, unit) {
+  // 被動的 power 這次沒有加成：成立時加多少、缺甚麼。met 是 cond 有成立、但依能力階數等算出來是 0。
+  // holder 是這個被動的持有者：能力總和、HP、下次威力增強看的是持有者，不是出招的 unit
+  function idlePower(name, pw, met, unit, holder) {
     const pct = v => `+${+(v * 100).toFixed(2)}%`;
-    const enemy = pw.target === 'enemy', change = `${enemy ? '對手' : '自己'}的${STAT_ZH[pw.stat] || '能力'}${enemy ? '降低' : '提高'}`;
+    const own = holder === unit ? '自己' : holder.name;
+    const enemy = pw.target === 'enemy', change = `${enemy ? '對手' : pw.perTotalStage ? own : '自己'}的${STAT_ZH[pw.stat] || '能力'}${enemy ? '降低' : '提高'}`;
     const [bonus, need] = pw.byStage ? ['最多 ' + pct(pw.byStage.at(-1)), change]
       : pw.perStage || pw.perTotalStage ? ['最多 ' + pct(pw.cap), change]
       : pw.perSyncBuff ? ['最多 ' + pct(pw.cap), '氣魄提高']
-      : pw.byOwnHp ? ['最多 ' + pct(pw.value), '自己的 HP 34% 以上']
+      : pw.byOwnHp ? ['最多 ' + pct(pw.value), `${own}的 HP 34% 以上`]
       : pw.perGauge ? [`每格 ${pct(pw.perGauge)}`, '有招式計量槽']
       : pw.syncPowerFlux ? ['最多 +100%', '有招式計量槽']
-      : pw.perBoost ? [`每階 ${pct(pw.perBoost)}`, `下次${CAT_ZH[pw.boost]}威力增強`]
+      : pw.perBoost ? [`每階 ${pct(pw.perBoost)}`, `${own}的下次${CAT_ZH[pw.boost]}威力增強`]
       : [pct(pw.value)];
     return { name, bonus, need: met ? need : needText(pw.cond, unit) };
   }
@@ -1889,7 +1891,7 @@
     const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);
     function bucketFor(isCrit) {
       let add = 0, gaugeSixths = 0;
-      const parts = [], idle = [];   // idle：符合這一招、但這次沒有加成的 [名稱, power, cond 有沒有成立]
+      const parts = [], idle = [];   // idle：符合這一招、但這次沒有加成的 [名稱, power, cond 有沒有成立, 持有者]
       const ctx = { superEffective: se, crit: isCrit, targetEnemy: e, kind, notFirst: kind === 'sync' ? unit.firstSyncDone : !!unit.firstHitDone[move.id] };
       const push = (v, label) => { if (v) { add += v; parts.push(`${label} +${Math.round(v * 100)}%`); } };
       for (const u of state.units) {
@@ -1903,11 +1905,11 @@
             if (pw.cat && pw.cat !== move.cat) continue;
             if (pw.type && pw.type !== type && pw.type !== fieldType) continue;
             if (pw.moveId && pw.moveId !== move.id) continue;
-            if (!checkCond(state, unit, pw.cond, ctx)) { idle.push([p.name, pw, false]); continue; }
+            if (!checkCond(state, unit, pw.cond, ctx)) { idle.push([p.name, pw, false, u]); continue; }
             if (pw.syncPowerFlux) {
               const bars = Math.min(6, gaugeBars);
               gaugeSixths += bars;
-              if (!bars) idle.push([p.name, pw, true]);
+              if (!bars) idle.push([p.name, pw, true, u]);
               else parts.push(`${p.name}（計量槽 ${bars} 格） +${+(bars * 100 / 6).toFixed(2)}%`);
               continue;
             }
@@ -1932,7 +1934,7 @@
             if (pw.perGauge) v = Math.min(pw.cap ?? Infinity, pw.perGauge * gaugeBars);
             // 「自己的下次物理招式威力增強提高得越多，…威力就提高得越多」：每階 perBoost，沒有上限（PoMaTools BoostScaling）；看這一擊用掉之前的階數
             if (pw.perBoost) v = pw.perBoost * u.upNext[pw.boost];
-            if (!v) idle.push([p.name, pw, true]);
+            if (!v) idle.push([p.name, pw, true, u]);
             push(v, pw.byOwnHp ? `${p.name}（剩餘 HP ${+u.hpPct.toFixed(2)}%）` : pw.perGauge ? `${p.name}（計量槽 ${gaugeBars} 格）` : pw.perBoost ? `${p.name}（下次${CAT_ZH[pw.boost]}威力增強 ${u.upNext[pw.boost]} 階）` : p.name);
           }
         }
@@ -1958,7 +1960,8 @@
       const formMult = move.powerMultiplier || 1;
       let modifier = 1;
       const modParts = [], idleMods = [];
-      const idleMove = (mult, need) => idleMods.push({ name: move.name, bonus: `×${+mult.toFixed(3)}`, need });
+      // mult 是條件成立之後的總倍率；now 是現在已經有的倍率
+      const idleMove = (mult, need, now = 1) => idleMods.push({ name: move.name, bonus: (now > 1 ? `×${+now.toFixed(3)} → ` : '') + `×${+mult.toFixed(3)}`, need });
       if (move.powerMultiplier) modParts.push(`招式威力 ×${move.powerMultiplier}`);
       // 拍組太晶化後，和太晶屬性（＝拍組的屬性）相同的寶可夢招式威力 ×1.5；太晶招式和拍組招式不變。
       // 依據：官方更新公告（太晶屬性招式威力提高）、Serebii（1.5 倍）、PoMaTools 與 pasionavi 的太晶形態招式威力。星晶是招式自己的 ×2（teraOverride）。
@@ -2004,7 +2007,7 @@
         const mult = 1 + liveStatus(e, state.t).reduce((sum, k) => sum + (move.powerByTargetStatus[k] || 0), 0);
         modifier *= mult;
         if (mult > 1) modParts.push(`依異常／妨害提升威力 ×${mult.toFixed(2)}`);
-        for (const [k, v] of Object.entries(move.powerByTargetStatus)) if (!liveStatus(e, state.t).includes(k)) idleMove(1 + v, '對手' + STATUS_ZH[k]);
+        for (const [k, v] of Object.entries(move.powerByTargetStatus)) if (!liveStatus(e, state.t).includes(k)) idleMove(mult + v, '對手' + STATUS_ZH[k], mult);
       }
       if (move.powerByResistance) {
         const ranks = Math.max(0, unit.resistance[move.powerByResistance] || 0);
@@ -2019,7 +2022,11 @@
         else unmet.push(pm);
       }
       // 一招有好幾項時只會成立一項（剩 3 次、2 次、1 次），比現在還低的不用列；「使用過Ｎ次以上」（cast）是一項一項乘上去的
-      for (const pm of unmet) if (pm.cond.k === 'cast' || pm.mult > met) idleMove(pm.mult, pm.label);
+      let casts = met;
+      for (const pm of unmet) {
+        if (pm.cond.k === 'cast') idleMove(casts *= pm.mult, pm.label, met);
+        else if (pm.mult > met) idleMove(pm.mult, pm.label, met);
+      }
       if (opts.powerMult) { modifier *= opts.powerMult; modParts.push(`反擊 ×${opts.powerMult}`); }   // 防禦狀態的反擊（counter）
       if (opts.chanceBonus && move.chanceBonus?.powerMult) {   // act() 已經判定這次有發生
         modifier *= move.chanceBonus.powerMult;
@@ -2098,6 +2105,7 @@
     const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
     const statPassives = bare ? [] : unit.passives.filter(p => multipliedStats(p).includes(attackStat));
     const statBoosts = statPassives.filter(p => checkCond(state, unit, p.statMultiplier.cond, {}));
+    const idleStat = (p, mult, cond) => ({ name: p.name, bonus: `${STAT_ZH[attackStat]} ×${mult}`, need: needText(cond, unit) });
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
     const hr = hitRange(state, unit, move), nHits = avgHits(hr);
@@ -2255,8 +2263,9 @@
         power: show.pw.p, attack: show.st.A, defense: show.st.D, attackStat: show.st.sk, defenseStat: show.st.dk,
         multiplier: show.mu.m, bonus: show.pw.b.numerator / show.pw.b.denominator,
         // 符合這一招、但這次條件不成立的加成：{ name, bonus, need }
-        inactive: [...show.pw.b.idle.map(([name, pw, met]) => idlePower(name, pw, met, unit)), ...show.pw.idleMods,
-          ...statPassives.filter(p => !statBoosts.includes(p)).map(p => ({ name: p.name, bonus: `${STAT_ZH[attackStat]} ×${p.statMultiplier.value}`, need: needText(p.statMultiplier.cond, unit) }))],
+        inactive: [...show.pw.b.idle.map(([name, pw, met, holder]) => idlePower(name, pw, met, unit, holder)), ...show.pw.idleMods,
+          ...statPassives.filter(p => !statBoosts.includes(p)).map(p => idleStat(p, p.statMultiplier.value, p.statMultiplier.cond)),
+          ...(bare || unit.lastSurvivor ? [] : unit.passives.filter(p => p.lastSurvivorStatScale).map(p => idleStat(p, p.lastSurvivorStatScale, 'lastSurvivor')))],
       } } : {}),
       lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
       noCrit: nc ? { min: nc.min, max: nc.max, avg: Math.round(nc.avg) } : null,
