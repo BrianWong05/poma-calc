@@ -206,3 +206,8 @@ test('a grid power cell and a conditional passive only appear when applied by th
     assert.equal(group.rows.some(r => r[0] === '加算來源' && r[2].includes('對手混亂時威力提升3 +30%')), confusion);
   }
 });
+
+test('targets whose only difference is the inactive bonuses still share one formula', () => {
+  const hit = need => ({ avg: 10, analysis: { hp: 50, per: [9, 11], counts: [1, 1], inactive: need ? [{ name: 'a', bonus: '+30%', need }] : [] }, lines: [['威力', '100']] });
+  assert.equal(hitComparison({ left: hit('對手中毒'), center: hit(), right: hit('對手中毒') }).formulas.length, 1);
+});

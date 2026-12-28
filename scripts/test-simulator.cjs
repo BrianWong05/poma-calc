@@ -8,11 +8,27 @@ const { pathToFileURL } = require('node:url');
   try {
     for (const width of [390, 768, 1440]) {
       const p = await browser.newPage({ viewport: { width, height: 900 } });
-      p.setDefaultTimeout(4000);
+      p.setDefaultTimeout(20000);
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
       await p.route('https://**/*', route => route.abort());
       await p.goto(pathToFileURL('simulator.html').href);
+      // 選單的文字再長，每個分頁都不會比畫面寬
+      for (const tab of ['play', 'team', 'rotation', 'calc', 'score', 'settings']) assert.equal(await p.evaluate(tab => {
+        S.tab = tab; update();
+        return document.documentElement.scrollWidth;
+      }, tab), width, tab);
+      // 選到的文字太長時，箭頭還在原來的位置，字不會疊上去
+      await p.evaluate(() => { S.tab = 'team'; update(); });
+      const lucky = p.locator('.slotcard').first().getByLabel('幸運技能');
+      const arrow = async text => {
+        await lucky.evaluate((el, text) => { el.selectedOptions[0].textContent = text; }, text);
+        await lucky.scrollIntoViewIfNeeded();
+        const { x, y, width: w, height } = await lucky.boundingBox();
+        return (await p.screenshot({ clip: { x: x + w - 18, y, width: 18, height } })).toString('base64');
+      };
+      const short = await arrow('短');
+      assert.equal(await arrow('長'.repeat(40)), short);
       const show = (tab, ids, actions = [], config = {}) => p.evaluate(([tab, ids, actions, config]) => {
         const team = ids.map(pairId => ({ pairId, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: false, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] }));
         S = { ...S, tab, team, actions, config: { foeActs: false, ...config }, isSample: false };

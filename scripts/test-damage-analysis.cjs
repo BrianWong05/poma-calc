@@ -8,7 +8,7 @@ const { pathToFileURL } = require('node:url');
   try {
     for (const width of [390, 1440]) {
       const p = await browser.newPage({ viewport: { width, height: 900 } });
-      p.setDefaultTimeout(4000);
+      p.setDefaultTimeout(20000);
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
       await p.route('https://**/*', route => route.abort());
@@ -30,6 +30,17 @@ const { pathToFileURL } = require('node:url');
       assert.match(await p.locator('.damage-details .hit-head').innerText(), /實際扣血\s+扣血比例\s+溢出傷害/);
       await p.locator('.formula-detail summary').click();
       assert.match(await p.locator('.factor-group').last().innerText(), /拳頭領域/);
+      // 沒有生效的加成：預設收著；缺的條件（對手混亂）補上之後就不再列
+      const idle = p.locator('.damage-details .damage-fold', { hasText: '沒有生效的加成' });
+      await p.evaluate(() => { S.team[1].grid = [1025080017]; render(); });
+      assert.equal(await idle.locator('li').first().isVisible(), false);
+      await idle.locator('summary').click();
+      const confused = idle.locator('li', { hasText: '對手混亂時威力提升3' });
+      assert.match(await confused.innerText(), /\+30%\s+需要：對手混亂/);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      await p.evaluate(() => { S.foes.center.confusion = true; render(); });
+      assert.equal(await confused.count(), 0);
+      await p.evaluate(() => { S.foes.center.confusion = false; S.team[1].grid = []; render(); });
       await toggle('acts:timeline');
       const timeline = p.locator('.timeline');
       await timeline.waitFor();

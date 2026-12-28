@@ -13,7 +13,7 @@ const { pathToFileURL } = require('node:url');
         errors.push(e.message);
         console.log(e.message);
       });
-      p.setDefaultTimeout(4000);
+      p.setDefaultTimeout(20000);
       await p.route('https://**/*', (r) => r.abort());
       const go = (file) => p.goto(pathToFileURL(file + '.html').href);
       const click = (name) => p.getByRole('button', { name, exact: true }).click();

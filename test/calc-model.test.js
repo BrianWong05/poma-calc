@@ -1894,4 +1894,55 @@ t('打全體的招式沒有目標選單：換招式之前選過的目標不影�
   assert.notDeepStrictEqual(look(run('center', 'center')), look(run('center', 'left')));
 });
 
+const idleOf = (id, action, over, pos = 'center') => soloRun(id, [{ slot: 0, crit: '1', ...action }], { rules: [], ...over }).steps[0].hits[pos].analysis;
+
+t('沒有生效的加成：缺的條件補上之後，那一項從清單移到加算來源，加的正好是清單寫的數字', () => {
+  const team = [{ pairId: BEA, level: 200, moveLevel: 5, grid: [1025080017] }, null, null];
+  const look = foes => idleOf(BEA, { key: 'm223' }, { team, foes });
+  const skill = { name: '對手混亂時威力提升3', bonus: '+30%', need: '對手混亂' };
+  const off = look({}), on = look({ center: { confusion: true } });
+  assert.deepStrictEqual(off.inactive.filter(x => x.name === skill.name), [skill]);
+  assert.deepStrictEqual(on.inactive.filter(x => x.name === skill.name), []);
+  assert.ok(on.additive.includes('對手混亂時威力提升3 +30%'));
+  assert.strictEqual(on.bonus - off.bonus, 30);
+});
+
+t('沒有生效的加成：只列用得上的招式，依能力升幅的寫最多加多少', () => {
+  // 美極套裝阿響「依特攻升幅拍組招式↑」只加拍組招式
+  const name = '依特攻升幅拍組招式↑', has = (key, actor) => idleOf('10112100000', { key, actor }).inactive.filter(x => x.name === name);
+  const move = M.actionsOf(soloRun('10112100000', []).units[0]).find(a => a.attack && a.kind !== 'sync').key;
+  assert.deepStrictEqual(has('sync', { spa: 0 }), [{ name, bonus: '最多 +100%', need: '自己的特攻提高' }]);
+  assert.deepStrictEqual(has('sync', { spa: 1 }), []);
+  assert.deepStrictEqual(has(move, { spa: 0 }), []);
+});
+
+t('沒有生效的加成：招式自己的條件和攻擊能力值的倍率', () => {
+  // 蓋伊的日光束・四式（晴天時不用等待攻擊）：減輕物理或特殊其中一種 ×1.5，兩種都有 ×2；已經成立的那一種不列，比它低的也不列
+  const beam = field => idleOf('10367000000', { key: 'm6217' }, { field: { weather: 'sunny', ...field } }).inactive.filter(x => x.name === '日光束・四式').map(x => [x.bonus, x.need]);
+  const [phys, spec, both] = [['×1.5', '我方場地減輕物理傷害'], ['×1.5', '我方場地減輕特殊傷害'], ['×2', '我方場地減輕物理＆特殊傷害']];
+  assert.deepStrictEqual([beam({ physDR: false, specDR: false }), beam({ physDR: true, specDR: false }), beam({ physDR: true, specDR: true })], [[phys, spec, both], [['×1.5 → ×2', both[1]]], []]);
+  // 小菘的鬥魂冰柱墜擊：使用過幾次是一項一項乘上去的，寫的是到那一次的總倍率
+  const icicle = n => soloRun('10025400000', [...Array(n).fill({ slot: 0, key: 'm556', target: 'center' }), { slot: 0, key: 'm6047', target: 'center' }], { rules: [] }).steps.at(-1).hits.center.analysis
+    .inactive.filter(x => x.name === '鬥魂冰柱墜擊').map(x => x.bonus);
+  assert.deepStrictEqual([icicle(0), icicle(1), icicle(4)], [['×1.5', '×2', '×2.5', '×3'], ['×1.5 → ×2', '×1.5 → ×2.5', '×1.5 → ×3'], []]);
+  // 小青的肚子咕嚕叫的脈動：晴天時攻擊 ×1.3
+  const pulse = weather => idleOf('10287000000', { key: 'sync' }, { field: { weather } }).inactive.filter(x => x.name === '肚子咕嚕叫的脈動');
+  assert.deepStrictEqual([pulse('none'), pulse('sunny')], [[{ name: '肚子咕嚕叫的脈動', bonus: '攻擊 ×1.3', need: '晴天' }], []]);
+  // 火夏的靈魂纏繞其身的怒氣：只剩自己時威力 +90%，攻擊也 ×1.5
+  const team = [{ pairId: '10312400000', level: 200, moveLevel: 5 }, { pairId: BEA, level: 200, moveLevel: 5 }, null];
+  const pairs = { ...PAIRS, 10312400000: require(path.join(root, 'data', 'pairs', '10312400000.js')) };
+  const rage = allies => idleOf('10312400000', { key: 'sync' }, { team, pairs, allies }).inactive.filter(x => x.name === '靈魂纏繞其身的怒氣').map(x => [x.bonus, x.need]);
+  assert.deepStrictEqual([rage([]), rage([null, { hpPct: 0 }])], [[['+90%', '我方只剩自己'], ['攻擊 ×1.5', '我方只剩自己']], []]);
+});
+
+t('沒有生效的加成：隊友的被動看的是隊友自己的能力時，寫隊友的名字', () => {
+  // 水蓮（2026新春）的石盤「依能力升幅威力↑Ｇ」：看水蓮提高的能力，加我方全體
+  const id = require('fs').readdirSync(path.join(root, 'data', 'pairs')).map(f => f.slice(0, -3)).find(x => require(path.join(root, 'data', 'pairs', x + '.js')).grid.some(c => c.cell === 1016040034));
+  const suiren = require(path.join(root, 'data', 'pairs', id + '.js')), pairs = { ...PAIRS, [id]: suiren }, zero = Object.fromEntries(['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva', 'crit'].map(k => [k, 0]));
+  const run = first => M.run(ctx({ pairs, rules: [], team: [{ pairId: id, level: 200, moveLevel: 5, grid: [1016040034] }, { pairId: BEA, level: 200, moveLevel: 5 }, null],
+    actions: [{ slot: 0, key: M.actionsOf(M.run(ctx({ pairs, team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null] })).units[0]).find(a => a.attack && a.kind !== 'sync').key, target: 'center', actor: zero }, { slot: 1, key: 'm223', target: 'center' }] }))
+    .steps[first ? 0 : 1].hits.center.analysis.inactive.filter(x => x.name === '依能力升幅威力↑Ｇ').map(x => x.need);
+  assert.deepStrictEqual([run(true), run(false)], [['自己的能力提高'], [`${suiren.short}的能力提高`]]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
