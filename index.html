@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字型不擋第一個畫面：先用裝置的黑體，下載完再換 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
+<script src="theme.js" charset="utf-8"></script>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="pair-picker.css">
@@ -249,6 +250,13 @@ button.unit-h:active { background: var(--color-fill); }
 .fld:has(.hp-faint) .hp-input { accent-color: #475569; }
 .hp-faint { color: #fff; background: #475569; }
 .hp-pinch { color: #a01424; background: #ffe0e3; }
+:root[data-theme="dark"] {
+  & .fld:has(.hp-full) .hp-input { accent-color: #5fc48f; }
+  & .fld:has(.hp-reduced) .hp-input { accent-color: #72b4f2; }
+  & .fld:has(.hp-low) .hp-input { accent-color: #f0a458; }
+  & .fld:has(.hp-pinch) .hp-input { accent-color: #ff8593; }
+  & .fld:has(.hp-faint) .hp-input { accent-color: #94a3b8; }
+}
 /* 超級進化、太晶化的標記；窄螢幕的我方卡片標題只留圖示，名字才放得下 */
 .is-mega { --form-c: var(--hex-sync); }
 .is-tera { --form-c: var(--color-accent); }

@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>裝備截圖辨識 · 測試版</title>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="tokens.css">
 <style>
 *{box-sizing:border-box}
@@ -36,6 +37,7 @@ canvas{width:100%;display:block;border-radius:10px;margin:12px 0}
 <script src="dropdown.js"></script>
 <main>
 <header><h1>裝備截圖辨識 <small>測試版</small></h1><a href="gear.html">裝備比較</a></header>
+<script>document.querySelector('header').append(themeButton());</script>
 <div id="drop">
 <input type="file" accept="image/*" multiple hidden id="files">
 <button class="primary" id="choose" disabled>選擇截圖</button>
