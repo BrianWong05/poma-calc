@@ -1894,4 +1894,38 @@ t('打全體的招式沒有目標選單：換招式之前選過的目標不影�
   assert.notDeepStrictEqual(look(run('center', 'center')), look(run('center', 'left')));
 });
 
+const idleOf = (id, action, over, pos = 'center') => soloRun(id, [{ slot: 0, crit: '1', ...action }], { rules: [], ...over }).steps[0].hits[pos].analysis;
+
+t('沒有生效的加成：缺的條件補上之後，那一項從清單移到加算來源，加的正好是清單寫的數字', () => {
+  const team = [{ pairId: BEA, level: 200, moveLevel: 5, grid: [1025080017] }, null, null];
+  const look = foes => idleOf(BEA, { key: 'm223' }, { team, foes });
+  const skill = { name: '對手混亂時威力提升3', bonus: '+30%', need: '對手混亂' };
+  const off = look({}), on = look({ center: { confusion: true } });
+  assert.deepStrictEqual(off.inactive.filter(x => x.name === skill.name), [skill]);
+  assert.deepStrictEqual(on.inactive.filter(x => x.name === skill.name), []);
+  assert.ok(on.additive.includes('對手混亂時威力提升3 +30%'));
+  assert.strictEqual(on.bonus - off.bonus, 30);
+});
+
+t('沒有生效的加成：只列用得上的招式，依能力升幅的寫最多加多少', () => {
+  // 美極套裝阿響「依特攻升幅拍組招式↑」只加拍組招式
+  const name = '依特攻升幅拍組招式↑', has = (key, actor) => idleOf('10112100000', { key, actor }).inactive.filter(x => x.name === name);
+  const move = M.actionsOf(soloRun('10112100000', []).units[0]).find(a => a.attack && a.kind !== 'sync').key;
+  assert.deepStrictEqual(has('sync', { spa: 0 }), [{ name, bonus: '最多 +100%', need: '自己的特攻提高' }]);
+  assert.deepStrictEqual(has('sync', { spa: 1 }), []);
+  assert.deepStrictEqual(has(move, { spa: 0 }), []);
+});
+
+t('沒有生效的加成：招式自己的條件和攻擊能力值的倍率', () => {
+  // 蓋伊的日光束・四式（晴天時不用等待攻擊）：減輕物理或特殊其中一種 ×1.5，兩種都有 ×2；已經成立的那一種不列，比它低的也不列
+  const beam = field => idleOf('10367000000', { key: 'm6217' }, { field: { weather: 'sunny', ...field } }).inactive.filter(x => x.name === '日光束・四式').map(x => [x.bonus, x.need]);
+  const [phys, spec, both] = [['×1.5', '我方場地減輕物理傷害'], ['×1.5', '我方場地減輕特殊傷害'], ['×2', '我方場地減輕物理＆特殊傷害']];
+  assert.deepStrictEqual([beam({ physDR: false, specDR: false }), beam({ physDR: true, specDR: false }), beam({ physDR: true, specDR: true })], [[phys, spec, both], [both], []]);
+  // 小菘的鬥魂冰柱墜擊：使用過幾次是一項一項乘上去的，還沒到的都列
+  assert.strictEqual(idleOf('10025400000', { key: 'm6047' }).inactive.filter(x => x.name === '鬥魂冰柱墜擊').length, 4);
+  // 小青的肚子咕嚕叫的脈動：晴天時攻擊 ×1.3
+  const pulse = weather => idleOf('10287000000', { key: 'sync' }, { field: { weather } }).inactive.filter(x => x.name === '肚子咕嚕叫的脈動');
+  assert.deepStrictEqual([pulse('none'), pulse('sunny')], [[{ name: '肚子咕嚕叫的脈動', bonus: '攻擊 ×1.3', need: '晴天' }], []]);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

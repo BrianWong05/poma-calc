@@ -12796,4 +12796,21 @@ t('奇巴納＆鋁鋼龍的鐵蹄光線：有沒有命中都扣最大ＨＰ的 5
   assert.deepStrictEqual([hp([]), hp([], { miss: true }), hp([1025700015]), hp([1025700015], { miss: true })], [95, 95, 100, 100]);
 });
 
+t('沒有生效的加成：每一種影響威力或攻擊能力值的條件都寫得出缺甚麼', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
+  // 從資料裡找出所有這樣的條件：被動、石盤和幸運技能的 power、statMultiplier，和招式的 powerIf
+  const each = (x, fn) => { if (x && typeof x === 'object') { fn(x); Object.values(x).forEach(v => each(v, fn)); } };
+  const check = (root, unit, who) => each(root, x => {
+    const conds = [x.power, x.statMultiplier].filter(v => v && typeof v === 'object').flat().map(v => v.cond).filter(Boolean);
+    for (const c of conds) assert.doesNotMatch(String(E.needText(c, unit)), /undefined/, `${who}「${x.name}」${JSON.stringify(c)}`);
+    for (const pm of x.powerIf || []) assert.ok(pm.label, `${who}「${x.name}」的 powerIf 沒有 label`);
+  });
+  check(E.LUCKY, null, '幸運技能');
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f));
+    check(pair, battle(pair).units[0], pair.name);
+  }
+  assert.strictEqual(E.needText('沒有這種條件'), undefined);
+});
+
 console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

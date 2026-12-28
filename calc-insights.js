@@ -74,7 +74,7 @@ function hitComparison(hits) {
   const groups = new Map();
   const rows = Object.entries(hits).map(([pos, hit]) => {
     if (!hit.analysis) return { pos, hit };
-    const { hp, ...formula } = hit.analysis;
+    const { hp, inactive, ...formula } = hit.analysis;
     const lines = hit.lines.filter(([k]) => k !== '本次傷害');
     const sample = hit.lines.find(([k]) => k === '本次傷害')?.[1];
     const row = { pos, hit, sample, ...hitRangeStats(hit.analysis) };
