@@ -1160,6 +1160,9 @@ function undoable(where, text, change, at) {
   S.undo = { where, text: typeof text === 'function' ? text(note) : text, after: pack(), at };
   focusNext = 'undo';
   render();
+  // 批次編輯、套用排軸可能改掉整份清單：提示在清單上方，不在畫面裡就捲過去
+  const shown = where === 'acts' && app.querySelector('[data-fk="undo"]');
+  if (shown) reveal(shown.closest('.notice').getBoundingClientRect());
 }
 // Each live plan has its own bounded edit history. Switching plans does not add an edit.
 const histories = new Map();
@@ -2805,15 +2808,19 @@ function tabsHeight() {
   const tabs = app.querySelector('.calc-tabs');
   return tabs && getComputedStyle(tabs).position === 'sticky' ? tabs.offsetHeight : 0;
 }
+// 上面的分頁列和下面的總傷害列之間，看得到的範圍
+const clearRoom = () => [tabsHeight() + 8, app.querySelector('.action-dock').getBoundingClientRect().top - 8];
+function reveal(box) {
+  const [top, bottom] = clearRoom(), offset = Math.min(box.top - top, Math.max(0, box.bottom - bottom));
+  if (offset) window.scrollBy(0, offset);
+}
 function revealAction(index, highlight = false) {
   const card = app.querySelectorAll('.act')[index];
   if (!card) return;
-  const box = card.getBoundingClientRect();
-  const top = tabsHeight() + 8, bottom = app.querySelector('.action-dock').getBoundingClientRect().top - 8;
+  const box = card.getBoundingClientRect(), [top, bottom] = clearRoom();
   // 卡片過高時，移動和複製優先保留工具列，新增和展開則顯示頂端。
   const anchor = highlight && box.height > bottom - top ? card.querySelector('.tools').getBoundingClientRect() : box;
-  const offset = Math.min(anchor.top - top, Math.max(0, anchor.bottom - bottom));
-  if (offset) window.scrollBy(0, offset);
+  reveal(anchor);
   if (highlight) {
     card.classList.add('highlight');
     setTimeout(() => card.classList.remove('highlight'), 1100);
@@ -3900,10 +3907,10 @@ function draw(failed) {
       legacyBoostNotice(),
       // 手機上三個標題排成一行，第一筆行動才不會被擠到畫面外
       compact.matches ? toggles(tools.map(([key, title, , build]) => ({ key, title, build }))) : tools.map(x => more(...x)),
+      undoNote('acts'),
       batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
       R.steps.length ? h('p', { class: 'after end-state' }, '行動結束後',
-        h('span', null, '氣魄 ', h('b', null, R.syncBuff)), h('span', null, '拍組倒數 ', h('b', null, R.syncCd))) : null,
-      undoNote('acts'));
+        h('span', null, '氣魄 ', h('b', null, R.syncBuff)), h('span', null, '拍組倒數 ', h('b', null, R.syncCd))) : null);
   const repeatIndex = S.actions.findLastIndex(a => !a.paused);
   const dock = h('div', { class: 'action-dock' },
     h('div', { class: 'addrow' },
