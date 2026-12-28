@@ -324,7 +324,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 <script src="data/pairs-all.js" charset="utf-8"></script>
 <script>
 'use strict';
-const E = window.GymEngine, gyms = window.GymEvents, PAIRS = window.PAIRS || {};
+const E = window.GymEngine, gyms = window.GymEvents, PAIRS = window.PAIRS;
 const TYPE_COLOR = { normal: '#a8a77a', fire: '#ee8130', water: '#6390f0', electric: '#e5c531', grass: '#7ac74c', ice: '#96d9d6', fighting: '#c22e28', poison: '#a33ea1', ground: '#e2bf65', flying: '#a98ff3', psychic: '#f95587', bug: '#a6b91a', rock: '#b6a136', ghost: '#735797', dragon: '#6f35fc', dark: '#705746', steel: '#b7b7ce', fairy: '#d685ad' };
 const POS_ZH = { left: '左', center: '中央', right: '右' };
 const SLOT_ZH = ['左', '中', '右'];
@@ -332,6 +332,12 @@ const fmt = n => Math.round(n).toLocaleString('en-US');
 const pct = (a, b) => b ? (a / b * 100) : 0;
 const clock = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, '0')}`; };
 const $ = id => document.getElementById(id);
+if (!PAIRS) {
+  // 停在這裡：照常畫的話隊伍會是空的，還會改寫原本的存檔
+  document.querySelectorAll('#gymPeriod, .roundbar, #tabstrip').forEach(el => el.remove());
+  $('panel').innerHTML = '<p class="card" role="alert">拍組資料載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。</p>';
+  throw new Error('data/pairs-all.js 載入失敗');
+}
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   if (attrs) for (const [k, v] of Object.entries(attrs)) {
@@ -1099,6 +1105,5 @@ function render() {
   window.scrollTo(0, scrollY);
 }
 function update() { save(); runSim(); renderTop(); render(); }
-if (!Object.keys(PAIRS).length) S.tab = 'settings';
 update();
 </script>

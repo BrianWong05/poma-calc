@@ -70,6 +70,21 @@ const { pathToFileURL } = require('node:url');
       }, on);
       assert.deepEqual([await nulled(false), await nulled(true)], [[], ['無效化', ...Array(3).fill('異常／妨害無效')]]);
       assert.deepEqual(errors, []);
+
+      // 拍組資料載入失敗：只顯示原因，不改寫存檔；資料回來之後重新整理就照舊
+      await show('team', ['10250800000', '10317000000', '10133100000']);
+      const store = () => p.evaluate(() => JSON.stringify(localStorage)), saved = await store();
+      await p.route('**/data/pairs-all.js', route => route.abort());
+      await p.reload();
+      assert.equal(await p.getByRole('alert').innerText(), '拍組資料載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。');
+      assert.equal(await p.locator('button:visible, select:visible, input:visible').count(), 0);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      assert.equal(await store(), saved);
+      assert.deepEqual(errors.splice(0), ['data/pairs-all.js 載入失敗']);
+      await p.unroute('**/data/pairs-all.js');
+      await p.reload();
+      assert.deepEqual(await p.evaluate(() => [S.tab, S.team.map(t => t.pairId)]), ['team', ['10250800000', '10317000000', '10133100000']]);
+      assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px simulator passed');
     }

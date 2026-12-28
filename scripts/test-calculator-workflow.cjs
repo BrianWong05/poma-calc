@@ -617,6 +617,24 @@ const { pathToFileURL } = require('node:url');
         assert.ok((await box(p.locator('.act').last())).top >= (await box(tabs)).bottom);
         await undo.click();
         await count(3);
+        // 重畫之後停在原來的位置（Safari 和 Firefox 換掉整頁時會自己捲動，這裡用假的捲動代替）
+        assert.deepEqual(await p.evaluate(() => {
+          const y = scrollY, real = draw;
+          draw = (err) => { real(err); scrollTo(0, 0); };
+          render();
+          draw = real;
+          return [y > 0, scrollY === y];
+        }), [true, true]);
+        // 重新整理時，瀏覽器會回到上次看的位置：圖片還沒下載完也不能被拉回頂端
+        {
+          const slow = (route) => new Promise((done) => setTimeout(done, 1500)).then(() => route.continue()).catch(() => {});
+          await p.route('**/*.png', slow);
+          await p.reload({ waitUntil: 'domcontentloaded' });
+          await p.waitForFunction(() => scrollY > 0, null, { timeout: 1000 });
+          assert.equal(await p.evaluate(() => document.readyState), 'interactive');
+          await p.unroute('**/*.png', slow);
+          await p.waitForLoadState();
+        }
         // 打完數字、還沒重畫時，兩顆「復原」都已經能按
         assert.deepEqual(await p.evaluate(() => {
           S.open.ally = 0; editHistory().past.length = 0; render();
