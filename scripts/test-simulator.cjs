@@ -71,6 +71,18 @@ const { pathToFileURL } = require('node:url');
       assert.deepEqual([await nulled(false), await nulled(true)], [[], ['無效化', ...Array(3).fill('異常／妨害無效')]]);
       assert.deepEqual(errors, []);
 
+      // 存不進去的時候說一聲，存得進去就收起來
+      const note = p.getByText('這個瀏覽器不讓這一頁存資料', { exact: false });
+      assert.equal(await note.isVisible(), false);
+      await p.evaluate(() => { Storage.prototype.realSet = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); }; });
+      await p.getByRole('tab', { name: '排軸' }).click();
+      assert.equal(await note.isVisible(), true);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      await p.evaluate(() => { Storage.prototype.setItem = Storage.prototype.realSet; delete Storage.prototype.realSet; });
+      await p.getByRole('tab', { name: '隊伍' }).click();
+      assert.equal(await note.isVisible(), false);
+      assert.deepEqual(errors, []);
+
       // 拍組資料載入失敗：只顯示原因，不改寫存檔；資料回來之後重新整理就照舊
       await show('team', ['10250800000', '10317000000', '10133100000']);
       const store = () => p.evaluate(() => JSON.stringify(localStorage)), saved = await store();
