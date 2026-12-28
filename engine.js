@@ -1874,6 +1874,12 @@
       pCrit = at(0);
       if (critPerHit && pCrit < 1) strikeCrit = Array.from({ length: move.hits }, (_, i) => at(i * critPerHit));
     }
+    // 照機率抽（只有計算頁的擊倒成功率會設）：每一下各抽一次，抽完就當作一定是或一定不是要害
+    if (cfg.critAssume === 'roll' && opts.forceCrit == null) {
+      const odds = strikeCrit || [pCrit];
+      strikeCrit = Array.from({ length: opts.strikeCount ?? Math.floor(avgHits(hitRange(state, unit, move))) }, (_, i) => state.damageRng() < (odds[i] ?? odds.at(-1)) ? 1 : 0);
+      pCrit = Math.max(...strikeCrit);
+    }
     // 威力
     const lvl = unit.moveLevel;
     let basePow = powerAtLevel(move.power, lvl, bare ? 0 : unit.sa, unit.role, kind);
@@ -2566,11 +2572,12 @@
     }
     const dealt = Math.min(e.hp, damage);
     // 被動的追加傷害、招式讓自己瀕死時的大爆炸另外記，計算頁才不會蓋掉招式本身打同一隻的結果
-    if (opts.extraDamage || opts.counter || opts.aside) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx } : {}), d, dealt, overkill: damage - dealt });
+    if (opts.extraDamage || opts.counter || opts.aside) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx, moveId: move.id } : {}), d, dealt, overkill: damage - dealt });
     else res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
-      if (e.hp <= 0) { e.hp = 0; e.ko = true; state.foesDown = (state.foesDown || 0) + 1; note(state, `${e.mon}倒下了`); }
+      if (e.hp <= 0 && state.cfg.foesStand) e.hp = 1;   // 計算頁的「溢出前傷害」：對手不會倒下，後面的行動才打得到
+      else if (e.hp <= 0) { e.hp = 0; e.ko = true; state.foesDown = (state.foesDown || 0) + 1; note(state, `${e.mon}倒下了`); }
     }
     return d;
   }
@@ -2668,6 +2675,7 @@
     if (requiredStat && u.stages[requiredStat] <= 0 && !releasingProtect) {
       res.warn.push(`這個招式還沒開放（自己的${STAT_ZH[requiredStat]}需要提升）`);
     }
+    res.unusable = res.warn.length > 0;   // 到這裡的警告都是現在還不能使出；傷害照算
 
     // 計量槽：等到夠用再出招
     let cost = moveGaugeCost(state, u, move);
@@ -2758,9 +2766,26 @@
     const sureHit = sureHitNow(state, u, move);
     // 無法閃避的對手必定命中：每個對象分開看（全體招式只有其他對手沒命中），照 PasioNavi
     const noEvade = p => liveStates(state.enemies[p], state.t).includes('noEvade');
-    const canMiss = !!action.miss && tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
-    const missedAt = p => canMiss && !noEvade(p);
-    const missed = canMiss && tg.every(missedAt);   // 整招都沒命中
+    const mayMiss = tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
+    const canMiss = !!action.miss && mayMiss;
+    // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
+    // 「異常狀態命中率提升Ｎ」（accMultiplier）只乘讓對手陷入異常狀態的變化招式，石盤格只乘它綁定的那一招。
+    // 好幾個時把增加的部分相加，先乘在招式的命中上，以 100% 為上限，才算兩邊的階段：這個算法照 PasioNavi，還沒在遊戲裡確認。它另外設的最低 50%、最高 2 倍標了未檢證，沒有加。
+    const hitOdds = () => {
+      const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
+      const ailing = !isAttack && [...(move.onUse || []), ...(move.onHit || [])].some(ef => ef.op === 'status' && ABNORMAL.includes(ef.kind));
+      const accUp = u.passives.reduce((sum, p) => sum + (ailing && p.accMultiplier && (!p.moveId || p.moveId === move.id) ? p.accMultiplier - 1 : 0), 1);
+      const own = rate(u.stages.acc), ownAcc = own < 1 ? 1 - (1 - own) * (1 - 0.1 * dropResist(u, 'acc')) : own;
+      return eva => Math.min(100, Math.round(Math.min(100, move.acc * accUp) * ownAcc / rate(eva || 0)));
+    };
+    // 照機率抽（missAssume 是 'roll'，只有計算頁的擊倒成功率會設）：每個對象各抽一次。一定命中的也抽，換了配置後面抽到的數字才會一樣
+    let rolledMiss = null;
+    if (state.cfg.missAssume === 'roll') {
+      const odds = mayMiss && hitOdds();
+      rolledMiss = tg.filter(p => state.damageRng() * 100 >= (odds && !noEvade(p) ? odds(state.enemies[p].stages.eva) : 100));
+    }
+    const missedAt = p => rolledMiss ? rolledMiss.includes(p) : canMiss && !noEvade(p);
+    const missed = tg.length > 0 && tg.every(missedAt);   // 整招都沒命中
     // 「當對手未陷入…時，則會失敗」（failsUnless，變化招式）：打到的對手逐隻看，一隻都不符合就是招式失敗。
     // 失敗的招式沒有效果，也不算招式成功；計量槽、次數、拍組倒數照算。只有部分對手符合時算成功（沒有資料，是推測）
     const aimed = tg.filter(p => !missedAt(p));
@@ -2768,17 +2793,10 @@
     const failed = aimed.length > 0 && !reached.length;
     if (failed) res.warn.push(`${move.name}失敗（${move.failsLabel}）`);
     res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
-    if (canMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
-    // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
-    // 「異常狀態命中率提升Ｎ」（accMultiplier）只乘讓對手陷入異常狀態的變化招式，石盤格只乘它綁定的那一招。
-    // 好幾個時把增加的部分相加，先乘在招式的命中上，以 100% 為上限，才算兩邊的階段：這個算法照 PasioNavi，還沒在遊戲裡確認。它另外設的最低 50%、最高 2 倍標了未檢證，沒有加。
+    if (canMiss && !rolledMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 指定沒命中時也記下來（res.acc，全體招式各對象不同時是最低的，最高的在 res.accMax），計算頁要寫在「沒命中」旁邊
     if ((isAttack || n) && kind === 'move' && move.acc && !sureHit) {
-      const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
-      const ailing = !isAttack && [...(move.onUse || []), ...(move.onHit || [])].some(ef => ef.op === 'status' && ABNORMAL.includes(ef.kind));
-      const accUp = u.passives.reduce((sum, p) => sum + (ailing && p.accMultiplier && (!p.moveId || p.moveId === move.id) ? p.accMultiplier - 1 : 0), 1);
-      const own = rate(u.stages.acc), ownAcc = own < 1 ? 1 - (1 - own) * (1 - 0.1 * dropResist(u, 'acc')) : own;
-      const odds = eva => Math.min(100, Math.round(Math.min(100, move.acc * accUp) * ownAcc / rate(eva || 0)));
+      const odds = hitOdds();
       const all = tg.length ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];
       const acc = Math.min(...all), accMax = Math.max(...all);
       if (acc < 100) {

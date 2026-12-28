@@ -225,3 +225,135 @@ test('paused moves neither use power tiles nor complete a charged attack', () =>
   release.action.paused = false;
   assert.doesNotMatch(notes(), /本次沒有使用|等待攻擊後未再次出招/);
 });
+
+// ── What the searches compare ──
+const plan = (actions, { hp = {}, t = slot, round = 3, foes } = {}) => options => M.run({ gym, pairs: { [pair.id]: pair }, team: [null, t, null],
+  leader: 'brock', round, tickets: 3, field: {}, foes: foes || Object.fromEntries(['left', 'center', 'right'].map(p => [p, { hpPct: hp[p] ?? 100 }])),
+  actions, ...options });
+const punch = { slot: 1, key: 'm223', target: 'center' };
+const measure = (goal, rerun, ...rest) => O.measure(goal, rerun(), rerun, ...rest);
+const alone = pct => ({ left: { present: false }, right: { present: false }, center: { hpPct: pct } });
+
+test('damage before overflow keeps counting after every foe is down', () => {
+  const free = plan([punch, punch, punch], { foes: alone(100) }), all = measure('raw', free).value, hits = free().steps.map(s => s.hits.center.dealt);
+  assert.equal(all, free().total);   // nobody falls: the same as the normal run
+  const pct = 100 * (hits[0] + 1) / free().foes.center.maxHp;
+  const short = plan([punch, punch, punch], { foes: alone(pct) }), R = short();
+  assert.deepEqual(R.steps.map(s => Object.keys(s.hits).length), [1, 1, 0]);   // the third move has no target left
+  assert.equal(measure('dealt', short).value, R.total);
+  assert.equal(measure('raw', short).value, all);
+  assert.equal(measure('move:1:m223', short).value, all);
+  assert.equal(measure('move:0:m223', short).value, 0);
+});
+
+test('the count of moves until every foe is down leaves out foe moves, paused moves and fainting', () => {
+  const hit = plan([punch], { foes: alone(100) })().total, max = plan([], { foes: alone(100) })().foes.center.maxHp;
+  const hp = n => alone(100 * hit * n / max);
+  const paused = { ...punch, paused: true }, foe = { foe: 'center', slot: 1 };
+  const three = measure('fewest', plan([punch, paused, foe, punch, punch, punch], { foes: hp(1.5) }));
+  assert.equal(three.value, 2);
+  const one = measure('fewest', plan([punch, punch], { foes: hp(.5) })), never = measure('fewest', plan([punch, punch], { foes: hp(50) }));
+  assert.equal(one.value, 1);
+  assert.equal(never.value, null);
+  assert.ok(one.score > three.score && three.score > never.score);
+  const faint = plan([{ slot: 0, key: 'faint' }, punch], { foes: hp(.5) });
+  assert.equal(measure('fewest', options => faint({ team: [slot, slot, null], ...options })).value, 1);
+});
+
+test('the knockout chance follows the rolls, the crit rate and the hit rate', () => {
+  const I = require('../calc-insights');
+  const max = plan([], { foes: alone(100) })().foes.center.maxHp;
+  const normal = plan([punch], { foes: alone(100) })().steps[0], crit = plan([{ ...punch, crit: '1' }], { foes: alone(100) })().steps[0];
+  const land = normal.acc == null ? 1 : normal.acc / 100, p = normal.hits.center.pCrit;
+  const exact = hp => land * [[1 - p, normal], [p, crit]].reduce((sum, [odds, s]) => sum + odds * I.hitRangeStats({ ...s.hits.center.analysis, hp }).chance, 0);
+  assert.ok(land < 1 && p > 0 && p < 1);
+  const { min, max: top } = I.hitRangeStats(normal.hits.center.analysis), critTop = I.hitRangeStats(crit.hits.center.analysis).max;
+  for (const hp of [1, Math.round((min + top) / 2), top + 1, critTop + 100]) {
+    const foes = alone(100 * hp / max), at = plan([punch], { foes })().foes.center.startHp;
+    const got = measure('chance', plan([punch], { foes }), 4000).value;
+    assert.ok(Math.abs(got - exact(at)) < .03, `HP ${at}: ${got} instead of ${exact(at)}`);
+    // the ticks on the page do not change it, and it is the same every time
+    assert.equal(measure('chance', plan([{ ...punch, crit: '1', miss: true }], { foes }), 200).value, measure('chance', plan([punch], { foes }), 200).value);
+  }
+});
+
+test('a plan whose sync move is not ready yet does not count as a knockout', () => {
+  const sync = plan([{ slot: 1, key: 'sync', target: 'center' }], { foes: alone(.01) });
+  assert.equal(sync().steps[0].unusable, true);
+  assert.equal(measure('fewest', sync).value, 1);
+  assert.equal(measure('chance', sync, 20).value, 0);
+});
+
+// Made-up results: one foe with 100 HP
+const hit = (dealt, overkill = 0, more = {}) => ({ dealt, overkill, ...more });
+const step = (left, hits = [], more = {}) => ({ foe: null, unusable: false, action: { slot: 1 }, opt: { key: 'm1' }, extra: [],
+  hits: Object.fromEntries(hits.map((x, i) => [i, x])), after: { enemies: { center: { hp: left } } }, ...more });
+const made = (...steps) => ({ steps, total: steps.reduce((n, s) => n + [...Object.values(s.hits), ...s.extra].reduce((m, x) => m + x.dealt, 0), 0),
+  foes: { center: { present: true, hp: steps.at(-1).after.enemies.center.hp } } });
+
+test('follow-up damage and counters count for the move that dealt them', () => {
+  const R = made(step(60, [hit(30)], { extra: [hit(10, 5, { name: '追加' })] }), step(60, [], { opt: { key: 'm2' } }),
+    step(50, [], { foe: 'center', opt: { key: 'm1' }, extra: [hit(10, 0, { slot: 1, moveId: 2 })] }), step(50, [hit(7)], { action: { slot: 0 } }));
+  const value = goal => O.measure(goal, R, () => assert.fail('nobody fell')).value;
+  assert.deepEqual(['dealt', 'raw', 'move:1:m1', 'move:1:m2', 'move:0:m1', 'move:0:m2'].map(value), [57, 62, 45, 10, 7, 0]);
+});
+
+test('the damage of 絕冰雪崩 is its counter in the foe move', () => {
+  const p = require('../data/pairs/10294000000'), t = { pairId: p.id, level: 200, moveLevel: 5, grid: [], extra: {} };
+  const rerun = options => M.run({ gym, pairs: { [p.id]: p }, team: [null, t, null], leader: 'brock', round: 7, tickets: 3, field: {}, rules: [],
+    actions: [{ slot: 1, key: 'm6043' }, { foe: 'center', slot: 1 }], ...options });
+  assert.ok(rerun().total > 0);
+  assert.equal(measure('move:1:m6043', rerun).value, rerun().total);
+});
+
+test('equal move counts are ranked by the damage with every foe standing, unfinished plans by the damage dealt', () => {
+  const won = (raw, ...idle) => O.measure('fewest', made(...idle, step(0, [hit(100, 900 - raw)])), o => (assert.deepEqual(o, { standing: true }), made(step(1, [hit(raw)]))));
+  assert.equal(won(200, step(100, [], { opt: null })).value, 1);   // a fainted pair has no move to make
+  assert.equal(won(200, step(100)).value, 2);
+  assert.ok(won(300).score > won(200).score);
+  const [less, more] = [40, 41].map(n => O.measure('fewest', made(step(100 - n, [hit(n)])), assert.fail));
+  assert.deepEqual([less.value, more.value], [null, null]);
+  assert.ok(more.score > less.score && won(200).score > more.score);
+});
+
+test('the knockout chance fails on a move that was not ready, and equal chances fall back to damage', () => {
+  const win = step(0, [hit(100)]), lose = step(40, [hit(60)]), late = step(0, [], { unusable: true }), early = step(100, [], { unusable: true });
+  const chance = (runs, raw = 500) => O.measure('chance', made(win), o => o.standing ? made(step(1, [hit(raw)])) : made(...runs[o.trial - 1]), runs.length);
+  assert.deepEqual([[[win]], [[win, late]], [[early, win]], [[lose]], [[win], [lose], [lose], [win]]].map(runs => chance(runs).value), [1, 1, 0, 0, .5]);
+  assert.ok(chance([[win]], 501).score > chance([[win]], 500).score);
+  assert.ok(chance([[step(30, [hit(70)])]], 1).score > chance([[lose]], 900).score);
+  assert.ok(chance([[win], [lose]], 1).score > chance([[step(1, [hit(99)])], [step(1, [hit(99)])]], 900).score);
+});
+
+test('a rolled run draws every strike, target and effect on its own, at the shown odds', () => {
+  const N = 1500, near = (got, odds, what) => assert.ok(Math.abs(got / N - odds) < .05, `${what}: ${got / N} instead of ${odds}`);
+  const solo = (id, move, o = {}) => {
+    const p = require('../data/pairs/' + id), t = { pairId: p.id, level: 200, moveLevel: 5, grid: [], extra: {} };
+    const go = trial => M.run({ gym, pairs: { [p.id]: p }, team: [null, t, null], leader: 'brock', round: 7, tickets: 3, field: {}, rules: [],
+      actions: [{ slot: 1, key: 'm' + move, target: 'center' }], ...o, trial }).steps[0];
+    return { shown: go(), runs: Array.from({ length: N }, (_, i) => go(i + 1)) };
+  };
+  // each landed strike raises the crit rate of the next
+  const triple = solo('10133100000', 6022), odds = triple.shown.hits.center.strikeCrit;
+  assert.ok(odds.length === 3 && odds[2] > odds[0]);
+  const landed = triple.runs.map(s => s.hits.center).filter(x => !x.zero);
+  odds.forEach((p, i) => near(landed.filter(x => x.strikeCrit[i]).length * N / landed.length, p, 'strike ' + (i + 1)));
+  // a random number of strikes: one draw for each
+  const counts = solo('10003900000', 594).runs.map(s => s.hits.center).filter(x => !x.zero).map(x => [x.strikeCrit.length, Number(x.lines.find(([k]) => k === '連續攻擊')[1].match(/本次 (\d)/)[1])]);
+  assert.ok(counts.every(([a, b]) => a === b));
+  assert.deepEqual([...new Set(counts.map(([a]) => a))].sort(), [2, 3, 4, 5]);
+  // an area move misses each target on its own; evasion counts, and a foe that cannot evade is always hit
+  const wave = solo('10002000001', 330, { foes: { left: { eva: 6 }, center: { eva: 6, noEvade: true }, right: {} } });
+  const missed = p => wave.runs.filter(s => s.hits[p].zero === '沒命中').length;
+  assert.ok(wave.shown.acc > 0 && wave.shown.acc < 60 && wave.shown.accMax < 100);
+  near(missed('left'), 1 - wave.shown.acc / 100, 'evading target');
+  near(missed('right'), 1 - wave.shown.accMax / 100, 'normal target');
+  assert.equal(missed('center'), 0);
+  assert.ok(wave.runs.some(s => !s.hits.left.zero && s.hits.right.zero));
+  // a move that cannot miss in this weather
+  const missing = field => solo('10004000001', 846, { field }).runs.filter(s => s.missed).length;
+  assert.ok(missing({}) > 0);
+  assert.equal(missing({ weather: 'rain' }), 0);
+  // a 30% effect
+  near(solo('10000800000', 34).runs.filter(s => s.after.enemies.center.status.includes('paralysis')).length, .3, 'paralysis');
+});

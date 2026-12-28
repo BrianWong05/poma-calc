@@ -378,13 +378,16 @@
       const f = foesIn[p] || {};
       enemyStart[p] = { hpPct: challenge ? (p === 'center' || challenge.count === 3 ? 100 : 0) : (f.present === false ? 0 : (f.hpPct ?? 100)), stages: NO_STAGES, status: [] };
     }
-    const seed = (Number(ctx.config?.randomSeed) || 0) >>> 0;
+    // trial：擊倒成功率的其中一次模擬。傷害亂數、要害、命中、機率效果全部照機率抽，用它當種子
+    const trial = ctx.trial != null;
+    const seed = (Number(trial ? ctx.trial : ctx.config?.randomSeed) || 0) >>> 0;
     // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放。
     // 秒數不看從模擬器帶過來的設定：開場或一筆行動的動畫比場地的持續秒數還長時，領域、天氣、鬥陣會在裡面就結束；無效狀態的設成 0，就不會變成那個狀態
     const seconds = Object.fromEntries(E.CONFIG_META.filter(m => m.label.includes('秒')).map(m => [m.key, m.def]));
     const st = E.createBattle({
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet, rules: ctx.rules,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), ...seconds, animOverrides: {}, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: ctx.config?.damageRoll === 'roll' ? 'roll' : 'min', enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), ...seconds, animOverrides: {}, randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: trial || ctx.config?.damageRoll === 'roll' ? 'roll' : 'min',
+        ...(trial && { chanceAssume: 'roll', randomAssume: 'roll', missAssume: 'roll' }), foesStand: ctx.standing === true, enemyMode: 'actions', enemyEvery: Infinity, foeActs: false }, enemyStart,
     });
     // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
     // 上限不看從模擬器帶過來的「計量槽上限」設定：這一頁看不到也改不了它
@@ -463,7 +466,7 @@
     };
     const readHits = res => Object.fromEntries(res.hits.map(hh => [hh.pos, readHit(hh)]));
     // 被動的追加傷害（破滅之願等）：同一隻可能也被招式打到，另外列
-    const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name, slot: hh.slot }));
+    const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name, slot: hh.slot, moveId: hh.moveId }));
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
@@ -483,7 +486,7 @@
       }
       E.seedRolls(st, mixSeed(seed, a.seed ?? i));
       const rolls = st.rolls;
-      st.cfg.critAssume = a.crit === '1' ? 'hit' : 'miss';
+      st.cfg.critAssume = trial ? 'roll' : a.crit === '1' ? 'hit' : 'miss';
       if (a.foe) {
         const foe = only ? 'center' : a.foe, opts = foeActionsOf(st, st.enemies[foe]);
         const opt = selectMove(opts, a.key, true);
@@ -575,7 +578,7 @@
       still();
       const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, Object.keys(beforeFoes), res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
-        repick, lost: lostText, accMax: res.accMax ?? null, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
+        repick, lost: lostText, unusable: !!res.unusable, accMax: res.accMax ?? null, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
         // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
         redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: E.snapshot(st), fieldAfter: readField(st), rolled: st.rolls > rolls, syncCutMax: res.syncCutMax, acc: res.acc ?? null, missed: !!res.missed, charging: !!res.charging, protecting: !!res.protectEntry });
     }
