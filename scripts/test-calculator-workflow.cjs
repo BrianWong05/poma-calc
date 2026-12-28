@@ -617,6 +617,53 @@ const { pathToFileURL } = require('node:url');
         assert.ok((await box(p.locator('.act').last())).top >= (await box(tabs)).bottom);
         await undo.click();
         await count(3);
+        // 批次編輯：按鈕貼著分頁列時按下去，「復原」的提示也在清單上方看得到
+        await p.evaluate(() => { for (let i = 0; i < 9; i++) S.actions.push({ ...S.actions[0], id: ++S.seq }); render(); });
+        await click('批次編輯');
+        await click('全選');
+        const left = p.getByRole('button', { name: '打左', exact: true });
+        await left.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - tabsHeight() - 4));
+        assert.ok((await box(left)).top < (await box(tabs)).bottom + 10);
+        await left.click();
+        assert.deepEqual(await p.evaluate(() => {
+          const note = app.querySelector('[data-fk="undo"]').closest('.notice'), { top, bottom } = note.getBoundingClientRect(), [from, to] = clearRoom();
+          return [note.firstChild.textContent, top >= from - 1, bottom <= to + 1, note.nextElementSibling.className];
+        }), ['已批次編輯 12 筆行動。', true, true, 'acts']);
+        // 下一次編輯會收掉提示：按的那張卡片留在原位（提示已經捲到上面，或還看得到）
+        for (const n of [7, 0]) {
+          const card = p.locator('.act').nth(n);
+          if (n) await card.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - tabsHeight() - 60));
+          const { top } = await box(card);
+          assert.equal(await p.evaluate(() => app.querySelector('[data-fk="undo"]').getBoundingClientRect().top > tabsHeight()), n === 0);
+          await card.locator('[data-fk$=":pause"]').click();
+          assert.equal(await p.locator('[data-fk="undo"]').count(), 0);
+          assert.ok(Math.abs((await box(card)).top - top) < 1);
+          await undo.click();
+          await undo.click();
+          await click('批次編輯');
+          await click('全選');
+          await left.click();
+        }
+        await p.locator('[data-fk="undo"]').click();
+        assert.equal(await p.evaluate(() => S.actions.some((a) => a.target === 'left')), false);
+        // 提示還在時切到別的分頁編輯，也停在原來的位置（清單沒有顯示，量不到位置；假的捲動見下面）
+        await click('批次編輯');
+        await click('全選');
+        await left.click();
+        await click('我方隊伍');
+        assert.deepEqual(await p.evaluate(() => {
+          scrollTo(0, 100);
+          const y = scrollY, real = draw, noted = !!app.querySelector('[data-fk="undo"]');
+          draw = (err) => { real(err); scrollTo(0, 0); };
+          app.querySelector('[data-fk="field:syncBuff:+"]').click();
+          draw = real;
+          return [noted, !!app.querySelector('[data-fk="undo"]'), y, scrollY];
+        }), [true, false, 100, 100]);
+        await undo.click();
+        await undo.click();
+        await click('行動計算');
+        await undo.click();
+        await count(3);
         // 重畫之後停在原來的位置（Safari 和 Firefox 換掉整頁時會自己捲動，這裡用假的捲動代替）
         assert.deepEqual(await p.evaluate(() => {
           const y = scrollY, real = draw;

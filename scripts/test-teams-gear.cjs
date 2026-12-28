@@ -143,6 +143,57 @@ const { pathToFileURL } = require('node:url');
       await type(level, '190');
       await press(fk('undo'));
       await saved({ level: 110, ex6: false });
+      // 清除石盤、改用手動加成：就地復原，只放回那一項，剛打的數字留著；換到別隊看不到這一隊的提示
+      const slot0 = () => p.evaluate(() => JSON.parse(localStorage.getItem('gym5-calc-teams-v1')).find((x) => x.id === 'a').team[0]);
+      const note = p.locator('.notice', { has: fk('undo') });
+      const cells = await p.evaluate(() => {
+        const t = teams.find((x) => x.id === 'a').team[0];
+        t.grid = PAIRS[t.pairId].grid.slice(0, 3).map((c) => c.cell);
+        t.gearSet = { pick: { bracelet: { name: '甲' }, bandana: null, pin: { name: '乙' } }, conds: [] };
+        U.det['ed:0:grid'] = true;
+        edit();
+        return t.grid;
+      });
+      // 復原只動那一組：同一隊的另外兩組照舊
+      const others = () => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('gym5-calc-teams-v1')).find((x) => x.id === 'a').team.slice(1)));
+      const rest = await others();
+      const seen = () => note.evaluate((el) => { const { top, bottom } = el.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; });
+      await fk('ed:0:grid:none').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+      await fk('ed:0:grid:none').click();
+      assert.match(await note.innerText(), /^已清除「.+」的石盤。/);
+      assert.equal(await seen(), true);
+      assert.deepEqual((await slot0()).grid, []);
+      await fk('pick:b').click();
+      await p.evaluate(() => { U.det['ed:0:grid'] = true; render(); });
+      assert.equal(await note.count(), 0);
+      await fk('pick:a').click();
+      await type(level, '170');
+      await press(fk('undo'));
+      await saved({ level: 170 });
+      assert.deepEqual((await slot0()).grid, cells);
+      assert.equal(await others(), rest);
+      await focus('ed:0:grid:none');
+      // 套用推薦裝備時，手動的 % 不算，所以不顯示
+      assert.equal(await fk('ed:0:gearPct').count(), 0);
+      await p.getByText('已套用推薦裝備：甲／乙', { exact: false }).waitFor();
+      await press(fk('ed:0:gear:manual'));
+      assert.equal('gearSet' in await slot0(), false);
+      assert.equal(await fk('ed:0:gearPct').count(), 1);
+      await fk('pick:b').click();
+      assert.equal(await note.count(), 0);
+      await fk('pick:a').click();
+      await type(level, '110');
+      await press(fk('undo'));
+      await saved({ level: 110 });
+      assert.equal((await slot0()).gearSet.pick.pin.name, '乙');
+      assert.equal(await others(), rest);
+      await focus('ed:0:gear:manual');
+      await press(fk('ed:0:gear:manual'));
+      await type(fk('ed:0:gearPct'), '25');
+      await press(fk('ed:0:ex6'));
+      await saved({ gearPct: 25, ex6: true, level: 110 });
+      await press(fk('ed:0:ex6'));
+      await saved({ ex6: false });
       // 直接套用到計算器，帶過去的是新的數字
       await type(level, '105');
       await press(fk('ed:use'));
@@ -237,6 +288,40 @@ const { pathToFileURL } = require('node:url');
       await gear(() => D.over.calc[0].level === 150 && D.over.calc[1].level === 130);
       await fk('det:grid:1').click();
       await wheel();
+      // 清除石盤：就地復原，剛打的等級留著；沒打別的就回到「照隊伍」
+      const picked = await p.evaluate(() => {
+        const t = D.over.calc[1];
+        t.grid = PAIRS[t.pairId].grid.slice(0, 3).map((c) => c.cell);
+        edit();
+        return t.grid;
+      });
+      await fk('b:1:grid:none').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+      await fk('b:1:grid:none').click();
+      assert.match(await p.locator('.notice', { has: fk('undo') }).innerText(), /^已清除「.+」的石盤。/);
+      assert.equal(await seen(), true);
+      await gear(() => D.over.calc[1].grid.length === 0);
+      // 換成從別隊開始，看不到這一隊的提示
+      const from = (src) => p.evaluate((src) => { D.src = src; D.slot = 1; U.det['grid:1'] = true; edit(); }, src);
+      await from('a');
+      assert.deepEqual([await fk('b:1:grid:none').count(), await note.count()], [1, 0]);
+      await from('calc');
+      await type(fk('b:1:level'), '125');
+      await press(fk('undo'));
+      await gear((want) => D.over.calc[1].level === 125 && String(D.over.calc[1].grid) === want && !U.done, String(picked));
+      await focus('b:1:grid:none');
+      // 這一頁還沒改過任何一格
+      await p.evaluate((grid) => {
+        const calc = JSON.parse(localStorage.getItem('gym5-calc-v1'));
+        calc.team[1].grid = grid;
+        localStorage.setItem('gym5-calc-v1', JSON.stringify(calc));
+        D.over = {};
+        edit();
+      }, picked);
+      await press(fk('b:1:grid:none'));
+      await gear(() => D.over.calc[1].grid.length === 0);
+      await press(fk('undo'));
+      await gear(() => D.over.calc[1] === null && !U.done);
+      await p.evaluate(() => { D.over = {}; edit(); });
 
       // 截圖裝備的條件：同一類的勾了一個就取消另一個；場上已經有的，同類的不能勾也不算。舊存檔勾了好幾個的只留最後一個
       const ticks = () => p.evaluate(() => [...app.querySelectorAll('.conds input')].filter((el) => el.checked).map((el) => el.dataset.fk.slice(5)).join());
