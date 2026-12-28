@@ -1,5 +1,7 @@
 /* 傷害計算、隊伍與裝備頁共用的基礎樣式 */
 body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+/* 小於 16px 的輸入欄，iPhone 點下去會放大整頁，之後也不會縮回來 */
+@media (pointer: coarse) { input:not([type="checkbox"], [type="range"]), textarea { font-size: 1rem !important; } }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .num { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
 h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.2; overflow-wrap: anywhere; min-width: 0; }

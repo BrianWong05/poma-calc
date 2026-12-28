@@ -373,18 +373,20 @@ const { pathToFileURL } = require('node:url');
         await toggle.waitFor();
         assert.deepEqual(await toggle.locator('.stage-count b:not([data-swatch])').allTextContents(), ['2', '6', '20']);
         assert.equal(await toggle.locator('[data-swatch]').textContent(), '卡洛斯');
-        assert.match(await toggle.locator('.ally .stage-peek').textContent(), /↑6/);
+        assert.match(await toggle.locator('.ally .stage-peek').textContent(), /↑3 .*↑9/);
         assert.match(await toggle.locator('.foe').getAttribute('title'), /對手全體 特防 ↓6[\s\S]*中央 攻擊 ↑3[\s\S]*右 束縛/);
         assert.equal(await summary.locator('.stage-list').isVisible(), false);
         const before = await p.evaluate(() => pack());
         await toggle.press('Enter');
-        assert.deepEqual(await summary.locator('.stage-list > strong').allInnerTexts(), ['場上', '我方', '對手全體', '左', '中央', '右']);
+        assert.deepEqual(await summary.locator('.stage-list > strong').allInnerTexts(), ['場上', '我方增強', '我方', '對手全體', '左', '中央', '右']);
         assert.equal(await summary.locator('.stage-chip:visible').count(), 28);
         assert.equal(await p.locator('.stage-toggle[aria-expanded="true"]').count(), 1);
         await p.evaluate(() => render());
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
         await toggle.click();
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        // 重畫當下就收合，不等 ResizeObserver：捲到新卡片之後，上面的高度不能再變
+        assert.equal(await p.evaluate(() => { render(); return app.querySelectorAll('.stage-summary.is-long').length; }), 2);
         assert.equal(await p.evaluate(() => pack()), before);
         if (!phone) {
           // 同一筆行動換欄寬，兩行內直接列出，縮窄後再收合。
@@ -598,6 +600,36 @@ const { pathToFileURL } = require('node:url');
           const b = await p.locator('.tally').boundingBox();
           assert.ok(b.y >= 0 && b.y + b.height <= 901, `${name} 的總傷害在畫面外`);
         }
+      }
+      // 手機第一次打開「行動計算」就看得到行動；新增的卡片不被分頁列蓋住；分頁列的「復原」在原地就能按
+      if (phone) {
+        await seed('10250800000', { actions: [punch, punch, punch] });
+        await p.reload();
+        await click('對手設定');
+        await p.evaluate(() => { panelScroll.clear(); scrollTo(0, 0); });
+        await click('行動計算');
+        const box = (el) => el.evaluate((x) => { const { top, bottom } = x.getBoundingClientRect(); return { top, bottom }; });
+        const tabs = p.locator('.calc-tabs'), undo = p.getByRole('button', { name: '復原上一步', exact: true });
+        assert.ok(Math.abs((await box(tabs)).top) < 2);
+        assert.ok((await box(p.locator('.act').first())).top < 300);
+        await p.setViewportSize({ width, height: 600 });
+        await click('＋我方行動');
+        assert.ok((await box(p.locator('.act').last())).top >= (await box(tabs)).bottom);
+        await undo.click();
+        await count(3);
+        // 打完數字、還沒重畫時，兩顆「復原」都已經能按
+        assert.deepEqual(await p.evaluate(() => {
+          S.open.ally = 0; editHistory().past.length = 0; render();
+          const off = () => [...app.querySelectorAll('[data-fk^="history:undo"]')].map((b) => b.disabled);
+          const before = off(), n = app.querySelector('input[type="number"][data-fk="ally:0:hp"]');
+          n.value = 50; n.dispatchEvent(new Event('change', { bubbles: true }));
+          return [before, off()];
+        }), [[true, true], [false, false]]);
+        await undo.click();
+        await p.setViewportSize({ width, height: 900 });
+        await click('A/B 比較');
+        assert.match(await p.locator('.tally-sum').innerText(), /^方案 B 總傷害/);
+        await p.evaluate(() => setComparison(null));
       }
       await p.emulateMedia({ media: 'print' });
       if (phone) assert.equal(await p.locator('.action-dock').evaluate((el) => getComputedStyle(el).position), 'static');

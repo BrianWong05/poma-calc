@@ -6,7 +6,8 @@
 <title>傷害計算</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<!-- 字型不擋第一個畫面：先用裝置的黑體，下載完再換 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="pair-picker.css">
@@ -48,7 +49,12 @@ input.inp.share-url { flex: 1 1 100%; font-family: var(--font-body); text-align:
 /* 「清空」和「分享」一起換行，靠右 */
 .acts-tools { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 /* 手機：「行動」的說明文字放第二行，「清空」才不會自己佔一行 */
-@media (max-width: 39.99rem) { .acts-h > .sec-note { order: 1; flex-basis: 100%; } .acts-h > .acts-tools { margin-inline-start: auto; } }
+@media (max-width: 39.99rem) {
+  .acts-h > .sec-note { order: 1; flex-basis: 100%; }
+  .acts-h > h2 + .sec-note { display: none; }   /* 傷害怎麼抽，下面的選單已經寫了 */
+  .acts-h > .acts-tools { margin-inline-start: auto; }
+  .acts-tools .btn { padding-inline: var(--space-xs); font-size: var(--text-sm); }   /* 四顆排在同一行 */
+}
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .sec-note { font-size: var(--text-sm); color: var(--color-muted); }
 .rules { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-bottom: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
@@ -454,6 +460,12 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 /* 刪掉的那一筆：原來的位置放復原的提示 */
 .act-gone .notice, .trio > .notice { margin: 0; padding: var(--space-2xs) var(--space-sm); border: 1px dashed var(--color-rule); border-radius: var(--radius-card); }
 .luck { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-bottom: var(--space-2xs); }
+/* 手機：字小一點，兩個選單才排得進同一行 */
+@media (max-width: 39.99rem) {
+  .luck { column-gap: var(--space-3xs); }
+  .luck select { padding-inline: var(--space-2xs) 1.05rem; font-size: var(--text-sm); }
+  .luck .sel::after { right: var(--space-2xs); }
+}
 .actor-base, .actor-pane { container-type: inline-size; min-width: 0; }
 .actor-base, .actor-grid, .actor-status { display: grid; gap: var(--space-2xs); }
 .actor-base { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
@@ -667,8 +679,11 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
   /* 三個分頁都要看得到總傷害：這一層不成為框，底部那一列才會貼著整個版面，而不是只在行動清單裡 */
   .action-column { display: contents; }
   @media print { .action-dock { position: static; } }
-  .calc-tabs { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--color-paper); padding-block: .5rem; }
+  .calc-tabs { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr) 44px; background: var(--color-paper); padding-block: .5rem; }
   .calc-tabs button { min-height: 44px; border: 0; border-bottom: 3px solid var(--color-rule); background: transparent; color: var(--color-muted); font-weight: 600; cursor: pointer; }
+  .calc-tabs .tab-undo { display: grid; place-items: center; padding: 0; color: var(--color-ink); }
+  .tab-undo svg { width: 1.375rem; height: 1.375rem; }
+  .calc-tabs .tab-undo:disabled { color: var(--color-rule); cursor: default; }
   .calc-tabs [aria-pressed=true] { color: var(--color-accent); border-color: currentColor; }
   .calc-layout .sec { margin-top: .5rem; }
   .settings { padding-bottom: 1rem; }
@@ -968,7 +983,7 @@ button.action-pick:hover { background: var(--color-paper); }
 <script src="dropdown.js"></script>
 </head>
 <body>
-<main id="app"></main>
+<main id="app"><div class="page"><header class="top"><h1>傷害計算</h1></header><p class="notice" role="status">正在載入拍組資料…</p></div></main>
 
 <!-- 新增拍組時，這裡、teams.html、gear.html 和 simulator.html 都要加一行 -->
 <script src="data/gear-labels.js"></script>
@@ -994,7 +1009,7 @@ button.action-pick:hover { background: var(--color-paper); }
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
-const E = window.GymEngine, gyms = window.GymEvents, PAIRS = window.PAIRS || {}, M = window.CalcModel;
+const E = window.GymEngine, gyms = window.GymEvents, PAIRS = window.PAIRS, M = window.CalcModel;
 const POS = M.POS, POS_ZH = { left: '左', center: '中央', right: '右' }, SLOT_ZH = ['左', '中央', '右'];
 const MODE_ZH = { gym: '道館對戰', challenge: '傷害挑戰', sparring: '激鬥訓練', tower: '帕希歐塔' };
 const fmt = n => (Math.round(n) + 0).toLocaleString('en-US');   // + 0：-0 變成 0，不寫「-0」
@@ -1004,6 +1019,11 @@ const pct = x => (x * 100).toFixed(1) + '%';
 const koPct = x => x > 0 && x < 0.000001 ? '<0.0001%' : x < 1 && x > 0.999999 ? '>99.9999%' : +(x * 100).toFixed(4) + '%';
 const dealtPct = x => x > 0 && x < 0.0001 ? '<0.01%' : x < 1 && x > 0.9999 ? '>99.99%' : +(x * 100).toFixed(2) + '%';
 const app = document.getElementById('app');
+if (!PAIRS) {
+  // 停在這裡：照常畫的話隊伍會是空的，接著改任何東西都會蓋掉原本的存檔
+  app.querySelector('.notice').textContent = '拍組資料載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。';
+  throw new Error('data/pairs-all.js 載入失敗');
+}
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -2350,11 +2370,11 @@ function fieldLabels(field, withIcons = false) {
 }
 const BREAKS = { brkPhys: '物理爆擊狀態', brkSpec: '特殊爆擊狀態' };
 // 只有超過兩行才換成摘要。展開時清單改成分組排列，收合後才再量行數。
-const stageSizes = new ResizeObserver(entries => {
+function foldStages(lists) {
   const sizes = [];
-  for (const { target, contentRect } of entries) {
+  for (const target of lists) {
     const box = target.closest('.stage-summary');
-    if (!contentRect.width || box.classList.contains('is-open')) continue;
+    if (!target.offsetWidth || box.classList.contains('is-open')) continue;
     const rows = new Set();
     for (const chip of target.querySelectorAll('.stage-chip')) {
       rows.add(chip.offsetTop);
@@ -2363,7 +2383,8 @@ const stageSizes = new ResizeObserver(entries => {
     sizes.push([box, rows.size > 2]);
   }
   for (const [box, long] of sizes) box.classList.toggle('is-long', long);
-});
+}
+const stageSizes = new ResizeObserver(entries => foldStages(entries.map(e => e.target)));
 function stageGroups(stages) {
   const groups = {
     field: fieldLabels(stages.field, true).map(parts => ({ parts })),
@@ -2773,20 +2794,25 @@ function placeMenu(menu, button, width) {
     top: above ? 'auto' : `${r.bottom + 4}px`, bottom: above ? `${innerHeight - r.top + 4}px` : 'auto' });
 }
 const TOOL_ICONS = { insert: 'M12 5v14M5 12h14', fold: 'm7 20 5-5 5 5M7 4l5 5 5-5', unfold: 'm7 15 5 5 5-5M7 9l5-5 5 5', copy: 'M8 8h13v13H8zM5 16H3V3h13v2',
-  up: 'M12 19V5m-6 6 6-6 6 6', down: 'M12 5v14m-6-6 6 6 6-6', del: 'M6 6l12 12M18 6 6 18', more: 'M5 12h.01M12 12h.01M19 12h.01',
+  undo: 'M9 14 4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3', up: 'M12 19V5m-6 6 6-6 6 6', down: 'M12 5v14m-6-6 6 6 6-6', del: 'M6 6l12 12M18 6 6 18', more: 'M5 12h.01M12 12h.01M19 12h.01',
   swap: 'M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4',
   link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
   eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9h.01', columns: 'M4 5h7v14H4zM13 5h7v14h-7z' };
 const withIcon = (el, name) => { el.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"><path d="${TOOL_ICONS[name]}"/></svg>`); return el; };
+// 固定在頂端的分頁列有多高；寬版沒有分頁列，手機橫放時它不固定
+function tabsHeight() {
+  const tabs = app.querySelector('.calc-tabs');
+  return tabs && getComputedStyle(tabs).position === 'sticky' ? tabs.offsetHeight : 0;
+}
 function revealAction(index, highlight = false) {
   const card = app.querySelectorAll('.act')[index];
   if (!card) return;
   const box = card.getBoundingClientRect();
-  const bottom = app.querySelector('.action-dock').getBoundingClientRect().top - 8;
+  const top = tabsHeight() + 8, bottom = app.querySelector('.action-dock').getBoundingClientRect().top - 8;
   // 卡片過高時，移動和複製優先保留工具列，新增和展開則顯示頂端。
-  const anchor = highlight && box.height > bottom - 8 ? card.querySelector('.tools').getBoundingClientRect() : box;
-  const offset = Math.min(anchor.top - 8, Math.max(0, anchor.bottom - bottom));
+  const anchor = highlight && box.height > bottom - top ? card.querySelector('.tools').getBoundingClientRect() : box;
+  const offset = Math.min(anchor.top - top, Math.max(0, anchor.bottom - bottom));
   if (offset) window.scrollBy(0, offset);
   if (highlight) {
     card.classList.add('highlight');
@@ -3531,7 +3557,7 @@ function tally(R) {
         h('div', { class: 'tf-r' }, h('span', { class: 'tf-mon' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`,
           h('span', { class: 'tf-hp' }, '剩餘 HP ' + fmt(f.hp))));
     })),
-    h('div', { class: 'tally-sum' }, h('span', null, '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
+    h('div', { class: 'tally-sum' }, h('span', null, comparison && view?.own == null ? `方案 ${editingPlan()} 總傷害 ` : '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
 }
 
 // 機率和隨機效果：計算頁只給三種組合，引擎的「有機率的追加效果」和「隨機抽選的效果」一起切
@@ -3719,8 +3745,7 @@ function renderTyped() {
   if (view?.own == null) {
     const snap = pack();
     recordEdit(snap);
-    const undoButton = app.querySelector('[data-fk="history:undo"]');
-    if (undoButton) undoButton.disabled = !editHistory().past.length;   // 接下來那一下可能就是按復原
+    for (const b of app.querySelectorAll('[data-fk^="history:undo"]')) b.disabled = !editHistory().past.length;   // 接下來那一下可能就是按復原
     try { app.querySelector('.tally')?.replaceWith(tally(runPlan(S))); store(snap); } catch {}   // 算不出來的不存，重畫時會說明
   }
   redrawDue = true;
@@ -3846,6 +3871,9 @@ function draw(failed) {
       spiritRow(R),
       themeNote(R),
       fieldStrip(R));
+  const tools = [['acts:optimize', '配置優化', '石盤、裝備、技能與排軸', () => optimizer(R)],
+    ...(R.steps.length ? [['acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)],
+      ['acts:timeline', '狀態時間軸', '開場與每筆行動後', () => timeline(R)]] : [])];
   const actions = h('section', { class: 'sec', 'aria-label': '行動' },
       h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, damageNote(S)), toggle('acts:help', '計算方式說明'),
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
@@ -3866,9 +3894,8 @@ function draw(failed) {
       shareDone(),
       luckRow(R),
       legacyBoostNotice(),
-      more('acts:optimize', '配置優化', '石盤、裝備、技能與排軸', () => optimizer(R)),
-      R.steps.length > 0 && more('acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => damageChart(R)),
-      R.steps.length > 0 && more('acts:timeline', '狀態時間軸', '開場與每筆行動後', () => timeline(R)),
+      // 手機上三個標題排成一行，第一筆行動才不會被擠到畫面外
+      compact.matches ? toggles(tools.map(([key, title, , build]) => ({ key, title, build }))) : tools.map(x => more(...x)),
       batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
       R.steps.length ? h('p', { class: 'after end-state' }, '行動結束後',
         h('span', null, '氣魄 ', h('b', null, R.syncBuff)), h('span', null, '拍組倒數 ', h('b', null, R.syncCd))) : null,
@@ -3891,8 +3918,13 @@ function draw(failed) {
           panel = key;
           keepLayout();
           render();
-          window.scrollTo({ top: panelScroll.get(key) ?? 0, behavior: 'instant' });
-        } }, label)));
+          // 第一次打開的分頁從分頁列開始看，頁首往上捲就有
+          const start = app.querySelector('.calc-layout').getBoundingClientRect().top + window.scrollY - app.querySelector('.calc-tabs').offsetHeight;
+          window.scrollTo({ top: panelScroll.get(key) ?? start, behavior: 'instant' });
+        } }, label)),
+    // 頁首的「復原」捲走之後，這一顆還在
+    withIcon(h('button', { type: 'button', class: 'tab-undo', 'data-fk': 'history:undo-tab', 'aria-label': '復原上一步', title: '復原上一步',
+      disabled: !editHistory().past.length, onclick: () => travel(false) }), 'undo'));
   if (compact.matches) {
     settings.hidden = panel === 'actions';
     foes.hidden = panel !== 'foes';
@@ -3903,6 +3935,7 @@ function draw(failed) {
   app.replaceChildren(h('div', { class: 'page' }, header, tabs,
     h('div', { class: 'calc-layout' }, settings,
       h('div', { class: 'action-column', tabindex: '-1' }, actions, dock))));
+  foldStages(app.querySelectorAll('.stage-list'));   // 馬上收合：等 ResizeObserver 的話，revealAction 捲好之後卡片還會移動（不是每個瀏覽器都會自己補回來）
   settings.scrollTop = settingsScroll;
   for (const w of app.querySelectorAll('.hexwrap')) {
     const core = w.querySelector('.is-core');

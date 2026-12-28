@@ -334,3 +334,12 @@ test('the rows of a gear settle its slot and stats together',()=>{
   assert.deepEqual(read([row('h',['85',0],['25',9]),row('h',['85',0],['25',9])]),['','h,h']);
   assert.deepEqual(read([row('h',['85',0],['25',9]),row(names('h','d',.5),['85',0],['25',9])]),['','h,']);
 });
+
+test('the page fetches the model only when it is needed, the offline file has it built in',()=>{
+  const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
+  const root=path.join(__dirname,'..'),page=fs.readFileSync(path.join(root,'gear-scan.html'),'utf8');
+  assert.doesNotMatch(page,/<script src="data\/gear-rec-/);
+  const offline=execFileSync(process.execPath,[path.join(root,'scripts/build-gear-scan.cjs')],{encoding:'utf8',maxBuffer:64e6});
+  assert.ok(offline.includes('const gearRecRuntime=') && offline.includes('const gearRecModel='));
+  assert.ok(!offline.includes('<script src='));
+});

@@ -38,7 +38,7 @@ const { pathToFileURL } = require('node:url');
       await click('A/B 比較');
       await click('＋我方行動');
       await toggle('compare:actions');
-      const rows = p.locator('.action-diff tbody tr');
+      const rows = p.locator('button.action-pick');
       await rows.last().waitFor();
       assert.equal(await rows.count(), 2);
       const text = await rows.allTextContents();

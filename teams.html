@@ -6,7 +6,8 @@
 <title>我的隊伍</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<!-- 字型不擋第一個畫面：先用裝置的黑體，下載完再換 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="pair-picker.css">
@@ -146,7 +147,7 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="dropdown.js"></script>
 </head>
 <body>
-<main id="app"></main>
+<main id="app"><div class="page"><header class="top"><h1>我的隊伍</h1></header><p class="notice" role="status">正在載入拍組資料…</p></div></main>
 
 <!-- 新增拍組時，這裡、index.html、gear.html 和 simulator.html 都要加一行 -->
 <script src="engine.js" charset="utf-8"></script>
@@ -160,11 +161,16 @@ button.hex:focus-visible::before { inset: 4px; }
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
-const E = window.GymEngine, PAIRS = window.PAIRS || {}, T = window.TeamIO;
+const E = window.GymEngine, PAIRS = window.PAIRS, T = window.TeamIO;
 const SLOT_ZH = ['左', '中央', '右'];
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const WIDE = window.matchMedia('(min-width: 60rem)');
 const app = document.getElementById('app');
+if (!PAIRS) {
+  // 停在這裡：照常畫的話隊伍會是空的，接著改任何東西都會蓋掉原本的存檔
+  app.querySelector('.notice').textContent = '拍組資料載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。';
+  throw new Error('data/pairs-all.js 載入失敗');
+}
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
