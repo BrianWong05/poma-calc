@@ -646,6 +646,22 @@ const { pathToFileURL } = require('node:url');
         }
         await p.locator('[data-fk="undo"]').click();
         assert.equal(await p.evaluate(() => S.actions.some((a) => a.target === 'left')), false);
+        // 提示還在時切到別的分頁編輯，也停在原來的位置（清單沒有顯示，量不到位置；假的捲動見下面）
+        await click('批次編輯');
+        await click('全選');
+        await left.click();
+        await click('我方隊伍');
+        assert.deepEqual(await p.evaluate(() => {
+          scrollTo(0, 100);
+          const y = scrollY, real = draw, noted = !!app.querySelector('[data-fk="undo"]');
+          draw = (err) => { real(err); scrollTo(0, 0); };
+          app.querySelector('[data-fk="field:syncBuff:+"]').click();
+          draw = real;
+          return [noted, !!app.querySelector('[data-fk="undo"]'), y, scrollY];
+        }), [true, false, 100, 100]);
+        await undo.click();
+        await undo.click();
+        await click('行動計算');
         await undo.click();
         await count(3);
         // 重畫之後停在原來的位置（Safari 和 Firefox 換掉整頁時會自己捲動，這裡用假的捲動代替）

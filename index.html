@@ -3746,9 +3746,10 @@ compact.addEventListener('change', render);
 function render() {
   redrawDue = false;
   let y = scrollY;
-  // 清單上方的「復原」提示在下一次編輯時收掉：按的是清單裡的東西，或提示已經捲到上面看不到時，清單留在原位
+  // 清單上方的「復原」提示在下一次編輯時收掉：按的是清單裡的東西，或提示已經捲到上面看不到時，清單留在原位。
+  // 手機停在別的分頁時清單沒有顯示，量不到位置
   const noted = app.querySelector('.notice + .acts'), top = noted?.getBoundingClientRect().top;
-  const hold = noted && (top < tabsHeight() || (window.event?.target || document.activeElement)?.closest?.('.acts'));
+  const hold = noted?.offsetHeight && (top < tabsHeight() || (window.event?.target || document.activeElement)?.closest?.('.acts'));
   try { draw(); } catch (err) { draw(err); }
   const list = hold && !app.querySelector('.notice + .acts') && app.querySelector('.acts');
   if (list) y = scrollY + list.getBoundingClientRect().top - top;
