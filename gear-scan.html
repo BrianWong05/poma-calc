@@ -3,13 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>裝備截圖辨識 · 測試版</title>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="tokens.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-variant-numeric:tabular-nums;background:var(--color-paper);color:var(--color-ink);font:var(--text-md)/1.6 var(--font-body)}
 main{max-width:1120px;margin:auto;padding:24px 16px 80px}
 header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1,h2,h3,p{margin:0} h1{font:400 var(--text-display)/1.2 var(--font-display)} h2{font-size:1.1rem;overflow-wrap:anywhere} h3{font-size:1rem}
+h1,h2,h3,p{margin:0} h1{flex:1;min-width:0;font:400 var(--text-display)/1.2 var(--font-display)} h1 small{white-space:nowrap} h2{font-size:1.1rem;overflow-wrap:anywhere} h3{font-size:1rem}
 small,p,a{color:var(--color-muted)} a{font-weight:bold}
 #drop,article{background:var(--color-card);border:1px solid var(--color-rule);border-radius:var(--radius-card);box-shadow:0 1px 2px var(--color-shadow);padding:var(--space-sm);margin:16px 0}
 #drop{text-align:center;border:2px dashed var(--color-accent);padding:26px 14px}
@@ -36,6 +37,7 @@ canvas{width:100%;display:block;border-radius:10px;margin:12px 0}
 <script src="dropdown.js"></script>
 <main>
 <header><h1>裝備截圖辨識 <small>測試版</small></h1><a href="gear.html">裝備比較</a></header>
+<script>document.querySelector('header').append(themeButton());</script>
 <div id="drop">
 <input type="file" accept="image/*" multiple hidden id="files">
 <button class="primary" id="choose" disabled>選擇截圖</button>

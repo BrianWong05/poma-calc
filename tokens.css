@@ -173,7 +173,7 @@
   font: 600 var(--text-md) var(--font-body);
   text-decoration: none;
 }
-.site-nav svg { width: 1.2em; height: 1.2em; }
+.site-nav a svg { width: 1.2em; height: 1.2em; }
 .site-nav a:hover { background: var(--color-fill); color: var(--color-ink); }
 .site-nav a[aria-current] { background: var(--color-accent); color: var(--color-accent-ink); }
 .site-nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -183,5 +183,36 @@
   .site-nav a { padding-inline: 0; gap: var(--space-3xs); font-size: var(--text-sm); }
 }
 @media (max-width: 22rem) {
-  .site-nav svg { display: none; }
+  .site-nav a svg { display: none; }
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(18% 0.008 225);
+  --color-card: oklch(23.5% 0.01 225);
+  --color-fill: oklch(30% 0.014 220);
+  --color-rule: oklch(41% 0.015 220);
+  --color-muted: oklch(77% 0.015 215);
+  --color-ink: oklch(95% 0.005 215);
+  --color-accent: oklch(78% 0.085 205);
+  --color-accent-ink: oklch(22% 0.03 220);
+  --color-focus: oklch(85% 0.085 205);
+  --color-warn: oklch(83% 0.1 60);
+  --color-shadow: #0005;
+}
+:root[data-theme="dark"] ::placeholder { color: oklch(66% 0.015 215); }
+:root[data-theme="dark"] dialog::backdrop { background: rgb(0 0 0 / .6); }
+.theme-switch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--ctl-h);
+  min-height: var(--ctl-h);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-fill);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.theme-switch:focus-visible { outline: 2px solid var(--color-focus); }

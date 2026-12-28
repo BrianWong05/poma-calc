@@ -5,14 +5,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<script src="theme.js" charset="utf-8"></script>
 <link rel="stylesheet" href="tokens.css">
 <style>
 /* Layout: sticky [title bar / leader tiles / round slider + rule chips + ticket picker] → tab strip [隊伍 排軸 試算 分數 設定] → tab body.
-   Same light, in-game-viewer look as the 第５次帕希歐道館對戰 page, on purpose a single light theme. */
+   Same in-game-viewer look as the 第５次帕希歐道館對戰 page; the dark colours are in the block after :root. */
 :root {
   --page: var(--color-paper);
   --page-tri: color-mix(in oklab, var(--page) 85%, var(--line));
   --strip: rgba(247, 250, 251, .95);
+  --glass: 255 255 255;            /* 半透明的底 */
   --ink: var(--color-ink);
   --muted: var(--color-muted);
   --line: var(--color-rule);
@@ -21,23 +23,68 @@
   --teal: var(--color-accent);
   --teal-deep: #3d6168;
   --teal-band: #6f949b;
+  --on-band: var(--white);         /* 色帶和對戰畫面上的字 */
   --teal-soft: #9fc2c6;
   --teal-pale: #dbe9eb;
   --gold: #e3cc4a;
   --gold-glow: rgba(227, 204, 74, .35);
   --final: #9a7618;
+  --gold-bg: #fbf3cf;
+  --gold-line: #ead77e;
+  --gold-ink: #6b5300;
   --rule-bg: #fbedd5;
   --rule-ink: #8a5310;
   --rule-bar: #e29c3c;
   --warn-bg: #fdf0e6;
+  --warn-line: #f0c9a6;
   --warn-ink: #9a4a12;
   --bad: #b8402f;
   --good: #2f7d5b;
+  --good-bg: #e3f3ea;
+  --good-line: #b9dfc9;
   --hp: #4fae7a;
   --hp-low: #e0a63a;
   --hp-red: #d65a46;
+  --track: #c3d3d6;
+  --gauge-off: #cdd9dc;
+  --foe-line: #3f5a63;
+  --stage: linear-gradient(180deg, #5d8188 0%, #476a71 100%);
+  --mv: #e8eef0;                   /* 招式按鈕 */
+  --mv-ink: #1f2326;
+  --mv-sync: #f3d36b;
+  --mv-max: #e7a3b8;
+  --mv-trainer: #d9d2ef;
   --font: var(--font-body);
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --strip: rgb(15 19 21 / .95);
+  --glass: 26 31 34;
+  --teal-deep: oklch(82% 0.04 205);
+  --teal-band: oklch(31% 0.022 210);
+  --on-band: var(--ink);
+  --teal-pale: oklch(29% 0.024 210);
+  --gold-bg: #3c3413;
+  --gold-line: #75671f;
+  --gold-ink: #f3df8a;
+  --rule-bg: #3d2d10;
+  --rule-ink: #ffd59a;
+  --warn-bg: #42240f;
+  --warn-line: #7d4a24;
+  --warn-ink: #ffbb89;
+  --bad: #ff9d8c;
+  --good: #7fd6a4;
+  --good-bg: #123c36;
+  --good-line: #2b6b58;
+  --track: oklch(42% 0.018 215);
+  --gauge-off: oklch(42% 0.018 215);
+  --foe-line: oklch(56% 0.03 210);
+  --stage: linear-gradient(180deg, oklch(35% 0.025 205) 0%, oklch(27% 0.018 210) 100%);
+  --mv: oklch(37% 0.016 215);
+  --mv-ink: var(--ink);
+  --mv-sync: #6b5410;
+  --mv-max: #7a2f4b;
+  --mv-trainer: oklch(39% 0.05 300);
 }
 * { box-sizing: border-box; }
 body {
@@ -77,16 +124,18 @@ button, input, select { font: inherit; color: inherit; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--teal); color: var(--white); }
 .seg button:disabled { color: #9fb0b6; cursor: not-allowed; }
+:root[data-theme="dark"] .seg button[aria-pressed="true"]:disabled { color: var(--white); opacity: .6; }
 .rules { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rule-chip { background: var(--rule-bg); color: var(--rule-ink); border-left: 4px solid var(--rule-bar); border-radius: 6px; padding: 2px 10px; font-size: 12.5px; }
 .ticketrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.ticketrow .theme-switch { margin-inline-start: auto; }
 .check { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px; }
 .check input { accent-color: var(--teal); }
 
 /* tabs */
 .tabstrip { display: flex; gap: 6px; overflow-x: auto; padding: 12px 2px 0; }
-.tab { flex: none; border: 2px solid var(--white); border-radius: 9px 9px 0 0; background: rgba(255, 255, 255, .55); padding: 7px 16px; cursor: pointer; font-size: 14.5px; font-weight: 500; }
-.tab[aria-selected="true"] { background: var(--teal-band); border-color: var(--teal-band); color: var(--white); }
+.tab { flex: none; border: 2px solid var(--white); border-radius: 9px 9px 0 0; background: rgb(var(--glass) / .55); padding: 7px 16px; cursor: pointer; font-size: 14.5px; font-weight: 500; }
+.tab[aria-selected="true"] { background: var(--teal-band); border-color: var(--teal-band); color: var(--on-band); }
 .tabpanel { background: var(--teal-band); border-radius: 0 12px 12px 12px; padding: 14px; display: grid; gap: 14px; margin-bottom: 40px; }
 .card { background: var(--white); border-radius: var(--radius-card); padding: var(--space-sm); box-shadow: 0 1px 2px var(--color-shadow); min-width: 0; }
 .card h3 { margin: 0 0 10px; font-size: 15.5px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -101,17 +150,18 @@ button, input, select { font: inherit; color: inherit; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 label.f { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
 label.f input, label.f select { font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; background: var(--white); min-width: 0; }
-label.f input[type="number"] { width: 82px; }
+label.f input[type="number"], label.f .sel { width: 82px; }
+label.f .sel select { width: 100%; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .chip { display: inline-block; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0 9px; font-size: 12px; margin: 1px 3px 1px 0; overflow-wrap: anywhere; }
 .chip > img { width: 1.1em; height: 1.1em; margin-inline-end: .25em; vertical-align: middle; object-fit: contain; }
-.chip.warn { background: var(--warn-bg); border-color: #f0c9a6; color: var(--warn-ink); }
-.chip.ok { background: #e3f3ea; border-color: #b9dfc9; color: var(--good); }
-.chip.gold { background: #fbf3cf; border-color: #ead77e; color: #6b5300; }
+.chip.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.chip.ok { background: var(--good-bg); border-color: var(--good-line); color: var(--good); }
+.chip.gold { background: var(--gold-bg); border-color: var(--gold-line); color: var(--gold-ink); }
 .conf { font-size: 11px; border-radius: 4px; padding: 0 5px; margin-left: 4px; white-space: nowrap; }
-.conf.高 { background: #e3f3ea; color: var(--good); }
-.conf.中 { background: #fbf3cf; color: #6b5300; }
+.conf.高 { background: var(--good-bg); color: var(--good); }
+.conf.中 { background: var(--gold-bg); color: var(--gold-ink); }
 .conf.低 { background: var(--warn-bg); color: var(--warn-ink); }
 
 /* team */
@@ -134,11 +184,11 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 
 /* rotation */
 .enemies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.foe { border: 2px solid #3f5a63; border-radius: 12px; background: var(--teal-pale); padding: 8px 10px; min-width: 0; display: grid; gap: 4px; }
+.foe { border: 2px solid var(--foe-line); border-radius: 12px; background: var(--teal-pale); padding: 8px 10px; min-width: 0; display: grid; gap: 4px; }
 .foe.ko { opacity: .55; }
 .foe .nm { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
 .foe .nm small { font-weight: 400; color: var(--teal-deep); font-size: 12px; margin-left: 4px; }
-.hpbar { height: 9px; border-radius: 6px; background: #c3d3d6; overflow: hidden; }
+.hpbar { height: 9px; border-radius: 6px; background: var(--track); overflow: hidden; }
 .hpbar i { display: block; height: 100%; background: var(--hp); }
 .hpbar i.low { background: var(--hp-low); }
 .hpbar i.red { background: var(--hp-red); }
@@ -151,7 +201,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .kpi span { font-size: 12px; color: var(--muted); }
 .steps { display: grid; gap: 6px; }
 .step { border: 1px solid var(--line); border-radius: 10px; background: var(--white); overflow: hidden; }
-.step.warn { border-color: #f0c9a6; }
+.step.warn { border-color: var(--warn-line); }
 .step.over { border-color: var(--bad); }
 .step .main { display: grid; grid-template-columns: 34px 54px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 8px; cursor: pointer; }
 .step .no { font-size: 12px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
@@ -173,19 +223,19 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .composer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .composer .col { display: grid; gap: 5px; align-content: start; min-width: 0; }
 .composer .col h4 { margin: 0; font-size: 13px; color: var(--teal-deep); }
-.mv { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1px 6px; border: 0; border-radius: 9px; padding: 6px 9px; cursor: pointer; text-align: left; box-shadow: 0 1px 2px rgba(34, 49, 58, .18); font-weight: 700; font-size: 13px; background: #e8eef0; color: #1f2326; min-width: 0; }
+.mv { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1px 6px; border: 0; border-radius: 9px; padding: 6px 9px; cursor: pointer; text-align: left; box-shadow: 0 1px 2px rgba(34, 49, 58, .18); font-weight: 700; font-size: 13px; background: var(--mv); color: var(--mv-ink); min-width: 0; }
 .mv span.n { min-width: 0; overflow-wrap: anywhere; }
 .mv small { font-weight: 400; font-size: 11px; opacity: .85; }
 .mv.no { opacity: .55; }
-.mv.sync { background: #f3d36b; }
-.mv.max { background: #e7a3b8; }
-.mv.trainer { background: #d9d2ef; }
+.mv.sync { background: var(--mv-sync); }
+.mv.max { background: var(--mv-max); }
+.mv.trainer { background: var(--mv-trainer); }
 .statebar { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; align-items: center; }
 .statebar b { font-variant-numeric: tabular-nums; }
 .gauge { display: inline-flex; gap: 2px; vertical-align: middle; }
-.gauge i { width: 12px; height: 10px; border-radius: 2px; background: #cdd9dc; }
+.gauge i { width: 12px; height: 10px; border-radius: 2px; background: var(--gauge-off); }
 .gauge i.on { background: #4f9fd6; }
-.gauge i.part { background: linear-gradient(90deg, #4f9fd6 var(--p), #cdd9dc var(--p)); }
+.gauge i.part { background: linear-gradient(90deg, #4f9fd6 var(--p), var(--gauge-off) var(--p)); }
 
 /* score */
 .scroll { overflow-x: auto; }
@@ -193,7 +243,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .tbl th, .tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .tbl th { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .tbl td.r, .tbl th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tbl tr.best td { background: #fbf3cf; }
+.tbl tr.best td { background: var(--gold-bg); }
 .tbl tr.cur td { background: var(--teal-pale); }
 .tbl tr:last-child td { border-bottom: 0; }
 
@@ -206,7 +256,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .notes a { color: var(--teal-deep); }
 
 /* play mode: [status bar] → [3 opponents] → [result banner / log] → [3 ally panels with move buttons] → [controls] */
-.stage { background: linear-gradient(180deg, #5d8188 0%, #476a71 100%); border-radius: 14px; padding: 12px; display: grid; gap: 10px; color: var(--white); }
+.stage { background: var(--stage); border-radius: 14px; padding: 12px; display: grid; gap: 10px; color: var(--on-band); }
 .hud { display: grid; grid-template-columns: auto auto auto auto auto auto minmax(0, 1fr); gap: 8px 18px; align-items: end; background: rgba(20, 38, 44, .35); border-radius: 10px; padding: 8px 12px; }
 .hud small { display: block; font-size: 11px; opacity: .8; letter-spacing: .04em; }
 .hud b { font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.2; }
@@ -216,9 +266,9 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .hud .gauge i.on { background: #7cc8ff; }
 .hud .gauge i.part { background: linear-gradient(90deg, #7cc8ff var(--p), rgba(255, 255, 255, .25) var(--p)); }
 .hud .fx { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
-.hud .fx .chip { background: rgba(255, 255, 255, .9); color: var(--ink); border-color: transparent; }
+.hud .fx .chip { background: rgb(var(--glass) / .9); color: var(--ink); border-color: transparent; }
 .foes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.foe2 { position: relative; border: 2px solid rgba(255, 255, 255, .35); border-radius: 12px; background: rgba(255, 255, 255, .94); color: var(--ink); padding: 8px 10px; min-width: 0; display: grid; gap: 4px; cursor: pointer; text-align: left; font: inherit; }
+.foe2 { position: relative; border: 2px solid rgba(255, 255, 255, .35); border-radius: 12px; background: rgb(var(--glass) / .94); color: var(--ink); padding: 8px 10px; min-width: 0; display: grid; gap: 4px; cursor: pointer; text-align: left; font: inherit; }
 .foe2[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-glow); }
 .foe2:disabled { opacity: .5; cursor: default; }
 .foe2 .nm { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
@@ -227,12 +277,12 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .foe2 .next { font-size: 11.5px; color: var(--teal-deep); }
 .blog.now .foeact { display: block; margin-top: 4px; font-size: 13px; color: var(--warn-ink); }
 .foe2 .tgt { position: absolute; top: -9px; right: 8px; background: var(--gold); color: #4d3d00; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0 8px; }
-.foe2 .pop { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-weight: 700; font-size: 17px; color: var(--bad); text-shadow: 0 1px 0 #fff, 0 0 6px #fff; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.foe2 .pop { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-weight: 700; font-size: 17px; color: var(--bad); text-shadow: 0 1px 0 rgb(var(--glass)), 0 0 6px rgb(var(--glass)); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) { .foe2 .pop { animation: popup 1.4s ease-out forwards; } }
 @keyframes popup { 0% { opacity: 0; transform: translate(-50%, 6px); } 15% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -18px); } }
 .banner { background: var(--white); color: var(--ink); border-radius: 10px; padding: 10px 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; border-left: 5px solid var(--gold); }
 .banner b { font-size: 16px; }
-.blog { background: rgba(255, 255, 255, .96); color: var(--ink); border-radius: 10px; padding: 8px 12px; font-size: 13px; display: grid; gap: 4px; }
+.blog { background: rgb(var(--glass) / .96); color: var(--ink); border-radius: 10px; padding: 8px 12px; font-size: 13px; display: grid; gap: 4px; }
 .blog.now { font-size: 14.5px; display: block; }
 .blog.now b { font-weight: 700; }
 .blog .old { color: var(--muted); font-size: 12.5px; display: grid; gap: 1px; }
@@ -240,7 +290,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .blog .fxlog > summary { padding: 0; font-size: 12.5px; color: var(--teal-deep); }
 .blog .fxlog[open] > summary { border: 0; margin-bottom: 4px; }
 .allies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.ally { background: rgba(255, 255, 255, .96); color: var(--ink); border-radius: 12px; padding: 8px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.ally { background: rgb(var(--glass) / .96); color: var(--ink); border-radius: 12px; padding: 8px; display: grid; gap: 6px; align-content: start; min-width: 0; }
 .ally h4 { margin: 0; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
 .ally h4 small { font-weight: 400; color: var(--muted); font-size: 11.5px; }
 .ally .st { font-size: 11.5px; color: var(--teal-deep); min-height: 1em; }
@@ -251,7 +301,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 .pick { display: grid; gap: 4px; background: var(--panel); border-radius: 8px; padding: 6px; font-size: 12.5px; }
 .pick .row button { flex: 1 1 auto; white-space: nowrap; }
 .ctrl { display: flex; gap: 8px; flex-wrap: wrap; }
-.ctrl .btn { background: rgba(255, 255, 255, .95); }
+.ctrl .btn { background: rgb(var(--glass) / .95); }
 @media (max-width: 760px) {
   .allies { grid-template-columns: minmax(0, 1fr); }
   .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -300,6 +350,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
       <div class="ticketrow">
         <span class="seg" id="tickets" role="group" aria-label="挑戰券"></span>
         <label class="check"><input type="checkbox" id="cheer">聲援</label>
+        <script>document.querySelector('.ticketrow').append(themeButton());</script>
       </div>
     </div>
     <div class="rules" id="rules"></div>
@@ -647,7 +698,7 @@ function renderRotation(P) {
       open ? stepDetail(s, st) : null);
     list.append(row);
   });
-  if (!SIM.steps.length) list.append(h('p', { class: 'note', style: 'color:var(--white)' }, '還沒有任何行動。從下面的按鈕依序加入招式。'));
+  if (!SIM.steps.length) list.append(h('p', { class: 'note' }, '還沒有任何行動。從下面的按鈕依序加入招式。'));
   P.append(h('div', { class: 'card soft' },
     h('h3', null, '出招順序', h('small', null, '點一列看傷害計算和當下狀態')),
     list,
@@ -853,7 +904,7 @@ function renderPlay(P) {
     h('button', { class: 'btn', type: 'button', disabled: !S.actions.length, onclick: () => { S.tab = 'rotation'; update(); } }, '看完整出招表'));
 
   P.append(h('div', { class: 'stage' }, hud, foes, banner, nowLine, blog, allies, ctrl));
-  P.append(h('p', { class: 'note', style: 'color:var(--white);margin:0' }, G.preview ? '預覽只估算對手的行動時間，未模擬對手招式效果。可在「排軸」查看每一步。' : '一次按一步：按下就出招，計量槽不夠時會先等到夠用；時間跟著你的行動前進。對手共用一條計量槽，計量槽夠付輪到的招式就出招，順序是中央→右→中央→左，招式照資料裡的順序輪流（遊戲實際怎麼選招沒有公開），降速度、麻痺、畏縮這些效果會影響你的計量槽和行動，但不模擬 HP 損失。有機率的效果預設當作沒發生（可在「設定與說明」改）。每一步都會記進「排軸」分頁。'));
+  P.append(h('p', { class: 'note', style: 'color:var(--on-band);margin:0' }, G.preview ? '預覽只估算對手的行動時間，未模擬對手招式效果。可在「排軸」查看每一步。' : '一次按一步：按下就出招，計量槽不夠時會先等到夠用；時間跟著你的行動前進。對手共用一條計量槽，計量槽夠付輪到的招式就出招，順序是中央→右→中央→左，招式照資料裡的順序輪流（遊戲實際怎麼選招沒有公開），降速度、麻痺、畏縮這些效果會影響你的計量槽和行動，但不模擬 HP 損失。有機率的效果預設當作沒發生（可在「設定與說明」改）。每一步都會記進「排軸」分頁。'));
 }
 
 // ───────────── 傷害試算 ─────────────

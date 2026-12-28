@@ -8,5 +8,5 @@ function siteNav(h, current) {
     const link = h('a', { href, 'data-fk': key, 'aria-current': key === current ? 'page' : null }, label);
     link.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`);
     return link;
-  }));
+  }), themeButton());
 }
