@@ -39,7 +39,7 @@ const faint = p => p.evaluate(() => {
       p.setDefaultTimeout(20000);
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
-      await p.route('https://**/*', route => route.abort());
+      await context.route('https://**/*', route => route.abort());
       const system = colorScheme => p.emulateMedia({ colorScheme });
       const button = p.locator('.theme-switch');
 
