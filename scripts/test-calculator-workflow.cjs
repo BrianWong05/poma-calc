@@ -625,6 +625,16 @@ const { pathToFileURL } = require('node:url');
           draw = real;
           return [y > 0, scrollY === y];
         }), [true, true]);
+        // 重新整理時，瀏覽器會回到上次看的位置：圖片還沒下載完也不能被拉回頂端
+        {
+          const slow = (route) => new Promise((done) => setTimeout(done, 1500)).then(() => route.continue()).catch(() => {});
+          await p.route('**/*.png', slow);
+          await p.reload({ waitUntil: 'domcontentloaded' });
+          await p.waitForFunction(() => scrollY > 0, null, { timeout: 1000 });
+          assert.equal(await p.evaluate(() => document.readyState), 'interactive');
+          await p.unroute('**/*.png', slow);
+          await p.waitForLoadState();
+        }
         // 打完數字、還沒重畫時，兩顆「復原」都已經能按
         assert.deepEqual(await p.evaluate(() => {
           S.open.ally = 0; editHistory().past.length = 0; render();
