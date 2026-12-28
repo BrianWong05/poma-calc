@@ -92,6 +92,7 @@ button, input, select { font: inherit; color: inherit; }
 .card h3 { margin: 0 0 10px; font-size: 15.5px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .card h3 small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
 .card.soft { background: var(--panel); }
+.save-note { margin: 12px 0 0; background: var(--warn-bg); color: var(--warn-ink); }
 .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
 .btn { border: 1px solid var(--teal); background: var(--white); color: var(--teal-deep); border-radius: var(--radius-pill); padding: 5px var(--space-xs); cursor: pointer; font-size: 13px; }
 .btn.primary { background: var(--teal); color: var(--color-accent-ink); }
@@ -306,6 +307,7 @@ details .inner { padding: 8px 10px; display: grid; gap: 6px; font-size: 13px; ma
 </div>
 
 <main class="wrap">
+  <p class="card save-note" id="saveNote" role="status" hidden>這個瀏覽器不讓這一頁存資料，這次的改動重新整理後會不見。</p>
   <div class="tabstrip" role="tablist" id="tabstrip">
     <button class="tab" role="tab" type="button" data-tab="play">操作</button>
     <button class="tab" role="tab" type="button" data-tab="team">隊伍</button>
@@ -394,7 +396,7 @@ S.team.forEach(t => { if (t && t.gearSyncPct == null) t.gearSyncPct = 0; if (t &
 if (!S.playSeen) { S.playSeen = true; S.tab = 'play'; if (S.isSample) S.actions = []; }
 S.pending = null;
 let JUST_ACTED = false;
-const save = () => { try { const { open, ...rest } = S; localStorage.setItem(KEY, JSON.stringify(rest)); } catch (e) { /* 忽略 */ } };
+const save = () => { try { const { open, ...rest } = S; localStorage.setItem(KEY, JSON.stringify(rest)); $('saveNote').hidden = true; } catch (e) { $('saveNote').hidden = false; } };
 
 const gymOf = () => gyms.forLeader(S.leader);
 const leaderOf = () => gymOf().leaders.find(l => l.key === S.leader);

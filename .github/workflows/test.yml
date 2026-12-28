@@ -1,0 +1,27 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # 瀏覽器測試會量文字寬度和換行：用 macOS，字型和 Chrome 才和開發時一樣。這個映像檔已經有 Node.js 24 和 Chrome
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unit tests
+        run: node --test test/*.test.js
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.66.1
+      - name: Browser tests
+        run: |
+          failed=0
+          for script in scripts/test-*.cjs; do
+            echo "::group::$script"
+            node "$script" || { echo "::error::$script failed"; failed=1; }
+            echo "::endgroup::"
+          done
+          exit $failed
