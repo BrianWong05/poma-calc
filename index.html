@@ -3421,21 +3421,23 @@ function optimizer(R) {
   const status = h('p', { class: 'note', role: 'status' });
   const picker = h('select', { class: 'inp', 'aria-label': '分析拍組', onchange: () => { optimizerSlot = Number(picker.value); reset(); } },
     slots.map(i => h('option', { value: i, selected: i === optimizerSlot }, SLOT_ZH[i] + '・' + PAIRS[S.team[i].pairId].name)));
-  // 分析目標：打得到人的招式各一項，同一招用幾次就加幾次
+  // 分析目標：有傷害的招式各一項，同一招用幾次就加幾次
   const aimed = new Map();
   for (const s of R.steps) {
-    if (s.foe || s.action.paused || !(s.opt?.attack || Object.keys(s.hits).length)) continue;
+    if (s.foe || s.action.paused || !(s.opt?.attack || Object.keys(s.hits).length || s.extra?.length)) continue;
     const key = `move:${s.action.slot}:${s.opt.key}`, move = aimed.get(key) || { name: s.opt.name, slot: s.action.slot, n: 0 };
-    aimed.set(key, { ...move, n: move.n + 1 });
+    aimed.set(key, { ...move, n: move.n + (s.charging || s.protecting ? 0 : 1) });
   }
   const canClear = Object.values(R.foes).some(f => f.present && Number.isFinite(f.maxHp));   // 傷害挑戰、激鬥訓練的對手打不倒
   const goals = [['dealt', '實際扣血（道館對戰）'], ['raw', '溢出前傷害（測試輸出上限）'], ...(canClear ? [['fewest', '最少行動擊倒（攻略關卡）'], ['chance', '擊倒成功率（評估穩定性）']] : [])];
-  if (!aimed.has(optimizerGoal) && !goals.some(([k]) => k === optimizerGoal)) optimizerGoal = 'dealt';
-  const option = ([k, text]) => h('option', { value: k, selected: k === optimizerGoal }, text);
-  const target = h('select', { class: 'inp', 'aria-label': '分析目標', onchange: () => { optimizerGoal = target.value; reset(); } }, goals.map(option),
+  // 選的那一招不在了（刪掉、停用、換模式）就先比實際扣血；復原之後選的還在
+  let goal = aimed.has(optimizerGoal) || goals.some(([k]) => k === optimizerGoal) ? optimizerGoal : 'dealt';
+  const option = ([k, text]) => h('option', { value: k, selected: k === goal }, text);
+  const target = h('select', { class: 'inp', 'aria-label': '分析目標', onchange: () => { goal = optimizerGoal = target.value; reset(); } }, goals.map(option),
     aimed.size > 0 && h('optgroup', { label: '指定招式傷害（測試核拍配置）' }, [...aimed].map(([k, m]) =>
       option([k, `${PAIRS[S.team[m.slot].pairId].name}・${m.name}${m.n > 1 ? `（用 ${m.n} 次）` : ''}`]))));
   const goalNote = h('p', { class: 'note' });
+  const stuck = R.steps.flatMap((s, i) => s.unusable ? [i + 1] : []);
   const stop = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => { stopped = true; } }, '停止搜尋');
   const modes = [['best','最佳石盤'], ['grid','石盤收益'], ['equipment','裝備推薦'], ['lucky','幸運技能'], ['training','培養收益'], ['orders','最佳排軸']];
   // 剛打完數字、還沒重畫：先重畫再算一次，結果才不會照舊的數字算，也不會跟著舊的畫面一起消失
@@ -3461,27 +3463,27 @@ function optimizer(R) {
     output.replaceChildren();
     status.textContent = `選擇項目，以${goalName()}比較。套用後可復原。`;
     goalNote.textContent = {
-      dealt: O.clearedAt(R) < 0 ? '' : '對手已經全部倒下，扣血不會再增加。要繼續比較，把分析目標改成「溢出前傷害」。',
+      dealt: !canClear || O.clearedAt(R) < 0 ? '' : '對手已經全部倒下，扣血不會再增加。要繼續比較，把分析目標改成「溢出前傷害」。',
       raw: '包含溢出的傷害。假設對手不會倒下，每一筆行動都打得到，所以可能比行動清單上的總和多。',
-      fewest: '只算我方行動，停用的不算。筆數一樣時，溢出前傷害多的排前面。照目前勾的要害、命中和傷害亂數計算。',
-      chance: '每個配置把整串行動模擬 100 次，看幾次能打倒全部對手。傷害亂數、要害、命中和機率效果都照機率抽，不看上面勾的「擊中要害」和「沒命中」。差幾 % 可能只是運氣。',
-    }[optimizerGoal] ?? '這一招用幾次就加幾次，包含追加傷害和溢出的傷害。假設對手不會倒下。';
+      fewest: '只算我方行動，停用的和退場的不算。筆數一樣時，溢出前傷害多的排前面。照目前勾的要害、命中和傷害亂數計算。',
+      chance: '每個配置模擬整串行動 100 次，看幾次能打倒全部對手。傷害亂數、要害、命中和機率效果都照機率抽，不看我方行動勾的「擊中要害」和「沒命中」。對手倒下前有行動還放不出來（例如拍組倒數沒結束），也算失敗。差幾 % 可能只是運氣。'
+        + (stuck.length ? `目前第 ${stuck.join('、')} 筆還放不出來，要先調整。` : ''),
+    }[goal] ?? '這一招用幾次就加幾次，包含追加傷害和溢出的傷害。假設對手不會倒下。';
     goalNote.hidden = !goalNote.textContent;
   }
   function goalName() {
-    return { dealt: '總傷害', raw: '溢出前傷害', fewest: '擊倒全部對手的行動數', chance: '擊倒成功率' }[optimizerGoal] || `「${aimed.get(optimizerGoal).name}」的傷害`;
+    return { dealt: '總傷害', raw: '溢出前傷害', fewest: '擊倒全部對手的行動數', chance: '擊倒成功率' }[goal] || `「${aimed.get(goal).name}」的傷害`;
   }
-  const accepted = new Set(R.steps.filter(s => s.unusable).map(s => s.action));   // 目前就放不出來的行動：注意事項寫過了，照樣算
-  const measure = (d, result, trials) => O.measure(optimizerGoal, result, options => runPlan(d, options), trials, accepted);
-  const goalText = m => optimizerGoal === 'fewest' ? (m.value == null ? '沒有打倒全部對手' : `${m.value} 筆行動打倒全部對手`)
-    : goalName() + ' ' + (optimizerGoal === 'chance' ? Math.round(m.value * 100) + '%' : fmt(m.value));
+  const measure = (d, result, trials) => O.measure(goal, result, options => runPlan(d, options), trials);
+  const goalText = m => goal === 'fewest' ? (m.value == null ? '沒有打倒全部對手' : `${m.value} 筆行動打倒全部對手`)
+    : goalName() + ' ' + (goal === 'chance' ? Math.round(m.value * 100) + '%' : fmt(m.value));
   // 和目前（now）差多少。筆數或成功率一樣時，寫決定先後的傷害差多少
   function goalDiff(m, now, word = '差值') {
-    const delta = m.value - now.value, change = m.side - now.side, side = name => `${name} ${signed(change)}`;
-    if (optimizerGoal === 'chance') return delta ? `${word} ${signed(delta * 100)} 個百分點` : '和目前相同' + (change ? '，' + side('平均扣血') : '');
-    if (optimizerGoal !== 'fewest') return `${word} ${signed(delta)}` + (now.value ? `（${delta > 0 ? '+' : ''}${pct(delta / now.value)}）` : '');
-    if (m.value == null) return now.value == null ? side('扣血') : '目前的配置打得倒';
-    return now.value == null ? '目前的配置打不倒' : delta ? `比目前${delta < 0 ? '少' : '多'} ${Math.abs(delta)} 筆` : '和目前一樣' + (change ? '，' + side('溢出前傷害') : '');
+    const delta = m.value - now.value, dealt = m.dealt - now.dealt, raw = m.raw - now.raw;
+    if (goal === 'chance') return delta ? `${word} ${signed(delta * 100)} 個百分點` : '和目前相同' + (dealt ? '，平均扣血 ' + signed(dealt) : raw ? '，溢出前傷害 ' + signed(raw) : '');
+    if (goal !== 'fewest') return `${word} ${signed(delta)}` + (now.value ? `（${delta > 0 ? '+' : ''}${pct(delta / now.value)}）` : '');
+    if (m.value == null) return now.value == null ? '扣血 ' + signed(dealt) : '目前的配置打得倒';
+    return now.value == null ? '目前的配置打不倒' : delta ? `比目前${delta < 0 ? '少' : '多'} ${Math.abs(delta)} 筆` : '和目前一樣' + (raw ? '，溢出前傷害 ' + signed(raw) : '');
   }
   reset();
   const signed = n => (n > 0 ? '+' : '') + fmt(n);
@@ -3504,11 +3506,11 @@ function optimizer(R) {
         last = performance.now();
       }
       const d = planOf(step.value.grid), result = runPlan(d);
-      // 成功率要試算的石盤多，找的時候每個只模擬 20 次（實測和 40 次找到的一樣），最後列出來的再照 100 次算
+      // 成功率要試算的石盤多，找的時候每個只模擬 20 次，最後列出來的再照 100 次算
       step = steps.next(measure(d, result, 20).score - broken(result).length * 1e9);
     }
     stop.hidden = true;
-    status.textContent = (rolling() && optimizerGoal !== 'chance' ? '目前用擲骰計算，這是照這一次擲出的結果找的，重擲後不一定最好。' : '') + `先避開會讓招式放不出來的石盤，再比${goalName()}；` + '計量槽、回復、防禦這類格子可能被換掉，要留的先選好，再勾上面的「保留」。只選連得到中心、招式等級足夠的格子，不超過能量預算 ' + budget + ' 點。已試算 ' + count + ' 組。';
+    status.textContent = (rolling() && goal !== 'chance' ? '目前用擲骰計算，這是照這一次擲出的結果找的，重擲後不一定最好。' : '') + `先避開會讓招式放不出來的石盤，再比${goalName()}；` + '計量槽、回復、防禦這類格子可能被換掉，要留的先選好，再勾上面的「保留」。只選連得到中心、招式等級足夠的格子，不超過能量預算 ' + budget + ' 點。已試算 ' + count + ' 組。';
     const grid = step.value, cells = ids => pair.grid.filter(c => ids.includes(c.cell));
     const bad = [faults.over && `超出 ${faults.over} 點能量`, faults.apart && `${faults.apart} 格沒有連到中心`, faults.locked && `${faults.locked} 格的招式等級不夠`].filter(Boolean).join('、');
     output.append(h('div', { class: 'opt-best' },
@@ -3517,7 +3519,7 @@ function optimizer(R) {
     function found() {
       const added = cells(grid.filter(c => !slot.grid.includes(c))), removed = cells(slot.grid.filter(c => !grid.includes(c)));
       const d = planOf(grid), result = runPlan(d), m = measure(d, result), now = measure(S, R), problems = broken(result);
-      if (!result.total) return h('p', { class: 'note' }, '目前的行動沒有造成傷害，沒有東西可以比較。');
+      if (!m.dealt) return h('p', { class: 'note' }, '目前的行動沒有造成傷害，沒有東西可以比較。');
       // 目前的石盤合規則時，只推薦真的比較好的：成功率少模擬幾次時看起來比較好，仔細算不一定
       if (!added.length && !removed.length || !bad && m.score <= now.score) return h('strong', null, keepGrid && slot.grid.length ? '保留目前的格子，加不出更好的結果。' : '找不到更好的石盤，目前的就是最好的。');
       const used = cells(grid).reduce((sum, c) => sum + (c.energy || 0), 0);
@@ -3525,7 +3527,7 @@ function optimizer(R) {
       const chips = (label, list) => list.length > 0 && h('div', null, h('small', null, `${label} ${list.length} 格`), h('div', { class: 'chips' },
         [...new Set(list.map(c => c.name))].map(name => h('span', { class: 'chip' }, name + (n => n > 1 ? ' ×' + n : '')(list.filter(c => c.name === name).length)))));
       return [h('div', { class: 'opt-row' }, h('div', null, h('strong', null, goalText(m)),
-          h('p', { class: 'note' }, goalDiff(m, now, '比目前') + (optimizerGoal === 'dealt' && m.value === now.value && m.side > now.side ? '，扣血已經到頂；溢出傷害多 ' + fmt(m.side - now.side) : '')),
+          h('p', { class: 'note' }, goalDiff(m, now, '比目前') + (goal === 'dealt' && m.value === now.value && m.raw > now.raw ? '，扣血已經到頂；溢出傷害多 ' + fmt(m.raw - now.raw) : '')),
           h('small', null, `能量 ${used}/${budget}・${grid.length} 格`)),
         h('button', { type: 'button', class: 'btn is-main', onclick: () => retyped('best') || undoable('acts', '已套用最佳石盤。', () => { slot.grid = grid; }) }, '套用')),
         problems.length > 0 && h('p', { class: 'notice is-warn' }, '套用後會多出的問題：' + problems.join('、')),
@@ -3583,7 +3585,7 @@ function optimizer(R) {
         h('p', { class: 'note' }, order ? '沒有可比較的其他排軸，請確認我方行動筆數及出招條件。' : '沒有可比較的項目。'));
       return;
     }
-    const damage = optimizerGoal !== 'fewest' && optimizerGoal !== 'chance';   // 筆數和成功率不能分攤到每一格、每點能量
+    const damage = goal !== 'fewest' && goal !== 'chance';   // 筆數和成功率不能分攤到每一格、每點能量
     const best = rows[0].m;
     output.append(h('strong', null, '目前' + goalText(now)),
       h('p', { class: 'note' }, (damage ? best.value > now.value : best.score > now.score) ? '試算過最好的：' + goalDiff(best, now, '比目前') : '試算過的配置都沒有比目前好。'),

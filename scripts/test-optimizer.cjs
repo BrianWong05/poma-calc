@@ -157,23 +157,56 @@ const { pathToFileURL } = require('node:url');
         assert.equal(await goal.inputValue(), kind);
         await click('↶ 復原');
       }
+      // 對手提早倒下，後面的行動也照樣算
+      await p.evaluate(() => { S.round = 1; render(); });
+      await goal.selectOption('raw');
+      await run('石盤收益');
+      assert.match(await result.innerText(), /^目前溢出前傷害 16,865,534/);
+      await p.evaluate(() => { S.round = 3; render(); });
       await goal.selectOption('fewest');
       assert.match(await findBest(), /12 筆行動打倒全部對手\s+和目前一樣，溢出前傷害 \+[\d,]+/);
-      // 取消 6★EX 之後拍組招式放不出來：照樣打得倒，但不算成功
+      // 取消 6★EX 之後拍組招式放不出來：照樣打得倒，但不算成功；套用之後一樣是 0%，也說明是哪一筆
       await goal.selectOption('chance');
       await run('培養收益');
       assert.match(await result.innerText(), /^目前擊倒成功率 100%/);
       assert.match(await box.locator('.opt-row', { hasText: '取消 6★EX' }).innerText(), /擊倒成功率 0%・差值 -100 個百分點[^]*拍組倒數/);
+      assert.doesNotMatch(await box.innerText(), /筆還放不出來/);
+      await box.locator('.opt-row', { hasText: '取消 6★EX' }).getByText('套用').click();
+      assert.match(await box.innerText(), /目前第 11 筆還放不出來/);
+      await run('培養收益');
+      assert.match(await result.innerText(), /^目前擊倒成功率 0%/);
+      await click('↶ 復原');
+      // 每次都贏的石盤不只一個時，要選傷害留最多的
+      await p.evaluate(() => { S.team[1].grid = []; render(); });
+      assert.match(await findBest(), /^擊倒成功率 100%/);
+      await box.locator('.opt-best').getByText('套用').click();
+      const spare = await measured('raw');
+      await p.evaluate(() => { S.team[1].grid = []; render(); });
+      await goal.selectOption('raw');
       await findBest();
+      await box.locator('.opt-best').getByText('套用').click();
+      assert.ok(spare > .99 * await measured('raw'));
+      // 模擬 20 次看起來比較好，照 100 次算沒有比較好：不推薦
+      await goal.selectOption('chance');
+      await p.evaluate(() => {
+        const O = CalculatorOptimizer, real = window.realMeasure = O.measure;
+        O.measure = (kind, R, rerun, trials) => ({ ...real(kind, R, rerun, 1), score: trials ? -R.units[1].slot.grid.length : 0 });
+      });
+      assert.match(await findBest(), /^找不到更好的石盤/);
+      await p.evaluate(() => { CalculatorOptimizer.measure = window.realMeasure; });
       // 那一招不在行動裡了，或對手打不倒：回到實際扣血
       await goal.selectOption('move:1:m6244');
-      await p.evaluate(() => { S.actions = S.actions.filter(a => a.key !== 'm6244'); render(); });
+      await p.evaluate(() => { window.kept = S.actions; S.actions = S.actions.filter(a => a.key !== 'm6244'); render(); });
       assert.equal(await goal.inputValue(), 'dealt');
+      await p.evaluate(() => { S.actions = window.kept; render(); });
+      assert.equal(await goal.inputValue(), 'move:1:m6244');
       await goal.selectOption('chance');
       await p.evaluate(() => { S.mode = 'challenge'; render(); });
       assert.equal(await goal.inputValue(), 'dealt');
       assert.deepEqual(await goal.locator('> option').allInnerTexts(), ['實際扣血（道館對戰）', '溢出前傷害（測試輸出上限）']);
       await p.evaluate(() => { undoable('top', '', () => swapAll(shape(EXAMPLE))); render(); });
+      assert.equal(await goal.inputValue(), 'chance');
+      await goal.selectOption('dealt');
 
       // 石盤收益：加入的每一列都接得到中心、不超過預算
       await p.evaluate(() => { S.round = 7; S.team[1].grid = []; render(); });

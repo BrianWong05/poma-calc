@@ -466,7 +466,7 @@
     };
     const readHits = res => Object.fromEntries(res.hits.map(hh => [hh.pos, readHit(hh)]));
     // 被動的追加傷害（破滅之願等）：同一隻可能也被招式打到，另外列
-    const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name, slot: hh.slot }));
+    const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name, slot: hh.slot, moveId: hh.moveId }));
     for (const [i, a] of (ctx.actions || []).entries()) {
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選

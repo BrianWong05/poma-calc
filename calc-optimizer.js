@@ -136,43 +136,47 @@ const CalculatorOptimizer = (() => {
   }
 
   // ── What the searches compare ──
-  const fullDamage = steps => steps.reduce((sum, s) => sum + [...Object.values(s.hits), ...(s.extra || [])].reduce((n, hit) => n + hit.dealt + hit.overkill, 0), 0);
+  const sum = hits => hits.reduce((n, hit) => n + hit.dealt + hit.overkill, 0);
+  const fullDamage = steps => steps.reduce((n, s) => n + sum([...Object.values(s.hits), ...(s.extra || [])]), 0);
+  // One move of one pair. A counter is dealt in the foe's step.
+  const moveDamage = (steps, slot, key) => steps.reduce((n, s) => n + (s.foe ? sum((s.extra || []).filter(x => x.slot === slot && 'm' + x.moveId === key))
+    : !s.action.paused && s.action.slot === slot && s.opt?.key === key ? fullDamage([s]) : 0), 0);
   // The step that leaves no foe standing, or -1.
   const clearedAt = R => R.steps.findIndex(s => Object.values(s.after.enemies).every(e => !(e.hp > 0)));
-  const byMove = (slot, key) => s => !s.foe && !s.action.paused && s.action.slot === Number(slot) && s.opt?.key === key;
   const TRIALS = 100;
 
-  // The worth of a plan for a goal: 'dealt', 'raw' (before overflow), 'move:slot:key', 'fewest' (actions until every foe
+  // The worth of a plan for a goal: 'dealt', 'raw' (before overflow), 'move:slot:key', 'fewest' (moves until every foe
   // is down) or 'chance' (that every foe goes down). R is the plan's normal run; rerun(options) runs it again in another way.
-  // `value` is the number to show, `score` ranks plans, `side` is the damage that decides between equal values.
+  // `value` is the number to show, null when the foes do not all go down; `score` ranks plans, by `dealt` and `raw` where values are equal.
   // Scores stay far below 1e9, so a caller can take 1e9 off for a plan that must not win.
-  // `accepted` holds the actions the user already sees a warning for: their being unusable does not fail a trial.
-  function measure(goal, R, rerun, trials = TRIALS, accepted = new Set()) {
-    const [kind, slot, key] = goal.split(':'), full = fullDamage(R.steps);
-    if (kind === 'raw' || kind === 'move') {
-      // A stronger team knocks the foes out earlier, which leaves later moves without a target. Here no foe goes down.
-      const { steps } = Object.values(R.foes).some(f => f.present && !f.hp) ? rerun({ standing: true }) : R;
-      const side = fullDamage(steps), value = kind === 'raw' ? side : fullDamage(steps.filter(byMove(slot, key)));
-      return { value, side, score: value + side / 1e6 };
+  function measure(goal, R, rerun, trials = TRIALS) {
+    const [kind, slot, key] = goal.split(':'), dealt = R.total;
+    if (kind === 'dealt') {
+      const raw = fullDamage(R.steps);
+      return { value: dealt, dealt, raw, score: dealt + (raw - dealt) / 1e6 };
     }
+    // A stronger team knocks the foes out earlier, which leaves later moves without a target. Here no foe goes down.
+    const { steps } = Object.values(R.foes).some(f => f.present && !f.hp) ? rerun({ standing: true }) : R, raw = fullDamage(steps);
     if (kind === 'fewest') {
       const at = clearedAt(R);
-      if (at < 0) return { value: null, side: R.total, score: R.total / 1e6 };
-      const value = R.steps.slice(0, at + 1).filter(s => !s.foe && !s.action.paused && s.opt?.key !== 'faint').length;
-      return { value, side: full, score: 1e7 - value * 1e4 + full / 1e6 };
+      if (at < 0) return { value: null, dealt, raw, score: dealt / 1e6 };
+      const value = R.steps.slice(0, at + 1).filter(s => !s.foe && !s.action.paused && s.opt && s.opt.key !== 'faint').length;
+      return { value, dealt, raw, score: 1e7 - value * 1e4 + raw / 1e6 };
     }
     if (kind === 'chance') {
-      let wins = 0, dealt = 0;
+      let wins = 0, all = 0;
       // The same seeds for every plan, so plans differ by their settings and not by luck
       for (let trial = 1; trial <= trials; trial++) {
         const T = rerun({ trial }), at = clearedAt(T);
         // a move that cannot be used yet (e.g. the sync countdown did not drop) would not have been made
-        if (at >= 0 && !T.steps.slice(0, at + 1).some(s => s.unusable && !accepted.has(s.action))) wins++;
-        dealt += T.total;
+        if (at >= 0 && !T.steps.slice(0, at + 1).some(s => s.unusable)) wins++;
+        all += T.total;
       }
-      return { value: wins / trials, side: dealt / trials, score: wins / trials * 1e6 + dealt / trials / 1e6 };
+      // Once every trial is won, the damage dealt is the foes' HP for every plan and only `raw` shows the margin
+      return { value: wins / trials, dealt: all / trials, raw, score: wins / trials * 1e8 + all / trials / 100 + raw / 1e6 };
     }
-    return { value: R.total, side: full, score: R.total + (full - R.total) / 1e6 };
+    const value = kind === 'raw' ? raw : moveDamage(steps, Number(slot), key);
+    return { value, dealt, raw, score: value + raw / 1e6 };
   }
 
   function* training(slot, pair) {
