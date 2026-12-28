@@ -124,6 +124,7 @@ button, input, select { font: inherit; color: inherit; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--teal); color: var(--white); }
 .seg button:disabled { color: #9fb0b6; cursor: not-allowed; }
+:root[data-theme="dark"] .seg button[aria-pressed="true"]:disabled { color: var(--white); opacity: .6; }
 .rules { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .rule-chip { background: var(--rule-bg); color: var(--rule-ink); border-left: 4px solid var(--rule-bar); border-radius: 6px; padding: 2px 10px; font-size: 12.5px; }
 .ticketrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; }
@@ -697,7 +698,7 @@ function renderRotation(P) {
       open ? stepDetail(s, st) : null);
     list.append(row);
   });
-  if (!SIM.steps.length) list.append(h('p', { class: 'note', style: 'color:var(--on-band)' }, '還沒有任何行動。從下面的按鈕依序加入招式。'));
+  if (!SIM.steps.length) list.append(h('p', { class: 'note' }, '還沒有任何行動。從下面的按鈕依序加入招式。'));
   P.append(h('div', { class: 'card soft' },
     h('h3', null, '出招順序', h('small', null, '點一列看傷害計算和當下狀態')),
     list,

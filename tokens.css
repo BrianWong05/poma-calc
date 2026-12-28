@@ -173,7 +173,7 @@
   font: 600 var(--text-md) var(--font-body);
   text-decoration: none;
 }
-.site-nav svg { width: 1.2em; height: 1.2em; }
+.site-nav a svg { width: 1.2em; height: 1.2em; }
 .site-nav a:hover { background: var(--color-fill); color: var(--color-ink); }
 .site-nav a[aria-current] { background: var(--color-accent); color: var(--color-accent-ink); }
 .site-nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -183,7 +183,7 @@
   .site-nav a { padding-inline: 0; gap: var(--space-3xs); font-size: var(--text-sm); }
 }
 @media (max-width: 22rem) {
-  .site-nav svg { display: none; }
+  .site-nav a svg { display: none; }
 }
 
 :root[data-theme="dark"] {
@@ -204,6 +204,8 @@
 :root[data-theme="dark"] dialog::backdrop { background: rgb(0 0 0 / .6); }
 .theme-switch {
   flex: none;
+  display: grid;
+  place-items: center;
   width: var(--ctl-h);
   min-height: var(--ctl-h);
   padding: 0;
@@ -212,6 +214,5 @@
   background: var(--color-fill);
   color: var(--color-ink);
   cursor: pointer;
-  font: 1.35rem/1 system-ui;
 }
 .theme-switch:focus-visible { outline: 2px solid var(--color-focus); }
