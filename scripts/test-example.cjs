@@ -17,7 +17,7 @@ const { pathToFileURL } = require('node:url');
       const example = p.locator('[data-fk="example"]'), reset = p.locator('[data-fk="reset"]'), notice = p.locator('.notice', { hasText: '已載入範例隊伍' });
       const first = await p.evaluate(() => pack());
       await example.click();
-      // 三組都有行動，每一筆都能用、沒有警告，攻擊都有傷害；石盤和中心連著，沒有超過能量上限
+      // 三組都有行動，每一筆都能用、沒有警告，攻擊都有傷害；石盤和中心連著，沒有超過能量上限；幸運技能是那一組能用的
       assert.deepEqual(await p.evaluate(() => {
         const R = runPlan(S);
         return {
@@ -26,10 +26,10 @@ const { pathToFileURL } = require('node:url');
           grids: S.team.map(t => {
             const cells = PAIRS[t.pairId].grid.filter(c => t.grid.includes(c.cell)), linked = [{ x: 0, z: 0 }];
             for (const at of linked) linked.push(...cells.filter(c => !linked.includes(c) && Math.max(Math.abs(c.x - at.x), Math.abs(c.z - at.z), Math.abs(c.x + c.z - at.x - at.z)) === 1));
-            return [linked.length === cells.length + 1, cells.reduce((sum, c) => sum + c.energy, 0) <= gridBudget(t)];
+            return [linked.length === cells.length + 1, cells.reduce((sum, c) => sum + c.energy, 0) <= gridBudget(t), !!luckyName(t, PAIRS[t.pairId])];
           }),
         };
-      }), { slots: [0, 1, 2], problems: [], grids: Array(3).fill([true, true]) });
+      }), { slots: [0, 1, 2], problems: [], grids: Array(3).fill([true, true, true]) });
       assert.ok(await p.locator('.act').first().isVisible());   // 手機直接切到行動計算
       assert.equal(await example.count(), 0);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
@@ -42,13 +42,36 @@ const { pathToFileURL } = require('node:url');
       await example.click();
       await reset.click();
       assert.deepEqual(await p.evaluate(() => S.bench), {});
+      assert.doesNotMatch(await p.locator('.notice', { hasText: '已全部重設' }).innerText(), /培養仍保留/);
       assert.equal(await example.count(), 1);
+      // 單獨移除範例的一組會說「培養仍保留」：選回來還在，重新整理也停在行動計算
+      await example.click();
+      await p.reload();
+      assert.ok(await p.locator('.act').first().isVisible());
+      assert.ok(await p.evaluate(() => {
+        const grid = S.team[1].grid.length;
+        setPair(1, '');
+        setPair(1, '10250800000');
+        render();
+        return grid > 0 && S.team[1].grid.length === grid;
+      }));
+      await reset.click();
+      assert.deepEqual(await p.evaluate(() => S.bench), {});
       // 範例的培養改過就是自己的，會留著；有自己的培養時不再給範例，才不會換掉它
       await example.click();
       await p.evaluate(() => { S.team[1].potential = 1; render(); });
       await reset.click();
       assert.deepEqual(await p.evaluate(() => Object.keys(S.bench)), ['10250800000']);
       assert.equal(await example.count(), 0);
+      // 第一次打開就帶著模擬器裡調過的隊伍：也不給範例
+      for (const gearPct of [0, 17]) {
+        await p.evaluate(gearPct => {
+          localStorage.clear();
+          localStorage.setItem(SIM_KEY, JSON.stringify({ leader: 'brock', round: 7, team: [null, { ...blankSlot('10250800000'), gearPct }, null] }));
+        }, gearPct);
+        await p.reload();
+        assert.deepEqual([await p.evaluate(() => S.team[1].gearPct), await example.count()], [gearPct, gearPct ? 0 : 1]);
+      }
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px example passed');
