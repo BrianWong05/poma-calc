@@ -58,3 +58,5 @@ python3 -m http.server 8000
 ```sh
 node --test test/*.test.js
 ```
+
+每次 push，[GitHub Actions](.github/workflows/test.yml) 都會執行這些測試，以及 `scripts/test-*.cjs` 的瀏覽器測試。
