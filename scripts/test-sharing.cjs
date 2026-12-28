@@ -159,6 +159,17 @@ const server = http.createServer((req, res) => {
       assert.equal(await q.evaluate(() => pack()), own);
       assert.equal(await q.evaluate(() => location.hash), '');
 
+      // My own A/B comparison does not name the total of someone else's calculation.
+      await toActs(q);
+      await click(q, 'A/B 比較');
+      assert.match(await q.locator('.tally-sum').innerText(), /^方案 B 總傷害/);
+      await q.goto(viewUrl);
+      await banner.waitFor();
+      assert.match(await q.locator('.tally-sum').innerText(), /^總傷害/);
+      await click(q, '關閉');
+      assert.match(await q.locator('.tally-sum').innerText(), /^方案 B 總傷害/);
+      await q.evaluate(() => setComparison(null));
+
       // View link → load into my calculation, then undo back to my own.
       await q.goto(viewUrl);
       await click(q, '載入到我的計算');

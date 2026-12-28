@@ -385,6 +385,8 @@ const { pathToFileURL } = require('node:url');
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
         await toggle.click();
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        // 重畫當下就收合，不等 ResizeObserver：捲到新卡片之後，上面的高度不能再變
+        assert.equal(await p.evaluate(() => { render(); return app.querySelectorAll('.stage-summary.is-long').length; }), 2);
         assert.equal(await p.evaluate(() => pack()), before);
         if (!phone) {
           // 同一筆行動換欄寬，兩行內直接列出，縮窄後再收合。
@@ -615,6 +617,15 @@ const { pathToFileURL } = require('node:url');
         assert.ok((await box(p.locator('.act').last())).top >= (await box(tabs)).bottom);
         await undo.click();
         await count(3);
+        // 打完數字、還沒重畫時，兩顆「復原」都已經能按
+        assert.deepEqual(await p.evaluate(() => {
+          S.open.ally = 0; editHistory().past.length = 0; render();
+          const off = () => [...app.querySelectorAll('[data-fk^="history:undo"]')].map((b) => b.disabled);
+          const before = off(), n = app.querySelector('input[type="number"][data-fk="ally:0:hp"]');
+          n.value = 50; n.dispatchEvent(new Event('change', { bubbles: true }));
+          return [before, off()];
+        }), [[true, true], [false, false]]);
+        await undo.click();
         await p.setViewportSize({ width, height: 900 });
         await click('A/B 比較');
         assert.match(await p.locator('.tally-sum').innerText(), /^方案 B 總傷害/);

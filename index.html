@@ -3557,7 +3557,7 @@ function tally(R) {
         h('div', { class: 'tf-r' }, h('span', { class: 'tf-mon' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`,
           h('span', { class: 'tf-hp' }, '剩餘 HP ' + fmt(f.hp))));
     })),
-    h('div', { class: 'tally-sum' }, h('span', null, comparison ? `方案 ${editingPlan()} 總傷害 ` : '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
+    h('div', { class: 'tally-sum' }, h('span', null, comparison && view?.own == null ? `方案 ${editingPlan()} 總傷害 ` : '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
 }
 
 // 機率和隨機效果：計算頁只給三種組合，引擎的「有機率的追加效果」和「隨機抽選的效果」一起切
@@ -3935,7 +3935,7 @@ function draw(failed) {
   app.replaceChildren(h('div', { class: 'page' }, header, tabs,
     h('div', { class: 'calc-layout' }, settings,
       h('div', { class: 'action-column', tabindex: '-1' }, actions, dock))));
-  foldStages(app.querySelectorAll('.stage-list'));   // 馬上收合：等 ResizeObserver 的話，revealAction 捲好之後卡片還會移動（Safari 不會自己補回來）
+  foldStages(app.querySelectorAll('.stage-list'));   // 馬上收合：等 ResizeObserver 的話，revealAction 捲好之後卡片還會移動（不是每個瀏覽器都會自己補回來）
   settings.scrollTop = settingsScroll;
   for (const w of app.querySelectorAll('.hexwrap')) {
     const core = w.querySelector('.is-core');
