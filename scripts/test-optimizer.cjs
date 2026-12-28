@@ -180,7 +180,13 @@ const { pathToFileURL } = require('node:url');
       await box.locator('.opt-row', { hasText: '取消 6★EX' }).getByText('套用').click();
       assert.match(await box.innerText(), /目前第 11 筆還放不出來/);
       await run('培養收益');
-      assert.match(await result.innerText(), /^目前有行動還放不出來，不算擊倒\s+試算過最好的：目前的配置有行動放不出來/);
+      assert.match(await result.innerText(), /^目前有行動還放不出來，不算擊倒\s+試算過最好的：\d+ 筆行動打倒全部對手/);
+      // 讓拍組招式放得出來的格子排第一；都放不出來、扣血也一樣的，照溢出前傷害排，並寫出差多少
+      await run('石盤收益');
+      const tied = await box.locator('.opt-row').allInnerTexts();
+      assert.match(tied[0], /計數加速1\s+12 筆行動打倒全部對手・目前的配置有行動放不出來/);
+      const spares = tied.flatMap(t => t.match(/扣血一樣，溢出前傷害 ([+-][\d,]+)/)?.[1].replaceAll(',', '') ?? []).map(Number);
+      assert.ok(spares[0] > 0 && spares.at(-1) < 0 && spares.every((n, i) => !i || n <= spares[i - 1]), spares.join());
       await click('↶ 復原');
       // 擊倒成功率也一樣：套用之後是 0%
       await goal.selectOption('chance');

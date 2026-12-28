@@ -3484,7 +3484,7 @@ function optimizer(R) {
     const delta = m.value - now.value, dealt = m.dealt - now.dealt, raw = m.raw - now.raw;
     if (goal === 'chance') return delta ? `${word} ${signed(delta * 100)} 個百分點` : '和目前相同' + (dealt ? '，平均扣血 ' + signed(dealt) : raw ? '，溢出前傷害 ' + signed(raw) : '');
     if (goal !== 'fewest') return `${word} ${signed(delta)}` + (now.value ? `（${delta > 0 ? '+' : ''}${pct(delta / now.value)}）` : '');
-    if (m.value == null) return now.value != null ? '目前的配置打得倒' : m.stuck !== now.stuck ? `放不出來的行動${m.stuck < now.stuck ? '少' : '多'} ${Math.abs(m.stuck - now.stuck)} 筆` : '扣血 ' + signed(dealt);
+    if (m.value == null) return now.value != null ? '目前的配置打得倒' : m.stuck !== now.stuck ? `放不出來的行動${m.stuck < now.stuck ? '少' : '多'} ${Math.abs(m.stuck - now.stuck)} 筆` : dealt || !raw ? '扣血 ' + signed(dealt) : '扣血一樣，溢出前傷害 ' + signed(raw);
     return now.value == null ? (now.stuck ? '目前的配置有行動放不出來' : '目前的配置打不倒') : delta ? `比目前${delta < 0 ? '少' : '多'} ${Math.abs(delta)} 筆` : '和目前一樣' + (raw ? '，溢出前傷害 ' + signed(raw) : '');
   }
   reset();
@@ -3590,7 +3590,7 @@ function optimizer(R) {
     const damage = goal !== 'fewest' && goal !== 'chance';   // 筆數和成功率不能分攤到每一格、每點能量
     const best = rows[0].m;
     output.append(h('strong', null, '目前' + goalText(now)),
-      h('p', { class: 'note' }, (damage ? best.value > now.value : O.compare(best.rank, now.rank) > 0) ? '試算過最好的：' + goalDiff(best, now, '比目前') : '試算過的配置都沒有比目前好。'),
+      h('p', { class: 'note' }, (damage ? best.value > now.value : O.compare(best.rank, now.rank) > 0) ? '試算過最好的：' + (now.value == null && best.value != null ? goalText(best) : goalDiff(best, now, '比目前')) : '試算過的配置都沒有比目前好。'),
       h('div', { class: 'opt-list' }, rows.map(row => {
         const contribution = (row.m.value - now.value) * (row.selected ? -1 : 1);
         const efficiency = row.energy ? '・每點能量收益 ' + signed(contribution / row.energy) : '';

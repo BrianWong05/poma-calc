@@ -8,8 +8,10 @@ const CalculatorOptimizer = (() => {
   const picked = (slot, pair) => (pair.grid || []).filter(c => slot.grid.includes(c.cell));
   // Ranks and worths are lists of numbers: the first one that differs decides, however little, the later ones break ties.
   const minus = (a, b) => a.map((n, i) => n - b[i]);
-  const signOf = list => list.find(Boolean) ?? 0;
-  const compare = (a, b) => signOf(minus(a, b));   // above 0 when a is better
+  function compare(a, b) {   // above 0 when a is better
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return 0;
+  }
   function linked(cells) {
     const found = [CENTRE];
     for (const at of found) found.push(...cells.filter(c => !found.includes(c) && near(at, c)));
@@ -132,7 +134,7 @@ const CalculatorOptimizer = (() => {
           const change = at.includes(c) ? minus(base, yield* rank(at.filter(x => x !== c))) : minus(yield* rank([...at, c]), base);
           worth.set(c, [...change, now.includes(c) ? 1 : 0]);
         }
-        const free = c => !c.energy && near(CENTRE, c) && signOf(worth.get(c)) >= 0;
+        const free = c => !c.energy && near(CENTRE, c) && (worth.get(c).find(Boolean) ?? 0) >= 0;
         const set = heaviest(cells, budget, c => worth.get(c), c => free(c) || keep && now.includes(c));
         if (!set || keep && faults.locked) return null;
         const next = yield* consider(set);
@@ -167,11 +169,12 @@ const CalculatorOptimizer = (() => {
     const { steps } = Object.values(R.foes).some(f => f.present && !f.hp) ? rerun({ standing: true }) : R, raw = fullDamage(steps);
     if (kind === 'fewest') {
       // A move that cannot be used yet (e.g. the sync countdown did not drop) would not have been made: nothing to count
-      // before that is settled. Plans with fewer of those come first.
+      // before that is settled. Plans with fewer of those come first, then the stronger ones: with more damage the foes
+      // may fall before that move.
       const at = clearedAt(R), stuck = R.steps.filter((s, i) => s.unusable && (at < 0 || i <= at)).length;
-      if (at < 0 || stuck) return { value: null, stuck, dealt, raw, rank: [0, -stuck, dealt] };
+      if (at < 0 || stuck) return { value: null, stuck, dealt, raw, rank: [0, -stuck, dealt, raw] };
       const value = R.steps.slice(0, at + 1).filter(s => !s.foe && !s.action.paused && s.opt && s.opt.key !== 'faint').length;
-      return { value, stuck, dealt, raw, rank: [1, -value, raw] };
+      return { value, stuck, dealt, raw, rank: [1, -value, raw, 0] };
     }
     if (kind === 'chance') {
       let wins = 0, all = 0;

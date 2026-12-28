@@ -363,6 +363,32 @@ test('moves that are not ready rule out a count of moves, and fewer of them are 
   const after = fewest(step(0, [hit(100)]), step(0, [], late)), open = fewest(step(99, [hit(1)]));
   assert.deepEqual([after.value, after.stuck, open.value, open.stuck], [1, 0, null, 0]);
   assert.ok(beats(after, open) && beats(open, one) && beats(one, two));
+  // the foes' HP is all the damage there is to deal: the overflow tells which plan is closer to doing without that move
+  const over = more => fewest(step(60, [hit(40)]), step(0, [hit(60, more)], late));
+  assert.ok(beats(over(1), over(0)));
+});
+
+test('the best grid looks for a knockout before the move that is not ready', () => {
+  const p = require('../data/pairs/10257000000'), t = { pairId: p.id, level: 200, moveLevel: 5, sa: p.saPassive ? 5 : 0, ex6: true, grid: [], extra: {} };
+  const run = (grid, pct, n = 3) => options => M.run({ gym, pairs: { [p.id]: p }, team: [null, { ...t, grid }, null], leader: 'brock', round: 7, rules: [], tickets: 3, field: {},
+    foes: alone(pct), actions: ['m796', 'm796', 'sync'].slice(0, n).map(key => ({ slot: 1, key, target: 'center' })), ...options });
+  const best = (goal, pct, n) => solve(t, p, 60, false, x => measure(goal, run(x.grid, pct, n)).rank);
+  // two attacks bring the foe down only with a good board
+  const top = run(best('dealt', 100, 2), 100, 2)().total, pct = 90 * top / run([], 100)().foes.center.maxHp;
+  const before = measure('fewest', run([], pct));
+  assert.deepEqual([before.value, before.stuck], [null, 1]);
+  assert.equal(measure('fewest', run(best('fewest', pct), pct)).value, 2);
+});
+
+test('a move the battle refuses is not ready either', () => {
+  // 小光（冠軍）: 亞空裂斬・珍界 (6222) opens with the own sync move
+  const p = require('../data/pairs/10116900000'), t = { pairId: p.id, level: 200, moveLevel: 5, grid: [], extra: {} };
+  const rerun = keys => options => M.run({ gym, pairs: { [p.id]: p }, team: [null, t, null], leader: 'brock', round: 7, rules: [], tickets: 3, field: {},
+    foes: alone(.0001), actions: keys.map(key => ({ slot: 1, key, target: 'center' })), ...options });
+  const plan = rerun(['m6222', 'm6221']), R = plan();
+  assert.ok(R.steps[0].warn[0].includes('尚未開放') && R.steps[0].unusable && O.clearedAt(R) === 1);
+  assert.deepEqual([measure('fewest', plan).value, measure('fewest', plan).stuck, measure('chance', plan, 20).value], [null, 1, 0]);
+  assert.equal(measure('fewest', rerun(['m6221'])).value, 1);
 });
 
 test('the knockout chance fails on a move that was not ready, and equal chances fall back to damage', () => {
@@ -370,7 +396,7 @@ test('the knockout chance fails on a move that was not ready, and equal chances 
   const chance = (runs, raw = 500) => O.measure('chance', made(win), o => o.standing ? made(step(1, [hit(raw)])) : made(...runs[o.trial - 1]), runs.length);
   assert.deepEqual([[[win]], [[win, late]], [[early, win]], [[lose]], [[win], [lose], [lose], [win]]].map(runs => chance(runs).value), [1, 1, 0, 0, .5]);
   assert.ok(beats(chance([[win]], 501), chance([[win]], 500)));
-  assert.ok(beats(chance([[step(30, [hit(70)])]], 1), chance([[lose]], 900)));
+  assert.ok(beats(chance([[step(30, [hit(70)])]], 1), chance([[lose]], 900)) && beats(chance([[step(39, [hit(61)])]], 1), chance([[lose]], 5e6)));
   assert.ok(beats(chance([[win], [lose]], 1), chance([[step(1, [hit(99)])], [step(1, [hit(99)])]], 900)));
 });
 
