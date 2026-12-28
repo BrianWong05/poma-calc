@@ -830,6 +830,7 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .formula-rule { margin-top: var(--space-3xs); }
 .inactive { display: grid; gap: var(--space-2xs); margin: 0; padding: var(--space-2xs) 0; list-style: none; }
 .inactive small { color: var(--color-muted); }
+.inactive .num { margin-left: auto; }
 .inactive .loss { color: var(--color-warn); }
 .formula-detail .bd { padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
 @container (max-width: 24rem) {
@@ -3174,7 +3175,7 @@ function inactiveBonuses(R, rows, key, step, hitOf) {
     const percent = x => (x > 0 ? '+' : x < 0 ? '−' : '') + dealtPct(Math.abs(x));
     return foldOut(key + ':inactive:' + positions.join('-'), 'damage-fold', false,
       [title, h('small', null, list.length + ' 項', needs[0].change > 0 && '・補上最多 ' + percent(needs[0].change))],
-      h('p', { class: 'note' }, '右邊是補上條件後這一筆的傷害變化。能力和增強算 1 階；天氣等條件帶來的其他加成也算在內。沒有數字的是這一筆改不了，或改了也不會生效的條件。'),
+      h('p', { class: 'note' }, '右邊是補上條件後這一筆的傷害變化。能力和增強算 1 階；天氣、屬性抵抗降低等條件本身的加成也算在內。沒有數字的是這一筆改不了，或改了也不會生效的條件。'),
       h('ul', { class: 'inactive' }, needs.map(({ need, items, damage, change }) => h('li', null,
         h('div', { class: 'stat-line' }, '需要：' + need, change != null && h('b', { class: 'num ' + deltaClass(change) }, change ? percent(change) : '不變')),
         h('div', { class: 'stat-line' }, h('small', null, items.map(x => x.name + ' ' + x.bonus).join('、')),
@@ -3185,7 +3186,7 @@ const damageOf = hits => hits.reduce((sum, hit) => sum + (hit ? damageMode(S) ==
 // 補上缺的條件之後，這一筆打這些目標的傷害：改這一筆出招前的設定重算，和自己去改的結果一樣。改不了、改了也不會生效的是 null
 function damageIfMet(R, step, items, positions, hitOf) {
   if (!step.beforeField) return null;   // 退場、對手行動沒有出招前的設定
-  const action = M.meetAction(items[0].cond, step, positions, R.regionCount), i = R.steps.indexOf(step);
+  const action = M.meetAction(items[0].cond, step, positions, R), i = R.steps.indexOf(step);
   if (!action) return null;
   const after = runPlan({ ...S, actions: [...S.actions.slice(0, i), action] }).steps[i], hits = positions.map(p => hitOf(after, p));
   const met = hits.some(hit => hit?.analysis && !hit.analysis.inactive.some(x => items.some(y => y.name === x.name && y.need === x.need)));

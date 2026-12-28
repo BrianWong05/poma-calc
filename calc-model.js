@@ -283,12 +283,14 @@
 
   // 「沒有生效的加成」缺的條件，換成這一筆出招前的設定（和卡片上能改的是同一組），剛好成立就好：HP 剛到、能力和增強 1 階。
   // 這一筆的設定裡改不了的（對手的弱點和 HP、招式用過幾次、只剩自己…）回傳 null
-  function meetCond(cond, step, pos, regionCount) {
+  // 沒指定哪一種的（任一天氣、任一異常…）用不會另外帶來加成的那一種：冰雹、睡眠、和招式不同屬性的場地和領域
+  function meetCond(cond, step, pos, R) {
     const c = typeof cond === 'string' ? { k: cond } : cond || {};
-    const { unit, action, opt, beforeField, beforeFoes } = step, { move } = opt, type = move.type === 'stellar' ? 'normal' : move.type || unit.pair.type;
+    const { unit, action, opt, beforeField, beforeFoes } = step;
+    const move = E.moveAgainst(unit, opt.move, R.foes[pos]), type = move.type === 'stellar' ? 'normal' : move.type || unit.pair.type;
     const foe = x => ({ foes: { [pos]: x } }), ailing = k => (AILMENTS.includes(k) ? { ailment: k } : { [k]: true });
-    const other = list => Object.keys(list).find(k => k !== 'none' && k !== type);   // 沒指定哪一種時，不用和招式同屬性的：那會另外加傷害
-    const circle = (region, cat) => ({ field: { circles: [...(action.field?.circles || beforeField.circles).filter(x => x.region !== region || x.cat !== cat), { region, cat, level: circleLevel(regionCount[region]) }] } });
+    const other = list => Object.keys(list).find(k => k !== 'none' && !k.startsWith(type));
+    const circle = (region, cat) => ({ field: { circles: [...(action.field?.circles || beforeField.circles).filter(x => x.region !== region || x.cat !== cat), { region, cat, level: circleLevel(R.regionCount[region]) }] } });
     switch (c.k) {
       case 'crit': return { crit: '1' };
       case 'pinch': return { actor: { hpPct: Math.floor(E.PINCH_HP_PCT) } };
@@ -310,13 +312,13 @@
       case 'targetRebuff': return foe({ rebuff: { ...action.foes?.[pos]?.rebuff, [type]: -1 } });
       case 'targetBreak': return foe({ [c.cat === 'spec' ? 'brkSpec' : 'brkPhys']: true });
       case 'targetStatusKind': return foe(ailing(c.kind));
-      case 'targetAilment': return foe({ ailment: 'freeze' });
-      case 'targetInterference': case 'targetStatus': return foe({ flinch: true });
+      case 'targetAilment': case 'targetStatus': return foe({ ailment: 'sleep' });
+      case 'targetInterference': return foe({ flinch: true });
       case 'targetConfused': return foe({ confusion: true });
       case 'targetFlinched': return foe({ flinch: true });
       case 'sunny': case 'rain': return { field: { weather: c.k } };
-      case 'weather': return { field: { weather: (c.key || 'sandstorm') + (c.ex ? '+ex' : '') } };
-      case 'anyField': return { field: { weather: 'sandstorm' } };
+      case 'weather': return { field: { weather: (c.key || 'hail') + (c.ex ? '+ex' : '') } };
+      case 'anyField': return { field: { weather: 'hail' } };
       case 'noWeather': return { field: { weather: 'none' } };
       case 'terrain': return { field: { terrain: c.type } };
       case 'anyTerrain': return { field: { terrain: other(TERRAIN) } };
@@ -329,8 +331,8 @@
       case 'noSyncBuff': return { field: { syncBuff: 0 } };
       case 'foeSyncBuff': return { field: { oppSyncBuff: true } };
       case 'not': return ['physDR', 'specDR'].includes(c.of) || ['physDR', 'specDR'].includes(c.of?.k) ? { field: { [c.of.k || c.of]: false } } : null;
-      case 'and': { const all = c.of.map(x => meetCond(x, step, pos, regionCount)); return all.every(Boolean) ? all.reduce(addSettings, {}) : null; }
-      case 'or': return c.of.map(x => meetCond(x, step, pos, regionCount)).find(Boolean) || null;
+      case 'and': { const all = c.of.map(x => meetCond(x, step, pos, R)); return all.every(Boolean) ? all.reduce(addSettings, {}) : null; }
+      case 'or': return c.of.map(x => meetCond(x, step, pos, R)).find(Boolean) || null;
       default: return null;
     }
   }
@@ -341,9 +343,9 @@
     if (a.foes && b.foes) out.foes = Object.fromEntries([...new Set([...Object.keys(a.foes), ...Object.keys(b.foes)])].map(p => [p, { ...a.foes[p], ...b.foes[p] }]));
     return out;
   }
-  // 補上條件之後的這一筆行動：看對手的條件，positions 每一隻都要成立。改不了的是 null
-  function meetAction(cond, step, positions, regionCount) {
-    const all = positions.map(p => meetCond(cond, step, p, regionCount));
+  // 補上條件之後的這一筆行動（step 是 R 的其中一筆）：看對手的條件，positions 每一隻都要成立。改不了的是 null
+  function meetAction(cond, step, positions, R) {
+    const all = positions.map(p => meetCond(cond, step, p, R));
     return all.every(Boolean) ? all.reduce(addSettings, step.action) : null;
   }
 

@@ -82,6 +82,28 @@ const { pathToFileURL } = require('node:url');
       assert.match(await p.locator('.analysis-body').innerText(), /總溢出傷害 [1-9]/);
       assert.deepEqual(await chances.allTextContents(), ['0%', '100%', '0%']);
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      // 打三個目標、傷害用隨機亂數：合計等於真的把條件補上之後的傷害，加最多的在前面，變少的寫負的
+      const gains = await p.evaluate(() => {
+        const id = '10098100000', sum = R => Object.values(R.steps[0].hits).reduce((n, hit) => n + hit.avg, 0);   // 美極套裝哈烏的瘋狂電網
+        S.team = [{ ...blankSlot(id), grid: PAIRS[id].grid.map(c => c.cell) }, null, null];
+        S.rules = [];
+        S.foes.center.hpPct = 100;
+        Object.assign(S.field, { weather: 'none', zone: 'none', terrain: 'electric' });
+        S.config.damageRoll = 'roll';
+        const base = { id: 1, slot: 0, key: 'm6015' }, all = x => Object.fromEntries(M.POS.map(pos => [pos, x]));
+        const met = [['妖精領域', { field: { zone: 'fairy' } }], ['對手的速度降低', { foes: all({ spe: -1 }) }], ['精神場地', { field: { terrain: 'psychic' } }]];
+        const now = sum(runPlan({ ...S, actions: [base] }));
+        const want = met.map(([need, over]) => {
+          const damage = sum(runPlan({ ...S, actions: [{ ...base, ...over }] })), change = +((damage / now - 1) * 100).toFixed(2);
+          return [need, (change > 0 ? '+' : '−') + Math.abs(change) + '%', `平均 合計 ${fmt(now)} → ${fmt(damage)}`];
+        });
+        S.actions = [base];
+        render();
+        return want;
+      });
+      const shown = await p.locator('.inactive li').evaluateAll(rows => rows.map(li => [li.querySelector('.stat-line').firstChild.textContent.replace('需要：', ''), ...[...li.querySelectorAll('.num')].map(x => x.textContent)]));
+      assert.deepEqual(shown.filter(row => row.length > 1), gains);
+      assert.match(gains[2][1], /^−/);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px damage analysis passed');

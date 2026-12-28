@@ -1955,7 +1955,7 @@ t('補上缺的條件：每個拍組的每一招，照條件改了這一筆的�
     for (const { key } of M.actionsOf(soloRun(id, [], over).units[0]).filter(o => o.attack)) {
       const R = soloRun(id, [{ slot: 0, key, target: 'left' }], over), step = R.steps[0];
       for (const x of step.hits.left?.analysis?.inactive || []) {
-        const action = M.meetAction(x.cond, step, ['left'], R.regionCount);
+        const action = M.meetAction(x.cond, step, ['left'], R);
         if (!action) { unsettable.add(x.cond ? kind(x.cond) : x.need); continue; }
         const after = soloRun(id, [action], over).steps[0].hits.left.analysis.inactive;
         if (after.some(y => y.name === x.name && y.need === x.need)) unmet.add(kind(x.cond)); else met++;
@@ -1968,10 +1968,38 @@ t('補上缺的條件：每個拍組的每一招，照條件改了這一筆的�
   assert.deepStrictEqual([...unmet].sort(), ['crit', 'pinch']);   // 要害率 0% 的拍組招式；HP 一到就回復的拍組
 });
 
+t('補上缺的條件：沒指定哪一種的，算出來的是只有那一項加成的傷害，不會剛好用到另有加成的那一種', () => {
+  const dir = path.join(root, 'data', 'pairs'), weathers = ['sunny', 'rain', 'sandstorm', 'hail'].map(weather => ({ field: { weather } })), terrains = ['electric', 'grass', 'psychic'].map(terrain => ({ field: { terrain } }));
+  const ailments = M.AILMENTS.map(ailment => ({ foes: { left: { ailment } } })), interference = E.INTERFERENCE.map(k => ({ foes: { left: { [k]: true } } }));
+  const kinds = { weather: weathers, anyField: [...weathers, ...terrains], anyTerrain: terrains, targetAilment: ailments, targetInterference: interference, targetStatus: [...ailments, ...interference],
+    anyCircle: M.REGIONS.flatMap(([, region]) => ['phys', 'spec', 'def'].map(cat => ({ field: { circles: [{ region, cat, level: 1 }] } }))) };
+  const seen = {};
+  for (const f of require('fs').readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f)), id = f.slice(0, -3);
+    const over = { leader: 'misty', rules: [], team: [{ pairId: id, level: 200, moveLevel: 5, grid: pair.grid.map(c => c.cell), lucky: 'surgingSand3' }, null, null] };
+    for (const { key } of M.actionsOf(soloRun(id, [], over).units[0]).filter(o => o.attack)) {
+      const base = { slot: 0, key, target: 'left' }, R = soloRun(id, [base], over), damage = a => soloRun(id, [a], over).steps[0].hits.left.min;
+      const conds = (R.steps[0].hits.left?.analysis?.inactive || []).map(x => x.cond).filter(c => c && !c.key);
+      for (const k of new Set(conds.map(c => c.k || c))) {
+        if (!kinds[k]) continue;
+        assert.strictEqual(damage(M.meetAction(k, R.steps[0], ['left'], R)), Math.min(...kinds[k].map(x => damage({ ...base, ...x }))), `${pair.name} ${key} ${k}`);
+        seen[k] = (seen[k] || 0) + 1;
+      }
+    }
+  }
+  assert.deepStrictEqual(Object.keys(seen).sort(), Object.keys(kinds).sort());
+});
+
+t('補上缺的條件：招式會變成對手的弱點屬性時，降的是那一種屬性抵抗', () => {
+  // 美極套裝鬥也的高科技光炮（蟲）：打弱火的對手時是火屬性
+  const id = '10020100000', at = weak => { const R = soloRun(id, [{ slot: 0, key: 'm546', target: 'center' }], { mode: 'challenge', challenge: { weak, count: 1, def: 100, spd: 100 } }); return M.meetAction('targetRebuff', R.steps[0], ['center'], R).foes.center.rebuff; };
+  assert.deepStrictEqual([at('fire'), at('water')], [{ fire: -1 }, { water: -1 }]);
+});
+
 t('補上缺的條件：原本的設定留著，看對手的條件每個目標都設', () => {
   const field = { syncBuff: 3, circles: [{ region: '關都', cat: 'phys', level: 2 }] };
   const base = { slot: 0, key: 'm223', target: 'center', actor: { atk: 2 }, foes: { left: { def: -1 } }, field };
-  const R = soloRun(BEA, [base], { rules: [] }), meet = (cond, at = ['center']) => M.meetAction(cond, R.steps[0], at, { 伽勒爾: 1 });
+  const R = soloRun(BEA, [base], { rules: [] }), meet = (cond, at = ['center']) => M.meetAction(cond, R.steps[0], at, R);
   assert.deepStrictEqual(meet('targetConfused', ['left', 'center']), { ...base, foes: { left: { def: -1, confusion: true }, center: { confusion: true } } });
   assert.deepStrictEqual(meet({ k: 'circle', key: 'galar_def' }), { ...base, field: { syncBuff: 3, circles: [...field.circles, { region: '伽勒爾', cat: 'def', level: 1 }] } });
   assert.deepStrictEqual(meet({ k: 'and', of: ['pinch', { k: 'selfStatUp', stat: 'spe' }, { k: 'not', of: 'specDR' }] }), { ...base, actor: { atk: 2, hpPct: 33, spe: 1 }, field: { ...field, specDR: false } });
