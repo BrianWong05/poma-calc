@@ -787,7 +787,7 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .damage-plot svg { display: block; width: 100%; height: 8rem; stroke: var(--color-accent); stroke-width: 2.5; fill: none; }
 .plot-marker { position: absolute; transform: translate(-50%, -50%); width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-card); }
 .analysis-body input { width: 100%; margin: 0; accent-color: var(--color-accent); }
-.workflow { margin-block: var(--space-2xs); }
+.workflow { margin-block: var(--space-2xs); row-gap: var(--space-3xs); }
 .workflow .btn, .batch-editor .btn { padding-inline: var(--space-xs); font-size: var(--text-sm); }
 .build-drawer[open] { flex-basis: 100%; min-width: 0; }
 .build-drawer[open] summary { background: var(--color-fill); }
@@ -1144,6 +1144,18 @@ function initial() {
   return d;
 }
 
+// 範例：三人隊伍打第 5 次小剛的第 3 輪。拍組招式都等倒數到 0 才用；石盤寫的是第幾格（從 0 算起），能量都在上限內
+const EXAMPLE = {
+  leader: 'brock', round: 3,
+  team: [
+    ['10330000000', 'ex17087201', [0, 1, 2, 3, 4, 5, 10, 11, 12, 23, 29, 31, 32, 34, 37, 40, 44]],   // 枇琶
+    ['10250800000', 'ex13010603', [0, 1, 2, 3, 4, 5, 10, 23, 24, 25, 28, 30, 32, 33, 34, 35, 36, 39, 41]],   // 彩豆
+    ['10012900000', 'arcKorrina_critStrike3', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 20, 21, 22, 23, 24, 25, 27, 28, 30, 31, 32, 33, 40, 42, 50, 51]],   // 阿爾套裝可爾妮
+  ].map(([pairId, lucky, cells]) => ({ pairId, lucky, grid: cells.map(i => PAIRS[pairId].grid[i].cell) })),
+  actions: [[0, 'm13300'], [1, 'm12508'], [2, 'm6186'], [1, 'm8221'], [1, 'sync'], [1, 'm6244'], [2, 'm6186'], [1, 'max'], [0, 'm8226'], [1, 'm8221'], [2, 'sync'], [1, 'm6244']]
+    .map(([slot, key]) => ({ slot, key, target: 'center', crit: '0' })),
+};
+
 // 對手和我方的卡片預設收起，只顯示摘要
 const S = { open: { foe: null, ally: null }, det: {}, undo: null, seq: 0 };
 // 沒有擲骰種子的行動（開頁預設的、舊存檔的）照它現在是第幾筆補上，之後刪除或移動別筆也不會重抽。
@@ -1275,9 +1287,13 @@ function workflow() {
     h('summary', { class: 'btn' }, '配置存檔'),
     h('div', { class: 'card build-body' }, h('small', null, '將目前方案的對戰、隊伍、裝備與行動存到此瀏覽器。'),
       h('div', { class: 'line' }, input, save), note, list));
+  // 還沒開始自己算的時候才有：第一次打開，或全部清空。有自己調過的培養（留著的，或從模擬器帶來的）就不給：載入範例會換掉同一組的培養
+  const unused = (pack() === freshSnap || packOf({ ...S, bench: {} }) === blankSnap) &&
+    [...S.team, ...Object.values(S.bench)].every(t => !t || isExample(t) || codeOf(t) === codeOf(blankSlot(t.pairId)));
   return h('div', { class: 'line workflow' },
     h('button', { type: 'button', class: 'btn', 'data-fk': 'history:undo', disabled: !log.past.length, title: 'Ctrl / ⌘ Z', onclick: () => travel(false) }, '↶ 復原'),
-    h('button', { type: 'button', class: 'btn', 'data-fk': 'history:redo', disabled: !log.future.length, title: 'Ctrl / ⌘ Shift Z', onclick: () => travel(true) }, '↷ 重做'), drawer);
+    h('button', { type: 'button', class: 'btn', 'data-fk': 'history:redo', disabled: !log.future.length, title: 'Ctrl / ⌘ Shift Z', onclick: () => travel(true) }, '↷ 重做'), drawer,
+    unused && h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'example', title: '換成排好的三人隊伍和行動，可以復原', onclick: loadExample }, '看範例'));
 }
 
 function batchEditor(R) {
@@ -1320,11 +1336,18 @@ const cameKey = KEY + '-came';
 // 一份培養的代碼：內容一樣就一樣，石盤點選的順序、填回 0 的額外能力都沒關係。裝備勾的對戰條件不算
 const codeOf = t => [...JSON.stringify(Object.entries({ ...t, grid: [...arr(t.grid)].sort(), extra: Object.entries(obj(t.extra)).filter(x => x[1]).sort(),
   gearSet: t.gearSet && { ...t.gearSet, conds: [] } }).sort())].reduce((code, c) => Math.imul(code, 31) + c.charCodeAt(0) | 0, 0);
+// 換掉整個計算時，沒改過的範例培養不留：之後自己選同一組拍組時，不會帶到範例的石盤和幸運技能
+const exampleCodes = shape(EXAMPLE).team.map(codeOf), isExample = t => exampleCodes.includes(codeOf(t));
+function loadExample() {
+  panel = 'actions';   // 手機直接看行動和傷害
+  keepLayout();
+  undoable('top', cleared => '已載入範例隊伍，每一項都可以改。要從自己的隊伍開始，按「' + resetLabel() + '」。' + cleared, () => swapAll(shape(EXAMPLE)));
+}
 // 換掉整個計算，自己調的培養留著：原本隊伍裡的放進 bench，之後換回那一組還在。算不出來時隊伍裡的不留，不然選回來又算不出來。
 // 裝備勾的是這一場的條件（下雨、對手麻痺…），下一場不一定成立，留著的培養不帶這些勾；有清掉就傳回要接在提示後面的話
 function swapAll(data) {
-  const bench = { ...S.bench }, came = new Set(arr(readJSON(cameKey))), tuned = t => codeOf(t) !== codeOf(blankSlot(t.pairId));
-  if (!broken) for (const t of S.team) if (t) bench[t.pairId] = t;
+  const bench = Object.fromEntries(Object.entries(S.bench).filter(([, t]) => !isExample(t))), came = new Set(arr(readJSON(cameKey))), tuned = t => codeOf(t) !== codeOf(blankSlot(t.pairId));
+  if (!broken) for (const t of S.team) if (t && !isExample(t)) bench[t.pairId] = t;
   for (const t of [...Object.values(data.bench), ...data.team]) if (t) {
     const now = bench[t.pairId], same = now && codeOf(now) === codeOf(t);
     // 兩邊都有、內容不同：隊伍照帶進來的；換下來的，現在的是自己調的、或帶進來的沒調過，就留現在的
@@ -1340,7 +1363,8 @@ function swapAll(data) {
 }
 // 重設＝隊伍三格空位、沒有行動、對手設定回預設（不是開頁時放的範例）。各拍組的培養留著。
 // 比較中只清正在編輯的方案，另一個方案留著（按 × 選擇移除哪一份）
-const reset = () => undoable('top', cleared => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。') + (broken ? '' : '各拍組的培養仍保留。') + cleared, () => swapAll(shape(null)));
+const reset = () => undoable('top', cleared => (comparison ? '已重設方案 ' + editingPlan() + '。' : '已全部重設。') + (broken || !Object.keys(S.bench).length ? '' : '各拍組的培養仍保留。') + cleared, () => swapAll(shape(null)));
+const resetLabel = () => (comparison ? '重設方案 ' + editingPlan() : '全部重設');
 
 // ── 分享連結 ──
 // 存檔的內容壓縮後放在網址 # 後面：index.html#share=<base64url>。# 後面的字不會送到伺服器。
@@ -3835,7 +3859,7 @@ function draw(failed) {
   if (shareIn?.error && shareIn.snap !== snap) shareIn = null;
   // 分頁顯示時（窄於 60rem）「全部重設」放在標題右邊，切到哪個分頁都看得到；寬版照舊放在「對手」那一行最右邊
   const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
-  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: packOf({ ...S, bench: {} }) === blankSnap, onclick: reset }, comparison ? '重設方案 ' + editingPlan() : '全部重設');
+  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: packOf({ ...S, bench: {} }) === blankSnap, onclick: reset }, resetLabel());
   const period = Object.keys(SPARRING_PERIODS).find(date => SPARRING_PERIODS[date].stages.includes(S.sparring.stage));
   // 看別人的展示連結時不寫進自己的編輯紀錄
   if (view?.own == null) recordEdit(snap);
