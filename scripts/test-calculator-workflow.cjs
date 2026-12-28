@@ -506,11 +506,12 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await top(), at);
       assert.equal(await box.locator('.pair-tile:visible').first().evaluate((el) => el.getBoundingClientRect().bottom < innerHeight), true);
       assert.deepEqual([await box.locator('.pair-fold').isVisible(), await box.locator('.pair-filters').isVisible()], [phone, !phone]);
-      if (phone) {
-        await box.locator('.pair-fold').click();
-        await box.locator('.pair-filters button').nth(1).click();
-        assert.equal(await box.locator('.pair-fold').textContent(), '篩選（1）');
-      }
+      if (phone) await box.locator('.pair-fold').click();
+      // 剛點選的分類，游標還在上面時底色也是選取的顏色，字才看得到
+      const chip = box.locator('.pair-filter-text button').first();
+      await chip.click();
+      assert.equal(await chip.evaluate((el) => getComputedStyle(el).backgroundColor === getComputedStyle(el).borderColor), true);
+      if (phone) assert.equal(await box.locator('.pair-fold').textContent(), '篩選（1）');
       await click('關閉');
       await p.waitForFunction(() => !redrawDue);
       await level.fill('130');
