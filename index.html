@@ -745,7 +745,10 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .plan small { color: var(--color-muted); }
 @media (max-width: 39.99rem) {
   .top-acts .btn { padding-inline: .5rem; font-size: var(--text-sm); }
-  .plan span { flex-basis: 100%; text-align: start; }
+  .plan { padding-inline-end: .625rem; text-align: start; }
+  .plan span { flex-basis: 100%; padding-inline-end: 1.75rem; font-size: var(--text-xs); }
+  .plan b { flex-basis: 100%; font-size: clamp(1rem, 5vw, 1.4rem); }
+  .plan-close { top: 0; transform: none; height: 36px; width: 36px; }
 }
 .comparison > .more { grid-column: 1 / -1; min-width: 0; }
 .diff-scroll { max-height: 42vh; overflow: auto; border-radius: var(--radius-row); }
@@ -835,9 +838,56 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 }
 .factor-group { margin-block: var(--space-xs); }
 .factor-group .chip { margin: var(--space-3xs) var(--space-3xs) 0 0; white-space: normal; overflow-wrap: anywhere; }
-.action-diff small { display: block; }
-.action-diff :is(th, td):first-child { width: 10%; }
-.action-diff :is(th, td) { padding-inline: var(--space-3xs); }
+.action-analysis {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start;
+  gap: var(--space-xs); font-size: var(--text-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.action-analysis .gain { color: var(--color-accent); }
+.action-analysis .loss { color: var(--color-warn); }
+.action-diff, .action-reason { background: var(--color-card); border: 1px solid var(--color-rule); border-radius: var(--radius-row); }
+.action-diff { position: relative; max-height: 44vh; overflow: auto; scroll-padding-top: 2.25rem; }
+.action-pick {
+  width: 100%; display: grid; grid-template-columns: 2rem repeat(4, minmax(0, 1fr)); gap: var(--space-2xs);
+  padding: var(--space-2xs); align-items: center; text-align: end; border: 0; background: none;
+}
+.action-pick > :first-child { text-align: center; color: var(--color-muted); }
+.action-pick small { display: block; margin-top: var(--space-4xs); font-size: var(--text-xs); }
+.action-pick:first-child { position: sticky; top: 0; background: var(--color-fill); color: var(--color-muted); font-size: var(--text-xs); }
+button.action-pick { border-top: 1px solid var(--color-rule); min-height: var(--ctl-h); cursor: pointer; }
+button.action-pick:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+button.action-pick:hover { background: var(--color-paper); }
+.action-pick[aria-pressed=true] { background: color-mix(in oklab, var(--color-accent) 9%, var(--color-card)); box-shadow: inset 3px 0 var(--color-accent); }
+.action-reason { padding: var(--space-xs); }
+.reason-title, .reason-table .reason-label { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3xs); }
+.reason-title { font-size: var(--text-md); }
+.reason-title b { font-size: var(--text-lg); }
+.action-reason .note { margin-top: var(--space-3xs); }
+.overflow-note { color: var(--color-warn); margin-top: var(--space-3xs); }
+.action-pick > span small { text-wrap: balance; }
+.action-pick > span:nth-child(2) { padding-inline-end: var(--space-3xs); }
+.reason-table { margin-top: var(--space-2xs); }
+.reason-table .reason-label { padding-top: var(--space-3xs); font-weight: 600; color: var(--color-ink); }
+.reason-table thead { position: static; }
+.reason-table th:first-child { width: 23%; }
+.reason-table :is(th, td) { vertical-align: top; padding: var(--space-3xs) var(--space-2xs); }
+.reason-table tbody th { color: var(--color-muted); font-weight: 400; }
+.reason-table .reason-amount td { font-weight: 700; }
+.reason-table td div + div { margin-top: var(--space-3xs); }
+.no-diff { margin-top: var(--space-xs); color: var(--color-muted); }
+.narrow-total { display: none; }
+@media (max-width: 59.99rem) {
+  .action-analysis { grid-template-columns: minmax(0, 1fr); }
+  .action-diff { max-height: 30vh; }
+}
+@media (max-width: 35.99rem) {
+  .action-pick { grid-template-columns: 1.5rem repeat(3,minmax(0,1fr)); gap: var(--space-3xs); padding-inline: var(--space-3xs); }
+  .action-pick > :last-child { display: none; }
+  .narrow-total { display: block; }
+  .action-reason { padding: var(--space-2xs); }
+  .reason-table :is(th, td) { padding-inline: var(--space-3xs); }
+  .reason-table th:first-child { width: 26%; }
+}
+
 .timeline { padding: 0 var(--space-sm); max-height: 55vh; overflow: auto; }
 .timeline li:first-child { border: 0; }
 .optimizer { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-2xs); padding: var(--space-sm); }
@@ -3079,18 +3129,98 @@ function hitFormula(key, title, { rows, lines }) {
       lines.filter(([k]) => !['倍率', '威力加算區', '最終威力'].includes(k)).map(([k, t]) => [h('dt', null, k), h('dd', null, t)])));
 }
 
+const signedDamage = n => (n > 0 ? '+' : '') + fmt(n);
+const deltaClass = n => n > 0 ? 'gain' : n < 0 ? 'loss' : '';
+
+function damageChangeValue(label, value) {
+  if (value == null || Array.isArray(value) && !value.length) return '—';
+  if (Array.isArray(value)) return value.map(text => h('div', null, text));
+  if (typeof value !== 'number') return value;
+  if (label === '威力加算') return sgn(+value.toFixed(2)) + '%';
+  if (label === '傷害倍率') return '×' + +value.toFixed(4);
+  return Number.isFinite(value) ? fmt(value) : '∞';
+}
+
+function actionExplanation(A, B, i, row, groups) {
+  const a = A.steps[i], b = B.steps[i];
+  function name(s) {
+    if (!s) return '無此行動';
+    const who = s.foe ? '對手' + POS_ZH[s.foe] : s.unit?.pair.name || '空位';
+    return who + '・' + (s.opt?.name || '未選招式');
+  }
+  const diff = row.first?.amount && row.second ? row.delta / row.first.amount : null;
+  const change = !diff ? '' : '（' + (diff > 0 ? '+' : '−') + dealtPct(Math.abs(diff)) + '）';
+  const overflow = s => s ? [...Object.values(s.hits), ...(s.extra || [])].reduce((n, hit) => n + (hit.overkill || 0), 0) : 0;
+  const wasted = overflow(b) - overflow(a);
+  const main = groups.filter(group => !group.extra);
+  const common = commonHitChanges(main);
+  function section(title, rows, subtotal) {
+    return h('tbody', null,
+      h('tr', null, h('th', { scope: 'rowgroup', colspan: 3 },
+        h('div', { class: 'reason-label' }, h('span', null, title), subtotal))),
+      rows.map(([label, x, y]) => h('tr', { class: label === '實際扣血' ? 'reason-amount' : null },
+        h('th', { scope: 'row' }, label), h('td', null, damageChangeValue(label, x)), h('td', null, damageChangeValue(label, y)))));
+  }
+  function target({ positions, extra, slot, rows, delta }) {
+    const labels = positions.map(p => {
+      const left = A.foes[p]?.mon, right = B.foes[p]?.mon;
+      return POS_ZH[p] + (positions.length > 1 ? '' : '・' + (left === right ? left : [left || '—', right || '—'].join(' → ')));
+    });
+    const source = extra ? SLOT_ZH[slot] + '位・' + extra + '／' : '';
+    const title = source + labels.join('、') + (positions.length > 1 ? '（各目標）' : '');
+    return section(title, extra ? rows : rows.filter(([key]) => !common.has(key)),
+      h('b', { class: deltaClass(delta) }, (positions.length > 1 ? '合計 ' : '') + signedDamage(delta)));
+  }
+  return h('div', null,
+    h('div', { class: 'reason-title' }, h('strong', null, '第 ' + (i + 1) + ' 筆・實際扣血差'),
+      h('b', { class: deltaClass(row.delta) }, signedDamage(row.delta), change)),
+    name(a) === name(b) ? h('p', { class: 'note' }, name(a)) :
+      [h('p', { class: 'note' }, 'A　', name(a)), h('p', { class: 'note' }, 'B　', name(b))],
+    h('p', { class: 'note narrow-total' }, '累積差 ' + signedDamage(row.cumulative)),
+    wasted !== 0 && h('p', { class: 'overflow-note' },
+      '溢出前傷害差 ', signedDamage(row.delta + wasted), '，溢出傷害差 ', signedDamage(wasted), '。', !row.delta && '兩者抵銷，實際扣血相同。'),
+    groups.length ? h('table', { class: 'diff-table reason-table', 'aria-label': '第 ' + (i + 1) + ' 筆傷害差異' },
+      h('thead', null, h('tr', null, ['項目', '方案 A', '方案 B'].map(t => h('th', { scope: 'col' }, t)))),
+      common.size > 0 && section(POS.filter(p => main.some(g => g.positions.includes(p))).map(p => POS_ZH[p]).join('、') + '的共同差異', [...common.values()]),
+      groups.map(target)) : h('p', { class: 'no-diff' },
+      row.first?.amount ? '這一筆的傷害算式和實際扣血相同。' : '這一筆兩邊都沒有扣血。'));
+}
+
 function actionComparison(R, current) {
-  const other = otherCache.result.steps;
-  const rows = current === 'A' ? compareActions(R.steps, other) : compareActions(other, R.steps);
-  const cell = point => h('td', null, point ? [h('b', null, fmt(point.amount)), h('small', null, point.name)] : '—');
-  const signed = n => (n > 0 ? '+' : '') + fmt(n);
-  return more('compare:actions', '逐筆傷害比較', 'B − A・' + rows.length + ' 筆', () => [
-    h('p', { class: 'note' }, '依行動順序比較實際扣血，缺少的行動以 0 計。差值為方案 B 減方案 A。'),
-    h('div', { class: 'diff-scroll' }, h('table', { class: 'diff-table action-diff' },
-      h('thead', null, h('tr', null, ['筆','方案 A','方案 B','單筆差','累積差'].map(t => h('th', { scope: 'col' }, t)))),
-      h('tbody', null, rows.map(({ first, second, delta, cumulative }, i) =>
-        h('tr', null, h('th', { scope: 'row' }, i + 1), cell(first), cell(second),
-          h('td', null, signed(delta)), h('td', null, signed(cumulative)))))))]);
+  const [A, B] = current === 'A' ? [R, otherCache.result] : [otherCache.result, R];
+  const rows = compareActions(A.steps, B.steps);
+  const largest = rows.reduce((best, r, i) => Math.abs(r.delta) > Math.abs(rows[best].delta) ? i : best, 0);
+  const hint = rows[largest].delta ? '最大差距・第 ' + (largest + 1) + ' 筆 ' + signedDamage(rows[largest].delta) : rows.length + ' 筆・逐筆扣血相同';
+  return more('compare:actions', '逐筆傷害比較', hint, () => {
+    // 只在展開時比對來源。扣血相同也可能是傷害溢出，預設選第一個有差異的算式。
+    const groups = rows.map((_, i) => actionDamageChanges(A.steps[i], B.steps[i]));
+    const fallback = rows[largest].delta ? largest : Math.max(0, groups.findIndex(list => list.length));
+    const key = 'compare:step', selected = rows[S.det[key]] ? S.det[key] : fallback;
+    const detail = h('section', { class: 'action-reason', id: 'action-reason', 'aria-live': 'polite' });
+    const point = x => h('span', null, x ? [h('b', null, fmt(x.amount)), h('small', null, x.name)] : '—');
+    const buttons = rows.map(({ first, second, delta, cumulative }, i) =>
+      h('button', { type: 'button', class: 'action-pick', 'data-fk': key + ':' + i, 'aria-controls': 'action-reason',
+        'aria-label': `第 ${i + 1} 筆，方案 A ${first?.name || '無'} ${fmt(first?.amount || 0)}，方案 B ${second?.name || '無'} ${fmt(second?.amount || 0)}，單筆差 ${signedDamage(delta)}，累積差 ${signedDamage(cumulative)}`,
+        onclick: () => { S.det[key] = i; select(i); } },
+      h('span', null, i + 1), point(first), point(second),
+      h('b', { class: deltaClass(delta) }, signedDamage(delta)), h('span', null, signedDamage(cumulative))));
+    function select(i) {
+      buttons.forEach((button, j) => button.setAttribute('aria-pressed', String(i === j)));
+      detail.replaceChildren(actionExplanation(A, B, i, rows[i], groups[i]));
+    }
+    select(selected);
+    const list = h('div', { class: 'action-diff', role: 'group', 'aria-label': '選擇要分析的行動' },
+      h('div', { class: 'action-pick' }, ['筆','方案 A','方案 B','單筆差','累積差'].map(t => h('span', null, t))), buttons);
+    requestAnimationFrame(() => {
+      if (list.isConnected && buttons[selected].offsetTop + buttons[selected].offsetHeight > list.clientHeight) {
+        list.scrollTop = buttons[selected].offsetTop - list.firstChild.offsetHeight;
+      }
+    });
+    return [
+      h('p', { class: 'note' }, '點選行動查看差異。按順序比較實際扣血，差值為 B 減 A，缺少的行動以 0 計。來源欄只列兩邊不同的加成。'),
+      h('div', { class: 'action-analysis' }, list, detail),
+    ];
+  });
 }
 
 function timeline(R) {
@@ -3479,6 +3609,7 @@ function otherTotal() {
 function setComparison(next, keep = editingPlan()) {
   batch = editingAction = null;
   if (!next) {
+    delete S.det['compare:step'];
     const kept = histories.get(keep);
     histories.clear();
     if (kept) histories.set('A', kept);
@@ -3516,7 +3647,7 @@ function comparePanel(R) {
 
   function loadOtherPlan() {
     putBack(shape(comparison.data));
-    S.det = { 'compare:actions': S.det['compare:actions'], 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
+    S.det = { 'compare:step': S.det['compare:step'], 'compare:actions': S.det['compare:actions'], 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
     S.open = { foe: null, ally: null };
     S.undo = null;
   }
