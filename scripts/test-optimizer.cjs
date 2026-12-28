@@ -133,6 +133,14 @@ const { pathToFileURL } = require('node:url');
       await run('石盤收益');
       const listed = await box.locator('.opt-row strong').allInnerTexts(), left = 70 - (await board()).energy;
       assert.ok(left < 2 && listed.length > 0 && listed.every(t => t.startsWith('移除')));
+      // 移除一格時，會斷開的格子一起移除：套用後的石盤在遊戲裡選得出來，傷害和列出來的一樣
+      const taken = box.locator('.opt-row', { hasText: '連同第' }).first(), takenText = await taken.innerText(), whole = await board();
+      await taken.getByText('套用').click();
+      const rest = await board();
+      assert.deepEqual([rest.over, rest.apart, rest.locked], [0, 0, 0]);
+      assert.equal(whole.n - rest.n, takenText.match(/連同第 ([\d、]+) 格/)[1].split('、').length + 1);
+      assert.ok(takenText.includes(`總傷害 ${shown(rest.total)}・`) && takenText.includes(`能量 ${whole.energy - rest.energy}・這 ${whole.n - rest.n} 格貢獻`), takenText);
+      await click('↶ 復原');
 
       // 對手都倒下之後扣血不會再多，比溢出前的傷害
       await p.evaluate(() => { S.round = 3; S.team[1].grid = EXAMPLE.team[1].grid; render(); });
@@ -165,7 +173,16 @@ const { pathToFileURL } = require('node:url');
       await p.evaluate(() => { S.round = 3; render(); });
       await goal.selectOption('fewest');
       assert.match(await findBest(), /12 筆行動打倒全部對手\s+和目前一樣，溢出前傷害 \+[\d,]+/);
-      // 取消 6★EX 之後拍組招式放不出來：照樣打得倒，但不算成功；套用之後一樣是 0%，也說明是哪一筆
+      // 取消 6★EX 之後拍組招式放不出來：不算擊倒，排在打得倒的後面；套用之後說明是哪一筆
+      await run('培養收益');
+      assert.match(await box.locator('.opt-row').last().innerText(), /取消 6★EX\s+有行動還放不出來，不算擊倒・目前的配置打得倒[^]*拍組倒數/);
+      assert.doesNotMatch(await box.innerText(), /筆還放不出來/);
+      await box.locator('.opt-row', { hasText: '取消 6★EX' }).getByText('套用').click();
+      assert.match(await box.innerText(), /目前第 11 筆還放不出來/);
+      await run('培養收益');
+      assert.match(await result.innerText(), /^目前有行動還放不出來，不算擊倒\s+試算過最好的：目前的配置有行動放不出來/);
+      await click('↶ 復原');
+      // 擊倒成功率也一樣：套用之後是 0%
       await goal.selectOption('chance');
       await run('培養收益');
       assert.match(await result.innerText(), /^目前擊倒成功率 100%/);
@@ -190,7 +207,7 @@ const { pathToFileURL } = require('node:url');
       await goal.selectOption('chance');
       await p.evaluate(() => {
         const O = CalculatorOptimizer, real = window.realMeasure = O.measure;
-        O.measure = (kind, R, rerun, trials) => ({ ...real(kind, R, rerun, 1), score: trials ? -R.units[1].slot.grid.length : 0 });
+        O.measure = (kind, R, rerun, trials) => ({ ...real(kind, R, rerun, 1), rank: [trials ? -R.units[1].slot.grid.length : 0] });
       });
       assert.match(await findBest(), /^找不到更好的石盤/);
       await p.evaluate(() => { CalculatorOptimizer.measure = window.realMeasure; });
