@@ -3738,7 +3738,10 @@ const panelScroll = new Map();
 compact.addEventListener('change', render);
 function render() {
   redrawDue = false;
+  const y = scrollY;
   try { draw(); } catch (err) { draw(err); }
+  // 整頁換新之後，Safari 和 Firefox 會自己捲動：放回原來的位置，剛按的那一格才不會跑掉
+  if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
 }
 // 打完數字：先記進編輯紀錄（和接下來那一下分成兩步復原）、存檔、更新總傷害，其他的等放開再重畫（redraw-later.js）。
 function renderTyped() {

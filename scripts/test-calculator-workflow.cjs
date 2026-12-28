@@ -617,6 +617,14 @@ const { pathToFileURL } = require('node:url');
         assert.ok((await box(p.locator('.act').last())).top >= (await box(tabs)).bottom);
         await undo.click();
         await count(3);
+        // 重畫之後停在原來的位置（Safari 和 Firefox 換掉整頁時會自己捲動，這裡用假的捲動代替）
+        assert.deepEqual(await p.evaluate(() => {
+          const y = scrollY, real = draw;
+          draw = (err) => { real(err); scrollTo(0, 0); };
+          render();
+          draw = real;
+          return [y > 0, scrollY === y];
+        }), [true, true]);
         // 打完數字、還沒重畫時，兩顆「復原」都已經能按
         assert.deepEqual(await p.evaluate(() => {
           S.open.ally = 0; editHistory().past.length = 0; render();
