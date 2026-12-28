@@ -1169,8 +1169,14 @@ let freshSnap = null;    // 「一開始的樣子」存起來的字串；和現�
 const blankSnap = packOf(shape(null));   // 全部清空的樣子；和現在一樣（不看 bench）就不用重設
 let savedSnap = null, saveFailed = false, focusNext = null;
 let broken = false;      // 自己的計算上次畫出來是「算不出來」（看別人的展示時不改）
+// 存檔只有一份：另一個分頁存過之後，這一頁不直接蓋掉，先問要留哪一份（tabAsk）。選好之前，這一頁的計算放在這個分頁，重新整理還在
+const ownKey = KEY + '-own';
+let seen = null;         // 這一頁上次讀到或存進去的存檔；undefined＝這一頁的計算不是從存檔來的
 {
-  const stored = readJSON(KEY);
+  let own = null;
+  try { seen = localStorage.getItem(KEY); own = JSON.parse(sessionStorage.getItem(ownKey)); } catch {}
+  if (own) seen = undefined;
+  const stored = own || readJSON(KEY);
   if (stored && Array.isArray(stored.team)) adopt(shape(stored));
   else { adopt(initial()); freshSnap = pack(); }
   savedSnap = pack();
@@ -1214,6 +1220,7 @@ function travel(redo) {
   const editing = editingAction?.id;
   putBack(shape(JSON.parse(from.pop())));
   log.current = pack();
+  if (log.current === beforeTake) seen = undefined;   // 退回「換成那一份」之前：存檔還是另一個分頁的，再問一次
   S.undo = null;
   batch = null;
   editingAction = S.actions.find(a => a.id === editing) || null;
@@ -1426,11 +1433,11 @@ async function takeShare() {
   scrollTo(0, 0);
 }
 // 詢問時先給看：對戰、隊伍、行動筆數和總傷害（照這台裝置的資料算一次，只算一次）
-function sharePreview() {
-  if (!shareIn.summary) {
-    try { shareIn.summary = resultSummary(shareIn.data, runPlan(shareIn.data)); } catch (e) { shareIn.summary = 'error'; }
+function sharePreview(from) {
+  if (!from.summary) {
+    try { from.summary = resultSummary(from.data, runPlan(from.data)); } catch (e) { from.summary = 'error'; }
   }
-  const sum = shareIn.summary;
+  const sum = from.summary;
   if (sum === 'error') return h('small', { class: 'share-preview' }, '這份計算在這裡算不出來，取代後可以再調整。');
   return h('span', { class: 'share-preview' },
     h('span', null, sum.battle.join('・')),
@@ -1443,12 +1450,40 @@ function shareAsk() {
   if (!shareIn) return null;
   const { data } = shareIn;
   return h('div', { class: 'notice is-box', role: 'status' }, h('b', { id: 'share-ask' }, '這是別人分享的計算。要取代你目前的計算嗎？'),
-    sharePreview(),
+    sharePreview(shareIn),
     h('span', { class: 'btns' },
       h('button', { type: 'button', class: 'btn is-main', 'aria-describedby': 'share-ask', 'data-fk': 'share:use', onclick: () => useShare(data) }, '取代'),
       h('button', { type: 'button', class: 'btn', 'aria-describedby': 'share-ask', 'data-fk': 'share:look', onclick: () => { shareIn = null; openView(data); } }, '先看看'),
       h('button', { type: 'button', class: 'btn', 'aria-describedby': 'share-ask', 'data-fk': 'share:keep', onclick: () => { shareIn = null; dropHash(); focusNext = 'battle:mode'; render(); } }, '保留我的')));
 }
+// ── 另一個分頁的存檔 ──
+let otherTab = null, asked = false;   // { raw, data, summary }；asked＝已經捲上來讓人看過
+let beforeTake = null;                // 按「換成那一份」之前，這一頁的計算
+// 另一個分頁存了、這一頁還沒看過的計算；沒有就是 null
+function otherSave() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch {}
+  if (raw !== otherTab?.raw) {
+    const data = raw != null && raw !== seen && readJSON(KEY);
+    otherTab = Array.isArray(data?.team) ? { raw, data: shape(data) } : null;
+  }
+  if (!otherTab) asked = false;
+  return otherTab;
+}
+function tabAsk() {
+  const other = otherSave();
+  return other && h('div', { class: 'notice is-box', role: 'status' }, h('b', { id: 'tab-ask' }, '另一個分頁存了不同的計算，要留哪一份？'),
+    sharePreview(other),
+    h('span', null, '這一頁的還沒存檔，關掉分頁就會不見。選「留這一頁的」會蓋掉上面那一份。'),
+    h('span', { class: 'btns' },
+      h('button', { type: 'button', class: 'btn is-main', 'aria-describedby': 'tab-ask', 'data-fk': 'tab:take', onclick: () => undoable('top', '已換成另一個分頁的計算。', () => {
+        beforeTake = pack();
+        adopt(other.data);   // 整份照搬，各拍組的培養也照那一份：那也是自己存的，而且比這一頁的新
+        settle(other.raw, pack());
+      }) }, '換成那一份'),
+      h('button', { type: 'button', class: 'btn', 'aria-describedby': 'tab-ask', 'data-fk': 'tab:keep', onclick: () => { settle(other.raw, null); beforeTake = null; focusNext = 'battle:mode'; render(); } }, '留這一頁的')));
+}
+function settle(raw, snap) { seen = raw; savedSnap = snap; otherTab = null; }
 const shareDone = () => (shareOut ? h('p', { id: 'share-done', class: shareOut.copied ? 'notice is-box' : 'notice is-box is-warn', role: 'status' },
   shareOut.copied ? [h('b', null, h('span', { class: 'tick', 'aria-hidden': 'true' }, '✓ '), shareOut.kind === 'view' ? '已複製展示連結' : '已複製分享連結'),
     h('span', null, shareOut.kind === 'view' ? '對方打開會看到唯讀的展示頁，不會換掉對方自己的計算；之後再改，要重新分享。' : '對方打開就會看到現在這個計算；之後再改，要重新分享。')]
@@ -3829,6 +3864,11 @@ function render() {
   // 整頁換新之後，Safari 和 Firefox 會自己捲動：放回原來的位置，剛按的那一格才不會跑掉。
   // 頁面還在載入時不放回：重新整理或按上一頁，瀏覽器會在這時回到上次看的位置
   if (document.readyState !== 'loading' && scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
+  // 改了東西、但存檔是另一個分頁的：捲回最上面讓人看到要選哪一份，只捲一次。等按下的那一下做完，新增行動自己也會捲
+  if (otherTab && !asked && !view && pack() !== savedSnap) {
+    asked = true;
+    queueMicrotask(() => scrollTo({ top: 0, behavior: 'instant' }));
+  }
 }
 // 打完數字：先記進編輯紀錄（和接下來那一下分成兩步復原）、存檔、更新總傷害，其他的等放開再重畫（redraw-later.js）。
 function renderTyped() {
@@ -3841,12 +3881,20 @@ function renderTyped() {
   redrawDue = true;
   redrawSoon();
 }
-// 存到這台裝置
+// 存到這台裝置。存檔是另一個分頁的就不動它，先放在這個分頁；一開始的樣子不用留，重新整理就換成那一份
 function store(snap) {
-  if (snap === savedSnap) return;
-  savedSnap = snap;
-  try { if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap); saveFailed = false; } catch (e) { saveFailed = true; }
+  if (otherSave()) { keepHere(snap === freshSnap ? null : snap); return; }
+  if (snap !== savedSnap || seen === undefined) {
+    savedSnap = snap;
+    try {
+      if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap);
+      seen = snap === freshSnap ? null : snap;
+      saveFailed = false;
+    } catch (e) { saveFailed = true; return; }
+  }
+  keepHere(null);
 }
+function keepHere(snap) { try { if (snap) sessionStorage.setItem(ownKey, snap); else sessionStorage.removeItem(ownKey); } catch {} }
 function draw(failed) {
   stageSizes.disconnect();
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
@@ -3898,7 +3946,7 @@ function draw(failed) {
   const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
   const header = [
     top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton : null)),
-    workflow(), comparison && comparePanel(R), shareAsk(), undoNote('top'), undoNote('team'),
+    workflow(), comparison && comparePanel(R), tabAsk(), shareAsk(), undoNote('top'), undoNote('team'),
     missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
     saveNote];
   const G = gyms.forLeader(S.leader);
@@ -4053,9 +4101,9 @@ let teamMissing = false;
     if (!useSaved(id, 'team')) teamMissing = true;
   }
 }
-// 從隊伍頁按上一頁回來、另一個分頁改了隊伍：重畫，我方的選單才是最新的
+// 從隊伍頁按上一頁回來、另一個分頁改了隊伍：重畫，我方的選單才是最新的。另一個分頁存了計算也要重畫，才會問
 window.addEventListener('pageshow', e => { if (e.persisted) { keepLayout(); render(); } });
-window.addEventListener('storage', e => { if (e.key === TEAMS_KEY) render(); });
+window.addEventListener('storage', e => { if (e.key === TEAMS_KEY || e.key === KEY) render(); });
 // 已經開著這一頁時貼上分享連結，只有 # 後面變了，頁面不會重新載入
 window.addEventListener('hashchange', takeShare);
 render();
