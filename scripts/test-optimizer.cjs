@@ -25,7 +25,7 @@ const { pathToFileURL } = require('node:url');
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       };
       const initial = await p.evaluate(() => pack());
-      for (const mode of ['石盤收益', '幸運技能', '培養收益', '最佳排軸']) {
+      for (const mode of ['最佳石盤', '石盤收益', '幸運技能', '培養收益', '最佳排軸']) {
         await run(mode);
         assert.equal(await p.evaluate(() => pack()), initial);
       }
@@ -73,6 +73,163 @@ const { pathToFileURL } = require('node:url');
       const extra = await p.evaluate(() => S.team[optimizerSlot].extra);
       assert.equal(extra.spe, 123);
       assert.ok(extra.atk > 0);
+
+      // 最佳石盤：遊戲裡選得出來，套用後就是列出來的傷害，可以復原
+      await p.evaluate(() => {
+        undoable('top', '', () => swapAll(shape(EXAMPLE)));
+        S.round = 7; S.team[1].grid = []; optimizerSlot = 1; render();
+      });
+      const findBest = async () => {
+        await box.getByRole('button', { name: '最佳石盤', exact: true }).click();
+        await box.locator('.opt-best').waitFor();
+        return box.locator('.opt-best').innerText();
+      };
+      const board = () => p.evaluate(() => {
+        const t = S.team[1], pair = PAIRS[t.pairId], cells = pair.grid.filter(c => t.grid.includes(c.cell));
+        return { ...CalculatorOptimizer.gridFaults(t, pair, gridBudget(t)), n: cells.length, energy: cells.reduce((sum, c) => sum + c.energy, 0), total: runPlan(S).total };
+      });
+      const empty = await p.evaluate(() => pack()), before = await board();
+      const text = await findBest();
+      assert.equal(await p.evaluate(() => pack()), empty);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      await box.locator('.opt-best').getByText('套用').click();
+      const after = await board();
+      assert.deepEqual([after.over, after.apart, after.locked], [0, 0, 0]);
+      assert.ok(after.total > before.total * 1.1);
+      const shown = n => n.toLocaleString('en-US');
+      for (const part of ['總傷害 ' + shown(after.total), '比目前 +' + shown(after.total - before.total), `能量 ${after.energy}/70・${after.n} 格`, `加入 ${after.n} 格`]) assert.ok(text.includes(part), part);
+      assert.match(await findBest(), /目前的就是最好的/);
+      await click('↶ 復原');
+      assert.equal(await p.evaluate(() => pack()), empty);
+
+      // 保留選好的格子：勾了就一定留著，傷害少一些；勾選框的焦點不會跑掉
+      const wanted = await p.evaluate(() => {
+        const t = S.team[1], pair = PAIRS[t.pairId], rows = [...CalculatorOptimizer.grid(t, pair, 70)].filter(r => /混亂無效|解除異常狀態/.test(r.label));
+        t.grid = [...new Set(rows.flatMap(r => r.patch.grid))];
+        render();
+        return t.grid;
+      });
+      assert.ok(wanted.length > 3);
+      await findBest();
+      await box.getByRole('checkbox').press('Space');
+      await p.waitForFunction(() => /已試算 \d+ 組。$/.test(document.querySelector('.optimizer [role=status]').textContent));
+      assert.equal(await p.evaluate(() => document.activeElement.dataset.fk), 'opt:keep');
+      await box.locator('.opt-best').getByText('套用').click();
+      const kept = await board();
+      assert.deepEqual([kept.over, kept.apart, kept.locked], [0, 0, 0]);
+      assert.ok(kept.total > before.total && kept.total < after.total);
+      assert.ok(await p.evaluate(ids => ids.every(id => S.team[1].grid.includes(id)), wanted));
+
+      // 全選：說明哪裡不合規則；要全部保留就排不出來
+      await p.evaluate(() => { const t = S.team[1]; t.grid = PAIRS[t.pairId].grid.map(c => c.cell); render(); });
+      const over = (await board()).over;
+      assert.match(await findBest(), new RegExp(`選不出來：超出 ${over} 點能量。[^]*沒辦法全部保留`));
+      await box.getByRole('checkbox').uncheck();
+      await box.locator('.opt-best .opt-row').waitFor();
+      assert.match(await box.locator('.opt-best').innerText(), /比目前 [−-][\d,]+/);
+      await box.locator('.opt-best').getByText('套用').click();
+      assert.equal((await board()).total, after.total);
+      // 能量用完了，石盤收益不再列出加不進去的格子
+      await run('石盤收益');
+      const listed = await box.locator('.opt-row strong').allInnerTexts(), left = 70 - (await board()).energy;
+      assert.ok(left < 2 && listed.length > 0 && listed.every(t => t.startsWith('移除')));
+
+      // 對手都倒下之後扣血不會再多，比溢出前的傷害
+      await p.evaluate(() => { S.round = 3; S.team[1].grid = EXAMPLE.team[1].grid; render(); });
+      assert.match(await findBest(), /總傷害 11,088,000\s+比目前 0（0\.0%），扣血已經到頂；溢出傷害多 [\d,]+/);
+
+      // 石盤收益：加入的每一列都接得到中心、不超過預算
+      await p.evaluate(() => { S.round = 7; S.team[1].grid = []; render(); });
+      await run('石盤收益');
+      assert.match(await box.innerText(), /（連同第 \d+/);
+      await box.locator('.opt-row', { hasText: '連同第' }).first().getByText('套用').click();
+      const single = await board();
+      assert.deepEqual([single.over, single.apart, single.locked], [0, 0, 0]);
+      assert.ok(single.n > 1);
+
+      // 能量預算調低就照調低的算；剛打完數字就按「套用」，照新的數字再算一次，不套用舊的結果
+      await p.evaluate(() => { S.team[1].grid = []; render(); });
+      assert.match(await findBest(), /能量 (69|70)\/70/);
+      await p.evaluate(() => { S.team[1].gridBudget = 60; renderTyped(); document.querySelector('.opt-best .btn').click(); });
+      await box.locator('.opt-best').getByText('/60・').waitFor();
+      assert.deepEqual(await p.evaluate(() => S.team[1].grid), []);
+      await box.locator('.opt-best').getByText('套用').click();
+      const low = await board();
+      assert.ok(low.over === 0 && low.energy > 50 && low.energy <= 60);
+      await p.evaluate(() => { delete S.team[1].gridBudget; S.team[1].grid = []; render(); });
+      await run('石盤收益');
+      await p.evaluate(() => { S.team[1].gridBudget = 60; renderTyped(); document.querySelector('.opt-list .btn').click(); });
+      await box.locator('.opt-row').first().waitFor();
+      assert.deepEqual(await p.evaluate(() => S.team[1].grid), []);
+      await p.evaluate(() => { delete S.team[1].gridBudget; render(); });
+
+      // 算到一半換拍組，舊的結果不會出現；按了停止就停
+      await p.evaluate(() => {
+        document.querySelector('[data-fk="opt:best"]').click();
+        const picker = document.querySelector('.optimizer select');
+        picker.value = 0;
+        picker.dispatchEvent(new Event('change'));
+      });
+      await p.waitForTimeout(1500);
+      assert.equal(await box.locator('.opt-best').count(), 0);
+      assert.match(await box.locator('[role=status]').innerText(), /^選擇項目/);
+      await p.evaluate(() => {
+        document.querySelector('[data-fk="opt:best"]').click();
+        [...document.querySelectorAll('.optimizer button')].find(b => b.textContent === '停止搜尋').click();
+      });
+      await box.getByText('已停止，還沒有結果。').waitFor();
+      assert.equal(await box.locator('.opt-best').count(), 0);
+
+      // 有剩能量也有格子可以加時才提示；學院拍組的格子全選了，沒有別的可以加
+      await p.evaluate(() => { S.team[0].grid = []; render(); });
+      assert.match(await findBest(), /剩下的 \d+ 點能量加不出更多傷害/);
+      const solo = (id, grid, moves) => p.evaluate(([id, find, moves]) => {
+        const pair = PAIRS[id], slot = { ...blankSlot(id), moveLevel: 5, grid: [] };
+        if (find) slot.grid = [...CalculatorOptimizer.grid(slot, pair, 70)].find(r => r.label.includes(find)).patch.grid;
+        S.round = 7; S.team = [null, slot, null]; optimizerSlot = 1;
+        const attack = M.actionsOf(runPlan({ ...S, actions: [] }).units[1]).find(o => o.attack).key;
+        S.actions = moves.map((key, i) => ({ id: i + 1, slot: 1, key: key || attack, target: 'center' }));
+        render();
+      }, [id, grid, moves]);
+      await solo('10242410001', '', ['']);
+      const academy = await findBest();
+      assert.match(academy, /・126 格/);
+      assert.doesNotMatch(academy, /剩下的/);
+
+      // 狙射樹梟：拿掉倒數加速傷害更高，但第 8 筆的拍組招式就放不出來，所以要留著
+      await solo('10290000000', '首次上場時計數加速１', [...Array(7).fill(''), 'sync']);
+      const warnings = () => p.evaluate(() => runPlan(S).steps.flatMap(s => s.warn)), cut = await board();
+      assert.deepEqual(await warnings(), []);
+      assert.doesNotMatch(await findBest(), /多出的問題/);
+      await box.locator('.opt-best').getByText('套用').click();
+      assert.deepEqual(await warnings(), []);
+      const working = (await board()).total;
+      assert.ok(working > cut.total * 1.3);
+      // 本來就放不出來的不算新問題，照樣只比傷害
+      await solo('10290000000', '', [...Array(7).fill(''), 'sync']);
+      assert.equal((await warnings()).length, 1);
+      assert.doesNotMatch(await findBest(), /多出的問題/);
+      await box.locator('.opt-best').getByText('套用').click();
+      assert.ok((await board()).total > working);
+      await solo('10290000000', '首次上場時計數加速１', [...Array(7).fill(''), 'sync']);
+      await findBest();
+      await box.locator('.opt-best').getByText('套用').click();
+      // 保留之後沒有更好的，不會說成「目前的就是最好的」
+      await findBest();
+      await box.getByRole('checkbox').check();
+      await box.getByText('保留目前的格子，加不出更多傷害。').waitFor();
+      await box.getByRole('checkbox').uncheck();
+      await box.getByText('目前的就是最好的').waitFor();
+      // 目前的石盤不合規則，換成合規則的一定會少掉倒數加速：說明會多出什麼問題
+      await p.evaluate(() => { S.team[1].moveLevel = 1; render(); });
+      assert.match(await findBest(), /格的招式等級不夠。[^]*套用後會多出的問題：第 8 筆・拍組倒數還剩 1/);
+      // 擲骰時說明只看這一次；沒有傷害就沒得比
+      assert.doesNotMatch(await box.locator('[role=status]').innerText(), /擲骰/);
+      await p.evaluate(() => { S.config.chanceAssume = 'roll'; render(); });
+      await findBest();
+      assert.match(await box.locator('[role=status]').innerText(), /照這一次擲出的結果找的/);
+      await p.evaluate(() => { S.actions = []; render(); });
+      assert.match(await findBest(), /沒有造成傷害，沒有東西可以比較/);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px optimizer passed');

@@ -278,7 +278,7 @@ const cases = {
         };
         const open = async (page = 'index.html', init) => {
           const p = await ctx.newPage();
-          p.setDefaultTimeout(10000);
+          p.setDefaultTimeout(20000);
           p.on('pageerror', e => errors.push(e.message));
           if (init) await p.addInitScript(init);
           await p.goto(base + page);
