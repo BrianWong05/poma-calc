@@ -222,29 +222,32 @@ const hexSeen = {}, hexScroll = {};  // 每一欄最後點的格子、盤面捲�
 const edit = () => { save(); render(); };
 // 打完數字或名稱：先存檔，等按著的那一下放開再重畫（redraw-later.js）
 const typed = () => { save(); redrawDue = true; redrawSoon(); };
-// 一次改掉一整隊的動作可以復原。where：提示放在哪裡（list＝隊伍列，edit＝這一隊上面，add＝加入隊伍裡）
-function change(where, id, text, fn) {
+// 一次改掉一整隊的動作可以復原。where：提示放在哪裡（list＝隊伍列，edit＝這一隊上面，add＝加入隊伍裡）。
+// 只改掉一組裡的一項時（清除石盤、改用手動加成），where 是那顆按鈕的 data-fk，slot 是哪一組，was 是那一項原本的內容
+function change(where, id, text, fn, slot, was) {
   const before = JSON.stringify(teams);
   fn();
   save();
-  U.done = { where, id, text, before, after: JSON.stringify(teams) };
+  U.done = { where, id, text, before, after: JSON.stringify(teams), slot, was };
   focusNext = 'undo';
   render();
+  if (was) app.querySelector('[data-fk="undo"]')?.scrollIntoView({ block: 'nearest' });   // 按鈕在畫面最底時，提示會被切掉
 }
 function undo() {
   const d = U.done;
   // 只退回那一次改動，之後打的數字、名稱留著
   teams = JSON.parse(d.before).map(t => {
     const now = teams.find(x => x.id === t.id);
-    return now ? { ...now, team: t.id === d.id ? t.team : now.team } : t;
+    if (!now) return t;
+    return { ...now, team: t.id !== d.id ? now.team : d.was ? now.team.map((s, i) => (i === d.slot ? { ...s, ...d.was } : s)) : t.team };
   });
   save();
   U.done = null;
   if (d.where !== 'add') U.sel = d.id;
-  focusNext = d.where === 'add' ? 'team:paste' : d.where === 'edit' ? 'ed:update' : `pick:${d.id}`;
+  focusNext = d.was ? d.where : d.where === 'add' ? 'team:paste' : d.where === 'edit' ? 'ed:update' : `pick:${d.id}`;
   render();
 }
-const doneNote = where => (U.done && U.done.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, U.done.text),
+const doneNote = (where, id = U.done?.id) => (U.done && U.done.where === where && U.done.id === id ? h('p', { class: 'notice', role: 'status' }, h('span', null, U.done.text),
   where === 'add' ? h('a', { class: 'btn is-main', href: useHref(U.done.id), 'data-fk': 'done:use' }, '套用到計算器') : null,
   h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: undo }, '復原')) : null);
 
@@ -332,6 +335,7 @@ function column(x, i) {
   const used = picked.reduce((a, c) => a + (c.energy || 0), 0), orbs = picked.reduce((a, c) => a + (c.orbs || 0), 0), power = gridBudget(t) - used;
   const usage = gridEnergyStatus(h, used, gridBudget(t), on.size);
   const lucky = [['', '沒有幸運技能'], ...E.luckyMenu(pair, shortName)];
+  const manual = `ed:${i}:gear:manual`, names = t.gearSet && Object.values(obj(t.gearSet.pick)).filter(Boolean).map(g => g.name).join('／');
   return h('article', { class: 'col card', 'aria-label': `${SLOT_ZH[i]}：${pair.name}` }, head, pairSel,
     sel(`ed:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, t.lucky || '', lucky, v => set('lucky', v), 'lucky'),
     h('p', { class: 'meter' }, h('span', null, '滴晶 ', h('b', null, fmt(orbs))),
@@ -342,7 +346,12 @@ function column(x, i) {
       h('div', { class: 'g2 build-fields' }, n('level', '等級', 1, 200),
         potentialPicker(h, 'fld', `ed:${i}:potential`, SLOT_ZH[i], t.potential, potMax, v => { set('potential', v); edit(); })),
       h('div', { class: 'line' }, chk(`ed:${i}:ex6`, '6★EX', !!t.ex6, v => set('ex6', v)), pair.exRole ? chk(`ed:${i}:exRole`, 'EX 體系', !!t.exRole, v => set('exRole', v)) : null),
-      h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
+      // 和計算頁一樣：套用推薦裝備時照裝備的技能算，手動填的 % 不算
+      t.gearSet ? h('div', { class: 'line' }, `已套用推薦裝備${names ? '：' + names : ''}`,
+        h('button', { type: 'button', class: 'btn', 'data-fk': manual,
+          onclick: () => change(manual, x.id, '已改用手動加成。', () => { delete t.gearSet; }, i, { gearSet: t.gearSet }) }, '改用手動加成')) :
+        h('div', { class: 'g2' }, n('gearPct', '招式裝備加成 %', 0, 60), n('gearSyncPct', '拍組招式裝備加成 %', 0, 60)),
+      doneNote(manual, x.id),
       h('div', { class: 'g3' }, [['atk', '攻擊'], ['spa', '特攻'], ['spe', '速度']].map(([k, s]) => fld('額外' + s, numIn(`ed:${i}:ex:${k}`, `${SLOT_ZH[i]}・額外${s}`, t.extra[k] || 0, -999, 9999, v => { t.extra[k] = v; })))),
       h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)]),
     // 石盤和計算頁一樣預設收起：三組並排時三個盤面全開，頁面太長
@@ -357,7 +366,7 @@ const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-labe
   h('output', null),
   h('button', { type: 'button', 'aria-label': '放大', 'data-dir': '1', 'data-fk': `zoom:${key}:+`, onclick: () => HexZoom.step(key, 1) }, '+'));
 function gridBoard(x, t, pair, i) {
-  const cells = pair.grid || [], on = new Set(t.grid), key = `${x.id}:${i}:${pair.id}`;
+  const cells = pair.grid || [], on = new Set(t.grid), key = `${x.id}:${i}:${pair.id}`, clear = `ed:${i}:grid:none`;
   const info = h('p', { class: 'hexinfo' });
   const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}・滴晶 ${c.orbs || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
   show(cells.find(c => c.cell === hexSeen[key]));
@@ -375,8 +384,10 @@ function gridBoard(x, t, pair, i) {
           onmouseenter: () => show(c), onfocus: () => show(c),
           onclick: () => { const s = new Set(t.grid); if (s.has(c.cell)) s.delete(c.cell); else s.add(c.cell); t.grid = [...s]; hexSeen[key] = c.cell; edit(); } }, h('span', null, c.name))))),
     info,
+    doneNote(clear, x.id),
     h('div', { class: 'line' },
-      h('button', { type: 'button', class: 'btn', 'data-fk': `ed:${i}:grid:none`, disabled: !on.size, onclick: () => { t.grid = []; edit(); } }, '清除石盤'),
+      h('button', { type: 'button', class: 'btn', 'data-fk': clear, disabled: !on.size,
+        onclick: () => change(clear, x.id, `已清除「${pairShort(pair.id)}」的石盤。`, () => { t.grid = []; }, i, { grid: t.grid }) }, '清除石盤'),
       h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, s]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), s))))];
 }
 

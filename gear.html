@@ -361,20 +361,24 @@ function typed() {
   redrawSoon();
 }
 const snapshot = () => JSON.stringify({ gear: D.gear, over: D.over });
-function change(where, back, text, fn) {
+// grid：清除石盤時原本選的格子，復原只放回這些格子
+function change(where, back, text, fn, grid) {
   const before = snapshot();
   fn();
   save();
-  U.done = { where, back, text, before, after: snapshot() };
+  U.done = { where, back, text, before, after: snapshot(), grid };
   focusNext = 'undo';
   render();
+  if (grid) app.querySelector('[data-fk="undo"]')?.scrollIntoView({ block: 'nearest' });   // 按鈕在畫面最底時，提示會被切掉
 }
 function undo() {
   const d = U.done, was = JSON.parse(d.before), after = JSON.parse(d.after);
   // 只退回那一次改動，之後打的數字、名稱留著
   for (const k in was.gear) D.gear[k] = was.gear[k].map(g => D.gear[k].find(x => x.id === g.id) || g);
-  for (const [src, o] of Object.entries(was.over)) o.forEach((t, i) => {
-    if (JSON.stringify(t) !== JSON.stringify(after.over[src][i])) D.over[src][i] = t;
+  for (const [src, o] of Object.entries(after.over)) o.forEach((t, i) => {
+    const old = was.over[src]?.[i] ?? null, now = D.over[src][i];
+    if (JSON.stringify(old) === JSON.stringify(t)) return;
+    D.over[src][i] = d.grid && JSON.stringify(now) !== JSON.stringify(t) ? { ...now, grid: d.grid } : old;
   });
   save();
   U.done = null;
@@ -482,7 +486,7 @@ const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-labe
   h('output', null),
   h('button', { type: 'button', 'aria-label': '放大', 'data-dir': '1', 'data-fk': `zoom:${key}:+`, onclick: () => HexZoom.step(key, 1) }, '+'));
 function gridBoard(base, i, t, pair) {
-  const cells = pair.grid || [], on = new Set(t.grid), key = `${i}:${pair.id}`;
+  const cells = pair.grid || [], on = new Set(t.grid), key = `${i}:${pair.id}`, clear = `b:${i}:grid:none`, note = `${D.src}:${clear}`;
   const info = h('p', { class: 'hexinfo' });
   const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
   show(cells.find(c => c.cell === hexSeen[key]));
@@ -500,8 +504,10 @@ function gridBoard(base, i, t, pair) {
           onmouseenter: () => show(c), onfocus: () => show(c),
           onclick: () => { const s = slotForEdit(base, i), g = new Set(s.grid); if (g.has(c.cell)) g.delete(c.cell); else g.add(c.cell); s.grid = [...g]; hexSeen[key] = c.cell; edit(); } }, h('span', null, c.name))))),
     info,
+    doneNote(note),
     h('div', { class: 'line' },
-      h('button', { type: 'button', class: 'btn', 'data-fk': `b:${i}:grid:none`, disabled: !on.size, onclick: () => { slotForEdit(base, i).grid = []; edit(); } }, '清除石盤'),
+      h('button', { type: 'button', class: 'btn', 'data-fk': clear, disabled: !on.size,
+        onclick: () => change(note, clear, `已清除「${pairShort(pair.id)}」的石盤。`, () => { slotForEdit(base, i).grid = []; }, t.grid) }, '清除石盤'),
       h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, s]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), s))))];
 }
 
