@@ -314,9 +314,12 @@ let D = loadGear(), saveFailed = false, focusNext = null;
 function save() { try { localStorage.setItem(GEAR_KEY, JSON.stringify(D)); saveFailed = false; } catch (e) { saveFailed = true; } }
 const loadTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))
   .map(x => ({ ...x, team: [0, 1, 2].map(i => full(x.team[i])) }));
-// 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照對戰模擬器存的那一隊
+// 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照對戰模擬器存的那一隊。
+// 計算器正在問要留哪一份時，這個分頁的還沒存檔，放在 sessionStorage
 function calcTeam() {
-  const c = readJSON(CALC_KEY), d = obj(c && Array.isArray(c.team) ? c : readJSON(SIM_KEY));
+  let own = null;
+  try { own = JSON.parse(sessionStorage.getItem(CALC_KEY + '-own')); } catch {}
+  const c = own || readJSON(CALC_KEY), d = obj(c && Array.isArray(c.team) ? c : readJSON(SIM_KEY));
   return [0, 1, 2].map(i => full(arr(d.team)[i]));
 }
 const pairShort = id => (PAIRS[id] ? PAIRS[id].short || PAIRS[id].name : id);
