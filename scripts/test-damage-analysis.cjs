@@ -104,6 +104,14 @@ const { pathToFileURL } = require('node:url');
       const shown = await p.locator('.inactive li').evaluateAll(rows => rows.map(li => [li.querySelector('.stat-line').firstChild.textContent.replace('需要：', ''), ...[...li.querySelectorAll('.num')].map(x => x.textContent)]));
       assert.deepEqual(shown.filter(row => row.length > 1), gains);
       assert.match(gains[2][1], /^−/);
+      // 條件補上了也不會生效的（小剛的對手防禦不會降低）沒有數字
+      await p.evaluate(() => {
+        const id = '10111900000';   // 阿爾套裝阿渡的破壞光線
+        S.team = [{ ...blankSlot(id), grid: PAIRS[id].grid.map(c => c.cell) }, null, null];
+        S.actions = [{ id: 1, slot: 0, key: 'm63', target: 'center' }];
+        render();
+      });
+      assert.deepEqual(await p.locator('.inactive li', { hasText: '需要：對手的防禦降低' }).evaluateAll(rows => rows.map(li => li.querySelectorAll('.num').length)), [0]);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px damage analysis passed');

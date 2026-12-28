@@ -2003,6 +2003,10 @@ t('補上缺的條件：原本的設定留著，看對手的條件每個目標�
   assert.deepStrictEqual(meet('targetConfused', ['left', 'center']), { ...base, foes: { left: { def: -1, confusion: true }, center: { confusion: true } } });
   assert.deepStrictEqual(meet({ k: 'circle', key: 'galar_def' }), { ...base, field: { syncBuff: 3, circles: [...field.circles, { region: '伽勒爾', cat: 'def', level: 1 }] } });
   assert.deepStrictEqual(meet({ k: 'and', of: ['pinch', { k: 'selfStatUp', stat: 'spe' }, { k: 'not', of: 'specDR' }] }), { ...base, actor: { atk: 2, hpPct: 33, spe: 1 }, field: { ...field, specDR: false } });
+  assert.deepStrictEqual([meet('hasSyncBuff'), meet('physBoost')], [{ ...base, field: { ...field, syncBuff: 1 } }, { ...base, boosts: { phys: 1 } }]);   // 1 級、1 階就好
+  // 別種屬性抵抗、開場就有的鬥陣也留著
+  const R2 = soloRun(BEA, [{ slot: 0, key: 'm223', target: 'center', foes: { center: { rebuff: { fire: -2 } } } }], { rules: [], field: { circles: field.circles } }), meet2 = cond => M.meetAction(cond, R2.steps[0], ['center'], R2);
+  assert.deepStrictEqual([meet2('targetRebuff').foes.center, meet2({ k: 'circle', key: 'galar_def' }).field.circles.map(c => c.region)], [{ rebuff: { fire: -2, fighting: -1 } }, ['關都', '伽勒爾']]);
   assert.deepStrictEqual([meet('superEffective'), meet({ k: 'and', of: ['pinch', 'superEffective'] }), meet(null)], [null, null, null]);
   assert.deepStrictEqual(R.steps[0].action, base);   // 沒有改到原本那一筆
 });
