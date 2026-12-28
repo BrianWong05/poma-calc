@@ -1767,19 +1767,22 @@
   }
   // 被動的 power 這次沒有加成：成立時加多少、缺甚麼。met 是 cond 有成立、但依能力階數等算出來是 0。
   // holder 是這個被動的持有者：能力總和、HP、下次威力增強看的是持有者，不是出招的 unit
+  // 回傳的 cond 是剛好開始有加成的條件（能力和增強 1 階），計算頁拿來估補上之後的傷害；看隊友的能力、HP、增強的沒有
   function idlePower(name, pw, met, unit, holder) {
     const pct = v => `+${+(v * 100).toFixed(2)}%`;
     const own = holder === unit ? '自己' : holder.name;
     const enemy = pw.target === 'enemy', change = `${enemy ? '對手' : pw.perTotalStage ? own : '自己'}的${STAT_ZH[pw.stat] || '能力'}${enemy ? '降低' : '提高'}`;
-    const [bonus, need] = pw.byStage ? ['最多 ' + pct(pw.byStage.at(-1)), change]
-      : pw.perStage || pw.perTotalStage ? ['最多 ' + pct(pw.cap), change]
-      : pw.perSyncBuff ? ['最多 ' + pct(pw.cap), '氣魄提高']
-      : pw.byOwnHp ? ['最多 ' + pct(pw.value), `${own}的 HP 34% 以上`]
+    const stage = (up, down) => (enemy ? { k: 'targetStatDown', stat: down } : { k: 'selfStatUp', stat: up });
+    const [bonus, need, least] = pw.byStage ? ['最多 ' + pct(pw.byStage.at(-1)), change, stage(pw.stat, pw.stat)]
+      : pw.perStage ? ['最多 ' + pct(pw.cap), change, stage(pw.stat, pw.stat)]
+      : pw.perTotalStage ? ['最多 ' + pct(pw.cap), change, (enemy || holder === unit) && stage('acc', 'eva')]   // 哪一項都可以，用不影響傷害的
+      : pw.perSyncBuff ? ['最多 ' + pct(pw.cap), '氣魄提高', 'hasSyncBuff']
+      : pw.byOwnHp ? ['最多 ' + pct(pw.value), `${own}的 HP 34% 以上`, holder === unit && { k: 'hpAtLeast', n: 34 }]
       : pw.perGauge ? [`每格 ${pct(pw.perGauge)}`, '有招式計量槽']
       : pw.syncPowerFlux ? ['最多 +100%', '有招式計量槽']
-      : pw.perBoost ? [`每階 ${pct(pw.perBoost)}`, `${own}的下次${CAT_ZH[pw.boost]}威力增強`]
+      : pw.perBoost ? [`每階 ${pct(pw.perBoost)}`, `${own}的下次${CAT_ZH[pw.boost]}威力增強`, holder === unit && { phys: 'physBoost', spec: 'specialBoost', sync: 'syncBoost' }[pw.boost]]
       : [pct(pw.value)];
-    return { name, bonus, need: met ? need : needText(pw.cond, unit) };
+    return { name, bonus, need: met ? need : needText(pw.cond, unit), cond: (met ? least : pw.cond) || null };
   }
 
   // 6★EX 效果：本來的體系（需 6★EX）或 EX 體系（需解放）
@@ -1961,7 +1964,7 @@
       let modifier = 1;
       const modParts = [], idleMods = [];
       // mult 是條件成立之後的總倍率；now 是現在已經有的倍率
-      const idleMove = (mult, need, now = 1) => idleMods.push({ name: move.name, bonus: (now > 1 ? `×${+now.toFixed(3)} → ` : '') + `×${+mult.toFixed(3)}`, need });
+      const idleMove = (mult, need, cond = null, now = 1) => idleMods.push({ name: move.name, bonus: (now > 1 ? `×${+now.toFixed(3)} → ` : '') + `×${+mult.toFixed(3)}`, need, cond });
       if (move.powerMultiplier) modParts.push(`招式威力 ×${move.powerMultiplier}`);
       // 拍組太晶化後，和太晶屬性（＝拍組的屬性）相同的寶可夢招式威力 ×1.5；太晶招式和拍組招式不變。
       // 依據：官方更新公告（太晶屬性招式威力提高）、Serebii（1.5 倍）、PoMaTools 與 pasionavi 的太晶形態招式威力。星晶是招式自己的 ×2（teraOverride）。
@@ -1971,7 +1974,7 @@
       if (move.pinchMultiplier && checkCond(state, unit, 'pinch', {})) {
         modifier *= move.pinchMultiplier;
         modParts.push(`危機時威力 ×${move.pinchMultiplier}`);
-      } else if (move.pinchMultiplier) idleMove(move.pinchMultiplier, needText('pinch', unit));
+      } else if (move.pinchMultiplier) idleMove(move.pinchMultiplier, needText('pinch', unit), 'pinch');
       if (move.powerBySyncBuff) {
         const mult = 1 + Math.min(10, state.syncBuff) * move.powerBySyncBuff;
         modifier *= mult;
@@ -2007,7 +2010,7 @@
         const mult = 1 + liveStatus(e, state.t).reduce((sum, k) => sum + (move.powerByTargetStatus[k] || 0), 0);
         modifier *= mult;
         if (mult > 1) modParts.push(`依異常／妨害提升威力 ×${mult.toFixed(2)}`);
-        for (const [k, v] of Object.entries(move.powerByTargetStatus)) if (!liveStatus(e, state.t).includes(k)) idleMove(mult + v, '對手' + STATUS_ZH[k], mult);
+        for (const [k, v] of Object.entries(move.powerByTargetStatus)) if (!liveStatus(e, state.t).includes(k)) idleMove(mult + v, '對手' + STATUS_ZH[k], { k: 'targetStatusKind', kind: k }, mult);
       }
       if (move.powerByResistance) {
         const ranks = Math.max(0, unit.resistance[move.powerByResistance] || 0);
@@ -2024,8 +2027,8 @@
       // 一招有好幾項時只會成立一項（剩 3 次、2 次、1 次），比現在還低的不用列；「使用過Ｎ次以上」（cast）是一項一項乘上去的
       let casts = met;
       for (const pm of unmet) {
-        if (pm.cond.k === 'cast') idleMove(casts *= pm.mult, pm.label, met);
-        else if (pm.mult > met) idleMove(pm.mult, pm.label, met);
+        if (pm.cond.k === 'cast') idleMove(casts *= pm.mult, pm.label, pm.cond, met);
+        else if (pm.mult > met) idleMove(pm.mult, pm.label, pm.cond, met);
       }
       if (opts.powerMult) { modifier *= opts.powerMult; modParts.push(`反擊 ×${opts.powerMult}`); }   // 防禦狀態的反擊（counter）
       if (opts.chanceBonus && move.chanceBonus?.powerMult) {   // act() 已經判定這次有發生
@@ -2046,7 +2049,7 @@
         const mult = 1 + bonus[s];
         modifier *= mult;
         if (s) modParts.push(`自己${STAT_ZH[stat]}降低 ${s} 階 ×${mult.toFixed(2)}`);
-        else idleMods.push({ name: move.name, bonus: `最多 ×${1 + bonus.at(-1)}`, need: `自己的${STAT_ZH[stat]}降低` });
+        else idleMods.push({ name: move.name, bonus: `最多 ×${1 + bonus.at(-1)}`, need: `自己的${STAT_ZH[stat]}降低`, cond: { k: 'selfStatDown', stat } });
       }
       if (move.syncByTotalStages) {
         const self = move.syncByTotalStages === 'self';
@@ -2105,7 +2108,7 @@
     const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
     const statPassives = bare ? [] : unit.passives.filter(p => multipliedStats(p).includes(attackStat));
     const statBoosts = statPassives.filter(p => checkCond(state, unit, p.statMultiplier.cond, {}));
-    const idleStat = (p, mult, cond) => ({ name: p.name, bonus: `${STAT_ZH[attackStat]} ×${mult}`, need: needText(cond, unit) });
+    const idleStat = (p, mult, cond) => ({ name: p.name, bonus: `${STAT_ZH[attackStat]} ×${mult}`, need: needText(cond, unit), cond });
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
     const hr = hitRange(state, unit, move), nHits = avgHits(hr);
@@ -2262,7 +2265,7 @@
         hp: e.hp, per: rows[0], ...(rows.length > 1 && { strikes: rows }), counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
         power: show.pw.p, attack: show.st.A, defense: show.st.D, attackStat: show.st.sk, defenseStat: show.st.dk,
         multiplier: show.mu.m, bonus: show.pw.b.numerator / show.pw.b.denominator,
-        // 符合這一招、但這次條件不成立的加成：{ name, bonus, need }
+        // 符合這一招、但這次條件不成立的加成：{ name, bonus, need, cond }
         inactive: [...show.pw.b.idle.map(([name, pw, met, holder]) => idlePower(name, pw, met, unit, holder)), ...show.pw.idleMods,
           ...statPassives.filter(p => !statBoosts.includes(p)).map(p => idleStat(p, p.statMultiplier.value, p.statMultiplier.cond)),
           ...(bare || unit.lastSurvivor ? [] : unit.passives.filter(p => p.lastSurvivorStatScale).map(p => idleStat(p, p.lastSurvivorStatScale, 'lastSurvivor')))],

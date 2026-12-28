@@ -828,8 +828,9 @@ b[data-swatch] { display: inline-block; padding-inline: var(--space-2xs); border
 .formula-core small, .formula-rule { font-size: var(--text-xs); color: var(--color-muted); }
 .formula-core b { display: block; font-size: var(--text-md); }
 .formula-rule { margin-top: var(--space-3xs); }
-.inactive { display: grid; gap: var(--space-2xs); margin: 0; padding: 0 0 var(--space-2xs); list-style: none; }
+.inactive { display: grid; gap: var(--space-2xs); margin: 0; padding: var(--space-2xs) 0; list-style: none; }
 .inactive small { color: var(--color-muted); }
+.inactive .loss { color: var(--color-warn); }
 .formula-detail .bd { padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
 @container (max-width: 24rem) {
   .formula-core { grid-template-columns: 1fr 1fr; row-gap: var(--space-2xs); }
@@ -3085,10 +3086,10 @@ function damageDetails(R, s, hitPos, extras, id) {
   const analyses = [...main.rows.map(r => r.hit), ...extras].map(hit => hit.analysis).filter(Boolean);
   const variable = analyses.some(info => info.counts[0] !== info.counts[1]);
   return h('div', { class: 'damage-details' },
-    main.rows.length ? hitTable(R, main, key) : null,
+    main.rows.length ? hitTable(R, main, key, s, (step, pos) => step.hits[pos]) : null,
     extras.map((hit, i) => [
       h('h4', null, hit.name || '追加傷害'),
-      hitTable(R, hitComparison({ [hit.pos]: hit }), `${key}:extra:${i}`),
+      hitTable(R, hitComparison({ [hit.pos]: hit }), `${key}:extra:${i}`, s, (step, pos) => step.extra.find(x => x.pos === pos && x.name === hit.name)),
     ]),
     events && foldOut(key + ':events', 'damage-fold', false, ['行動經過', h('small', null, changes.length + ' 個變化')], events),
     analyses.length > 0 && foldOut(key + ':rolls', 'damage-fold roll-help', false, '擊倒機率怎麼算？',
@@ -3096,7 +3097,7 @@ function damageDetails(R, s, hitPos, extras, id) {
         variable && (damageMode(S) === 'roll' ? '連擊次數等機率抽取。' : '擊倒機率假設連擊次數等機率，主計算採平均次數。'))));
 }
 
-function hitTable(R, { rows, sharedRange, formulas }, key) {
+function hitTable(R, { rows, sharedRange, formulas }, key, step, hitOf) {
   const first = rows[0];
   const allChance = allKoChance(rows.map(({ pos, hit }) => hit.analysis || { hp: R.foes[pos].startHp, zero: hit.zero }));
   const grid = sharedRange ? 'hit-grid' : 'hit-grid by-target';
@@ -3152,21 +3153,43 @@ function hitTable(R, { rows, sharedRange, formulas }, key) {
       const title = rows.length === 1 ? '倍率與算式' : positions.length === rows.length ? '共用算式' : positions.map(p => POS_ZH[p]).join('、') + '算式';
       return hitFormula(key + ':formula:' + positions.join('-'), title, group);
     }),
-    inactiveBonuses(rows, key),
+    inactiveBonuses(R, rows, key, step, hitOf),
   ];
 }
 
 // 沒有生效的加成：每個目標缺的條件可能不同（例如只有中央中毒），內容一樣的目標合成一份
-function inactiveBonuses(rows, key) {
+function inactiveBonuses(R, rows, key, step, hitOf) {
   const groups = {};
   for (const { pos, hit } of rows) if (hit.analysis?.inactive.length) (groups[JSON.stringify(hit.analysis.inactive)] ||= []).push(pos);
   return Object.entries(groups).map(([json, positions]) => {
-    const list = JSON.parse(json);
+    const list = JSON.parse(json), now = damageOf(positions.map(p => hitOf(step, p)));
     const title = (positions.length === rows.length ? '' : positions.map(p => POS_ZH[p]).join('、') + '：') + '沒有生效的加成';
-    return foldOut(key + ':inactive:' + positions.join('-'), 'damage-fold', false, [title, h('small', null, list.length + ' 項')],
-      h('ul', { class: 'inactive' }, list.map(({ name, bonus, need }) => h('li', null,
-        h('div', { class: 'stat-line' }, name, h('b', { class: 'num' }, bonus)), h('small', null, '需要：' + need)))));
+    // 同一個條件的合在一起，補上之後傷害加最多的在前面，估不出來的在最後
+    const byNeed = {};
+    for (const x of list) (byNeed[x.need] ||= []).push(x);
+    const needs = Object.entries(byNeed).map(([need, items]) => {
+      const damage = damageIfMet(R, step, items, positions, hitOf);
+      return { need, items, damage, change: damage == null ? null : damage / now - 1 };
+    }).sort((a, b) => (b.change ?? -Infinity) - (a.change ?? -Infinity));
+    const percent = x => (x > 0 ? '+' : x < 0 ? '−' : '') + dealtPct(Math.abs(x));
+    return foldOut(key + ':inactive:' + positions.join('-'), 'damage-fold', false,
+      [title, h('small', null, list.length + ' 項', needs[0].change > 0 && '・補上最多 ' + percent(needs[0].change))],
+      h('p', { class: 'note' }, '右邊是補上條件後這一筆的傷害變化。能力和增強算 1 階；天氣等條件帶來的其他加成也算在內。沒有數字的是這一筆改不了，或改了也不會生效的條件。'),
+      h('ul', { class: 'inactive' }, needs.map(({ need, items, damage, change }) => h('li', null,
+        h('div', { class: 'stat-line' }, '需要：' + need, change != null && h('b', { class: 'num ' + deltaClass(change) }, change ? percent(change) : '不變')),
+        h('div', { class: 'stat-line' }, h('small', null, items.map(x => x.name + ' ' + x.bonus).join('、')),
+          damage != null && h('small', { class: 'num' }, damageMode(S) === 'roll' && '平均 ', positions.length > 1 && '合計 ', fmt(now), ' → ', fmt(damage)))))));
   });
+}
+const damageOf = hits => hits.reduce((sum, hit) => sum + (hit ? damageMode(S) === 'roll' ? hit.avg : hit.min : 0), 0);
+// 補上缺的條件之後，這一筆打這些目標的傷害：改這一筆出招前的設定重算，和自己去改的結果一樣。改不了、改了也不會生效的是 null
+function damageIfMet(R, step, items, positions, hitOf) {
+  if (!step.beforeField) return null;   // 退場、對手行動沒有出招前的設定
+  const action = M.meetAction(items[0].cond, step, positions, R.regionCount), i = R.steps.indexOf(step);
+  if (!action) return null;
+  const after = runPlan({ ...S, actions: [...S.actions.slice(0, i), action] }).steps[i], hits = positions.map(p => hitOf(after, p));
+  const met = hits.some(hit => hit?.analysis && !hit.analysis.inactive.some(x => items.some(y => y.name === x.name && y.need === x.need)));
+  return met ? damageOf(hits) : null;
 }
 
 function hitFormula(key, title, { rows, lines }) {

@@ -36,7 +36,22 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await idle.locator('li').first().isVisible(), false);
       await idle.locator('summary').click();
       const confused = idle.locator('li', { hasText: '對手混亂時威力提升3' });
-      assert.match(await confused.innerText(), /\+30%\s+需要：對手混亂/);
+      // 補上條件之後的傷害，和真的把這一筆的對手改成混亂一樣；前面還有別筆（伽勒爾的熱情）時，也從那一筆之後的狀態算起
+      const dealt = async () => Number((await p.locator('.act .hit b').first().innerText()).replaceAll(',', ''));
+      const totals = [];
+      for (const first of [false, true]) {
+        if (first) await p.evaluate(() => { S.actions.unshift({ id: 99, slot: 1, key: M.actionsOf(runPlan(S).units[1]).find(o => o.name === '伽勒爾的熱情').key }); render(); });
+        const [, percent, now, met] = (await confused.innerText()).match(/^需要：對手混亂\s+\+([\d.]+)%\s+對手混亂時威力提升3 \+30%\s+([\d,]+) → ([\d,]+)$/).map(x => Number(x.replaceAll(',', '')));
+        assert.equal(percent, +(met / now * 100 - 100).toFixed(2));
+        assert.match(await idle.locator('summary').innerText(), new RegExp(`補上最多 \\+${percent}%`));
+        assert.equal(await dealt(), now);
+        await p.evaluate(() => { S.actions.at(-1).foes = { center: { confusion: true } }; render(); });
+        assert.deepEqual([await dealt(), await confused.count()], [met, 0]);
+        await p.evaluate(() => { delete S.actions.at(-1).foes; render(); });
+        totals.push(now);
+      }
+      assert.ok(totals[1] > totals[0]);
+      await p.evaluate(() => { S.actions.shift(); render(); });
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       await p.evaluate(() => { S.foes.center.confusion = true; render(); });
       assert.equal(await confused.count(), 0);
