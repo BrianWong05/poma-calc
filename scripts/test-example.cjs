@@ -55,8 +55,13 @@ const { pathToFileURL } = require('node:url');
         render();
         return grid > 0 && S.team[1].grid.length === grid;
       }));
+      // 移除一組再全部重設，沒改過的範例培養也不留；全部手動移除的話，一樣可以再看範例
+      await p.evaluate(() => { setPair(2, ''); render(); });
       await reset.click();
       assert.deepEqual(await p.evaluate(() => S.bench), {});
+      await example.click();
+      await p.evaluate(() => { for (const i of [0, 1, 2]) setPair(i, ''); S.actions = []; S.round = 7; render(); });
+      assert.deepEqual([await p.evaluate(() => Object.keys(S.bench).length), await example.count()], [3, 1]);
       // 範例的培養改過就是自己的，會留著；有自己的培養時不再給範例，才不會換掉它
       await example.click();
       await p.evaluate(() => { S.team[1].potential = 1; render(); });

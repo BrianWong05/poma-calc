@@ -1289,7 +1289,7 @@ function workflow() {
       h('div', { class: 'line' }, input, save), note, list));
   // 還沒開始自己算的時候才有：第一次打開，或全部清空。有自己調過的培養（留著的，或從模擬器帶來的）就不給：載入範例會換掉同一組的培養
   const unused = (pack() === freshSnap || packOf({ ...S, bench: {} }) === blankSnap) &&
-    [...S.team, ...Object.values(S.bench)].every(t => !t || codeOf(t) === codeOf(blankSlot(t.pairId)));
+    [...S.team, ...Object.values(S.bench)].every(t => !t || isExample(t) || codeOf(t) === codeOf(blankSlot(t.pairId)));
   return h('div', { class: 'line workflow' },
     h('button', { type: 'button', class: 'btn', 'data-fk': 'history:undo', disabled: !log.past.length, title: 'Ctrl / ⌘ Z', onclick: () => travel(false) }, '↶ 復原'),
     h('button', { type: 'button', class: 'btn', 'data-fk': 'history:redo', disabled: !log.future.length, title: 'Ctrl / ⌘ Shift Z', onclick: () => travel(true) }, '↷ 重做'), drawer,
