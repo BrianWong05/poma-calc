@@ -1993,7 +1993,7 @@ t('石盤：效果沒有計算的格子標「不影響傷害」，會影響傷�
   for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
     const pair = require(path.join(dir, f));
     for (const c of pair.grid) {
-      const note = M.cellNote(c), at = `${pair.name} ${c.cell} ${c.name}`;
+      const note = E.cellNote(c), at = `${pair.name} ${c.cell} ${c.name}`;
       assert.strictEqual(note !== '', c.encoded === false, at);
       // 效果有寫進資料的會改變計算結果，不能標
       if (note) assert.deepStrictEqual(Object.keys(c.effect || {}).filter(k => !['id', 'name', 'desc', 'notes'].includes(k)), [], at);

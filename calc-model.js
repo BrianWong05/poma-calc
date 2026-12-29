@@ -594,8 +594,5 @@
     };
   }
 
-  // 石盤格子的效果沒有計算（encoded: false）時，告訴玩家的話。會讓對手多受到傷害的，和看不出減輕哪一方傷害的，不能說不影響傷害
-  const cellNote = c => c.encoded !== false ? '' : /增加對手受到的|攻擊自身|延長.+傷害場地|會減輕.屬性的/.test(c.desc) ? '對傷害的影響沒有計入' : '不影響傷害';
-
-  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, circleLevel, WEATHER, TERRAIN, ZONE, FAINT, cheerKey, keyName, actionsOf, profileOf, meetAction, cellNote, run };
+  return { SPARRING, AILMENTS, STATES, migrateFoeStatus, POS, REGIONS, CIRCLE_CAT, circleLevel, WEATHER, TERRAIN, ZONE, FAINT, cheerKey, keyName, actionsOf, profileOf, meetAction, run };
 });

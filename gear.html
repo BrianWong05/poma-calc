@@ -117,6 +117,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .hex.k-sync { --hex-c: var(--hex-sync); }
 .hex.k-max { --hex-c: var(--hex-max); }
 .hex.k-learn { --hex-c: var(--hex-learn); }
+button.hex.is-idle::before, .hexkey .is-idle { background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--color-card) 4px 7px); }   /* 不影響傷害。線用卡片的底色，上面的字才清楚 */
 .hexwrap.is-drag, .hexwrap.is-drag .hex { cursor: grabbing; }
 .hexzoom { display: inline-grid; grid-template-columns: var(--ctl-h) 3.5rem var(--ctl-h); min-height: var(--ctl-h); margin-inline-start: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
 .hexzoom button { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
@@ -491,19 +492,19 @@ const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-labe
 function gridBoard(base, i, t, pair) {
   const cells = pair.grid || [], on = new Set(t.grid), key = `${i}:${pair.id}`, clear = `b:${i}:grid:none`, note = `${D.src}:${clear}`;
   const info = h('p', { class: 'hexinfo' });
-  const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
+  const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, E.cellNote(c) && '・', E.cellNote(c) && h('b', null, E.cellNote(c)), c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
   show(cells.find(c => c.cell === hexSeen[key]));
   // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
   const row = c => c.z + c.x / 2;
   const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
   const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
-  const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k));
+  const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k)), idle = c => E.cellNote(c) === '不影響傷害';
   return [
     h('div', { class: 'line' }, hexZoomCtl(key)),
     h('div', { class: 'hexwrap', 'data-hex': key },
       h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
         h('div', { class: 'hex is-core', style: at(all[0]) }, h('span', null, pair.mon)),
-        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `b:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}`,
+        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `b:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}${E.cellNote(c) && '・' + E.cellNote(c)}`,
           onmouseenter: () => show(c), onfocus: () => show(c),
           onclick: () => { const s = slotForEdit(base, i), g = new Set(s.grid); if (g.has(c.cell)) g.delete(c.cell); else g.add(c.cell); s.grid = [...g]; hexSeen[key] = c.cell; edit(); } }, h('span', null, c.name))))),
     info,
@@ -511,7 +512,8 @@ function gridBoard(base, i, t, pair) {
     h('div', { class: 'line' },
       h('button', { type: 'button', class: 'btn', 'data-fk': clear, disabled: !on.size,
         onclick: () => change(note, clear, `已清除「${pairShort(pair.id)}」的石盤。`, () => { slotForEdit(base, i).grid = []; }, t.grid) }, '清除石盤'),
-      h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, s]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), s))))];
+      h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, s]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), s)),
+        cells.some(idle) && h('li', null, h('i', { class: 'is-idle', style: '--hex-c:var(--color-fill)' }), '斜線：不影響傷害')))];
 }
 
 // ── 拍組：哪一隊、哪一格、比哪一招；選中那一格可以換拍組、改培養和石盤 ──

@@ -2142,13 +2142,13 @@ function allyCard(R, i) {
   const usage = gridEnergyStatus(h, energy, budget, on.size);
   body.push(more(`ally:${i}:grid`, '石盤', usage.hint, () => {
     const info = h('p', { class: 'hexinfo' });
-    const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, M.cellNote(c) && '・', M.cellNote(c) && h('b', null, M.cellNote(c)), c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
+    const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, E.cellNote(c) && '・', E.cellNote(c) && h('b', null, E.cellNote(c)), c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
     show(cells.find(c => c.cell === hexSeen[i]));
     // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
     const row = c => c.z + c.x / 2;
     const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
     const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
-    const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k)), idle = c => M.cellNote(c) === '不影響傷害';
+    const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k)), idle = c => E.cellNote(c) === '不影響傷害';
     return [grp('能量預算（自訂）', budgetControl(h, slot, `ally:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, render, renderTyped)),
       h('div', { class: 'line' },
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:all`, onclick: () => { slot.grid = cells.map(c => c.cell); render(); } }, '全選'),
@@ -2158,7 +2158,7 @@ function allyCard(R, i) {
     h('div', { class: 'hexwrap', 'data-hex': `${i}:${pair.id}` },
       h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
         h('div', { class: 'hex is-core', style: at(all[0]) }, h('span', null, pair.mon)),
-        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `ally:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}${M.cellNote(c) && '・' + M.cellNote(c)}`,
+        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `ally:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}${E.cellNote(c) && '・' + E.cellNote(c)}`,
           onmouseenter: () => show(c), onfocus: () => show(c),
           onclick: () => { const s2 = new Set(slot.grid); if (s2.has(c.cell)) s2.delete(c.cell); else s2.add(c.cell); slot.grid = [...s2]; hexSeen[i] = c.cell; render(); } }, h('span', null, c.name))))),
     info,

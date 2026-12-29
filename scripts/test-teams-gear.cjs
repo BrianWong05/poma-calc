@@ -359,6 +359,24 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual([await ticks(), await fk('cond:35').isDisabled()], ['', false]);
       }
 
+      // 石盤的標示和計算頁一樣：不影響傷害的格子畫斜線，計算機沒有算到的傷害另外說明，不畫斜線（杜娟（2023秋季））
+      await p.evaluate((team) => {
+        localStorage.clear();
+        localStorage.setItem('gym5-calc-v1', JSON.stringify({ team }));
+        localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'a', name: '甲', team }]));
+      }, [slot('10044400000'), null, null]);
+      for (const [file, cell, folds] of [['teams', 'ed:0:cell:', ['ed:0:grid']], ['gear', 'b:0:cell:', ['build:0', 'grid:0']]]) {
+        await go(file);
+        await p.evaluate((folds) => { if (window.GearModel) D.mode = 'full'; for (const k of folds) U.det[k] = true; render(); }, folds);
+        const notes = [];
+        for (const id of ['1004440036', '1004440022']) {
+          await fk(cell + id).focus();
+          notes.push([await fk(cell + id).evaluate((el) => getComputedStyle(el, '::before').backgroundImage !== 'none'), (await p.locator('.hexinfo').innerText()).split('\n')[0].split('・').at(-1), (await fk(cell + id).getAttribute('title')).split('・').at(-1)]);
+        }
+        assert.deepEqual(notes, [[true, '不影響傷害', '不影響傷害'], [false, '對傷害的影響沒有計入', '對傷害的影響沒有計入']], file);
+        assert.deepEqual([await p.locator('.hex.is-idle').count(), await p.locator('.hexkey li').last().innerText()], [2, '斜線：不影響傷害'], file);
+      }
+
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px teams and gear passed');
