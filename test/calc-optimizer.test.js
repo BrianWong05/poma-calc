@@ -407,6 +407,12 @@ test('a plan that needs another move in place of a picked one is no knockout', (
   // no move picked yet: the first one is the plan, and a replaced move after the knockout changes nothing
   assert.deepEqual(worth(rerun('', 'm354')), [2, 0, 1]);
   assert.deepEqual(worth(rerun('m10901', 'm354', 'm223')), [2, 0, 1]);
+  // 精神突進 brings this foe down only with a good roll: the replaced move wins no further trial and loses none, a real one does win
+  const pct = 100 * 2969 / rerun('m10901')().foes.center.maxHp;
+  const chance = (...keys) => measure('chance', options => rerun(...keys)({ foes: alone(pct), ...options })).value;
+  const some = chance('m10901', 'm354');
+  assert.ok(some > .3 && some < .9, some);
+  assert.deepEqual([chance('m10901', 'm354', 'm223'), chance('m10901', 'm354', 'm354')], [some, 1]);
 });
 
 test('the knockout chance fails on a move that was not ready, and equal chances fall back to damage', () => {
