@@ -282,15 +282,15 @@ const CalculatorOptimizer = (() => {
     for (const [key, label] of all) if (key !== slot.lucky) yield { label, patch: { lucky: key } };
   }
 
-  function* equipment(slot, inventory, model) {
-    const lists = model.SLOTS.map(({ key }) => {
-      const items = (inventory?.gear?.[key] || []).filter(Boolean);
-      return items.length ? items : [null];
-    });
-    if (lists.every(list => !list[0])) return;
+  function* equipment(slot, pair, inventory, model, labels) {
+    if (!model.SLOTS.some(({ key }) => inventory?.gear?.[key]?.some(Boolean))) return;
     // 那一頁沒打勾的不算：裝備已經刪掉的，還有和那一頁的「場上」同類的
     const ticks = model.onGear(inventory.conds || [], inventory.gear), shown = model.oneOfEach([...ticks, ...model.fieldConds(inventory.field || {})]);
     const conds = ticks.filter(c => shown.includes(c));
+    const lists = model.SLOTS.map(s => {
+      const items = model.unbeaten(s, (inventory.gear[s.key] || []).filter(Boolean), { labels, tags: pair.tags || [], conds });
+      return items.length ? items : [null];
+    });
     for (const bracelet of lists[0]) for (const bandana of lists[1]) for (const pin of lists[2]) {
       const pick = { bracelet, bandana, pin };
       const names = [], extra = { ...slot.extra, atk: 0, spa: 0 };

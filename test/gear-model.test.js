@@ -249,6 +249,23 @@ t('每個技能算不算、為什麼不算', () => {
   assert.strictEqual(f('減輕攻擊招式傷害1％', 'move'), null);
 });
 
+t('略過比不上的：有別件樣樣不輸的不留，加得一模一樣的留第一件', () => {
+  const keep = (list, conds = []) => GM.unbeaten(GM.SLOTS[0], list, { tags: PAIRS[BEA].tags, labels: LABELS, conds }).map(g => g.id).join('');
+  const typed = (id, atk, move = 0, sync = 0) => ({ id, atk, move, sync }), made = (id, atk, skills, tags) => ({ ...scan(skills, tags), id, atk });
+  assert.strictEqual(keep([typed('a', 60, 3), typed('b', 60, 5), typed('c', 80), typed('d', 60, 5)]), 'bc');
+  assert.strictEqual(keep([typed('a', 60, 5), typed('b', 60, 0, 1), typed('c', 60, 5, 1)]), 'c');
+  assert.strictEqual(keep([{ id: 'a', atk: 60, spa: 80 }, typed('b', 60)]), 'a');   // 手繩只看攻擊
+  // 標籤不合的技能、減傷、沒勾的條件都不算
+  const phys = '物理招式威力提升3％', burn = '對手灼傷時招式威力提升5％', sunny = '晴天時招式威力提升4％', rain = '下雨時招式威力提升4％';
+  assert.strictEqual(keep([made('a', 60, [phys], [HERO]), made('b', 60, ['減輕攻擊招式傷害1％']), typed('c', 65)]), 'c');
+  assert.strictEqual(keep([made('a', 60, [burn]), typed('b', 60, 3)]), 'b');
+  assert.strictEqual(keep([made('a', 60, [burn]), typed('b', 60, 3)], [GM.skillOf(idOf(burn)).cond]), 'a');
+  // 要看招式或場上才知道發不發動的：兩件不一樣就都留；不挑條件的比得過挑條件的，反過來不行
+  assert.strictEqual(keep([made('a', 60, [phys]), made('b', 60, [sunny]), made('c', 60, [rain]), made('d', 60, [phys, sunny])]), 'cd');
+  assert.strictEqual(keep([made('a', 60, [sunny]), made('b', 60, [rain]), typed('c', 60, 3)]), 'abc');
+  assert.strictEqual(keep([made('a', 60, [sunny]), typed('b', 60, 4)], [SUNNY]), 'b');
+});
+
 t('截圖來的和手動填的可以混著比', () => {
   const r = GM.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, labels: LABELS,
     gear: { ...empty, bracelet: [{ id: 'm', atk: 60, move: 5 }, { ...scan(['物理招式威力提升3％', '格鬥屬性招式威力提升3％']), id: 's' }] } });

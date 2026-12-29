@@ -7,10 +7,10 @@ const GM = require('../gear-model')(E, M);
 const gym = require('../data/gym5');
 const pair = require('../data/pairs/10250800000');
 const slot = { pairId: pair.id, level: 200, moveLevel: 5, grid: [], extra: { spe: 12 } };
-const run = (t, field = {}) => M.run({ gym, pairs: { [pair.id]: pair }, team: [null, t, null],
+const run = (t, field = {}, key = 'm223') => M.run({ gym, pairs: { [pair.id]: pair }, team: [null, t, null],
   leader: 'brock', round: 7, tickets: 3, field,
   config: { gearBonus: (...args) => O.gearBonus(GM, { tag: '格鬥' }, ...args) },
-  actions: [{ slot: 1, key: 'm223', target: 'center' }] });
+  actions: [{ slot: 1, key, target: 'center' }] });
 
 const cellsOf = (p, ids) => p.grid.filter(c => ids.includes(c.cell));
 const energy = cells => cells.reduce((sum, c) => sum + (c.energy || 0), 0);
@@ -204,21 +204,50 @@ test('lucky skill candidates include exclusive skills and reproduce damage gains
   assert.ok(run({ ...slot, lucky: 'superPowered3' }).total > run(slot).total);
 });
 
-test('equipment enumerates all choices and checks tag, move class and weather on hit', () => {
+test('equipment tries every useful choice and checks tag, move class and weather on hit', () => {
   const scanned = { name: '手繩', atk: 60, tags: ['tag'], skills: ['30010103', '30011504', '30020103'] };
-  const inventory = { gear: { bracelet: [scanned, { name: 'B', atk: 70 }], pin: [{ atk: 10 }, { atk: 20 }] } };
-  const rows = [...O.equipment(slot, inventory, GM)];
-  assert.equal(rows.length, 4);
+  const inventory = { gear: { bracelet: [scanned, { name: 'B', atk: 70 }], pin: [{ atk: 10, spa: 20 }, { atk: 20 }, { atk: 5 }] } };
+  const equipment = inventory => [...O.equipment(slot, pair, inventory, GM, { tag: '格鬥' })];
+  const rows = equipment(inventory);
+  assert.equal(rows.length, 4);   // the last pin is no better than the others in anything
   // ticks the gear page does not show as on: no gear left with 下雨 (16), or its own field has other weather
-  const kept = (more) => [...O.equipment(slot, { ...inventory, ...more }, GM)][0].patch.gearSet.conds;
+  const kept = (more) => equipment({ ...inventory, ...more })[0].patch.gearSet.conds;
   assert.deepEqual(kept({ conds: [15, 16] }), [15]);
   assert.deepEqual(kept({ conds: [15], field: { weather: 'rain' } }), []);
   const equipped = { ...slot, ...rows[0].patch };
-  assert.deepEqual(equipped.extra, { atk: 70, spa: 0, spe: 12 });
+  assert.deepEqual(equipped.extra, { atk: 70, spa: 20, spe: 12 });
   for (const [weather, gearPct] of [['sunny', 7], ['rain', 3]]) {
     assert.equal(run(equipped, { weather }).total, run({ ...slot, extra: equipped.extra, gearPct }, { weather }).total);
   }
-  assert.equal([...O.equipment(slot, null, GM)].length, 0);
+  assert.equal(equipment(null).length, 0);
+});
+
+test('leaving out beaten gear finds the same best set as trying every set', () => {
+  // Fixed pseudo-random gear: typed and scanned, with and without the pair's tag, all kinds of conditions
+  let seed = 7;
+  const roll = n => (seed = seed * 48271 % 2147483647) % n;
+  const conds = ['01', '02', '03', '04', '09', '15', '16', '35', '42', '43', '55'];
+  const skill = () => (roll(3) ? '3001' : roll(2) ? '3002' : '3003') + conds[roll(conds.length)] + '0' + (1 + roll(3));
+  const piece = stats => ({ ...Object.fromEntries(stats.map(k => [k, 40 + 5 * roll(9)])),
+    ...(roll(3) ? { tags: [roll(4) ? 'tag' : 'other'], skills: [skill(), skill(), skill()] } : { move: roll(6), sync: roll(6) }) });
+  const every = { ...GM, unbeaten: (s, list) => list }, labels = { tag: '格鬥', other: '水' };
+  let tried = 0, all = 0;
+  for (let round = 0; round < 12; round++) {
+    const gear = Object.fromEntries(GM.SLOTS.map(s => [s.key, Array.from({ length: 5 }, () => piece(s.stats))]));
+    const inventory = { gear, conds: [3, 4, 55].filter(() => roll(2)) };
+    for (const weather of [null, 'sunny', 'rain']) for (const key of ['m223', 'sync']) {
+      const best = model => {
+        const rows = [...O.equipment(slot, pair, inventory, model, labels)];
+        return [rows.length, Math.max(...rows.map(r => run({ ...slot, ...r.patch }, { weather }, key).total))];
+      };
+      const [few, top] = best(GM), [many, full] = best(every);
+      assert.equal(top, full);
+      tried += few;
+      all += many;
+    }
+  }
+  assert.equal(all, 12 * 6 * 125);
+  assert.ok(tried < all / 3);
 });
 
 test('only one ticked condition of a kind counts, and the live field wins over it', () => {
