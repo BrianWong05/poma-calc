@@ -15,52 +15,23 @@
 <style>
 /* 和傷害計算（index.html）同一套樣式。版面：隊伍列 → 選中那一隊的三欄（拍組、幸運技能、滴晶和力量、培養、石盤）→ 加入隊伍
  * 寬螢幕三欄並排；窄螢幕一次一欄，用三組的概覽列切換 */
-* { box-sizing: border-box; }
-html, body { overflow-x: clip; }
 button, select, input, textarea { font: inherit; color: inherit; }
-button { touch-action: manipulation; }
 h1, h2, h3, p, ul, ol { margin: 0; }
 
 .page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) var(--space-xl) max(var(--space-sm), env(safe-area-inset-left)); }
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
-.lnk { display: inline-flex; align-items: center; min-height: var(--ctl-h); color: var(--color-accent); font-size: var(--text-md); text-underline-offset: .2em; white-space: nowrap; }
-.lnk:hover { color: var(--color-ink); }
-.lnk:active { color: var(--color-focus); }
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .notice > span { flex: 1 1 16rem; min-width: 0; }
-.notice.is-warn { color: var(--color-warn); }
-.sec { margin-top: var(--space-md); }
-.sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
-.note { font-size: var(--text-sm); color: var(--color-muted); }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
-.pos { flex: none; display: inline-grid; place-items: center; min-width: 2.5rem; height: 1.5rem; padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-fill); font-size: var(--text-xs); white-space: nowrap; }
 
 /* ── 控制項（和 index.html 一樣）── */
 .inp { width: 100%; min-width: 0; min-height: var(--ctl-h); margin: 0; padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); transition: border-color var(--dur-short) var(--ease-out); }
-.inp:hover { border-color: var(--color-muted); }
 input.inp[type="number"] { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
-input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
 .inp:disabled { background: var(--color-fill); color: var(--color-muted); cursor: not-allowed; }
 textarea.inp { min-height: 5.5rem; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-row); resize: vertical; font-size: var(--text-sm); line-height: 1.4; }
 textarea.inp.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
-.fld { display: grid; gap: var(--space-4xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
-.fld > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
-.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); }
-.chk { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); color: var(--color-ink); white-space: nowrap; cursor: pointer; }
-.chk input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
-.chk:hover { color: var(--color-accent); }
-.btn:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
 .btn.is-main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .btn.is-main:hover, .btn.is-main:active { border-color: var(--color-focus); background: var(--color-focus); }
-details.more { border-top: 1px solid var(--color-rule); }
-details.more > summary { display: flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); white-space: nowrap; list-style: none; cursor: pointer; }
-details.more > summary::-webkit-details-marker { display: none; }
-details.more > summary::before { content: ""; flex: none; width: .29em; height: .58em; margin-inline: .12em; background: var(--color-muted); clip-path: polygon(0 0, 100% 50%, 0 100%); font-size: .8em; }
-details.more[open] > summary::before { rotate: 90deg; }
-details.more > summary:hover { color: var(--color-accent); }
-details.more > summary small { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); }
 details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-2xs); }
 
 /* ── 隊伍列：點一隊打開 ── */
@@ -101,49 +72,15 @@ button.sc[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 
 .meter b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums; font-size: var(--text-md); color: var(--color-ink); }
 .meter .is-over b { color: var(--color-warn); }
 
-/* 石盤：和 index.html 同一套畫法，格子照遊戲裡的位置排，放不下就在框裡捲動 */
+/* 石盤：格子照遊戲裡的位置排，放不下就在框裡捲動。其他樣式在 components.css */
 .hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain auto; }
-.hexboard { position: relative; width: calc((var(--w) * 1.5 + 2) * var(--hex-r)); height: calc((var(--h) + 1) * 1.732 * var(--hex-r)); margin: var(--space-2xs) auto; }
-.hex { position: absolute; left: calc(var(--x) * 1.5 * var(--hex-r)); top: calc(var(--y) * 1.732 * var(--hex-r)); display: grid; place-items: center; width: calc(2 * var(--hex-r) - 2px); height: calc(1.732 * var(--hex-r) - 2px); padding: 0; border: 0; background: var(--hex-c, var(--color-rule)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); font-size: calc(var(--text-2xs) * var(--hex-z, 1)); line-height: 1.2; color: var(--color-muted); touch-action: pan-x pan-y; }
-.hex::before { content: ""; position: absolute; inset: 2px; background: var(--color-fill); clip-path: inherit; transition: background-color var(--dur-short) var(--ease-out); }
 .hex > span { position: relative; display: -webkit-box; max-width: 66%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; text-wrap: balance; }
-button.hex { cursor: pointer; }
-button.hex:hover::before { background: color-mix(in oklab, var(--hex-c) 18%, var(--color-card)); }
-button.hex[aria-pressed="true"] { color: var(--color-ink); font-weight: 500; }
-button.hex[aria-pressed="true"]::before { inset: 3px; background: color-mix(in oklab, var(--hex-c) 55%, var(--color-card)); }
-button.hex:focus-visible { outline: 0; background: var(--color-ink); }
-button.hex:focus-visible::before { inset: 4px; }
-.hex.is-core { font-family: var(--font-display); font-size: calc(var(--text-xs) * var(--hex-z, 1)); color: var(--color-ink); }
-.hex.is-core::before { background: var(--color-card); }
-.hex.k-stat { --hex-c: var(--hex-stat); }
-.hex.k-power { --hex-c: var(--hex-power); }
-.hex.k-move { --hex-c: var(--hex-move); }
-.hex.k-passive { --hex-c: var(--hex-passive); }
-.hex.k-sync { --hex-c: var(--hex-sync); }
-.hex.k-max { --hex-c: var(--hex-max); }
-.hex.k-learn { --hex-c: var(--hex-learn); }
-button.hex.is-idle::before, .hexkey .is-idle { background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--color-card) 4px 7px); }   /* 不影響傷害。線用卡片的底色，上面的字才清楚 */
-.hexwrap.is-drag, .hexwrap.is-drag .hex { cursor: grabbing; }
-.hexzoom { display: inline-grid; grid-template-columns: var(--ctl-h) 3.5rem var(--ctl-h); min-height: var(--ctl-h); margin-inline-start: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
-.hexzoom button { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.hexzoom button:hover { background: var(--color-fill); }
-.hexzoom button:active { background: var(--color-rule); }
-.hexzoom button:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
-.hexzoom button:focus-visible { outline-offset: -2px; }
-.hexzoom output { display: grid; place-items: center; border-inline: 1px solid var(--color-rule); font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
-.hexkey { display: flex; flex-wrap: wrap; gap: var(--space-4xs) var(--space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-xs); color: var(--color-muted); }
-.hexkey li { display: flex; align-items: center; gap: var(--space-3xs); }
-.hexkey i { width: .75rem; height: .75rem; border-radius: var(--radius-pill); background: var(--hex-c); }
-.hexinfo { min-height: 2.5lh; font-size: var(--text-sm); color: var(--color-muted); }
-.hexinfo b { font-weight: 500; color: var(--color-ink); }
 
 /* ── 加入隊伍 ── */
 .add { display: grid; gap: var(--space-sm); max-width: 48rem; padding: var(--space-sm); }
 .add h3 { font-size: var(--text-md); font-weight: 500; }
 .src { display: grid; gap: var(--space-2xs); }
 .src + .src { padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); }
-
-@media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
 </style>
 <link rel="stylesheet" href="dropdown.css">
 <script src="dropdown.js"></script>
