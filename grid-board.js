@@ -1,4 +1,4 @@
-/* 石盤的盤面：index.html、teams.html 和 gear.html 共用。縮放和拖曳在 hex-zoom.js，能量預算在 grid-budget.js，樣式在各頁。
+/* 石盤的盤面：index.html、teams.html 和 gear.html 共用。縮放和拖曳在 hex-zoom.js，能量預算在 grid-budget.js，樣式在 components.css。
  * create 只回傳做好的四塊（縮放按鈕、盤面、說明列、圖例），排在哪裡、旁邊放什麼按鈕由各頁決定。
  * 每次重畫：換掉舊畫面之前叫 keepScroll()，新畫面放上去之後叫 mount()，捲動的位置和倍率才會留著。 */
 const GridBoard = (() => {
