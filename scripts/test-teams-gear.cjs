@@ -129,9 +129,11 @@ const { pathToFileURL } = require('node:url');
       await press(fk('ed:copy'));
       await p.getByRole('button', { name: '已複製' }).waitFor();
       assert.equal(await p.evaluate(() => T.parseImport(copied, PAIRS).team[0].level), 120);
-      // 「復原」只退回提示說的那一隊，剛打的數字留著
+      // 「復原」只退回提示說的那一隊，剛打的數字留著。名稱是很長的英文時，提示會換行，不會超出畫面
       await fk('pick:b').click();
+      await p.evaluate(() => { teams.find((x) => x.id === 'b').name = 'W'.repeat(40); edit(); });
       await fk('ed:del').click();
+      assert.ok(await p.locator('.notice', { has: fk('undo') }).evaluate((el) => el.scrollWidth <= el.clientWidth));
       await type(level, '110');
       await press(fk('undo'));
       await p.waitForFunction(() => teams.length === 2);
