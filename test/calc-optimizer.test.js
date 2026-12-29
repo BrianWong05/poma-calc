@@ -332,23 +332,56 @@ test('the count of moves until every foe is down leaves out foe moves, paused mo
   assert.equal(measure('fewest', options => faint({ team: [slot, slot, null], ...options })).value, 1);
 });
 
-test('a swap that wins the short screen for 濁流 must still beat the previous grid over 100 trials', () => {
+test('spare finalist places go to tied grids in preference order', () => {
+  const board = { grid: [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]
+    .map(([x, z], cell) => ({ x, z, cell, energy: cell === 1 ? 2 : 3 })) };
+  const search = O.bestGrid({ grid: [0], moveLevel: 5 }, board, 3, false, 'chance');
+  const finalists = [];
+  let step = search.next();
+  while (!step.done) {
+    const { grid, final } = step.value;
+    if (final) finalists.push(grid);
+    // Every single tile ties in the screen. The cheaper tile wins only in the full run.
+    const wins = final ? (grid.includes(1) ? 60 : 50) : (grid.length ? 10 : 8);
+    step = search.next([0, wins, 100, 100]);
+  }
+  assert.equal(finalists.length, 5);
+  assert.deepEqual(finalists.slice(0, 3), [[0], [], [1]]);
+  assert.deepEqual(step.value, [1]);
+});
+
+const rainGrid = [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 16, 17, 18, 35, 41, 42, 45, 47, 48, 52];
+function checkMuddyWater({ fixed, budget, spa, seed, powerTiles, accuracyTiles, expected }) {
   const p = require('../data/pairs/10002000001'), ids = indices => indices.map(i => p.grid[i].cell);
-  const grid = ids([0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 16, 17, 18, 35, 41, 42, 45, 47, 48, 52]);
-  const t = { ...slot, pairId: p.id, extra: { spa: 210 }, grid };
+  const grid = ids(fixed), t = { ...slot, pairId: p.id, extra: { spa }, grid };
   const chance = (grid, trials) => measure('chance', options => M.run({
     gym, pairs: { [p.id]: p }, team: [null, { ...t, grid }, null], leader: 'brock', round: 1, tickets: 3,
-    rules: [], field: {}, foes: alone(1), actions: [{ slot: 1, key: 'm330', seed: 0, target: 'center' }], ...options,
+    rules: [], field: {}, foes: alone(1), actions: [{ slot: 1, key: 'm330', seed, target: 'center' }], ...options,
   }), trials);
-  const power = grid.concat(ids([19, 21, 46])), accuracy = grid.concat(ids([21, 44, 46]));
+  const power = grid.concat(ids(powerTiles)), accuracy = grid.concat(ids(accuracyTiles));
   assert.ok(beats(chance(accuracy, 20), chance(power, 20)));
-  assert.deepEqual([chance(power).value, chance(accuracy).value], [.31, .22]);
-  const search = O.bestGrid(t, p, 70, true, 'chance');
+  assert.deepEqual([chance(power).value, chance(accuracy).value], expected);
+  const search = O.bestGrid(t, p, budget, true, 'chance');
   let step = search.next();
   while (!step.done) step = search.next([0, ...chance(step.value.grid, step.value.trials).rank]);
-  assert.ok(legal(p, t, step.value, 70) && grid.every(id => step.value.includes(id)));
+  assert.ok(legal(p, t, step.value, budget) && grid.every(id => step.value.includes(id)));
   const actual = chance(step.value).value;
-  assert.ok(actual >= .31, actual);
+  assert.ok(actual >= expected[0], actual);
+}
+
+test('a swap that wins the short screen for 濁流 must still beat the previous grid over 100 trials', () => {
+  checkMuddyWater({ fixed: rainGrid, budget: 70, spa: 210, seed: 0,
+    powerTiles: [19, 21, 46], accuracyTiles: [21, 44, 46], expected: [.31, .22] });
+});
+
+test('tied 濁流 accuracy grids do not crowd out the power tile when two more tiles are pinned', () => {
+  checkMuddyWater({ fixed: [...rainGrid, 21, 46], budget: 70, spa: 210, seed: 0,
+    powerTiles: [19], accuracyTiles: [44], expected: [.31, .22] });
+});
+
+test('the ninth 濁流 grid gets a full comparison when the first eight have the same battle rank', () => {
+  checkMuddyWater({ fixed: [0, 3, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 18, 21, 23, 32, 35, 41, 42, 43, 45, 47, 48, 52],
+    budget: 68, spa: 226, seed: 12, powerTiles: [8, 10, 19, 46], accuracyTiles: [8, 10, 44, 46], expected: [.29, .18] });
 });
 
 test('the knockout chance follows the rolls, the crit rate and the hit rate', () => {

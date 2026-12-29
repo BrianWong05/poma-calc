@@ -376,6 +376,19 @@ const { pathToFileURL } = require('node:url');
       assert.match(await findBest(), /^擊倒成功率 31%/);
       await box.locator('.opt-best').getByText('套用').click();
       assert.equal(await measured('chance'), .31);
+      // 初篩前八名評分相同，第九名的威力格要能進入複算。
+      await p.evaluate(() => {
+        const t = S.team[1];
+        t.grid = [0, 3, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 18, 21, 23, 32, 35, 41, 42, 43, 45, 47, 48, 52]
+          .map(i => PAIRS[t.pairId].grid[i].cell);
+        t.gridBudget = 68;
+        t.extra.spa = 226;
+        S.actions[0].seed = 12;
+        render();
+      });
+      assert.match(await findBest(), /^擊倒成功率 29%/);
+      await box.locator('.opt-best').getByText('套用').click();
+      assert.equal(await measured('chance'), .29);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px optimizer passed');
