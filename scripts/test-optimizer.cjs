@@ -175,12 +175,12 @@ const { pathToFileURL } = require('node:url');
       assert.match(await findBest(), /12 筆行動打倒全部對手\s+和目前一樣，溢出前傷害 \+[\d,]+/);
       // 取消 6★EX 之後拍組招式放不出來：不算擊倒，排在打得倒的後面；套用之後說明是哪一筆
       await run('培養收益');
-      assert.match(await box.locator('.opt-row').last().innerText(), /取消 6★EX\s+有行動還放不出來，不算擊倒・目前的配置打得倒[^]*拍組倒數/);
-      assert.doesNotMatch(await box.innerText(), /筆還放不出來/);
+      assert.match(await box.locator('.opt-row').last().innerText(), /取消 6★EX\s+有行動放不出來，不算擊倒・目前的配置打得倒[^]*拍組倒數/);
+      assert.doesNotMatch(await box.innerText(), /筆放不出來/);
       await box.locator('.opt-row', { hasText: '取消 6★EX' }).getByText('套用').click();
-      assert.match(await box.innerText(), /目前第 11 筆還放不出來/);
+      assert.match(await box.innerText(), /目前第 11 筆放不出來/);
       await run('培養收益');
-      assert.match(await result.innerText(), /^目前有行動還放不出來，不算擊倒\s+試算過最好的：\d+ 筆行動打倒全部對手/);
+      assert.match(await result.innerText(), /^目前有行動放不出來，不算擊倒\s+試算過最好的：\d+ 筆行動打倒全部對手/);
       // 讓拍組招式放得出來的格子排第一；都放不出來、扣血也一樣的，照溢出前傷害排，並寫出差多少
       await run('石盤收益');
       const tied = await box.locator('.opt-row').allInnerTexts();
@@ -193,9 +193,9 @@ const { pathToFileURL } = require('node:url');
       await run('培養收益');
       assert.match(await result.innerText(), /^目前擊倒成功率 100%/);
       assert.match(await box.locator('.opt-row', { hasText: '取消 6★EX' }).innerText(), /擊倒成功率 0%・差值 -100 個百分點[^]*拍組倒數/);
-      assert.doesNotMatch(await box.innerText(), /筆還放不出來/);
+      assert.doesNotMatch(await box.innerText(), /筆放不出來/);
       await box.locator('.opt-row', { hasText: '取消 6★EX' }).getByText('套用').click();
-      assert.match(await box.innerText(), /目前第 11 筆還放不出來/);
+      assert.match(await box.innerText(), /目前第 11 筆放不出來/);
       await run('培養收益');
       assert.match(await result.innerText(), /^目前擊倒成功率 0%/);
       await click('↶ 復原');
@@ -288,6 +288,43 @@ const { pathToFileURL } = require('node:url');
       const academy = await findBest();
       assert.match(academy, /・126 格/);
       assert.doesNotMatch(academy, /剩下的/);
+
+      // 美極套裝大吾：變了型態才有精神突進，先用別招代替的不算擊倒；換成照選的招式都放得出來的順序就算
+      await solo('10090100000', '', ['m354', 'm10901']);
+      await p.evaluate(() => { S.round = 1; S.foes = { left: { present: false }, center: { hpPct: .1 }, right: { present: false } }; render(); });
+      await goal.selectOption('fewest');
+      assert.match(await box.innerText(), /目前第 1、2 筆放不出來/);
+      await run('最佳排軸');
+      assert.match(await result.innerText(), /^目前有行動放不出來，不算擊倒\s+試算過最好的：2 筆行動打倒全部對手\s+2 → 1\s+2 筆行動打倒全部對手・目前的配置有行動放不出來/);
+      await box.locator('.opt-row').first().getByText('套用').click();
+      assert.doesNotMatch(await box.innerText(), /筆放不出來/);
+      assert.deepEqual(await p.evaluate(() => runPlan(S).steps.map(s => [s.action.key, s.opt.key, s.lost])), [['m10901', 'm10901', null], ['m354', 'm354', null]]);
+      // 換了順序就要用別招代替的，還是不列
+      await box.getByRole('button', { name: '最佳排軸', exact: true }).click();
+      await box.getByText('沒有可比較的其他排軸').waitFor();
+      // 換了順序多一筆放不出來的：列出來的那一組要說是哪一招
+      const keys = list => p.evaluate(list => { S.actions = list.map((key, i) => ({ id: i + 1, slot: 1, key, target: 'center' })); render(); }, list);
+      await keys(['m223', 'm354', 'm10901']);
+      await run('最佳排軸');
+      assert.match(await box.locator('.opt-row').first().innerText(), /1 → 3 → 2\s+有行動放不出來，不算擊倒・放不出來的行動多 1 筆\s+[^]*這時沒有「試試看吧！」可以用/);
+      // 對手倒下之後才放不出來的，不用調整
+      await keys(['m10901', 'm354', 'm223']);
+      assert.doesNotMatch(await box.innerText(), /筆放不出來/);
+      await goal.selectOption('chance');
+      assert.match(await box.innerText(), /目前第 3 筆放不出來。/);
+      // 沒選招式的行動照目前算的那一招比：會悄悄換成別招的順序不列
+      await keys(['', '']);
+      assert.deepEqual(await p.evaluate(() => runPlan(S).steps.map(s => s.opt.key)), ['m10901', 'm354']);
+      await box.getByRole('button', { name: '最佳排軸', exact: true }).click();
+      await box.getByText('沒有可比較的其他排軸').waitFor();
+      await goal.selectOption('dealt');
+      await p.evaluate(() => { S.foes = {}; });
+
+      // 招式不會變的拍組，沒選招式的、用別招代替的行動都可以換順序
+      await solo('10250800000', '', ['m223']);
+      await keys(['', 'm8221', 'm354']);
+      await run('最佳排軸');
+      assert.equal(await box.locator('.opt-row').count(), 5);
 
       // 狙射樹梟：拿掉倒數加速傷害更高，但第 8 筆的拍組招式就放不出來，所以要留著
       await solo('10290000000', '首次上場時計數加速１', [...Array(7).fill(''), 'sync']);

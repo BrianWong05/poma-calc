@@ -391,6 +391,30 @@ test('a move the battle refuses is not ready either', () => {
   assert.equal(measure('fewest', rerun(['m6221'])).value, 1);
 });
 
+test('a plan that needs another move in place of a picked one is no knockout', () => {
+  // 大吾（美極套裝）: 精神突進 (354) exists only after 試試看吧！ (10901) has changed the form
+  const p = require('../data/pairs/10090100000'), t = { pairId: p.id, level: 200, moveLevel: 5, grid: [], extra: {} };
+  const rerun = (...keys) => options => M.run({ gym, pairs: { [p.id]: p, [pair.id]: pair }, team: [null, t, null], leader: 'brock', round: 7, rules: [], tickets: 3, field: {},
+    foes: alone(.0001), actions: keys.map(key => ({ slot: 1, key, target: 'center' })), ...options });
+  const worth = plan => [measure('fewest', plan).value, measure('fewest', plan).stuck, measure('chance', plan, 20).value];
+  // m223 is a move of another pair, which has to be picked again
+  for (const [key, repick] of [['m354', false], ['m223', true]]) {
+    const plan = rerun(key, 'm354'), R = plan();
+    assert.deepEqual([R.steps[0].opt.key, R.steps[0].repick, O.clearedAt(R)], ['m10901', repick, 1]);
+    assert.deepEqual(worth(plan), [null, 1, 0]);
+  }
+  assert.deepEqual(worth(rerun('m10901', 'm354')), [2, 0, 1]);
+  // no move picked yet: the first one is the plan, and a replaced move after the knockout changes nothing
+  assert.deepEqual(worth(rerun('', 'm354')), [2, 0, 1]);
+  assert.deepEqual(worth(rerun('m10901', 'm354', 'm223')), [2, 0, 1]);
+  // 精神突進 brings this foe down only with a good roll: the replaced move wins no further trial and loses none, a real one does win
+  const pct = 100 * 2969 / rerun('m10901')().foes.center.maxHp;
+  const chance = (...keys) => measure('chance', options => rerun(...keys)({ foes: alone(pct), ...options })).value;
+  const some = chance('m10901', 'm354');
+  assert.ok(some > .3 && some < .9, some);
+  assert.deepEqual([chance('m10901', 'm354', 'm223'), chance('m10901', 'm354', 'm354')], [some, 1]);
+});
+
 test('the knockout chance fails on a move that was not ready, and equal chances fall back to damage', () => {
   const win = step(0, [hit(100)]), lose = step(40, [hit(60)]), late = step(0, [], { unusable: true }), early = step(100, [], { unusable: true });
   const chance = (runs, raw = 500) => O.measure('chance', made(win), o => o.standing ? made(step(1, [hit(raw)])) : made(...runs[o.trial - 1]), runs.length);
