@@ -158,6 +158,7 @@ button.hex.is-idle::before, .hexkey .is-idle { background-image: repeating-linea
 <script src="grid-budget.js"></script>
 <script src="redraw-later.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
+<script src="grid-board.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
@@ -220,7 +221,6 @@ const shortName = name => name.replace(/（[^（]*[A-Za-z][^（]*）$/, '');   /
 // sel：打開的隊伍；col：窄螢幕上看哪一欄；done：上一個可以復原的改動
 const U = { sel: teams.length ? teams[0].id : null, col: 0, det: {}, paste: '', error: '', exportOpen: false, copied: null, done: null };
 const bench = {};                    // 換下來的拍組培養，換回來還在（這一頁開著的時候）
-const hexSeen = {}, hexScroll = {};  // 每一欄最後點的格子、盤面捲到哪裡
 
 // 欄位一改就存
 const edit = () => { save(); render(); };
@@ -306,9 +306,6 @@ function more(key, title, hint, build) {
 }
 
 // ── 一欄：拍組、幸運技能、滴晶和力量、培養、石盤 ──
-// 石盤格子的顏色照遊戲（和 index.html 一樣）
-const HEX_KINDS = [['stat', '能力值'], ['power', '招式威力'], ['move', '招式效果'], ['passive', '被動技能'], ['sync', '拍組招式威力'], ['max', '極巨招式威力'], ['learn', '學習招式']];
-const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && [pair.max, ...(pair.otherMax || [])].some(m => m.id === c.moveId) ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
 function moveLevelSummary(t) {
   const level = t.moveLevel || 1;
   return [
@@ -364,36 +361,16 @@ function column(x, i) {
       usage.meter(),
       gridBoard(x, t, pair, i)]));
 }
-// 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
-const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key },
-  h('button', { type: 'button', 'aria-label': '縮小', 'data-dir': '-1', 'data-fk': `zoom:${key}:-`, onclick: () => HexZoom.step(key, -1) }, '−'),
-  h('output', null),
-  h('button', { type: 'button', 'aria-label': '放大', 'data-dir': '1', 'data-fk': `zoom:${key}:+`, onclick: () => HexZoom.step(key, 1) }, '+'));
 function gridBoard(x, t, pair, i) {
-  const cells = pair.grid || [], on = new Set(t.grid), key = `${x.id}:${i}:${pair.id}`, clear = `ed:${i}:grid:none`;
-  const info = h('p', { class: 'hexinfo' });
-  const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}・滴晶 ${c.orbs || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, E.cellNote(c) && '・', E.cellNote(c) && h('b', null, E.cellNote(c)), c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
-  show(cells.find(c => c.cell === hexSeen[key]));
-  // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
-  const row = c => c.z + c.x / 2;
-  const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
-  const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
-  const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k)), idle = c => E.cellNote(c) === '不影響傷害';
+  const key = `${x.id}:${i}:${pair.id}`, clear = `ed:${i}:grid:none`;
+  const grid = GridBoard.create(h, pair, t.grid, { key, fk: `ed:${i}`, cost: c => `能量 ${c.energy || 0}・滴晶 ${c.orbs || 0}`, onPick: cells => { t.grid = cells; edit(); } });
   return [
-    h('div', { class: 'line' }, hexZoomCtl(key)),
-    h('div', { class: 'hexwrap', 'data-hex': key },
-      h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
-        h('div', { class: 'hex is-core', style: at(all[0]) }, h('span', null, pair.mon)),
-        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `ed:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}・滴晶 ${c.orbs || 0}${E.cellNote(c) && '・' + E.cellNote(c)}`,
-          onmouseenter: () => show(c), onfocus: () => show(c),
-          onclick: () => { const s = new Set(t.grid); if (s.has(c.cell)) s.delete(c.cell); else s.add(c.cell); t.grid = [...s]; hexSeen[key] = c.cell; edit(); } }, h('span', null, c.name))))),
-    info,
+    h('div', { class: 'line' }, grid.zoom), grid.board, grid.info,
     doneNote(clear, x.id),
     h('div', { class: 'line' },
-      h('button', { type: 'button', class: 'btn', 'data-fk': clear, disabled: !on.size,
+      h('button', { type: 'button', class: 'btn', 'data-fk': clear, disabled: !t.grid.length,
         onclick: () => change(clear, x.id, `已清除「${pairShort(pair.id)}」的石盤。`, () => { t.grid = []; }, i, { grid: t.grid }) }, '清除石盤'),
-      h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, s]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), s)),
-        cells.some(idle) && h('li', null, h('i', { class: 'is-idle', style: '--hex-c:var(--color-fill)' }), '斜線：不影響傷害')))];
+      grid.legend)];
 }
 
 // ── 選中的那一隊 ──
@@ -434,7 +411,7 @@ function render() {
   redrawDue = false;
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   focusNext = null;
-  for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];
+  GridBoard.keepScroll();
   if (U.done && U.done.after !== JSON.stringify(teams)) U.done = null;
   if (!teams.some(x => x.id === U.sel)) U.sel = teams.length ? teams[0].id : null;
   const x = teams.find(t => t.id === U.sel), cur = calcNow().team, has = cur.some(Boolean);
@@ -462,11 +439,7 @@ function render() {
           U.error ? h('p', { class: 'notice is-warn', role: 'alert' }, U.error) : null,
           h('div', { class: 'line' }, h('button', { type: 'button', class: 'btn', 'data-fk': 'team:import', onclick: importTeam }, '匯入'))),
         doneNote('add')))));
-  for (const w of app.querySelectorAll('.hexwrap')) {
-    const core = w.querySelector('.is-core');
-    HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
-    [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
-  }
+  GridBoard.mount();
   if (fk) {
     const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
     if (el) el.focus({ preventScroll: true });

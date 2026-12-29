@@ -1021,6 +1021,7 @@ button.action-pick:hover { background: var(--color-paper); }
 <script src="grid-budget.js"></script>
 <script src="redraw-later.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
+<script src="grid-board.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
@@ -2002,15 +2003,6 @@ function foeCard(R, p) {
 }
 
 // ── 我方一欄 ──
-// 石盤格子的顏色照遊戲：能力值藍、招式威力綠、招式附加效果紅、被動技能黃、拍組招式威力紫、極巨招式威力粉紅
-const HEX_KINDS = [['stat', '能力值'], ['power', '招式威力'], ['move', '招式效果'], ['passive', '被動技能'], ['sync', '拍組招式威力'], ['max', '極巨招式威力'], ['learn', '學習招式']];
-const hexKind = (pair, c) => (c.kind === 'power' ? (c.moveId === pair.sync.id ? 'sync' : pair.max && [pair.max, ...(pair.otherMax || [])].some(m => m.id === c.moveId) ? 'max' : 'power') : c.kind === 'passive' ? (c.moveId ? 'move' : 'passive') : c.kind);
-// 石盤的縮放按鈕；倍率和手勢在 hex-zoom.js
-const hexZoomCtl = key => h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key },
-  h('button', { type: 'button', 'aria-label': '縮小', 'data-dir': '-1', 'data-fk': `zoom:${key}:-`, onclick: () => HexZoom.step(key, -1) }, '−'),
-  h('output', null),
-  h('button', { type: 'button', 'aria-label': '放大', 'data-dir': '1', 'data-fk': `zoom:${key}:+`, onclick: () => HexZoom.step(key, 1) }, '+'));
-const hexSeen = {}, hexScroll = {};   // 每一欄最後點的格子、盤面捲到哪裡（重畫之後要放回去；不存檔）
 // 換拍組時，原本那一組的培養設定先留著，換回來還在；build＝指定要用的培養（套用隊伍時）
 function replaceSlot(i, id, build) {
   const old = S.team[i];
@@ -2141,29 +2133,13 @@ function allyCard(R, i) {
   const budget = gridBudget(slot);
   const usage = gridEnergyStatus(h, energy, budget, on.size);
   body.push(more(`ally:${i}:grid`, '石盤', usage.hint, () => {
-    const info = h('p', { class: 'hexinfo' });
-    const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, E.cellNote(c) && '・', E.cellNote(c) && h('b', null, E.cellNote(c)), c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
-    show(cells.find(c => c.cell === hexSeen[i]));
-    // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
-    const row = c => c.z + c.x / 2;
-    const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
-    const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
-    const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k)), idle = c => E.cellNote(c) === '不影響傷害';
+    const grid = GridBoard.create(h, pair, slot.grid, { key: `${i}:${pair.id}`, fk: `ally:${i}`, onPick: cells => { slot.grid = cells; render(); } });
     return [grp('能量預算（自訂）', budgetControl(h, slot, `ally:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, render, renderTyped)),
       h('div', { class: 'line' },
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:all`, onclick: () => { slot.grid = cells.map(c => c.cell); render(); } }, '全選'),
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:none`, onclick: () => { slot.grid = []; render(); } }, '清除'),
-      hexZoomCtl(`${i}:${pair.id}`)),
-    usage.meter(),
-    h('div', { class: 'hexwrap', 'data-hex': `${i}:${pair.id}` },
-      h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
-        h('div', { class: 'hex is-core', style: at(all[0]) }, h('span', null, pair.mon)),
-        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `ally:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}${E.cellNote(c) && '・' + E.cellNote(c)}`,
-          onmouseenter: () => show(c), onfocus: () => show(c),
-          onclick: () => { const s2 = new Set(slot.grid); if (s2.has(c.cell)) s2.delete(c.cell); else s2.add(c.cell); slot.grid = [...s2]; hexSeen[i] = c.cell; render(); } }, h('span', null, c.name))))),
-    info,
-    h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, t]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), t)),
-      cells.some(idle) && h('li', null, h('i', { class: 'is-idle', style: '--hex-c:var(--color-fill)' }), '斜線：不影響傷害'))];
+      grid.zoom),
+    usage.meter(), grid.board, grid.info, grid.legend];
   }));
   const overrides = [slot.gearPct, slot.gearSyncPct, ex.atk, ex.spa, ex.spe].filter(Boolean).length;
   body.push(more(`ally:${i}:advanced`, '裝備', slot.gearSet ? '已套用推薦裝備' : overrides ? `已修改 ${overrides} 項` : '招式加成與額外能力值', () => [
@@ -4014,7 +3990,7 @@ function draw(failed) {
   const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
   const missing = teamMissing;
   focusNext = null; teamMissing = false;
-  for (const w of app.querySelectorAll('.hexwrap')) hexScroll[w.dataset.hex] = [w.scrollLeft, w.scrollTop];
+  GridBoard.keepScroll();
   const snap = pack();
   if (S.undo && S.undo.after !== snap) S.undo = null;
   if (shareOut && shareOut.snap !== snap) shareOut = null;
@@ -4190,11 +4166,7 @@ function draw(failed) {
       h('div', { class: 'action-column', tabindex: '-1' }, actions, dock))));
   foldStages(app.querySelectorAll('.stage-list'));   // 馬上收合：等 ResizeObserver 的話，revealAction 捲好之後卡片還會移動（不是每個瀏覽器都會自己補回來）
   settings.scrollTop = settingsScroll;
-  for (const w of app.querySelectorAll('.hexwrap')) {
-    const core = w.querySelector('.is-core');
-    HexZoom.bind(w);   // 先套上倍率，再放回捲動的位置
-    [w.scrollLeft, w.scrollTop] = hexScroll[w.dataset.hex] || [core.offsetLeft + (core.offsetWidth - w.clientWidth) / 2, core.offsetTop + (core.offsetHeight - w.clientHeight) / 2];
-  }
+  GridBoard.mount();
   if (fk) {
     // 窄卡片的收合、複製、刪除在「⋯」裡：看不到的按鈕改把焦點放回「⋯」
     let el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
