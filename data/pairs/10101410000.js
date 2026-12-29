@@ -217,11 +217,11 @@
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特攻２階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveAtFoe",
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spa",
                 "n": -2
               }

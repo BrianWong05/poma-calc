@@ -269,35 +269,17 @@
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的攻擊和特攻１階段。",
         "triggers": [
           {
-            "on": "afterAttackHit",
+            "on": "afterMoveAtFoe",
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "atk",
                 "n": -1
               },
               {
                 "op": "stat",
-                "who": "hitTargets",
-                "stat": "spa",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterMove",
-            "moveId": 43,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "atk",
-                "n": -1
-              },
-              {
-                "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spa",
                 "n": -1
               }
@@ -1173,12 +1155,12 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveAtFoe",
               "moveId": 43,
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "def",
                   "n": -1
                 }

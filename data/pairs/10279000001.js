@@ -302,35 +302,17 @@
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的防禦和特防２階段。在使出以對手為對象的拍組招式後，會降低對手的防禦和特防２階段。",
         "triggers": [
           {
-            "on": "afterAttackHit",
+            "on": "afterMoveAtFoe",
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "def",
                 "n": -2
               },
               {
                 "op": "stat",
-                "who": "hitTargets",
-                "stat": "spd",
-                "n": -2
-              }
-            ]
-          },
-          {
-            "on": "afterMove",
-            "moveId": 45,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "def",
-                "n": -2
-              },
-              {
-                "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spd",
                 "n": -2
               }

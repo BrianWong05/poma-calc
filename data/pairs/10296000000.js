@@ -462,12 +462,11 @@
           "id": 18104409,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "spd",
                   "n": -1
                 }
@@ -485,7 +484,7 @@
               ]
             }
           ],
-          "notes": "「以對手為對象的寶可夢招式時」編成寶可夢招式成功後（afterMove + requireHit，變化招式怪異電波也算）降低命中對象的特防 1 階；「以對手為對象的拍組招式後」編成 afterSync。"
+          "notes": "「以對手為對象的寶可夢招式時」編成 afterMoveAtFoe（變化招式怪異電波也算，沒命中也算）降低招式對象的特防 1 階；「以對手為對象的拍組招式後」編成 afterSync。"
         },
         "encoded": true,
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特防１階段。在使出以對手為對象的拍組招式後，會降低對手的特防１階段。"

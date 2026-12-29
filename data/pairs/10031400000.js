@@ -274,42 +274,18 @@
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特防２階段。",
         "triggers": [
           {
-            "on": "afterAttackHit",
+            "on": "afterMoveAtFoe",
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
-                "stat": "spd",
-                "n": -2
-              }
-            ]
-          },
-          {
-            "on": "afterMove",
-            "moveId": 86,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "spd",
-                "n": -2
-              }
-            ]
-          },
-          {
-            "on": "afterMove",
-            "moveId": 204,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spd",
                 "n": -2
               }
             ]
           }
         ],
-        "notes": "「使出以對手為對象的寶可夢招式時降低對手特防２階段」（階級 9 = 必定發動）：沿用既有拍組檔的編法，攻擊招式以 afterAttackHit、對手為對象的變化招式（電磁波、撒嬌）以 afterMove 加 moveId 表示；訓練家招式不算。"
+        "notes": "「使出以對手為對象的寶可夢招式時降低對手特防２階段」（階級 9 = 必定發動）：攻擊招式和對手為對象的變化招式（電磁波、撒嬌）都算，沒命中也算；訓練家招式不算。"
       }
     ],
     "saPassive": null,
@@ -487,42 +463,18 @@
           "id": 18109209,
           "triggers": [
             {
-              "on": "afterAttackHit",
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterMove",
-              "moveId": 86,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterMove",
-              "moveId": 204,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "atk",
                   "n": -1
                 }
               ]
             }
           ],
-          "notes": "階級 9 = 必定發動，對手攻擊 −1 階。沿用既有拍組檔的編法：攻擊招式以 afterAttackHit、對手為對象的變化招式（電磁波、撒嬌）以 afterMove 加 moveId 表示。"
+          "notes": "階級 9 = 必定發動，對手攻擊 −1 階。攻擊招式和對手為對象的變化招式（電磁波、撒嬌）都算，沒命中也算。"
         },
         "encoded": true,
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的攻擊１階段。"

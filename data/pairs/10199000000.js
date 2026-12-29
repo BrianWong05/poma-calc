@@ -952,14 +952,13 @@
           "id": 18116109,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveAtFoe",
               "cat": "status",
               "moveId": 147,
-              "requireHit": true,
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "def",
                   "n": -1
                 }

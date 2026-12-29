@@ -630,32 +630,11 @@
           "id": 18106109,
           "triggers": [
             {
-              "on": "afterAttackHit",
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "randomStat": [
                     "atk",
                     "def",

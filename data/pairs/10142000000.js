@@ -820,12 +820,12 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveAtFoe",
               "moveId": 103,
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "def",
                   "n": -1
                 }

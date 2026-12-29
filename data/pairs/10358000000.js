@@ -719,18 +719,18 @@
           "id": 18122909,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "spa",
                   "n": -1
                 }
               ]
             }
           ],
-          "notes": "「以對手為對象的寶可夢招式」：afterMove 的 hitTargets 只有以對手為對象的招式才有目標，對自己和我方的招式不會觸發。"
+          "notes": "「以對手為對象的寶可夢招式」：afterMoveAtFoe，沒命中也算，對自己和我方的招式不會觸發。"
         },
         "encoded": true,
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特攻１階段。"
@@ -888,18 +888,18 @@
           "id": 18109209,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "atk",
                   "n": -1
                 }
               ]
             }
           ],
-          "notes": "「以對手為對象的寶可夢招式」：afterMove 的 hitTargets 只有以對手為對象的招式才有目標，對自己和我方的招式不會觸發。"
+          "notes": "「以對手為對象的寶可夢招式」：afterMoveAtFoe，沒命中也算，對自己和我方的招式不會觸發。"
         },
         "encoded": true,
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的攻擊１階段。"

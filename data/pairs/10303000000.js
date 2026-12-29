@@ -194,13 +194,12 @@
         "desc": "當使出以對手為對象的寶可夢的變化招式時，會降低對手的防禦２階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveAtFoe",
             "cat": "status",
-            "requireHit": true,
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "def",
                 "n": -2
               }
@@ -410,13 +409,12 @@
           "id": 18115309,
           "triggers": [
             {
-              "on": "afterMove",
+              "on": "afterMoveAtFoe",
               "cat": "status",
-              "requireHit": true,
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "atk",
                   "n": -2
                 }
