@@ -38,6 +38,7 @@ const { pathToFileURL } = require('node:url');
       await run('裝備推薦');
       const best = box.locator('.opt-row').first();
       assert.match(await best.innerText(), /手繩 強/);
+      assert.equal(await box.locator('.opt-row').count(), 1);   // 「弱」樣樣比不上「強」，不用試
       const total = Number((await best.innerText()).match(/總傷害 ([\d,]+)/)[1].replaceAll(',', ''));
       await best.getByText('套用').click();
       assert.equal(await p.evaluate(() => runPlan(S).total), total);

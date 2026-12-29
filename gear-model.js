@@ -90,6 +90,28 @@
     return t;
   }
 
+  /* 同一個部位（s，SLOTS 的一項）裡值得拿去試的裝備：有別件樣樣不輸的不留，加得一模一樣的留第一件。
+   * 推薦整套時每多一件就多很多組合，比不上的先拿掉。env 同 fires()；標籤不合、條件沒勾的技能不算。
+   * 要看招式（分類、屬性）或行動當下的場上（條件 15–35）才知道發不發動的技能，照對那一件最不利的情況比，不會錯丟 */
+  function unbeaten(s, list, env) {
+    const gains = list.map(g => {
+      const t = { sure: { move: num(g.move), sync: num(g.sync) }, maybe: {} };
+      if (!g.skills) return t;
+      t.sure = { move: 0, sync: 0 };
+      for (const id of g.skills) {
+        const k = skillOf(id), fired = fires(g, id, k, env);
+        if (!fired || fired === 'tag') continue;
+        if (k.cat || k.type || k.cond >= 15 && k.cond <= 35) t.maybe[id.slice(0, 6)] = { kind: k.kind, pct: (t.maybe[id.slice(0, 6)]?.pct || 0) + k.pct };
+        else if (fired === 'on') t.sure[k.kind] += k.pct;
+      }
+      return t;
+    });
+    // 第 a 件樣樣不輸第 b 件
+    const covers = (a, b) => s.stats.every(k => num(list[a][k]) >= num(list[b][k])) && ['move', 'sync'].every(kind =>
+      gains[a].sure[kind] >= gains[b].sure[kind] + Object.entries(gains[b].maybe).reduce((n, [key, m]) => n + (m.kind === kind ? Math.max(0, m.pct - (gains[a].maybe[key]?.pct || 0)) : 0), 0));
+    return list.filter((_, b) => !list.some((_, a) => a !== b && covers(a, b) && (a < b || !covers(b, a))));
+  }
+
   // 標準對手：只有中央一隻，防禦／特防 83（下降抗性 5），弱點是這一招的屬性，沒有規則
   function neutralGym(weak) {
     const stats = { hp: Infinity, def: DEF, spd: DEF };
@@ -205,5 +227,5 @@
     return { win: r.mid > 0 ? 1 : r.mid < 0 ? 0 : null, ...r, flip };
   }
 
-  return { SLOTS, STAT_ZH, DEF, TYPICAL, duel, statOptions, skillOf, fromScan, holds, onGear, oneOfEach, fires, ZONE_TYPES: Object.keys(FIELD_COND.zone), fieldConds, sum, neutralGym, attacksOf, compare };
+  return { SLOTS, STAT_ZH, DEF, TYPICAL, duel, statOptions, skillOf, fromScan, holds, onGear, oneOfEach, fires, ZONE_TYPES: Object.keys(FIELD_COND.zone), fieldConds, sum, unbeaten, neutralGym, attacksOf, compare };
 });

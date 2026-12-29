@@ -3468,9 +3468,9 @@ function optimizer(R) {
     // 目前排軸已有警告的行動，換順序後仍有警告不算新問題；只排除多出警告的排軸。招式要和目前算的一樣，或換回原本選的那一招（目前是先用別招代替的）
     const originalWarned = new Set(R.steps.flatMap((step, index) => warned(step).length ? [S.actions[index]] : []));
     const description = order ? (turns <= 6 ? '固定對手行動和已停用的行動位置，全排列我方行動。' : '固定對手行動和已停用的行動位置，搜尋所有兩筆互換。') :
-      gear ? '讀取裝備比較頁的候選與勾選條件，逐招判斷屬性、分類及場地。替換所選拍組的攻擊、特攻與裝備加成。' :
+      gear ? '讀取裝備比較頁的候選與勾選條件，逐招判斷屬性、分類及場地。替換所選拍組的攻擊、特攻與裝備加成。同一個部位裡，有別件樣樣不輸的裝備先略過。' :
       grid ? '每次加入或移除一格。加入時連同接到中心要經過的格子一起算，超過能量預算的不列；移除時連同會因此斷開的格子一起算。' : `其他配置保持不變，依${goalName()}排序。`;
-    const candidates = order ? O.orders(S.actions) : gear ? O.equipment(slot, readJSON('gym5-gear-v1'), GearModel)
+    const candidates = order ? O.orders(S.actions) : gear ? O.equipment(slot, pair, readJSON('gym5-gear-v1'), GearModel, gearLabels)
       : grid ? O.grid(slot, pair, gridBudget(slot)) : mode === 'training' ? O.training(slot, pair) : O.lucky(slot, pair, E.LUCKY);
     // 筆數和成功率不能分攤到每一格、每點能量；用別招代替的行動會影響這兩個，所以要列出來
     const damage = goal !== 'fewest' && goal !== 'chance';
