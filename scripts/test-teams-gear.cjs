@@ -359,6 +359,22 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual([await ticks(), await fk('cond:35').isDisabled()], ['', false]);
       }
 
+      // 選的格子超過能量預算：裝備頁和隊伍頁一樣會警告，調低過的預算也照用
+      await p.evaluate(() => {
+        const t = { pairId: '10250800000', gridBudget: 62, grid: PAIRS['10250800000'].grid.map((c) => c.cell) };
+        localStorage.clear();
+        localStorage.setItem('gym5-calc-v1', JSON.stringify({ team: [t, null, null] }));
+        localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'a', name: '甲', team: [t, null, null] }]));
+      });
+      const warned = {};
+      for (const [file, folds] of [['teams', ['ed:0:grid']], ['gear', ['build:0', 'grid:0']]]) {
+        await go(file);
+        await p.evaluate((folds) => { if (window.GearModel) D.mode = 'full'; for (const k of folds) U.det[k] = true; render(); }, folds);
+        warned[file] = [await p.locator('.grid-energy-hint.is-over').first().innerText(), await p.locator('.grid-energy.is-over').innerText()];
+      }
+      assert.match(warned.teams[0], /⚠ 超出 \d+ 點・\d+\/62 點/);
+      assert.deepEqual(warned.gear, warned.teams);
+
       // 石盤的標示和計算頁一樣：不影響傷害的格子畫斜線，計算機沒有算到的傷害另外說明，不畫斜線（杜娟（2023秋季））
       await p.evaluate((team) => {
         localStorage.clear();

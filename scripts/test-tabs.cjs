@@ -263,6 +263,31 @@ const cases = {
     await b.locator('[data-fk="team:pick"]').waitFor({ state: 'attached' });
     assert.equal(await b.locator('.build-drawer[open] input').inputValue(), '我的配');
   },
+
+  // 隊伍頁和裝備頁：別頁存了計算，開著的選拍組視窗不會被關掉，關掉之後才換成新的；別頁存了這兩頁用不到的東西就不重畫
+  async 'open picker'({ open, base }) {
+    const a = await open();
+    await a.evaluate(() => {
+      localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'x', name: '隊', team: [{ pairId: '10250800000' }, null, null] }]));
+      localStorage.setItem('gym5-gear-v1', JSON.stringify({ mode: 'full', slot: 1 }));
+    });
+    for (const [file, now] of [['teams.html', 'calcNow().team'], ['gear.html', 'calcTeam()']]) {
+      const b = await open(), ids = () => b.evaluate(`${now}.map(t => t?.pairId || null)`);
+      await b.goto(base + file);
+      await b.locator('.pair-trigger').first().click();
+      const dialog = b.locator('.pair-dialog[open]');
+      await dialog.waitFor();
+      await b.evaluate(() => { window.drawn = 0; new MutationObserver(() => { drawn++; }).observe(app, { childList: true }); });
+      const before = await ids();
+      await a.evaluate(() => localStorage.setItem('poma-pairs-favorites', JSON.stringify(['10250800000'])));
+      await a.evaluate(() => { S.team[2] = S.team[2] ? null : blankSlot('10012900000'); render(); });
+      await b.waitForFunction(() => redrawDue);
+      assert.notDeepEqual(await ids(), before);
+      assert.deepEqual([await dialog.count(), await b.evaluate(() => drawn)], [1, 0], file);
+      await b.keyboard.press('Escape');
+      await b.waitForFunction(() => !redrawDue && drawn === 1);
+    }
+  },
 };
 
 (async () => {

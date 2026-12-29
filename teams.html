@@ -474,7 +474,10 @@ function render() {
   }
 }
 // 另一個分頁改了隊伍或計算器、從計算器按上一頁回來：重新讀
-window.addEventListener('storage', e => { if (e.key === TEAMS_KEY || e.key === null) teams = load(); render(); });
+window.addEventListener('storage', e => {
+  if (e.key === TEAMS_KEY || e.key === null) { teams = load(); render(); }
+  else if (e.key === CALC_KEY) { redrawDue = true; redrawSoon(); }   // 正在用的選單和視窗不能被換掉
+});
 window.addEventListener('pageshow', e => { if (e.persisted) { teams = load(); render(); } });
 WIDE.addEventListener('change', render);
 render();
