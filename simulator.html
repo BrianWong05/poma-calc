@@ -604,7 +604,7 @@ function gridBox(pair, slot, i) {
     const on = sel.has(c.cell);
     list.append(h('label', { class: 'gridcell' },
       h('input', { type: 'checkbox', checked: on, onchange: e => { const s2 = new Set(slot.grid || []); e.target.checked ? s2.add(c.cell) : s2.delete(c.cell); setGrid([...s2]); } }),
-      h('span', { class: 'nm' }, c.name, c.kind === 'passive' && c.encoded === false ? h('span', { class: 'chip', style: 'margin-left:4px', title: (c.notes || (c.effect && c.effect.notes) || '') }, '不影響傷害') : null, c.desc ? h('small', null, c.desc) : null),
+      h('span', { class: 'nm' }, c.name, c.kind === 'passive' && c.encoded === false ? h('span', { class: 'chip', style: 'margin-left:4px' }, '不影響傷害') : null, c.desc ? h('small', null, c.desc) : null),
       h('span', { class: 'cost' }, `${c.energy || 0}能量${c.moveLevel ? `・Lv${c.moveLevel}` : ''}`)));
   });
   return h('details', { open: S.open['grid' + i] || null, ontoggle: e => { S.open['grid' + i] = e.target.open; } }, h('summary', null, `石盤（已選 ${sel.size}／${cells.length} 格）`), list);

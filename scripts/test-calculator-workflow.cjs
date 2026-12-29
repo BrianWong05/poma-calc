@@ -1110,6 +1110,8 @@ const { pathToFileURL } = require('node:url');
           [comparison, otherCache] = kept;
           return rows;
         }), ['行動・第 1 筆・場地效果・我方物理減傷｜—｜是']);
+        // 對戰模式的名稱和選單一樣
+        assert.ok((await listed('10250800000', punch, {}, 'gym', {}, { mode: 'challenge' })).includes('對戰模式｜道館對戰｜傷害挑戰'));
         // 塔和激鬥訓練的對手另外存
         assert.deepEqual(await listed('10250800000', punch, {}, 'tower', {}, { tower: { foes: { center: { hpPct: 40 } } } }), ['對手・中央・HP %｜—｜40']);
         // 清除異常狀態和沿用不一樣；設成和沿用的一樣，按鈕看起來也一樣
@@ -1259,6 +1261,17 @@ const { pathToFileURL } = require('node:url');
       assert.deepEqual([await p.evaluate(() => Object.keys(S.bench)), await p.getByText(/仍保留|已清除/).count()], [['10000100000'], 0]);
       await click('↶ 復原');
       await p.evaluate(() => { delete S.team[0].gearSet; render(); });
+      // 出錯時主控台留得到紀錄：畫面的程式當成網頁錯誤，計算的只寫一次
+      const logged = [], log = (m) => { if (m.type() === 'error') logged.push(m.text()); };
+      p.on('console', log);
+      const broke = p.waitForEvent('pageerror');
+      await p.evaluate(() => { const kept = fieldStrip; fieldStrip = () => { throw new Error('測試：畫面出錯'); }; render(); fieldStrip = kept; });
+      assert.equal((await broke).message, '測試：畫面出錯');
+      assert.match(await p.getByRole('alert').innerText(), /算不出來：測試：畫面出錯/);
+      assert.deepEqual([errors.splice(0), logged], [['測試：畫面出錯'], []]);
+      await p.evaluate(() => { const kept = M.run; M.run = () => { throw new Error('測試：計算出錯'); }; render(); M.run = kept; render(); });
+      assert.deepEqual([logged.length, /測試：計算出錯/.test(logged[0]), await p.getByRole('alert').count()], [1, true, 0]);
+      p.off('console', log);
       // 配置存檔：同名的再按一次就覆蓋，改了名稱就取消。連點兩下、按住 Enter 都只算一下
       const name = p.getByLabel('配置名稱'), save = p.locator('.build-body .is-main'), clickSave = (times = 1) => save.click({ clickCount: times });
       const saves = () => p.evaluate(() => JSON.parse(localStorage.getItem('poma-calc-builds-v1')).map((b) => [b.name, b.data.team[0].level]));

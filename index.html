@@ -3732,7 +3732,6 @@ function settingRows(R, current) {
     count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
     syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時的被動已觸發或關閉', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
     ally:'我方目標', miss:'沒命中', syncCut:'額外減拍', foeMovePhys:'物理招式', seed:'擲骰種子', randomSeed:'整體亂數種子', damageRoll:'傷害亂數', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
-  const modes = { gym:'道館對戰', challenge:'傷害激鬥', tower:'帕希歐塔', sparring:'激鬥訓練' };
   function label(path) {
     return path.map((k, i) => {
       if (i === 0 && k === 'actions') return '行動';
@@ -3756,7 +3755,7 @@ function settingRows(R, current) {
     // 同一個代號在不同欄位是不同的東西：electric 是電氣場地、poison 是中毒，不是屬性
     const own = { terrain: M.TERRAIN, zone: M.ZONE, cat: M.CIRCLE_CAT, ailment: E.STATUS_ZH }[k];
     if (own) return own[v] || v;
-    return modes[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] ||
+    return MODE_ZH[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] ||
       ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || E.CONFIG_META.find(m => m.key === k)?.options?.find(o => o[0] === v)?.[1] || String(v);
   }
   return changes.filter(([path]) => path[1] !== 'animOverrides').map(([path, a, b]) => ({ label: label(path), a: value(path.at(-1), a), b: value(path.at(-1), b) }))
@@ -3969,7 +3968,7 @@ function render() {
   // 手機停在別的分頁時清單沒有顯示，量不到位置
   const noted = app.querySelector('.notice + .acts'), top = noted?.getBoundingClientRect().top;
   const hold = noted?.offsetHeight && (top < tabsHeight() || (window.event?.target || document.activeElement)?.closest?.('.acts'));
-  try { draw(); } catch (err) { draw(err); }
+  try { draw(); } catch (err) { reportError(err); draw(err); }   // 畫面的程式出錯：畫面照樣說明，主控台也要有紀錄
   const list = hold && !app.querySelector('.notice + .acts') && app.querySelector('.acts');
   if (list) y = scrollY + list.getBoundingClientRect().top - top;
   // 整頁換新之後，Safari 和 Firefox 會自己捲動：放回原來的位置，剛按的那一格才不會跑掉。
@@ -4028,6 +4027,7 @@ function draw(failed) {
     if (failed) throw failed;
     R = runPlan(S);
   } catch (err) {
+    if (!failed) console.error(err);
     if (view) { app.replaceChildren(showcasePage(null, top(), err)); return; }
     broken = true;
     // 算不出來的狀態不存進計算器存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設。
@@ -4216,8 +4216,7 @@ let teamMissing = false;
 // 從隊伍頁按上一頁回來、另一個分頁改了隊伍：重畫，我方的選單才是最新的。另一個分頁存了計算也要重畫，才會問
 window.addEventListener('pageshow', e => { if (e.persisted) { keepLayout(); render(); } });
 window.addEventListener('storage', e => {
-  if (e.key === TEAMS_KEY) render();
-  if (e.key === KEY) { redrawDue = true; redrawSoon(); }   // 正在用的選單和「配置存檔」不能被換掉
+  if (e.key === TEAMS_KEY || e.key === KEY) { redrawDue = true; redrawSoon(); }   // 正在用的選單和「配置存檔」不能被換掉
 });
 // 已經開著這一頁時貼上分享連結，只有 # 後面變了，頁面不會重新載入
 window.addEventListener('hashchange', takeShare);

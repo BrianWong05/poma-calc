@@ -248,7 +248,7 @@ const cases = {
     assert.equal(await raw(a), before);
   },
 
-  // 另一頁存檔時，這一頁開著的「配置存檔」和打到一半的名稱還在
+  // 另一頁存檔或改了隊伍時，這一頁開著的「配置存檔」和打到一半的名稱還在
   async 'open drawer'({ open }) {
     const a = await open(), b = await open();
     await press(a, 'example');
@@ -258,6 +258,9 @@ const cases = {
     await b.locator('.build-drawer input').fill('我的配');
     await add(a);
     await asks(b);
+    assert.equal(await b.locator('.build-drawer[open] input').inputValue(), '我的配');
+    await a.evaluate(() => localStorage.setItem(TEAMS_KEY, JSON.stringify([{ id: 'x', name: '隊', team: [null, null, null] }])));
+    await b.locator('[data-fk="team:pick"]').waitFor({ state: 'attached' });
     assert.equal(await b.locator('.build-drawer[open] input').inputValue(), '我的配');
   },
 };
