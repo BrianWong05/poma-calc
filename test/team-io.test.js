@@ -1,5 +1,6 @@
 // node test/team-io.test.js — 隊伍代碼和 PoMaTools 分享連結的匯入匯出（team-io.js）
 const assert = require('assert');
+const t = require('node:test');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const E = require(path.join(root, 'engine.js'));
@@ -34,12 +35,6 @@ function pack(entries, magic = 253, rebuffs = 0) {
   return Buffer.from(b).toString('base64url');
 }
 const snap = over => ({ id: BEA, level: 200, bonus: 5, potential: 0, rarity: 5, exRole: false, cookie: 0, grid: [], ...over });
-
-let pass = 0;
-function t(name, fn) {
-  try { fn(); pass++; console.log('ok  ', name); }
-  catch (e) { console.log('FAIL', name, '\n     ', e.message); process.exitCode = 1; }
-}
 
 t('PoMaTools 拍組連結：彩豆的等級、招式等級、星級、幸運技能、石盤都讀得出來', () => {
   const r = T.parseImport(LINK.bea, PAIRS);
@@ -167,5 +162,3 @@ t('匯入的培養可以直接交給引擎', () => {
   const u = E.buildUnit(PAIRS[BEA], { gearPct: 0, gearSyncPct: 0, extra: {}, moves: [], ...s }, 1);
   assert.ok(u.flat.atk > 0, '石盤的攻擊格有算進去');
 });
-
-console.log(`\n${pass} passed`);

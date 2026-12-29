@@ -1,5 +1,6 @@
 // node test/gear-model.test.js — 裝備比較頁的計算層（gear-model.js）：裝備怎麼加、最強組合、每個部位的排名
 const assert = require('assert');
+const t = require('node:test');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const E = require(path.join(root, 'engine.js'));
@@ -21,12 +22,6 @@ function direct(slotGear, key) {
   const r = M.run({ gym: GM.neutralGym(o.move.type), leader: 'gear', round: 1, tickets: 3, pairs: PAIRS, team: t, config: {},
     foes: { left: { present: false }, right: { present: false } }, actions: [{ slot: 1, key, target: 'center' }] });
   return r.steps[0].hits.center.min;   // 跟計算器格子一樣：亂數最低
-}
-
-let pass = 0;
-function t(name, fn) {
-  try { fn(); pass++; console.log('ok  ', name); }
-  catch (e) { console.log('FAIL', name, '\n     ', e.message); process.exitCode = 1; }
 }
 
 t('標準對手：防禦／特防 83、弱點是招式的屬性、沒有規則', () => {
@@ -366,5 +361,3 @@ t('攻擊招式的防禦狀態：比再次使用、解除並攻擊的那一次�
   assert.ok(steps[0].protecting && steps[1].hits.center.min > 0);
   assert.strictEqual(r.move.best.dmg, steps[1].hits.center.min);
 });
-
-console.log(`\n${pass} passed`);

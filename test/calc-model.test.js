@@ -1,5 +1,6 @@
 // node test/calc-model.test.js — 傷害計算頁的計算層（calc-model.js）：接線有沒有接對，數字本身由 engine.test.js 負責
 const assert = require('assert');
+const t = require('node:test');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const E = require(path.join(root, 'engine.js'));
@@ -12,12 +13,6 @@ const team = () => [null, { pairId: BEA, level: 200, moveLevel: 5 }, { pairId: K
 const ctx = over => Object.assign({ gym: G, pairs: PAIRS, team: team(), leader: 'brock', round: 7, tickets: 3, config: {} }, over || {});
 const CROSS = 'm6244'; // 彩豆的同步招式，打全體
 const one = over => M.run(ctx(Object.assign({ actions: [{ slot: 1, key: CROSS }] }, over || {})));
-
-let pass = 0;
-function t(name, fn) {
-  try { fn(); pass++; console.log('ok  ', name); }
-  catch (e) { console.log('FAIL', name, '\n     ', e.message); process.exitCode = 1; }
-}
 
 t('profileOf 未提供對手時沿用招式原本的屬性', () => {
   const unit = { slot: {}, passives: [{ typeToFoeWeakness: ['fire'] }], moves: [{ group: 'move', cat: 'spec', type: 'bug' }] };
@@ -2010,5 +2005,3 @@ t('補上缺的條件：原本的設定留著，看對手的條件每個目標�
   assert.deepStrictEqual([meet('superEffective'), meet({ k: 'and', of: ['pinch', 'superEffective'] }), meet(null)], [null, null, null]);
   assert.deepStrictEqual(R.steps[0].action, base);   // 沒有改到原本那一筆
 });
-
-console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);

@@ -1,14 +1,9 @@
 // node test/engine.test.js — 引擎單元測試（公式文件的實例 + 道館資料）
 const assert = require('assert');
+const t = require('node:test');
 const path = require('path');
 const E = require(path.join(__dirname, '..', 'engine.js'));
 const G = require(path.join(__dirname, '..', 'data', 'gym5.js'));
-
-let pass = 0;
-function t(name, fn) {
-  try { fn(); pass++; console.log('ok  ', name); }
-  catch (e) { console.log('FAIL', name, '\n     ', e.message); process.exitCode = 1; }
-}
 
 // 只有一個攻擊招式的測試拍組
 function testPair(move, extra) {
@@ -12945,5 +12940,3 @@ t('沒有生效的加成：隨氣魄、HP、計量槽、下次威力增強變動
   st.syncBuff = 1; u.hpPct = 100; u.upNext.phys = 1; e.status.burn = { until: Infinity, acts: Infinity };
   assert.deepStrictEqual(look(), ['每格 每格 +5% 有招式計量槽', '計量槽 最多 +100% 有招式計量槽', '拳 ×1.5 自己的 HP 33% 以下', '拳 ×1.2 上一次也使出這一招並成功', '拳 ×1.25 → ×1.5 對手混亂']);
 });
-
-console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
