@@ -26,6 +26,7 @@
 
   const circleLevel = count => Math.min(3, Math.max(1, count));
   const countRegion = (units, region) => units.filter(u => u && !u.ko && u.pair.tags?.includes(region)).length;
+  const countRegions = units => Object.fromEntries(REGIONS.map(([, zh]) => [zh, countRegion(units, zh)]));
   // 只在換隊時回寫設定。開場和每筆行動各自依當下還在場的拍組計算。
   function refreshCircleLevels(units, field) {
     if (!Array.isArray(field?.circles)) return;
@@ -290,7 +291,7 @@
     const move = E.moveAgainst(unit, opt.move, R.foes[pos]), type = move.type === 'stellar' ? 'normal' : move.type || unit.pair.type;
     const foe = x => ({ foes: { [pos]: x } }), ailing = k => (AILMENTS.includes(k) ? { ailment: k } : { [k]: true });
     const other = list => Object.keys(list).find(k => k !== 'none' && !k.startsWith(type));
-    const circle = (region, cat) => ({ field: { circles: [...(action.field?.circles || beforeField.circles).filter(x => x.region !== region || x.cat !== cat), { region, cat, level: circleLevel(R.regionCount[region]) }] } });
+    const circle = (region, cat) => ({ field: { circles: [...(action.field?.circles || beforeField.circles).filter(x => x.region !== region || x.cat !== cat), { region, cat, level: circleLevel(step.regionCount[region]) }] } });
     switch (c.k) {
       case 'crit': return { crit: '1' };
       case 'pinch': return { actor: { hpPct: Math.floor(E.PINCH_HP_PCT) } };
@@ -431,7 +432,9 @@
       if (!startsFainted(a) && a.mega === true) E.megaEvolve(st, u);
       if (!startsFainted(a) && a.form === true && foeFormKey(u)) E.changeForm(st, u, foeFormKey(u));
     });
-    const startSurvivor = st.units.map(u => !!(u && u.lastSurvivor));
+    // 結果裡的 units 是整串行動跑完之後的，所以卡片上開場的能力值、鬥陣的拍組數現在先算好
+    const startStats = st.units.map(u => u && Object.fromEntries(['hp', 'atk', 'spa', 'spe'].map(k => [k, Math.floor(E.survivorStat(u, k, u.base[k] + u.formFlat[k]))])));
+    const regionCount = countRegions(st.units);
     const startForms = st.units.map(u => u && { mega: !!u.mega, tera: !!u.tera });
     // 輸入的 HP、開場就超級進化或太晶化都可能改變場地和對手，所以現在才讀
     Object.assign(base, readField(st), {
@@ -524,7 +527,7 @@
       const lost = !!a.key && !!opt && opt.key !== a.key, own = lost && !u.pair.learnable && moveName([u.pair], a.key), repick = lost && !own;
       const was = repick && (moveName(Object.values(ctx.pairs), a.key) || (a.key === 'max' ? '極巨化招式' : ''));
       const lostText = lost ? (own ? `這時沒有「${own}」可以用` : `原本選的${was ? `「${was}」` : '招式'}要重選`) + `，先照「${opt.name}」計算` : null;
-      const beforeField = readField(st);
+      const beforeField = readField(st), regionCount = countRegions(st.units);
       if (opt && a.field) applyField(st, a.field, cheerKey(ctx.mode));
       const beforeFoes = {};
       for (const p of POS) {
@@ -575,7 +578,7 @@
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only || !opt.pickFoe ? 'center' : a.target, allyTarget: a.ally, syncCut: a.syncCut, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
       still();
       const aim = only ? 'center' : a.target || 'center';
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, Object.keys(beforeFoes), res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, regionCount, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, Object.keys(beforeFoes), res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         repick, lost: lostText, unusable: lost || !!res.unusable, accMax: res.accMax ?? null, warn: [...(lost ? [lostText] : []), ...notes(res.warn)],
         // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
         redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), after: E.snapshot(st), fieldAfter: readField(st), rolled: st.rolls > rolls, syncCutMax: res.syncCutMax, acc: res.acc ?? null, missed: !!res.missed, charging: !!res.charging, protecting: !!res.protectEntry });
@@ -589,8 +592,8 @@
     }));
     return {
       steps, opening, startRolls, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),
-      base, startSurvivor, startForms, profile, units: st.units, theme: st.theme, final: E.snapshot(st), syncCd: st.syncCd, syncBuff: st.syncBuff,
-      regionCount: Object.fromEntries(REGIONS.map(([, zh]) => [zh, countRegion(st.units, zh)])),
+      base, startStats, startForms, profile, units: st.units, theme: st.theme, final: E.snapshot(st), syncCd: st.syncCd, syncBuff: st.syncBuff,
+      regionCount,
     };
   }
 
