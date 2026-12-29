@@ -63,7 +63,7 @@
       options: [['expected', '傷害用期望值，「擊中要害時」效果在 ≥50% 時觸發'], ['hit', '一律當作擊中'], ['miss', '一律當作沒擊中']] },
     { key: 'damageRoll', group: '傷害', label: '傷害亂數', def: 'avg', conf: '—',
       options: [['avg', '取 11 段平均'], ['roll', '每一擊、每個目標分別抽取']] },
-    // chanceAssume、randomAssume 另外接受 'roll'（用 randomSeed 擲骰）：只有傷害計算頁會設，模擬器的設定頁不列出來
+    // chanceAssume、randomAssume 另外接受 'roll'（用 randomSeed 擲骰）：只有傷害計算頁會設
     { key: 'chanceAssume', group: '傷害', label: '有機率的追加效果（例如 30% 畏縮）', def: 'skip', conf: '—',
       options: [['skip', '當作沒發生'], ['apply', '當作發生']] },
     { key: 'randomAssume', group: '傷害', label: '隨機抽選的效果（例如隨機降低一種能力）', def: 'skip', conf: '—',
@@ -631,7 +631,6 @@
   function note(state, text) { state.events.push(text); }
   const secText = sec => (sec === Infinity ? '永續' : `${Math.round(sec * 100) / 100} 秒`);   // 四捨五入到 0.01 秒，不顯示浮點誤差
   // 動畫時間：只在我方行動的效果階段累積（開場和對手行動不算）
-  const FX_LABEL = { passive: '被動提示', field: '鬥陣／領域／天氣', statUp: '我方能力上升', statDown: '對手能力下降', syncCd: '減拍', buff: '下次增強類', status: '異常／爆擊／抵抗', other: '其他效果', mega: '超級進化' };
   const FX_KEY = { passive: 'fxPassive', field: 'fxField', statUp: 'fxStatUp', statDown: 'fxStatDown', syncCd: 'fxSyncCd', buff: 'fxBuff', status: 'fxStatus', other: 'fxOther', mega: 'fxMega' };
   function addAnim(state, cat, src) {
     const a = state.anim;
@@ -2155,7 +2154,7 @@
       if (kind !== 'trainer') mul(1 + 0.5 * state.syncBuff, `氣魄 ${state.syncBuff}`);
       // 天氣／場地／領域
       const f = state.field;
-      // 遊戲沒有的領域（火、水、電、草、超能力）只有模擬器的「傷害試算」會加：照屬性寫，不要和場地混在一起
+      // 遊戲沒有的領域（火、水、電、草、超能力）：照屬性寫，不要和場地混在一起
       if (f.zone && f.zone.type === fieldType) mul(f.zone.ex ? 3 : 1.5, (f.zone.ex ? 'ＥＸ' : '') + (ZONE_ZH[f.zone.type] || TYPE_ZH[f.zone.type] + '領域'));
       if (f.weather && ((f.weather.key === 'sunny' && type === 'fire') || (f.weather.key === 'rain' && type === 'water'))) mul(f.weather.ex ? 3 : 1.5, '天氣');
       if (f.terrain && f.terrain.type === type) mul(f.terrain.ex ? 3 : 1.5, '場地');
@@ -3439,7 +3438,7 @@
   }
 
   return {
-    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_LABEL, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, REGION_ZH, fieldName, needText, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
+    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, REGION_ZH, fieldName, needText, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, keepOpen, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };

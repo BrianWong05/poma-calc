@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 
-const pages = ['index', 'teams', 'gear', 'gear-scan', 'simulator'];
+const pages = ['index', 'teams', 'gear', 'gear-scan'];
 const url = name => pathToFileURL(name + '.html').href;
 const theme = p => p.evaluate(() => {
   const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -58,14 +58,10 @@ const faint = p => p.evaluate(() => {
         assert.equal(await button.getAttribute('aria-label'), '切換至深色模式', name);
       }
 
-      // 掃描頁：連結和按鈕一起在標題右邊；模擬器：「潛力」和旁邊的數字欄一樣寬
+      // 掃描頁：連結和按鈕一起在標題右邊
       await p.goto(url('gear-scan'));
       const [title, link, last] = await p.locator('header > *:not(script)').evaluateAll(all => all.map(e => e.getBoundingClientRect().toJSON()));
       assert.ok(last.top < title.bottom && last.left - link.right < 20 && last.right > width - 100, 'gear-scan header');
-      await p.goto(url('simulator'));
-      await p.getByRole('tab', { name: '隊伍' }).click();
-      const potential = await p.locator('label.f', { hasText: '潛力' }).first().evaluate(label => [label.querySelector('select').offsetWidth, label.parentElement.querySelector('input[type="number"]').offsetWidth]);
-      assert.equal(potential[0], potential[1], '潛力');
 
       // 列印用淺色，印完換回來
       const print = type => p.evaluate(type => { dispatchEvent(new Event(type)); return document.documentElement.dataset.theme; }, type);

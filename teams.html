@@ -201,7 +201,7 @@ function save() { try { localStorage.setItem(TEAMS_KEY, JSON.stringify(teams)); 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const useHref = id => 'index.html?team=' + encodeURIComponent(id);
 
-// 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照對戰模擬器存的那一隊。
+// 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照舊的對戰模擬器（頁面已移除）留下的那一隊。
 // 計算器正在問要留哪一份時，這個分頁的還沒存檔，放在 sessionStorage
 function calcNow() {
   let own = null;

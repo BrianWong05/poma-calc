@@ -1053,7 +1053,7 @@ function h(tag, attrs, ...kids) {
 }
 
 // ── 資料和存檔 ──
-// 這一頁有自己的存檔。還沒改過任何東西時不存，所以每次打開都照對戰模擬器現在存的隊伍；改過之後才存在這台裝置上。
+// 這一頁有自己的存檔。還沒改過任何東西時不存，所以每次打開都照舊的對戰模擬器（頁面已移除）留下的隊伍；改過之後才存在這台裝置上。
 const KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
 const DATA = ['mode', 'challenge', 'sparring', 'tower', 'leader', 'round', 'tickets', 'cheer', 'ruleSet', 'rules', 'seMode', 'config', 'team', 'foes', 'allies', 'field', 'actions', 'bench'];
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
@@ -1132,7 +1132,7 @@ function shape(d) {
   };
 }
 
-// 一開始的樣子：隊伍和對戰設定照對戰模擬器存在這台裝置上的資料（只讀不寫），沒有就放第一組拍組
+// 一開始的樣子：隊伍和對戰設定照舊的對戰模擬器（頁面已移除）留在這台裝置上的資料（只讀不寫），沒有就放第一組拍組
 function initial() {
   const sim = readJSON(SIM_KEY), fromSim = !!(sim && Array.isArray(sim.team));
   const d = shape(fromSim ? { leader: sim.leader, round: sim.round, tickets: sim.tickets, cheer: sim.cheer, ruleSet: sim.ruleSet, config: sim.config, team: sim.team } : null);
