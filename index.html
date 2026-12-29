@@ -1354,7 +1354,7 @@ const exampleCodes = shape(EXAMPLE).team.map(codeOf), isExample = t => exampleCo
 function loadExample() {
   panel = 'actions';   // 手機直接看行動和傷害
   keepLayout();
-  undoable('top', cleared => '已載入範例隊伍，每一項都可以改。要從自己的隊伍開始，按「' + resetLabel() + '」。' + cleared, () => swapAll(shape(EXAMPLE)));
+  undoable('top', cleared => '已載入範例隊伍，每一項都可以改。要從自己的隊伍開始，按「' + resetLabel() + '」。' + cleared, () => swapAll(shape(structuredClone(EXAMPLE))));   // 複本：不然改了行動，範例也跟著變
 }
 // 換掉整個計算，自己調的培養留著：原本隊伍裡的放進 bench，之後換回那一組還在。算不出來時隊伍裡的不留，不然選回來又算不出來。
 // 裝備勾的是這一場的條件（下雨、對手麻痺…），下一場不一定成立，留著的培養不帶這些勾；有清掉就傳回要接在提示後面的話
