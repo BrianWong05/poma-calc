@@ -237,7 +237,7 @@
             "k": "targetRebuff"
           },
           "mult": 2,
-          "label": "對手屬性抵抗降低"
+          "label": "對手的屬性抵抗降低"
         }
       ]
     },

@@ -379,6 +379,9 @@ const CalculatorOptimizer = (() => {
       for (const reason of new Set(Object.values(s.hits).map(hit => hit.zero).filter(Boolean))) notes.push(prefix + reason);
       if (s.charging && !result.steps.slice(i + 1).some(next => !next.action.paused && !next.foe && next.action.slot === s.action.slot &&
         next.opt?.key === s.opt?.key && !next.charging)) notes.push(prefix + '等待攻擊後未再次出招');
+      // 擋下對手的招式會反擊、解除防禦，不用再次出招：看最後是不是還在防禦
+      if (s.protecting && result.units[s.action.slot].protecting && !result.steps.slice(i + 1).some(next => next.protecting && next.action.slot === s.action.slot))
+        notes.push(prefix + '進入防禦狀態後未再次出招');
     });
     return [...new Set(notes)];
   }

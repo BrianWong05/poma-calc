@@ -554,7 +554,8 @@
         // 威力還看別種增強的：招式本身（黑連（冠軍）黑風・枯葉風暴、赤紅（2025週年慶）寶鱗之逆鱗的 powerByBoost；
         // 皮拿 完美仆斬、阿爾套裝卡露妮 月亮之力・天輪的 powerBySyncBoost）或自己的被動（perBoost：黑連（冠軍）新手老師的機智、
         // 赤紅（冠軍）真新的啟程），那種增強也能改。範圍、分類、指定招式照引擎（scopeMatches）；屬性（type）和條件（cond）不看，目前的 perBoost 都沒有
-        const other = new Set([opt.move.powerByBoost, opt.move.powerBySyncBoost && 'sync', ...u.passives.flatMap(p => (p.power || [])
+        // 有拍組增強才開放的招式（阿爾套裝阿響 氣旋攻擊・聖海）也一樣
+        const other = new Set([opt.move.powerByBoost, opt.move.powerBySyncBoost || opt.move.requires?.k === 'syncBoost' ? 'sync' : undefined, ...u.passives.flatMap(p => (p.power || [])
           .filter(pw => pw.perBoost && pw.who !== 'otherAllies' && E.scopeMatches(pw.scope, opt.kind)
             && (!pw.cat || pw.cat === opt.move.cat) && (!pw.moveId || pw.moveId === opt.move.id))
           .map(pw => pw.boost))]);
@@ -576,6 +577,7 @@
       if (opt?.canMiss && E.sureHitNow(st, u, opt.move)) opt = { ...opt, canMiss: false };
       // 沒有目標選單的招式（打全體）照預設的中央：之前選過的目標留著，但畫面上看不到
       const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only || !opt.pickFoe ? 'center' : a.target, allyTarget: a.ally, syncCut: a.syncCut, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
+      if (res.charging || res.protectEntry) opt = { ...opt, canMiss: false };   // 只進入等待攻擊、防禦狀態，沒有打出去
       still();
       const aim = only ? 'center' : a.target || 'center';
       steps.push({ action: a, unit: u, alive, opts, opt, beforeField, regionCount, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, Object.keys(beforeFoes), res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,

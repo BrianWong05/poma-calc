@@ -384,6 +384,7 @@ const { pathToFileURL } = require('node:url');
         localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 'a', name: '甲', team }]));
       }, [slot('10044400000'), null, null]);
       for (const [file, cell, folds] of [['teams', 'ed:0:cell:', ['ed:0:grid']], ['gear', 'b:0:cell:', ['build:0', 'grid:0']]]) {
+        await p.mouse.move(0, 0);   // a pointer left over the board would take over the info line
         await go(file);
         await p.evaluate((folds) => { if (window.GearModel) D.mode = 'full'; for (const k of folds) U.det[k] = true; render(); }, folds);
         const notes = [];

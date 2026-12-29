@@ -1310,7 +1310,8 @@ t('對手行動：古魯夏（浩大鯨）絕冰雪崩防禦中被打到時，�
   const id = '10294000000', enter = { slot: 0, key: 'm6043', target: 'center' }, foe = { slot: 0, foe: 'left', key: '咬住' };
   const r = runWith(id, [enter, foe]), s = r.steps;
   assert.deepStrictEqual([s[0].dmg, Object.keys(s[0].hits), s[1].extra.map(x => [x.pos, x.name])], [0, [], [['left', '絕冰雪崩（反擊）']]]);
-  assert.deepStrictEqual([s[0].protecting, s[0].charging, !!s[1].protecting], [true, false, false]);   // 進入防禦那一筆，卡片不給勾要害、沒命中
+  assert.deepStrictEqual([s[0].protecting, s[0].charging, !!s[1].protecting], [true, false, false]);   // 進入防禦那一筆，卡片不給勾要害
+  assert.deepStrictEqual([s[0].opt.canMiss, s[1].opt.canMiss], [false, true]);   // 也不給勾沒命中
   assert.ok(s[1].dmg > 0 && s[1].extra[0].dealt === s[1].dmg);
   assert.strictEqual(r.total, s[1].dmg);
 });
@@ -1550,7 +1551,7 @@ t('我方場地的減輕物理／特殊傷害狀態：開場讀得到、可以�
 t('等待攻擊：只進入等待的那一筆標成 charging、沒有傷害；再選一次才攻擊（美極套裝N 冰凍伏特）', () => {
   const ice = { slot: 0, key: 'm553', target: 'center' };
   const s = runWith('10089100000', [ice, ice]).steps;
-  assert.deepStrictEqual(s.map(x => [x.charging, Object.keys(x.hits).length > 0]), [[true, false], [false, true]]);
+  assert.deepStrictEqual(s.map(x => [x.charging, x.opt.canMiss, Object.keys(x.hits).length > 0]), [[true, false, false], [false, true, true]]);
   assert.ok(s[0].events.some(x => x.endsWith('進入等待攻擊狀態')));
 });
 
@@ -1936,14 +1937,16 @@ t('沒有生效的加成：隊友的被動看的是隊友自己的能力時，�
 
 t('補上缺的條件：每個拍組的每一招，照條件改了這一筆的設定，那一項就不再是沒有生效', () => {
   const dir = path.join(root, 'data', 'pairs'), kind = c => (typeof c === 'string' ? c : c.of ? `${c.k}(${[].concat(c.of).map(kind)})` : c.k);
-  const unsettable = new Set(), unmet = new Set();
+  const unsettable = new Set(), unmet = new Set(), split = [];
   let met = 0;
   for (const f of require('fs').readdirSync(dir).filter(n => n.endsWith('.js'))) {
     const pair = require(path.join(dir, f)), id = f.slice(0, -3);
     const over = { leader: 'misty', rules: [], team: [{ pairId: id, level: 200, moveLevel: 5, ex6: true, exRole: true, grid: pair.grid.map(c => c.cell) }, null, null] };
     for (const { key } of M.actionsOf(soloRun(id, [], over).units[0]).filter(o => o.attack)) {
-      const R = soloRun(id, [{ slot: 0, key, target: 'left' }], over), step = R.steps[0];
+      const R = soloRun(id, [{ slot: 0, key, target: 'left' }], over), step = R.steps[0], needs = {};
       for (const x of step.hits.left?.analysis?.inactive || []) {
+        const cond = x.cond && JSON.stringify(typeof x.cond === 'string' ? { k: x.cond } : x.cond);
+        if (cond && (needs[cond] ??= x.need) !== x.need) split.push(`${pair.name} ${key}：${needs[cond]}／${x.need}`);
         const action = M.meetAction(x.cond, step, ['left'], R);
         if (!action) { unsettable.add(x.cond ? kind(x.cond) : x.need); continue; }
         const after = soloRun(id, [action], over).steps[0].hits.left.analysis.inactive;
@@ -1952,9 +1955,28 @@ t('補上缺的條件：每個拍組的每一招，照條件改了這一筆的�
     }
   }
   assert.ok(met > 900, String(met));
+  assert.deepStrictEqual(split, []);   // 同一個條件寫法要一樣，清單才會合成一項
   // 對手的弱點和 HP、傷害場地、用過幾次、只剩自己、別人瀕死…：這一筆的設定裡沒有
   assert.deepStrictEqual([...unsettable].sort(), ['and(noSyncBuff,cast)', 'and(superEffective,form)', 'cast', 'faintedAllies', 'form', 'hazard', 'lastMoveFailed', 'lastSurvivor', 'superEffective', 'targetHpHalf', 'usesLeft', '上一次也使出這一招並成功']);
   assert.deepStrictEqual([...unmet].sort(), ['crit', 'pinch']);   // 要害率 0% 的拍組招式；HP 一到就回復的拍組
+});
+
+t('尚未開放的招式：這一筆的設定能達成開放條件的，改了就不再提示', () => {
+  const dir = path.join(root, 'data', 'pairs'), left = [];
+  let opened = 0;
+  for (const f of require('fs').readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f)), id = f.slice(0, -3), over = { rules: [] };
+    for (const m of pair.moves.filter(m => m.requires)) {
+      const run = action => soloRun(id, [action], over), sealed = r => r.steps[0].warn.some(w => w.startsWith('尚未開放'));
+      const R = run({ slot: 0, key: 'm' + m.id, target: 'left' });
+      if (!R.steps[0].hits || !sealed(R)) continue;
+      const action = M.meetAction(m.requires, R.steps[0], ['left'], R);
+      if (!action) continue;
+      if (sealed(run(action))) left.push(`${pair.name} ${m.name}`); else opened++;
+    }
+  }
+  assert.deepStrictEqual(left, []);
+  assert.ok(opened > 30, String(opened));
 });
 
 t('補上缺的條件：沒指定哪一種的，算出來的是只有那一項加成的傷害，不會剛好用到另有加成的那一種', () => {
