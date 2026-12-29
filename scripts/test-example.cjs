@@ -77,6 +77,22 @@ const { pathToFileURL } = require('node:url');
         await p.reload();
         assert.deepEqual([await p.evaluate(() => S.team[1].gearPct), await example.count()], [gearPct, gearPct ? 0 : 1]);
       }
+      // 舊的對戰模擬器留下的計算設定，這一頁看不到也改不了的一律不用：計算器自己的存檔、模擬器的存檔都一樣。看得到的（機率、亂數、效果絕佳＋50%）照舊
+      const total = () => p.evaluate(() => runPlan(S).total);
+      await p.evaluate(() => { localStorage.clear(); localStorage.setItem(KEY, packOf({ ...shape(EXAMPLE), cheer: true })); });
+      await p.reload();
+      const plain = await total();
+      for (const key of ['KEY', 'SIM_KEY']) {
+        await p.evaluate(key => {
+          const other = m => m.options ? m.options.find(([v]) => v !== m.def)[0] : m.bool ? !m.def : m.max;
+          const config = { ...Object.fromEntries(E.CONFIG_META.map(m => [m.key, other(m)])), animOverrides: { '10250800000:8221': 9 }, chanceAssume: 'skip', randomAssume: 'skip', damageRoll: 'min', randomSeed: 5 };
+          localStorage.clear();
+          localStorage.setItem({ KEY, SIM_KEY }[key], JSON.stringify({ ...JSON.parse(packOf(shape(EXAMPLE))), cheer: true, config }));
+        }, key);
+        await p.reload();
+        assert.deepEqual(await p.evaluate(() => [S.config, S.seMode]), [{ damageRoll: 'min', chanceAssume: 'skip', randomAssume: 'skip', randomSeed: 5 }, 'multiply'], key);
+        if (key === 'KEY') assert.equal(await total(), plain);   // 模擬器的存檔不帶行動，總傷害不能比
+      }
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px example passed');

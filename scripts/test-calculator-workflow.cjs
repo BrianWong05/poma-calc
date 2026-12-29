@@ -165,15 +165,15 @@ const { pathToFileURL } = require('node:url');
         ...['場地效果・天氣：冰雹', '場地效果・場地：EX 青草場地', '場地效果・領域：拳頭領域', '場地效果・鬥陣・第 1 個・地區：伽勒爾', '場地效果・鬥陣・第 1 個・類別：物理', '場地效果・鬥陣・第 1 個・等級：2', '行動者・異常狀態：劇毒',
           '下次增強・下次物理招式↑：3', '下次增強・下次特殊招式↑：2', '下次增強・下次拍組招式↑：1', '下次增強・下次效果絕佳威力提升：是', '下次增強・下次必中要害：是', '對手・左・異常狀態：冰凍'].map((x) => '行動・第 1 筆・' + x),
       ]);
-      // 計算、對戰、我方也是：從模擬器帶過來的設定、輪次和規則組、裝備的條件、匯入裝備的 HP、學院拍組選的招式。模擬器裡自訂的動畫這一頁不用，不列
+      // 計算、對戰、我方也是：機率效果和亂數種子、輪次和規則組、裝備的條件、匯入裝備的 HP、學院拍組選的招式
       assert.deepEqual(await p.evaluate(() => {
         const { round, ruleSet, config, team } = S;
-        Object.assign(S, { round: 15, ruleSet: 1, config: { critAssume: 'hit', gaugeStart: 4, chanceAssume: 'roll', randomSeed: 5, animOverrides: { '10242410001:818': 2 } },
+        Object.assign(S, { round: 15, ruleSet: 1, config: { chanceAssume: 'roll', randomSeed: 5 },
           team: [{ ...blankSlot('10242410001'), moves: [818, 249], extra: { hp: 120 }, gearSet: { pick: {}, conds: [3, 15, 24] } }, { ...blankSlot('10250800000'), gearSet: { pick: {} } }, null] });
         const rows = settingRows(runPlan(S), editingPlan()).filter((r) => /^(計算|對戰)・|^我方・左・(招式|額外能力・HP|推薦裝備・條件)$/.test(r.label));
         Object.assign(S, { round, ruleSet, config, team });
         return rows.map((r) => r.label + '：' + (editingPlan() === 'A' ? r.a : r.b));
-      }), ['對戰・輪次：額外對戰 12（含之後）', '對戰・規則組：第 2 組', '計算・機率效果：擲骰', '計算・要害機率不是 0% 或 100% 時：一律當作擊中', '計算・開場計量槽：4', '計算・整體亂數種子：5',
+      }), ['對戰・輪次：額外對戰 12（含之後）', '對戰・規則組：第 2 組', '計算・機率效果：擲骰', '計算・整體亂數種子：5',
         '我方・左・額外能力・HP：120', '我方・左・招式：水流連打、碎岩', '我方・左・推薦裝備・條件：擊中要害時、晴天時、拳頭領域時']);
       // 招式沒換，只是有一邊沒有發動（瀕死、空位、停用）：不列成換了招式，也不多一列空的。會換型態的拍組（大吾）也一樣
       const moveRows = (pairId, keys, ...plans) => p.evaluate(([pairId, keys, plans]) => {
