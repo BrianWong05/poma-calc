@@ -2625,6 +2625,7 @@
       ? '所選的隊友已瀕死' : moveReplacementBlock(u, move) || moveRequirementBlock(state, u, move, state.cfg.previewBuddyMoves ? res.warn : null);
     if (replacementBlock) {
       res.warn.push(replacementBlock);
+      res.unusable = true;
       res.t1 = state.t; res.events = []; res.after = snapshot(state);
       return res;
     }
@@ -2679,7 +2680,7 @@
 
     // 計量槽：等到夠用再出招
     let cost = moveGaugeCost(state, u, move);
-    if (cost > state.gaugeMax) res.warn.push(`計量槽上限 ${state.gaugeMax} 格，放不出需要 ${cost} 格的招式`);
+    if (cost > state.gaugeMax) { res.warn.push(`計量槽上限 ${state.gaugeMax} 格，放不出需要 ${cost} 格的招式`); res.unusable = true; }
     if (cost > state.gauge) {
       // 等計量槽期間，對手的計量槽夠了會先出招（對手出招時間不算在「等待」裡）；被打到而變成消耗０狀態時不用再等。
       // 消耗超過計量槽上限時只等到計量槽滿（上面已經加了警告），不會一直等下去；這是讓模擬能繼續的處理，遊戲實際行為沒有確認

@@ -27,7 +27,7 @@ const legal = (p, t, ids, budget) => {
 function solve(t, p, budget, keep, score) {
   const search = O.bestGrid(t, p, budget, keep);
   let step = search.next();
-  while (!step.done) step = search.next(score({ ...t, ...step.value }));
+  while (!step.done) step = search.next([score({ ...t, ...step.value })].flat());
   return step.value;
 }
 
@@ -52,6 +52,24 @@ test('grid candidates remove one cell or add one with the cells that link it, wi
   for (const r of O.grid({ ...slot, grid: far.patch.grid }, pair, 70)) if (!r.selected) assert.ok(legal(pair, slot, r.patch.grid, 70), r.label);
 });
 
+test('taking a cell out also takes out the cells that lose their link to the centre', () => {
+  // 0 – 1 – 2 is a line from the centre, 3 links 4, 5 is loose from the start
+  const at = [[1, 0, 0], [2, 0, 5], [3, 0, 7], [0, 1, 0], [0, 2, 3], [-3, 0, 4]];
+  const board = { grid: at.map(([x, z, energy], cell) => ({ x, z, energy, cell, name: 'c' + cell })) };
+  const rows = grid => [...O.grid({ grid, moveLevel: 5 }, board, 60)].filter(r => r.selected).map(r => [r.label, r.cells, r.energy, r.patch.grid]);
+  assert.deepEqual(rows([0, 1, 2, 3, 4, 5]), [
+    ['移除第 1 格・c0（連同第 2、3 格）', 3, 12, [3, 4, 5]],
+    ['移除第 2 格・c1（連同第 3 格）', 2, 12, [0, 3, 4, 5]],
+    ['移除第 3 格・c2', 1, 7, [0, 1, 3, 4, 5]],
+    ['移除第 4 格・c3（連同第 5 格）', 2, 3, [0, 1, 2, 5]],
+    ['移除第 5 格・c4', 1, 3, [0, 1, 2, 3, 5]],
+    ['移除第 6 格・c5', 1, 4, [0, 1, 2, 3, 4]],
+  ]);
+  // the board of 彩豆（制服）: cell 7 hangs on cell 6
+  const route = [...O.grid({ ...slot, grid: [] }, pair, 60)].find(r => r.cells > 1), t = { ...slot, ...route.patch };
+  for (const r of O.grid(t, pair, 60)) if (r.selected) assert.ok(legal(pair, t, r.patch.grid, 60), r.label);
+});
+
 test('the heaviest board matches trying every board', () => {
   let seed = 7;
   const random = n => (seed = seed * 16807 % 2147483647) % n;
@@ -69,7 +87,7 @@ test('the heaviest board matches trying every board', () => {
       const sum = set.reduce((n, c) => n + c.worth, 0);
       if (!top || sum > top.sum || sum === top.sum && energy(set) < top.energy) top = { sum, energy: energy(set) };
     }
-    const found = O.heaviest(cells, budget, c => c.worth, c => c.must);
+    const found = O.heaviest(cells, budget, c => [c.worth], c => c.must);
     if (!top) { assert.equal(found, null); impossible++; continue; }
     assert.ok(isLinked(found) && cells.every(c => !c.must || found.includes(c)));
     assert.deepEqual({ sum: found.reduce((n, c) => n + c.worth, 0), energy: energy(found) }, top);
@@ -232,7 +250,27 @@ const plan = (actions, { hp = {}, t = slot, round = 3, foes } = {}) => options =
   actions, ...options });
 const punch = { slot: 1, key: 'm223', target: 'center' };
 const measure = (goal, rerun, ...rest) => O.measure(goal, rerun(), rerun, ...rest);
+const beats = (a, b) => O.compare(a.rank, b.rank) > 0;
 const alone = pct => ({ left: { present: false }, right: { present: false }, center: { hpPct: pct } });
+
+test('a later number only breaks ties: one HP of damage beats any overflow', () => {
+  const ranks = (goal, dealt, overkill) => O.measure(goal, made(step(50, [hit(dealt, overkill)])), assert.fail).rank;
+  for (const more of [1, 2e6, 1e9]) {
+    assert.ok(O.compare(ranks('dealt', 11088000, 0), ranks('dealt', 11087999, more)) > 0);
+    assert.ok(O.compare(ranks('dealt', 11088000, more), ranks('dealt', 11088000, 0)) > 0);
+  }
+  assert.equal(O.compare(ranks('dealt', 5, 5), ranks('dealt', 5, 5)), 0);
+  // the damage of one move is compared first too, then that of the whole plan
+  const move = (own, other) => O.measure('move:1:m1', made(step(50, [hit(own)]), step(50, [hit(other)], { opt: { key: 'm2' } })), assert.fail).rank;
+  assert.ok(O.compare(move(100, 0), move(99, 5e6)) > 0 && O.compare(move(100, 1), move(100, 0)) > 0);
+});
+
+test('the best grid gives up any overflow for one more HP', () => {
+  // 0 deals 1 HP, 1 overflows by 5 million; there is energy for one of them
+  const board = { grid: [[1, 0], [0, 1]].map(([x, z], cell) => ({ x, z, cell, energy: 5, name: '' })) };
+  const score = t => t.grid.includes(0) ? [1001, 1001] : t.grid.includes(1) ? [1000, 5001000] : [1000, 1000];
+  for (const grid of [[], [0], [1]]) assert.deepEqual(solve({ grid, moveLevel: 5 }, board, 5, false, score), [0]);
+});
 
 test('damage before overflow keeps counting after every foe is down', () => {
   const free = plan([punch, punch, punch], { foes: alone(100) }), all = measure('raw', free).value, hits = free().steps.map(s => s.hits.center.dealt);
@@ -255,7 +293,7 @@ test('the count of moves until every foe is down leaves out foe moves, paused mo
   const one = measure('fewest', plan([punch, punch], { foes: hp(.5) })), never = measure('fewest', plan([punch, punch], { foes: hp(50) }));
   assert.equal(one.value, 1);
   assert.equal(never.value, null);
-  assert.ok(one.score > three.score && three.score > never.score);
+  assert.ok(beats(one, three) && beats(three, never));
   const faint = plan([{ slot: 0, key: 'faint' }, punch], { foes: hp(.5) });
   assert.equal(measure('fewest', options => faint({ team: [slot, slot, null], ...options })).value, 1);
 });
@@ -280,7 +318,8 @@ test('the knockout chance follows the rolls, the crit rate and the hit rate', ()
 test('a plan whose sync move is not ready yet does not count as a knockout', () => {
   const sync = plan([{ slot: 1, key: 'sync', target: 'center' }], { foes: alone(.01) });
   assert.equal(sync().steps[0].unusable, true);
-  assert.equal(measure('fewest', sync).value, 1);
+  const { value, stuck } = measure('fewest', sync);
+  assert.deepEqual([value, stuck], [null, 1]);
   assert.equal(measure('chance', sync, 20).value, 0);
 });
 
@@ -310,19 +349,55 @@ test('equal move counts are ranked by the damage with every foe standing, unfini
   const won = (raw, ...idle) => O.measure('fewest', made(...idle, step(0, [hit(100, 900 - raw)])), o => (assert.deepEqual(o, { standing: true }), made(step(1, [hit(raw)]))));
   assert.equal(won(200, step(100, [], { opt: null })).value, 1);   // a fainted pair has no move to make
   assert.equal(won(200, step(100)).value, 2);
-  assert.ok(won(300).score > won(200).score);
+  assert.ok(beats(won(300), won(200)));
   const [less, more] = [40, 41].map(n => O.measure('fewest', made(step(100 - n, [hit(n)])), assert.fail));
   assert.deepEqual([less.value, more.value], [null, null]);
-  assert.ok(more.score > less.score && won(200).score > more.score);
+  assert.ok(beats(more, less) && beats(won(200), more));
+});
+
+test('moves that are not ready rule out a count of moves, and fewer of them are better', () => {
+  const late = { unusable: true }, fewest = (...steps) => O.measure('fewest', made(...steps), () => made(...steps));
+  const one = fewest(step(60, [hit(40)], late), step(0, [hit(60)])), two = fewest(step(60, [hit(40)], late), step(0, [hit(60)], late));
+  assert.deepEqual([one.value, one.stuck, two.value, two.stuck], [null, 1, null, 2]);
+  // after the last foe fell it does not matter
+  const after = fewest(step(0, [hit(100)]), step(0, [], late)), open = fewest(step(99, [hit(1)]));
+  assert.deepEqual([after.value, after.stuck, open.value, open.stuck], [1, 0, null, 0]);
+  assert.ok(beats(after, open) && beats(open, one) && beats(one, two));
+  // the foes' HP is all the damage there is to deal: the overflow tells which plan is closer to doing without that move
+  const over = more => fewest(step(60, [hit(40)]), step(0, [hit(60, more)], late));
+  assert.ok(beats(over(1), over(0)));
+});
+
+test('the best grid looks for a knockout before the move that is not ready', () => {
+  const p = require('../data/pairs/10257000000'), t = { pairId: p.id, level: 200, moveLevel: 5, sa: p.saPassive ? 5 : 0, ex6: true, grid: [], extra: {} };
+  const run = (grid, pct, n = 3) => options => M.run({ gym, pairs: { [p.id]: p }, team: [null, { ...t, grid }, null], leader: 'brock', round: 7, rules: [], tickets: 3, field: {},
+    foes: alone(pct), actions: ['m796', 'm796', 'sync'].slice(0, n).map(key => ({ slot: 1, key, target: 'center' })), ...options });
+  const best = (goal, pct, n) => solve(t, p, 60, false, x => measure(goal, run(x.grid, pct, n)).rank);
+  // two attacks bring the foe down only with a good board
+  const top = run(best('dealt', 100, 2), 100, 2)().total, pct = 90 * top / run([], 100)().foes.center.maxHp;
+  const before = measure('fewest', run([], pct));
+  assert.deepEqual([before.value, before.stuck], [null, 1]);
+  assert.equal(measure('fewest', run(best('fewest', pct), pct)).value, 2);
+});
+
+test('a move the battle refuses is not ready either', () => {
+  // 小光（冠軍）: 亞空裂斬・珍界 (6222) opens with the own sync move
+  const p = require('../data/pairs/10116900000'), t = { pairId: p.id, level: 200, moveLevel: 5, grid: [], extra: {} };
+  const rerun = keys => options => M.run({ gym, pairs: { [p.id]: p }, team: [null, t, null], leader: 'brock', round: 7, rules: [], tickets: 3, field: {},
+    foes: alone(.0001), actions: keys.map(key => ({ slot: 1, key, target: 'center' })), ...options });
+  const plan = rerun(['m6222', 'm6221']), R = plan();
+  assert.ok(R.steps[0].warn[0].includes('尚未開放') && R.steps[0].unusable && O.clearedAt(R) === 1);
+  assert.deepEqual([measure('fewest', plan).value, measure('fewest', plan).stuck, measure('chance', plan, 20).value], [null, 1, 0]);
+  assert.equal(measure('fewest', rerun(['m6221'])).value, 1);
 });
 
 test('the knockout chance fails on a move that was not ready, and equal chances fall back to damage', () => {
   const win = step(0, [hit(100)]), lose = step(40, [hit(60)]), late = step(0, [], { unusable: true }), early = step(100, [], { unusable: true });
   const chance = (runs, raw = 500) => O.measure('chance', made(win), o => o.standing ? made(step(1, [hit(raw)])) : made(...runs[o.trial - 1]), runs.length);
   assert.deepEqual([[[win]], [[win, late]], [[early, win]], [[lose]], [[win], [lose], [lose], [win]]].map(runs => chance(runs).value), [1, 1, 0, 0, .5]);
-  assert.ok(chance([[win]], 501).score > chance([[win]], 500).score);
-  assert.ok(chance([[step(30, [hit(70)])]], 1).score > chance([[lose]], 900).score);
-  assert.ok(chance([[win], [lose]], 1).score > chance([[step(1, [hit(99)])], [step(1, [hit(99)])]], 900).score);
+  assert.ok(beats(chance([[win]], 501), chance([[win]], 500)));
+  assert.ok(beats(chance([[step(30, [hit(70)])]], 1), chance([[lose]], 900)) && beats(chance([[step(39, [hit(61)])]], 1), chance([[lose]], 5e6)));
+  assert.ok(beats(chance([[win], [lose]], 1), chance([[step(1, [hit(99)])], [step(1, [hit(99)])]], 900)));
 });
 
 test('a rolled run draws every strike, target and effect on its own, at the shown odds', () => {

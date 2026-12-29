@@ -6,6 +6,12 @@ const CalculatorOptimizer = (() => {
   const energyOf = cells => cells.reduce((sum, c) => sum + (c.energy || 0), 0);
   const openCells = (slot, pair) => (pair.grid || []).filter(c => !(c.moveLevel > slot.moveLevel));
   const picked = (slot, pair) => (pair.grid || []).filter(c => slot.grid.includes(c.cell));
+  // Ranks and worths are lists of numbers: the first one that differs decides, however little, the later ones break ties.
+  const minus = (a, b) => a.map((n, i) => n - b[i]);
+  function compare(a, b) {   // above 0 when a is better
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return 0;
+  }
   function linked(cells) {
     const found = [CENTRE];
     for (const at of found) found.push(...cells.filter(c => !found.includes(c) && near(at, c)));
@@ -34,48 +40,54 @@ const CalculatorOptimizer = (() => {
     }
   }
 
-  // Remove one cell, or add one together with the cells that link it, within the budget.
+  // Remove one cell together with the cells that lose their link to the centre, or add one together with the cells that
+  // link it, within the budget. Cells that were not linked before stay as they are.
   function* grid(slot, pair, budget) {
-    const left = budget - energyOf(picked(slot, pair)), found = routes(slot, pair), number = c => pair.grid.indexOf(c) + 1;
+    const now = picked(slot, pair), left = budget - energyOf(now), found = routes(slot, pair), number = c => pair.grid.indexOf(c) + 1;
+    const joined = linked(now);
+    function without(cell) {
+      const rest = linked(now.filter(c => c !== cell));
+      return now.filter(c => c === cell || joined.includes(c) && !rest.includes(c));
+    }
     for (const cell of pair.grid || []) {
-      const on = slot.grid.includes(cell.cell), route = on ? [cell] : found.get(cell);
+      const on = slot.grid.includes(cell.cell), route = on ? without(cell) : found.get(cell);
       if (!route || !on && energyOf(route) > left) continue;
       const via = route.filter(c => c !== cell).map(number);
       yield { label: (on ? '移除' : '加入') + `第 ${number(cell)} 格・${cell.name}` + (via.length ? `（連同第 ${via.join('、')} 格）` : ''),
         energy: energyOf(route), cells: route.length, selected: on,
-        patch: { grid: on ? slot.grid.filter(id => id !== cell.cell) : [...slot.grid, ...route.map(c => c.cell)] } };
+        patch: { grid: on ? slot.grid.filter(id => !route.some(c => c.cell === id)) : [...slot.grid, ...route.map(c => c.cell)] } };
     }
   }
 
-  // The linked cells within the budget with the highest summed worth, the cheaper ones on a tie; null when the
+  // The linked cells within the budget with the highest summed worth (a list), the cheaper ones on a tie; null when the
   // cells in `must` do not fit. Exact: it decides cell by cell and remembers only how the cells that still touch
   // undecided ones are grouped (0 = closed, 1 = linked to the centre, 2+ = not linked yet), with the best sum per energy.
   function heaviest(cells, budget, worth, must) {
-    const order = [...cells].sort((a, b) => a.x - b.x || a.z - b.z);
-    let edge = [], states = new Map([['', { groups: [], best: [{ sum: 0 }] }]]);
+    const order = [...cells].sort((a, b) => a.x - b.x || a.z - b.z), none = cells.length ? worth(cells[0]).map(() => 0) : [];
+    let edge = [], states = new Map([['', { groups: [], best: [{ sum: none }] }]]);
     order.forEach((cell, i) => {
       const rest = order.slice(i + 1), all = [...edge, cell], stays = all.map(c => rest.some(d => near(c, d)));
       const touches = edge.map(c => near(c, cell)), inner = near(CENTRE, cell), innerLeft = rest.some(c => near(CENTRE, c));
-      const next = new Map();
+      const next = new Map(), own = worth(cell);
       for (const { groups, best } of states.values()) for (const take of must(cell) ? [true] : [false, true]) {
         const joins = take ? groups.filter((g, k) => g && touches[k]) : [];
         if (take && inner) joins.push(1);
-        const own = !take ? 0 : joins.length ? Math.min(...joins) : Infinity;
-        const now = [...groups.map(g => joins.includes(g) ? own : g), own], kept = now.filter((_, k) => stays[k]);
+        const group = !take ? 0 : joins.length ? Math.min(...joins) : Infinity;
+        const now = [...groups.map(g => joins.includes(g) ? group : g), group], kept = now.filter((_, k) => stays[k]);
         // a group that can no longer reach the centre
         if (now.some(g => g > 1 && !kept.includes(g)) || !innerLeft && !kept.includes(1) && kept.some(Boolean)) continue;
         const names = [0, 1, ...new Set(kept.filter(g => g > 1))], ids = kept.map(g => names.indexOf(g)), key = ids.join();
         if (!next.has(key)) next.set(key, { groups: ids, best: [] });
         const to = next.get(key).best;
         best.forEach((from, energy) => {
-          const at = energy + (take ? cell.energy || 0 : 0), sum = from.sum + (take ? worth(cell) : 0);
-          if (at <= budget && !(to[at]?.sum >= sum)) to[at] = take ? { sum, cell, from } : from;
+          const at = energy + (take ? cell.energy || 0 : 0), sum = take ? from.sum.map((n, k) => n + own[k]) : from.sum;
+          if (at <= budget && !(to[at] && compare(to[at].sum, sum) >= 0)) to[at] = take ? { sum, cell, from } : from;
         });
       }
       // dearer and not better: drop
       for (const { best } of next.values()) {
-        let top = -Infinity;
-        best.forEach((b, energy) => { if (b.sum > top) top = b.sum; else delete best[energy]; });
+        let top = null;
+        best.forEach((b, energy) => { if (!top || compare(b.sum, top) > 0) top = b.sum; else delete best[energy]; });
       }
       edge = all.filter((_, k) => stays[k]);
       states = next;
@@ -88,46 +100,45 @@ const CalculatorOptimizer = (() => {
     return found;
   }
 
-  // The board with the highest score. Yields grids to score; send each score back with next(). Returns the grid,
+  // The board with the highest rank. Yields grids to measure; send each rank back with next(). Returns the grid,
   // or null when the picked cells have to stay (keep) and do not fit. Each round measures every cell against the
   // current board and takes the heaviest board of those worths; cells rarely affect each other, so a few rounds settle it.
-  // On equal scores the picked cells stay, so cells that do not add damage (healing, defence) are kept where they fit;
+  // On equal ranks the picked cells stay, so cells that do not add damage (healing, defence) are kept where they fit;
   // then the cheaper board wins.
   function* bestGrid(slot, pair, budget, keep) {
-    const cells = openCells(slot, pair), now = picked(slot, pair), scores = new Map();
-    function* score(set) {
+    const cells = openCells(slot, pair), now = picked(slot, pair), ranks = new Map();
+    function* rank(set) {
       const grid = pair.grid.filter(c => set.includes(c)).map(c => c.cell), key = grid.join();
-      if (!scores.has(key)) scores.set(key, yield { grid });
-      return scores.get(key);
+      if (!ranks.has(key)) ranks.set(key, yield { grid });
+      return ranks.get(key);
     }
     const faults = gridFaults(slot, pair, budget);
     let best = null;
     function* consider(set) {
-      const value = yield* score(set), kept = set.filter(c => now.includes(c)).length, energy = energyOf(set);
-      if (!best || value > best.value || value === best.value && (kept > best.kept || kept === best.kept && energy < best.energy))
-        best = { set, value, kept, energy };
+      const value = yield* rank(set), full = [...value, set.filter(c => now.includes(c)).length, -energyOf(set)];
+      if (!best || compare(full, best.full) > 0) best = { set, full };
       return value;
     }
     if (!faults.over && !faults.apart && !faults.locked) yield* consider(now);
     if (cells.every(c => !c.energy)) yield* consider(linked(cells));   // Academy boards have no budget
     else for (const start of [now.filter(c => cells.includes(c)), cells]) {
-      let at = start, value = -Infinity;
+      let at = start, value = null;
       for (let round = 0; round < 8; round++) {
         // Two cells with the same effect both look worthless while both are in: take spare cells out first, dear ones first
         for (const c of [...at].sort((a, b) => (b.energy || 0) - (a.energy || 0))) {
           const without = at.filter(x => x !== c);
-          if ((yield* score(without)) >= (yield* score(at))) at = without;
+          if (compare(yield* rank(without), yield* rank(at)) >= 0) at = without;
         }
-        const base = yield* score(at), worth = new Map();
+        const base = yield* rank(at), worth = new Map();
         for (const c of cells) {
-          const change = at.includes(c) ? base - (yield* score(at.filter(x => x !== c))) : (yield* score([...at, c])) - base;
-          worth.set(c, change + (now.includes(c) ? 1e-5 : 0));
+          const change = at.includes(c) ? minus(base, yield* rank(at.filter(x => x !== c))) : minus(yield* rank([...at, c]), base);
+          worth.set(c, [...change, now.includes(c) ? 1 : 0]);
         }
-        const free = c => !c.energy && near(CENTRE, c) && worth.get(c) >= 0;
+        const free = c => !c.energy && near(CENTRE, c) && (worth.get(c).find(Boolean) ?? 0) >= 0;
         const set = heaviest(cells, budget, c => worth.get(c), c => free(c) || keep && now.includes(c));
         if (!set || keep && faults.locked) return null;
         const next = yield* consider(set);
-        if (next <= value) break;
+        if (value && compare(next, value) <= 0) break;
         value = next;
         at = set;
       }
@@ -147,36 +158,38 @@ const CalculatorOptimizer = (() => {
 
   // The worth of a plan for a goal: 'dealt', 'raw' (before overflow), 'move:slot:key', 'fewest' (moves until every foe
   // is down) or 'chance' (that every foe goes down). R is the plan's normal run; rerun(options) runs it again in another way.
-  // `value` is the number to show, null when the foes do not all go down; `score` ranks plans, by `dealt` and `raw` where values are equal.
-  // Scores stay far below 1e9, so a caller can take 1e9 off for a plan that must not win.
+  // `value` is the number to show, null when 'fewest' has none; `rank` orders the plans of one goal, see compare().
   function measure(goal, R, rerun, trials = TRIALS) {
     const [kind, slot, key] = goal.split(':'), dealt = R.total;
     if (kind === 'dealt') {
       const raw = fullDamage(R.steps);
-      return { value: dealt, dealt, raw, score: dealt + (raw - dealt) / 1e6 };
+      return { value: dealt, dealt, raw, rank: [dealt, raw] };
     }
     // A stronger team knocks the foes out earlier, which leaves later moves without a target. Here no foe goes down.
     const { steps } = Object.values(R.foes).some(f => f.present && !f.hp) ? rerun({ standing: true }) : R, raw = fullDamage(steps);
     if (kind === 'fewest') {
-      const at = clearedAt(R);
-      if (at < 0) return { value: null, dealt, raw, score: dealt / 1e6 };
+      // A move that cannot be used yet (e.g. the sync countdown did not drop) would not have been made: nothing to count
+      // before that is settled. Plans with fewer of those come first, then the stronger ones: with more damage the foes
+      // may fall before that move.
+      const at = clearedAt(R), stuck = R.steps.filter((s, i) => s.unusable && (at < 0 || i <= at)).length;
+      if (at < 0 || stuck) return { value: null, stuck, dealt, raw, rank: [0, -stuck, dealt, raw] };
       const value = R.steps.slice(0, at + 1).filter(s => !s.foe && !s.action.paused && s.opt && s.opt.key !== 'faint').length;
-      return { value, dealt, raw, score: 1e7 - value * 1e4 + raw / 1e6 };
+      return { value, stuck, dealt, raw, rank: [1, -value, raw, 0] };
     }
     if (kind === 'chance') {
       let wins = 0, all = 0;
       // The same seeds for every plan, so plans differ by their settings and not by luck
       for (let trial = 1; trial <= trials; trial++) {
         const T = rerun({ trial }), at = clearedAt(T);
-        // a move that cannot be used yet (e.g. the sync countdown did not drop) would not have been made
+        // see 'fewest'
         if (at >= 0 && !T.steps.slice(0, at + 1).some(s => s.unusable)) wins++;
         all += T.total;
       }
       // Once every trial is won, the damage dealt is the foes' HP for every plan and only `raw` shows the margin
-      return { value: wins / trials, dealt: all / trials, raw, score: wins / trials * 1e8 + all / trials / 100 + raw / 1e6 };
+      return { value: wins / trials, dealt: all / trials, raw, rank: [wins, all, raw] };
     }
     const value = kind === 'raw' ? raw : moveDamage(steps, Number(slot), key);
-    return { value, dealt, raw, score: value + raw / 1e6 };
+    return { value, dealt, raw, rank: [value, raw] };
   }
 
   function* training(slot, pair) {
@@ -300,6 +313,6 @@ const CalculatorOptimizer = (() => {
     return [...new Set(notes)];
   }
 
-  return { measure, clearedAt, gridFaults, grid, heaviest, bestGrid, training, lucky, equipment, gearBonus, orders, issues };
+  return { compare, measure, clearedAt, gridFaults, grid, heaviest, bestGrid, training, lucky, equipment, gearBonus, orders, issues };
 })();
 if (typeof module !== 'undefined') module.exports = CalculatorOptimizer;
