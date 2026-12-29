@@ -285,6 +285,14 @@ t('換拍組時同步開場與出招前的鬥陣拍組數，移除後最低為 1
   assert.strictEqual(action.field.circles[0].level, 1);
 });
 
+t('鬥陣的拍組數照那個時間點還在場的算：後面才退場的不影響開場和前面的行動', () => {
+  const extra = require('../data/pairs/10003000008'), shoot = { slot: 1, key: 'm223', target: 'center' };
+  const r = M.run(ctx({ pairs: { ...PAIRS, [extra.id]: extra }, team: [{ pairId: extra.id }, ...team().slice(1)], actions: [shoot, { slot: 0, key: 'faint' }, shoot] }));
+  const met = i => M.meetAction({ k: 'circle', key: 'kalos_phys' }, r.steps[i], ['center'], r).field.circles[0].level;
+  assert.deepStrictEqual([r.regionCount, r.steps[0].regionCount, r.steps[2].regionCount].map(n => n['卡洛斯']), [2, 2, 1]);
+  assert.deepStrictEqual([met(0), met(2)], [2, 1]);   // 補上缺的條件時放的鬥陣也一樣
+});
+
 t('行動放出同地區同類的鬥陣時取代手動設定的，等級照隊伍裡這個地區的拍組數', () => {
   const r = M.run(ctx({ field: { circles: [{ region: '伽勒爾', cat: 'phys', level: 3 }] }, actions: [{ slot: 1, key: 'm8221' }] }));
   const c = r.final.field.circles;
@@ -690,7 +698,11 @@ t('行動中瀕死退場：之後的招式吃到火夏的被動，前面的行�
   assert.ok(s[5].dmg > s[3].dmg, `${s[5].dmg} > ${s[3].dmg}`);
   assert.deepStrictEqual(s[5].alive, [true, false, false]);
   assert.strictEqual(r.units[0].lastSurvivor, true);
-  assert.strictEqual(r.startSurvivor[0], false);
+  // 卡片上的能力值照開場：行動中才只剩自己的加成不算，開場就只剩自己的，之後退場也還在
+  const start = (allies, actions) => M.run({ ...input, allies, actions }).startStats[0], alone = [{}, { ko: true }, { ko: true }];
+  assert.deepStrictEqual(r.startStats[0], start([], []));
+  assert.ok(start(alone, []).atk > r.startStats[0].atk);
+  assert.deepStrictEqual(start(alone, [{ slot: 0, key: 'faint' }]), start(alone, []));
   // 已退場的拍組不能再行動
   assert.strictEqual(s[6].opt, null);
   assert.strictEqual(s[6].dmg, 0);

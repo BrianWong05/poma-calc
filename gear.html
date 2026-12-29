@@ -235,6 +235,7 @@ button.hex.is-idle::before, .hexkey .is-idle { background-image: repeating-linea
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="data/gear-labels.js" charset="utf-8"></script>
 <script src="gear-model.js" charset="utf-8"></script>
+<script src="grid-budget.js"></script>
 <script src="redraw-later.js" charset="utf-8"></script>
 <script src="hex-zoom.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
@@ -521,6 +522,7 @@ function slotEditor(base, team, i) {
   const t = team[i], pair = t && PAIRS[t.pairId], changed = (D.over[D.src] || [])[i] != null;
   const cells = pair ? pair.grid || [] : [], on = new Set(t ? t.grid : []);
   const used = cells.filter(c => on.has(c.cell)).reduce((a, c) => a + (c.energy || 0), 0);
+  const usage = t && gridEnergyStatus(h, used, gridBudget(t), on.size);
   const moveLevel = t ? t.moveLevel || 1 : 1;
   return h('div', { class: 'slot-ed' },
     h('div', { class: 'fld' }, h('span', null, `${SLOT_ZH[i]}的拍組`), PairPicker.create(h, {
@@ -536,7 +538,7 @@ function slotEditor(base, team, i) {
       [`Lv ${t.level}・`, h('img', { class: 'move-level-badge', src: `data/status/move-level-${moveLevel}.png`, alt: `招式等級 ${moveLevel}` }),
         pair.saPassive && h('img', { class: 'move-level-badge', src: awakeningLevelImage(Number(t.sa)), alt: awakeningLevelLabel(Number(t.sa)) }),
         t.ex6 ? '・6★EX' : '', t.exRole ? '・EX 體系' : '']) : null,
-    pair ? more(`grid:${i}`, '石盤', () => gridBoard(base, i, t, pair), `${on.size} 格・能量 ${used}`) : null);
+    pair ? more(`grid:${i}`, '石盤', () => [usage.meter(), gridBoard(base, i, t, pair)], usage.hint) : null);
 }
 function who(teams, base, team, cur, R) {
   const opts = [['calc', '計算器現在的隊伍'], ...teams.map(t => [t.id, '我的隊伍：' + t.name])];
@@ -787,7 +789,10 @@ function fullView() {
       h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。'))];
 }
 // 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀
-window.addEventListener('storage', e => { if (e.key === GEAR_KEY || e.key === null) D = loadGear(); render(); });
+window.addEventListener('storage', e => {
+  if (e.key === GEAR_KEY || e.key === null) { D = loadGear(); render(); }
+  else if (e.key === TEAMS_KEY || e.key === CALC_KEY) { redrawDue = true; redrawSoon(); }   // 正在用的選單和視窗不能被換掉
+});
 window.addEventListener('pageshow', e => { if (e.persisted) { D = loadGear(); takeScan() || render(); } });
 takeScan() || render();
 </script>

@@ -17,6 +17,7 @@ const { pathToFileURL } = require('node:url');
       const example = p.locator('[data-fk="example"]'), reset = p.locator('[data-fk="reset"]'), notice = p.locator('.notice', { hasText: '已載入範例隊伍' });
       const first = await p.evaluate(() => pack());
       await example.click();
+      const loaded = await p.evaluate(() => noIds(S));
       // 三組都有行動，每一筆都能用、沒有警告，攻擊都有傷害；石盤和中心連著，沒有超過能量上限；幸運技能是那一組能用的
       assert.deepEqual(await p.evaluate(() => {
         const R = runPlan(S);
@@ -40,6 +41,11 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await example.count(), 0);
       await reset.click();
       await example.click();
+      // 改過範例的行動之後，再載入的還是原本的範例
+      await p.evaluate(() => { S.actions[0].crit = '1'; S.actions[4].paused = true; render(); });
+      await reset.click();
+      await example.click();
+      assert.equal(await p.evaluate(() => noIds(S)), loaded);
       await reset.click();
       assert.deepEqual(await p.evaluate(() => S.bench), {});
       assert.doesNotMatch(await p.locator('.notice', { hasText: '已全部重設' }).innerText(), /培養仍保留/);
