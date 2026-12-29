@@ -391,7 +391,7 @@ If a passive needs a condition or trigger that is not in this list, do NOT inven
   moveId: 6244, value: 25,          // kind power (Ability.type 9) — flat power added to that move
   moveId: 6244,                     // kind passive attached to a move (Ability.type 8) or learn (type 11)
   effect: Passive | null,           // kind passive: encoded behaviour; null if not representable
-  encoded: true | false,            // false when nothing of the effect is modelled. The calculator page then marks the tile 「不影響傷害」, or 「對傷害的影響沒有計入」 when the text says it changes damage (`cellNote` in calc-model.js)
+  encoded: true | false,            // false when nothing of the effect is modelled. The stone grid then marks the tile 「不影響傷害」, or 「對傷害的影響沒有計入」 when the text says it changes damage (`cellNote` in engine.js)
   desc: '<passive description zh-TW>'   // for passive tiles
 }
 ```
