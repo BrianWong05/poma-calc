@@ -7,7 +7,7 @@
 - 從 brybry 的 `/masters/data/proto/<Table>.json` 查 `Trainer` 的 `trainerId`，確認服裝、寶可夢及型態。將資料版本和 ID 寫進新檔案的檔頭。
 - 以同版的 `/masters/data/lsd/<table>_zh-TW.json` 取得官方繁中名稱和說明。移除遊戲插入的換行，保留全形數字。
 - 在 [PoMaTools 的拍組資料](https://pomatools.site/data/sync_meta_list.json) 用 `trainerId` 找到同一組拍組，將 `meta._startDate` 的毫秒時間戳轉成 UTC 日期，取 `YYYY-MM-DD` 作為首次推出日期。例如 `new Date(1794463200000).toISOString().slice(0, 10)` 得到 `2026-11-12`。若欄位缺漏或為 0，改用遊戲的首次開放公告核對。
-- 欄位和效果寫法查 [FORMAT.md](FORMAT.md)。該檔開頭的路徑是舊版，載入位置依本指南。
+- 欄位和效果寫法查 [FORMAT.md](FORMAT.md)。
 
 ## 2. 建立拍組檔
 

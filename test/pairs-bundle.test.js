@@ -1,5 +1,6 @@
 // node test/pairs-bundle.test.js — 網頁載入的 data/pairs-all.js 有沒有照 data/pairs/<id>.js 重建（scripts/build-pairs.cjs）
 const assert = require('assert');
+const t = require('node:test');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -7,12 +8,6 @@ const root = path.join(__dirname, '..');
 const dir = path.join(root, 'data', 'pairs');
 const { build, out } = require(path.join(root, 'scripts', 'build-pairs.cjs'));
 const order = JSON.parse(fs.readFileSync(path.join(dir, 'order.json'), 'utf8'));
-
-let pass = 0;
-function t(name, fn) {
-  try { fn(); pass++; console.log('ok  ', name); }
-  catch (e) { console.log('FAIL', name, '\n     ', e.message); process.exitCode = 1; }
-}
 
 t('order.json 剛好列出每一個拍組檔一次', () => {
   const files = fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f)).map(f => f.slice(0, -3)).sort();
@@ -42,5 +37,3 @@ t('四個頁面只載入 data/pairs-all.js，不再逐一載入拍組檔', () =>
     assert.ok(!/data\/pairs\/\d+\.js/.test(html), page + ' 還有單獨的拍組檔');
   }
 });
-
-console.log(`\n${pass} passed${process.exitCode ? ', some FAILED' : ''}`);
