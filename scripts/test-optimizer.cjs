@@ -360,6 +360,22 @@ const { pathToFileURL } = require('node:url');
       assert.match(await box.locator('[role=status]').innerText(), /照這一次擲出的結果找的/);
       await p.evaluate(() => { S.actions = []; render(); });
       assert.match(await findBest(), /沒有造成傷害，沒有東西可以比較/);
+
+      // 琴音＆水伊布：20 次初篩選了命中率，100 次複算應保留換格前的威力格。
+      await p.evaluate(() => {
+        const pairId = '10002000001', grid = [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 16, 17, 18, 35, 41, 42, 45, 47, 48, 52]
+          .map(i => PAIRS[pairId].grid[i].cell);
+        Object.assign(S, shape({ leader: 'brock', round: 1, rules: [],
+          team: [null, { pairId, grid, extra: { spa: 210 }, ex6: false, exRole: false }, null],
+          foes: { left: { present: false }, right: { present: false }, center: { hpPct: 1 } },
+          actions: [{ slot: 1, key: 'm330', seed: 0, target: 'center' }] }));
+        keepGrid = true;
+        render();
+      });
+      await goal.selectOption('chance');
+      assert.match(await findBest(), /^擊倒成功率 31%/);
+      await box.locator('.opt-best').getByText('套用').click();
+      assert.equal(await measured('chance'), .31);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px optimizer passed');

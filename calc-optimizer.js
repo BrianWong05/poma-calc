@@ -100,43 +100,74 @@ const CalculatorOptimizer = (() => {
     return found;
   }
 
+  // Count subsets that fit the budget before checking links. Stop as soon as a full search is too large.
+  function affordableBoards(cells, fixed, budget) {
+    const boards = [{ set: fixed, left: budget - energyOf(fixed) }];
+    for (const c of cells) {
+      if (fixed.includes(c)) continue;
+      const cost = c.energy || 0, n = boards.length;
+      for (let i = 0; i < n; i++) {
+        const { set, left } = boards[i];
+        if (cost > left) continue;
+        if (boards.length === 256) return null;
+        boards.push({ set: [...set, c], left: left - cost });
+      }
+    }
+    return boards;
+  }
+
   // Search for a high-ranking board. Yields grids to measure; send each rank back with next(). Returns the grid,
   // or null when the picked cells have to stay (keep) and do not fit. Each round measures every cell against the
   // current board and takes the heaviest board of those worths; cells rarely affect each other, so a few rounds settle it.
   // On equal ranks the picked cells stay, so cells that do not add damage (healing, defence) are kept where they fit;
   // then the cheaper board wins.
-  function* bestGrid(slot, pair, budget, keep) {
+  function* bestGrid(slot, pair, budget, keep, goal) {
     const cells = openCells(slot, pair), now = picked(slot, pair), ranks = new Map();
+    const gridOf = set => pair.grid.filter(c => set.includes(c)).map(c => c.cell);
+    const chance = goal === 'chance', candidates = new Map();
     function* rank(set) {
-      const grid = pair.grid.filter(c => set.includes(c)).map(c => c.cell), key = grid.join();
-      if (!ranks.has(key)) ranks.set(key, yield { grid });
+      const grid = gridOf(set), key = grid.join();
+      if (!ranks.has(key)) ranks.set(key, yield chance ? { grid, trials: 20 } : { grid });
       return ranks.get(key);
     }
     const faults = gridFaults(slot, pair, budget);
     if (keep && (faults.locked || faults.over)) return null;
     let best = null;
+    const tieBreak = set => [set.filter(c => now.includes(c)).length, -energyOf(set)];
     function* consider(set) {
-      const value = yield* rank(set), full = [...value, set.filter(c => now.includes(c)).length, -energyOf(set)];
-      if (!best || compare(full, best.full) > 0) best = { set, full };
+      const value = yield* rank(set), candidate = { set, full: [...value, ...tieBreak(set)] };
+      if (chance) candidates.set(gridOf(set).join(), candidate);
+      if (!best || compare(candidate.full, best.full) > 0) best = candidate;
       return value;
     }
+    // Only legal boards enter consider(). Never compare a 20-trial rank with a full one.
+    // Keep the pre-swap winner even if several lucky swaps pushed it out of the top five.
+    function* result(beforeSwaps) {
+      if (!best || !chance) return best && gridOf(best.set);
+      const top = [...candidates.values()].sort((a, b) => compare(b.full, a.full)).slice(0, 5);
+      if (beforeSwaps) {
+        const previous = candidates.get(gridOf(beforeSwaps.set).join());
+        if (!top.includes(previous)) top.push(previous);
+      }
+      let winner = null;
+      for (const { set } of top) {
+        const grid = gridOf(set), value = yield { grid, final: true };
+        const full = [...value, ...tieBreak(set)];
+        if (!winner || compare(full, winner.full) > 0) winner = { grid, full };
+      }
+      return winner.grid;
+    }
     if (!faults.over && !faults.apart && !faults.locked) yield* consider(now);
-    const result = () => best && pair.grid.filter(c => best.set.includes(c)).map(c => c.cell);
     if (cells.every(c => !c.energy)) {   // Academy boards have no budget
       const all = linked(cells);
       if (keep && now.some(c => !all.includes(c))) return null;
       yield* consider(all);
-      return result();
+      return yield* result();
     }
-    // With at most 8 choices, measure every legal combination (at most 256 runs).
-    const fixed = keep ? now : [], left = budget - energyOf(fixed);
-    const choices = cells.filter(c => !fixed.includes(c) && (c.energy || 0) <= left);
-    if (choices.length <= 8) {
-      for (let mask = (1 << choices.length) - 1; mask >= 0; mask--) {
-        const set = fixed.concat(choices.filter((_, i) => mask >> i & 1));
-        if (energyOf(set) <= budget && linked(set).length === set.length) yield* consider(set);
-      }
-      return result();
+    const fixed = keep ? now : [], boards = affordableBoards(cells, fixed, budget);
+    if (boards) {
+      for (const { set } of boards.reverse()) if (linked(set).length === set.length) yield* consider(set);
+      return yield* result();
     }
     for (const start of [now.filter(c => cells.includes(c)), cells]) {
       let at = start, value = null;
@@ -162,6 +193,7 @@ const CalculatorOptimizer = (() => {
     }
     // Summing individual gains can alternate between stacking attack and stacking power.
     // Score additions, removals and swaps as complete boards, including a new link replacing an old one.
+    const beforeSwaps = best;
     for (let round = 0; round < 3; round++) {
       const base = best.set, outside = cells.filter(c => !base.includes(c) && (near(CENTRE, c) || base.some(d => near(c, d))));
       for (const drop of [null, ...base]) {
@@ -175,7 +207,7 @@ const CalculatorOptimizer = (() => {
       }
       if (best.set === base) break;
     }
-    return result();
+    return yield* result(beforeSwaps);
   }
 
   // ── What the searches compare ──

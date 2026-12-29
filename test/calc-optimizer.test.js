@@ -135,8 +135,11 @@ test('the best grid mixes attack and move power when their product beats stackin
   const spots = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, -1], [-1, 1], [1, 1], [2, 0], [0, 2], [-1, -1]];
   const score = ({ grid }) => (100 + 20 * grid.filter(id => id < 2).length) * (100 + 18 * grid.filter(id => id === 2 || id === 3).length);
   // Both attack tiles give 140 × 100, both power tiles give 100 × 136. One of each gives 120 × 118.
-  // The same choice on a larger board with six unrelated tiles.
-  for (const size of [4, 10]) for (const grid of [[], [0, 1]]) {
+  // Enough unrelated tiles to exercise the larger-board search too.
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) {
+    if ((x || z) && !spots.some(([a, b]) => x === a && z === b)) spots.push([x, z]);
+  }
+  for (const size of [4, spots.length]) for (const grid of [[], [0, 1]]) {
     const board = { grid: spots.slice(0, size).map(([x, z], cell) => ({ x, z, cell, energy: 1 })) };
     const t = { grid, moveLevel: 5 }, best = solve(t, board, 2, false, score);
     assert.ok(legal(board, t, best, 2));
@@ -155,6 +158,11 @@ test('a pair of tiles can beat the current pair even when neither single swap he
   assert.ok(legal(board, t, best, 2));
   assert.equal(score({ grid: best }), 102);
   assert.deepEqual(solve(t, board, 2, true, score), t.grid);
+  // Nine choices but only 28 legal boards at this budget. Still search both pairs.
+  const larger = { grid: board.grid.concat([[1, 1], [-1, 2], [-2, 1]].map(([x, z], i) => ({ x, z, cell: i + 6, energy: 1 }))) };
+  const mixed = solve(t, larger, 2, false, score);
+  assert.ok(legal(larger, t, mixed, 2));
+  assert.equal(score({ grid: mixed }), 102);
 });
 
 test('of two cells with the same effect only the cheaper one is taken', () => {
@@ -322,6 +330,25 @@ test('the count of moves until every foe is down leaves out foe moves, paused mo
   assert.ok(beats(one, three) && beats(three, never));
   const faint = plan([{ slot: 0, key: 'faint' }, punch], { foes: hp(.5) });
   assert.equal(measure('fewest', options => faint({ team: [slot, slot, null], ...options })).value, 1);
+});
+
+test('a swap that wins the short screen for 濁流 must still beat the previous grid over 100 trials', () => {
+  const p = require('../data/pairs/10002000001'), ids = indices => indices.map(i => p.grid[i].cell);
+  const grid = ids([0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 16, 17, 18, 35, 41, 42, 45, 47, 48, 52]);
+  const t = { ...slot, pairId: p.id, extra: { spa: 210 }, grid };
+  const chance = (grid, trials) => measure('chance', options => M.run({
+    gym, pairs: { [p.id]: p }, team: [null, { ...t, grid }, null], leader: 'brock', round: 1, tickets: 3,
+    rules: [], field: {}, foes: alone(1), actions: [{ slot: 1, key: 'm330', seed: 0, target: 'center' }], ...options,
+  }), trials);
+  const power = grid.concat(ids([19, 21, 46])), accuracy = grid.concat(ids([21, 44, 46]));
+  assert.ok(beats(chance(accuracy, 20), chance(power, 20)));
+  assert.deepEqual([chance(power).value, chance(accuracy).value], [.31, .22]);
+  const search = O.bestGrid(t, p, 70, true, 'chance');
+  let step = search.next();
+  while (!step.done) step = search.next([0, ...chance(step.value.grid, step.value.trials).rank]);
+  assert.ok(legal(p, t, step.value, 70) && grid.every(id => step.value.includes(id)));
+  const actual = chance(step.value).value;
+  assert.ok(actual >= .31, actual);
 });
 
 test('the knockout chance follows the rolls, the crit rate and the hit rate', () => {
