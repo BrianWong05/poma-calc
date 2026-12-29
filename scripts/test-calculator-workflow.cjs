@@ -250,18 +250,17 @@ const { pathToFileURL } = require('node:url');
       await click('最近使用');
       assert.equal(await p.locator('.pair-tile:visible').count(), 1);
       await click('關閉');
-      for (const file of ['index', 'teams', 'gear', 'simulator', 'gear-scan']) {
+      for (const file of ['index', 'teams', 'gear', 'gear-scan']) {
         await go(file);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       }
-      // 四個頁面的幸運技能選單：存檔選的技能是選取狀態，專屬的排在第一組
+      // 三個頁面的幸運技能選單：存檔選的技能是選取狀態，專屬的排在第一組
       const slot = (pairId, lucky) => ({ pairId, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: false, potential: 0, lucky, gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
       await p.evaluate((team) => {
         localStorage.setItem('gym5-calc-v1', JSON.stringify({ team }));
         localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 't', name: '測試', team }]));
-        localStorage.setItem('gym5-sim-v2', JSON.stringify({ team, isSample: false, tab: 'team' }));
       }, [slot('10356000000', 'arcLucky17087303'), slot('10090000000', 'haste'), slot('10000100000', '')]);
-      for (const file of ['index', 'teams', 'gear', 'simulator']) {
+      for (const file of ['index', 'teams', 'gear']) {
         await go(file);
         if (file === 'index') await p.evaluate(() => { S.open.ally = 0; S.det['ally:0:build'] = true; render(); });
         if (file === 'gear') {

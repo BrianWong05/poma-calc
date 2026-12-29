@@ -30,8 +30,8 @@ t('瀏覽器裡跑 data/pairs-all.js：PAIRS 照 order.json 的順序有每一�
   for (const id of order) assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.PAIRS[id])), noNotes(require(path.join(dir, id + '.js'))), id);
 });
 
-t('四個頁面只載入 data/pairs-all.js，不再逐一載入拍組檔', () => {
-  for (const page of ['index.html', 'teams.html', 'gear.html', 'simulator.html']) {
+t('三個頁面只載入 data/pairs-all.js，不再逐一載入拍組檔', () => {
+  for (const page of ['index.html', 'teams.html', 'gear.html']) {
     const html = fs.readFileSync(path.join(root, page), 'utf8');
     assert.strictEqual((html.match(/<script src="data\/pairs-all\.js"/g) || []).length, 1, page);
     assert.ok(!/data\/pairs\/\d+\.js/.test(html), page + ' 還有單獨的拍組檔');

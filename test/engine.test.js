@@ -3947,7 +3947,7 @@ const fxLines = (st, move) => Object.fromEntries(E.calcDamage(st, st.units[0], m
 const fxAvg = (st, move) => E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).avg;
 const moveOf = (st, id) => st.units[0].moves.find(m => m.id === id);
 
-// 每個會列在道館模擬器隊伍頁的被動：被動、超覺醒、形態換上的被動、專屬幸運技能，還有引擎共用的幸運技能
+// 每個被動：被動、超覺醒、形態換上的被動、專屬幸運技能，還有引擎共用的幸運技能
 function eachPassive(fn) {
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
   for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) {
@@ -3963,7 +3963,7 @@ t('每個被動：沒有編碼效果的都要寫原因（沒有計算寫 notCoun
   assert.deepStrictEqual(bare, []);
 });
 
-// notCounted 是給玩家看的：隊伍頁只在有它的時候標「（部分未計入）」，並把它當成原因。notes 只給維護的人看（FORMAT.md）
+// notCounted 是寫給玩家看的原因。notes 只給維護的人看（FORMAT.md）
 t('被動的 notCounted 和 notes 不能混用：沒有計算的部分只寫在 notCounted，寫成玩家看得懂的「效果：原因。」', () => {
   const bad = [];
   eachPassive((p, at) => {
