@@ -1075,20 +1075,19 @@
           "id": 18110809,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterMoveAtFoe",
               "moveId": 43,
               "do": [
                 {
                   "op": "stat",
-                  "who": "opps",
+                  "who": "moveTargets",
                   "stat": "def",
                   "n": -1
                 }
               ]
             }
           ],
-          "notes": "瞪眼的對象是對手全體，以 who: opps 降低對手全體拍組的防禦。"
+          "notes": "瞪眼的對象是對手全體，所以降低對手全體拍組的防禦，沒命中也算。"
         },
         "encoded": true,
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的防禦１階段。"

@@ -473,6 +473,7 @@
           "triggers": [
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 6145,
               "firstForTrigger": true,
               "do": [
@@ -485,6 +486,7 @@
             },
             {
               "on": "afterMove",
+              "requireHit": true,
               "moveId": 6146,
               "firstForTrigger": true,
               "do": [

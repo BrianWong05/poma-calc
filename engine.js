@@ -523,7 +523,8 @@
       const skipOnReentry = ctx.reentry && on === 'battleStart' && /首次上場時/.test(p.desc || '');   // 再發揮時引發的其他效果（使天氣生效時…）照常
       for (const tr of p.triggers || []) {
         if (skipOnReentry && !tr.refireOnMega) continue;   // 只有標了 refireOnMega 的再發揮：說明同時有「上場時」的那部分，或超級進化後才有的被動
-        if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))) continue;
+        if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))
+          && !(tr.on === 'afterMoveAtFoe' && ctx.moveTargets?.length && on === (ctx.move.cat === 'status' ? 'afterMove' : 'afterAttackHit'))) continue;
         if (tr.first && ctx.notFirst) continue;
         if (tr.firstMoveUse && ctx.notFirstMoveUse) continue;
         if (tr.kind && ctx.kind !== tr.kind) continue;
@@ -623,6 +624,7 @@
     if (who === 'target') return ctx.target && !state.enemies[ctx.target].ko ? [state.enemies[ctx.target]] : [];
     if (who === 'opps') return live;
     if (who === 'hitTargets') return (ctx.hitTargets || []).map(p => state.enemies[p]).filter(e => !e.ko);
+    if (who === 'moveTargets') return (ctx.moveTargets || []).map(p => state.enemies[p]).filter(e => !e.ko);   // 招式的對象，沒命中的也算
     return [];
   }
 
@@ -781,7 +783,7 @@
   // 「異常／妨害／下降／提升機率提升」：只提高寶可夢招式本身的追加效果（被動觸發的效果、拍組招式不算）。
   // 被動沒有 moveId 時套用到這組的所有寶可夢招式；有 moveId 時只套用那一招。
   // 多個來源時倍率的增加量相加（×2 和 ×3 → ×4）：遊戲資料沒有寫，這是推測。
-  const ENEMY_WHO = new Set(['target', 'opps', 'hitTargets']);
+  const ENEMY_WHO = new Set(['target', 'opps', 'hitTargets', 'moveTargets']);
   // 寶可夢招式下降Ｇ：先決定降能力的對象，再判定招式本身的降能力機率。
   function spreadMoveDrop(state, actor, ctx) {
     const move = ctx.move;
@@ -2942,7 +2944,10 @@
         fire(state, u, 'afterAttackHit', { ...ctx, notFirst: u.firstAttackHitDone });
         u.firstAttackHitDone = true;
         fireAll(state, 'teamAttackHit', ctx);
-      } else if (missed && isAttack) fire(state, u, 'ownMiss', ctx);
+      } else if (isAttack) {
+        if (n) fire(state, u, 'afterMoveAtFoe', ctx);   // 有打中時和 afterAttackHit 一起，變化招式和 afterMove 一起（fire）
+        if (missed) fire(state, u, 'ownMiss', ctx);
+      }
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
       // 連續攻擊每一下、全體攻擊每隻對手都算一次（依據見 FORMAT.md）。
       // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己是在封印前使出的，不算
@@ -2952,7 +2957,7 @@
       if (['ownHits', 'teamHits', 'syncCuts'].includes(k) || (k === 'foeHits' && reseal)) u[k] = 0;
       if (k === 'teamMoves' && reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
       if (k === 'ownActions' && reseal) u.ownActionsAtSeal = ownActionCount(u);
-      fire(state, u, 'afterMove', drawn ? { ...ctx, move: used } : ctx);   // 揮指本身是變化招式
+      fire(state, u, 'afterMove', drawn ? { ...ctx, move: used, moveTargets: [] } : ctx);   // 揮指本身是變化招式，對對手使出的是它抽出的那一招
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）。
     // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3、拍組極巨化招式是 u8=4，對照 51704011 和 51704021）

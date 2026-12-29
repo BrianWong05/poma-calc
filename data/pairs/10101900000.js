@@ -446,7 +446,6 @@
         "triggers": [
           {
             "on": "afterMove",
-            "requireHit": true,
             "firstForTrigger": "song",
             "if": {
               "k": "form",
@@ -455,7 +454,7 @@
             "do": [
               {
                 "op": "rebuff",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "type": "psychic",
                 "n": -1
               }
@@ -463,7 +462,6 @@
           },
           {
             "on": "afterMove",
-            "requireHit": true,
             "firstForTrigger": "dance",
             "if": {
               "k": "form",
@@ -472,7 +470,7 @@
             "do": [
               {
                 "op": "rebuff",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "type": "fighting",
                 "n": -1
               }

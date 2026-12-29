@@ -302,35 +302,17 @@
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的防禦和特防２階段。在使出以對手為對象的拍組招式後，會降低對手的防禦和特防２階段。",
         "triggers": [
           {
-            "on": "afterAttackHit",
+            "on": "afterMoveAtFoe",
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "def",
                 "n": -2
               },
               {
                 "op": "stat",
-                "who": "hitTargets",
-                "stat": "spd",
-                "n": -2
-              }
-            ]
-          },
-          {
-            "on": "afterMove",
-            "moveId": 45,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "def",
-                "n": -2
-              },
-              {
-                "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spd",
                 "n": -2
               }
@@ -1459,7 +1441,7 @@
     ],
     "notes": [
       "拍組分類 variety（繁星）：Trainer 表 exclusivity 5；體系 技術型、EX體系 輔助型（PoMaTools meta.role 3、exRole 2）。首次推出日期 2025-11-21 取自 PoMaTools 的 _startDate（1763704800000，UTC）。EX 立繪只有圖片，不影響計算。role／exRole 以 PoMaTools 為準。",
-      "被動「九彩屬性齊聚頂」編為首次拍組招式後對手全體 9 種屬性（一般、火、水、電、草、冰、超能力、惡、妖精）抵抗各 −1 階（afterSync first）；「拍組招式後變成淨空領域」編為 afterSync 設定一般屬性領域；「對手中寶可夢招式及拍組招式後防禦特防２↓９」編為 afterAttackHit、叫聲 afterMove、afterSync 各降低對手防禦和特防 2 階。",
+      "被動「九彩屬性齊聚頂」編為首次拍組招式後對手全體 9 種屬性（一般、火、水、電、草、冰、超能力、惡、妖精）抵抗各 −1 階（afterSync first）；「拍組招式後變成淨空領域」編為 afterSync 設定一般屬性領域；「對手中寶可夢招式及拍組招式後防禦特防２↓９」編為 afterMoveAtFoe（攻擊招式和叫聲都算，沒命中也算）、afterSync 各降低對手防禦和特防 2 階。",
       "寄望可能性之一般衝擊「對手的防禦降低得越多，威力就越大」依引擎既有的 powerByTargetDrops 計算（降滿 6 階 ×2）。",
       "「依對手防禦降幅威力↑」依官方效果資料 13013801，招式每階 +5%、最多 +30%。「依對手特防降幅拍組招式↑」依官方效果資料 16011601 逐階計算。",
       "「對手抵抗↓時威力提升Ｇ２」依官方效果資料是我方全體招式威力 +20%，「攻擊對象的屬性抵抗降低」以對手有任一屬性抵抗被降低近似；「妨害機率提升１」依官方效果資料編為頭錘畏縮 ×2（30% 變 60%）。",

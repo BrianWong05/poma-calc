@@ -1275,19 +1275,18 @@
           "id": 18127309,
           "triggers": [
             {
-              "on": "afterMove",
-              "requireHit": true,
+              "on": "afterMoveAtFoe",
               "moveId": 47,
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "atk",
                   "n": -1
                 },
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "spa",
                   "n": -1
                 }

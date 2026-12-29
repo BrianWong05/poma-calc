@@ -1284,15 +1284,18 @@ t('赤紅（2025週年慶）：幸運技能「效果絕佳時威力提升５」�
   assert(E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).lines.some(([, v]) => v.includes('效果絕佳時威力提升５ +50%')));
 });
 
-t('珠貝（2025週年慶）：石盤「首次使出」的次數回復，第一次沒命中也只回復一次', () => {
+t('珠貝（2025週年慶）：石盤「首次使出」的次數回復，第一次沒命中不回復（官方標記是要成功），第一次命中才回復，之後不再回復', () => {
   const st = gridBattle('10285410000', [1028541006]);
   st.enemies.center.status.burn = { until: Infinity, acts: 99 }; // 這招要對手陷入異常才開放
   const uses = () => E.availableActions(st, 0).find(a => a.move.id === 6145).usesLeft;
   const before = uses();
-  E.act(st, { slot: 0, kind: 'move', moveId: 6145, target: 'center', miss: true });
-  assert.strictEqual(uses(), before);
-  E.act(st, { slot: 0, kind: 'move', moveId: 6145, target: 'center' });
-  assert.strictEqual(uses(), before - 1);
+  const left = [true, false, false].map(miss => {
+    st.gauge = 6;
+    st.units[0].uses[6145] = 0;   // 已經用掉的次數
+    E.act(st, { slot: 0, kind: 'move', moveId: 6145, target: 'center', miss });
+    return uses() - before;
+  });
+  assert.deepStrictEqual(left, [-1, 0, -1]);
 });
 
 t('星晶屬性招式吃淨空領域（一般屬性）的加成，算式裡寫的是淨空領域（遊戲裡沒有星晶領域）', () => {
@@ -5118,14 +5121,13 @@ t('「以對手為對象的招式成功時」：越橘（便裝）、亞堤（20
   // 隨機清單的每一項都和攻擊命中時相同；揮指使出的是攻擊招式，另外寫變化招式的觸發會發動兩次
   for (const [who, [id, name]] of Object.entries(ON_FOE)) {
     const p = realPair(id), { triggers } = p.passives.find(x => x.name === name) || p.grid.find(x => x.name === name).effect;
+    if (who === '小光') { assert.deepStrictEqual(triggers.map(x => x.on), ['afterMoveAtFoe'], name); continue; }   // 寫的是「使出…時」，一個觸發就包括兩種招式
     assert.deepStrictEqual(triggers.find(x => x.on === 'afterMove')?.do, ['亞堤', '望羅'].includes(who) ? undefined : triggers.find(x => x.on === 'afterAttackHit').do, name);
   }
 });
 
 t('「以對手為對象的招式成功時」：變化招式沒命中不算；攻擊招式還是只算一次', () => {
-  for (const [who, moveId] of [['八朔', 43], ['小光', 297], ['小光', 298]]) for (const randomAssume of ['best', 'roll', 'skip']) {
-    assert.deepStrictEqual(onFoe(who, moveId, { randomAssume }, { miss: true }), { events: '', diff: UNCHANGED }, `${who} ${moveId} ${randomAssume}`);
-  }
+  for (const randomAssume of ['best', 'roll', 'skip']) assert.deepStrictEqual(onFoe('八朔', 43, { randomAssume }, { miss: true }), { events: '', diff: UNCHANGED }, randomAssume);
   for (const [who, moveId, want] of [['八朔', 784, { def: -2 }], ['小光', 8044, { def: -2 }], ['望羅', 605, { def: -1, spd: -1 }], ['越橘', 44, { atk: -1, def: -1 }]]) {
     assert.deepStrictEqual(onFoe(who, moveId).diff[1], want, `${who} ${moveId}`);
   }
@@ -5143,7 +5145,7 @@ t('說明寫「以對手為對象的…招式」的：同一組打對手的變�
       // 揮指使出的是攻擊招式，靠 afterAttackHit，再寫變化招式的觸發會發動兩次；只綁定某一招的（「撞擊：對手中招後…」）不看
       if (/以對手為對象的(寶可夢(的變化)?)?招式/.test(x.desc) && on.some(tr => !tr.moveId)) for (const m of moves) {
         seen++;
-        const fires = on.some(tr => tr.on === 'afterMove' && (!tr.moveId || tr.moveId === m.id) && (!tr.cat || tr.cat === 'status'));
+        const fires = on.some(tr => (tr.on === 'afterMove' || (tr.on === 'afterMoveAtFoe' && m.target.startsWith('opp') && !E.METRONOME[m.id])) && (!tr.moveId || tr.moveId === m.id) && (!tr.cat || tr.cat === 'status'));
         if (fires !== (m.target.startsWith('opp') && !E.METRONOME[m.id])) (fires ? extra : missing).push(`${p.short} ${x.name} ${m.name}`);
       }
       for (const v of Object.values(x)) walk(v);
@@ -5473,11 +5475,11 @@ t('鳴依：操控感情的旋律在兩種形態各發動一次，看出招當�
   assert.ok(SIDES.every(p => st.enemies[p].status.confusion), '搖晃舞讓對手全體混亂');
   useMove(st, 6039); useMove(st, 47); useMove(st, 6039); useMove(st, 6039);
   assert.deepStrictEqual(rb(), [-1, -1]);
-  // 唱歌也算第一次；沒命中的、拍組招式不算（遊戲資料只有寶可夢招式的條件）
+  // 唱歌也算第一次，沒命中也算；拍組招式不算（遊戲資料只有寶可夢招式的條件）
   const sing = formBattle(MELOETTA), r2 = () => [sing.enemies.center.rebuff.psychic || 0, sing.enemies.center.rebuff.fighting || 0];
-  E.act(sing, { slot: 0, kind: 'move', moveId: 47, target: 'center', miss: true }); assert.deepStrictEqual(r2(), [0, 0]);
   syncNow(sing); assert.deepStrictEqual(r2(), [0, 0]);
   syncNow(sing); assert.deepStrictEqual(r2(), [0, 0]);
+  E.act(sing, { slot: 0, kind: 'move', moveId: 47, target: 'center', miss: true }); assert.deepStrictEqual(r2(), [-1, 0]);
   useMove(sing, 47); assert.deepStrictEqual(r2(), [-1, 0]);
 });
 
@@ -7949,7 +7951,7 @@ const missBattle = (id, moveId) => {
 const FOES = ['left', 'center', 'right'];
 
 t('變化招式沒命中：不寫沒有發生的能力下降、屬性抵抗下降和爆擊狀態', () => {
-  for (const [id, moveId, text] of [['10002410001', 204, '對手攻擊-2'], ['10251400000', 567, '對手幽靈屬性抵抗-1'], ['10360000000', 86, '對手特殊招式爆擊狀態']]) {
+  for (const [id, moveId, text] of [['10002410001', 204, '對手攻擊-2'], ['10251400000', 567, '對手幽靈屬性抵抗-1']]) {
     const got = [false, true].map(miss => {
       const st = missBattle(id, moveId), foes = () => JSON.stringify(FOES.map(p => st.enemies[p] && [st.enemies[p].stages, st.enemies[p].rebuff, st.enemies[p].brk]));
       const before = foes(), r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
@@ -7957,6 +7959,13 @@ t('變化招式沒命中：不寫沒有發生的能力下降、屬性抵抗下�
     });
     assert.deepStrictEqual(got, [[true, true], [false, false]], `${id} ${moveId}：命中時寫紀錄並且真的降低，沒命中時兩者都沒有`);
   }
+  // 沒有拍組的變化招式自己就賦予爆擊狀態而且會落空，用測試招式看
+  const mv = { id: 2, name: '測試', group: 'move', type: 'normal', cat: 'status', power: 0, acc: 90, gauge: 1, target: 'opp1', onHit: [{ op: 'break', who: 'hitTargets', cat: 'spec' }] };
+  const brk = [false, true].map(miss => {
+    const st = battle(testPair(mv)), r = E.act(st, { slot: 0, kind: 'move', moveId: 2, target: 'center', miss });
+    return [r.events.includes('對手特殊招式爆擊狀態'), st.enemies.center.brk.spec > 0];
+  });
+  assert.deepStrictEqual(brk, [[true, true], [false, false]]);
 });
 
 t('波琵「電磁波」：沒命中時對手不會麻痺', () => {
@@ -8049,10 +8058,9 @@ t('「首次使出…時」：第一次沒命中也算首次，之後命中不�
     ['10287000002', 1028700263, 313, '［假哭：寶可夢首次使出變化招式時特防提升Ｇ２］'],
     ['10112900000', null, 86, '［漩渦捲湧的暴風雨］阿爾套裝阿響特攻'],   // 被動：特攻＋6、要害＋3
   ]) {
-    const st = cellBattle(id, cell, moveId), act = miss => E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss }).events;
-    const s0 = foeState(st), missed = act(true), s1 = foeState(st), hits = [act(false), act(false)], s2 = foeState(st);
-    assert.deepStrictEqual([s1 === s0, s2 === s1], [true, false], `${id} 第一次真的沒命中、之後命中`);
-    assert.deepStrictEqual([missed, ...hits].map(ev => ev.filter(e => e.startsWith(mark)).length), [1, 0, 0], `${id} ${mark}：${[missed, ...hits].map(ev => ev.join('／')).join(' ｜ ')}`);
+    const st = cellBattle(id, cell, moveId), acts = [true, false, false].map(miss => E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss }));
+    assert.deepStrictEqual(acts.map(r => r.missed), [true, false, false], `${id} 第一次真的沒命中、之後命中`);
+    assert.deepStrictEqual(acts.map(r => r.events.filter(e => e.startsWith(mark)).length), [1, 0, 0], `${id} ${mark}：${acts.map(r => r.events.join('／')).join(' ｜ ')}`);
   }
   // 小青（學院）：我方防禦只提高一次
   const st = cellBattle('10287000002', 1028700228, 204);
@@ -11864,9 +11872,9 @@ t('烏羽＆蜈蚣王：有卡洛斯鬥陣才能使出劇毒垃圾射擊，首�
   st.field.circles = {}; u.stages.atk = u.stages.crit = 0;
   syncNow(st);
   assert.deepStrictEqual([u.mega, u.stages.atk, u.stages.crit, Object.keys(st.field.circles), st.syncCd], [true, 6, 3, ['kalos_phys'], 8]);
-  // 毒擊威力 3 倍；使出時計量槽 +3，沒命中也算
+  // 毒擊威力 3 倍；命中時計量槽 +3（說明沒寫「成功」，官方標記是要成功）
   assert.match(fxLines(st, moveOf(st, 398))['威力加算區'], /對戰的樂趣所在 \+200%/);
-  for (const miss of [false, true]) assert.ok(E.act(st, { slot: 0, kind: 'move', moveId: 398, target: 'center', miss }).events.includes('［對戰的樂趣所在］計量槽+3'), String(miss));
+  for (const miss of [false, true]) assert.strictEqual(E.act(st, { slot: 0, kind: 'move', moveId: 398, target: 'center', miss }).events.includes('［對戰的樂趣所在］計量槽+3'), !miss);
   // 只有毒擊有 3 倍和計量槽；EX 毒領域只在首次命中；任一卡洛斯鬥陣都能開放，其他地區的不行
   assert.doesNotMatch(String(fxLines(st, moveOf(st, 6257))['威力加算區']), /對戰的樂趣所在/);
   st.field.zone = null;
@@ -12532,7 +12540,7 @@ const eachSkill = visit => {
   }
 };
 
-t('「對手首次中寶可夢變化招式時…」（杜若、阿渡）和葉子（冠軍）的同一句：第一次沒命中不算首次，命中那一次才發動，之後不再發動', () => {
+t('「首次使出以對手為對象的寶可夢的變化招式時」（杜若、阿渡、葉子（冠軍））：第一次使出就發動，沒命中也算，之後命中不再發動', () => {
   const run = (id, moveId, look) => {
     const st = squad([id]);
     return [true, false, false].map(miss => {
@@ -12543,16 +12551,114 @@ t('「對手首次中寶可夢變化招式時…」（杜若、阿渡）和葉�
       return FOES.map(p => look(st, st.enemies[p]) || 0).join();
     });
   };
-  assert.deepStrictEqual(run('10360000000', 86, (st, e) => (e.brk.spec > 0) + (st.field.zone?.type === 'dragon')), ['0,0,0', '1,2,1', '0,0,0']);   // 只有中央中了，領域是全場的
-  assert.deepStrictEqual(run('10111000001', 86, (st, e) => e.rebuff.dragon), ['0,0,0', '0,-1,0', '0,0,0']);
-  assert.deepStrictEqual(run('10017900000', 43, (st, e) => e.rebuff.fire), ['0,0,0', '-1,-1,-1', '0,0,0']);   // 瞪眼打全體
+  assert.deepStrictEqual(run('10360000000', 86, (st, e) => (e.brk.spec > 0) + (st.field.zone?.type === 'dragon')), ['1,2,1', '0,0,0', '0,0,0']);   // 只有中央是對象，領域是全場的
+  assert.deepStrictEqual(run('10111000001', 86, (st, e) => e.rebuff.dragon), ['0,-1,0', '0,0,0', '0,0,0']);
+  assert.deepStrictEqual(run('10017900000', 43, (st, e) => e.rebuff.fire), ['-1,-1,-1', '0,0,0', '0,0,0']);   // 瞪眼打全體
   let seen = 0;
   eachSkill((x, desc, triggers, who) => {
     if (!/首次使出以對手為對象的寶可夢的變化招式時/.test(desc)) return;
     seen++;
-    for (const tr of triggers) if (tr.on !== 'afterSync') assert.deepStrictEqual([tr.on, tr.requireHit, tr.firstForTrigger], ['afterMove', true, true], who);
+    for (const tr of triggers) if (tr.on !== 'afterSync') assert.deepStrictEqual([tr.on, tr.firstForTrigger], ['afterMoveAtFoe', true], who);
   });
   assert.strictEqual(seen, 3);
+});
+
+t('「使出以對手為對象的寶可夢招式時」（沒寫「成功」）：對象是 moveTargets，不要求命中，能力和階段照說明；沒命中時發動的和命中時一樣', () => {
+  const bad = [], at = tr => tr.do.map(ef => ef.who).filter(who => ['hitTargets', 'target', 'opps', 'moveTargets'].includes(who));
+  const STATS = { 攻擊: 'atk', 防禦: 'def', 特攻: 'spa', 特防: 'spd', 速度: 'spe', 命中率: 'acc', 閃避率: 'eva' };
+  const files = require('fs').readdirSync(path.join(__dirname, '../data/pairs')).filter(x => /^\d+\.js$/.test(x));
+  let seen = 0, missed = 0;
+  for (const f of files) {
+    const p = realPair(f.slice(0, -3)), moves = [...p.moves, ...(p.learnable || []), ...(p.formMoves || [])].filter(m => ['move', 'buddy'].includes(m.group));
+    const skills = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...Object.values(p.forms || {}).flatMap(y => Object.values(y.passives || {})),
+      ...p.grid.map(c => ({ ...c.effect, name: c.name, desc: c.desc, cell: c.cell, boundTo: c.moveId }))].filter(Boolean);
+    const mine = [];   // 這一對的這種技能
+    for (const x of skills) {
+      const desc = x.desc || '', quick = /使出有[^，。]*效果的招式時，會降低對手/.test(desc), says = quick || /使出以對手為對象的(寶可夢(的變化)?)?招式時/.test(desc);
+      const trs = (x.triggers || []).filter(tr => tr.on !== 'afterSync' && !tr.do.some(ef => ef.op === 'extraDamage'));   // 拍組招式後另外算；小光（2023新春）的追加傷害是 afterMove＋moveTargets
+      if (says) seen++;
+      if (says && trs.length) mine.push(x);
+      const [, what, k] = desc.match(/會降低對手的([^。]+?)([１-６])階段/) || [], stats = (what?.match(/攻擊|防禦|特攻|特防|速度|命中率|閃避率/g) || []).map(s => STATS[s]).join();
+      for (const tr of trs) {
+        const no = why => bad.push(`${p.short} ${x.name}：${why}`);
+        if (!says) { if (tr.on === 'afterMoveAtFoe' || at(tr).includes('moveTargets')) no('說明沒有寫'); continue; }
+        const fires = moves.filter(m => (!tr.moveId || tr.moveId === m.id) && (!tr.cat || tr.cat === m.cat));
+        // afterMove 給自己的招式也會發動，所以只有招式都以對手為對象時才能用
+        if (tr.on !== 'afterMoveAtFoe' && !(tr.on === 'afterMove' && fires.every(m => m.target.startsWith('opp')))) no(tr.on);
+        if (tr.requireHit) no('requireHit');
+        if (!at(tr).length || at(tr).some(w => w !== 'moveTargets')) no('對象不是 moveTargets');
+        if (/的變化招式時/.test(desc) && !fires.every(m => m.cat === 'status')) no('攻擊招式也會發動');
+        if ((quick || x.boundTo) && !tr.moveId) no('沒有綁定招式');
+        if (k && tr.do.some(ef => ef.n && ef.n !== -' １２３４５６'.indexOf(k))) no(`不是 ${k} 階段`);
+        if (stats && stats !== tr.do.flatMap(ef => ef.randomStat || ef.stat).join()) no(`不是 ${stats}`);
+      }
+    }
+    if (!mine.length) continue;
+    const mark = x => `［${x.name}］`, fired = new Set();
+    for (const m of moves) {
+      const [hit, miss] = [false, true].map(miss => {
+        const st = cellBattle(p.id, null, m.id, { grid: mine.map(x => x.cell).filter(Boolean) });
+        st.cfg.randomAssume = 'best';
+        const r = E.act(st, { slot: 0, kind: 'move', moveId: m.id, target: 'center', miss });
+        return { fx: r.events.filter(e => mine.some(x => e.startsWith(mark(x)))), missed: r.missed };
+      });
+      if (!m.target.startsWith('opp')) assert.deepStrictEqual(hit.fx, [], `${p.short} ${m.name}：對象不是對手`);
+      if (miss.missed) { missed++; assert.deepStrictEqual(miss.fx, hit.fx, `${p.short} ${m.name}`); }
+      for (const x of mine) if (hit.fx.some(e => e.startsWith(mark(x)))) fired.add(x);
+    }
+    for (const x of mine) if (!fired.has(x)) bad.push(`${p.short} ${x.name}：哪一招都沒有發動`);
+  }
+  assert.deepStrictEqual(bad, []);
+  assert.ok(seen >= 45, `只找到 ${seen} 個，2026-12-29 有 45 個`);
+  assert.ok(missed >= 58, `只試到 ${missed} 招，2026-12-29 有 58 招`);
+});
+
+t('afterMoveAtFoe：和 afterAttackHit 照被動的順序發動一次；全體招式只漏掉幾個也算到每個對象；0 傷害也算；給自己的招式不算，也不用掉首次', () => {
+  const lower = stat => ({ op: 'stat', who: 'moveTargets', stat, n: -1 }), gain = stat => [{ op: 'stat', who: 'self', stat, n: 1 }];
+  const passives = [
+    { name: '使出時', triggers: [{ on: 'afterMoveAtFoe', do: [lower('spd')] }] },
+    { name: '首次', triggers: [{ on: 'afterMoveAtFoe', firstForTrigger: true, do: [lower('def')] }] },
+    { name: '攻擊成功時', triggers: [{ on: 'afterAttackHit', if: { k: 'targetStatDown', stat: 'spd' }, do: gain('spe') }] },
+    { name: '沒命中時', triggers: [{ on: 'ownMiss', do: gain('eva') }] },
+  ];
+  const mv = { id: 2, name: '測試', group: 'move', type: 'fighting', cat: 'spec', power: 100, acc: 90, gauge: 1, target: 'oppAll' }, own = { ...mv, id: 3, cat: 'status', power: 0, acc: 0, target: 'self' };
+  const start = (over, sure) => {
+    const st = tough(battle(testPair(mv, { moves: [mv, own], passives }), over));
+    for (const p of FOES) { st.enemies[p].defDropImmune = false; if (sure === p) st.enemies[p].states.noEvade = { until: Infinity, acts: Infinity }; }
+    return st;
+  };
+  const use = (st, moveId, miss) => {
+    const was = ['spe', 'eva'].map(k => st.units[0].stages[k]), r = E.act(st, { slot: 0, kind: 'move', moveId, target: 'center', miss });
+    return [FOES.map(p => `${st.enemies[p].stages.spd || 0},${st.enemies[p].stages.def || 0}`).join(' '), ...['spe', 'eva'].map((k, i) => st.units[0].stages[k] - was[i]), r.hits.filter(h => h.dealt).length];
+  };
+  const st = start();
+  assert.deepStrictEqual(use(st, 3), ['0,0 0,0 0,0', 0, 0, 0]);
+  assert.deepStrictEqual(use(st, 2, false), ['-1,-1 -1,-1 -1,-1', 1, 0, 3]);   // 先降特防，後面的被動看得到
+  assert.deepStrictEqual(use(st, 2, true), ['-2,-1 -2,-1 -2,-1', 0, 1, 0]);
+  assert.deepStrictEqual(use(start({}, 'left'), 2, true), ['-1,-1 -1,-1 -1,-1', 1, 0, 1]);   // 只打中無法閃避的那一隻
+  // 小剛的額外對戰（round 7）有「特殊攻擊傷害０」的規則
+  assert.deepStrictEqual(use(start({ round: 7, config: { zeroDamageHit: false } }), 2, false), ['-1,-1 -1,-1 -1,-1', 0, 0, 0]);
+  for (const e of Object.values(st.enemies)) Object.assign(e, { hp: 0, ko: true });
+  assert.deepStrictEqual(useMove(st, 2).events.filter(e => /使出時/.test(e)), [], '沒有對手可打');
+  // 這一招打倒的對手不再降低
+  const ko = start();
+  ko.enemies.left.hp = 1;
+  assert.deepStrictEqual(use(ko, 2, false)[0], '0,0 -1,-1 -1,-1');
+  // 失敗的變化招式也是使出了；訓練家招式不算
+  const fail = { ...own, id: 4, target: 'opp1', failsUnless: { k: 'targetStatusKind', kind: 'poison' }, failsLabel: '對手沒中毒' }, trainer = { ...own, id: 5, group: 'trainer', target: 'opp1', uses: 1 };
+  const other = tough(battle(testPair(mv, { moves: [fail, trainer], passives: passives.slice(0, 1) }))), spd = () => other.enemies.center.stages.spd || 0;
+  E.act(other, { slot: 0, kind: 'trainer', moveId: 5, target: 'center' });
+  assert.strictEqual(spd(), 0);
+  assert.ok(useMove(other, 4).warn.includes('測試失敗（對手沒中毒）'));
+  assert.strictEqual(spd(), -1);
+});
+
+t('揮指：「使出以對手為對象的寶可夢招式時」只發動一次', () => {
+  const id = '10170400000', passives = [{ name: '測試', triggers: [{ on: 'afterMoveAtFoe', do: [{ op: 'stat', who: 'moveTargets', stat: 'spd', n: -1 }] }] }];
+  const st = tough(battle(null, { team: [{ pairId: id, level: 150, moveLevel: 5 }, null, null], pairs: { [id]: { ...realPair(id), passives } }, config: { randomAssume: 'best' } }));
+  const r = useMove(st, 118);
+  assert.ok(r.hits.length, '抽出了攻擊招式');
+  assert.strictEqual(r.events.filter(e => e === '［測試］對手特防-1').length, 1);
 });
 
 t('毒液陷阱（奧利薇）：沒有對手中毒或劇毒就是招式失敗：沒有效果，也不算招式成功，計量槽和拍組倒數照扣；只降低中毒的對手', () => {
@@ -12702,7 +12808,7 @@ t('石盤、被動的寫法：「招式成功時」要命中，「使用次數�
   eachSkill((x, desc, triggers, who) => {
     for (const tr of triggers) {
       // 說明裡另外有「使出招式時」「使出招式攻擊成功時」的不看：分不出這個觸發是哪一句
-      if (/招式成功時/.test(desc) && !/攻擊成功時|使出(變化|攻擊)?招式時/.test(desc) && /^afterMove/.test(tr.on)) { seen.success++; if (!tr.requireHit) bad.push(`${who}：沒有 requireHit`); }
+      if (/招式成功時/.test(desc) && !/攻擊成功時|使出(變化|攻擊)?招式時/.test(desc) && /^afterMove(OrTrainer)?$/.test(tr.on)) { seen.success++; if (!tr.requireHit) bad.push(`${who}：沒有 requireHit`); }
       if (/使用次數首次變成０時/.test(desc)) { seen.deplete++; if (tr.on !== 'firstDepleteMove' || !tr.moveId) bad.push(`${who}：${tr.on}`); }
     }
     if (x.isCell && x.moveId) for (const w of x.power || []) { seen.power++; if (w.moveId !== x.moveId) bad.push(`${who}：威力沒有寫是哪一招`); }

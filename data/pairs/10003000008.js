@@ -246,23 +246,11 @@
         "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特防１階段。在使出以對手為對象的拍組招式後，會降低對手的特防１階段。",
         "triggers": [
           {
-            "on": "afterAttackHit",
+            "on": "afterMoveAtFoe",
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
-                "stat": "spd",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterMove",
-            "moveId": 204,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spd",
                 "n": -1
               }
@@ -695,23 +683,11 @@
           "id": 18104409,
           "triggers": [
             {
-              "on": "afterAttackHit",
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterMove",
-              "moveId": 204,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "spd",
                   "n": -1
                 }
@@ -871,23 +847,11 @@
           "id": 18104309,
           "triggers": [
             {
-              "on": "afterAttackHit",
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterMove",
-              "moveId": 204,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "spa",
                   "n": -1
                 }
@@ -1118,23 +1082,11 @@
           "id": 18109209,
           "triggers": [
             {
-              "on": "afterAttackHit",
+              "on": "afterMoveAtFoe",
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterMove",
-              "moveId": 204,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "stat": "atk",
                   "n": -1
                 }
@@ -1420,7 +1372,7 @@
       "「你就好好看著吧！」的各效果依官方文本字面對象：自己＝使用此招的拍組（發動拍組招式所需行動數 −1、特攻 +4、速度 −2），我方全體拍組＝擊中要害率 +2、下次拍組招式威力增強 +4。",
       "「拍組招式後變成妖精領域」「首次上場時變成妖精領域」編成 zone fairy（引擎 zone op）；妖精領域延長時間沒有寫在文字裡，未編碼。",
       "「妖精領域時威力提升５」依官方效果資料（+50%，只算寶可夢招式）。「依對手攻擊降幅拍組招式↑」依官方效果資料 16011501 逐階計算。",
-      "「對手中寶可夢招式及拍組招式後特防↓９／特攻↓９」「對手中寶可夢招式後攻擊下降９」：攻擊招式用 afterAttackHit，變化招式只有撒嬌（降低對手攻擊的招式），所以另加 afterMove 綁 moveId 204；拍組招式用 afterSync。",
+      "「對手中寶可夢招式及拍組招式後特防↓９／特攻↓９」「對手中寶可夢招式後攻擊下降９」：寶可夢招式用 afterMoveAtFoe（攻擊招式和撒嬌都算，沒命中也算）；拍組招式用 afterSync。",
       "「月亮之力：下降機率提升３」依官方效果資料編成 ×４（月亮之力降低特攻 30% → 100%）。",
       "石盤「攻擊時能力下降９」（隨機降低對手一種能力）依「隨機抽選的效果」設定（預設當作沒發生）。",
       "專屬幸運技能：PotentialItem 以 trainerId 查得兩種（三選一的塔專用潛能餅乾，PotentialLot 707006：擊中要害時威力提升３／拍組招式效果絕佳時威力↑５／首次上場時拍組招式增強５；拍組專用潛能餅乾，PotentialLot 710005）；其中「擊中要害時威力提升３」是引擎內建的通用幸運技能，不重複收錄。",

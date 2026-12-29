@@ -1335,7 +1335,7 @@
               "do": [
                 {
                   "op": "stat",
-                  "who": "hitTargets",
+                  "who": "moveTargets",
                   "randomStat": [
                     "atk",
                     "def",

@@ -257,24 +257,24 @@
         "desc": "當使出以對手為對象的寶可夢的變化招式時，會降低對手的攻擊、特攻和特防１階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveAtFoe",
             "cat": "status",
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "atk",
                 "n": -1
               },
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spa",
                 "n": -1
               },
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spd",
                 "n": -1
               }
@@ -288,14 +288,13 @@
         "desc": "首次使出以對手為對象的寶可夢的變化招式時，會降低對手的火屬性抵抗１階段。首次使出以對手為對象的拍組招式成功時，會降低對手的火屬性抵抗１階段。",
         "triggers": [
           {
-            "on": "afterMove",
-            "requireHit": true,
+            "on": "afterMoveAtFoe",
             "cat": "status",
             "firstForTrigger": true,
             "do": [
               {
                 "op": "rebuff",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "type": "fire",
                 "n": -1
               }
@@ -314,7 +313,7 @@
             ]
           }
         ],
-        "notes": "降低的是「火屬性抵抗」１階段：說明文字裡的參照訊息 40000231，依相鄰編號（40000230 一般、40000234 草、40000236 格鬥屬性抵抗）推得是火。「首次使出以對手為對象的寶可夢的變化招式時」要命中才算（requireHit），沒命中的那一次不會用掉：說明沒有寫，是照同一句話的「對手首次中寶可夢變化招式時…」（19065401、17064101）推測。"
+        "notes": "降低的是「火屬性抵抗」１階段：說明文字裡的參照訊息 40000231，依相鄰編號（40000230 一般、40000234 草、40000236 格鬥屬性抵抗）推得是火。「首次使出以對手為對象的寶可夢的變化招式時」第一次使出就算，沒命中也發動並用掉（官方資料 PassiveSkillPiece 的 u6＝1，遊戲未實測）；拍組招式那一句寫的是「成功時」（u6＝0）。"
       },
       {
         "id": 17012301,

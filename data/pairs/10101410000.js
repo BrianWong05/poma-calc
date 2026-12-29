@@ -221,7 +221,7 @@
             "do": [
               {
                 "op": "stat",
-                "who": "hitTargets",
+                "who": "moveTargets",
                 "stat": "spa",
                 "n": -2
               }
