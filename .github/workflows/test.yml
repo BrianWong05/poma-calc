@@ -7,12 +7,18 @@ permissions:
 
 jobs:
   test:
+    # 分三組同時跑，每組的時間差不多，等得比較短。一組失敗，另外兩組照樣跑完
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3]
     # 瀏覽器測試會量文字寬度和換行：用 macOS，字型和 Chrome 才和開發時一樣。這個映像檔已經有 Node.js 24 和 Chrome
     runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - name: Unit tests
+        if: matrix.group == 1
         run: node --test test/*.test.js
       - name: Install Playwright
         run: npm install --no-save playwright@1.66.1
@@ -20,6 +26,12 @@ jobs:
         run: |
           failed=0
           for script in scripts/test-*.cjs; do
+            case $script in   # 沒有列名的都在第 3 組，新加的測試不會漏掉
+              *-calculator-workflow.cjs) group=1 ;;
+              *-optimizer.cjs|*-damage-analysis.cjs|*-example.cjs|*-theme.cjs) group=2 ;;
+              *) group=3 ;;
+            esac
+            [ $group = ${{ matrix.group }} ] || continue
             echo "::group::$script"
             node "$script" || { echo "::error::$script failed"; failed=1; }
             echo "::endgroup::"
