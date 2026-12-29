@@ -3493,7 +3493,7 @@ function optimizer(R) {
   const warned = s => s.warn.filter(w => w !== s.lost);
   // 目前沒問題、換了配置才出問題的行動，例如少了倒數加速，拍組招式還不能使出（傷害照樣算進總傷害）
   const broken = result => result.steps.flatMap((s, k) => warned(R.steps[k]).length ? [] : warned(s).map(w => `第 ${k + 1} 筆・${w}`));
-  // 連著中心、不超過能量預算的石盤裡，分析目標最好的一個。先避開會讓行動出問題的
+  // 搜尋連著中心、不超過能量預算的石盤。先避開會讓行動出問題的
   async function searchGrid(i, slot, pair) {
     const version = revision, budget = gridBudget(slot), faults = O.gridFaults(slot, pair, budget);
     const planOf = grid => ({ ...S, team: S.team.map((t, k) => k === i ? { ...slot, grid } : t) });
@@ -3523,7 +3523,7 @@ function optimizer(R) {
       const d = planOf(grid), result = runPlan(d), m = measure(d, result), now = measure(S, R), problems = broken(result);
       if (!m.dealt) return h('p', { class: 'note' }, '目前的行動沒有造成傷害，沒有東西可以比較。');
       // 目前的石盤合規則時，只推薦真的比較好的：成功率少模擬幾次時看起來比較好，仔細算不一定
-      if (!added.length && !removed.length || !bad && O.compare(m.rank, now.rank) <= 0) return h('strong', null, keepGrid && slot.grid.length ? '保留目前的格子，加不出更好的結果。' : '找不到更好的石盤，目前的就是最好的。');
+      if (!added.length && !removed.length || !bad && O.compare(m.rank, now.rank) <= 0) return h('strong', null, keepGrid && slot.grid.length ? '保留目前的格子後，這次搜尋沒有找到更好的組合。' : '找不到更好的石盤，建議保留目前的配置。');
       const used = cells(grid).reduce((sum, c) => sum + (c.energy || 0), 0);
       // 名稱一樣的格子合成一項
       const chips = (label, list) => list.length > 0 && h('div', null, h('small', null, `${label} ${list.length} 格`), h('div', { class: 'chips' },
@@ -3534,7 +3534,7 @@ function optimizer(R) {
         h('button', { type: 'button', class: 'btn is-main', onclick: () => retyped('best') || undoable('acts', '已套用最佳石盤。', () => { slot.grid = grid; }) }, '套用')),
         problems.length > 0 && h('p', { class: 'notice is-warn' }, '套用後會多出的問題：' + problems.join('、')),
         chips('加入', added), chips('移除', removed),
-        [...O.grid({ ...slot, grid }, pair, budget)].some(r => !r.selected) && h('p', { class: 'note' }, `剩下的 ${budget - used} 點能量加不出更好的結果，可以自己選其他格子。`)];
+        [...O.grid({ ...slot, grid }, pair, budget)].some(r => !r.selected) && h('p', { class: 'note' }, `還有 ${budget - used} 點能量，可以自己選其他格子。`)];
     }
   }
   async function search(mode) {

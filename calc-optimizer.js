@@ -100,7 +100,7 @@ const CalculatorOptimizer = (() => {
     return found;
   }
 
-  // The board with the highest rank. Yields grids to measure; send each rank back with next(). Returns the grid,
+  // Search for a high-ranking board. Yields grids to measure; send each rank back with next(). Returns the grid,
   // or null when the picked cells have to stay (keep) and do not fit. Each round measures every cell against the
   // current board and takes the heaviest board of those worths; cells rarely affect each other, so a few rounds settle it.
   // On equal ranks the picked cells stay, so cells that do not add damage (healing, defence) are kept where they fit;
@@ -113,6 +113,7 @@ const CalculatorOptimizer = (() => {
       return ranks.get(key);
     }
     const faults = gridFaults(slot, pair, budget);
+    if (keep && (faults.locked || faults.over)) return null;
     let best = null;
     function* consider(set) {
       const value = yield* rank(set), full = [...value, set.filter(c => now.includes(c)).length, -energyOf(set)];
@@ -120,8 +121,24 @@ const CalculatorOptimizer = (() => {
       return value;
     }
     if (!faults.over && !faults.apart && !faults.locked) yield* consider(now);
-    if (cells.every(c => !c.energy)) yield* consider(linked(cells));   // Academy boards have no budget
-    else for (const start of [now.filter(c => cells.includes(c)), cells]) {
+    const result = () => best && pair.grid.filter(c => best.set.includes(c)).map(c => c.cell);
+    if (cells.every(c => !c.energy)) {   // Academy boards have no budget
+      const all = linked(cells);
+      if (keep && now.some(c => !all.includes(c))) return null;
+      yield* consider(all);
+      return result();
+    }
+    // With at most 8 choices, measure every legal combination (at most 256 runs).
+    const fixed = keep ? now : [], left = budget - energyOf(fixed);
+    const choices = cells.filter(c => !fixed.includes(c) && (c.energy || 0) <= left);
+    if (choices.length <= 8) {
+      for (let mask = (1 << choices.length) - 1; mask >= 0; mask--) {
+        const set = fixed.concat(choices.filter((_, i) => mask >> i & 1));
+        if (energyOf(set) <= budget && linked(set).length === set.length) yield* consider(set);
+      }
+      return result();
+    }
+    for (const start of [now.filter(c => cells.includes(c)), cells]) {
       let at = start, value = null;
       for (let round = 0; round < 8; round++) {
         // Two cells with the same effect both look worthless while both are in: take spare cells out first, dear ones first
@@ -135,15 +152,30 @@ const CalculatorOptimizer = (() => {
           worth.set(c, [...change, now.includes(c) ? 1 : 0]);
         }
         const free = c => !c.energy && near(CENTRE, c) && (worth.get(c).find(Boolean) ?? 0) >= 0;
-        const set = heaviest(cells, budget, c => worth.get(c), c => free(c) || keep && now.includes(c));
-        if (!set || keep && faults.locked) return null;
+        const set = heaviest(cells, budget, c => worth.get(c), c => free(c) || fixed.includes(c));
+        if (!set) return null;
         const next = yield* consider(set);
         if (value && compare(next, value) <= 0) break;
         value = next;
         at = set;
       }
     }
-    return pair.grid.filter(c => best.set.includes(c)).map(c => c.cell);
+    // Summing individual gains can alternate between stacking attack and stacking power.
+    // Score additions, removals and swaps as complete boards, including a new link replacing an old one.
+    for (let round = 0; round < 3; round++) {
+      const base = best.set, outside = cells.filter(c => !base.includes(c) && (near(CENTRE, c) || base.some(d => near(c, d))));
+      for (const drop of [null, ...base]) {
+        if (drop && (fixed.includes(drop) || !drop.energy && near(CENTRE, drop))) continue;
+        const rest = base.filter(c => c !== drop), left = budget - energyOf(rest);
+        for (const add of [null, ...outside]) {
+          if (!drop && !add || (add?.energy || 0) > left) continue;
+          const set = add ? [...rest, add] : rest;
+          if (linked(set).length === set.length) yield* consider(set);
+        }
+      }
+      if (best.set === base) break;
+    }
+    return result();
   }
 
   // ── What the searches compare ──

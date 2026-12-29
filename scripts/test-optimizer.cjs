@@ -98,7 +98,7 @@ const { pathToFileURL } = require('node:url');
       assert.ok(after.total > before.total * 1.1);
       const shown = n => n.toLocaleString('en-US');
       for (const part of ['總傷害 ' + shown(after.total), '比目前 +' + shown(after.total - before.total), `能量 ${after.energy}/70・${after.n} 格`, `加入 ${after.n} 格`]) assert.ok(text.includes(part), part);
-      assert.match(await findBest(), /目前的就是最好的/);
+      assert.match(await findBest(), /建議保留目前的配置/);
       await click('↶ 復原');
       assert.equal(await p.evaluate(() => pack()), empty);
 
@@ -275,7 +275,7 @@ const { pathToFileURL } = require('node:url');
 
       // 有剩能量也有格子可以加時才提示；學院拍組的格子全選了，沒有別的可以加
       await p.evaluate(() => { S.team[0].grid = []; render(); });
-      assert.match(await findBest(), /剩下的 \d+ 點能量加不出更好的結果/);
+      assert.match(await findBest(), /還有 \d+ 點能量，可以自己選其他格子/);
       const solo = (id, grid, moves) => p.evaluate(([id, find, moves]) => {
         const pair = PAIRS[id], slot = { ...blankSlot(id), moveLevel: 5, grid: [] };
         if (find) slot.grid = [...CalculatorOptimizer.grid(slot, pair, 70)].find(r => r.label.includes(find)).patch.grid;
@@ -287,7 +287,7 @@ const { pathToFileURL } = require('node:url');
       await solo('10242410001', '', ['']);
       const academy = await findBest();
       assert.match(academy, /・126 格/);
-      assert.doesNotMatch(academy, /剩下的/);
+      assert.doesNotMatch(academy, /可以自己選其他格子/);
 
       // 美極套裝大吾：變了型態才有精神突進，先用別招代替的不算擊倒；換成照選的招式都放得出來的順序就算
       await solo('10090100000', '', ['m354', 'm10901']);
@@ -344,12 +344,12 @@ const { pathToFileURL } = require('node:url');
       await solo('10290000000', '首次上場時計數加速１', [...Array(7).fill(''), 'sync']);
       await findBest();
       await box.locator('.opt-best').getByText('套用').click();
-      // 保留之後沒有更好的，不會說成「目前的就是最好的」
+      // 保留之後沒有更好的，要說明搜尋有保留格子的限制
       await findBest();
       await box.getByRole('checkbox').check();
-      await box.getByText('保留目前的格子，加不出更好的結果。').waitFor();
+      await box.getByText('保留目前的格子後，這次搜尋沒有找到更好的組合。').waitFor();
       await box.getByRole('checkbox').uncheck();
-      await box.getByText('目前的就是最好的').waitFor();
+      await box.getByText('建議保留目前的配置').waitFor();
       // 目前的石盤不合規則，換成合規則的一定會少掉倒數加速：說明會多出什麼問題
       await p.evaluate(() => { S.team[1].moveLevel = 1; render(); });
       assert.match(await findBest(), /格的招式等級不夠。[^]*套用後會多出的問題：第 8 筆・拍組倒數還剩 1/);

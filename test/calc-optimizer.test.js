@@ -131,6 +131,32 @@ test('the best grid is legal, beats single additions, and keeps what it is told 
   assert.ok(legal(pair, high, solve(high, pair, 70, false, score), 70));
 });
 
+test('the best grid mixes attack and move power when their product beats stacking either', () => {
+  const spots = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, -1], [-1, 1], [1, 1], [2, 0], [0, 2], [-1, -1]];
+  const score = ({ grid }) => (100 + 20 * grid.filter(id => id < 2).length) * (100 + 18 * grid.filter(id => id === 2 || id === 3).length);
+  // Both attack tiles give 140 × 100, both power tiles give 100 × 136. One of each gives 120 × 118.
+  // The same choice on a larger board with six unrelated tiles.
+  for (const size of [4, 10]) for (const grid of [[], [0, 1]]) {
+    const board = { grid: spots.slice(0, size).map(([x, z], cell) => ({ x, z, cell, energy: 1 })) };
+    const t = { grid, moveLevel: 5 }, best = solve(t, board, 2, false, score);
+    assert.ok(legal(board, t, best, 2));
+    assert.equal(score({ grid: best }), 14160);
+    assert.deepEqual(solve({ ...t, grid: [1, 3] }, board, 2, false, score), [1, 3]);
+  }
+});
+
+test('a pair of tiles can beat the current pair even when neither single swap helps', () => {
+  const board = { grid: [[1, 0], [0, 1], [-1, 0], [0, -1], [1, -1], [-1, 1]].map(([x, z], cell) => ({ x, z, cell, energy: 1 })) };
+  const t = { grid: [0, 1], moveLevel: 5 };
+  // Tiles 2 and 3 only work together. The same effect also comes from 4 and 5.
+  const score = ({ grid }) => grid.length + grid.filter(id => id < 2).length * 30 +
+    (grid.includes(2) && grid.includes(3) || grid.includes(4) && grid.includes(5) ? 100 : 0);
+  const best = solve(t, board, 2, false, score);
+  assert.ok(legal(board, t, best, 2));
+  assert.equal(score({ grid: best }), 102);
+  assert.deepEqual(solve(t, board, 2, true, score), t.grid);
+});
+
 test('of two cells with the same effect only the cheaper one is taken', () => {
   const at = [[1, 0, 10], [0, 1, 7], [-1, 1, 4], [-1, 0, 4], [0, -1, 9]];
   const board = { grid: at.map(([x, z, energy], cell) => ({ x, z, energy, cell, name: '' })) };
