@@ -207,6 +207,19 @@ const server = http.createServer((req, res) => {
         assert.deepEqual(await q.evaluate(() => Object.keys(S.bench).sort()), bench);
       }
 
+      // A share link opened during my own presentation leaves it first: the question or the warning shows, and an untouched page is not swapped behind the banner.
+      for (const [url, edited, text] of [[shareUrl, true, '這是別人分享的計算'], [base + '#share=broken', true, '分享連結不完整'], [base + '#view=broken', true, '分享連結不完整'], [shareUrl, false, '已換成分享的計算。']]) {
+        const v = await open();
+        await v.goto(base);
+        if (edited) await v.evaluate(() => { S.round = 4; render(); });
+        await v.evaluate(() => enterView());
+        await v.getByText('展示模式・唯讀').waitFor();
+        await v.goto(url);
+        await v.getByText(text).first().waitFor();
+        assert.equal(await v.locator('.view-banner').count(), 0, text);
+        await v.context().close();
+      }
+
       // Opened from disk, the image still exports (without portraits if the browser blocks them).
       const r = await open();
       await r.goto(pathToFileURL('index.html').href);

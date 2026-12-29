@@ -99,6 +99,33 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual(await p.evaluate(() => [S.config, S.seMode]), [{ damageRoll: 'min', chanceAssume: 'skip', randomAssume: 'skip', randomSeed: 5 }, 'multiply'], key);
         if (key === 'KEY') assert.equal(await total(), plain);   // 模擬器的存檔不帶行動，總傷害不能比
       }
+      // 存檔裡不認得、超出範圍的值換成能用的，舊的寫法換成現在的；能用的值照舊
+      const burn = { ailment: 'burn', flinch: false, confusion: false, trap: false };
+      assert.deepEqual(await p.evaluate(() => {
+        const foes = { left: { status: 'burn' } }, G = gyms.forLeader('x'), region = M.REGIONS[0][1];
+        const d = shape({
+          mode: 'x', leader: 'x', round: 99, tickets: 9, rules: ['x', 'N', 'S'], team: [{ pairId: 'x' }, { pairId: '10250800000', grid: 'x' }],
+          sparring: { stage: 'x' }, tower: { type: 'x', floor: 41 }, challenge: { weak: 'x', count: 2, def: 99999, spd: -5, rule: 'x' },
+          foes, actions: [null, { slot: 3 }, { slot: 1, key: 'sync', foes }],
+          field: { weather: 'rain', circlePhys: 2, circles: [null, { region: 'x', cat: 'phys' }, { region, cat: 'x' }, { region, cat: 'phys', level: 9 }] },
+        });
+        return {
+          battle: [d.mode, d.leader === G.leaders[0].key, d.round === G.rounds.length, d.tickets, d.rules, d.sparring.stage, d.tower.type, d.tower.floor],
+          challenge: d.challenge, team: d.team.map(t => t && [t.pairId, t.level, t.grid]), foes: d.foes.left, actions: d.actions,
+          field: { ...d.field, circles: d.field.circles.map(c => [c.region === region, c.cat, c.level]) },
+        };
+      }), {
+        battle: ['gym', true, true, 3, ['S', 'N'], 'hop', 'normal', 1],
+        challenge: { weak: 'fighting', count: 1, def: 9999, spd: 1, rule: '', seRule: false, cheer: false },
+        team: [null, ['10250800000', 200, []], null], foes: { ...burn, rebuff: {} }, actions: [{ slot: 1, key: 'sync', foes: { left: burn } }],
+        field: { weather: 'rain', circles: [[true, 'phys', 3]] },
+      });
+      const good = { mode: 'tower', leader: 'misty', round: 2, tickets: 1, sparring: { stage: 'n' }, tower: { type: 'fire', floor: 40 }, challenge: { weak: 'ice', count: 3, def: 120, spd: 90, rule: 'F', seRule: true, cheer: true } };
+      assert.deepEqual(await p.evaluate(good => {
+        const d = shape(good);
+        delete d.sparring.foes; delete d.tower.foes;
+        return Object.fromEntries(Object.keys(good).map(k => [k, d[k]]));
+      }, good), good);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px example passed');

@@ -198,7 +198,7 @@
           {
             "cond": "anyTerrain",
             "mult": 1.5,
-            "label": "任一場地"
+            "label": "場地變化"
           }
         ]
       },

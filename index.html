@@ -1366,8 +1366,8 @@ async function takeShare() {
   if (!window.DecompressionStream) { shareIn = { error: '這個瀏覽器太舊，打不開分享連結。請用新版的瀏覽器打開。', snap: pack() }; render(); scrollTo(0, 0); return; }
   let data = null;
   try { data = await readShare(m[1]); } catch (e) {}
-  // 正在看別人的展示時又打開一般的分享連結：先回到自己的計算，再照一般的流程問
-  if (!asView && view?.own != null) restoreOwn();
+  // 展示頁開著（自己的或別人的）時又打開一般的分享連結、或讀不出來的連結：先回到自己的計算，再照一般的流程問、提示
+  if (!(asView && data)) restoreOwn();
   if (!data) { shareIn = { error: '分享連結不完整，讀不出來。請對方重新複製一次。', snap: pack() }; dropHash(); render(); }
   else if (asView) openView(data);
   else if (pack() === freshSnap && !readJSON(KEY)) useShare(data);
