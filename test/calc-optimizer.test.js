@@ -332,7 +332,7 @@ test('the count of moves until every foe is down leaves out foe moves, paused mo
   assert.equal(measure('fewest', options => faint({ team: [slot, slot, null], ...options })).value, 1);
 });
 
-test('spare finalist places go to tied grids in preference order', () => {
+test('recheck the first five grids and distinct battle ranks without repeating a grid', () => {
   const board = { grid: [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]
     .map(([x, z], cell) => ({ x, z, cell, energy: cell === 1 ? 2 : 3 })) };
   const search = O.bestGrid({ grid: [0], moveLevel: 5 }, board, 3, false, 'chance');
@@ -345,28 +345,33 @@ test('spare finalist places go to tied grids in preference order', () => {
     const wins = final ? (grid.includes(1) ? 60 : 50) : (grid.length ? 10 : 8);
     step = search.next([0, wins, 100, 100]);
   }
-  assert.equal(finalists.length, 5);
-  assert.deepEqual(finalists.slice(0, 3), [[0], [], [1]]);
+  assert.equal(finalists.length, 6);
+  assert.equal(new Set(finalists.map(g => g.join())).size, 6);
+  assert.deepEqual(finalists.slice(0, 2), [[0], [1]]);
+  assert.ok(finalists.some(g => !g.length));
   assert.deepEqual(step.value, [1]);
 });
 
 const rainGrid = [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 16, 17, 18, 35, 41, 42, 45, 47, 48, 52];
-function checkMuddyWater({ fixed, budget, spa, seed, powerTiles, accuracyTiles, expected }) {
+function checkMuddyWater({ fixed, budget, spa, seed, hp = 1, powerTiles, accuracyTiles, expected, tied = false }) {
   const p = require('../data/pairs/10002000001'), ids = indices => indices.map(i => p.grid[i].cell);
   const grid = ids(fixed), t = { ...slot, pairId: p.id, extra: { spa }, grid };
   const chance = (grid, trials) => measure('chance', options => M.run({
     gym, pairs: { [p.id]: p }, team: [null, { ...t, grid }, null], leader: 'brock', round: 1, tickets: 3,
-    rules: [], field: {}, foes: alone(1), actions: [{ slot: 1, key: 'm330', seed, target: 'center' }], ...options,
+    rules: [], field: {}, foes: alone(hp), actions: [{ slot: 1, key: 'm330', seed, target: 'center' }], ...options,
   }), trials);
   const power = grid.concat(ids(powerTiles)), accuracy = grid.concat(ids(accuracyTiles));
-  assert.ok(beats(chance(accuracy, 20), chance(power, 20)));
+  // The short run either ties or ranks these two boards in the opposite order.
+  const screen = O.compare(chance(power, 20).rank, chance(accuracy, 20).rank);
+  if (tied) assert.equal(screen, 0);
+  else assert.ok(screen * (expected[0] - expected[1]) < 0);
   assert.deepEqual([chance(power).value, chance(accuracy).value], expected);
   const search = O.bestGrid(t, p, budget, true, 'chance');
   let step = search.next();
   while (!step.done) step = search.next([0, ...chance(step.value.grid, step.value.trials).rank]);
   assert.ok(legal(p, t, step.value, budget) && grid.every(id => step.value.includes(id)));
   const actual = chance(step.value).value;
-  assert.ok(actual >= expected[0], actual);
+  assert.ok(actual >= Math.max(...expected), actual);
 }
 
 test('a swap that wins the short screen for 濁流 must still beat the previous grid over 100 trials', () => {
@@ -382,6 +387,16 @@ test('tied 濁流 accuracy grids do not crowd out the power tile when two more t
 test('the ninth 濁流 grid gets a full comparison when the first eight have the same battle rank', () => {
   checkMuddyWater({ fixed: [0, 3, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 18, 21, 23, 32, 35, 41, 42, 43, 45, 47, 48, 52],
     budget: 68, spa: 226, seed: 12, powerTiles: [8, 10, 19, 46], accuracyTiles: [8, 10, 44, 46], expected: [.29, .18] });
+});
+
+test('a tied 濁流 accuracy tile still reaches the full run when it costs more energy', () => {
+  checkMuddyWater({ fixed: [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 21, 23, 24, 27, 32, 41, 43, 45, 48],
+    budget: 66, spa: 310, seed: 109, powerTiles: [19, 42, 46], accuracyTiles: [19, 42, 44, 46], expected: [.93, 1], tied: true });
+});
+
+test('the fifth 濁流 grid survives even when lower-ranked grids have distinct scores', () => {
+  checkMuddyWater({ fixed: [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 32, 35, 41, 42, 43, 45, 47, 52],
+    budget: 70, spa: 210, seed: 0, hp: .7, powerTiles: [46, 48], accuracyTiles: [44, 48], expected: [.83, .90] });
 });
 
 test('the knockout chance follows the rolls, the crit rate and the hit rate', () => {

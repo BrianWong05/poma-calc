@@ -376,19 +376,25 @@ const { pathToFileURL } = require('node:url');
       assert.match(await findBest(), /^擊倒成功率 31%/);
       await box.locator('.opt-best').getByText('套用').click();
       assert.equal(await measured('chance'), .31);
-      // 初篩前八名評分相同，第九名的威力格要能進入複算。
-      await p.evaluate(() => {
-        const t = S.team[1];
-        t.grid = [0, 3, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 18, 21, 23, 32, 35, 41, 42, 43, 45, 47, 48, 52]
-          .map(i => PAIRS[t.pairId].grid[i].cell);
-        t.gridBudget = 68;
-        t.extra.spa = 226;
-        S.actions[0].seed = 12;
-        render();
-      });
-      assert.match(await findBest(), /^擊倒成功率 29%/);
-      await box.locator('.opt-best').getByText('套用').click();
-      assert.equal(await measured('chance'), .29);
+      // 同分盤不能擠走第九名的威力格，評分不同的盤也不能擠走前五名的命中率格。
+      for (const [budget, spa, seed, hp, percent, fixed] of [
+        [68, 226, 12, 1, 29, [0, 3, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 18, 21, 23, 32, 35, 41, 42, 43, 45, 47, 48, 52]],
+        [66, 310, 109, 1, 100, [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 21, 23, 24, 27, 32, 41, 43, 45, 48]],
+        [70, 210, 0, .7, 90, [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 32, 35, 41, 42, 43, 45, 47, 52]],
+      ]) {
+        await p.evaluate(({ budget, spa, seed, hp, fixed }) => {
+          const t = S.team[1];
+          t.grid = fixed.map(i => PAIRS[t.pairId].grid[i].cell);
+          t.gridBudget = budget;
+          t.extra.spa = spa;
+          S.actions[0].seed = seed;
+          S.foes.center.hpPct = hp;
+          render();
+        }, { budget, spa, seed, hp, fixed });
+        assert.ok((await findBest()).startsWith(`擊倒成功率 ${percent}%`));
+        await box.locator('.opt-best').getByText('套用').click();
+        assert.equal(await measured('chance'), percent / 100);
+      }
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px optimizer passed');

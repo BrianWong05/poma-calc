@@ -144,19 +144,17 @@ const CalculatorOptimizer = (() => {
     // Keep the pre-swap winner even if several lucky swaps pushed it out of the top five.
     function* result(beforeSwaps) {
       if (!best || !chance) return best && gridOf(best.set);
-      // Retained cells and energy pick the representative of each battle rank.
-      // Tied boards can still diverge over 100 trials, so use them to fill any spare places.
-      const limit = 5, top = [], tied = [];
-      for (const candidate of [...candidates.values()].sort((a, b) => compare(b.full, a.full))) {
-        if (top.length && compare(candidate.value, top.at(-1).value) === 0) tied.push(candidate);
-        else top.push(candidate);
-        if (top.length === limit) break;
+      // Ties can split over 100 trials. Keep the first five boards as well as
+      // the best representative of each of the first five distinct battle ranks.
+      const limit = 5, ranked = [...candidates.values()].sort((a, b) => compare(b.full, a.full));
+      const top = new Set(ranked.slice(0, limit));
+      let distinct = 0;
+      for (const [i, candidate] of ranked.entries()) {
+        if (i && compare(candidate.value, ranked[i - 1].value) === 0) continue;
+        top.add(candidate);
+        if (++distinct === limit) break;
       }
-      top.push(...tied.slice(0, limit - top.length));
-      if (beforeSwaps) {
-        const previous = candidates.get(gridOf(beforeSwaps.set).join());
-        if (!top.includes(previous)) top.push(previous);
-      }
+      if (beforeSwaps) top.add(candidates.get(gridOf(beforeSwaps.set).join()));
       let winner = null;
       for (const { set } of top) {
         const grid = gridOf(set), value = yield { grid, final: true };
