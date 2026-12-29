@@ -293,6 +293,7 @@ button.hex:focus-visible::before { inset: 4px; }
 .hex.k-sync { --hex-c: var(--hex-sync); }
 .hex.k-max { --hex-c: var(--hex-max); }
 .hex.k-learn { --hex-c: var(--hex-learn); }
+button.hex.is-idle::before, .hexkey .is-idle { background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--color-card) 4px 7px); }   /* 不影響傷害。線用卡片的底色，上面的字才清楚 */
 .hexwrap.is-drag, .hexwrap.is-drag .hex { cursor: grabbing; }
 .hexzoom { display: inline-grid; grid-template-columns: var(--ctl-h) 3.5rem var(--ctl-h); min-height: var(--ctl-h); margin-inline-start: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
 .hexzoom button { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
@@ -2141,13 +2142,13 @@ function allyCard(R, i) {
   const usage = gridEnergyStatus(h, energy, budget, on.size);
   body.push(more(`ally:${i}:grid`, '石盤', usage.hint, () => {
     const info = h('p', { class: 'hexinfo' });
-    const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
+    const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　能量 ${c.energy || 0}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, M.cellNote(c) && '・', M.cellNote(c) && h('b', null, M.cellNote(c)), c.desc ? h('br') : null, c.desc || null].filter(Boolean) : ['點格子選取或取消，格子的說明會顯示在這裡。']));
     show(cells.find(c => c.cell === hexSeen[i]));
     // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
     const row = c => c.z + c.x / 2;
     const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
     const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
-    const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k));
+    const kinds = HEX_KINDS.filter(([k]) => cells.some(c => hexKind(pair, c) === k)), idle = c => M.cellNote(c) === '不影響傷害';
     return [grp('能量預算（自訂）', budgetControl(h, slot, `ally:${i}:budget`, `${SLOT_ZH[i]}・能量預算`, render, renderTyped)),
       h('div', { class: 'line' },
       h('button', { type: 'button', class: 'btn', 'data-fk': `ally:${i}:grid:all`, onclick: () => { slot.grid = cells.map(c => c.cell); render(); } }, '全選'),
@@ -2157,11 +2158,12 @@ function allyCard(R, i) {
     h('div', { class: 'hexwrap', 'data-hex': `${i}:${pair.id}` },
       h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
         h('div', { class: 'hex is-core', style: at(all[0]) }, h('span', null, pair.mon)),
-        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `ally:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}`,
+        cells.map(c => h('button', { type: 'button', class: 'hex k-' + hexKind(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `ally:${i}:cell:${c.cell}`, title: `${c.desc ? c.desc + '　' : ''}能量 ${c.energy || 0}${M.cellNote(c) && '・' + M.cellNote(c)}`,
           onmouseenter: () => show(c), onfocus: () => show(c),
           onclick: () => { const s2 = new Set(slot.grid); if (s2.has(c.cell)) s2.delete(c.cell); else s2.add(c.cell); slot.grid = [...s2]; hexSeen[i] = c.cell; render(); } }, h('span', null, c.name))))),
     info,
-    h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, t]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), t)))];
+    h('ul', { class: 'hexkey', 'aria-label': '格子顏色' }, kinds.map(([k, t]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), t)),
+      cells.some(idle) && h('li', null, h('i', { class: 'is-idle', style: '--hex-c:var(--color-fill)' }), '斜線：不影響傷害'))];
   }));
   const overrides = [slot.gearPct, slot.gearSyncPct, ex.atk, ex.spa, ex.spe].filter(Boolean).length;
   body.push(more(`ally:${i}:advanced`, '裝備', slot.gearSet ? '已套用推薦裝備' : overrides ? `已修改 ${overrides} 項` : '招式加成與額外能力值', () => [
