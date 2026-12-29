@@ -3438,7 +3438,7 @@ function optimizer(R) {
       option([k, `${PAIRS[S.team[m.slot].pairId].name}・${m.name}${m.n > 1 ? `（用 ${m.n} 次）` : ''}`]))));
   const goalNote = h('p', { class: 'note' });
   const stuck = R.steps.flatMap((s, i) => s.unusable ? [i + 1] : []), cleared = O.clearedAt(R);
-  const stuckText = list => list.length ? `目前第 ${list.join('、')} 筆放不出來，要先調整。` : '';
+  const stuckText = (list, end) => list.length ? `目前第 ${list.join('、')} 筆放不出來${end}` : '';
   const stop = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => { stopped = true; } }, '停止搜尋');
   const modes = [['best','最佳石盤'], ['grid','石盤收益'], ['equipment','裝備推薦'], ['lucky','幸運技能'], ['training','培養收益'], ['orders','最佳排軸']];
   // 剛打完數字、還沒重畫：先重畫再算一次，結果才不會照舊的數字算，也不會跟著舊的畫面一起消失
@@ -3466,10 +3466,10 @@ function optimizer(R) {
     goalNote.textContent = {
       dealt: !canClear || cleared < 0 ? '' : '對手已經全部倒下，扣血不會再增加。要繼續比較，把分析目標改成「溢出前傷害」。',
       raw: '包含溢出的傷害。假設對手不會倒下，每一筆行動都打得到，所以可能比行動清單上的總和多。',
-      fewest: '只算我方行動，停用的和退場的不算。筆數一樣時，溢出前傷害多的排前面。照目前勾的要害、命中和傷害亂數計算。對手倒下前有行動放不出來（例如拍組倒數沒結束，或選的招式這時不能用），就不算擊倒。'
-        + stuckText(stuck.filter(n => cleared < 0 || n <= cleared + 1)),
-      chance: '每個配置模擬整串行動 100 次，看幾次能打倒全部對手。傷害亂數、要害、命中和機率效果都照機率抽，不看我方行動勾的「擊中要害」和「沒命中」。對手倒下前有行動放不出來（例如拍組倒數沒結束，或選的招式這時不能用），也算失敗。差幾 % 可能只是運氣。'
-        + stuckText(stuck),
+      fewest: '只算我方行動，停用的和退場的不算。筆數一樣時，溢出前傷害多的排前面。照目前勾的要害、命中和傷害亂數計算。對手倒下前有我方行動放不出來（例如拍組倒數沒結束，或選的招式這時不能用），就不算擊倒。'
+        + stuckText(stuck.filter(n => cleared < 0 || n <= cleared + 1), '，要先調整。'),
+      chance: '每個配置模擬整串行動 100 次，看幾次能打倒全部對手。傷害亂數、要害、命中和機率效果都照機率抽，不看我方行動勾的「擊中要害」和「沒命中」。對手倒下前有我方行動放不出來（例如拍組倒數沒結束，或選的招式這時不能用），也算失敗。差幾 % 可能只是運氣。'
+        + stuckText(stuck, '。'),
     }[goal] ?? '這一招用幾次就加幾次，包含追加傷害和溢出的傷害。假設對手不會倒下。';
     goalNote.hidden = !goalNote.textContent;
   }
@@ -3553,6 +3553,8 @@ function optimizer(R) {
       grid ? '每次加入或移除一格。加入時連同接到中心要經過的格子一起算，超過能量預算的不列；移除時連同會因此斷開的格子一起算。' : `其他配置保持不變，依${goalName()}排序。`;
     const candidates = order ? O.orders(S.actions) : gear ? O.equipment(slot, readJSON('gym5-gear-v1'), GearModel)
       : grid ? O.grid(slot, pair, gridBudget(slot)) : mode === 'training' ? O.training(slot, pair) : O.lucky(slot, pair, E.LUCKY);
+    // 筆數和成功率不能分攤到每一格、每點能量；用別招代替的行動會影響這兩個，所以要列出來
+    const damage = goal !== 'fewest' && goal !== 'chance';
     const rows = [], now = measure(S, R);
     let count = 0, skipped = 0, last = performance.now();
     stop.hidden = false;
@@ -3572,7 +3574,7 @@ function optimizer(R) {
         skipped++; continue;
       }
       rows.push({ ...candidate, m: measure(d, result),
-        warnings: result.steps.flatMap(warned) });
+        warnings: result.steps.flatMap(damage ? warned : s => s.warn) });
       if ((gear || order) && rows.length > 10) {
         rows.sort((a, b) => O.compare(b.m.rank, a.m.rank));
         rows.length = 10;
@@ -3587,7 +3589,6 @@ function optimizer(R) {
         h('p', { class: 'note' }, order ? '沒有可比較的其他排軸，請確認我方行動筆數及出招條件。' : '沒有可比較的項目。'));
       return;
     }
-    const damage = goal !== 'fewest' && goal !== 'chance';   // 筆數和成功率不能分攤到每一格、每點能量
     const best = rows[0].m;
     output.append(h('strong', null, '目前' + goalText(now)),
       h('p', { class: 'note' }, (damage ? best.value > now.value : O.compare(best.rank, now.rank) > 0) ? '試算過最好的：' + (now.value == null && best.value != null ? goalText(best) : goalDiff(best, now, '比目前')) : '試算過的配置都沒有比目前好。'),

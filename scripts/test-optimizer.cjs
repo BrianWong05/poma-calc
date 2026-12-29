@@ -302,8 +302,29 @@ const { pathToFileURL } = require('node:url');
       // 換了順序就要用別招代替的，還是不列
       await box.getByRole('button', { name: '最佳排軸', exact: true }).click();
       await box.getByText('沒有可比較的其他排軸').waitFor();
+      // 換了順序多一筆放不出來的：列出來的那一組要說是哪一招
+      const keys = list => p.evaluate(list => { S.actions = list.map((key, i) => ({ id: i + 1, slot: 1, key, target: 'center' })); render(); }, list);
+      await keys(['m223', 'm354', 'm10901']);
+      await run('最佳排軸');
+      assert.match(await box.locator('.opt-row').first().innerText(), /1 → 3 → 2\s+有行動放不出來，不算擊倒・放不出來的行動多 1 筆\s+[^]*這時沒有「試試看吧！」可以用/);
+      // 對手倒下之後才放不出來的，不用調整
+      await keys(['m10901', 'm354', 'm223']);
+      assert.doesNotMatch(await box.innerText(), /筆放不出來/);
+      await goal.selectOption('chance');
+      assert.match(await box.innerText(), /目前第 3 筆放不出來。/);
+      // 沒選招式的行動照目前算的那一招比：會悄悄換成別招的順序不列
+      await keys(['', '']);
+      assert.deepEqual(await p.evaluate(() => runPlan(S).steps.map(s => s.opt.key)), ['m10901', 'm354']);
+      await box.getByRole('button', { name: '最佳排軸', exact: true }).click();
+      await box.getByText('沒有可比較的其他排軸').waitFor();
       await goal.selectOption('dealt');
       await p.evaluate(() => { S.foes = {}; });
+
+      // 招式不會變的拍組，沒選招式的、用別招代替的行動都可以換順序
+      await solo('10250800000', '', ['m223']);
+      await keys(['', 'm8221', 'm354']);
+      await run('最佳排軸');
+      assert.equal(await box.locator('.opt-row').count(), 5);
 
       // 狙射樹梟：拿掉倒數加速傷害更高，但第 8 筆的拍組招式就放不出來，所以要留著
       await solo('10290000000', '首次上場時計數加速１', [...Array(7).fill(''), 'sync']);
