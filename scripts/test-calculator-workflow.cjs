@@ -1412,6 +1412,17 @@ const { pathToFileURL } = require('node:url');
       }
       await p.waitForFunction((y) => scrollY > y, y);
       assert.equal(await board.evaluate((el) => getComputedStyle(el).overscrollBehaviorX), 'contain');
+      // 石盤上不影響傷害的格子畫斜線，說明和圖例也寫出來；計算機沒有算到的傷害另外說明，不畫斜線（杜娟（2023秋季））
+      await p.evaluate(() => { S.team[0] = { ...S.team[0], pairId: '10044400000', grid: [] }; render(); });
+      const notes = [];
+      for (const cell of ['1004440036', '1004440022', '1004440001']) {
+        const hex = fk('ally:0:cell:' + cell);
+        await hex.focus();
+        notes.push([await hex.evaluate((el) => getComputedStyle(el, '::before').backgroundImage !== 'none'), (await p.locator('.hexinfo').innerText()).split('\n')[0].split('・').at(-1), (await hex.getAttribute('title')).split('・').at(-1)]);
+      }
+      assert.deepEqual(notes.slice(0, 2), [[true, '不影響傷害', '不影響傷害'], [false, '對傷害的影響沒有計入', '對傷害的影響沒有計入']]);
+      assert.deepEqual([notes[2][0], /傷害/.test(notes[2][1])], [false, false]);
+      assert.deepEqual([await p.locator('.hex.is-idle').count(), await p.locator('.hexkey li').last().innerText()], [2, '斜線：不影響傷害']);
       // 「開場前已觸發」列出的被動很多時會換行，不會把卡片裡的欄位撐到卡片外，勾選框也不會被擠扁（美極套裝小光的 HP 格子全開）
       assert.deepEqual(await p.evaluate(() => {
         const pairId = '10116100000';

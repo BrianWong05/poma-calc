@@ -22,7 +22,7 @@ const NAMES = {
 };
 // 其他欄位名稱和代號（屬性、異常狀態、體系…）只看程式裡有沒有這個字，註解不算
 const words = new Set(['engine.js', 'calc-model.js', 'pair-picker.js', 'teams.html'].map(read).join('\n').replace(/^\s*\/\/.*$/gm, '').match(/[a-z]\w*/gi));
-const FREE = ['id', 'key', 'name', 'mon', 'target', 'teamOnce', 'y', 'encoded'];   // 自己取的，或只給人看的
+const FREE = ['id', 'key', 'name', 'mon', 'target', 'teamOnce', 'y'];   // 自己取的，或只給人看的
 
 // 走過一份資料，每個名稱交給 see(種類, 名稱, 位置)
 function walk(x, at, see, cond) {

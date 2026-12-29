@@ -1987,3 +1987,20 @@ t('補上缺的條件：原本的設定留著，看對手的條件每個目標�
   assert.deepStrictEqual([meet('superEffective'), meet({ k: 'and', of: ['pinch', 'superEffective'] }), meet(null)], [null, null, null]);
   assert.deepStrictEqual(R.steps[0].action, base);   // 沒有改到原本那一筆
 });
+
+t('石盤：效果沒有計算的格子標「不影響傷害」，會影響傷害的另外說明', () => {
+  const fs = require('fs'), dir = path.join(root, 'data', 'pairs'), missed = new Set();
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
+    const pair = require(path.join(dir, f));
+    for (const c of pair.grid) {
+      const note = M.cellNote(c), at = `${pair.name} ${c.cell} ${c.name}`;
+      assert.strictEqual(note !== '', c.encoded === false, at);
+      // 效果有寫進資料的會改變計算結果，不能標
+      if (note) assert.deepStrictEqual(Object.keys(c.effect || {}).filter(k => !['id', 'name', 'desc', 'notes'].includes(k)), [], at);
+      if (note && note !== '不影響傷害') missed.add(c.name.replace(/[\d０-９]+$/, ''));
+    }
+  }
+  // 遊戲裡會改變對手受到的傷害，計算機沒有算的。多出新的格子時，先看它影不影響傷害
+  assert.deepStrictEqual([...missed].sort(), ['對手中毒傷害增加', '對手岩石傷害場地時間延長', '對手惡傷害場地時間延長', '對手束縛傷害增加', '對手毒傷害場地時間延長', '對手灼傷傷害提升',
+    '混亂中的對手攻擊自身的機率↑', 'ＥＸ下雨時寶可夢／拍組／拍組極巨化招式火屬性傷害↓', 'ＥＸ晴天時寶可夢／拍組／拍組極巨化招式水屬性傷害↓'].sort());
+});
