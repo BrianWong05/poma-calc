@@ -307,6 +307,18 @@ test('paused moves neither use power tiles nor complete a charged attack', () =>
   assert.doesNotMatch(notes(), /本次沒有使用|等待攻擊後未再次出招/);
 });
 
+test('a guard move that neither attacks again nor counters is pointed out', () => {
+  const grusha = require('../data/pairs/10294000000'), t = { pairId: grusha.id, level: 200, moveLevel: 5, grid: [], extra: {} }, pairs = { [grusha.id]: grusha };
+  const guard = { slot: 0, key: 'm6043', target: 'center', actor: { def: 1 } }, foe = { slot: 0, foe: 'center', foeMovePhys: true };
+  const notes = actions => {
+    const result = M.run({ gym, pairs, team: [t, null, null], leader: 'brock', round: 7, tickets: 3, rules: [], actions });
+    return O.issues({ team: [t, null, null] }, result, pairs).filter(x => x.includes('未再次出招'));
+  };
+  const hint = n => [`第 ${n} 筆・進入防禦狀態後未再次出招`];
+  assert.deepEqual([notes([guard]), notes([guard, guard]), notes([guard, foe]), notes([guard, { ...guard, paused: true }]), notes([guard, foe, guard])],
+    [hint(1), [], [], hint(1), hint(3)]);
+});
+
 // ── What the searches compare ──
 const plan = (actions, { hp = {}, t = slot, round = 3, foes } = {}) => options => M.run({ gym, pairs: { [pair.id]: pair }, team: [null, t, null],
   leader: 'brock', round, tickets: 3, field: {}, foes: foes || Object.fromEntries(['left', 'center', 'right'].map(p => [p, { hpPct: hp[p] ?? 100 }])),

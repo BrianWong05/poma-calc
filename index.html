@@ -2990,7 +2990,7 @@ function actRow(R, s, idx) {
   const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
     : chk(`act:${a.id}:crit`, ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
   // 必中的招式、拍組招式、極巨化招式不會沒命中，只進入等待攻擊的那一筆不會攻擊，都不給勾
-  const miss = o && o.canMiss && !s.charging && !s.protecting ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${s.accMax > s.acc ? 100 - s.accMax + '–' : ''}${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
+  const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${s.accMax > s.acc ? 100 - s.accMax + '–' : ''}${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
   const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
   if (s.foeMovePhys) foeTypes.push(chk(`act:${a.id}:foePhys`, '物理招式', a.foeMovePhys === true, v => { if (v) a.foeMovePhys = true; else delete a.foeMovePhys; }));
@@ -3598,7 +3598,7 @@ function settingRows(R, current) {
   const idle = (d, result, i) => d.actions[i].paused || !result?.steps[i]?.opt?.key;
   // 換過招式，之前選的目標、勾選還留著：兩邊這一筆都用不到的不列
   const uses = { target: s => s.opt.pickFoe, ally: s => s.opt.pickAlly, all: s => s.opt.aim === 'pick', slot: s => !s.foe || s.opt.aim === 'one' || s.all === false,
-    miss: s => s.opt.canMiss && !s.charging && !s.protecting, syncCut: s => s.syncCutMax,
+    miss: s => s.opt.canMiss, syncCut: s => s.syncCutMax,
     crit: s => {   // 行動卡給不給勾
       const pc = critRates(s);
       return pc.length ? pc.some(p => p < 1) && pc.some(p => p > 0) : s.opt.attack && !s.charging && !s.protecting;

@@ -1310,7 +1310,8 @@ t('對手行動：古魯夏（浩大鯨）絕冰雪崩防禦中被打到時，�
   const id = '10294000000', enter = { slot: 0, key: 'm6043', target: 'center' }, foe = { slot: 0, foe: 'left', key: '咬住' };
   const r = runWith(id, [enter, foe]), s = r.steps;
   assert.deepStrictEqual([s[0].dmg, Object.keys(s[0].hits), s[1].extra.map(x => [x.pos, x.name])], [0, [], [['left', '絕冰雪崩（反擊）']]]);
-  assert.deepStrictEqual([s[0].protecting, s[0].charging, !!s[1].protecting], [true, false, false]);   // 進入防禦那一筆，卡片不給勾要害、沒命中
+  assert.deepStrictEqual([s[0].protecting, s[0].charging, !!s[1].protecting], [true, false, false]);   // 進入防禦那一筆，卡片不給勾要害
+  assert.deepStrictEqual([s[0].opt.canMiss, s[1].opt.canMiss], [false, true]);   // 也不給勾沒命中
   assert.ok(s[1].dmg > 0 && s[1].extra[0].dealt === s[1].dmg);
   assert.strictEqual(r.total, s[1].dmg);
 });
@@ -1550,7 +1551,7 @@ t('我方場地的減輕物理／特殊傷害狀態：開場讀得到、可以�
 t('等待攻擊：只進入等待的那一筆標成 charging、沒有傷害；再選一次才攻擊（美極套裝N 冰凍伏特）', () => {
   const ice = { slot: 0, key: 'm553', target: 'center' };
   const s = runWith('10089100000', [ice, ice]).steps;
-  assert.deepStrictEqual(s.map(x => [x.charging, Object.keys(x.hits).length > 0]), [[true, false], [false, true]]);
+  assert.deepStrictEqual(s.map(x => [x.charging, x.opt.canMiss, Object.keys(x.hits).length > 0]), [[true, false, false], [false, true, true]]);
   assert.ok(s[0].events.some(x => x.endsWith('進入等待攻擊狀態')));
 });
 
