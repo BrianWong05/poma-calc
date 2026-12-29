@@ -29,8 +29,10 @@ t('瀏覽器裡跑 data/pairs-all.js：PAIRS 照 order.json 的順序有每一�
   sandbox.self = sandbox;
   vm.runInNewContext(fs.readFileSync(out, 'utf8'), sandbox);
   assert.deepStrictEqual(Object.keys(sandbox.PAIRS), order);
-  // 壓成一行時不能少了什麼（JSON 不收 undefined、Infinity 和函式）
-  for (const id of order) assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.PAIRS[id])), require(path.join(dir, id + '.js')), id);
+  // 除了 notes（只給維護的人看），壓成一行時不能少了什麼（JSON 不收 undefined、Infinity 和函式）
+  const noNotes = v => Array.isArray(v) ? v.map(noNotes)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'notes').map(([k, x]) => [k, noNotes(x)])) : v;
+  for (const id of order) assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.PAIRS[id])), noNotes(require(path.join(dir, id + '.js'))), id);
 });
 
 t('四個頁面只載入 data/pairs-all.js，不再逐一載入拍組檔', () => {
