@@ -1330,7 +1330,7 @@
         "effect": {
           "triggers": [
             {
-              "on": "afterMoveAtFoe",
+              "on": "afterMove",
               "moveId": 6123,
               "do": [
                 {

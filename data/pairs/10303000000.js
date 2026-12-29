@@ -1185,7 +1185,7 @@
     "notes": [
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2024-05-16 核對 PoMaTools 的 _startDate（2024-05-16T06:00:00Z）。",
       "role／exRole／rarity 以 PoMaTools 為準：體系 strikeP、EX 體系 sprint（與首次推出同日 2024-05-16 開放）、★5；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。這組沒有形態變化。",
-      "被動「寶可夢招式及拍組招式擊中要害化」用 alwaysCritScope: moveAndSync；「對手中寶可夢變化招式時防禦下降２階段」只有電磁波（86）符合，用 afterMove＋cat status；「全種類下降無效」用 statImmune。",
+      "被動「寶可夢招式及拍組招式擊中要害化」用 alwaysCritScope: moveAndSync；「對手中寶可夢變化招式時防禦下降２階段」只有電磁波（86）符合，用 afterMoveAtFoe＋cat status（沒命中也算）；「全種類下降無效」用 statImmune。",
       "硬梆梆巨力錘（同步招式）開放條件「自己使出１次招式時」用 lockedUntilOwnMove 表示；沒有追加效果。「我是很厲害的喔！」的攻擊 +6、下次計量槽消耗０、下次物理招式威力增強 +1 全部編碼。",
       "超覺醒被動「打起精神來，沒什麼大不了」（TrainerSpecialAwaking 32011401，超覺醒 5 解鎖）：首次訓練家招式後計數 −2、必中已編碼；擊中要害無效只影響受到的傷害，未編碼。",
       "效果絕佳時威力提升５ +50%、對手麻痺時威力提升５ +50%（依官方效果資料）；有機率的效果（嬉鬧降低攻擊 10%、招式後招式計量槽增加３ 40%、招式後招式次數回復２ 30%）依「有機率的追加效果」設定（預設當作沒發生）。「依攻擊升幅拍組招式↑」依官方效果資料 16010601 逐階計算。",

@@ -445,7 +445,7 @@
         "desc": "當自己首次以歌聲形態使出以對手為對象的招式時，會降低對手的超能力屬性抵抗１階段。當自己首次以舞步形態使出以對手為對象的招式時，會降低對手的格鬥屬性抵抗１階段。",
         "triggers": [
           {
-            "on": "afterMoveAtFoe",
+            "on": "afterMove",
             "firstForTrigger": "song",
             "if": {
               "k": "form",
@@ -461,7 +461,7 @@
             ]
           },
           {
-            "on": "afterMoveAtFoe",
+            "on": "afterMove",
             "firstForTrigger": "dance",
             "if": {
               "k": "form",

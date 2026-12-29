@@ -617,7 +617,7 @@
           "id": 18117409,
           "triggers": [
             {
-              "on": "afterMoveAtFoe",
+              "on": "afterMove",
               "moveId": 453,
               "do": [
                 {

@@ -2957,7 +2957,7 @@
       if (['ownHits', 'teamHits', 'syncCuts'].includes(k) || (k === 'foeHits' && reseal)) u[k] = 0;
       if (k === 'teamMoves' && reseal) u.teamMovesAtSeal = teamMoveCount(state, move.requires);
       if (k === 'ownActions' && reseal) u.ownActionsAtSeal = ownActionCount(u);
-      fire(state, u, 'afterMove', drawn ? { ...ctx, move: used } : ctx);   // 揮指本身是變化招式
+      fire(state, u, 'afterMove', drawn ? { ...ctx, move: used, moveTargets: [] } : ctx);   // 揮指本身是變化招式，對對手使出的是它抽出的那一招
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）。
     // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3、拍組極巨化招式是 u8=4，對照 51704011 和 51704021）
