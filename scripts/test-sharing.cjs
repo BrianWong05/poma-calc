@@ -25,7 +25,7 @@ const server = http.createServer((req, res) => {
     for (const width of [390, 1440]) {
       const errors = [];
       const open = async () => {
-        const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Asia/Taipei' });
         await ctx.route('https://**/*', route => route.abort());
         const p = await ctx.newPage();
         p.setDefaultTimeout(20000);
@@ -169,6 +169,37 @@ const server = http.createServer((req, res) => {
       await click(q, '關閉');
       assert.match(await q.locator('.tally-sum').innerText(), /^方案 B 總傷害/);
       await q.evaluate(() => setComparison(null));
+
+      // The browser's Back button leaves someone else's calculation too, and Forward opens it again.
+      await q.goto(viewUrl);
+      await banner.waitFor();
+      const mine = await q.evaluate(() => { history.back(); return JSON.parse(localStorage.getItem('gym5-calc-v1')).round; });
+      await banner.waitFor({ state: 'detached' });
+      assert.deepEqual(await q.evaluate(() => [S.round, location.hash]), [mine, '']);
+      await q.goForward();
+      await banner.waitFor();
+
+      // Two quick clicks on the picture button open one window. The file name has the local time.
+      await q.clock.setFixedTime(new Date('2026-12-29T23:30:00Z'));
+      const picture = q.locator('.img-dialog'), viewer = q.locator('[data-fk="view:image"]');
+      await viewer.evaluate(el => { el.click(); el.click(); });
+      await picture.first().waitFor();
+      await q.waitForTimeout(500);
+      assert.equal(await picture.count(), 1);
+      assert.equal(await picture.locator('a', { hasText: '下載圖片' }).getAttribute('download'), 'poma-damage-202612300730.png');
+      await picture.getByRole('button', { name: '關閉', exact: true }).click();
+      await click(q, '關閉');
+
+      // A number still being typed belongs to my own calculation, not to the one the link opens.
+      await q.evaluate(() => { S.mode = 'challenge'; S.det['challenge:defenses'] = true; panel = 'foes'; render(); });
+      await q.locator('[data-fk="challenge:def"]').fill('500');
+      await q.evaluate(url => { location.hash = new URL(url).hash; }, viewUrl);
+      await banner.waitFor();
+      assert.equal(await q.evaluate(() => S.challenge.def), 83);
+      await click(q, '關閉');
+      assert.equal(await q.evaluate(() => S.challenge.def), 500);
+      await q.evaluate(() => { S.mode = 'gym'; S.challenge.def = 83; render(); });
+      await toActs(q);
 
       // View link → load into my calculation, then undo back to my own.
       await q.goto(viewUrl);

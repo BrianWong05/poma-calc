@@ -47,11 +47,12 @@ const { shareLink, takeShare, useShare, shareAsk, shareDone, shareMenu, sharePre
   }
   async function takeShare() {
     const asView = VIEW_RE.exec(location.hash), m = asView || SHARE_RE.exec(location.hash);
-    if (!m) return;
+    if (!m) { if (view?.own != null) leaveView(false); return; }   // 看別人的展示時按上一頁：回到自己的計算
     // 太舊的瀏覽器解不開：網址留著，換一個瀏覽器還能打開
     if (!window.DecompressionStream) { shareIn = { error: '這個瀏覽器太舊，打不開分享連結。請用新版的瀏覽器打開。', snap: pack() }; render(); scrollTo(0, 0); return; }
     let data = null;
     try { data = await readShare(m[1]); } catch (e) {}
+    document.activeElement?.blur();   // 打到一半的數字先算進自己的計算，不然換上別人的之後才送出，會寫到別人的裡面
     // 展示頁開著（自己的或別人的）時又打開一般的分享連結、或讀不出來的連結：先回到自己的計算，再照一般的流程問、提示
     if (!(asView && data)) restoreOwn();
     if (!data) { shareIn = { error: '分享連結不完整，讀不出來。請對方重新複製一次。', snap: pack() }; dropHash(); render(); }
@@ -115,7 +116,7 @@ const { shareLink, takeShare, useShare, shareAsk, shareDone, shareMenu, sharePre
   async function openImage(kind) {
     const title = kind === 'compare' ? 'A/B 比較圖片' : '結果圖片';
     let blob = null, caption = '', error = null;
-    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const stamp = new Date().toLocaleString('sv').slice(0, 16).replace(/\D/g, '');   // 瑞典的寫法是 2026-12-30 07:30，照這台裝置的時區
     const name = (kind === 'compare' ? 'poma-ab-' : 'poma-damage-') + stamp + '.png';
     try {
       const R = runPlan(S);
@@ -130,6 +131,7 @@ const { shareLink, takeShare, useShare, shareAsk, shareDone, shareMenu, sharePre
         blob = await CalcCard.result(sum);
       }
     } catch (err) { error = err; }
+    if (document.querySelector('.img-dialog')) return;   // 連點兩下：前一下的視窗已經開了
     const url = blob && URL.createObjectURL(blob), file = blob && new File([blob], name, { type: 'image/png' });
     const status = h('p', { class: 'note', role: 'status' });
     const button = (label, run) => h('button', { type: 'button', class: 'btn', onclick: run }, label);
