@@ -320,15 +320,15 @@ function allyCard(R, i) {
   // 拍組招式後才太晶化、超級進化的拍組（開場還沒變）：可以手動當作已經太晶化、超級進化
   const canTera = b.canTera && !b.tera, canMega = b.canMega && !b.mega, foeForm = b.foeForm;
   const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0) + (o.mega ? 1 : 0) + (o.form ? 1 : 0);
-  if (keys.length || canTera || canMega || foeForm) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
+  // 開場就超級進化、輸入的 HP 都可能讓被動再加階段：寫出實際從幾階開始，收合時也看得到
+  const start = R.opening.units[i], after = keys.filter(([k]) => start.stages[k] !== (o[k] ?? b[k]));
+  const summary = (changed ? `改了 ${changed} 項` : '照開場') + (after.length ? ' · 被動發動後' + after.map(([k, label]) => label.slice(0, 2) + ' ' + sgn(start.stages[k])).join('、') : '');
+  if (keys.length || canTera || canMega || foeForm) body.push(more(`ally:${i}:start`, '開場狀態', summary, () => [
     ...keys.map(([k, label]) => {
       const value = o[k] ?? b[k];
       const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${k}-${value < 0 ? 'lower' : 'raise'}`), label);
-      // 開場就超級進化、輸入的 HP 都可能讓被動再加階段：寫出實際從幾階開始
-      const start = R.opening.units[i];
-      return [ovRow(title, o[k] != null, sgn(b[k]),
-        stageControl(`ally:${i}:${k}`, `我方${SLOT_ZH[i]}・${label}`, value, -6, v => ovSet(o, k, v, b[k]))),
-      !start.ko && start.stages[k] !== value && h('small', null, `被動發動後是 ${sgn(start.stages[k])}`)];
+      return ovRow(title, o[k] != null, sgn(b[k]),
+        stageControl(`ally:${i}:${k}`, `我方${SLOT_ZH[i]}・${label}`, value, -6, v => ovSet(o, k, v, b[k])));
     }),
     canTera ? h('div', { class: 'line' }, changedDot(!!o.tera), statusButton(`ally:${i}:tera`, '開場就太晶化', !!o.tera, () => { if (o.tera) delete o.tera; else o.tera = true; })) : null,
     canTera ? h('p', { class: 'note' }, '遊戲裡要先使出拍組招式才會太晶化。按下去就當作一開始已經太晶化，不用先排拍組招式。') : null,

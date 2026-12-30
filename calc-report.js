@@ -111,7 +111,11 @@
       : { stage: M.SPARRING[d.sparring.stage]?.trainer };
     const config = { ...d.config, ...luckCfg(d.config), damageRoll: damageMode(d) };
     if (!rolling(d)) delete config.randomSeed;
-    return { mode: d.mode, battle, config, field: d.field, foes: currentFoes(d), allies: d.allies,
+    // 留著但沒有作用的不列，和卡片一樣：不會陷入異常／妨害的關卡之前勾的狀態、不會降防禦的對手（小剛）開場的負數
+    const immune = result?.base.rules.includes('I');
+    const foesOf = (foes, opening) => Object.fromEntries(Object.entries(foes).map(([p, x]) => [p, Object.fromEntries(Object.entries(x).filter(([k, v]) =>
+      !(immune && (k === 'ailment' || E.INTERFERENCE.includes(k))) && !(opening && k === 'def' && v < 0 && result?.foes[p]?.defDropImmune)))]));
+    return { mode: d.mode, battle, config, field: d.field, foes: foesOf(currentFoes(d), true), allies: d.allies,
       team: d.team.map(t => t && { ...t, lucky: luckyName(t, PAIRS[t.pairId]) && t.lucky, gridBudget: gridBudget(t), gearSet: t.gearSet && {
         ...Object.fromEntries(GearModel.SLOTS.map(s => [s.zh, gearText(t.gearSet.pick[s.key])])),
         條件: arr(t.gearSet.conds).map(c => gearLabels[`3001${String(c).padStart(2, '0')}03`]?.replace(/招式威力提升.*$/, '') || c).join('、'),
@@ -121,7 +125,7 @@
         return index < 0 ? String(cell) : `第 ${index + 1} 格・${grid[index].name}`;
       }) }),
       actions: d.actions.map(({ id, fold, seed, key, crit, ...a }, i) => ({
-        ...a, paused: !!a.paused, key: result?.steps[i]?.opt?.name?.replace(/^已停用・/, '') || M.keyName(PAIRS, key) || firstMove(a.slot) || '預設招式', crit: crit === '1',
+        ...a, ...(a.foes && { foes: foesOf(a.foes) }), paused: !!a.paused, key: result?.steps[i]?.opt?.name?.replace(/^已停用・/, '') || M.keyName(PAIRS, key) || firstMove(a.slot) || '預設招式', crit: crit === '1',
         seed: result?.steps[i]?.rolled ? seed : undefined,
       })) };
   }
@@ -171,7 +175,7 @@
     other.actions.forEach((a, i) => trim(a, here.actions[i], itsSteps[i], steps[i]));
     // 改過又填回預設值的，和沒改過一樣
     const start = { present: true, hpPct: 100, ko: false, hpDropUsed: false, halfHpUsed: false, pinchUsed: false, teamPinchOff: false };
-    const preset = path => path[2] === 'extra' ? 0 : ['foes', 'allies'].includes(path[0]) ? start[path.at(-1)] : undefined;
+    const preset = path => path[2] === 'extra' ? 0 : ['foes', 'allies'].includes(path[0]) ? start[path.at(-1)] : path[1] === 'seMode' ? 'additive' : undefined;
     const changes = settingChanges(here, other).filter(([path, a, b]) => (a ?? preset(path)) !== (b ?? preset(path)));
     const labels = { ...stageLabels, mode:'對戰模式', battle:'對戰', config:'計算', field:'場地效果', foes:'對手', allies:'我方開場',
       ...BREAKS, ...E.OTHER_STATES, ...BOOST_LABEL, upPhys:BOOST_LABEL.phys, upSpec:BOOST_LABEL.spec, upSync:BOOST_LABEL.sync, seNext:'下次效果絕佳威力提升', critNext:'下次必中要害', boosts:'下次增強',

@@ -187,8 +187,10 @@ const server = http.createServer((req, res) => {
       await q.waitForTimeout(500);
       assert.equal(await picture.count(), 1);
       assert.equal(await picture.locator('a', { hasText: '下載圖片' }).getAttribute('download'), 'poma-damage-202612300730.png');
-      await picture.getByRole('button', { name: '關閉', exact: true }).click();
-      await click(q, '關閉');
+      // Going back to my own calculation closes the window with someone else's picture.
+      await q.evaluate(() => history.back());
+      await banner.waitFor({ state: 'detached' });
+      await picture.waitFor({ state: 'detached' });
 
       // A number still being typed belongs to my own calculation, not to the one the link opens.
       await q.evaluate(() => { S.mode = 'challenge'; S.det['challenge:defenses'] = true; panel = 'foes'; render(); });

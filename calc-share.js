@@ -46,6 +46,7 @@ const { shareLink, takeShare, useShare, shareAsk, shareDone, shareMenu, sharePre
     undoable('top', cleared => '已換成分享的計算。' + (cleared && '換下來的拍組，' + cleared), () => swapAll(data));
   }
   async function takeShare() {
+    document.querySelector('.img-dialog')?.close();   // 上一頁、下一頁換了計算：開著的圖片是前一份的
     const asView = VIEW_RE.exec(location.hash), m = asView || SHARE_RE.exec(location.hash);
     if (!m) { if (view?.own != null) leaveView(false); return; }   // 看別人的展示時按上一頁：回到自己的計算
     // 太舊的瀏覽器解不開：網址留著，換一個瀏覽器還能打開

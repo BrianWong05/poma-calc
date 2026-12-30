@@ -67,6 +67,16 @@ const { pathToFileURL } = require('node:url');
       });
       assert.equal(await idle.locator('summary').innerText().then(t => t.split('・').at(-1)), '補上就有傷害');
       assert.match((await idle.locator('li').first().innerText()).replace(/\s+/g, ' '), /^需要：場地變化 有傷害 .* 0 → 1$/);
+      // 補上也還是 0 的寫「不變」，排在補上就有傷害的後面
+      await p.evaluate(() => {
+        const pair = Object.values(PAIRS).find(x => x.name.startsWith('阿爾套裝青綠'));   // 暴風・聖嵐
+        S.challenge = { ...S.challenge, count: 1, rule: 'M80', weak: pair.type };
+        S.team = [{ ...blankSlot(pair.id), level: 1, moveLevel: 1, ex6: false, exRole: false, potential: 0, grid: pair.grid.map(c => c.cell) }, null, null];
+        S.actions = [{ id: 1, slot: 0, key: 'm6158', target: 'center' }];
+        render();
+      });
+      assert.equal(await idle.locator('summary').innerText().then(t => t.split('・').at(-1)), '補上就有傷害');
+      assert.deepEqual((await idle.locator('li .stat-line:first-child').allInnerTexts()).map(t => t.replace(/\s+/g, ' ')), ['需要：超級進化 有傷害', '需要：對手混亂 不變']);
       await p.evaluate(() => { putBack(shape(JSON.parse(before))); render(); });
       await toggle('acts:timeline');
       const timeline = p.locator('.timeline');

@@ -1462,23 +1462,39 @@ const { pathToFileURL } = require('node:url');
       await p.evaluate(() => { S.mode = 'challenge'; S.team = [blankSlot('10365000000'), null, null]; render(); });
       assert.match(await foldHead.innerText(), /防禦 -3$/);
       assert.equal(await def.inputValue(), '-3');
-      // 對手不會陷入異常／妨害的關卡：之前勾的畏縮沒有作用，不算在「已改」裡
-      await p.evaluate(() => { S.sparring.stage = 'n'; S.actions = [{ id: 1, slot: 0, key: '', foes: { center: { flinch: true } } }]; S.det = { 'act:1:foes': true }; render(); });
+      // 對手不會陷入異常／妨害的關卡：之前勾的畏縮、灼傷沒有作用，不算在「已改」裡；禁止替換有作用，照算
+      await p.evaluate(() => { S.sparring.stage = 'n'; S.actions = [{ id: 1, slot: 0, key: '', foes: { center: { flinch: true, ailment: 'burn' } } }]; S.det = { 'act:1:foes': true }; render(); });
       await tab('行動計算');
       const foeStates = fk('det:act:1:foes');
-      assert.match(await foeStates.innerText(), /已改 1 項/);
+      assert.match(await foeStates.innerText(), /已改 2 項/);
       await p.evaluate(() => { S.mode = 'sparring'; render(); });
       assert.doesNotMatch(await foeStates.innerText(), /已改/);
       assert.equal(await fk('act:1:foes:group:status').innerText(), '狀態');
-      // 開場就超級進化、輸入的 HP 讓被動再加能力階段：卡片寫出實際從幾階開始
-      await p.evaluate(() => { S.mode = 'gym'; S.team = [blankSlot('10368000000'), null, null]; S.det = { 'ally:0:start': true }; render(); });
+      await p.evaluate(() => { S.actions[0].foes.center.restrained = true; render(); });
+      assert.match(await foeStates.innerText(), /已改 1 項/);
+      // 開場就超級進化、輸入的 HP 讓被動再加能力階段：「開場狀態」收合時也寫出實際從幾階開始
+      const opening = fk('det:ally:0:start').locator('small'), stages = () => p.evaluate(() => { const { atk, spa } = runPlan(S).opening.units[0].stages; return [atk, spa]; });
+      const useAlly = (id, det, grid) => p.evaluate(([id, det, grid]) => {
+        Object.assign(S, { mode: 'gym', leader: 'blue', team: [blankSlot(id), null, null], allies: [{}, {}, {}], det }); if (grid) S.team[0].grid = PAIRS[id].grid.map(c => c.cell); render();
+      }, [id, det, grid]);
+      await useAlly('10368000000', { 'ally:0:start': true });
       await tab('我方隊伍');
-      const note = p.getByText('被動發動後是');
-      assert.equal(await note.count(), 0);
+      assert.equal(await opening.innerText(), '照開場');
       await fk('ally:0:mega').click();
-      assert.deepEqual([await note.allInnerTexts(), await p.evaluate(() => runPlan(S).opening.units[0].stages.atk)], [['被動發動後是 +6'], 6]);
+      assert.deepEqual([await opening.innerText(), (await stages())[0]], ['改了 1 項 · 被動發動後攻擊 +6', 6]);
       await fk('ally:0:atk:set:0').click();
-      assert.deepEqual(await note.allInnerTexts(), ['被動發動後是 +4']);
+      assert.equal(await opening.innerText(), '改了 2 項 · 被動發動後攻擊 +4');
+      await useAlly('10003100000', { 'ally:0:start': true });   // 特殊攻擊的拍組寫特攻
+      await fk('ally:0:mega').click();
+      await fk('ally:0:spa:set:0').click();
+      assert.deepEqual([await opening.innerText(), (await stages())[1]], ['改了 2 項 · 被動發動後特攻 +6', 6]);
+      await useAlly('10111000000', {}, true);
+      const typedHp = fk('ally:0:hp');
+      await typedHp.fill('40');
+      await typedHp.press('Tab');
+      await opening.and(p.getByText('照開場 · 被動發動後攻擊 +6、特攻 +6', { exact: true })).waitFor();
+      assert.deepEqual(await stages(), [6, 6]);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px workflow passed');
