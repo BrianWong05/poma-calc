@@ -295,8 +295,11 @@ const exported=()=>entries.map(({file,lang,cards})=>({file,lang,cards:cards.filt
 }))})).filter(row=>row.cards.length);
 $('save').onclick=()=>download(JSON.stringify(exported(),null,2),'gear-scan.json');
 // The comparison page takes this key when it opens and adds the gear to its lists.
+// It keeps the key while it cannot save that gear: add to it, or the earlier batch would be lost.
 $('send').onclick=()=>{
-  try{localStorage.setItem('gym5-gear-scan-v1',JSON.stringify(exported()));}catch{
+  let waiting;
+  try{waiting=JSON.parse(localStorage.getItem('gym5-gear-scan-v1'));}catch{}
+  try{localStorage.setItem('gym5-gear-scan-v1',JSON.stringify([...(Array.isArray(waiting)?waiting:[]),...exported()]));}catch{
     $('status').textContent='無法寫入瀏覽器，未能送到裝備比較。請改用匯出 JSON。';
     return;
   }
