@@ -182,9 +182,10 @@ const server = http.createServer((req, res) => {
       // Two quick clicks on the picture button open one window. The file name has the local time.
       await q.clock.setFixedTime(new Date('2026-12-29T23:30:00Z'));
       const picture = q.locator('.img-dialog'), viewer = q.locator('[data-fk="view:image"]');
+      // Count the finished pictures instead of waiting a fixed time: a slow machine needs seconds for one.
+      await q.evaluate(() => { const draw = CalcCard.result; window.drawn = 0; CalcCard.result = sum => draw(sum).finally(() => { drawn++; }); });
       await viewer.evaluate(el => { el.click(); el.click(); });
-      await picture.first().waitFor();
-      await q.waitForTimeout(500);
+      await q.waitForFunction(() => drawn === 2);
       assert.equal(await picture.count(), 1);
       assert.equal(await picture.locator('a', { hasText: '下載圖片' }).getAttribute('download'), 'poma-damage-202612300730.png');
       // Going back to my own calculation closes the window with someone else's picture.
@@ -196,11 +197,11 @@ const server = http.createServer((req, res) => {
       await banner.waitFor();
       await q.evaluate(() => {
         const draw = CalcCard.result;
-        CalcCard.result = async sum => { CalcCard.result = draw; history.back(); await new Promise(done => setTimeout(done, 300)); return draw(sum); };
+        CalcCard.result = async sum => { CalcCard.result = draw; history.back(); await new Promise(done => addEventListener('hashchange', done, { once: true })); return draw(sum); };
       });
       await viewer.click();
-      await banner.waitFor({ state: 'detached' });
-      await q.waitForTimeout(1000);
+      await q.waitForFunction(() => drawn === 3);
+      assert.equal(await banner.count(), 0);
       assert.equal(await picture.count(), 0);
 
       // A number still being typed belongs to my own calculation, not to the one the link opens.
