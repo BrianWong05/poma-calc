@@ -294,7 +294,7 @@ const { pathToFileURL } = require('node:url');
       await compared(1);
       // 隊伍、場上、增強、條件、要比的招式改了都要重算
       for (const change of [() => { D.slot = 1; }, () => { D.slot = 0; }, () => { D.field = { weather: 'rain' }; }, () => { D.field = {}; }, () => { D.boosts.move = { up: 3 }; }, () => { D.boosts.move = {}; },
-        () => { D.over.calc[0].level = 149; }, () => { D.over.calc[0].level = 150; }, () => { D.gear.bracelet.reverse(); }, () => { D.gear.bracelet.reverse(); }]) {
+        () => { D.move = 'm902'; }, () => { D.move = ''; }, () => { D.over.calc[0].level = 149; }, () => { D.over.calc[0].level = 150; }, () => { D.gear.bracelet.reverse(); }, () => { D.gear.bracelet.reverse(); }]) {
         await p.evaluate(`(${change})(); render(); render();`);
         await compared(1);
       }

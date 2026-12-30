@@ -250,16 +250,21 @@ function loadGear() {
 let D = loadGear(), saveFailed = false, focusNext = null;
 let unsaved = null;   // 從截圖加入、還沒存好的那一批（送來時的字串）。存好才刪掉送來的那一份，不然重新整理就兩邊都沒有了
 function save() {
-  let moved = false;
+  let sent = null;
   try {
-    moved = unsaved != null && localStorage.getItem(SCAN_KEY) === unsaved;
-    if (moved) localStorage.removeItem(SCAN_KEY);   // 先騰出位置：空間快滿時，兩份一起放不下
+    const now = unsaved == null ? null : localStorage.getItem(SCAN_KEY);
+    if (now?.startsWith(unsaved.slice(0, -1))) {
+      localStorage.setItem(SCAN_KEY, now);   // 先原樣寫一次：什麼都存不進去的話就停在這裡，不會刪了放不回去
+      sent = now;
+      // 先騰出位置：空間快滿時，兩份一起放不下。另一個分頁後來又送來的接在後面，留著
+      if (now === unsaved) localStorage.removeItem(SCAN_KEY); else localStorage.setItem(SCAN_KEY, '[' + now.slice(unsaved.length));
+    }
     localStorage.setItem(GEAR_KEY, JSON.stringify(D));
     saveFailed = false;
     unsaved = null;
   } catch (e) {
     saveFailed = true;
-    if (moved) try { localStorage.setItem(SCAN_KEY, unsaved); } catch {}
+    if (sent) try { localStorage.setItem(SCAN_KEY, sent); } catch {}
   }
 }
 const loadTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))

@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 
-// 模擬存不進去，丟出和真的瀏覽器一樣的錯誤。test-block＝這個 key 存不進去；test-room＝localStorage 全部最多幾個字
+// 模擬存不進去，丟出和真的瀏覽器一樣的錯誤。test-block＝這個 key 存不進去（* 是全部）；test-room＝localStorage 全部最多幾個字
 const limit = () => {
   const real = Storage.prototype.setItem;
   Storage.prototype.setItem = function (key, value) {
@@ -12,7 +12,7 @@ const limit = () => {
       const room = sessionStorage.getItem('test-room');
       let used = key.length + String(value).length;
       for (let i = 0; i < this.length; i++) if (this.key(i) !== key) used += this.key(i).length + this.getItem(this.key(i)).length;
-      if (sessionStorage.getItem('test-block') === key || room != null && used > Number(room)) throw new DOMException('full', 'QuotaExceededError');
+      if ([key, '*'].includes(sessionStorage.getItem('test-block')) || room != null && used > Number(room)) throw new DOMException('full', 'QuotaExceededError');
     }
     return real.call(this, key, value);
   };
@@ -40,6 +40,11 @@ const cases = {
       assert.deepEqual([await held(), await stored(), await sent()], [[40, 75], [40], batch(75)]);
       assert.match(await warning.innerText(), /從截圖加入的裝備還留著，重新整理會再加一次/);
     }
+    // 什麼都存不進去：刪了會放不回去，所以不能先刪
+    await block(p, '*');
+    await p.reload();
+    assert.deepEqual([await held(), await sent()], [[40, 75], batch(75)]);
+    await block(p, 'gym5-gear-v1');
     // 同一頁上改別的，還是存不進去也一樣
     await p.evaluate(() => { D.gear.bracelet[0].atk = 45; edit(); });
     assert.deepEqual([await stored(), await sent()], [[40], batch(75)]);
@@ -92,6 +97,22 @@ const cases = {
     });
     await p.waitForFunction(() => D.gear.bracelet.length === 2);
     assert.deepEqual([await held(), await stored(), await sent()], [[45, 55], [45, 55], null]);
+
+    // 還沒存好的時候，另一個分頁又送來一批（接在後面）：先存好這一頁的，後來那一批留著，兩批都只加一次
+    const both = JSON.stringify([...JSON.parse(batch(65)), ...JSON.parse(batch(70))]);
+    await p.evaluate(scan => localStorage.setItem(SCAN_KEY, scan), batch(65));
+    await block(p, 'gym5-gear-v1');
+    await p.reload();
+    await other.evaluate(scan => localStorage.setItem('gym5-gear-scan-v1', scan), both);
+    await p.evaluate(() => edit());
+    assert.deepEqual([await stored(), await sent()], [[45, 55], both]);   // 還是存不進去：兩批都放回去
+    await block(p, null);
+    await p.evaluate(() => edit());
+    assert.deepEqual([await stored(), await sent()], [[45, 55, 65], batch(70)]);
+    for (let n = 0; n < 2; n++) {
+      await p.reload();
+      assert.deepEqual([await held(), await stored(), await sent()], [[45, 55, 65, 70], [45, 55, 65, 70], null]);
+    }
     await other.close();
   },
 
@@ -164,11 +185,17 @@ const cases = {
     await send(80);
     await p.waitForURL(/gear\.html/);
     assert.deepEqual(await p.evaluate(() => D.gear.bracelet.map(g => g.atk)), [75, 80]);
-    await go('gear-scan');
-    await p.waitForFunction(() => bank);
-    await send(45);
-    await p.waitForURL(/gear\.html/);
-    assert.deepEqual(await p.evaluate(() => D.gear.bracelet.map(g => g.atk)), [75, 80, 45]);
+    // 沒有在等的，或留下來的壞掉了：照樣送得過去
+    const want = [75, 80];
+    for (const [value, left] of [[45, null], [50, '{oops'], [55, '{"a":1}'], [60, 'null']]) {
+      await go('gear-scan');
+      await p.waitForFunction(() => bank);
+      if (left) await p.evaluate(left => localStorage.setItem('gym5-gear-scan-v1', left), left);
+      await send(value);
+      await p.waitForURL(/gear\.html/);
+      want.push(value);
+      assert.deepEqual(await p.evaluate(() => [D.gear.bracelet.map(g => g.atk), localStorage.getItem(SCAN_KEY)]), [want, null]);
+    }
   },
 };
 
