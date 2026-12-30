@@ -457,6 +457,36 @@ test('the knockout chance follows the rolls, the crit rate and the hit rate', ()
   }
 });
 
+test('measuring the chance can stop between trials and ends on the same result', () => {
+  const rerun = plan([punch, punch], { foes: alone(2) }), work = () => O.measuring('chance', rerun(), rerun, 30);
+  let trials = 0;
+  const steps = work();
+  let step = steps.next();
+  for (; !step.done; step = steps.next()) trials++;
+  assert.equal(trials, 30);
+  assert.deepEqual(step.value, measure('chance', rerun, 30));
+  // Two searches taking turns do not disturb each other
+  const a = work(), b = work();
+  let left, right;
+  do { left = a.next(); right = b.next(); } while (!left.done);
+  assert.deepEqual([left.value, right.value], [step.value, step.value]);
+  // The other goals take one run: nothing to interrupt
+  for (const goal of ['dealt', 'raw', 'fewest', 'move:1:m223']) assert.equal(O.measuring(goal, rerun(), rerun).next().done, true);
+});
+
+test('a search pauses after 16 ms of work and stops when told to', async t => {
+  let clock = 0;
+  t.mock.method(performance, 'now', () => clock);
+  const done = [];
+  function* work() { for (let i = 1; i <= 10; i++) { clock += 5; done.push(i); yield; } return 'found'; }
+  const pauses = [];
+  assert.deepEqual(await O.inSlices(work(), async () => { pauses.push(done.length); clock += 100; return true; }), { done: true, value: 'found' });
+  assert.deepEqual(pauses, [4, 8]);   // the time spent waiting is not work
+  done.length = 0;
+  assert.deepEqual(await O.inSlices(work(), async () => done.length < 8), { done: false });
+  assert.equal(done.length, 8);
+});
+
 test('a plan whose sync move is not ready yet does not count as a knockout', () => {
   const sync = plan([{ slot: 1, key: 'sync', target: 'center' }], { foes: alone(.01) });
   assert.equal(sync().steps[0].unusable, true);

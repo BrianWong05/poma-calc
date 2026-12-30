@@ -949,6 +949,7 @@ button.action-pick:hover { background: var(--color-paper); }
 <script src="data/gym-events.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
+<script src="pair-slot.js" charset="utf-8"></script>
 <script src="calc-insights.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="gear-model.js"></script>
@@ -999,7 +1000,7 @@ const CONFIG_KEYS = ['damageRoll', 'chanceAssume', 'randomAssume', 'randomSeed']
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
-const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: !!PAIRS[id]?.exRole, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
+const { blankSlot, readSlot } = window.PairSlot;   // 拍組的培養：預設值和舊存檔的補法（pair-slot.js）
 const blankFoes = () => Object.fromEntries(POS.map(p => [p, { rebuff: {} }]));
 const RULE_ORDER = ['S', 'N', 'P', 'A', 'E', 'B', 'C', 'D'];   // 特殊規則在選單裡的順序（引擎 RULE_ZH 的代碼）
 const SPARRING_PERIODS = {
@@ -1010,8 +1011,6 @@ const CHALLENGE_RULES = ['P80', 'A80', 'I', 'B80', 'M80', 'Y80', 'F', 'T80'];   
 // 「我的隊伍」在 teams.html 管理，另外存，全部重設不會刪掉：[{ id, name, team: [培養|null ×3] }]。這一頁只讀，用來套用
 const TEAMS_KEY = 'gym5-calc-teams-v1';
 const savedTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team));
-// 套用時補齊欄位、用複本，不和存起來的那一份共用
-const copySlot = t => (t && PAIRS[t.pairId] ? JSON.parse(JSON.stringify({ ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) })) : null);
 
 // 把讀進來的資料補成這一頁要的形狀：不認得的館主換成第一位，不認得的拍組當空位，舊存檔缺的欄位補上
 function readFoes(value) {
@@ -1033,7 +1032,7 @@ function readAlly(a, t, i) {
 function shape(d) {
   d = obj(d);
   const G = gyms.forLeader(d.leader);
-  const team = [0, 1, 2].map(i => { const t = arr(d.team)[i]; return t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null; });
+  const team = [0, 1, 2].map(i => readSlot(arr(d.team)[i]));
   return {
     mode: ['challenge', 'sparring', 'tower'].includes(d.mode) ? d.mode : 'gym',
     sparring: {
@@ -1973,7 +1972,7 @@ function useTeam(team, text, where = 'team') {
 // 套用存起來的一隊（我方的選單，或從隊伍頁按「套用到計算器」過來）；找不到就回傳 false
 function useSaved(id, where) {
   const x = savedTeams().find(t => t.id === id);
-  if (x) useTeam([0, 1, 2].map(i => copySlot(x.team[i])), () => {
+  if (x) useTeam([0, 1, 2].map(i => readSlot(x.team[i])), () => {
     let n = 0;
     try { n = runPlan(S).steps.filter(s => s.repick).length; } catch {}
     return `已套用「${x.name}」。${n ? `有 ${n} 筆行動的招式要重選。` : ''}`;
@@ -3392,7 +3391,7 @@ function optimizer(R) {
   function goalName() {
     return { dealt: '總傷害', raw: '溢出前傷害', fewest: '擊倒全部對手的行動數', chance: '擊倒成功率' }[goal] || `「${aimed.get(goal).name}」的傷害`;
   }
-  const measure = (d, result, trials) => O.measure(goal, result, options => runPlan(d, options), trials);
+  const measure = (d, result, trials) => O.measuring(goal, result, options => runPlan(d, options), trials);   // 用 yield* 取結果
   const goalText = m => goal === 'fewest' ? (m.value == null ? (m.stuck ? '有行動放不出來，不算擊倒' : '沒有打倒全部對手') : `${m.value} 筆行動打倒全部對手`)
     : goalName() + ' ' + (goal === 'chance' ? Math.round(m.value * 100) + '%' : fmt(m.value));
   // 和目前（now）差多少。筆數或成功率一樣時，寫決定先後的傷害差多少
@@ -3409,36 +3408,58 @@ function optimizer(R) {
   const warned = s => s.warn.filter(w => w !== s.lost);
   // 目前沒問題、換了配置才出問題的行動，例如少了倒數加速，拍組招式還不能使出（傷害照樣算進總傷害）
   const broken = result => result.steps.flatMap((s, k) => warned(R.steps[k]).length ? [] : warned(s).map(w => `第 ${k + 1} 筆・${w}`));
+  // 跑一次搜尋。每 16 毫秒停一下，讓畫面更新、按得到「停止搜尋」；按了停止，回傳的 done 是 false。
+  // 換了拍組或目標、整頁重畫過，舊的搜尋就不能再動畫面：回傳 null
+  async function run(work, progress) {
+    const version = revision, current = () => version === revision && output.isConnected;
+    const end = await O.inSlices(work, async () => {
+      status.textContent = progress();
+      // 切到別的分頁時，瀏覽器一秒以上才叫一次計時器，改用不會被拖慢的訊息
+      await new Promise(resolve => {
+        if (!document.hidden) { setTimeout(resolve, 0); return; }
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = resolve;
+        port2.postMessage(null);
+      });
+      return current() && !stopped;
+    });
+    return current() ? end : null;
+  }
   // 搜尋連著中心、不超過能量預算的石盤。先避開會讓行動出問題的
   async function searchGrid(i, slot, pair) {
-    const version = revision, budget = gridBudget(slot), faults = O.gridFaults(slot, pair, budget);
+    const budget = gridBudget(slot), faults = O.gridFaults(slot, pair, budget);
     const planOf = grid => ({ ...S, team: S.team.map((t, k) => k === i ? { ...slot, grid } : t) });
-    const steps = O.bestGrid(slot, pair, budget, keepGrid, goal), confirmed = new Map();
-    let count = 0, last = performance.now(), step = steps.next();
-    while (!step.done) {
-      if (performance.now() - last > 16) {
-        status.textContent = step.value.final ? '正在複算候選石盤…' : '已試算 ' + count + ' 組…';
-        await new Promise(resolve => setTimeout(resolve, 0));
-        if (version !== revision || !output.isConnected) return;
-        if (stopped) { stop.hidden = true; status.textContent = '已停止，還沒有結果。'; return; }
-        last = performance.now();
+    const confirmed = new Map();
+    let count = 0, finals = false;
+    function* find() {
+      const steps = O.bestGrid(slot, pair, budget, keepGrid, goal);
+      let step = steps.next();
+      while (!step.done) {
+        const { grid, trials, final } = step.value;
+        finals = !!final;
+        yield;
+        const d = planOf(grid), result = runPlan(d), m = yield* measure(d, result, trials);
+        if (final) confirmed.set(grid, m);
+        else count++;
+        step = steps.next([-broken(result).length, ...m.rank]);
       }
-      const { grid, trials, final } = step.value, d = planOf(grid), result = runPlan(d);
-      const m = measure(d, result, trials);
-      if (final) confirmed.set(grid, m);
-      else count++;
-      step = steps.next([-broken(result).length, ...m.rank]);
+      const grid = step.value;
+      if (!grid) return null;
+      const d = planOf(grid), result = runPlan(d);
+      return { grid, problems: broken(result), m: confirmed.get(grid) ?? (yield* measure(d, result)), now: yield* measure(S, R) };
     }
+    const end = await run(find(), () => finals ? '正在複算候選石盤…' : '已試算 ' + count + ' 組…');
+    if (!end) return;
     stop.hidden = true;
+    if (!end.done) { status.textContent = '已停止，還沒有結果。'; return; }
     status.textContent = (rolling() && goal !== 'chance' ? '目前用擲骰計算，這是照這一次擲出的結果找的，重擲後不一定最好。' : '') + `先避開會讓招式放不出來的石盤，再比${goalName()}；` + '計量槽、回復、防禦這類格子可能被換掉，要留的先選好，再勾上面的「保留」。只選連得到中心、招式等級足夠的格子，不超過能量預算 ' + budget + ' 點。已試算 ' + count + ' 組。';
-    const grid = step.value, cells = ids => pair.grid.filter(c => ids.includes(c.cell));
+    const cells = ids => pair.grid.filter(c => ids.includes(c.cell));
     const bad = [faults.over && `超出 ${faults.over} 點能量`, faults.apart && `${faults.apart} 格沒有連到中心`, faults.locked && `${faults.locked} 格的招式等級不夠`].filter(Boolean).join('、');
     output.append(h('div', { class: 'opt-best' },
       bad && h('p', { class: 'notice is-warn' }, '目前的石盤在遊戲裡選不出來：' + bad + '。'),
-      grid ? found() : h('p', { class: 'note' }, '目前選的格子沒辦法全部保留。請先取消一些格子，或不要勾選保留。')));
-    function found() {
+      end.value ? found(end.value) : h('p', { class: 'note' }, '目前選的格子沒辦法全部保留。請先取消一些格子，或不要勾選保留。')));
+    function found({ grid, problems, m, now }) {
       const added = cells(grid.filter(c => !slot.grid.includes(c))), removed = cells(slot.grid.filter(c => !grid.includes(c)));
-      const d = planOf(grid), result = runPlan(d), m = confirmed.get(grid) ?? measure(d, result), now = measure(S, R), problems = broken(result);
       if (!m.dealt) return h('p', { class: 'note' }, '目前的行動沒有造成傷害，沒有東西可以比較。');
       // 目前的石盤合規則時，只推薦真的比較好的：成功率少模擬幾次時看起來比較好，仔細算不一定
       if (!added.length && !removed.length || !bad && O.compare(m.rank, now.rank) <= 0) return h('strong', null, keepGrid && slot.grid.length ? '保留目前的格子後，這次搜尋沒有找到更好的組合。' : '找不到更好的石盤，建議保留目前的配置。');
@@ -3457,7 +3478,6 @@ function optimizer(R) {
   }
   async function search(mode) {
     reset();
-    const version = revision;
     buttons[modes.findIndex(([k]) => k === mode)].setAttribute('aria-pressed', 'true');
     const i = Number(picker.value), slot = S.team[i], pair = PAIRS[slot.pairId];
     if (mode === 'best') { stop.hidden = keep.hidden = false; status.textContent = '計算中…'; return searchGrid(i, slot, pair); }
@@ -3473,34 +3493,34 @@ function optimizer(R) {
       : grid ? O.grid(slot, pair, gridBudget(slot)) : mode === 'training' ? O.training(slot, pair) : O.lucky(slot, pair, E.LUCKY);
     // 筆數和成功率不能分攤到每一格、每點能量；用別招代替的行動會影響這兩個，所以要列出來
     const damage = goal !== 'fewest' && goal !== 'chance';
-    const rows = [], now = measure(S, R);
-    let count = 0, skipped = 0, last = performance.now();
-    stop.hidden = false;
-    status.textContent = '計算中…';
-    for (const candidate of candidates) {
-      if (performance.now() - last > 16) {
-        status.textContent = '已試算 ' + count + ' 組…';
-        await new Promise(resolve => setTimeout(resolve, 0));
-        if (version !== revision || !output.isConnected) return;
-        if (stopped) break;
-        last = performance.now();
-      }
-      count++;
-      const d = order ? { ...S, actions: candidate.actions } : { ...S, team: S.team.map((t, k) => k === i ? { ...slot, ...candidate.patch } : t) };
-      const result = runPlan(d);
-      if (order && result.steps.some((s, j) => !s.action.paused && ((warned(s).length && !originalWarned.has(candidate.actions[j])) || !s.opt || ![originalKeys.get(candidate.actions[j]), s.action.key].includes(s.opt.key)))) {
-        skipped++; continue;
-      }
-      rows.push({ ...candidate, m: measure(d, result),
-        warnings: result.steps.flatMap(damage ? warned : s => s.warn) });
-      if ((gear || order) && rows.length > 10) {
-        rows.sort((a, b) => O.compare(b.m.rank, a.m.rank));
-        rows.length = 10;
+    const rows = [];
+    let now, count = 0, skipped = 0;
+    function* tryAll() {
+      now = yield* measure(S, R);
+      for (const candidate of candidates) {
+        yield;
+        const d = order ? { ...S, actions: candidate.actions } : { ...S, team: S.team.map((t, k) => k === i ? { ...slot, ...candidate.patch } : t) };
+        const result = runPlan(d);
+        if (order && result.steps.some((s, j) => !s.action.paused && ((warned(s).length && !originalWarned.has(candidate.actions[j])) || !s.opt || ![originalKeys.get(candidate.actions[j]), s.action.key].includes(s.opt.key)))) {
+          count++; skipped++; continue;
+        }
+        const m = yield* measure(d, result);
+        count++;
+        rows.push({ ...candidate, m, warnings: result.steps.flatMap(damage ? warned : s => s.warn) });
+        if ((gear || order) && rows.length > 10) {
+          rows.sort((a, b) => O.compare(b.m.rank, a.m.rank));
+          rows.length = 10;
+        }
       }
     }
+    stop.hidden = false;
+    status.textContent = '計算中…';
+    const end = await run(tryAll(), () => '已試算 ' + count + ' 組…');
+    if (!end) return;
     stop.hidden = true;
+    if (!end.done && !rows.length) { status.textContent = '已停止，還沒有結果。'; return; }
     rows.sort((a, b) => O.compare(b.m.rank, a.m.rank));
-    const prefix = stopped ? '已停止，僅列部分結果。' : '';
+    const prefix = end.done ? '' : '已停止，僅列部分結果。';
     status.textContent = prefix + description + ' 已試算 ' + count + ' 組。' + (count - skipped > rows.length ? '列出前 10 組。' : '') + (skipped ? '排除新增警告或招式不符的 ' + skipped + ' 組。' : '');
     if (!rows.length) {
       output.append(gear ? h('a', { class: 'lnk', href: 'gear.html' }, '前往裝備比較新增候選裝備') :
@@ -3908,16 +3928,16 @@ function renderTyped() {
 }
 // 存到這台裝置。存檔是另一個分頁的就不動它，先放在這個分頁；一開始的樣子不用留，重新整理就換成那一份
 function store(snap) {
-  if (otherSave()) { keepHere(snap === freshSnap ? null : snap); return; }
+  const kept = snap === freshSnap ? null : snap;
+  if (otherSave()) { keepHere(kept); return; }
   // 存檔被另一個分頁刪掉了（它復原到一開始的樣子）：這一頁還在用的存回去
   if (snap !== savedSnap || seen === undefined || seen != null && readSave() == null) {
+    // 存不進去的也先放在這個分頁。savedSnap 不動：內容沒再變，下次重畫也會再試
+    try { if (kept) localStorage.setItem(KEY, kept); else localStorage.removeItem(KEY); } catch (e) { saveFailed = true; keepHere(kept); return; }
     savedSnap = snap;
-    try {
-      if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap);
-      seen = snap === freshSnap ? null : snap;
-      saveFailed = false;
-    } catch (e) { saveFailed = true; return; }
+    seen = kept;
   }
+  saveFailed = false;
   keepHere(null);
 }
 function keepHere(snap) { try { if (snap) sessionStorage.setItem(ownKey, snap); else sessionStorage.removeItem(ownKey); } catch {} }
@@ -3970,7 +3990,7 @@ function draw(failed) {
     render();
     revealAction(S.actions.length - 1);
   }
-  const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
+  const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器存不進這一頁的計算，重新整理或關掉分頁後可能會不見。');
   const header = [
     top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton : null)),
     workflow(), comparison && comparePanel(R), tabAsk(), shareAsk(), undoNote('top'), undoNote('team'),

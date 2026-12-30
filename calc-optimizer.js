@@ -229,7 +229,8 @@ const CalculatorOptimizer = (() => {
   // The worth of a plan for a goal: 'dealt', 'raw' (before overflow), 'move:slot:key', 'fewest' (moves until every foe
   // is down) or 'chance' (that every foe goes down). R is the plan's normal run; rerun(options) runs it again in another way.
   // `value` is the number to show, null when 'fewest' has none; `rank` orders the plans of one goal, see compare().
-  function measure(goal, R, rerun, trials = TRIALS) {
+  // Yields after each trial, where a search can be interrupted.
+  function* measuring(goal, R, rerun, trials = TRIALS) {
     const [kind, slot, key] = goal.split(':'), dealt = R.total;
     if (kind === 'dealt') {
       const raw = fullDamage(R.steps);
@@ -254,12 +255,30 @@ const CalculatorOptimizer = (() => {
         // see 'fewest'
         if (at >= 0 && !T.steps.slice(0, at + 1).some(s => s.unusable)) wins++;
         all += T.total;
+        yield;
       }
       // Once every trial is won, the damage dealt is the foes' HP for every plan and only `raw` shows the margin
       return { value: wins / trials, dealt: all / trials, raw, rank: [wins, all, raw] };
     }
     const value = kind === 'raw' ? raw : moveDamage(steps, Number(slot), key);
     return { value, dealt, raw, rank: [value, raw] };
+  }
+  // The same in one go.
+  function measure(...args) {
+    const work = measuring(...args);
+    for (;;) { const { done, value } = work.next(); if (done) return value; }
+  }
+
+  // Runs a search, a generator that yields wherever it can be interrupted. After every 16 ms of work it waits for pause(),
+  // which lets the page draw and answers whether to go on. Resolves to { done, value }; done is false when it was told to stop.
+  async function inSlices(work, pause) {
+    for (let last = performance.now(); ;) {
+      const step = work.next();
+      if (step.done) return step;
+      if (performance.now() - last <= 16) continue;
+      if (!await pause()) return { done: false };
+      last = performance.now();
+    }
   }
 
   function* training(slot, pair) {
@@ -386,6 +405,6 @@ const CalculatorOptimizer = (() => {
     return [...new Set(notes)];
   }
 
-  return { compare, measure, clearedAt, gridFaults, grid, heaviest, bestGrid, training, lucky, equipment, gearBonus, orders, issues };
+  return { compare, measuring, measure, inSlices, clearedAt, gridFaults, grid, heaviest, bestGrid, training, lucky, equipment, gearBonus, orders, issues };
 })();
 if (typeof module !== 'undefined') module.exports = CalculatorOptimizer;

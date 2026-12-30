@@ -90,6 +90,7 @@ button.sc[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 
 <script src="engine.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
+<script src="pair-slot.js" charset="utf-8"></script>
 <script src="team-io.js" charset="utf-8"></script>
 <script src="grid-budget.js"></script>
 <script src="redraw-later.js" charset="utf-8"></script>
@@ -129,11 +130,9 @@ const TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gy
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
-// 和 index.html 的 blankSlot 一樣：新拍組的預設培養
-const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: !!PAIRS[id]?.exRole, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
-const full = t => (t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null);
+const { blankSlot, readSlot } = window.PairSlot;   // 拍組的培養：預設值和舊存檔的補法（pair-slot.js）
 const load = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))
-  .map(x => ({ ...x, team: [0, 1, 2].map(i => full(x.team[i])) }));
+  .map(x => ({ ...x, team: [0, 1, 2].map(i => readSlot(x.team[i])) }));
 let teams = load(), saveFailed = false, focusNext = null;
 function save() { try { localStorage.setItem(TEAMS_KEY, JSON.stringify(teams)); saveFailed = false; } catch (e) { saveFailed = true; } }
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -145,7 +144,7 @@ function calcNow() {
   let own = null;
   try { own = JSON.parse(sessionStorage.getItem(CALC_KEY + '-own')); } catch {}
   const c = own || readJSON(CALC_KEY), d = obj(c && Array.isArray(c.team) ? c : readJSON(SIM_KEY));
-  return { team: [0, 1, 2].map(i => full(arr(d.team)[i])), bench: obj(d.bench) };
+  return { team: [0, 1, 2].map(i => readSlot(arr(d.team)[i])), bench: obj(d.bench) };
 }
 
 const pairShort = id => (PAIRS[id] ? PAIRS[id].short || PAIRS[id].name : id);
@@ -208,7 +207,7 @@ function importTeam() {
   try { r = T.parseImport(U.paste, PAIRS); } catch (e) { return fail(e.message); }
   // PoMaTools 的連結沒有裝備加成和額外能力值：計算器裡有這組拍組的設定就照舊
   const now = calcNow(), known = id => now.team.find(t => t && t.pairId === id) || now.bench[id] || {};
-  const team = r.team.map(t => full(t && r.from === 'pomatools' ? { ...known(t.pairId), ...t } : t));
+  const team = r.team.map(t => readSlot(t && r.from === 'pomatools' ? { ...known(t.pairId), ...t } : t));
   if (!team.some(Boolean)) return fail(['沒有可以匯入的拍組。', ...r.notes].join(''));
   const name = r.name || autoName(team), id = newId();
   const got = team.map((t, i) => (t ? `${SLOT_ZH[i]} ${pairShort(t.pairId)}（Lv ${t.level}）` : null)).filter(Boolean).join('、');

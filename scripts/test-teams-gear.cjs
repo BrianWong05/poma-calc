@@ -269,6 +269,35 @@ const { pathToFileURL } = require('node:url');
       await type(fk(`g:${one}:move`), '7');
       await press(fk('add:pin'));
       await gear(() => D.gear.pin.length === 1 && D.gear.bracelet[0].name === '甲' && D.gear.bracelet[0].move === 7);
+      // 只改名稱不用重算；改一個數字只比較一次，立刻更新的結果和之後的重畫用同一份。接下來那一下照樣有作用
+      await p.evaluate(() => {
+        const compare = GM.compare;
+        window.compared = 0;
+        GM.compare = (...args) => { compared++; return compare(...args); };
+      });
+      const compared = async (want) => { assert.equal(await p.evaluate(() => { const n = compared; compared = 0; return n; }), want); };
+      const top = await p.evaluate(() => D.gear.bracelet.find((g) => app.querySelector('.bc .combo dd').textContent === g.name).id);
+      await type(fk(`g:${top}:name`), '最強');
+      await press(fk('det:bd:move'));
+      await p.locator('.bc .bd').first().waitFor();
+      assert.equal(await p.locator('.bc .combo dd').first().innerText(), '最強');
+      await compared(0);
+      await type(fk(`g:${top}:name`), '甲');
+      await press(fk('det:bd:move'));
+      await p.locator('.bc .bd').first().waitFor({ state: 'detached' });
+      await compared(0);
+      await type(fk(`g:${one}:sync`), '3');
+      await press(fk('add:bandana'));
+      await gear(() => D.gear.bandana.length === 1);
+      await compared(2);   // 一次是改數字，一次是新增的那一件
+      await fk(`g:${await p.evaluate(() => D.gear.bandana[0].id)}:del`).click();
+      await compared(1);
+      // 隊伍、場上、增強、條件、要比的招式改了都要重算
+      for (const change of [() => { D.slot = 1; }, () => { D.slot = 0; }, () => { D.field = { weather: 'rain' }; }, () => { D.field = {}; }, () => { D.boosts.move = { up: 3 }; }, () => { D.boosts.move = {}; },
+        () => { D.move = 'm902'; }, () => { D.move = ''; }, () => { D.over.calc[0].level = 149; }, () => { D.over.calc[0].level = 150; }, () => { D.gear.bracelet.reverse(); }, () => { D.gear.bracelet.reverse(); }]) {
+        await p.evaluate(`(${change})(); render(); render();`);
+        await compared(1);
+      }
       // 「復原」只退回提示說的那一件、那一格，剛打的數字留著
       await fk(`g:${two}:del`).click();
       await type(fk(`g:${one}:move`), '9');

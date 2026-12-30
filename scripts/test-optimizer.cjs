@@ -213,11 +213,12 @@ const { pathToFileURL } = require('node:url');
       // 模擬 20 次看起來比較好，照 100 次算沒有比較好：不推薦
       await goal.selectOption('chance');
       await p.evaluate(() => {
-        const O = CalculatorOptimizer, real = window.realMeasure = O.measure;
-        O.measure = (kind, R, rerun, trials) => ({ ...real(kind, R, rerun, 1), rank: [trials ? -R.units[1].slot.grid.length : 0] });
+        const O = CalculatorOptimizer;
+        window.realMeasuring = O.measuring;
+        O.measuring = function* (kind, R, rerun, trials) { return { ...O.measure(kind, R, rerun, 1), rank: [trials ? -R.units[1].slot.grid.length : 0] }; };
       });
       assert.match(await findBest(), /^找不到更好的石盤/);
-      await p.evaluate(() => { CalculatorOptimizer.measure = window.realMeasure; });
+      await p.evaluate(() => { CalculatorOptimizer.measuring = window.realMeasuring; });
       // 那一招不在行動裡了，或對手打不倒：回到實際扣血
       await goal.selectOption('move:1:m6244');
       await p.evaluate(() => { window.kept = S.actions; S.actions = S.actions.filter(a => a.key !== 'm6244'); render(); });
@@ -273,6 +274,58 @@ const { pathToFileURL } = require('node:url');
       });
       await box.getByText('已停止，還沒有結果。').waitFor();
       assert.equal(await box.locator('.opt-best').count(), 0);
+
+      // 行動很多時，模擬 100 次要一段時間：一組還沒算完也停得下來
+      const plan = await p.evaluate(() => pack());
+      await p.evaluate(() => {
+        undoable('top', '', () => swapAll(shape({ ...EXAMPLE, actions: Array.from({ length: 5 }, () => EXAMPLE.actions.map(a => ({ ...a }))).flat() })));
+        optimizerSlot = 1; optimizerGoal = 'chance'; render();
+      });
+      const press = name => p.evaluate(name => [...document.querySelectorAll('.optimizer button')].find(b => b.textContent === name).click(), name);
+      await p.evaluate(() => { const real = M.run; window.battles = 0; M.run = (...args) => { battles++; return real(...args); }; });
+      for (const mode of ['幸運技能', '最佳石盤']) {
+        await p.evaluate(mode => {
+          const button = name => [...document.querySelectorAll('.optimizer button')].find(b => b.textContent === name);
+          battles = 0;
+          button(mode).click();
+          button('停止搜尋').click();
+          // 按下停止時正在算的那一段：16 毫秒，不是整整 100 次
+          window.tried = battles;
+        }, mode);
+        if (mode === '幸運技能') assert.ok(await p.evaluate(() => tried > 0 && tried < 90), String(await p.evaluate(() => tried)));
+        await box.getByText('已停止，還沒有結果。').waitFor();
+        assert.deepEqual([await result.innerText(), await box.getByRole('button', { name: '停止搜尋' }).count()], ['', 0]);
+      }
+      // 切到別的分頁時，瀏覽器會把計時器拖得很慢：不靠它也算得完
+      await p.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+        window.realTimeout = setTimeout;
+        window.setTimeout = () => 0;
+        [...document.querySelectorAll('.optimizer button')].find(b => b.textContent === '培養收益').click();
+      });
+      await box.locator('.opt-row').first().waitFor();
+      await p.evaluate(() => { delete document.hidden; window.setTimeout = realTimeout; });
+      // 算到一半換目標再算一次：只有新的結果，舊的不會再寫進來
+      await press('幸運技能');
+      await box.getByText(/^已試算 \d+ 組…$/).waitFor();
+      await goal.selectOption('raw');
+      await run('培養收益');
+      const latest = await result.innerText(), said = await box.locator('[role=status]').innerText();
+      assert.match(latest, /^目前溢出前傷害/);
+      await p.waitForTimeout(500);
+      assert.deepEqual([await result.innerText(), await box.locator('[role=status]').innerText()], [latest, said]);
+      // 算完一些才停：列出算好的
+      await goal.selectOption('chance');
+      await press('幸運技能');
+      await box.getByText(/^已試算 [2-9] 組…$/).waitFor();
+      await press('停止搜尋');
+      await box.getByText(/^已停止，僅列部分結果。/).waitFor();
+      const partly = Number((await box.locator('[role=status]').innerText()).match(/已試算 (\d+) 組/)[1]);
+      assert.equal(await box.locator('.opt-row').count(), partly);
+      await goal.selectOption('dealt');
+      await p.evaluate(() => { optimizerSlot = 0; });   // 上面換到的那一組
+      await click('↶ 復原');
+      assert.equal(await p.evaluate(() => pack()), plan);
 
       // 有剩能量也有格子可以加時才提示；學院拍組的格子全選了，沒有別的可以加
       await p.evaluate(() => { S.team[0].grid = []; render(); });

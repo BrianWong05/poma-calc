@@ -167,6 +167,7 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 
 <script src="engine.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
+<script src="pair-slot.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="data/gear-labels.js" charset="utf-8"></script>
@@ -214,9 +215,7 @@ const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
-// 和 index.html、teams.html 的 blankSlot 一樣：新拍組的預設培養
-const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: !!PAIRS[id]?.exRole, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
-const full = t => (t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null);
+const { blankSlot, readSlot } = window.PairSlot;   // 拍組的培養：預設值和舊存檔的補法（pair-slot.js）
 function loadGear() {
   const d = obj(readJSON(GEAR_KEY)), g = obj(d.gear);
   const gear = Object.fromEntries(GM.SLOTS.map(s => [s.key, arr(g[s.key]).filter(x => x && x.id != null)
@@ -229,7 +228,7 @@ function loadGear() {
     move: typeof d.move === 'string' ? d.move : '',
     over: Object.fromEntries(Object.entries(obj(d.over)).map(([k, v]) => [k, [0, 1, 2].map(i => {
       const x = arr(v)[i];
-      return x === false ? false : full(x);
+      return x === false ? false : readSlot(x);
     })])),
     conds: GM.oneOfEach(GM.onGear(arr(d.conds), gear)),
     field: (f => ({
@@ -249,16 +248,34 @@ function loadGear() {
   };
 }
 let D = loadGear(), saveFailed = false, focusNext = null;
-function save() { try { localStorage.setItem(GEAR_KEY, JSON.stringify(D)); saveFailed = false; } catch (e) { saveFailed = true; } }
+let unsaved = null;   // 從截圖加入、還沒存好的那一批（送來時的字串）。存好才刪掉送來的那一份，不然重新整理就兩邊都沒有了
+function save() {
+  let sent = null;
+  try {
+    const now = unsaved == null ? null : localStorage.getItem(SCAN_KEY);
+    if (now?.startsWith(unsaved.slice(0, -1))) {
+      localStorage.setItem(SCAN_KEY, now);   // 先原樣寫一次：什麼都存不進去的話就停在這裡，不會刪了放不回去
+      sent = now;
+      // 先騰出位置：空間快滿時，兩份一起放不下。另一個分頁後來又送來的接在後面，留著
+      if (now === unsaved) localStorage.removeItem(SCAN_KEY); else localStorage.setItem(SCAN_KEY, '[' + now.slice(unsaved.length));
+    }
+    localStorage.setItem(GEAR_KEY, JSON.stringify(D));
+    saveFailed = false;
+    unsaved = null;
+  } catch (e) {
+    saveFailed = true;
+    if (sent) try { localStorage.setItem(SCAN_KEY, sent); } catch {}
+  }
+}
 const loadTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))
-  .map(x => ({ ...x, team: [0, 1, 2].map(i => full(x.team[i])) }));
+  .map(x => ({ ...x, team: [0, 1, 2].map(i => readSlot(x.team[i])) }));
 // 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照舊的對戰模擬器（頁面已移除）留下的那一隊。
 // 計算器正在問要留哪一份時，這個分頁的還沒存檔，放在 sessionStorage
 function calcTeam() {
   let own = null;
   try { own = JSON.parse(sessionStorage.getItem(CALC_KEY + '-own')); } catch {}
   const c = own || readJSON(CALC_KEY), d = obj(c && Array.isArray(c.team) ? c : readJSON(SIM_KEY));
-  return [0, 1, 2].map(i => full(arr(d.team)[i]));
+  return [0, 1, 2].map(i => readSlot(arr(d.team)[i]));
 }
 const pairShort = id => (PAIRS[id] ? PAIRS[id].short || PAIRS[id].name : id);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -338,13 +355,13 @@ function addGear(s) {
   focusNext = `g:${id}:name`;
   edit();
 }
-// 截圖辨識頁（gear-scan.html）按「加到裝備比較」送過來的裝備：收進候選清單，送來的那一份就刪掉，重新整理不會再加一次
+// 截圖辨識頁（gear-scan.html）按「加到裝備比較」送過來的裝備：收進候選清單，存好了就刪掉送來的那一份（save），重新整理不會再加一次
 function takeScan() {
   const rows = readJSON(SCAN_KEY);
   if (rows == null) return false;
-  try { localStorage.removeItem(SCAN_KEY); } catch (e) { return false; }
   const got = arr(rows).flatMap(r => arr(obj(r).cards)).map(GM.fromScan).filter(Boolean);
   if (!got.length) return false;
+  unsaved = localStorage.getItem(SCAN_KEY);
   change('scan', 'scan', `已從截圖加入 ${got.length} 件裝備：` + GM.SLOTS.map(s => `${s.zh} ${got.filter(x => x.slot === s.key).length} 件`).join('、') + '。', () => {
     for (const { slot, gear } of got) D.gear[slot].push({ id: newId(), name: freeName(D.gear[slot]), ...gear });
     D.mode = 'full';   // 候選清單在「詳細」那邊
@@ -662,7 +679,7 @@ function render() {
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '裝備比較'),
       siteNav(h, 'gear')),
-    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。') : null,
+    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。' + (unsaved ? '從截圖加入的裝備還留著，重新整理會再加一次。' : '')) : null,
     h('div', { class: 'mode' }, seg('mode', '比較方式', D.mode, [['simple', '簡單'], ['full', '詳細']], v => { D.mode = v; })),
     D.mode === 'simple' ? duelView() : fullView()));
   GridBoard.mount();
@@ -671,6 +688,14 @@ function render() {
     if (el) el.focus({ preventScroll: true });
     if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
   }
+}
+// 要算的東西都和上次一樣就用上次的結果：打完字先更新數字、之後再重畫整頁，不用算兩次。裝備的名稱不影響傷害，不看
+let ranked = { key: '', R: null };
+function ranking(team, slot) {
+  const ctx = { team, slot, moveKey: D.move, gear: D.gear, conds: GM.onGear(D.conds, D.gear), field: D.field, boosts: D.boosts };
+  const key = JSON.stringify(ctx, (k, v) => (k === 'name' ? undefined : v));
+  if (key !== ranked.key) ranked = { R: GM.compare({ ...ctx, pairs: PAIRS, labels: gearLabels }), key };
+  return ranked.R;
 }
 function fullView() {
   const teams = loadTeams();
@@ -682,7 +707,7 @@ function fullView() {
   const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
   if (team[cur]) {
-    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: GM.onGear(D.conds, D.gear), field: D.field, boosts: D.boosts }); } catch (e) { error = e.message; }
+    try { R = ranking(team, cur); } catch (e) { error = e.message; }
   }
   return [
     who(teams, base, team, cur, R),
@@ -698,12 +723,13 @@ function fullView() {
         + '每件下面的差距是跟同部位最強的那件比，另外兩個部位用最強組合裡的那兩件。'),
       h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。'))];
 }
-// 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀
+// 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀。還沒存好的截圖裝備不在存檔裡，從送來的那一份再加一次
+function reload() { D = loadGear(); unsaved = null; takeScan() || render(); }
 window.addEventListener('storage', e => {
-  if (e.key === GEAR_KEY || e.key === null) { D = loadGear(); render(); }
+  if (e.key === GEAR_KEY || e.key === null) reload();
   else if (e.key === TEAMS_KEY || e.key === CALC_KEY) { redrawDue = true; redrawSoon(); }   // 正在用的選單和視窗不能被換掉
 });
-window.addEventListener('pageshow', e => { if (e.persisted) { D = loadGear(); takeScan() || render(); } });
+window.addEventListener('pageshow', e => { if (e.persisted) reload(); });
 takeScan() || render();
 </script>
 </body>
