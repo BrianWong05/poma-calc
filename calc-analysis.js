@@ -94,11 +94,11 @@ const CalcAnalysis = (() => {
       for (const x of list) (byNeed[x.need] ||= []).push(x);
       const needs = Object.entries(byNeed).map(([need, items]) => {
         const damage = damageIfMet(R, step, items, positions, hitOf);
-        return { need, items, damage, change: damage == null ? null : damage / now - 1 };
+        return { need, items, damage, change: damage == null ? null : damage === now ? 0 : damage / now - 1 };   // 現在是 0 的是 Infinity
       }).sort((a, b) => (b.change ?? -Infinity) - (a.change ?? -Infinity));
-      const percent = x => (x > 0 ? '+' : x < 0 ? '−' : '') + dealtPct(Math.abs(x));
+      const percent = x => x === Infinity ? '有傷害' : (x > 0 ? '+' : x < 0 ? '−' : '') + dealtPct(Math.abs(x));
       return foldOut(key + ':inactive:' + positions.join('-'), 'damage-fold', false,
-        [title, h('small', null, list.length + ' 項', needs[0].change > 0 && '・補上最多 ' + percent(needs[0].change))],
+        [title, h('small', null, list.length + ' 項', needs[0].change > 0 && (needs[0].change === Infinity ? '・補上就有傷害' : '・補上最多 ' + percent(needs[0].change)))],
         h('p', { class: 'note' }, '右邊是補上條件後這一筆的傷害變化。能力和增強算 1 階；天氣、屬性抵抗降低等條件本身的加成也算在內。沒有數字的是這一筆改不了，或改了也不會生效的條件。'),
         h('ul', { class: 'inactive' }, needs.map(({ need, items, damage, change }) => h('li', null,
           h('div', { class: 'stat-line' }, '需要：' + need, change != null && h('b', { class: 'num ' + deltaClass(change) }, change ? percent(change) : '不變')),

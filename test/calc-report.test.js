@@ -51,6 +51,11 @@ test('differences in the battle itself and in the lucky skill are listed', () =>
   assert.deepEqual(only({ team }, { team: [null, { ...team[1], lucky: 'ex13010603' }, null] }), [['我方・中央・幸運技能', '—', '擊中要害時威力提升３']]);
 });
 
+test('the additive +50% rule is named, not left blank', () => {
+  for (const mode of [{ leader: 'gym6-fighting', round: 5, rules: ['S'] }, { mode: 'challenge', challenge: { seRule: true } }])
+    assert.deepEqual(planDiff(plan(mode), plan({ ...mode, seMode: 'multiply' })), [{ label: '對戰・效果絕佳', a: '加算', b: '乘算' }]);
+});
+
 test('gear in the differences shows its name, bonuses and tags', () => {
   const wear = gear => ({ team: [null, { ...team[1], gearSet: { pick: { bracelet: gear }, conds: [] } }, null] });
   const [row] = diff({}, wear({ name: '紅手繩', move: 5, tags: ['t1'], skills: ['s1'] })).filter(r => r[2].includes('紅手繩'));

@@ -106,8 +106,8 @@
     const firstMove = slot => result?.units[slot] && M.actionsOf(result.units[slot])[0]?.name;   // 沒有指定招式時用的那一招
     const G = gyms.forLeader(d.leader);
     const battle = d.mode === 'gym' ? { period: G.label, leader: G.leaders.find(l => l.key === d.leader)?.name, round: G.rounds.find(r => r.n === d.round)?.stage,
-      tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: G.ruleName?.(d) ?? `第 ${d.ruleSet + 1} 組`, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode }
-      : d.mode === 'challenge' ? { ...d.challenge, ...(d.challenge.seRule && { seMode: d.seMode }) } : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
+      tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: G.ruleName?.(d) ?? `第 ${d.ruleSet + 1} 組`, rules: d.rules == null ? '依輪次' : d.rules.map(k => E.RULE_ZH[k] || k).join('、') || '無', seMode: d.seMode || 'additive' }
+      : d.mode === 'challenge' ? { ...d.challenge, ...(d.challenge.seRule && { seMode: d.seMode || 'additive' }) } : d.mode === 'tower' ? { type: d.tower.type, floor: d.tower.floor }
       : { stage: M.SPARRING[d.sparring.stage]?.trainer };
     const config = { ...d.config, ...luckCfg(d.config), damageRoll: damageMode(d) };
     if (!rolling(d)) delete config.randomSeed;

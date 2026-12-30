@@ -56,6 +56,18 @@ const { pathToFileURL } = require('node:url');
       await p.evaluate(() => { S.foes.center.confusion = true; render(); });
       assert.equal(await confused.count(), 0);
       await p.evaluate(() => { S.foes.center.confusion = false; S.team[1].grid = []; render(); });
+      // 現在的傷害是 0、補上條件才有傷害的：沒有百分比可以寫
+      await p.evaluate(() => { window.before = pack(); });
+      await p.evaluate(() => {
+        const pair = Object.values(PAIRS).find(x => x.name.startsWith('鬥子（冠軍）'));
+        Object.assign(S, { mode: 'challenge', challenge: { ...S.challenge, weak: 'psychic', def: 9999, spd: 9999 }, field: {} }); S.det['act:1'] = true;
+        S.team[1] = { ...blankSlot(pair.id), level: 1, moveLevel: 1, ex6: false, exRole: false };
+        S.actions = [{ id: 1, slot: 1, key: M.actionsOf(runPlan({ ...S, actions: [] }).units[1]).find(o => o.name === '光刃之精神劍').key, target: 'center' }];
+        render();
+      });
+      assert.equal(await idle.locator('summary').innerText().then(t => t.split('・').at(-1)), '補上就有傷害');
+      assert.match((await idle.locator('li').first().innerText()).replace(/\s+/g, ' '), /^需要：場地變化 有傷害 .* 0 → 1$/);
+      await p.evaluate(() => { putBack(shape(JSON.parse(before))); render(); });
       await toggle('acts:timeline');
       const timeline = p.locator('.timeline');
       await timeline.waitFor();

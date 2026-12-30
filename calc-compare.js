@@ -61,6 +61,7 @@ function comparePanel(R) {
   if (!comparison) return h('button', { type: 'button', class: 'btn', 'data-fk': 'compare',
     title: '保留目前方案 A，複製一份編輯方案 B', onclick: () => {
       focusNext = 'compare:B';
+      S.undo = null;   // 提示的「復原」是方案 A 的，接下來編輯的是 B
       setComparison(snapshot());
     } }, 'A/B 比較');
 
