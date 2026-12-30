@@ -10,6 +10,8 @@ button, select, input { font: inherit; color: inherit; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 
 .page { max-width: 100rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) 0 max(var(--space-sm), env(safe-area-inset-left)); }
+/* components.css 也有這一條；部署後 10 分鐘內瀏覽器可能還用著舊的 components.css，少了它會誤顯示「存不進」的提醒 */
+.notice[hidden] { display: none; }
 /* 分享的詢問和結果：框起來，和灰色的說明分開；出問題用橘色 */
 .notice.is-box { --tone: var(--color-accent); margin-bottom: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--tone); border-radius: var(--radius-row); background: color-mix(in oklab, var(--tone) 10%, var(--color-card)); color: var(--color-ink); }
 .notice.is-box.is-warn { --tone: var(--color-warn); }
