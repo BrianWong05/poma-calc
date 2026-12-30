@@ -51,6 +51,29 @@ test('differences in the battle itself and in the lucky skill are listed', () =>
   assert.deepEqual(only({ team }, { team: [null, { ...team[1], lucky: 'ex13010603' }, null] }), [['我方・中央・幸運技能', '—', '擊中要害時威力提升３']]);
 });
 
+test('the additive +50% rule is named, not left blank', () => {
+  for (const mode of [{ leader: 'gym6-fighting', round: 5, rules: ['S'] }, { mode: 'challenge', challenge: { seRule: true } }])
+    assert.deepEqual(planDiff(plan(mode), plan({ ...mode, seMode: 'multiply' })), [{ label: '對戰・效果絕佳', a: '加算', b: '乘算' }]);
+  // 只有一邊有這條規則：預設的加算不多列一項，選過乘算才列
+  const rows = seMode => planDiff(plan({ mode: 'challenge' }), plan({ mode: 'challenge', challenge: { seRule: true }, seMode })).map(r => [r.label, r.a, r.b]);
+  const rule = ['對戰・' + E.RULE_ZH.S, '否', '是'];
+  assert.deepEqual(rows(), [rule]);
+  assert.deepEqual(rows('multiply'), [rule, ['對戰・效果絕佳', '—', '乘算']]);
+});
+
+test('opponent settings that have no effect in this battle are not differences', () => {
+  // 小剛的防禦不會下降，激鬥訓練 N 的對手不會陷入異常／妨害；其他設定照列
+  const foes = { center: { def: -3, spd: -3 } }, spd = ['對手・中央・特防', '—', '-3'];
+  assert.deepEqual(diff({}, { foes }), [spd]);
+  assert.deepEqual(diff({}, { foes: { center: { def: 3 } } }), [['對手・中央・防禦', '—', '3']]);
+  assert.deepEqual(diff({}, { actions: [{ ...hit, foes: { center: { def: -3 } } }] }), [['行動・第 1 筆・對手・中央・防禦', '—', '-3']]);   // 這一筆是指定成 0
+  assert.deepEqual(diff({ leader: 'gym6-fighting' }, { leader: 'gym6-fighting', foes }), [['對手・中央・防禦', '—', '-3'], spd]);
+  const status = { center: { ailment: 'burn', flinch: true, restrained: true } }, n = foes => ({ mode: 'sparring', sparring: { stage: 'n', foes } });
+  assert.deepEqual(diff(n(), n(status)), [['對手・中央・禁止替換', '—', '是']]);
+  assert.deepEqual(diff(n(), { ...n(), actions: [{ ...hit, foes: status }] }), [['行動・第 1 筆・對手・中央・禁止替換', '—', '是']]);
+  assert.deepEqual(diff({}, { actions: [{ ...hit, foes: status }] }).map(r => r[0].split('・').at(-1)), ['異常狀態', '畏縮', '禁止替換']);
+});
+
 test('gear in the differences shows its name, bonuses and tags', () => {
   const wear = gear => ({ team: [null, { ...team[1], gearSet: { pick: { bracelet: gear }, conds: [] } }, null] });
   const [row] = diff({}, wear({ name: '紅手繩', move: 5, tags: ['t1'], skills: ['s1'] })).filter(r => r[2].includes('紅手繩'));

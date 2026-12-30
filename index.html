@@ -222,6 +222,7 @@ function draw(failed) {
     // 窄卡片的收合、複製、刪除在「⋯」裡：看不到的按鈕改把焦點放回「⋯」
     let el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
     if (el && !el.getClientRects().length) el = app.querySelector(`[data-fk="${CSS.escape(fk.replace(/:(fold|copy|del)$/, ':more'))}"]`) || el;
+    if (el?.disabled) { el = el.parentElement; el.tabIndex = -1; }   // 加到上限、移到最前面之後按鈕停用了：焦點留在那一組按鈕，不跑回頁首
     if (el) el.focus({ preventScroll: true });
     if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
   }

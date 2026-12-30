@@ -270,10 +270,11 @@ const ActionState = (() => {
     ] };
   }
 
-  function foeCounts(foe = {}) {
+  // immune：這一關的對手不會陷入異常／妨害，之前勾的沒有作用，也沒有地方可以取消
+  function foeCounts(foe = {}, immune) {
     const counts = { status: 0, defense: 0, break: Object.keys(foe.rebuff || {}).length };
     for (const key of Object.keys(foe)) {
-      if (key === 'rebuff') continue;
+      if (key === 'rebuff' || immune && (key === 'ailment' || E.INTERFERENCE.includes(key))) continue;
       if (key in stageLabels) counts.defense++;
       else if (key in BREAKS) counts.break++;
       else counts.status++;
@@ -283,7 +284,7 @@ const ActionState = (() => {
   function actionFoes(R, s, idx) {
     const shown = POS.filter(p => s.beforeFoes[p]);
     if (!shown.length) return null;
-    const counts = shown.map(p => foeCounts(s.action.foes?.[p]));
+    const counts = shown.map(p => foeCounts(s.action.foes?.[p], R.base.rules.includes('I')));
     const total = group => counts.reduce((n, c) => n + c[group], 0);
     const changed = total('status') + total('defense') + total('break');
     const key = `act:${s.action.id}:foes`, tab = key + ':group', filter = key + ':filter:';

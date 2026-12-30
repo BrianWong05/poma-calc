@@ -62,6 +62,12 @@ test('an old save with a used half-HP passive turns off only the pair that spend
   assert.deepEqual(read(''), { halfHpUsed: true });   // 空位
 });
 
+test('in a new save the same tick is only a leftover of a cleared grid cell, and stays as it is', () => {
+  const allies = [{ halfHpUsed: true }], d = shape({ ...shape({ team: [{ pairId: '10242400000' }] }), allies });
+  assert.deepEqual(d.allies[0], allies[0]);
+  assert.deepEqual(shape(JSON.parse(packOf(d))).allies[0], allies[0]);
+});
+
 test('action ids do not make two calculations different, other changes do', () => {
   const d = shape({ actions: [{ id: 1, slot: 0, key: 'sync' }] }), at = a => ({ ...d, actions: [{ ...d.actions[0], ...a }] });
   assert.equal(noIds(at({ id: 9 })), noIds(d));

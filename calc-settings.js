@@ -99,14 +99,15 @@ function foeCard(R, p) {
     if (Number.isFinite(f.maxHp)) body.push(hpField(`foe:${p}:hp`, POS_ZH[p], '開場時的 HP %', o.hpPct ?? 100,
       v => { o.hpPct = Math.round(v * 10) / 10; }, 1));
     const quick = new Set([...defs, ...dropStats]);
+    const own = key => (o[key] < foeStatRange(f, key)[0] ? null : o[key]);   // 換成不會降防禦的對手（小剛）之後，留著的負數不算
     for (const key of quick) {
       const label = stageLabels[key];
       const [min] = foeStatRange(f, key);
       const hint = min === 0 ? '不會下降' : dropStats.includes(key) ? '降低時增傷' : null;
-      const value = Math.max(min, o[key] ?? b[key]);   // 換成不會降防禦的對手（小剛）之後，留著的負數不算
+      const value = own(key) ?? b[key];
       const title = h('span', { class: 'type-label stage-label' }, stageIcon(key, value),
         h('span', null, label, h('span', { class: 'stage-suffix' }, '階段')));
-      body.push(ovRow(title, o[key] != null, sgn(b[key]),
+      body.push(ovRow(title, own(key) != null, sgn(b[key]),
         stageControl(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}階段`, value, min, v => ovSet(o, key, v, b[key])), hint));
     }
     // 換隊後仍保留已改過的抵抗，讓使用者能調回開場值。
@@ -135,13 +136,13 @@ function foeCard(R, p) {
     if (common.length) body.push(h('div', { class: 'foe-conditions' }, common));
 
     const stats = Object.entries(stageLabels).filter(([key]) => !quick.has(key));
-    const edits = stats.filter(([key]) => o[key] != null).map(([key, label]) => label + ' ' + sgn(o[key]));
+    const edits = stats.filter(([key]) => own(key) != null).map(([key, label]) => label + ' ' + sgn(own(key)));
     const changed = edits.length + [...(immune ? [] : E.INTERFERENCE), ...M.STATES].filter(k => o[k] != null).length;
     const summary = changed ? `改了 ${changed} 項` + (edits.length ? ' · ' + edits.join('、') : '') : '照開場';
     body.push(more(`foe:${p}:start`, '進階設定・狀態與能力', summary, () => {
       const abilities = h('div', { class: 'foe-fields', role: 'group', 'aria-label': `${POS_ZH[p]}・其他能力階段` }, stats.map(([key, label]) => {
-        const value = o[key] ?? b[key];
-        return statField([label, o[key] != null ? h('small', null, changedDot(true), `開場是 ${sgn(b[key])}`) : null], stageIcon(key, value),
+        const value = own(key) ?? b[key];
+        return statField([label, own(key) != null ? h('small', null, changedDot(true), `開場是 ${sgn(b[key])}`) : null], stageIcon(key, value),
           sel(`foe:${p}:${key}`, `對手${POS_ZH[p]}・${label}`, value, stageOptions(...foeStatRange(f, key)), v => ovSet(o, key, Number(v), b[key])));
       }));
       const conditions = [];
@@ -319,7 +320,10 @@ function allyCard(R, i) {
   // 拍組招式後才太晶化、超級進化的拍組（開場還沒變）：可以手動當作已經太晶化、超級進化
   const canTera = b.canTera && !b.tera, canMega = b.canMega && !b.mega, foeForm = b.foeForm;
   const changed = keys.filter(([k]) => o[k] != null).length + (o.tera ? 1 : 0) + (o.mega ? 1 : 0) + (o.form ? 1 : 0);
-  if (keys.length || canTera || canMega || foeForm) body.push(more(`ally:${i}:start`, '開場狀態', changed ? `改了 ${changed} 項` : '照開場', () => [
+  // 開場就超級進化、輸入的 HP 都可能讓被動再加階段：寫出實際從幾階開始，收合時也看得到
+  const start = R.opening.units[i], after = keys.filter(([k]) => start.stages[k] !== (o[k] ?? b[k]));
+  const summary = (changed ? `改了 ${changed} 項` : '照開場') + (after.length ? ' · 被動發動後' + after.map(([k, label]) => label.slice(0, 2) + ' ' + sgn(start.stages[k])).join('、') : '');
+  if (keys.length || canTera || canMega || foeForm) body.push(more(`ally:${i}:start`, '開場狀態', summary, () => [
     ...keys.map(([k, label]) => {
       const value = o[k] ?? b[k];
       const title = h('span', { class: 'type-label stage-label' }, statusIcon(`${k}-${value < 0 ? 'lower' : 'raise'}`), label);

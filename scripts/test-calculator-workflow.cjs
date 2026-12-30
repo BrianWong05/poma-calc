@@ -1431,6 +1431,70 @@ const { pathToFileURL } = require('node:url');
         const box = app.querySelector('[data-fk="ally:0:halfHpUsed"]').closest('label'), body = box.parentElement;
         return [box.offsetHeight > 44, box.scrollHeight <= box.offsetHeight, body.scrollWidth <= body.clientWidth, box.control.offsetWidth];   // 一行高 44
       }), [true, true, true, 18]);
+      // 開始 A/B 比較後，上一個方案的「復原」提示收掉：那一顆只管方案 A
+      await p.evaluate(() => { S.actions = [{ id: 1, slot: 0, key: '' }]; undoable('acts', '測試', () => { S.actions = []; }); });
+      assert.equal(await fk('undo').count(), 1);
+      await click('A/B 比較');
+      assert.equal(await fk('undo').count(), 0);
+      await p.evaluate(() => setComparison(null));
+      // 用鍵盤加到上限、移到最前或最後之後，按鈕停用了：焦點留在那一組按鈕，不會跑回頁首
+      const nextTab = async () => { await p.keyboard.press('Tab'); return p.evaluate(() => document.activeElement.dataset.fk); };
+      await p.evaluate(() => { S.field.syncBuff = 19; S.actions = [1, 2, 3].map(id => ({ id, slot: 0, key: '' })); render(); });
+      await tab('我方隊伍');
+      await fk('field:syncBuff:+').focus();
+      for (let i = 0; i < 3; i++) await p.keyboard.press('Enter');   // 按住不放也不會變成減少
+      assert.deepEqual([await p.evaluate(() => [S.field.syncBuff, document.activeElement.getAttribute('aria-label')]), await nextTab()], [[20, '我方氣魄'], 'field:syncBuff:-']);
+      await tab('行動計算');
+      for (const [key, order] of [['act:2:up', [2, 1, 3]], ['act:1:down', [2, 3, 1]]]) {
+        await fk(key).focus();
+        await p.keyboard.press('Enter');
+        assert.deepEqual(await p.evaluate(() => [S.actions.map(a => a.id), document.activeElement.className]), [order, 'tools']);
+      }
+      // 小剛的防禦不會下降：在傷害挑戰調的負數不算改過，也不寫成 -3；換回去還在
+      await p.evaluate(() => { Object.assign(S, { mode: 'gym', leader: 'brock', foes: blankFoes(), open: { foe: 'center', ally: 0 }, det: { 'foe:center:start': true } }); S.foes.center.def = -3; render(); });
+      await tab('對手設定');
+      const foldHead = fk('det:foe:center:start'), def = fk('foe:center:def');
+      for (const pairId of ['10365000000', '10250800000']) {   // 特殊和物理攻擊的拍組：防禦在「進階設定」裡、或在外面
+        await p.evaluate(pairId => { S.team = [blankSlot(pairId), null, null]; render(); }, pairId);
+        assert.match(await foldHead.innerText(), /照開場$/);
+        assert.equal(await p.locator('.foe-start .changed-dot').count(), 0, pairId);
+      }
+      await p.evaluate(() => { S.mode = 'challenge'; S.team = [blankSlot('10365000000'), null, null]; render(); });
+      assert.match(await foldHead.innerText(), /防禦 -3$/);
+      assert.equal(await def.inputValue(), '-3');
+      // 對手不會陷入異常／妨害的關卡：之前勾的畏縮、灼傷沒有作用，不算在「已改」裡；禁止替換有作用，照算
+      await p.evaluate(() => { S.sparring.stage = 'n'; S.actions = [{ id: 1, slot: 0, key: '', foes: { center: { flinch: true, ailment: 'burn' } } }]; S.det = { 'act:1:foes': true }; render(); });
+      await tab('行動計算');
+      const foeStates = fk('det:act:1:foes');
+      assert.match(await foeStates.innerText(), /已改 2 項/);
+      await p.evaluate(() => { S.mode = 'sparring'; render(); });
+      assert.doesNotMatch(await foeStates.innerText(), /已改/);
+      assert.equal(await fk('act:1:foes:group:status').innerText(), '狀態');
+      await p.evaluate(() => { S.actions[0].foes.center.restrained = true; render(); });
+      assert.match(await foeStates.innerText(), /已改 1 項/);
+      // 開場就超級進化、輸入的 HP 讓被動再加能力階段：「開場狀態」收合時也寫出實際從幾階開始
+      const opening = fk('det:ally:0:start').locator('small'), stages = () => p.evaluate(() => { const { atk, spa } = runPlan(S).opening.units[0].stages; return [atk, spa]; });
+      const useAlly = (id, det, grid) => p.evaluate(([id, det, grid]) => {
+        Object.assign(S, { mode: 'gym', leader: 'blue', team: [blankSlot(id), null, null], allies: [{}, {}, {}], det }); if (grid) S.team[0].grid = PAIRS[id].grid.map(c => c.cell); render();
+      }, [id, det, grid]);
+      await useAlly('10368000000', { 'ally:0:start': true });
+      await tab('我方隊伍');
+      assert.equal(await opening.innerText(), '照開場');
+      await fk('ally:0:mega').click();
+      assert.deepEqual([await opening.innerText(), (await stages())[0]], ['改了 1 項 · 被動發動後攻擊 +6', 6]);
+      await fk('ally:0:atk:set:0').click();
+      assert.equal(await opening.innerText(), '改了 2 項 · 被動發動後攻擊 +4');
+      await useAlly('10003100000', { 'ally:0:start': true });   // 特殊攻擊的拍組寫特攻
+      await fk('ally:0:mega').click();
+      await fk('ally:0:spa:set:0').click();
+      assert.deepEqual([await opening.innerText(), (await stages())[1]], ['改了 2 項 · 被動發動後特攻 +6', 6]);
+      await useAlly('10111000000', {}, true);
+      const typedHp = fk('ally:0:hp');
+      await typedHp.fill('40');
+      await typedHp.press('Tab');
+      await opening.and(p.getByText('照開場 · 被動發動後攻擊 +6、特攻 +6', { exact: true })).waitFor();
+      assert.deepEqual(await stages(), [6, 6]);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
       assert.deepEqual(errors, []);
       await p.context().close();
       console.log(width + 'px workflow passed');
