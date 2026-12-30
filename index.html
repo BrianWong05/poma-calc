@@ -9,10 +9,12 @@
 <!-- 字型不擋第一個畫面：先用裝置的黑體，下載完再換 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
 <script>
-// 記下載入失敗的檔案，開頁前（最下面）再看。人像少了照樣能用，擴充功能放進來的（別的網站的）也不算
+// 記下載入失敗、或載到了但跑不起來的檔案（例如公共 Wi-Fi 換成了登入頁），開頁前（最下面）再看。人像少了照樣能用，擴充功能放進來的（別的網站的）也不算
 let lostFile = '';
 addEventListener('error', e => {
-  const src = e.target.localName === 'script' && e.target.getAttribute('src');
+  // 跑不起來的只看正在執行的那個檔案：別的程式可以幫自己取一樣的檔名，載入中按了按鍵也可能出錯
+  const el = e.target.localName === 'script' ? e.target : document.currentScript?.src === e.filename ? document.currentScript : null;
+  const src = el?.getAttribute('src');
   if (src && !/^\/\/|:|portraits/.test(src)) lostFile = src;
 }, true);
 </script>

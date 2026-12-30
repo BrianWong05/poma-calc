@@ -383,7 +383,7 @@ If a passive needs a condition or trigger that is not in this list, do NOT inven
 ```js
 {
   cell: 1025080020, name: '<lsd ability_name, template filled>', energy: 10, orbs: 120,
-  x: -1, y: 1, z: 0,                // AbilityPanel x/y/z (cube coordinates, x+y+z = 0, centre 0,0,0 is the Pokémon). index.html draws the board from them:
+  x: -1, y: 1, z: 0,                // AbilityPanel x/y/z (cube coordinates, x+y+z = 0, centre 0,0,0 is the Pokémon). grid-board.js draws the board from them:
                                     // x = column (negative = left), row inside a column = z + x/2 (larger = lower), flat-top hexagons
   moveLevel: 3,                     // required sync move level (AbilityReleaseCondition types 6/7), omit if none
   kind: 'stat' | 'power' | 'passive' | 'learn' | 'other',

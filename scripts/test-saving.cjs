@@ -23,6 +23,42 @@ const used = p => p.evaluate(() => Object.entries(localStorage).reduce((n, [k, v
 const card = value => ({ slot: '手繩', tags: [], skills: [], stats: [{ type: '攻擊', value }] });
 const batch = (...values) => JSON.stringify([{ file: 'a.png', lang: 'zh-TW', cards: values.map(card) }]);
 
+// 一次少一個檔案打開這一頁。works：正常時看得到的字；broken：跑不起來的（丟出錯誤）；login：在網站上，載到的不是程式（例如公共 Wi-Fi 換成了登入頁）
+async function lostScripts({ p, go }, page, works, broken, login) {
+  await go('index');
+  await p.evaluate(() => {
+    S.round = 3; render();
+    localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 't', name: '測試隊', team: S.team }]));
+    localStorage.setItem('gym5-gear-v1', JSON.stringify({ gear: { bracelet: [{ id: 'own', name: '原有', atk: 40, spa: 0, move: 0, sync: 0 }] }, src: 't', mode: 'full' }));
+  });
+  const saved = q => q.evaluate(() => Object.fromEntries(['gym5-calc-v1', 'gym5-calc-teams-v1', 'gym5-gear-v1', 'gym5-gear-scan-v1'].map(key => [key, localStorage.getItem(key)])));
+  const save = await saved(p);
+  await go(page);
+  const files = await p.evaluate(() => [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map(el => el.getAttribute('src') || el.getAttribute('href')).filter(file => !/^https:/.test(file)));
+  assert.ok(files.length > 15);
+  // 最後放進去的是擴充功能的程式：出錯，檔名又取得和我們的一樣
+  const open = async (file, answer) => {
+    const q = await p.context().newPage();
+    await q.route('**/' + file, answer);
+    await q.addInitScript(() => { new MutationObserver((_, seen) => { if (document.body) { seen.disconnect(); for (const src of ['https://extension.test/x.js', '//extension.test/x.js']) document.body.append(Object.assign(document.createElement('script'), { src })); document.body.append(Object.assign(document.createElement('script'), { textContent: 'throw 1\n//# sourceURL=inject.js' })); } }).observe(document, { childList: true, subtree: true }); });
+    await q.goto(p.url());
+    const text = await q.locator('#app').innerText();
+    if (/portraits|css/.test(file)) assert.match(text, works, file);
+    else assert.match(text, file === 'data/pairs-all.js' ? /拍組資料載入失敗.*都還在/ : /網頁載入失敗.*都還在/, file);
+    assert.doesNotMatch(text, /存不進這一頁的計算/, file);
+    assert.deepEqual(await saved(q), save, file);
+    await q.close();
+  };
+  const check = async () => { for (let file; (file = files.pop());) await open(file, route => route.abort()); };
+  await Promise.all([check(), check(), check()]);
+  for (const file of broken) await open(file, route => route.fulfill({ contentType: 'text/javascript', body: 'throw 1' }));
+  await p.context().route('http://poma.test/**', route => route.fulfill({ path: '.' + new URL(route.request().url()).pathname }));
+  await p.goto(`http://poma.test/${page}.html`);
+  save['gym5-gear-scan-v1'] = batch(75);   // 裝備頁還沒收下的截圖裝備也要留著
+  await p.evaluate(save => Object.entries(save).forEach(entry => localStorage.setItem(...entry)), save);
+  await Promise.all(login.map(file => open(file, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>login</title>' }))));
+}
+
 const cases = {
   // 原樣寫回暫存還行，但正式存檔、刪除後放回暫存都失敗。
   async 'scan recovery after consecutive failures'({ p, go }) {
@@ -248,29 +284,29 @@ const cases = {
     }
   },
 
-  // 計算頁分成很多檔案，少了任何一個（或載到了但跑不起來）都要停在說明那一頁，不能動到存檔。人像、擴充功能放進來的檔案少了照樣能用
-  async 'a script that does not load'({ p, go }) {
-    await go('index');
-    await p.evaluate(() => { S.round = 3; render(); });
-    const save = await p.evaluate(() => localStorage.getItem(KEY));
-    const files = await p.evaluate(() => [...document.querySelectorAll('script[src]')].map(s => s.getAttribute('src')));
-    assert.ok(files.length > 30);
-    const open = async (file, answer) => {
-      const q = await p.context().newPage();
-      await q.route('**/' + file, answer);
-      await q.addInitScript(() => { new MutationObserver((_, seen) => { if (document.body) { seen.disconnect(); for (const src of ['https://extension.test/x.js', '//extension.test/x.js']) document.body.append(Object.assign(document.createElement('script'), { src })); } }).observe(document, { childList: true, subtree: true }); });
-      await q.goto(p.url());
-      const text = await q.locator('#app').innerText();
-      if (/portraits|css/.test(file)) assert.match(text, /總傷害/, file);
-      else assert.match(text, file === 'data/pairs-all.js' ? /拍組資料載入失敗.*都還在/ : /網頁載入失敗.*都還在/, file);
-      assert.doesNotMatch(text, /存不進這一頁的計算/, file);
-      assert.equal(await q.evaluate(() => localStorage.getItem('gym5-calc-v1')), save, file);
-      await q.close();
-    };
-    const check = async () => { for (let file; (file = files.pop());) await open(file, route => route.abort()); };
-    await Promise.all([check(), check(), check(), check()]);
-    for (const file of ['calc-ui.js', 'calc-compare.js']) await open(file, route => route.fulfill({ contentType: 'text/javascript', body: 'throw 1' }));
-    await open('calc.css', route => route.abort());
+  // 每一頁都分成很多檔案，少了任何一個（或載到了但跑不起來）都要停在說明那一頁，不能動到存檔。人像、擴充功能放進來的檔案少了照樣能用
+  'a script that does not load on the calculator page': ctx => lostScripts(ctx, 'index', /總傷害/, ['calc-ui.js', 'calc-compare.js'], ['theme.js', 'data/pairs-all.js', 'data/challenge-lineups.js', 'data/tower-portraits.js', 'hex-zoom.js', 'calc-settings.js', 'calc-analysis.js']),
+  'a script that does not load on the teams page': ctx => lostScripts(ctx, 'teams', /加入隊伍/, ['team-io.js'], ['theme.js', 'data/pairs-all.js', 'engine.js', 'grid-board.js']),
+  'a script that does not load on the gear page': ctx => lostScripts(ctx, 'gear', /從截圖加入裝備/, ['gear-model.js'], ['theme.js', 'data/pairs-all.js', 'engine.js', 'hex-zoom.js']),
+
+  // 還在載入時按了復原：那時有些檔案還沒到，按鍵會出錯，但頁面照樣要打開
+  async 'undo pressed while the page is loading'({ p }) {
+    const q = await p.context().newPage();
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await q.route('http://poma.test/**', async route => {
+      const { pathname } = new URL(route.request().url());
+      if (pathname === '/calc-share.js') await held;
+      await route.fulfill({ path: '.' + pathname });
+    });
+    const failed = q.waitForEvent('pageerror');
+    const opened = q.goto('http://poma.test/index.html');
+    await q.waitForFunction(() => typeof travel === 'function');
+    await q.keyboard.press('Control+z');
+    await failed;
+    release();
+    await opened;
+    assert.match(await q.locator('#app').innerText(), /總傷害/);
   },
 };
 

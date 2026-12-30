@@ -8,6 +8,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字型不擋第一個畫面：先用裝置的黑體，下載完再換 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
+<script>
+// 記下載入失敗、或載到了但跑不起來的檔案（例如公共 Wi-Fi 換成了登入頁），開頁前（最下面）再看。擴充功能放進來的（別的網站的）也不算
+let lostFile = '';
+addEventListener('error', e => {
+  // 跑不起來的只看正在執行的那個檔案：別的程式可以幫自己取一樣的檔名，載入中按了按鍵也可能出錯
+  const el = e.target.localName === 'script' ? e.target : document.currentScript?.src === e.filename ? document.currentScript : null;
+  const src = el?.getAttribute('src');
+  if (src && !/^\/\/|:/.test(src)) lostFile = src;
+}, true);
+</script>
 <script src="theme.js" charset="utf-8"></script>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
@@ -163,7 +173,7 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 <script src="dropdown.js"></script>
 </head>
 <body>
-<main id="app"><div class="page"><header class="top"><h1>裝備比較</h1></header><p class="notice" role="status">正在載入拍組資料…</p></div></main>
+<main id="app"><div class="page"><header class="top"><h1>裝備比較</h1></header><p class="notice" role="status" id="loading">正在載入拍組資料…</p></div></main>
 
 <script src="engine.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
@@ -180,15 +190,12 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 <script src="pair-picker.js" charset="utf-8"></script>
 <script>
 'use strict';
+// 停在這裡：照常畫的話隊伍會是空的，或少了一塊，接著改任何東西都會蓋掉原本的存檔
+if (lostFile || !window.PAIRS) throw new Error((lostFile || 'data/pairs-all.js') + ' 載入失敗');
 const E = window.GymEngine, PAIRS = window.PAIRS, GM = window.GearModel, M = window.CalcModel;
 const SLOT_ZH = ['左', '中央', '右'];
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const app = document.getElementById('app');
-if (!PAIRS) {
-  // 停在這裡：照常畫的話隊伍會是空的，接著改任何東西都會蓋掉原本的存檔
-  app.querySelector('.notice').textContent = '拍組資料載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。';
-  throw new Error('data/pairs-all.js 載入失敗');
-}
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -769,6 +776,13 @@ window.addEventListener('storage', e => {
 });
 window.addEventListener('pageshow', e => { if (e.persisted) reload(); });
 takeScan() || render();
+</script>
+<script>
+// 到這裡還是「正在載入」：有檔案沒載到，或載到了但跑不起來
+{
+  const loading = document.getElementById('loading');
+  if (loading) loading.textContent = (window.PAIRS ? '網頁' : '拍組資料') + '載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。';
+}
 </script>
 </body>
 </html>
