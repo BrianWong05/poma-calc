@@ -53,6 +53,7 @@ button { touch-action: manipulation; }
 .lnk:active { color: var(--color-focus); }
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); overflow-wrap: anywhere; }
 .notice.is-warn { color: var(--color-warn); }
+.notice[hidden] { display: none; }
 .sec { margin-top: var(--space-md); }
 .sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
 .note { font-size: var(--text-sm); color: var(--color-muted); }

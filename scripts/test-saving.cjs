@@ -247,6 +247,31 @@ const cases = {
       assert.deepEqual(await p.evaluate(() => [D.gear.bracelet.map(g => g.atk), localStorage.getItem(SCAN_KEY)]), [want, null]);
     }
   },
+
+  // 計算頁分成很多檔案，少了任何一個（或載到了但跑不起來）都要停在說明那一頁，不能動到存檔。人像、擴充功能放進來的檔案少了照樣能用
+  async 'a script that does not load'({ p, go }) {
+    await go('index');
+    await p.evaluate(() => { S.round = 3; render(); });
+    const save = await p.evaluate(() => localStorage.getItem(KEY));
+    const files = await p.evaluate(() => [...document.querySelectorAll('script[src]')].map(s => s.getAttribute('src')));
+    assert.ok(files.length > 30);
+    const open = async (file, answer) => {
+      const q = await p.context().newPage();
+      await q.route('**/' + file, answer);
+      await q.addInitScript(() => { new MutationObserver((_, seen) => { if (document.body) { seen.disconnect(); for (const src of ['https://extension.test/x.js', '//extension.test/x.js']) document.body.append(Object.assign(document.createElement('script'), { src })); } }).observe(document, { childList: true, subtree: true }); });
+      await q.goto(p.url());
+      const text = await q.locator('#app').innerText();
+      if (/portraits|css/.test(file)) assert.match(text, /總傷害/, file);
+      else assert.match(text, file === 'data/pairs-all.js' ? /拍組資料載入失敗.*都還在/ : /網頁載入失敗.*都還在/, file);
+      assert.doesNotMatch(text, /存不進這一頁的計算/, file);
+      assert.equal(await q.evaluate(() => localStorage.getItem('gym5-calc-v1')), save, file);
+      await q.close();
+    };
+    const check = async () => { for (let file; (file = files.pop());) await open(file, route => route.abort()); };
+    await Promise.all([check(), check(), check(), check()]);
+    for (const file of ['calc-ui.js', 'calc-compare.js']) await open(file, route => route.fulfill({ contentType: 'text/javascript', body: 'throw 1' }));
+    await open('calc.css', route => route.abort());
+  },
 };
 
 (async () => {

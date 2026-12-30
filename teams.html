@@ -23,7 +23,7 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .sec-h h2 { min-width: 0; margin-inline-end: var(--space-2xs); font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
 
-/* ── 控制項（和 index.html 一樣）── */
+/* ── 控制項（和 calc.css 一樣）── */
 .inp { width: 100%; min-width: 0; min-height: var(--ctl-h); margin: 0; padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); transition: border-color var(--dur-short) var(--ease-out); }
 input.inp[type="number"] { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .inp:disabled { background: var(--color-fill); color: var(--color-muted); cursor: not-allowed; }
@@ -221,7 +221,7 @@ function copyCode(code) {
   try { navigator.clipboard.writeText(code).then(() => done(true), () => done(false)); } catch (e) { done(false); }
 }
 
-// ── 控制項（和 index.html 一樣，改了就存）──
+// ── 控制項（和 calc-ui.js 一樣，改了就存）──
 const fld = (label, control) => h('label', { class: 'fld' }, h('span', null, label), control);
 function numIn(fk, label, value, min, max, on) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'decimal', 'aria-label': label, min, max, value: value == null ? '' : value, 'data-fk': fk,
