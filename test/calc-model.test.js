@@ -2024,14 +2024,21 @@ t('補上缺的條件：原本的設定留著，看對手的條件每個目標�
 
 t('石盤：效果沒有計算的格子標「不影響傷害」，會影響傷害的另外說明', () => {
   const fs = require('fs'), dir = path.join(root, 'data', 'pairs'), missed = new Set();
+  // 整格只有計量槽增加、計量槽加速或時間延長：引擎有算，但每個行動前計量槽都補滿、時間也不走，傷害不會變
+  const waiting = { gaugeAccel: () => true, extends: () => true, triggers: list => list.every(x => x.do.every(ef => ef.op === 'gauge')) };
   for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
     const pair = require(path.join(dir, f));
     for (const c of pair.grid) {
       const note = E.cellNote(c), at = `${pair.name} ${c.cell} ${c.name}`;
-      assert.strictEqual(note !== '', c.encoded === false, at);
+      const effects = Object.entries(c.effect || {}).filter(([k]) => !['id', 'name', 'desc', 'notes'].includes(k));
+      if (c.encoded !== false) {
+        assert.strictEqual(note, effects.length && effects.every(([k, v]) => waiting[k]?.(v)) ? '對傷害的影響沒有計入' : '', at);
+        continue;
+      }
       // 效果有寫進資料的會改變計算結果，不能標
-      if (note) assert.deepStrictEqual(Object.keys(c.effect || {}).filter(k => !['id', 'name', 'desc', 'notes'].includes(k)), [], at);
-      if (note && note !== '不影響傷害') missed.add(c.name.replace(/[\d０-９]+$/, ''));
+      assert.ok(note, at);
+      assert.deepStrictEqual(effects, [], at);
+      if (note !== '不影響傷害') missed.add(c.name.replace(/[\d０-９]+$/, ''));
     }
   }
   // 遊戲裡會改變對手受到的傷害，計算機沒有算的。多出新的格子時，先看它影不影響傷害
