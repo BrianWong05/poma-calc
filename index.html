@@ -949,6 +949,7 @@ button.action-pick:hover { background: var(--color-paper); }
 <script src="data/gym-events.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
+<script src="pair-slot.js" charset="utf-8"></script>
 <script src="calc-insights.js" charset="utf-8"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="gear-model.js"></script>
@@ -999,7 +1000,7 @@ const CONFIG_KEYS = ['damageRoll', 'chanceAssume', 'randomAssume', 'randomSeed']
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
-const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: !!PAIRS[id]?.exRole, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
+const { blankSlot, readSlot } = window.PairSlot;   // 拍組的培養：預設值和舊存檔的補法（pair-slot.js）
 const blankFoes = () => Object.fromEntries(POS.map(p => [p, { rebuff: {} }]));
 const RULE_ORDER = ['S', 'N', 'P', 'A', 'E', 'B', 'C', 'D'];   // 特殊規則在選單裡的順序（引擎 RULE_ZH 的代碼）
 const SPARRING_PERIODS = {
@@ -1010,8 +1011,6 @@ const CHALLENGE_RULES = ['P80', 'A80', 'I', 'B80', 'M80', 'Y80', 'F', 'T80'];   
 // 「我的隊伍」在 teams.html 管理，另外存，全部重設不會刪掉：[{ id, name, team: [培養|null ×3] }]。這一頁只讀，用來套用
 const TEAMS_KEY = 'gym5-calc-teams-v1';
 const savedTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team));
-// 套用時補齊欄位、用複本，不和存起來的那一份共用
-const copySlot = t => (t && PAIRS[t.pairId] ? JSON.parse(JSON.stringify({ ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) })) : null);
 
 // 把讀進來的資料補成這一頁要的形狀：不認得的館主換成第一位，不認得的拍組當空位，舊存檔缺的欄位補上
 function readFoes(value) {
@@ -1033,7 +1032,7 @@ function readAlly(a, t, i) {
 function shape(d) {
   d = obj(d);
   const G = gyms.forLeader(d.leader);
-  const team = [0, 1, 2].map(i => { const t = arr(d.team)[i]; return t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null; });
+  const team = [0, 1, 2].map(i => readSlot(arr(d.team)[i]));
   return {
     mode: ['challenge', 'sparring', 'tower'].includes(d.mode) ? d.mode : 'gym',
     sparring: {
@@ -1973,7 +1972,7 @@ function useTeam(team, text, where = 'team') {
 // 套用存起來的一隊（我方的選單，或從隊伍頁按「套用到計算器」過來）；找不到就回傳 false
 function useSaved(id, where) {
   const x = savedTeams().find(t => t.id === id);
-  if (x) useTeam([0, 1, 2].map(i => copySlot(x.team[i])), () => {
+  if (x) useTeam([0, 1, 2].map(i => readSlot(x.team[i])), () => {
     let n = 0;
     try { n = runPlan(S).steps.filter(s => s.repick).length; } catch {}
     return `已套用「${x.name}」。${n ? `有 ${n} 筆行動的招式要重選。` : ''}`;

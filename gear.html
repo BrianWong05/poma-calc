@@ -167,6 +167,7 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 
 <script src="engine.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
+<script src="pair-slot.js" charset="utf-8"></script>
 <script src="level-picker.js"></script>
 <script src="calc-model.js" charset="utf-8"></script>
 <script src="data/gear-labels.js" charset="utf-8"></script>
@@ -214,9 +215,7 @@ const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
-// 和 index.html、teams.html 的 blankSlot 一樣：新拍組的預設培養
-const blankSlot = id => ({ pairId: id, level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: !!PAIRS[id]?.exRole, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });
-const full = t => (t && PAIRS[t.pairId] ? { ...blankSlot(t.pairId), ...t, grid: arr(t.grid), extra: obj(t.extra) } : null);
+const { blankSlot, readSlot } = window.PairSlot;   // 拍組的培養：預設值和舊存檔的補法（pair-slot.js）
 function loadGear() {
   const d = obj(readJSON(GEAR_KEY)), g = obj(d.gear);
   const gear = Object.fromEntries(GM.SLOTS.map(s => [s.key, arr(g[s.key]).filter(x => x && x.id != null)
@@ -229,7 +228,7 @@ function loadGear() {
     move: typeof d.move === 'string' ? d.move : '',
     over: Object.fromEntries(Object.entries(obj(d.over)).map(([k, v]) => [k, [0, 1, 2].map(i => {
       const x = arr(v)[i];
-      return x === false ? false : full(x);
+      return x === false ? false : readSlot(x);
     })])),
     conds: GM.oneOfEach(GM.onGear(arr(d.conds), gear)),
     field: (f => ({
@@ -264,14 +263,14 @@ function save() {
   }
 }
 const loadTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))
-  .map(x => ({ ...x, team: [0, 1, 2].map(i => full(x.team[i])) }));
+  .map(x => ({ ...x, team: [0, 1, 2].map(i => readSlot(x.team[i])) }));
 // 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照舊的對戰模擬器（頁面已移除）留下的那一隊。
 // 計算器正在問要留哪一份時，這個分頁的還沒存檔，放在 sessionStorage
 function calcTeam() {
   let own = null;
   try { own = JSON.parse(sessionStorage.getItem(CALC_KEY + '-own')); } catch {}
   const c = own || readJSON(CALC_KEY), d = obj(c && Array.isArray(c.team) ? c : readJSON(SIM_KEY));
-  return [0, 1, 2].map(i => full(arr(d.team)[i]));
+  return [0, 1, 2].map(i => readSlot(arr(d.team)[i]));
 }
 const pairShort = id => (PAIRS[id] ? PAIRS[id].short || PAIRS[id].name : id);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
