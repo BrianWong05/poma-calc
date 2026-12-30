@@ -1,5 +1,6 @@
 /* 美極套裝小遙＆火焰雞 — 來源：brybry 遊戲資料表（trainerId 10126100000，2026-12-14 取得，首次推出 2022-07-29）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10126100000",
     "releaseDate": "2022-07-29",
@@ -339,885 +340,187 @@
       "notes": "PassiveSkillChild：13030101 必中化（sureHit）、18051501 寶可夢招式及拍組招式擊中要害化（alwaysCritScope moveAndSync）、17073709 訓練家出招後賦予物理增強(１)Ｇ９（我方全體下次物理招式威力增強 +1）。"
     },
     "grid": [
-      {
-        "cell": 1012610000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012610001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012610002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012610003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012610004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012610005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012610006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012610007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012610008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012610009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012610010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "火焰踢：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 299,
-        "value": 2
-      },
-      {
-        "cell": 1012610011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "火焰踢：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 299,
-        "value": 2
-      },
-      {
-        "cell": 1012610012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "火焰踢：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 299,
-        "value": 2
-      },
-      {
-        "cell": 1012610013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "火焰踢：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 299,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 299,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1012610000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012610001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012610002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012610003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012610004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012610005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012610006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012610007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012610008, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012610009, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012610010, 2, -4, 3, 36, { name: "火焰踢：威力+2", kind: "power", moveId: 299, value: 2 }),
+      tile(1012610011, 1, -4, 3, 36, { name: "火焰踢：威力+2", moveLevel: 2, kind: "power", moveId: 299, value: 2 }),
+      tile(1012610012, 3, -5, 3, 36, { name: "火焰踢：威力+2", kind: "power", moveId: 299, value: 2 }),
+      tile(1012610013, 2, -5, 7, 84, {
+        name: "火焰踢：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 299,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 299, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012610014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "依對手防禦降幅威力↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013801,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013801）：對手防禦每降低 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012610014, 1, -5, 10, 120, {
+        name: "依對手防禦降幅威力↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013801, power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013801）：對手防禦每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012610015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "攻擊+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20
-      },
-      {
-        "cell": 1012610016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "上場時攻擊提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045902,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1012610015, 3, -6, 7, 84, { name: "攻擊+20", moveLevel: 2, kind: "stat", stat: "atk", value: 20 }),
+      tile(1012610016, 2, -6, 10, 120, {
+        name: "上場時攻擊提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045902, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊２階段。"
+      }),
+      tile(1012610017, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012610018, -3, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012610019, -2, 2, 7, 84, {
+        name: "下盤踢：招式後招式計量槽增加３", kind: "passive", moveId: 490,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 490, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1012610017,
-        "x": -2, "y": 1, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012610018,
-        "x": -3, "y": 1, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012610019,
-        "x": -2, "y": 0, "z": 2,
-        "name": "下盤踢：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 490,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 490,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012610020, -3, 3, 3, 36, { name: "下盤踢：威力+3", moveLevel: 2, kind: "power", moveId: 490, value: 3 }),
+      tile(1012610021, -1, 2, 3, 36, { name: "下盤踢：威力+3", kind: "power", moveId: 490, value: 3 }),
+      tile(1012610022, -2, 3, 3, 36, { name: "下盤踢：威力+3", moveLevel: 2, kind: "power", moveId: 490, value: 3 }),
+      tile(1012610023, -3, 4, 7, 84, { name: "速度+20", moveLevel: 2, kind: "stat", stat: "spe", value: 20 }),
+      tile(1012610024, -1, 3, 10, 120, {
+        name: "攻擊時速度下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18049709,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1 }] }],
+          notes: "說明沒有寫機率，編成 100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012610020,
-        "x": -3, "y": 0, "z": 3,
-        "name": "下盤踢：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 490,
-        "value": 3
-      },
-      {
-        "cell": 1012610021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "下盤踢：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 490,
-        "value": 3
-      },
-      {
-        "cell": 1012610022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "下盤踢：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 490,
-        "value": 3
-      },
-      {
-        "cell": 1012610023,
-        "x": -3, "y": -1, "z": 4,
-        "name": "速度+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20
-      },
-      {
-        "cell": 1012610024,
-        "x": -1, "y": -2, "z": 3,
-        "name": "攻擊時速度下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18049709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫機率，編成 100%。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1012610025, -2, 4, 10, 120, {
+        name: "依對手速度降幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011301,
+          power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1012610025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "依對手速度降幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011301,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1012610026, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012610027, 3, -1, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1012610028, 2, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012610029, 1, 1, 3, 36, { name: "下盤踢：威力+3", kind: "power", moveId: 490, value: 3 }),
+      tile(1012610030, 3, 0, 3, 36, { name: "下盤踢：威力+3", moveLevel: 2, kind: "power", moveId: 490, value: 3 }),
+      tile(1012610031, 2, 1, 7, 84, {
+        name: "都準備好囉！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11261,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11261, do: [{ op: "restoreUse", moveId: 11261, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012610026,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012610027,
-        "x": 3, "y": -2, "z": -1,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012610032, 1, 2, 10, 120, {
+        name: "首次拍組招式後計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1012610033, 3, 1, 9, 108, {
+        name: "都準備好囉！：招式後閃避率提升２", moveLevel: 2, kind: "passive", moveId: 11261,
+        effect: {
+          id: 18046802,
+          triggers: [{ on: "afterTrainer", moveId: 11261, do: [{ op: "stat", who: "self", stat: "eva", n: 2 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1012610028,
-        "x": 2, "y": -2, "z": 0,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012610029,
-        "x": 1, "y": -2, "z": 1,
-        "name": "下盤踢：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 490,
-        "value": 3
-      },
-      {
-        "cell": 1012610030,
-        "x": 3, "y": -3, "z": 0,
-        "name": "下盤踢：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 490,
-        "value": 3
-      },
-      {
-        "cell": 1012610031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "都準備好囉！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11261,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11261,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11261,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，會提高自己的閃避率２階段。"
+      }),
+      tile(1012610034, 2, 2, 5, 60, { name: "訴說我們的一切之火焰踢：威力+25", moveLevel: 3, kind: "power", moveId: 63200, value: 25 }),
+      tile(1012610035, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012610036, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012610037, -1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012610038, -3, -1, 5, 60, { name: "火焰踢：命中率+10", kind: "accuracy", moveId: 299, value: 10 }),
+      tile(1012610039, -2, -2, 3, 36, { name: "火焰踢：威力+2", kind: "power", moveId: 299, value: 2 }),
+      tile(1012610040, -3, -2, 7, 84, {
+        name: "要害攻擊Ｇ＋：招式後招式次數回復２", kind: "passive", moveId: 19083,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19083, do: [{ op: "restoreUse", moveId: 19083, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012610032,
-        "x": 1, "y": -3, "z": 2,
-        "name": "首次拍組招式後計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012610041, -1, -3, 3, 36, { name: "火焰踢：威力+2", moveLevel: 2, kind: "power", moveId: 299, value: 2 }),
+      tile(1012610042, -2, -3, 9, 108, {
+        name: "寶可夢出招後速度↑９", moveLevel: 2, kind: "passive",
+        effect: { id: 18040509, triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的速度１階段。"
+      }),
+      tile(1012610043, -3, -3, 7, 84, {
+        name: "晴天時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12010202, gaugeAccel: [{ n: 2, cond: "sunny" }] }, encoded: true, desc: "當天氣為日照強烈時，招式計量槽會累積得較快。"
+      }),
+      tile(1012610044, -1, -4, 10, 120, {
+        name: "依速度升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010501, power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1012610033,
-        "x": 3, "y": -4, "z": 1,
-        "name": "都準備好囉！：招式後閃避率提升２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11261,
-        "effect": {
-          "id": 18046802,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11261,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "自己的速度提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1012610045, -2, -4, 5, 60, { name: "訴說我們的一切之火焰踢：威力+25", moveLevel: 3, kind: "power", moveId: 63200, value: 25 }),
+      tile(1012610046, 0, -3, 5, 60, { name: "訴說我們的一切之火焰踢：威力+25", moveLevel: 3, kind: "power", moveId: 63200, value: 25 }),
+      tile(1012610047, 0, 3, 5, 60, { name: "訴說我們的一切之火焰踢：威力+25", moveLevel: 3, kind: "power", moveId: 63200, value: 25 }),
+      tile(1012610048, 0, -2, 7, 84, {
+        name: "上場時速度下降Ｇ１", moveLevel: 2, kind: "passive",
+        effect: { id: 18040201, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "spe", n: -1 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的速度１階段。"
+      }),
+      tile(1012610049, 0, -4, 10, 120, {
+        name: "依對手速度降幅威力提升", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 13013201, power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率２階段。"
-      },
-      {
-        "cell": 1012610034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "訴說我們的一切之火焰踢：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 63200,
-        "value": 25
-      },
-      {
-        "cell": 1012610035,
-        "x": -1, "y": 2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012610036,
-        "x": -2, "y": 3, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012610037,
-        "x": -1, "y": 3, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012610038,
-        "x": -3, "y": 4, "z": -1,
-        "name": "火焰踢：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "accuracy",
-        "moveId": 299,
-        "value": 10
-      },
-      {
-        "cell": 1012610039,
-        "x": -2, "y": 4, "z": -2,
-        "name": "火焰踢：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 299,
-        "value": 2
-      },
-      {
-        "cell": 1012610040,
-        "x": -3, "y": 5, "z": -2,
-        "name": "要害攻擊Ｇ＋：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19083,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19083,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19083,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "對手的速度降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1012610050, 0, -5, 10, 120, {
+        name: "攻擊時賦予畏縮２", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17041302,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012610041,
-        "x": -1, "y": 4, "z": -3,
-        "name": "火焰踢：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 299,
-        "value": 2
-      },
-      {
-        "cell": 1012610042,
-        "x": -2, "y": 5, "z": -3,
-        "name": "寶可夢出招後速度↑９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18040509,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1012610051, 0, 2, 5, 60, {
+        name: "對手灼傷時威力提升２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13011302, power: [{ scope: "move", value: 0.2, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 2 → +20%（官方效果資料 13011302）。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1012610043,
-        "x": -3, "y": 6, "z": -3,
-        "name": "晴天時招式計量槽加速２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010202,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "sunny"
-            }
-          ]
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1012610052, -1, 4, 10, 120, {
+        name: "擊中要害無效", moveLevel: 4, kind: "passive", effect: { id: 21010101, notes: "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。" },
+        encoded: false, desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1012610053, 1, 3, 10, 120, {
+        name: "異常機率提升９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 22010109, statusChanceMultiplier: 10, statusFamily: "abnormal",
+          notes: "異常機率提升９：依官方效果資料 22010109，成功率變成 10 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：火焰踢的灼傷 10% → 100%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1012610044,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依速度升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012610045,
-        "x": -2, "y": 6, "z": -4,
-        "name": "訴說我們的一切之火焰踢：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 63200,
-        "value": 25
-      },
-      {
-        "cell": 1012610046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "訴說我們的一切之火焰踢：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 63200,
-        "value": 25
-      },
-      {
-        "cell": 1012610047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "訴說我們的一切之火焰踢：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 63200,
-        "value": 25
-      },
-      {
-        "cell": 1012610048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "上場時速度下降Ｇ１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18040201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1012610049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "依對手速度降幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 13013201,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012610050,
-        "x": 0, "y": 5, "z": -5,
-        "name": "攻擊時賦予畏縮２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17041302,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1012610051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "對手灼傷時威力提升２",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13011302,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13011302）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1012610052,
-        "x": -1, "y": -3, "z": 4,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1012610053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "異常機率提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 22010109,
-          "statusChanceMultiplier": 10,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升９：依官方效果資料 22010109，成功率變成 10 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：火焰踢的灼傷 10% → 100%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1800102765,
-        "x": -4, "y": 4, "z": 0,
-        "name": "訴說我們的一切之火焰踢：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 63200,
-        "value": 30
-      },
-      {
-        "cell": 1800102766,
-        "x": -4, "y": 3, "z": 1,
-        "name": "訴說我們的一切之火焰踢：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 63200,
-        "value": 30
-      },
-      {
-        "cell": 1800102767,
-        "x": -4, "y": 2, "z": 2,
-        "name": "訴說我們的一切之火焰踢：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 63200,
-        "value": 30
-      }
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1800102765, -4, 0, 0, 5, { name: "訴說我們的一切之火焰踢：威力+30", kind: "power", moveId: 63200, value: 30 }),
+      tile(1800102766, -4, 1, 0, 5, { name: "訴說我們的一切之火焰踢：威力+30", kind: "power", moveId: 63200, value: 30 }),
+      tile(1800102767, -4, 2, 0, 5, { name: "訴說我們的一切之火焰踢：威力+30", kind: "power", moveId: 63200, value: 30 })
     ],
     "luckyExclusive": [
       {

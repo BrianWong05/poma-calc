@@ -1,5 +1,6 @@
 /* 布拉塔諾（2023冬季）＆坐騎山羊 — 來源：brybry 遊戲資料表（trainerId 10136400000，2026-12-14 取得，首次推出 2023-12-14）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10136400000",
     "releaseDate": "2023-12-14",
@@ -244,745 +245,164 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1013640000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1013640001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013640002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013640003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013640004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1013640005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1013640006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1013640007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1013640008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013640009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1013640010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013640011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "要害攻擊Ｇ＋：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19083,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19083,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19083,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
+      tile(1013640000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1013640001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013640002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013640003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013640004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1013640005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1013640006, 1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1013640007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1013640008, 1, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013640009, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1013640010, 2, -4, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013640011, 1, -4, 7, 84, {
+        moveLevel: 2, name: "要害攻擊Ｇ＋：招式後招式次數回復２", kind: "passive", moveId: 19083,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19083, do: [{ op: "restoreUse", moveId: 19083, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1013640012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013640013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1013640012, 3, -5, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013640013, 2, -5, 10, 120, {
+        moveLevel: 2, name: "傷藥：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1013640014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "傷藥：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1013640015, 3, -6, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1013640016, 2, -6, 7, 84, {
+        moveLevel: 3, name: "傷藥：招式後招式次數回復３", kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.4 }] }],
+          notes: "40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。道具只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1013640014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1013640017, -2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1013640018, -3, 3, 3, 36, { name: "飛葉快刀：命中率+5", kind: "accuracy", moveId: 75, value: 5 }),
+      tile(1013640019, -1, 2, 3, 36, { name: "飛葉快刀：威力+3", kind: "power", moveId: 75, value: 3 }),
+      tile(1013640020, -2, 3, 3, 36, { name: "飛葉快刀：威力+3", kind: "power", moveId: 75, value: 3 }),
+      tile(1013640021, -3, 4, 9, 108, {
+        moveLevel: 2, name: "青草場地時招式計量槽加速２", kind: "passive",
+        effect: {
+          id: 12011602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }],
+          notes: "青草場地時招式計量槽加速２（沿用其他拍組檔對同類被動的編碼：加速值 = 等級）。"
         },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1013640015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
+        encoded: true, desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1013640022, -1, 3, 8, 96, {
+        moveLevel: 2, name: "攻擊時速度提升Ｇ５", kind: "passive",
+        effect: {
+          id: 18093805,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 0.6 }] }],
+          notes: "60% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1013640016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "傷藥：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。道具只會觸發 afterTrainer。"
+        encoded: true, desc: "使出招式攻擊成功時，有６０％的機率會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1013640023, -2, 4, 7, 84, {
+        moveLevel: 2, name: "青草場地時攻擊招式威力↓２", kind: "passive",
+        effect: { id: 13021402, notes: "青草場地時減輕我方受到招式攻擊的傷害：引擎不計我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1013640024, -3, 5, 10, 120, {
+        moveLevel: 3, name: "首次上場時草屬性抵抗↑１", kind: "passive",
+        effect: { id: 17068501, notes: "首次上場時提高自己的草屬性抵抗：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "首次上場時，會提高自己的草屬性抵抗１階段。"
+      }),
+      tile(1013640025, -1, 4, 10, 120, {
+        moveLevel: 3, name: "被攻擊時招式計量槽增加９", kind: "passive",
+        effect: { id: 12020409, triggers: [{ on: "hitByMove", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        desc: "受到招式攻擊時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1013640026, 1, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013640027, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013640028, 1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1013640029, 3, 1, 3, 36, { name: "飛葉快刀：威力+3", kind: "power", moveId: 75, value: 3 }),
+      tile(1013640030, 2, 2, 3, 36, { name: "飛葉快刀：威力+3", kind: "power", moveId: 75, value: 3 }),
+      tile(1013640031, 1, 3, 7, 84, {
+        moveLevel: 2, name: "飛葉快刀：對手中招後賦予混亂５", kind: "passive", moveId: 75,
+        effect: {
+          id: 17040705,
+          triggers: [{ on: "afterAttackHit", moveId: 75, do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.6 }] }],
+          notes: "60% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1013640017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1013640018,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉快刀：命中率+5",
-        "kind": "accuracy",
-        "moveId": 75,
-        "value": 5
-      },
-      {
-        "cell": 1013640019,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉快刀：威力+3",
-        "kind": "power",
-        "moveId": 75,
-        "value": 3
-      },
-      {
-        "cell": 1013640020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉快刀：威力+3",
-        "kind": "power",
-        "moveId": 75,
-        "value": 3
-      },
-      {
-        "cell": 1013640021,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "青草場地時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12011602,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "青草場地時招式計量槽加速２（沿用其他拍組檔對同類被動的編碼：加速值 = 等級）。"
+        encoded: true, desc: "當以對手為對象的招式成功時，有６０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1013640032, 3, 2, 3, 36, { name: "飛葉快刀：威力+3", kind: "power", moveId: 75, value: 3 }),
+      tile(1013640033, 2, 3, 7, 84, {
+        moveLevel: 2, name: "飛葉快刀：招式後招式計量槽增加２", kind: "passive", moveId: 75,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", moveId: 75, requireHit: true, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1013640022,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "攻擊時速度提升Ｇ５",
-        "kind": "passive",
-        "effect": {
-          "id": 18093805,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 0.6
-                }
-              ]
-            }
-          ],
-          "notes": "60% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1013640034, 1, 4, 10, 120, {
+        moveLevel: 3, name: "被攻擊時ＨＰ回復９", kind: "passive",
+        effect: {
+          id: 11012909, triggers: [{ on: "hitByMove", do: [{ op: "healMaxHp", who: "self", percent: 6.25 }] }],
+          notes: "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有６０％的機率會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1013640023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "青草場地時攻擊招式威力↓２",
-        "kind": "passive",
-        "effect": {
-          "id": 13021402,
-          "notes": "青草場地時減輕我方受到招式攻擊的傷害：引擎不計我方受到的傷害，未編碼。"
+        encoded: true, desc: "受到招式攻擊時，會回復自己的ＨＰ。"
+      }),
+      tile(1013640035, 3, 3, 8, 96, {
+        moveLevel: 2, name: "草屬性防守", kind: "passive",
+        effect: { id: 24010501, notes: "減輕我方受到草屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "可減輕受到草屬性招式攻擊時的傷害。"
+      }),
+      tile(1013640036, 2, 4, 10, 120, {
+        moveLevel: 3, name: "首次上場時減輕場地物理＆特殊傷害", kind: "passive",
+        effect: {
+          id: 19021401,
+          triggers: [{ on: "battleStart", do: [{ op: "reductionField", cat: "phys" }, { op: "reductionField", cat: "spec" }] }]
         },
-        "encoded": false,
-        "desc": "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1013640024,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次上場時草屬性抵抗↑１",
-        "kind": "passive",
-        "effect": {
-          "id": 17068501,
-          "notes": "首次上場時提高自己的草屬性抵抗：只影響我方受到的傷害，未模擬。"
+        encoded: true, desc: "首次上場時，會讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態。"
+      }),
+      tile(1013640037, -2, 0, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013640038, -1, -1, 5, 60, { name: "麻痺無效", kind: "passive", effect: { id: 17010301, immune: ["paralysis"] }, encoded: true, desc: "不會陷入麻痺狀態。" }),
+      tile(1013640039, -3, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1013640040, -2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013640041, -1, -2, 5, 60, {
+        moveLevel: 2, name: "防禦下降無效", kind: "passive",
+        effect: { id: 18020201, statImmune: ["def"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "防禦不會降低。"
+      }),
+      tile(1013640042, -3, -1, 7, 84, {
+        moveLevel: 2, name: "拍組招式後附帶回復Ｇ", kind: "passive",
+        effect: { id: 17043301, notes: "「使出拍組招式後讓我方全體附帶回復狀態」只影響我方 HP，未模擬。" }, encoded: false,
+        desc: "使出拍組招式後，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1013640043, -2, -2, 7, 84, {
+        moveLevel: 2, name: "大家一起來對戰：招式後招式次數回復２", kind: "passive", moveId: 11364,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11364, do: [{ op: "restoreUse", moveId: 11364, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "首次上場時，會提高自己的草屬性抵抗１階段。"
-      },
-      {
-        "cell": 1013640025,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "被攻擊時招式計量槽增加９",
-        "kind": "passive",
-        "effect": {
-          "id": 12020409,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1013640026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013640027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013640028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1013640029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉快刀：威力+3",
-        "kind": "power",
-        "moveId": 75,
-        "value": 3
-      },
-      {
-        "cell": 1013640030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉快刀：威力+3",
-        "kind": "power",
-        "moveId": 75,
-        "value": 3
-      },
-      {
-        "cell": 1013640031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "飛葉快刀：對手中招後賦予混亂５",
-        "kind": "passive",
-        "moveId": 75,
-        "effect": {
-          "id": 17040705,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 75,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.6
-                }
-              ]
-            }
-          ],
-          "notes": "60% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有６０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1013640032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉快刀：威力+3",
-        "kind": "power",
-        "moveId": 75,
-        "value": 3
-      },
-      {
-        "cell": 1013640033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "飛葉快刀：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 75,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 75,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1013640034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "被攻擊時ＨＰ回復９",
-        "kind": "passive",
-        "effect": {
-          "id": 11012909,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "self",
-                  "percent": 6.25
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1013640035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "草屬性防守",
-        "kind": "passive",
-        "effect": {
-          "id": 24010501,
-          "notes": "減輕我方受到草屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到草屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1013640036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次上場時減輕場地物理＆特殊傷害",
-        "kind": "passive",
-        "effect": {
-          "id": 19021401,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "reductionField",
-                  "cat": "phys"
-                },
-                {
-                  "op": "reductionField",
-                  "cat": "spec"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成減輕物理傷害狀態和減輕特殊傷害狀態。"
-      },
-      {
-        "cell": 1013640037,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013640038,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "麻痺無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1013640039,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1013640040,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013640041,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "防禦下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020201,
-          "statImmune": [
-            "def"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1013640042,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "拍組招式後附帶回復Ｇ",
-        "kind": "passive",
-        "effect": {
-          "id": 17043301,
-          "notes": "「使出拍組招式後讓我方全體附帶回復狀態」只影響我方 HP，未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1013640043,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "大家一起來對戰：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 11364,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11364,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11364,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1013640044,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "無傷上場時挺住",
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1013640045,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "大家一起來對戰：招式後場地要害防禦９",
-        "kind": "passive",
-        "moveId": 11364,
-        "effect": {
-          "id": 19026309,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11364,
-              "do": [
-                {
-                  "op": "guardField",
-                  "kind": "crit"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成要害防禦狀態。"
-      },
-      {
-        "cell": 1013640046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "乘載幸福奔馳之草之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 104400,
-        "value": 25
-      },
-      {
-        "cell": 1013640047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "乘載幸福奔馳之草之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 104400,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1013640044, -1, -3, 10, 120, {
+        moveLevel: 3, name: "無傷上場時挺住", kind: "passive", effect: { id: 17040201, notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1013640045, -3, -2, 10, 120, {
+        moveLevel: 3, name: "大家一起來對戰：招式後場地要害防禦９", kind: "passive", moveId: 11364,
+        effect: { id: 19026309, triggers: [{ on: "afterTrainer", moveId: 11364, do: [{ op: "guardField", kind: "crit" }] }] },
+        encoded: true, desc: "招式成功時，會讓我方場地變成要害防禦狀態。"
+      }),
+      tile(1013640046, 0, -3, 5, 60, { moveLevel: 3, name: "乘載幸福奔馳之草之衝擊：威力+25", kind: "power", moveId: 104400, value: 25 }),
+      tile(1013640047, 0, 3, 5, 60, { moveLevel: 3, name: "乘載幸福奔馳之草之衝擊：威力+25", kind: "power", moveId: 104400, value: 25 })
     ],
     "luckyExclusive": [
       {

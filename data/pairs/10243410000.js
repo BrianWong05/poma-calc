@@ -1,5 +1,6 @@
 /* 小優（2025週年慶）＆閃焰王牌 — 來源：brybry 遊戲資料表（trainerId 10243410000，初登場 v2.60.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10243410000",
     "releaseDate": "2025-08-28",
@@ -401,875 +402,140 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1024341000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024341001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024341002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024341003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024341004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024341005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024341006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後同步招式回復１",
-        "effect": {
-          "triggers": [
+      tile(1024341000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024341001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024341002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024341003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024341004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024341005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024341006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後同步招式回復１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 6144, n: 1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1024341007, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "首次上場時場地變成伽勒爾鬥陣（防禦）＆時間延長５",
+        effect: {
+          extends: [{ field: "circle", key: "galar_def", sec: 50 }],
+          triggers: [{ on: "battleStart", do: [{ op: "circle", key: "galar_def", name: "伽勒爾鬥陣（防禦）", cat: "def", tag: "伽勒爾" }] }]
+        },
+        encoded: true,
+        desc: "首次上場時，會讓我方場地變成伽勒爾鬥陣（防禦）。我方場地變成伽勒爾鬥陣（防禦）的瞬間在場上時，會延長伽勒爾鬥陣（防禦）的持續時間。"
+      }),
+      tile(1024341008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024341009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024341010, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024341011, 3, -4, 4, 48, { moveLevel: 1, kind: "power", moveId: 4044, value: 5, name: "太晶爆發・金紅：威力+5" }),
+      tile(1024341012, 2, -4, 4, 48, { moveLevel: 1, kind: "power", moveId: 4044, value: 5, name: "太晶爆發・金紅：威力+5" }),
+      tile(1024341013, 1, -4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "岩石領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "rock" } }] }, encoded: true,
+        desc: "當領域為岩石領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1024341014, 3, -5, 4, 48, { moveLevel: 1, kind: "power", moveId: 4044, value: 5, name: "太晶爆發・金紅：威力+5" }),
+      tile(1024341015, 2, -5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "岩石領域時ＨＰ回復１", effect: { notes: "岩石領域時的個人週期回復尚未模擬。" }, encoded: false,
+        desc: "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1024341016, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後下次傷害防禦Ｇ", effect: { notes: "下次傷害防禦尚未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓我方全體拍組變成下次傷害防禦狀態。"
+      }),
+      tile(1024341017, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "spd", value: 10, name: "特防+10" }),
+      tile(1024341018, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "岩石領域時擊中要害無效Ｇ", effect: { notes: "岩石領域時的隊伍要害免疫尚未模擬。" }, encoded: false,
+        desc: "當領域為岩石領域時，對手的攻擊不會擊中我方全體拍組的要害。"
+      }),
+      tile(1024341019, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024341020, -3, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024341021, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024341022, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 780, value: 2, name: "火焰球：威力+2" }),
+      tile(1024341023, -3, 4, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "火焰球：異常機率提升９",
+        effect: { statusChanceMultiplier: 10, statusFamily: "abnormal", notes: "依官方效果資料 22010109，成功率變成 10 倍。" },
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。", moveId: 780
+      }),
+      tile(1024341024, -1, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 780, value: 2, name: "火焰球：威力+2" }),
+      tile(1024341025, -2, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "火焰球：攻擊時速度提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", moveId: 780, do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。", moveId: 780
+      }),
+      tile(1024341026, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "火焰球：攻擊灼傷中的對手時攻擊防禦２↓９",
+        effect: {
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6144,
-                  "n": 1
-                }
-              ]
+              on: "afterAttackHit", moveId: 780, if: { k: "targetStatusKind", kind: "burn" },
+              do: [{ op: "stat", who: "target", stat: "atk", n: -2 }, { op: "stat", who: "target", stat: "def", n: -2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024341007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次上場時場地變成伽勒爾鬥陣（防禦）＆時間延長５",
-        "effect": {
-          "extends": [
+        encoded: true, desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊和防禦２階段。", moveId: 780
+      }),
+      tile(1024341027, -1, 4, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "火熱起來吧～！：訓練家招式後下次不消耗計量槽Ｇ９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12436, do: [{ op: "freeNext", who: "allies" }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。", moveId: 12436
+      }),
+      tile(1024341028, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024341029, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024341030, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024341031, 3, 1, 5, 60, {
+        moveLevel: 1, kind: "passive", name: "沙暴無效", effect: { notes: "沙暴持續傷害尚未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1024341032, 2, 2, 4, 48, { moveLevel: 1, kind: "power", moveId: 6144, value: 5, name: "流星之電光一閃：威力+5" }),
+      tile(1024341033, 1, 3, 4, 48, { moveLevel: 2, kind: "power", moveId: 6144, value: 5, name: "流星之電光一閃：威力+5" }),
+      tile(1024341034, 3, 2, 4, 48, { moveLevel: 1, kind: "power", moveId: 6144, value: 5, name: "流星之電光一閃：威力+5" }),
+      tile(1024341035, 2, 3, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1024341036, 1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次危機時ＨＰ回復４",
+        effect: { triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1024341037, 3, 3, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1024341038, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後賦予物理／特殊增強(２)Ｇ９",
+        effect: {
+          triggers: [
             {
-              "field": "circle",
-              "key": "galar_def",
-              "sec": 50
-            }
-          ],
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "galar_def",
-                  "name": "伽勒爾鬥陣（防禦）",
-                  "cat": "def",
-                  "tag": "伽勒爾"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成伽勒爾鬥陣（防禦）。我方場地變成伽勒爾鬥陣（防禦）的瞬間在場上時，會延長伽勒爾鬥陣（防禦）的持續時間。"
-      },
-      {
-        "cell": 1024341008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024341009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024341010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024341011,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4044,
-        "value": 5,
-        "name": "太晶爆發・金紅：威力+5"
-      },
-      {
-        "cell": 1024341012,
-        "energy": 4,
-        "orbs": 48,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4044,
-        "value": 5,
-        "name": "太晶爆發・金紅：威力+5"
-      },
-      {
-        "cell": 1024341013,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "岩石領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "rock"
-              }
+              on: "afterSync",
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }, { op: "upNext", who: "allies", cat: "spec", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當領域為岩石領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1024341014,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4044,
-        "value": 5,
-        "name": "太晶爆發・金紅：威力+5"
-      },
-      {
-        "cell": 1024341015,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "岩石領域時ＨＰ回復１",
-        "effect": {
-          "notes": "岩石領域時的個人週期回復尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1024341016,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後下次傷害防禦Ｇ",
-        "effect": {
-          "notes": "下次傷害防禦尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓我方全體拍組變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1024341017,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10,
-        "name": "特防+10"
-      },
-      {
-        "cell": 1024341018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "岩石領域時擊中要害無效Ｇ",
-        "effect": {
-          "notes": "岩石領域時的隊伍要害免疫尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為岩石領域時，對手的攻擊不會擊中我方全體拍組的要害。"
-      },
-      {
-        "cell": 1024341019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024341020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024341021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024341022,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 780,
-        "value": 2,
-        "name": "火焰球：威力+2"
-      },
-      {
-        "cell": 1024341023,
-        "energy": 9,
-        "orbs": 108,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "火焰球：異常機率提升９",
-        "effect": {
-          "statusChanceMultiplier": 10,
-          "statusFamily": "abnormal",
-          "notes": "依官方效果資料 22010109，成功率變成 10 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。",
-        "moveId": 780
-      },
-      {
-        "cell": 1024341024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 780,
-        "value": 2,
-        "name": "火焰球：威力+2"
-      },
-      {
-        "cell": 1024341025,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "火焰球：攻擊時速度提升Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 780,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。",
-        "moveId": 780
-      },
-      {
-        "cell": 1024341026,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "火焰球：攻擊灼傷中的對手時攻擊防禦２↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 780,
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "target",
-                  "stat": "atk",
-                  "n": -2
-                },
-                {
-                  "op": "stat",
-                  "who": "target",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊和防禦２階段。",
-        "moveId": 780
-      },
-      {
-        "cell": 1024341027,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "火熱起來吧～！：訓練家招式後下次不消耗計量槽Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12436,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。",
-        "moveId": 12436
-      },
-      {
-        "cell": 1024341028,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024341029,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024341030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024341031,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "沙暴無效",
-        "effect": {
-          "notes": "沙暴持續傷害尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1024341032,
-        "energy": 4,
-        "orbs": 48,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6144,
-        "value": 5,
-        "name": "流星之電光一閃：威力+5"
-      },
-      {
-        "cell": 1024341033,
-        "energy": 4,
-        "orbs": 48,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6144,
-        "value": 5,
-        "name": "流星之電光一閃：威力+5"
-      },
-      {
-        "cell": 1024341034,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6144,
-        "value": 5,
-        "name": "流星之電光一閃：威力+5"
-      },
-      {
-        "cell": 1024341035,
-        "energy": 4,
-        "orbs": 48,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1024341036,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次危機時ＨＰ回復４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1024341037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1024341038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後賦予物理／特殊增強(２)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1024341039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024341040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024341041,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 780,
-        "value": 10,
-        "name": "火焰球：命中率+10"
-      },
-      {
-        "cell": 1024341042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 780,
-        "value": 2,
-        "name": "火焰球：威力+2"
-      },
-      {
-        "cell": 1024341043,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 780,
-        "value": 2,
-        "name": "火焰球：威力+2"
-      },
-      {
-        "cell": 1024341044,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10,
-        "name": "防禦+10"
-      },
-      {
-        "cell": 1024341045,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "火熱起來吧～！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12436,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12436,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。",
-        "moveId": 12436
-      },
-      {
-        "cell": 1024341046,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "盡情享受吧！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12435,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12435,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。",
-        "moveId": 12435
-      },
-      {
-        "cell": 1024341047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "盡情享受吧！：回復招式後ＨＰ中回復Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12435,
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當使出有回復效果的招式時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。",
-        "moveId": 12435
-      },
-      {
-        "cell": 1024341048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201301,
-        "value": 25,
-        "name": "樂趣閃耀極致光輝之太晶爆發：威力+25"
-      },
-      {
-        "cell": 1024341049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201301,
-        "value": 25,
-        "name": "樂趣閃耀極致光輝之太晶爆發：威力+25"
-      }
+        encoded: true,
+        desc: "使出拍組招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
+      }),
+      tile(1024341039, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024341040, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024341041, -3, 0, 5, 60, { moveLevel: 1, kind: "accuracy", moveId: 780, value: 10, name: "火焰球：命中率+10" }),
+      tile(1024341042, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 780, value: 2, name: "火焰球：威力+2" }),
+      tile(1024341043, -1, -2, 3, 36, { moveLevel: 2, kind: "power", moveId: 780, value: 2, name: "火焰球：威力+2" }),
+      tile(1024341044, -3, -1, 4, 48, { moveLevel: 2, kind: "stat", stat: "def", value: 10, name: "防禦+10" }),
+      tile(1024341045, -2, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "火熱起來吧～！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12436, do: [{ op: "restoreUse", moveId: 12436, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。", moveId: 12436
+      }),
+      tile(1024341046, -1, -3, 7, 84, {
+        moveLevel: 3, kind: "passive", name: "盡情享受吧！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12435, do: [{ op: "restoreUse", moveId: 12435, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。", moveId: 12435
+      }),
+      tile(1024341047, -3, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "盡情享受吧！：回復招式後ＨＰ中回復Ｇ１",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12435, do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true,
+        desc: "當使出有回復效果的招式時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。", moveId: 12435
+      }),
+      tile(1024341048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201301, value: 25, name: "樂趣閃耀極致光輝之太晶爆發：威力+25" }),
+      tile(1024341049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201301, value: 25, name: "樂趣閃耀極致光輝之太晶爆發：威力+25" })
     ],
     "luckyExclusive": [
       {

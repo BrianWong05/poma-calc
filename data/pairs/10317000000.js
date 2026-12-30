@@ -1,5 +1,6 @@
 /* 派帕＆獒教父 — 來源：brybry 遊戲資料表（trainerId 10317000000，2026-12-14 取得，首次推出 2024-08-10）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10317000000",
     "releaseDate": "2024-08-10",
@@ -348,853 +349,202 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1031700000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031700001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031700002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1031700003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031700004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1031700005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1031700006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1031700007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次上場時防禦提升Ｇ２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18101202,
-          "triggers": [
+      tile(1031700000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031700001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031700002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1031700003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031700004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1031700005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1031700006, 0, -2, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1031700007, 0, -4, 9, 108, {
+        name: "首次上場時防禦提升Ｇ２", moveLevel: 4, kind: "passive",
+        effect: { id: 18101202, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "def", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的防禦２階段。"
+      }),
+      tile(1031700008, -2, -3, 10, 120, {
+        name: "無傷時攻擊招式威力↓５", moveLevel: 5, kind: "passive",
+        effect: { id: 13020705, notes: "HP 全滿時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false,
+        desc: "在ＨＰ全滿時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1031700009, 0, 2, 5, 60, {
+        name: "麻痺無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010301, immune: ["paralysis"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入麻痺狀態。"
+      }),
+      tile(1031700010, 0, 4, 10, 120, {
+        name: "攻擊禁止替換中的對手時命中率↓５", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18107605,
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 2
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "restrained" },
+              do: [{ op: "stat", who: "hitTargets", stat: "acc", n: -1, chance: 0.6 }]
+            }
+          ],
+          notes: "「當對手陷入禁止替換狀態」看每個被打中的對手（hitTargetIf targetStatusKind restrained）。60% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true,
+        desc: "當對手陷入禁止替換狀態且使出招式攻擊成功時，有６０％的機率會降低對手的命中率１階段。"
+      }),
+      tile(1031700011, -2, 5, 10, 120, {
+        name: "攻擊禁止替換中的對手時攻擊特攻下降９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18117009,
+          triggers: [
+            {
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "restrained" },
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
+            }
+          ],
+          notes: "「當對手陷入禁止替換狀態」看每個被打中的對手（hitTargetIf targetStatusKind restrained）。"
+        },
+        encoded: true,
+        desc: "當對手陷入禁止替換狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1031700012, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031700013, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1031700014, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1031700015, 3, -4, 5, 60, { name: "防禦下降無效", kind: "passive", effect: { id: 18020201, statImmune: ["def"] }, encoded: true, desc: "防禦不會降低。" }),
+      tile(1031700016, 2, -4, 3, 36, { name: "咬住：威力+4", kind: "power", moveId: 44, value: 4 }),
+      tile(1031700017, 1, -4, 3, 36, { name: "咬住：威力+4", moveLevel: 2, kind: "power", moveId: 44, value: 4 }),
+      tile(1031700018, 3, -5, 3, 36, { name: "咬住：威力+4", kind: "power", moveId: 44, value: 4 }),
+      tile(1031700019, 2, -5, 9, 108, {
+        name: "可以開動囉！：招式後附帶回復Ｇ", moveLevel: 2, kind: "passive", moveId: 13170,
+        effect: { id: 17043001, notes: "招式成功時讓我方全體拍組變成附帶回復狀態：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1031700020, 1, -5, 10, 120, {
+        name: "首次拍組招式後物理增強Ｇ２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17072402,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }] }]
+        },
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強２階段。"
+      }),
+      tile(1031700021, 3, -6, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1031700022, 2, -6, 8, 96, {
+        name: "咬住：妨害機率提升１", moveLevel: 3, kind: "passive", moveId: 44,
+        effect: {
+          id: 22010201, moveId: 44, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（30% 畏縮變成 60%）。"
+        },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1031700023, -2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031700024, -3, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1031700025, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1031700026, -2, 3, 3, 36, { name: "咬住：威力+4", kind: "power", moveId: 44, value: 4 }),
+      tile(1031700027, -3, 4, 3, 36, { name: "咬住：威力+4", moveLevel: 2, kind: "power", moveId: 44, value: 4 }),
+      tile(1031700028, -1, 3, 7, 84, {
+        name: "咬住：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 44,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 44, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1031700029, -2, 4, 7, 84, {
+        name: "可以開動囉！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 13170,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 13170, do: [{ op: "restoreUse", moveId: 13170, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1031700030, -3, 5, 10, 120, {
+        name: "首次拍組招式後下次傷害防禦", moveLevel: 3, kind: "passive",
+        effect: { id: 17046901, notes: "首次使出拍組招式時自己變成下次傷害防禦狀態：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1031700031, -1, 4, 10, 120, {
+        name: "拍組招式後解除異常狀態Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17031009,
+          triggers: [
+            {
+              on: "afterSync",
+              do: [{ op: "cure", who: "allies", kinds: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"] }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的防禦２階段。"
-      },
-      {
-        "cell": 1031700008,
-        "x": -2, "y": 5, "z": -3,
-        "name": "無傷時攻擊招式威力↓５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 13020705,
-          "notes": "HP 全滿時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1031700009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "麻痺無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1031700010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "攻擊禁止替換中的對手時命中率↓５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18107605,
-          "triggers": [
+        encoded: true, desc: "使出拍組招式後，會解除我方全體拍組的異常狀態。"
+      }),
+      tile(1031700032, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031700033, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1031700034, 1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031700035, 3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1031700036, 2, 2, 3, 36, { name: "重振旗鼓之緊咬不放：威力+4", kind: "power", moveId: 6072, value: 4 }),
+      tile(1031700037, 1, 3, 3, 36, { name: "重振旗鼓之緊咬不放：威力+4", moveLevel: 2, kind: "power", moveId: 6072, value: 4 }),
+      tile(1031700038, 3, 2, 3, 36, { name: "重振旗鼓之緊咬不放：威力+4", kind: "power", moveId: 6072, value: 4 }),
+      tile(1031700039, 2, 3, 9, 108, {
+        name: "咬住：寶可夢出招後速度↑９", moveLevel: 2, kind: "passive", moveId: 44,
+        effect: { id: 18040509, triggers: [{ on: "afterMove", moveId: 44, do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的速度１階段。"
+      }),
+      tile(1031700040, 1, 4, 10, 120, {
+        name: "攻擊禁止替換中的對手時５種能力中其中１種↑Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18115809,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "restrained"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "acc",
-                  "n": -1,
-                  "chance": 0.6
-                }
-              ]
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "restrained" },
+              do: [{ op: "stat", who: "allies", randomStat: ["atk", "def", "spa", "spd", "spe"], n: 1 }]
             }
           ],
-          "notes": "「當對手陷入禁止替換狀態」看每個被打中的對手（hitTargetIf targetStatusKind restrained）。60% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。「當對手陷入禁止替換狀態」看攻擊的目標（targetStatusKind restrained）。遊戲資料裡這一格和本體的被動是同一個技能（18115809），各有一份：當作兩個各自發揮（推測，和其他重複的石盤被動一樣）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入禁止替換狀態且使出招式攻擊成功時，有６０％的機率會降低對手的命中率１階段。"
-      },
-      {
-        "cell": 1031700011,
-        "x": -2, "y": -3, "z": 5,
-        "name": "攻擊禁止替換中的對手時攻擊特攻下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18117009,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "restrained"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「當對手陷入禁止替換狀態」看每個被打中的對手（hitTargetIf targetStatusKind restrained）。"
+        encoded: true,
+        desc: "當對手陷入禁止替換狀態且使出招式攻擊成功時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力１階段。"
+      }),
+      tile(1031700041, 3, 3, 7, 84, {
+        name: "重振旗鼓之緊咬不放：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 6072,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6072, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入禁止替換狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1031700012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031700013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1031700014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1031700015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "防禦下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020201,
-          "statImmune": [
-            "def"
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1031700042, 2, 4, 10, 120, {
+        name: "全種類下降無效", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          notes: "對手的招式或被動造成這個效果時會擋下來。"
         },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1031700016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "咬住：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4
-      },
-      {
-        "cell": 1031700017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "咬住：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4
-      },
-      {
-        "cell": 1031700018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "咬住：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4
-      },
-      {
-        "cell": 1031700019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "可以開動囉！：招式後附帶回復Ｇ",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 13170,
-        "effect": {
-          "id": 17043001,
-          "notes": "招式成功時讓我方全體拍組變成附帶回復狀態：只影響我方 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1031700020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "首次拍組招式後物理增強Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17072402,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1031700021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1031700022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "咬住：妨害機率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 44,
-        "effect": {
-          "id": 22010201,
-          "moveId": 44,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（30% 畏縮變成 60%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1031700023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031700024,
-        "x": -3, "y": 0, "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1031700025,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1031700026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "咬住：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4
-      },
-      {
-        "cell": 1031700027,
-        "x": -3, "y": -1, "z": 4,
-        "name": "咬住：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4
-      },
-      {
-        "cell": 1031700028,
-        "x": -1, "y": -2, "z": 3,
-        "name": "咬住：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 44,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 44,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1031700029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "可以開動囉！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 13170,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13170,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13170,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1031700030,
-        "x": -3, "y": -2, "z": 5,
-        "name": "首次拍組招式後下次傷害防禦",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17046901,
-          "notes": "首次使出拍組招式時自己變成下次傷害防禦狀態：只影響我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1031700031,
-        "x": -1, "y": -3, "z": 4,
-        "name": "拍組招式後解除異常狀態Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17031009,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "cure",
-                  "who": "allies",
-                  "kinds": [
-                    "paralysis",
-                    "poison",
-                    "toxic",
-                    "burn",
-                    "sleep",
-                    "freeze"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會解除我方全體拍組的異常狀態。"
-      },
-      {
-        "cell": 1031700032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031700033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1031700034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031700035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1031700036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "重振旗鼓之緊咬不放：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6072,
-        "value": 4
-      },
-      {
-        "cell": 1031700037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "重振旗鼓之緊咬不放：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6072,
-        "value": 4
-      },
-      {
-        "cell": 1031700038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "重振旗鼓之緊咬不放：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6072,
-        "value": 4
-      },
-      {
-        "cell": 1031700039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "咬住：寶可夢出招後速度↑９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 44,
-        "effect": {
-          "id": 18040509,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 44,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1031700040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "攻擊禁止替換中的對手時５種能力中其中１種↑Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18115809,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "restrained"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe"
-                  ],
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。「當對手陷入禁止替換狀態」看攻擊的目標（targetStatusKind restrained）。遊戲資料裡這一格和本體的被動是同一個技能（18115809），各有一份：當作兩個各自發揮（推測，和其他重複的石盤被動一樣）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入禁止替換狀態且使出招式攻擊成功時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力１階段。"
-      },
-      {
-        "cell": 1031700041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "重振旗鼓之緊咬不放：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6072,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6072,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1031700042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1031700043,
-        "x": -2, "y": 2, "z": 0,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031700044,
-        "x": -1, "y": 2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1031700045,
-        "x": -3, "y": 3, "z": 0,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1031700046,
-        "x": -2, "y": 3, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031700047,
-        "x": -1, "y": 3, "z": -2,
-        "name": "重振旗鼓之緊咬不放：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6072,
-        "value": 4
-      },
-      {
-        "cell": 1031700048,
-        "x": -3, "y": 4, "z": -1,
-        "name": "重振旗鼓之緊咬不放：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6072,
-        "value": 4
-      },
-      {
-        "cell": 1031700049,
-        "x": -2, "y": 4, "z": -2,
-        "name": "文柚果：ＨＰ回復招式回復量增加１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 18500,
-        "effect": {
-          "id": 11010201,
-          "notes": "HP 回復招式的回復量增加：只影響我方 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1031700050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "首次拍組招式後挺住Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17042101,
-          "notes": "首次使出拍組招式時我方全體拍組變成挺住狀態：只影響我方生存，未編碼。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓我方全體拍組變成挺住狀態。"
-      },
-      {
-        "cell": 1031700051,
-        "x": -3, "y": 5, "z": -2,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手的攻擊不會擊中要害：只影響我方受到的傷害，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1031700052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "辛香熱情廚師之復仇：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 105700,
-        "value": 25
-      },
-      {
-        "cell": 1031700053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "辛香熱情廚師之復仇：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 105700,
-        "value": 25
-      }
+        encoded: true, desc: "所有的能力都不會降低。"
+      }),
+      tile(1031700043, -2, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031700044, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1031700045, -3, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1031700046, -2, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031700047, -1, -2, 3, 36, { name: "重振旗鼓之緊咬不放：威力+4", moveLevel: 2, kind: "power", moveId: 6072, value: 4 }),
+      tile(1031700048, -3, -1, 3, 36, { name: "重振旗鼓之緊咬不放：威力+4", moveLevel: 2, kind: "power", moveId: 6072, value: 4 }),
+      tile(1031700049, -2, -2, 10, 120, {
+        name: "文柚果：ＨＰ回復招式回復量增加１", moveLevel: 2, kind: "passive", moveId: 18500,
+        effect: { id: 11010201, notes: "HP 回復招式的回復量增加：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1031700050, -1, -3, 10, 120, {
+        name: "首次拍組招式後挺住Ｇ", moveLevel: 3, kind: "passive",
+        effect: { id: 17042101, notes: "首次使出拍組招式時我方全體拍組變成挺住狀態：只影響我方生存，未編碼。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓我方全體拍組變成挺住狀態。"
+      }),
+      tile(1031700051, -3, -2, 10, 120, {
+        name: "擊中要害無效", moveLevel: 3, kind: "passive",
+        effect: { id: 21010101, notes: "對手的攻擊不會擊中要害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false, desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1031700052, 0, -3, 5, 60, { name: "辛香熱情廚師之復仇：威力+25", moveLevel: 3, kind: "power", moveId: 105700, value: 25 }),
+      tile(1031700053, 0, 3, 5, 60, { name: "辛香熱情廚師之復仇：威力+25", moveLevel: 3, kind: "power", moveId: 105700, value: 25 })
     ],
     "luckyExclusive": [
       {

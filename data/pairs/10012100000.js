@@ -1,5 +1,6 @@
 /* 美極套裝可爾妮＆瑪夏多 — 來源：brybry 遊戲資料表（trainerId 10012100000，2026-12-14 取得，首次推出 2022-07-16）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10012100000",
     "releaseDate": "2022-07-16",
@@ -278,907 +279,206 @@
       "notes": "PassiveSkillChild：15010303 首次拍組招式後計數加速３（編碼）、19026201 首次拍組招式後對手場地變成能力無法提升狀態（noRaiseField）、13081702 對手能力非提升時威力提升Ｇ２（我方全體招式 +20%，官方效果資料 13081702）。條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
     },
     "grid": [
-      {
-        "cell": 1001210000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001210001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001210002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001210003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001210004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001210005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001210006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001210007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001210008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001210009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001210010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "暗影偷盜：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 672,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1001210000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001210001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001210002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001210003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001210004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001210005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001210006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001210007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001210008, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001210009, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001210010, 2, -4, 7, 84, {
+        name: "暗影偷盜：招式後招式計量槽增加３", kind: "passive", moveId: 672,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 672, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001210011, 1, -4, 3, 36, { name: "暗影偷盜：威力+4", moveLevel: 2, kind: "power", moveId: 672, value: 4 }),
+      tile(1001210012, 3, -5, 3, 36, { name: "暗影偷盜：威力+4", kind: "power", moveId: 672, value: 4 }),
+      tile(1001210013, 2, -5, 3, 36, { name: "暗影偷盜：威力+4", moveLevel: 2, kind: "power", moveId: 672, value: 4 }),
+      tile(1001210014, 1, -5, 9, 108, {
+        name: "攻擊時能力提升９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18040909,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 672,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "self", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: 1 }]
             }
           ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001210011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "暗影偷盜：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 672,
-        "value": 4
-      },
-      {
-        "cell": 1001210012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "暗影偷盜：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 672,
-        "value": 4
-      },
-      {
-        "cell": 1001210013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "暗影偷盜：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 672,
-        "value": 4
-      },
-      {
-        "cell": 1001210014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "攻擊時能力提升９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18040909,
-          "triggers": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1001210015, 3, -6, 10, 120, {
+        name: "拍組招式後寶可夢招式次數回復９", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16020409, triggers: [{ on: "afterSync", do: [{ op: "restoreUse", moveId: 672, n: 1 }] }],
+          notes: "「使出拍組招式後，會幫自己的寶可夢的招式的使用次數回復１次」：只編碼有使用次數限制的寶可夢招式暗影偷盜（672）；要害攻擊Ｇ＋（19083）在引擎裡是 group item（當訓練家招式處理）。遊戲資料把它歸在訓練家這一側：proto Move 表的 u3 在寶可夢招式都是 1，在訓練家招式和道具招式（包括 19083）都是 2，石盤上掛在 u3=2 招式、有寫使用者的格子都寫「訓練家」（見 FORMAT.md）；ScipocketEX 也把它當訓練家招式。所以它不算「寶可夢的招式」，不回復它的次數。"
+        },
+        encoded: true, desc: "使出拍組招式後，會幫自己的寶可夢的招式的使用次數回復１次。"
+      }),
+      tile(1001210016, 2, -6, 10, 120, {
+        name: "依攻擊升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013401, power: [{ scope: "move", perStage: 0.05, stat: "atk", cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13013401）：自己的攻擊每提高 1 階，招式威力 +5%，最多 +30%。"
+        },
+        encoded: true, desc: "自己的攻擊提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1001210017, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001210018, -3, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001210019, -2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001210020, -3, 3, 3, 36, { name: "暗影拳：威力+4", moveLevel: 2, kind: "power", moveId: 325, value: 4 }),
+      tile(1001210021, -1, 2, 3, 36, { name: "暗影拳：威力+4", kind: "power", moveId: 325, value: 4 }),
+      tile(1001210022, -2, 3, 3, 36, { name: "暗影拳：威力+4", moveLevel: 2, kind: "power", moveId: 325, value: 4 }),
+      tile(1001210023, -3, 4, 8, 96, {
+        name: "暗影拳：效果絕佳時威力提升３", moveLevel: 2, kind: "passive", moveId: 325,
+        effect: {
+          id: 13010403, power: [{ scope: "move", moveId: 325, value: 0.3, cond: "superEffective" }],
+          notes: "等級 3 → +30%（官方效果資料 13010403）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1001210024, -1, 3, 10, 120, {
+        name: "暗影拳：招式後招式計量槽增加９", moveLevel: 3, kind: "passive", moveId: 325,
+        effect: { id: 12020109, triggers: [{ on: "afterMove", requireHit: true, moveId: 325, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001210025, -2, 4, 10, 120, {
+        name: "暗影拳：招式後寶可夢招式次數回復４", moveLevel: 3, kind: "passive", moveId: 325,
+        effect: {
+          id: 13060804,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 325, do: [{ op: "restoreUse", moveId: 672, n: 1, chance: 0.5 }] }],
+          notes: "50% 機率回復自己的寶可夢招式 1 次使用次數，依「有機率的追加效果」設定；只編碼有使用次數限制的暗影偷盜（672），要害攻擊Ｇ＋（group item）未編碼。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己的寶可夢的招式的使用次數回復１次。"
+      }),
+      tile(1001210026, 2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001210027, 3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001210028, 2, 0, 3, 36, { name: "暗影拳：威力+4", kind: "power", moveId: 325, value: 4 }),
+      tile(1001210029, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001210030, 3, 0, 3, 36, { name: "暗影拳：威力+4", moveLevel: 2, kind: "power", moveId: 325, value: 4 }),
+      tile(1001210031, 2, 1, 7, 84, {
+        name: "追求更高境界！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 10121,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10121, do: [{ op: "restoreUse", moveId: 10121, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001210032, 1, 2, 9, 108, {
+        name: "攻擊時能力提升９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18040909,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": 1
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "self", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: 1 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1001210015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "拍組招式後寶可夢招式次數回復９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16020409,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 672,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「使出拍組招式後，會幫自己的寶可夢的招式的使用次數回復１次」：只編碼有使用次數限制的寶可夢招式暗影偷盜（672）；要害攻擊Ｇ＋（19083）在引擎裡是 group item（當訓練家招式處理）。遊戲資料把它歸在訓練家這一側：proto Move 表的 u3 在寶可夢招式都是 1，在訓練家招式和道具招式（包括 19083）都是 2，石盤上掛在 u3=2 招式、有寫使用者的格子都寫「訓練家」（見 FORMAT.md）；ScipocketEX 也把它當訓練家招式。所以它不算「寶可夢的招式」，不回復它的次數。"
+        encoded: true,
+        desc: "使出招式攻擊成功時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1001210033, 3, 1, 7, 84, { name: "速度+20", moveLevel: 2, kind: "stat", stat: "spe", value: 20 }),
+      tile(1001210034, 2, 2, 10, 120, {
+        name: "追求更高境界！：招式後閃避率提升２", moveLevel: 3, kind: "passive", moveId: 10121,
+        effect: {
+          id: 18046802,
+          triggers: [{ on: "afterTrainer", moveId: 10121, do: [{ op: "stat", who: "self", stat: "eva", n: 2 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己的寶可夢的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001210016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "依攻擊升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013401,
-          "power": [
-            {
-              "scope": "move",
-              "perStage": 0.05,
-              "stat": "atk",
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013401）：自己的攻擊每提高 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "招式成功時，會提高自己的閃避率２階段。"
+      }),
+      tile(1001210035, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001210036, -2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001210037, -1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001210038, -3, -1, 3, 36, { name: "暗影偷盜：威力+4", kind: "power", moveId: 672, value: 4 }),
+      tile(1001210039, -2, -2, 7, 84, {
+        name: "要害攻擊Ｇ＋：招式後招式次數回復２", kind: "passive", moveId: 19083,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19083, do: [{ op: "restoreUse", moveId: 19083, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001210017,
-        "x": -2, "y": 1, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001210018,
-        "x": -3, "y": 1, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001210019,
-        "x": -2, "y": 0, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001210020,
-        "x": -3, "y": 0, "z": 3,
-        "name": "暗影拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 325,
-        "value": 4
-      },
-      {
-        "cell": 1001210021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "暗影拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 325,
-        "value": 4
-      },
-      {
-        "cell": 1001210022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "暗影拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 325,
-        "value": 4
-      },
-      {
-        "cell": 1001210023,
-        "x": -3, "y": -1, "z": 4,
-        "name": "暗影拳：效果絕佳時威力提升３",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 325,
-        "effect": {
-          "id": 13010403,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 325,
-              "value": 0.3,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13010403）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001210040, -3, -2, 8, 96, {
+        name: "上場時攻擊提升１", kind: "passive",
+        effect: { id: 18045901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊１階段。"
+      }),
+      tile(1001210041, -1, -3, 3, 36, { name: "暗影偷盜：威力+4", moveLevel: 2, kind: "power", moveId: 672, value: 4 }),
+      tile(1001210042, -2, -3, 8, 96, {
+        name: "對手非能力上昇時威力提升３", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13017303, power: [{ scope: "move", value: 0.3, cond: "targetNotRaised" }],
+          notes: "等級 3 → +30%（官方效果資料 13017303）。條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1001210024,
-        "x": -1, "y": -2, "z": 3,
-        "name": "暗影拳：招式後招式計量槽增加９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 325,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 325,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當對手沒有處於提高狀態的能力時，會提高自己的招式的威力。"
+      }),
+      tile(1001210043, -3, -3, 7, 84, { name: "攻擊+20", moveLevel: 2, kind: "stat", stat: "atk", value: 20 }),
+      tile(1001210044, -1, -4, 10, 120, {
+        name: "依能力升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16012401, power: [{ scope: "sync", perTotalStage: 0.067, includeCrit: true, cap: 1.2 }],
+          notes: "依官方效果資料 16012401：把自己所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率、要害率）提升的階數加總，每階 +6.7%，最多 +120%；降低的不算。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001210025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "暗影拳：招式後寶可夢招式次數回復４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 325,
-        "effect": {
-          "id": 13060804,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 325,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 672,
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率回復自己的寶可夢招式 1 次使用次數，依「有機率的追加效果」設定；只編碼有使用次數限制的暗影偷盜（672），要害攻擊Ｇ＋（group item）未編碼。"
+        encoded: true, desc: "自己的能力提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1001210045, -2, -4, 10, 120, {
+        name: "首次上場時場地招式計量槽加速", moveLevel: 3, kind: "passive",
+        effect: { id: 12010801, triggers: [{ on: "battleStart", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1001210046, 0, -3, 5, 60, { name: "身心合一之暗影偷盜：威力+25", moveLevel: 3, kind: "power", moveId: 89900, value: 25 }),
+      tile(1001210047, 0, 3, 5, 60, { name: "身心合一之暗影偷盜：威力+25", moveLevel: 3, kind: "power", moveId: 89900, value: 25 }),
+      tile(1001210048, 0, -2, 5, 60, {
+        name: "中毒無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1001210049, 0, -4, 10, 120, {
+        name: "首次攻擊時場地能力無法提升", moveLevel: 4, kind: "passive",
+        effect: { id: 19028601, triggers: [{ on: "afterAttackHit", first: true, do: [{ op: "noRaiseField" }] }] },
+        encoded: true, desc: "首次使出招式攻擊成功時，會讓對手場地變成能力無法提升狀態。"
+      }),
+      tile(1001210050, 0, -5, 10, 120, {
+        name: "攻擊能力非提升的對手時賦予物理增強(１)９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17071409,
+          triggers: [{ on: "afterAttackHit", if: "targetNotRaised", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }],
+          notes: "條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己的寶可夢的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001210026,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001210027,
-        "x": 3, "y": -2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001210028,
-        "x": 2, "y": -2, "z": 0,
-        "name": "暗影拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 325,
-        "value": 4
-      },
-      {
-        "cell": 1001210029,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001210030,
-        "x": 3, "y": -3, "z": 0,
-        "name": "暗影拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 325,
-        "value": 4
-      },
-      {
-        "cell": 1001210031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "追求更高境界！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10121,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10121,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10121,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true,
+        desc: "當對手沒有處於提高狀態的能力且使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1001210051, 0, 2, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1001210052, -1, 4, 10, 120, {
+        name: "寶可夢出招後閃避率↑９", moveLevel: 4, kind: "passive",
+        effect: { id: 18043809, triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "eva", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的閃避率１階段。"
+      }),
+      tile(1001210053, 1, 3, 10, 120, {
+        name: "全種類下降無效", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          notes: "對手的招式或被動造成這個效果時會擋下來。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001210032,
-        "x": 1, "y": -3, "z": 2,
-        "name": "攻擊時能力提升９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18040909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1001210033,
-        "x": 3, "y": -4, "z": 1,
-        "name": "速度+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20
-      },
-      {
-        "cell": 1001210034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "追求更高境界！：招式後閃避率提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 10121,
-        "effect": {
-          "id": 18046802,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10121,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率２階段。"
-      },
-      {
-        "cell": 1001210035,
-        "x": -1, "y": 2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001210036,
-        "x": -2, "y": 3, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001210037,
-        "x": -1, "y": 3, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001210038,
-        "x": -3, "y": 4, "z": -1,
-        "name": "暗影偷盜：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 672,
-        "value": 4
-      },
-      {
-        "cell": 1001210039,
-        "x": -2, "y": 4, "z": -2,
-        "name": "要害攻擊Ｇ＋：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19083,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19083,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19083,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001210040,
-        "x": -3, "y": 5, "z": -2,
-        "name": "上場時攻擊提升１",
-        "energy": 8,
-        "orbs": 96,
-        "kind": "passive",
-        "effect": {
-          "id": 18045901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊１階段。"
-      },
-      {
-        "cell": 1001210041,
-        "x": -1, "y": 4, "z": -3,
-        "name": "暗影偷盜：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 672,
-        "value": 4
-      },
-      {
-        "cell": 1001210042,
-        "x": -2, "y": 5, "z": -3,
-        "name": "對手非能力上昇時威力提升３",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13017303,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "targetNotRaised"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13017303）。條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
-        },
-        "encoded": true,
-        "desc": "當對手沒有處於提高狀態的能力時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1001210043,
-        "x": -3, "y": 6, "z": -3,
-        "name": "攻擊+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20
-      },
-      {
-        "cell": 1001210044,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依能力升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16012401,
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "includeCrit": true,
-              "cap": 1.2
-            }
-          ],
-          "notes": "依官方效果資料 16012401：把自己所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率、要害率）提升的階數加總，每階 +6.7%，最多 +120%；降低的不算。"
-        },
-        "encoded": true,
-        "desc": "自己的能力提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001210045,
-        "x": -2, "y": 6, "z": -4,
-        "name": "首次上場時場地招式計量槽加速",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12010801,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1001210046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "身心合一之暗影偷盜：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 89900,
-        "value": 25
-      },
-      {
-        "cell": 1001210047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "身心合一之暗影偷盜：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 89900,
-        "value": 25
-      },
-      {
-        "cell": 1001210048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1001210049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次攻擊時場地能力無法提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 19028601,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "first": true,
-              "do": [
-                {
-                  "op": "noRaiseField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出招式攻擊成功時，會讓對手場地變成能力無法提升狀態。"
-      },
-      {
-        "cell": 1001210050,
-        "x": 0, "y": 5, "z": -5,
-        "name": "攻擊能力非提升的對手時賦予物理增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17071409,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "targetNotRaised",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
-        },
-        "encoded": true,
-        "desc": "當對手沒有處於提高狀態的能力且使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1001210051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1001210052,
-        "x": -1, "y": -3, "z": 4,
-        "name": "寶可夢出招後閃避率↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18043809,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1001210053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      }
+        encoded: true, desc: "所有的能力都不會降低。"
+      })
     ],
     "luckyExclusive": [
       {

@@ -4,12 +4,10 @@
 const GearRec=(()=>{
   // The model prints one glyph in its Simplified, Traditional or Japanese
   // form depending on the font. Count the forms as the same character.
-  const FOLD={};
-  for(const [from,to] of [
-    ['领属颜蓝时组轻减奥实宝对击状态异乱缚气场净头剧虫龙恶钢铁变飞灵机无伤梦电冻缩碍斗军门开',
-     '領屬顏藍時組輕減奧實寶對擊狀態異亂縛氣場淨頭劇蟲龍惡鋼鐵變飛靈機無傷夢電凍縮礙鬥軍鬥開'],
-    ['軽変気撃悪乱状竜鉄霊関闘','輕變氣擊惡亂狀龍鐵靈關鬥']
-  ])[...from].forEach((c,i)=>{FOLD[c]=[...to][i];});
+  // Simplified forms first, then Japanese ones.
+  const FORMS='领属颜蓝时组轻减奥实宝对击状态异乱缚气场净头剧虫龙恶钢铁变飞灵机无伤梦电冻缩碍斗军门开'+'軽変気撃悪乱状竜鉄霊関闘';
+  const SAME='領屬顏藍時組輕減奧實寶對擊狀態異亂縛氣場淨頭劇蟲龍惡鋼鐵變飛靈機無傷夢電凍縮礙鬥軍鬥開'+'輕變氣擊惡亂狀龍鐵靈關鬥';
+  const FOLD=Object.fromEntries([...FORMS].map((c,i)=>[c,SAME[i]]));
   const fold=text=>[...text.normalize('NFKC').toLowerCase()].filter(c=>c.trim()).map(c=>FOLD[c]||c).join('');
   const add=(a,b)=>a===-Infinity?b:b===-Infinity?a:Math.max(a,b)+Math.log1p(Math.exp(-Math.abs(a-b)));
   // Log-probability that the frames show seq (CTC forward, class 0 is blank).
@@ -50,8 +48,8 @@ const GearRec=(()=>{
   };
   // Gear values are multiples of five. English omits the plus sign.
   function captions(names,lang,kind){
-    if(kind==='value')return Object.fromEntries(Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]));
-    return Object.fromEntries(Object.entries(kind==='stat'?STATS:names[kind+'s']).map(([id,x])=>[id,x[lang]]));
+    if(kind==='value')return Array.from({length:19},(_,i)=>[String(10+5*i),(lang==='en'?'':'+')+(10+5*i)]);
+    return Object.entries(kind==='stat'?STATS:names[kind+'s']).map(([id,x])=>[id,x[lang]]);
   }
   // What each slot can roll, in steps of five (confirmed by the project owner,
   // 2026-12-13).
@@ -124,7 +122,7 @@ const GearRec=(()=>{
     });
   }
   function input(image,box,variant){
-    const pad=Math.round(box.h*(variant==='tight' ? .04 : variant==='medium' ? .1 : .15));
+    const pad=Math.round(box.h*({tight:.04,medium:.1}[variant]??.15));
     const x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad);
     const w=Math.min(image.width,box.x+box.w+pad)-x0,h=Math.min(image.height,box.y+box.h+pad)-y0;
     const width=Math.max(16,Math.round(w*48/h)),data=new Float32Array(3*48*width);
@@ -137,8 +135,7 @@ const GearRec=(()=>{
       }
       if(variant==='contrast'){
         // Dark lettering on white tag plaques, light lettering on coloured bars.
-        const grey=Math.max(0,Math.min(255,128+1.65*(.299*r+.587*g+.114*b-128)));
-        r=g=b=grey;
+        r=g=b=Math.max(0,Math.min(255,128+1.65*(.299*r+.587*g+.114*b-128)));
       }
       const at=j*width+i;
       data[at]=b/127.5-1;data[48*width+at]=g/127.5-1;data[96*width+at]=r/127.5-1;
@@ -149,19 +146,17 @@ const GearRec=(()=>{
   function reader(vocab,names){
     const sets={};
     function set(lang,kind){
-      return sets[lang+kind]??=(()=>{
-        const text=Object.entries(captions(names,lang,kind)).map(([id,t])=>[id,fold(t)]);
-        const glyphs=[...new Set(text.flatMap(([,t])=>[...t]))];
-        const index=Object.fromEntries(glyphs.map((c,i)=>[c,i+1])),other=glyphs.length+1;
-        // Every character outside the list shares one class no caption uses.
-        const map=Int32Array.from(vocab,(v,i)=>i?index[fold(v)]||other:0);
-        return {C:other+1,map,seqs:Object.fromEntries(text.map(([id,t])=>[id,[...t].map(c=>index[c])]))};
-      })();
+      const text=captions(names,lang,kind).map(([id,t])=>[id,fold(t)]);
+      const glyphs=[...new Set(text.flatMap(([,t])=>[...t]))];
+      const index=Object.fromEntries(glyphs.map((c,i)=>[c,i+1])),other=glyphs.length+1;
+      // Every character outside the list shares one class no caption uses.
+      const map=Int32Array.from(vocab,(v,i)=>i?index[fold(v)]||other:0);
+      return {C:other+1,map,seqs:Object.fromEntries(text.map(([id,t])=>[id,[...t].map(c=>index[c])]))};
     }
     // probs holds T rows of vocab.length probabilities. Returns candidates
     // best first; clipped tells that the best one is only partly visible.
     function rank(probs,T,lang,kind,ids){
-      const {C,map,seqs}=set(lang,kind),V=vocab.length,logp=new Float64Array(T*C);
+      const {C,map,seqs}=sets[lang+kind]??=set(lang,kind),V=vocab.length,logp=new Float64Array(T*C);
       for(let t=0;t<T;t++){
         for(let v=0;v<V;v++)logp[t*C+map[v]]+=probs[t*V+v];
         for(let c=0;c<C;c++)logp[t*C+c]=Math.log(logp[t*C+c]+1e-12);
@@ -190,6 +185,8 @@ const GearRec=(()=>{
     }
     return {rank};
   }
+  // How far the best caption leads the next one.
+  const margin=ranked=>ranked[0].score-ranked[1].score;
   // The edge of a clipped caption can show half a digit. Tiers of one skill
   // differ only there, so they need a wider lead.
   // A narrow glyph fills one frame and the model leaves part of it to the
@@ -197,7 +194,7 @@ const GearRec=(()=>{
   // against 技) a small lead settles it: where the glyph is absent, the
   // longer caption trails by 10 or more.
   function settle(ranked){
-    return !ranked.poor && ranked[0].score-ranked[1].score>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
+    return !ranked.poor && margin(ranked)>=(ranked.clipped && ranked.tiers?8:ranked.extra?1.5:4)?ranked[0].id:'';
   }
   // On a small bar or plaque a caption that fits less well needs a longer
   // lead. In the sample screenshots at 150 to 520 pixels wide that left 128 of
@@ -206,7 +203,7 @@ const GearRec=(()=>{
   function wary(ranked,box,kind){
     const [fit,factor]=WARY[kind]||[];
     const lead=box.h<15?factor*ranked.fit:box.h<22?6:0;
-    if(ranked.fit>fit && ranked[0].score-ranked[1].score<lead)ranked.poor=true;
+    if(ranked.fit>fit && margin(ranked)<lead)ranked.poor=true;
     return ranked;
   }
   // Candidates still in contention when the caption is not settled.
@@ -219,8 +216,8 @@ const GearRec=(()=>{
   // 10 where the slot rolls 10 to 30.
   async function retryValue(read,image,box,lang,ranked,rolls){
     const best=ranked[0].id;
-    if(!rolls?.includes(best) || ranked[0].score-ranked[1].score<.5)return '';
-    const lead=r=>r[0].id===best?r[0].score-(r.find(x=>x.id!==best && rolls.includes(x.id))?.score??-Infinity):-Infinity;
+    if(!rolls?.includes(best) || margin(ranked)<.5)return '';
+    const lead=r=>r[0].id===best?r[0].score-r.find(x=>x.id!==best && rolls.includes(x.id)).score:-Infinity;
     if(lead((await read(image,box,'medium'))(lang,'value'))<2)return '';
     return lead((await read(image,box,'contrast'))(lang,'value'))>=4?best:'';
   }
@@ -231,26 +228,23 @@ const GearRec=(()=>{
     const ranked=await run();
     const id=settle(ranked);
     if(id || ranked.poor || ranked.clipped || ranked.tiers)return {id,ranked};
-    const best=ranked[0].id;
-    const margin=ranked[0].score-ranked[1].score;
-    const agrees=r=>!r.clipped && !r.tiers && r[0].id===best;
-    // A skill needs separate caption evidence before retrying.
-    if(kind!=='skill' || pattern?.id!==best || margin<.5)return {id:'',ranked};
-    const tight=await run('tight');
-    if(!agrees(tight))return {id:'',ranked};
-    const contrast=await run('contrast');
-    if(!agrees(contrast))return {id:'',ranked};
-    let confirmed=settle(tight) && settle(contrast);
-    if(!confirmed && box.h<=20 && box.y>0 &&
-       box.y+box.h<image.height){
-      // A one-pixel registration error matters on downsampled team cards.
-      const votes=[ranked,tight,contrast];
-      for(const dy of [-1,1]){
-        const shifted=await run(undefined,{...box,y:box.y+dy});
-        if(!agrees(shifted))return {id:'',ranked};
-        votes.push(shifted);
+    const best=ranked[0].id,votes=[ranked];
+    // Whether further crops all give the same first caption.
+    const agree=async crops=>{
+      for(const crop of crops){
+        const again=await run(...crop);
+        if(again.clipped || again.tiers || again[0].id!==best)return false;
+        votes.push(again);
       }
-      confirmed=votes.reduce((sum,r)=>sum+r[0].score-r[1].score,0)>=4;
+      return true;
+    };
+    // A skill needs separate caption evidence before retrying.
+    let confirmed=kind==='skill' && pattern?.id===best && margin(ranked)>=.5 && await agree([['tight'],['contrast']]);
+    if(confirmed && !votes.slice(1).every(settle)){
+      // A one-pixel registration error matters on downsampled team cards.
+      confirmed=box.h<=20 && box.y>0 && box.y+box.h<image.height &&
+        await agree([-1,1].map(dy=>[undefined,{...box,y:box.y+dy}])) &&
+        votes.reduce((sum,r)=>sum+r[0].score-r[1].score,0)>=4;
     }
     return {id:confirmed?best:'',ranked};
   }

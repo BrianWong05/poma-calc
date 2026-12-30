@@ -10,28 +10,30 @@ const GearDraw=(()=>{
     return cache.get(key);
   }
   const glyphs=new Map();
-  function blur(cells,w,h,sigma){
+  // Blur and outline take a square of w by w cells.
+  function blur(cells,w,sigma){
     const r=Math.ceil(2.5*sigma),kernel=Array.from({length:2*r+1},(_,i)=>Math.exp(-((i-r)**2)/(2*sigma*sigma)));
-    const total=kernel.reduce((a,b)=>a+b),across=new Float32Array(w*h),out=new Float32Array(w*h);
-    for(let i=-r;i<=r;i++){
-      const k=kernel[i+r]/total;
-      for(let y=0;y<h;y++)for(let x=Math.max(0,-i);x<Math.min(w,w-i);x++)across[y*w+x]+=k*cells[y*w+x+i];
-    }
-    for(let i=-r;i<=r;i++){
-      const k=kernel[i+r]/total;
-      for(let y=Math.max(0,-i);y<Math.min(h,h-i);y++)for(let x=0;x<w;x++)out[y*w+x]+=k*across[(y+i)*w+x];
-    }
-    return out;
+    const total=kernel.reduce((a,b)=>a+b);
+    // Blurs along the rows and swaps rows and columns, so twice does both.
+    const pass=from=>{
+      const out=new Float32Array(w*w);
+      for(let i=-r;i<=r;i++){
+        const k=kernel[i+r]/total;
+        for(let y=0;y<w;y++)for(let x=Math.max(0,-i);x<Math.min(w,w-i);x++)out[x*w+y]+=k*from[y*w+x+i];
+      }
+      return out;
+    };
+    return pass(pass(cells));
   }
   // The outline around effect lettering, about a tenth of an em wide.
-  function outline(cells,w,h){
+  function outline(cells,w){
     const out=new Float32Array(cells);
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    for(let y=0;y<w;y++)for(let x=0;x<w;x++){
       const v=cells[y*w+x];
       if(v<.02)continue;
       for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
         const share=v*Math.min(1,3.5-Math.hypot(i,j)),p=(y+j)*w+x+i;
-        if(share>0 && x+i>=0 && y+j>=0 && x+i<w && y+j<h && share>out[p])out[p]=share;
+        if(share>0 && x+i>=0 && y+j>=0 && x+i<w && y+j<w && share>out[p])out[p]=share;
       }
     }
     return out.map((v,i)=>Math.max(0,v-cells[i]));
@@ -40,18 +42,18 @@ const GearDraw=(()=>{
   function caption(lang,text,sigma,ring){
     const letters=[...text],w=letters.length*SIZE+2*PAD,h=SIZE+2*PAD,span=2*SIZE;
     const ink=new Float32Array(w*h),edge=ring && new Float32Array(w*h);
-    letters.forEach((letter,n)=>{
+    for(const [n,letter] of letters.entries()){
       const glyph=once(glyphs,[lang,letter,sigma,ring].join(),()=>{
         const cells=new Float32Array(span*span),rows=font[lang][letter];
         for(let i=0;i<SIZE*SIZE;i++)cells[(PAD+Math.floor(i/SIZE))*span+PAD+i%SIZE]=parseInt(rows[i],16)/15;
-        return {ink:blur(cells,span,span,sigma*STEP),edge:ring && blur(outline(cells,span,span),span,span,sigma*STEP)};
+        return {ink:blur(cells,span,sigma*STEP),edge:ring && blur(outline(cells,span),span,sigma*STEP)};
       });
       for(let y=0;y<h;y++)for(let x=0;x<span;x++){
         const p=y*w+n*SIZE+x,q=y*span+x;
         ink[p]=Math.min(1,ink[p]+glyph.ink[q]);
         if(ring)edge[p]=Math.min(1-ink[p],edge[p]+glyph.edge[q]);
       }
-    });
+    }
     return {ink,edge,w,h};
   }
   // White plaques and blue effects show in red alone. Orange lettering and
@@ -117,45 +119,35 @@ const GearDraw=(()=>{
   function rank(image,box,lang,style,captions){
     const {level,least,ring=false}=STYLES[style],wide=.985*box.w,high=Math.round(1.3*EM);
     const fields=new Map(),drawings=new Map();
-    const at=(text,scale,dx,dy,sigma)=>explained(
-      once(fields,scale,()=>observe(image,box,box.em*scale,Math.round(wide/(box.em*scale)*EM),high,level)),
-      once(drawings,text+sigma,()=>caption(lang,text,sigma,ring)),dx,dy);
     // A caption is centred. One longer than its bar scrolls, so any part of
     // it can show, with a gap after its end.
     const offsets=text=>{
       const over=([...text].length-wide/box.em)*SIZE/2;
       return over>-.05*SIZE?steps(-over-3*SIZE,over+.8*SIZE,4):steps(-.9*SIZE,.9*SIZE,4);
     };
+    // The best way to lay a caption on the field, if better than one found before.
+    const search=(best,text,scales,dys,dxs,sigmas)=>{
+      for(const scale of scales){
+        const em=box.em*scale,field=once(fields,scale,()=>observe(image,box,em,Math.round(wide/em*EM),high,level));
+        for(const dy of dys)for(const dx of dxs)for(const sigma of sigmas){
+          const fit=explained(field,once(drawings,text+sigma,()=>caption(lang,text,sigma,ring)),dx,dy);
+          if(fit>best.fit)best={fit,text,scale,dx,dy,sigma};
+        }
+      }
+      return best;
+    };
+    const around=(middle,...steps)=>steps.map(step=>middle+step),none={fit:-1};
     // Size, height and sharpness are those of the best early candidate.
-    let base={fit:-1};
-    const texts=captions.map(c=>c.text);
-    for(const text of texts.slice(0,3))for(const scale of [.97,1,1.03])for(const dy of [-10,-5,0,5,10])for(const dx of offsets(text)){
-      const fit=at(text,scale,dx,dy,.8);
-      if(fit>base.fit)base={fit,text,scale,dx,dy};
-    }
-    let best={fit:-1};
-    for(const scale of [base.scale-.015,base.scale,base.scale+.015])for(const dy of [-3,0,3])for(const dx of [-3,-1,1,3])for(const sigma of [.4,.8,1.3]){
-      const fit=at(base.text,scale,base.dx+dx,base.dy+dy,sigma);
-      if(fit>best.fit)best={fit,scale,dy:base.dy+dy,sigma};
-    }
+    const base=captions.slice(0,3).reduce((best,{text})=>search(best,text,[.97,1,1.03],[-10,-5,0,5,10],offsets(text),[.8]),none);
+    const {scale,dy,sigma}=search(none,base.text,around(base.scale,-.015,0,.015),around(base.dy,-3,0,3),
+      around(base.dx,-3,-1,1,3),[.4,.8,1.3]);
     const rough=captions.map(({id,text})=>{
-      let near={id,text,fit:-1};
-      for(const dx of offsets(text)){
-        const fit=at(text,best.scale,dx,best.dy,best.sigma);
-        if(fit>near.fit)near={id,text,fit,dx};
-      }
-      const middle=near.dx;
-      for(const dx of [middle-2,middle+2]){
-        const fit=at(text,best.scale,dx,best.dy,best.sigma);
-        if(fit>near.fit)near={id,text,fit,dx};
-      }
-      return near;
+      const near=search(none,text,[scale],[dy],offsets(text),[sigma]);
+      return {id,...search(near,text,[scale],[dy],around(near.dx,-2,2),[sigma])};
     }).sort((a,b)=>b.fit-a.fit);
-    const ranked=rough.slice(0,12).map(({id,text,dx})=>{
-      let fit=0;
-      for(const y of [-1,0,1])for(const x of [-3,-2,-1,0,1,2,3])fit=Math.max(fit,at(text,best.scale,dx+x,best.dy+y,best.sigma));
-      return {id,text,fit:Math.sqrt(fit)};
-    }).sort((a,b)=>b.fit-a.fit);
+    const ranked=rough.slice(0,12).map(({id,text,dx})=>({id,text,
+      fit:Math.sqrt(search(none,text,[scale],around(dy,-1,0,1),around(dx,-3,-2,-1,0,1,2,3),[sigma]).fit)}))
+      .sort((a,b)=>b.fit-a.fit);
     const letters=Math.min([...ranked[0].text].length,wide/box.em);
     return Object.assign(ranked,{least,width:letters*Math.min(box.em,EM)});
   }

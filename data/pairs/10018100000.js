@@ -1,5 +1,6 @@
 /* 美極套裝克麗絲＆水君 — 來源：brybry 遊戲資料表（trainerId 10018100000，2026-12-13 取得，首次推出 2022-06-03）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10018100000",
     "releaseDate": "2022-06-03",
@@ -283,858 +284,199 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1001810000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001810001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001810002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001810003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001810004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001810005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001810006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001810007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鹽水：威力+4",
-        "kind": "power",
-        "moveId": 362,
-        "value": 4
-      },
-      {
-        "cell": 1001810008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鹽水：威力+4",
-        "kind": "power",
-        "moveId": 362,
-        "value": 4
-      },
-      {
-        "cell": 1001810009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001810010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "name": "鹽水：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 362,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1001810000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001810001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001810002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001810003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001810004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001810005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001810006, 1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001810007, 2, -3, 3, 36, { name: "鹽水：威力+4", kind: "power", moveId: 362, value: 4 }),
+      tile(1001810008, 1, -3, 3, 36, { name: "鹽水：威力+4", kind: "power", moveId: 362, value: 4 }),
+      tile(1001810009, 3, -4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001810010, 2, -4, 7, 84, {
+        name: "鹽水：招式後招式計量槽增加３", kind: "passive", moveId: 362,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 362, do: [{ op: "gauge", n: 1, chance: 0.4 }] }]
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001810011, 1, -4, 8, 96, {
+        moveLevel: 2, name: "攻擊時賦予畏縮２", kind: "passive",
+        effect: {
+          id: 17041302,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.3 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1001810012, 3, -5, 3, 36, { name: "鹽水：威力+4", kind: "power", moveId: 362, value: 4 }),
+      tile(1001810013, 2, -5, 8, 96, {
+        moveLevel: 2, name: "被攻擊時速度提升Ｇ４", kind: "passive",
+        effect: {
+          id: 18096904,
+          triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 0.5 }] }]
+        },
+        encoded: true, desc: "受到招式攻擊時，有５０％的機率會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1001810014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "鹽水：寶可夢出招後防禦↑Ｇ４", kind: "passive", moveId: 362,
+        effect: {
+          id: 18100304,
+          triggers: [{ on: "afterMove", moveId: 362, do: [{ op: "stat", who: "allies", stat: "def", n: 1, chance: 0.5 }] }]
+        },
+        encoded: true, desc: "在寶可夢使出招式時，有５０％的機率會提高我方全體拍組的防禦１階段。"
+      }),
+      tile(1001810015, 3, -6, 7, 84, { moveLevel: 2, name: "特防+20", kind: "stat", stat: "spd", value: 20 }),
+      tile(1001810016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "拍組招式後賦予至多一次特殊增強(１)Ｇ９", kind: "passive",
+        effect: {
+          id: 17049009,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1 }] }],
+          notes: "「此效果在對戰中僅會發揮１次」以首次拍組招式表示。"
+        },
+        encoded: true,
+        desc: "使出拍組招式後，會提高我方全體拍組的下次特殊招式威力增強１階段。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1001810017, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001810018, -3, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001810019, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001810020, -2, 3, 3, 36, { name: "鹽水：威力+4", kind: "power", moveId: 362, value: 4 }),
+      tile(1001810021, -3, 4, 8, 96, {
+        moveLevel: 2, name: "迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９", kind: "passive", moveId: 19001,
+        effect: {
+          id: 12020609,
+          notes: "「場上的我方拍組每１對增加１條計量槽」：還在場上的我方拍組（自己也算）每 1 對 +1 條。迷你傷藥Ｇ是道具，所以用 afterTrainer 加 moveId。",
+          triggers: [{ on: "afterTrainer", moveId: 19001, do: [{ op: "gauge", scale: "allyPairs", cap: 3 }] }]
+        },
+        encoded: true,
+        desc: "招式成功時，場上的我方拍組每１對會幫自己增加１條招式計量槽。（多隊模式且招式成功時，會幫我方全體玩家增加１條招式計量槽。）"
+      }),
+      tile(1001810022, -1, 3, 3, 36, { moveLevel: 2, name: "鹽水：威力+4", kind: "power", moveId: 362, value: 4 }),
+      tile(1001810023, -2, 4, 10, 120, {
+        moveLevel: 2, name: "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19001,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1001810024, -3, 5, 10, 120, {
+        moveLevel: 3, name: "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19001,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1001810025, -1, 4, 7, 84, {
+        moveLevel: 3, name: "迷你傷藥Ｇ：招式後招式次數回復３", kind: "passive", moveId: 19001,
+        effect: {
+          id: 13060203,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 362,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterTrainer", requireHit: true, moveId: 19001,
+              do: [{ op: "restoreUse", moveId: 19001, n: 1, chance: 0.4 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001810011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "攻擊時賦予畏縮２",
-        "kind": "passive",
-        "effect": {
-          "id": 17041302,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001810026, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001810027, 2, 1, 5, 60, { name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"] }, encoded: true, desc: "不會陷入灼傷狀態。" }),
+      tile(1001810028, 1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001810029, 3, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001810030, 2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001810031, 1, 3, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1001810032, 3, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001810033, 2, 3, 8, 96, {
+        moveLevel: 2, name: "下雨時招式計量槽加速１", kind: "passive",
+        effect: { id: 12010101, gaugeAccel: [{ n: 1, cond: "rain" }] }, encoded: true, desc: "當天氣為下雨時，招式計量槽會累積得較快。"
+      }),
+      tile(1001810034, 1, 4, 9, 108, {
+        moveLevel: 3, name: "求雨：寶可夢使出變化招式時場地招式計量槽加速", kind: "passive", moveId: 240,
+        effect: { id: 19022201, triggers: [{ on: "afterMove", moveId: 240, do: [{ op: "gaugeAccelField" }] }] },
+        encoded: true, desc: "在寶可夢使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1001810035, 3, 3, 8, 96, {
+        moveLevel: 2, name: "下雨時ＨＰ回復１", kind: "passive",
+        effect: { id: 17041501, notes: "下雨時每次行動後回復自己的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1001810036, 2, 4, 7, 84, {
+        moveLevel: 3, name: "求雨：招式後招式次數回復２", kind: "passive", moveId: 240,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 240, do: [{ op: "restoreUse", moveId: 240, n: 1, chance: 0.3 }] }]
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001810037, -2, 0, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1001810038, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001810039, -3, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001810040, -2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001810041, -1, -2, 7, 84, {
+        moveLevel: 2, name: "看我的學習成果！：招式後招式次數回復２", kind: "passive", moveId: 10181,
+        effect: {
+          id: 13060202,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.3
-                }
-              ]
+              on: "afterTrainer", requireHit: true, moveId: 10181,
+              do: [{ op: "restoreUse", moveId: 10181, n: 1, chance: 0.3 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1001810012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鹽水：威力+4",
-        "kind": "power",
-        "moveId": 362,
-        "value": 4
-      },
-      {
-        "cell": 1001810013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "被攻擊時速度提升Ｇ４",
-        "kind": "passive",
-        "effect": {
-          "id": 18096904,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001810042, -3, -1, 9, 108, {
+        moveLevel: 2, name: "無傷上場時挺住", kind: "passive", effect: { id: 17040201, notes: "引擎沒有追蹤挺住狀態，未模擬。" },
+        encoded: false, desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1001810043, -2, -2, 7, 84, {
+        moveLevel: 2, name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1001810044, -1, -3, 10, 120, {
+        moveLevel: 3, name: "看我的學習成果！：招式後特防提升Ｇ１", kind: "passive", moveId: 10181,
+        effect: {
+          id: 18048701,
+          triggers: [{ on: "afterTrainer", requireHit: true, moveId: 10181, do: [{ op: "stat", who: "allies", stat: "spd", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有５０％的機率會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1001810014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "鹽水：寶可夢出招後防禦↑Ｇ４",
-        "kind": "passive",
-        "moveId": 362,
-        "effect": {
-          "id": 18100304,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 362,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有５０％的機率會提高我方全體拍組的防禦１階段。"
-      },
-      {
-        "cell": 1001810015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "特防+20",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20
-      },
-      {
-        "cell": 1001810016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式後賦予至多一次特殊增強(１)Ｇ９",
-        "kind": "passive",
-        "effect": {
-          "id": 17049009,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的特防１階段。"
+      }),
+      tile(1001810045, -3, -2, 10, 120, {
+        moveLevel: 3, name: "使出次數限定招式時賦予特殊增強(１)Ｇ２", kind: "passive",
+        effect: {
+          id: 17049102,
+          triggers: [
+            { on: "afterMove", moveId: 240, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1, chance: 0.3 }] },
+            { on: "afterTrainer", moveId: 19001, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1, chance: 0.3 }] },
+            { on: "afterTrainer", moveId: 10181, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1, chance: 0.3 }] }
           ],
-          "notes": "「此效果在對戰中僅會發揮１次」以首次拍組招式表示。"
+          notes: "「使出有次數限制的招式時」逐一列出這組拍組有使用次數限制的招式：求雨（2 次）、迷你傷藥Ｇ（2 次）、看我的學習成果！（2 次）。30% 機率依「有機率的追加效果」設定表示。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高我方全體拍組的下次特殊招式威力增強１階段。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1001810017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001810018,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001810019,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001810020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鹽水：威力+4",
-        "kind": "power",
-        "moveId": 362,
-        "value": 4
-      },
-      {
-        "cell": 1001810021,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "迷你傷藥Ｇ：招式後招式計量槽增加Ｇ９",
-        "kind": "passive",
-        "moveId": 19001,
-        "effect": {
-          "id": 12020609,
-          "notes": "「場上的我方拍組每１對增加１條計量槽」：還在場上的我方拍組（自己也算）每 1 對 +1 條。迷你傷藥Ｇ是道具，所以用 afterTrainer 加 moveId。",
-          "triggers": [
+        encoded: true,
+        desc: "當使出有次數限制的招式時，有３０％的機率會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1001810046, 0, -3, 5, 60, { moveLevel: 3, name: "智慧結晶釋放之衝浪：威力+25", kind: "power", moveId: 88600, value: 25 }),
+      tile(1001810047, 0, 3, 5, 60, { moveLevel: 3, name: "智慧結晶釋放之衝浪：威力+25", kind: "power", moveId: 88600, value: 25 }),
+      tile(1001810048, 0, -2, 0, 5, {
+        moveLevel: 5, name: "北風呼嘯的淨化之雨", kind: "passive",
+        effect: {
+          id: 99045901, triggers: [{ on: "afterMove", moveId: 240, do: [{ op: "syncCd", n: -1 }] }],
+          extends: [{ field: "weather", key: "rain", sec: 30 }],
+          notes: "PassiveSkillChild：15016609 使出求雨時計數加速９（拍組倒數 −1）、19020903 下雨時間延長３（階級 ３ × 10 秒 = 30 秒）。"
+        },
+        encoded: true,
+        desc: "當使出「求雨」時，會讓發動拍組招式所需的行動數減少１次。天氣變成下雨的瞬間在場上時，會延長下雨的持續時間。"
+      }),
+      tile(1001810049, 0, 2, 0, 5, {
+        moveLevel: 4, name: "自身引發下雨時賦予特殊增強(２)Ｇ９", kind: "passive",
+        effect: {
+          id: 17097409,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 19001,
-              "do": [
-                {
-                  "op": "gauge",
-                  "scale": "allyPairs",
-                  "cap": 3
-                }
-              ]
+              on: "selfSetWeather", if: { k: "setField", key: "rain" },
+              do: [{ op: "upNext", who: "allies", cat: "spec", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，場上的我方拍組每１對會幫自己增加１條招式計量槽。（多隊模式且招式成功時，會幫我方全體玩家增加１條招式計量槽。）"
-      },
-      {
-        "cell": 1001810022,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "鹽水：威力+4",
-        "kind": "power",
-        "moveId": 362,
-        "value": 4
-      },
-      {
-        "cell": 1001810023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19001,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1001810024,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19001,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1001810025,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "迷你傷藥Ｇ：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 19001,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 19001,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19001,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001810026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001810027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "灼傷無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1001810028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001810029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001810030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001810031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1001810032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001810033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "下雨時招式計量槽加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 12010101,
-          "gaugeAccel": [
-            {
-              "n": 1,
-              "cond": "rain"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1001810034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "name": "求雨：寶可夢使出變化招式時場地招式計量槽加速",
-        "kind": "passive",
-        "moveId": 240,
-        "effect": {
-          "id": 19022201,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 240,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1001810035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "下雨時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17041501,
-          "notes": "下雨時每次行動後回復自己的 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1001810036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "求雨：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 240,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 240,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 240,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001810037,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 5,
-        "orbs": 60,
-        "name": "畏縮無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1001810038,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001810039,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001810040,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001810041,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "看我的學習成果！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10181,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 10181,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10181,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001810042,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "無傷上場時挺住",
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "引擎沒有追蹤挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1001810043,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1001810044,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "看我的學習成果！：招式後特防提升Ｇ１",
-        "kind": "passive",
-        "moveId": 10181,
-        "effect": {
-          "id": 18048701,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 10181,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的特防１階段。"
-      },
-      {
-        "cell": 1001810045,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "使出次數限定招式時賦予特殊增強(１)Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 17049102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 240,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            },
-            {
-              "on": "afterTrainer",
-              "moveId": 19001,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            },
-            {
-              "on": "afterTrainer",
-              "moveId": 10181,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "「使出有次數限制的招式時」逐一列出這組拍組有使用次數限制的招式：求雨（2 次）、迷你傷藥Ｇ（2 次）、看我的學習成果！（2 次）。30% 機率依「有機率的追加效果」設定表示。"
-        },
-        "encoded": true,
-        "desc": "當使出有次數限制的招式時，有３０％的機率會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1001810046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "智慧結晶釋放之衝浪：威力+25",
-        "kind": "power",
-        "moveId": 88600,
-        "value": 25
-      },
-      {
-        "cell": 1001810047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "智慧結晶釋放之衝浪：威力+25",
-        "kind": "power",
-        "moveId": 88600,
-        "value": 25
-      },
-      {
-        "cell": 1001810048,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "北風呼嘯的淨化之雨",
-        "kind": "passive",
-        "effect": {
-          "id": 99045901,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 240,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "extends": [
-            {
-              "field": "weather",
-              "key": "rain",
-              "sec": 30
-            }
-          ],
-          "notes": "PassiveSkillChild：15016609 使出求雨時計數加速９（拍組倒數 −1）、19020903 下雨時間延長３（階級 ３ × 10 秒 = 30 秒）。"
-        },
-        "encoded": true,
-        "desc": "當使出「求雨」時，會讓發動拍組招式所需的行動數減少１次。天氣變成下雨的瞬間在場上時，會延長下雨的持續時間。"
-      },
-      {
-        "cell": 1001810049,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "自身引發下雨時賦予特殊增強(２)Ｇ９",
-        "kind": "passive",
-        "effect": {
-          "id": 17097409,
-          "triggers": [
-            {
-              "on": "selfSetWeather",
-              "if": {
-                "k": "setField",
-                "key": "rain"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己使天氣變成下雨時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
-      }
+        encoded: true, desc: "當自己使天氣變成下雨時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
+      })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 美極套裝鬥子＆比克提尼 — 來源：brybry 遊戲資料表（trainerId 10004100000，2026-12-14 取得，首次推出 2022-10-31）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10004100000",
     "releaseDate": "2022-10-31",
@@ -297,877 +298,213 @@
       "notes": "PassiveSkillChild：19021101 首次拍組招式後變成晴天（首次使出拍組招式時將天氣變成日照強烈）、17040201 無傷上場時挺住、18113609 攻擊時防禦特防下降９（只在寶可夢招式含同步招式攻擊成功時觸發，不含拍組招式；對手的防禦特防降低會影響我方傷害）。"
     },
     "grid": [
-      {
-        "cell": 1000410000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000410001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1000410002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000410003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000410004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000410005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000410006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "對手灼傷時威力提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13011301,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 1 → +10%（官方效果資料 13011301）。"
+      tile(1000410000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000410001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1000410002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000410003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000410004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000410005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000410006, 0, -2, 8, 96, {
+        name: "對手灼傷時威力提升１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13011301, power: [{ scope: "move", value: 0.1, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 1 → +10%（官方效果資料 13011301）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1000410007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "異常機率提升３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 22010103,
-          "statusChanceMultiplier": 4,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升３：依官方效果資料 22010103，成功率變成 4 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：火焰彈的灼傷 30% → 100%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1000410007, 0, -4, 10, 120, {
+        name: "異常機率提升３", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 22010103, statusChanceMultiplier: 4, statusFamily: "abnormal",
+          notes: "異常機率提升３：依官方效果資料 22010103，成功率變成 4 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：火焰彈的灼傷 30% → 100%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1000410008,
-        "x": -1, "y": 4, "z": -3,
-        "name": "灼傷中的對手中招後防禦特防↓９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18103509,
-          "triggers": [
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1000410008, -1, -3, 10, 120, {
+        name: "灼傷中的對手中招後防禦特防↓９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18103509,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "burn" },
+              do: [
                 {
-                  "op": "randomOne",
-                  "of": [
+                  op: "randomOne",
+                  of: [
+                    [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }],
+                    [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }],
                     [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
-                    ],
-                    [
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "def",
-                        "n": -1
-                      },
-                      {
-                        "op": "stat",
-                        "who": "hitTargets",
-                        "stat": "spd",
-                        "n": -1
-                      }
+                      { op: "stat", who: "hitTargets", stat: "def", n: -1 },
+                      { op: "stat", who: "hitTargets", stat: "spd", n: -1 }
                     ]
                   ],
-                  "best": 2
+                  best: 2
                 }
               ]
             }
           ],
-          "notes": "對手灼傷時才發動。「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8）；會算拍組招式或拍組極巨化招式的被動都另外有對應的條件（114／144），例如「對手中寶可夢招式及拍組招式後…」有 114。"
+          notes: "對手灼傷時才發動。「防禦或特防，或是兩種皆會降低」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時兩種都降低。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。拍組招式、拍組極巨化招式不算：遊戲資料只有招式的條件（PassiveSkillElement 8）；會算拍組招式或拍組極巨化招式的被動都另外有對應的條件（114／144），例如「對手中寶可夢招式及拍組招式後…」有 114。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且以該對手為對象的招式成功時，會降低對手的防禦或特防１階段，或是兩種皆會降低１階段。"
-      },
-      {
-        "cell": 1000410009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true,
+        desc: "當對手陷入灼傷狀態且以該對手為對象的招式成功時，會降低對手的防禦或特防１階段，或是兩種皆會降低１階段。"
+      }),
+      tile(1000410009, 0, 2, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1000410010, 0, 4, 10, 120, {
+        name: "攻擊時命中率提升Ｇ９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18104109, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "acc", n: 1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式；命中率階級引擎只用在非必中招式的命中判定（有 acc 的寶可夢招式）。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1000410010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "攻擊時命中率提升Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18104109,
-          "triggers": [
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的命中率１階段。"
+      }),
+      tile(1000410011, 1, 3, 10, 120, {
+        name: "勝利的V！：招式後計數加速９", moveLevel: 5, kind: "passive", moveId: 10041,
+        effect: {
+          id: 15010609, triggers: [{ on: "afterTrainer", moveId: 10041, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1000410012, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000410013, 2, -3, 5, 60, {
+        name: "混亂無效", kind: "passive", effect: { id: 17010701, immune: ["confusion"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入混亂狀態。"
+      }),
+      tile(1000410014, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000410015, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000410016, 2, -4, 3, 36, { name: "火焰彈：威力+2", kind: "power", moveId: 545, value: 2 }),
+      tile(1000410017, 3, -5, 3, 36, { name: "火焰彈：威力+2", kind: "power", moveId: 545, value: 2 }),
+      tile(1000410018, 1, -4, 3, 36, { name: "火焰彈：威力+2", moveLevel: 2, kind: "power", moveId: 545, value: 2 }),
+      tile(1000410019, 2, -5, 7, 84, {
+        name: "火焰彈：招式後招式計量槽增加２", moveLevel: 2, kind: "passive", moveId: 545,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 545, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000410020, 3, -6, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1000410021, 1, -5, 10, 120, {
+        name: "火焰彈：效果絕佳時威力提升３", moveLevel: 3, kind: "passive", moveId: 545,
+        effect: {
+          id: 13010403, power: [{ scope: "move", value: 0.3, cond: "superEffective", moveId: 545 }],
+          notes: "等級 3 → +30%（官方效果資料 13010403）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1000410022, 2, -6, 10, 120, {
+        name: "依能力升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16012401, power: [{ scope: "sync", perTotalStage: 0.067, includeCrit: true, cap: 1.2 }],
+          notes: "依官方效果資料 16012401：把自己所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率、要害率）提升的階數加總，每階 +6.7%，最多 +120%；降低的不算。"
+        },
+        encoded: true, desc: "自己的能力提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1000410023, -1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1000410024, -2, 3, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1000410025, -3, 4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000410026, -1, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000410027, -2, 4, 3, 36, { name: "Ｖ熱焰：威力+2", kind: "power", moveId: 557, value: 2 }),
+      tile(1000410028, -3, 5, 3, 36, { name: "Ｖ熱焰：威力+2", kind: "power", moveId: 557, value: 2 }),
+      tile(1000410029, -1, 4, 3, 36, { name: "Ｖ熱焰：威力+2", moveLevel: 2, kind: "power", moveId: 557, value: 2 }),
+      tile(1000410030, -2, 5, 7, 84, {
+        name: "Ｖ熱焰：招式後招式計量槽增加２", moveLevel: 2, kind: "passive", moveId: 557,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 557, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000410031, -3, 6, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1000410032, -1, 5, 10, 120, {
+        name: "拍組招式後下次效果絕佳威力提升９", moveLevel: 3, kind: "passive",
+        effect: { id: 17048509, triggers: [{ on: "afterSync", do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "使出拍組招式後，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1000410033, -2, 6, 10, 120, {
+        name: "對手灼傷時拍組招式↑５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16012905, power: [{ scope: "sync", value: 0.5, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 5 → +50%（官方效果資料 16012905）。"
+        },
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1000410034, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000410035, 3, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000410036, 2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000410037, 1, 1, 3, 36, { name: "Ｖ熱焰：威力+2", kind: "power", moveId: 557, value: 2 }),
+      tile(1000410038, 3, 0, 3, 36, { name: "火焰彈：威力+2", moveLevel: 2, kind: "power", moveId: 545, value: 2 }),
+      tile(1000410039, 2, 1, 7, 84, {
+        name: "勝利的V！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 10041,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10041, do: [{ op: "restoreUse", moveId: 10041, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1000410040, 1, 2, 7, 84, {
+        name: "勝利的V！：招式後附帶回復９", moveLevel: 2, kind: "passive", moveId: 10041,
+        effect: { id: 17042609, notes: "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。" }, encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1000410041, 3, 1, 5, 60, { name: "源源不絕的鬥魂之V熱焰：威力+25", moveLevel: 3, kind: "power", moveId: 90800, value: 25 }),
+      tile(1000410042, 2, 2, 10, 120, {
+        name: "勝利的V！：訓練家出招後賦予物理／特殊增強(１)９", moveLevel: 3, kind: "passive", moveId: 10041,
+        effect: {
+          id: 17060509,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "acc",
-                  "n": 1
-                }
-              ]
+              on: "afterTrainer", moveId: 10041,
+              do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }, { op: "upNext", who: "self", cat: "spec", n: 1 }]
             }
           ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式；命中率階級引擎只用在非必中招式的命中判定（有 acc 的寶可夢招式）。"
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的命中率１階段。"
-      },
-      {
-        "cell": 1000410011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "勝利的V！：招式後計數加速９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 10041,
-        "effect": {
-          "id": 15010609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10041,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        encoded: true,
+        desc: "在訓練家使出招式時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1000410043, -2, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1000410044, -3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000410045, -2, 0, 3, 36, { name: "念力：威力+4", kind: "power", moveId: 93, value: 4 }),
+      tile(1000410046, -1, -1, 3, 36, { name: "念力：威力+4", kind: "power", moveId: 93, value: 4 }),
+      tile(1000410047, -3, 0, 3, 36, { name: "念力：威力+4", moveLevel: 2, kind: "power", moveId: 93, value: 4 }),
+      tile(1000410048, -2, -1, 7, 84, {
+        name: "念力：招式後招式計量槽增加２", moveLevel: 2, kind: "passive", moveId: 93,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 93, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1000410012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000410013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "混亂無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010701,
-          "immune": [
-            "confusion"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000410049, -1, -2, 5, 60, { name: "源源不絕的鬥魂之V熱焰：威力+25", moveLevel: 2, kind: "power", moveId: 90800, value: 25 }),
+      tile(1000410050, -3, -1, 10, 120, {
+        name: "對手混亂時威力提升２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13011802, power: [{ scope: "move", value: 0.2, cond: "targetConfused" }],
+          notes: "等級 2 → +20%（官方效果資料 13011802）。"
         },
-        "encoded": true,
-        "desc": "不會陷入混亂狀態。"
-      },
-      {
-        "cell": 1000410014,
-        "x": 3, "y": 1, "z": -4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000410015,
-        "x": 1, "y": 2, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000410016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "火焰彈：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 545,
-        "value": 2
-      },
-      {
-        "cell": 1000410017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "火焰彈：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 545,
-        "value": 2
-      },
-      {
-        "cell": 1000410018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "火焰彈：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 545,
-        "value": 2
-      },
-      {
-        "cell": 1000410019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "火焰彈：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 545,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 545,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "當對手陷入混亂狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1000410051, -2, -2, 8, 96, {
+        name: "念力：妨害機率提升９", moveLevel: 3, kind: "passive", moveId: 93,
+        effect: {
+          id: 22010209, statusChanceMultiplier: 10, statusFamily: "interference",
+          notes: "妨害機率提升９：依官方效果資料 22010209，成功率變成 10 倍（念力的混亂 10% 變 100%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000410020,
-        "x": 3, "y": 3, "z": -6,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1000410021,
-        "x": 1, "y": 4, "z": -5,
-        "name": "火焰彈：效果絕佳時威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 545,
-        "effect": {
-          "id": 13010403,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "superEffective",
-              "moveId": 545
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13010403）。"
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1000410022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "依能力升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16012401,
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "includeCrit": true,
-              "cap": 1.2
-            }
-          ],
-          "notes": "依官方效果資料 16012401：把自己所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率、要害率）提升的階數加總，每階 +6.7%，最多 +120%；降低的不算。"
-        },
-        "encoded": true,
-        "desc": "自己的能力提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000410023,
-        "x": -1, "y": -1, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1000410024,
-        "x": -2, "y": -1, "z": 3,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1000410025,
-        "x": -3, "y": -1, "z": 4,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000410026,
-        "x": -1, "y": -2, "z": 3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000410027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "Ｖ熱焰：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 557,
-        "value": 2
-      },
-      {
-        "cell": 1000410028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "Ｖ熱焰：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 557,
-        "value": 2
-      },
-      {
-        "cell": 1000410029,
-        "x": -1, "y": -3, "z": 4,
-        "name": "Ｖ熱焰：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 557,
-        "value": 2
-      },
-      {
-        "cell": 1000410030,
-        "x": -2, "y": -3, "z": 5,
-        "name": "Ｖ熱焰：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 557,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 557,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000410031,
-        "x": -3, "y": -3, "z": 6,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1000410032,
-        "x": -1, "y": -4, "z": 5,
-        "name": "拍組招式後下次效果絕佳威力提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17048509,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1000410033,
-        "x": -2, "y": -4, "z": 6,
-        "name": "對手灼傷時拍組招式↑５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16012905,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 16012905）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1000410034,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000410035,
-        "x": 3, "y": -2, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000410036,
-        "x": 2, "y": -2, "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000410037,
-        "x": 1, "y": -2, "z": 1,
-        "name": "Ｖ熱焰：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 557,
-        "value": 2
-      },
-      {
-        "cell": 1000410038,
-        "x": 3, "y": -3, "z": 0,
-        "name": "火焰彈：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 545,
-        "value": 2
-      },
-      {
-        "cell": 1000410039,
-        "x": 2, "y": -3, "z": 1,
-        "name": "勝利的V！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10041,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10041,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10041,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000410040,
-        "x": 1, "y": -3, "z": 2,
-        "name": "勝利的V！：招式後附帶回復９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10041,
-        "effect": {
-          "id": 17042609,
-          "notes": "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1000410041,
-        "x": 3, "y": -4, "z": 1,
-        "name": "源源不絕的鬥魂之V熱焰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 90800,
-        "value": 25
-      },
-      {
-        "cell": 1000410042,
-        "x": 2, "y": -4, "z": 2,
-        "name": "勝利的V！：訓練家出招後賦予物理／特殊增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 10041,
-        "effect": {
-          "id": 17060509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10041,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                },
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1000410043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1000410044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000410045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1000410046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1000410047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1000410048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "念力：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 93,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 93,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000410049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "源源不絕的鬥魂之V熱焰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 90800,
-        "value": 25
-      },
-      {
-        "cell": 1000410050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "對手混亂時威力提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13011802,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "targetConfused"
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13011802）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1000410051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "念力：妨害機率提升９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 93,
-        "effect": {
-          "id": 22010209,
-          "statusChanceMultiplier": 10,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升９：依官方效果資料 22010209，成功率變成 10 倍（念力的混亂 10% 變 100%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1000410052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "源源不絕的鬥魂之V熱焰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 90800,
-        "value": 25
-      },
-      {
-        "cell": 1000410053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "源源不絕的鬥魂之V熱焰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 90800,
-        "value": 25
-      }
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1000410052, 0, -3, 5, 60, { name: "源源不絕的鬥魂之V熱焰：威力+25", moveLevel: 3, kind: "power", moveId: 90800, value: 25 }),
+      tile(1000410053, 0, 3, 5, 60, { name: "源源不絕的鬥魂之V熱焰：威力+25", moveLevel: 3, kind: "power", moveId: 90800, value: 25 })
     ],
     "luckyExclusive": [
       {

@@ -35,18 +35,17 @@
   // 一件 = { slot: '手繩'|'領巾'|'胸針', tags: [標籤 id], stats: [{ type: '攻擊', value }], skills: [技能 id] }
   // 技能 id 是 8 碼：3001＝招式威力、3002＝拍組招式威力、其他（3003 減傷）不影響傷害；第 5–6 碼是條件，最後兩碼是 %。
   // 條件 1／2＝物理／特殊、36–53＝招式的屬性：照要比的那一招判斷。其他條件（天氣、對手的狀態、擊中要害…）要看那場對戰，由使用者勾
-  const TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
   function skillOf(id) {
     const kind = { 3001: 'move', 3002: 'sync' }[id.slice(0, 4)] || null, cond = Number(id.slice(4, 6));
-    return { kind, cond, pct: Number(id.slice(6)), cat: [null, 'phys', 'spec'][cond] || null, type: TYPES[cond - 36] || null };
+    return { kind, cond, pct: Number(id.slice(6)), cat: [null, 'phys', 'spec'][cond] || null, type: E.TYPE_KEYS[cond - 35] || null };
   }
   // 辨識器匯出的一件 → { slot: 部位, gear: 這一頁的裝備（還沒有 id 和名稱）}；格式不對回 null。
   // 留著 tags、skills 的裝備不看 move／sync 兩個 %，每次照拍組和招式從技能算（fires）
   function fromScan(card) {
-    const slot = SLOTS.find(s => s.zh === (card && card.slot)), id = x => typeof x === 'string' && /^\d{8}$/.test(x);
+    const slot = SLOTS.find(s => s.zh === card?.slot), id = x => typeof x === 'string' && /^\d{8}$/.test(x);
     if (!slot || ![card.tags, card.stats, card.skills].every(Array.isArray) || !card.tags.every(id) || !card.skills.every(id)) return null;
-    const stat = (k, zh) => (slot.stats.includes(k) ? num((card.stats.find(x => x && x.type === zh) || {}).value) : 0);
-    return { slot: slot.key, gear: { atk: stat('atk', '攻擊'), spa: stat('spa', '特攻'), move: 0, sync: 0, tags: card.tags, skills: card.skills } };
+    const stat = k => (slot.stats.includes(k) ? num(card.stats.find(x => x?.type === STAT_ZH[k])?.value) : 0);
+    return { slot: slot.key, gear: { atk: stat('atk'), spa: stat('spa'), move: 0, sync: 0, tags: card.tags, skills: card.skills } };
   }
   // 勾了的條件（conds）裡，cond 成不成立。有些條件包含別的：有天氣、場地或領域（15–34）就是「天氣場地領域變化時」（35）；
   // 對手灼傷、冰凍、麻痺、中毒、睡眠（4–8）是「對手異常狀態時」（9），混亂、畏縮、束縛（10–12）是「對手妨害時」（13），兩種都算「對手異常狀態妨害時」（14）
@@ -95,13 +94,11 @@
    * 要看招式（分類、屬性）或行動當下的場上（條件 15–35）才知道發不發動的技能，照對那一件最不利的情況比，不會錯丟 */
   function unbeaten(s, list, env) {
     const gains = list.map(g => {
-      const t = { sure: { move: num(g.move), sync: num(g.sync) }, maybe: {} };
-      if (!g.skills) return t;
-      t.sure = { move: 0, sync: 0 };
-      for (const id of g.skills) {
-        const k = skillOf(id), fired = fires(g, id, k, env);
+      const t = { sure: g.skills ? { move: 0, sync: 0 } : { move: num(g.move), sync: num(g.sync) }, maybe: {} };
+      for (const id of g.skills || []) {
+        const k = skillOf(id), key = id.slice(0, 6), fired = fires(g, id, k, env);
         if (!fired || fired === 'tag') continue;
-        if (k.cat || k.type || k.cond >= 15 && k.cond <= 35) t.maybe[id.slice(0, 6)] = { kind: k.kind, pct: (t.maybe[id.slice(0, 6)]?.pct || 0) + k.pct };
+        if (k.cat || k.type || k.cond >= 15 && k.cond <= 35) t.maybe[key] = { kind: k.kind, pct: (t.maybe[key]?.pct || 0) + k.pct };
         else if (fired === 'on') t.sure[k.kind] += k.pct;
       }
       return t;
@@ -113,16 +110,7 @@
   }
 
   // 標準對手：只有中央一隻，防禦／特防 83（下降抗性 5），弱點是這一招的屬性，沒有規則
-  function neutralGym(weak) {
-    const stats = { hp: Infinity, def: DEF, spd: DEF };
-    const npc = { mon: '標準對手' };
-    return {
-      leaders: [{ key: 'gear', weakKey: weak, npcs: { left: npc, center: npc, right: npc }, rules: [[[]]] }],
-      rounds: [{ center: stats, side: stats }],
-      mechanics: { gear: { defMit: 5, spdMit: 5 } },
-      tickets: Array(3).fill({ buff: 0, time: '3:00' }),
-    };
-  }
+  const neutralGym = weak => M.openGym('gear', weak, DEF, DEF, M.byPos(() => ({ mon: '標準對手' })), []);
   // field：這一頁「場上」改過的天氣、場地、領域、鬥陣（格式同 calc-model.js 的 field）；沒填的照開場
   const setup = (ctx, weak, team, actions) => ({ gym: neutralGym(weak), leader: 'gear', round: 1, tickets: 3, pairs: ctx.pairs, team, config: {},
     foes: { left: { present: false }, right: { present: false } }, field: ctx.field, actions });
@@ -136,15 +124,15 @@
   const fieldConds = field => Object.keys(FIELD_COND).map(k => FIELD_COND[k][String(field[k]).replace('+ex', '')]).filter(Boolean);
 
   // 培養裡原本的裝備（額外攻擊／特攻、裝備加成 %）換成這一套
-  const withGear = (slot, t) => ({ ...slot, extra: { ...(slot.extra || {}), atk: t.atk, spa: t.spa }, gearPct: t.move, gearSyncPct: t.sync });
+  const withGear = (slot, t) => ({ ...slot, extra: { ...slot.extra, atk: t.atk, spa: t.spa }, gearPct: t.move, gearSyncPct: t.sync });
 
   // 這一格拍組可以比的攻擊：招式（寶可夢招式、同步招式）和拍組招式。訓練家招式、變化招式不列
   function attacksOf(ctx) {
     const r = M.run(setup(ctx, null, ctx.team, [])), u = r.units[ctx.slot];
     if (!u) return null;
     // base＝開場的場上（含上場時的被動）；field＝實際拿來算的（開場蓋上這一頁改過的）
-    const base = Object.fromEntries(['weather', 'terrain', 'zone', 'circles'].map(k => [k, r.base[k]]));
-    const field = Object.fromEntries(Object.keys(base).map(k => [k, (ctx.field || {})[k] ?? base[k]]));
+    const { weather, terrain, zone, circles } = r.base, base = { weather, terrain, zone, circles };
+    const field = Object.fromEntries(Object.keys(base).map(k => [k, ctx.field?.[k] ?? base[k]]));
     const list = M.actionsOf(u).filter(o => o.attack && (o.kind === 'move' || o.kind === 'sync'))
       .map(o => ({ key: o.key, kind: o.kind, name: o.name, group: o.group, buddy: o.move.group === 'buddy', type: o.move.type || u.pair.type, cat: o.move.cat }));
     return { unit: u, moves: list.filter(o => o.kind === 'move'), sync: list.find(o => o.kind === 'sync') || null, base, field, regionCount: r.regionCount, profile: r.profile };
@@ -161,54 +149,55 @@
   function compare(ctx) {
     const info = attacksOf(ctx);
     if (!info) return null;
-    const memo = new Map();
+    const { unit, moves, sync, ...shared } = info;
     // 這一招出招前的增強（ctx.boosts 裡招式、拍組招式各一份）→ calc-model 行動的 boosts；沒設的照開場
     function boostsOf(act) {
-      const b = (ctx.boosts || {})[act.kind] || {}, out = {};
-      if (Number.isInteger(b.up)) out[act.kind === 'sync' ? 'sync' : act.cat] = b.up;
-      if (typeof b.seNext === 'boolean') out.seNext = b.seNext;
-      return out;
+      const { up, seNext } = ctx.boosts?.[act.kind] || {};
+      return { [act.kind === 'sync' ? 'sync' : act.cat]: up, seNext };
     }
-    function hit(act, t) {
-      const key = `${act.key}|${t.atk}|${t.spa}|${t.move}|${t.sync}`;
-      if (!memo.has(key)) {
+    const gear = ctx.gear || {}, env = { tags: unit.pair.tags || [], labels: ctx.labels || {}, conds: oneOfEach([...(ctx.conds || []), ...fieldConds(info.field)]) };
+    function rank(act) {
+      if (!act) return null;
+      // 這一招只讀一項攻擊能力和一種裝備倍率。分類可能在出招前改變，
+      // 先讓引擎決定實際用的能力，再合併等效的裝備，平手保留原本的第一件。
+      const memo = new Map();
+      let stat;
+      const keyOf = t => t[stat] + '|' + t[act.kind];
+      function hit(t) {
+        if (stat && memo.has(keyOf(t))) return memo.get(keyOf(t));
         const team = ctx.team.map((s, i) => (i === ctx.slot ? withGear(s, t) : s));
         const use = { slot: ctx.slot, key: act.key, target: 'center' }, first = { ...use, boosts: boostsOf(act) };
         const run = actions => M.run(setup(ctx, act.type === 'stellar' ? null : act.type, team, actions)).steps;
         let steps = run([first]);
         if (steps[0].charging || steps[0].protecting) steps = run([first, use]);   // 增強照開場設定，在進入等待（或防禦狀態）之前
         const h = steps.at(-1).hits.center;
-        memo.set(key, { ...(h ? { dmg: h.min, max: h.max, lines: h.lines } : { dmg: 0, max: 0, lines: [] }), before: steps[0].beforeBoosts });
+        stat = h?.analysis?.attackStat || (act.cat === 'phys' ? 'atk' : 'spa');
+        const result = { dmg: h?.min ?? 0, max: h?.max ?? 0, lines: h?.lines || [], before: steps[0].beforeBoosts };
+        memo.set(keyOf(t), result);
+        return result;
       }
-      return memo.get(key);
-    }
-    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: oneOfEach([...(ctx.conds || []), ...fieldConds(info.field)]) };
-    const lists = SLOTS.map(s => (gear[s.key] && gear[s.key].length ? gear[s.key] : [null]));
-    function rank(act) {
-      if (!act) return null;
-      // 同一個部位裡，對這一招加得一模一樣的裝備只留第一件：整批截圖加進來時，組合才不會多到算很久。
-      // 一樣強的本來就是排前面的那件當最強，所以結果不變
-      const uniq = SLOTS.map((s, i) => {
+      hit(sum({}, act, env));
+      const bySlot = value => Object.fromEntries(SLOTS.map(({ key }) => [key, value(key)]));
+      const uniq = bySlot(key => {
         const seen = new Set();
-        return lists[i].filter(g => { const k = JSON.stringify(sum({ [s.key]: g }, act, env)); return !seen.has(k) && seen.add(k); });
+        return (gear[key]?.length ? gear[key] : [null]).filter(g => {
+          const k = keyOf(sum({ [key]: g }, act, env));
+          return !seen.has(k) && seen.add(k);
+        });
       });
       let best = null;
-      for (const b of uniq[0]) for (const d of uniq[1]) for (const p of uniq[2]) {
-        const pick = { bracelet: b, bandana: d, pin: p }, dmg = hit(act, sum(pick, act, env)).dmg;
+      for (const bracelet of uniq.bracelet) for (const bandana of uniq.bandana) for (const pin of uniq.pin) {
+        const pick = { bracelet, bandana, pin }, dmg = hit(sum(pick, act, env)).dmg;
         if (!best || dmg > best.dmg) best = { pick, dmg };
       }
-      const rows = {};
-      for (const s of SLOTS) {
-        rows[s.key] = (gear[s.key] || []).map(g => {
-          const dmg = hit(act, sum({ ...best.pick, [s.key]: g }, act, env)).dmg;
-          return { id: g.id, dmg, rel: best.dmg ? dmg / best.dmg - 1 : 0 };
-        });
-      }
-      const totals = sum(best.pick, act, env), top = hit(act, totals);
-      return { ...act, best: { ids: Object.fromEntries(SLOTS.map(s => [s.key, best.pick[s.key] ? best.pick[s.key].id : null])), dmg: best.dmg, max: top.max, totals, lines: top.lines }, rows, before: top.before };
+      const rows = bySlot(key => (gear[key] || []).map(g => {
+        const dmg = hit(sum({ ...best.pick, [key]: g }, act, env)).dmg;
+        return { id: g.id, dmg, rel: best.dmg ? dmg / best.dmg - 1 : 0 };
+      }));
+      const totals = sum(best.pick, act, env), top = hit(totals);
+      return { ...act, best: { ids: bySlot(key => best.pick[key]?.id ?? null), dmg: best.dmg, max: top.max, totals, lines: top.lines }, rows, before: top.before };
     }
-    const move = info.moves.find(m => m.key === ctx.moveKey) || info.moves[0] || null;
-    return { unit: info.unit, moves: info.moves, move: rank(move), sync: rank(info.sync), env, base: info.base, field: info.field, regionCount: info.regionCount, profile: info.profile };
+    return { unit, moves, move: rank(moves.find(m => m.key === ctx.moveKey) || moves[0]), sync: rank(sync), env, ...shared };
   }
 
   // ── 簡單比較：不選拍組，兩套裝備直接比 ──

@@ -1,5 +1,6 @@
 /* 小青（2026週年慶）＆太樂巴戈斯 — 來源：brybry 遊戲資料表（trainerId 10287400000，初登場 v2.66.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10287400000",
     "releaseDate": "2026-02-28",
@@ -366,877 +367,135 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1028740000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028740001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028740002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028740003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028740004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028740005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028740006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "零之秘寶綻放的光芒",
-        "effect": {
-          "triggers": [
+      tile(1028740000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028740001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028740002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028740003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028740004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028740005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028740006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "零之秘寶綻放的光芒",
+        effect: {
+          triggers: [
+            { on: "battleStart", do: [{ op: "zone", type: "normal", ex: false }] },
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "normal",
-                  "ex": false
-                }
-              ]
-            },
-            {
-              "on": "afterMove",
-              "moveId": 4050,
-              "firstMoveUse": true,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "normal",
-                  "ex": false
-                }
-              ]
+              on: "afterMove", moveId: 4050, firstMoveUse: true, requireHit: true,
+              do: [{ op: "zone", type: "normal", ex: false }]
             }
           ],
-          "extends": [
-            {
-              "field": "zone",
-              "key": "normal",
-              "sec": 30
-            }
-          ]
+          extends: [{ field: "zone", key: "normal", sec: 30 }]
         },
-        "encoded": true,
-        "desc": "首次上場時，會將領域變成淨空領域。首次使出「晶光星群・虹玉」成功時，會將領域變成淨空領域。（淨空領域會提高一般屬性的攻擊的威力。）領域變成淨空領域的瞬間在場上時，會延長淨空領域的持續時間。"
-      },
-      {
-        "cell": 1028740007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "拍組太晶化時攻擊時下次不消耗計量槽９",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "首次上場時，會將領域變成淨空領域。首次使出「晶光星群・虹玉」成功時，會將領域變成淨空領域。（淨空領域會提高一般屬性的攻擊的威力。）領域變成淨空領域的瞬間在場上時，會延長淨空領域的持續時間。"
+      }),
+      tile(1028740007, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "拍組太晶化時攻擊時下次不消耗計量槽９",
+        effect: { triggers: [{ on: "afterAttackHit", if: "tera", do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "當拍組太晶化且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1028740008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028740009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028740010, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028740011, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028740012, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 906, value: 2, name: "晶光星群：威力+2" }),
+      tile(1028740013, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 906, value: 2, name: "晶光星群：威力+2" }),
+      tile(1028740014, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 906, value: 2, name: "晶光星群：威力+2" }),
+      tile(1028740015, 2, -5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "淨空領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "normal" } }] }, encoded: true,
+        desc: "當領域為淨空領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1028740016, 3, -6, 9, 108, {
+        moveLevel: 2, moveId: 19000, kind: "passive", name: "傷藥：招式後招式次數回復１",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.2 }] }] },
+        encoded: true, desc: "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028740017, 1, -5, 10, 120, {
+        moveLevel: 3, moveId: 906, kind: "passive", name: "晶光星群：攻擊時特攻特防↓９",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "if": "tera",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
+              on: "afterAttackHit", moveId: 906,
+              do: [
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當拍組太晶化且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1028740008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028740009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028740010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028740011,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028740012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 906,
-        "value": 2,
-        "name": "晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 906,
-        "value": 2,
-        "name": "晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 906,
-        "value": 2,
-        "name": "晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740015,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "淨空領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "normal"
-              }
-            }
-          ]
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
+      }),
+      tile(1028740018, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式瞄準要害１", effect: { critStage: [{ scope: "sync", n: 1 }] },
+        encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1028740019, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028740020, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028740021, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028740022, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028740023, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6184, value: 2, name: "極彩晶光星群：威力+2" }),
+      tile(1028740024, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6184, value: 2, name: "極彩晶光星群：威力+2" }),
+      tile(1028740025, -1, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6184, value: 2, name: "極彩晶光星群：威力+2" }),
+      tile(1028740026, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 6184, kind: "passive", name: "極彩晶光星群：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6184, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028740027, -3, 6, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "淨空領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為淨空領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1028740028, -1, 5, 10, 120, {
+        moveLevel: 3, moveId: 6184, kind: "passive", name: "極彩晶光星群：招式後賦予特殊增強(２)９",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6184, do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }]
         },
-        "encoded": true,
-        "desc": "當領域為淨空領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1028740016,
-        "energy": 9,
-        "orbs": 108,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：招式後招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028740017,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "moveId": 906,
-        "kind": "passive",
-        "name": "晶光星群：攻擊時特攻特防↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 906,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
-      },
-      {
-        "cell": 1028740018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式瞄準要害１",
-        "effect": {
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1028740019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028740020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028740021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028740022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028740023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6184,
-        "value": 2,
-        "name": "極彩晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6184,
-        "value": 2,
-        "name": "極彩晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6184,
-        "value": 2,
-        "name": "極彩晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740026,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 6184,
-        "kind": "passive",
-        "name": "極彩晶光星群：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6184,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028740027,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "淨空領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為淨空領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1028740028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "moveId": 6184,
-        "kind": "passive",
-        "name": "極彩晶光星群：招式後賦予特殊增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6184,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1028740029,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 4050,
-        "value": 100,
-        "name": "晶光星群・虹玉：威力+100"
-      },
-      {
-        "cell": 1028740030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028740031,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特攻下降無效",
-        "effect": {
-          "statImmune": [
-            "spa"
-          ]
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1028740032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028740033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 906,
-        "value": 2,
-        "name": "晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6184,
-        "value": 2,
-        "name": "極彩晶光星群：威力+2"
-      },
-      {
-        "cell": 1028740035,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4050,
-        "value": 2,
-        "name": "晶光星群・虹玉：威力+2"
-      },
-      {
-        "cell": 1028740036,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "訓練家出招後場地招式計量槽加速９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1028740037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後賦予特殊增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1028740038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028740039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028740040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028740041,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4050,
-        "value": 2,
-        "name": "晶光星群・虹玉：威力+2"
-      },
-      {
-        "cell": 1028740042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4050,
-        "value": 2,
-        "name": "晶光星群・虹玉：威力+2"
-      },
-      {
-        "cell": 1028740043,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4050,
-        "value": 2,
-        "name": "晶光星群・虹玉：威力+2"
-      },
-      {
-        "cell": 1028740044,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 4050,
-        "kind": "passive",
-        "name": "晶光星群・虹玉：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4050,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028740045,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1028740046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "無傷上場時挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1028740047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "淨空領域時威力↑Ｇ３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "who": "allies",
-              "value": 0.3,
-              "cond": {
-                "k": "zone",
-                "type": "normal"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為淨空領域時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1028740048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201901,
-        "value": 25,
-        "name": "自古流傳的藍之圓盤之晶光星群：威力+25"
-      },
-      {
-        "cell": 1028740049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201901,
-        "value": 25,
-        "name": "自古流傳的藍之圓盤之晶光星群：威力+25"
-      }
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1028740029, -2, 6, 8, 96, { moveLevel: 3, kind: "power", moveId: 4050, value: 100, name: "晶光星群・虹玉：威力+100" }),
+      tile(1028740030, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028740031, 3, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "特攻下降無效", effect: { statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1028740032, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028740033, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 906, value: 2, name: "晶光星群：威力+2" }),
+      tile(1028740034, 3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6184, value: 2, name: "極彩晶光星群：威力+2" }),
+      tile(1028740035, 2, 1, 3, 36, { moveLevel: 2, kind: "power", moveId: 4050, value: 2, name: "晶光星群・虹玉：威力+2" }),
+      tile(1028740036, 1, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "訓練家出招後場地招式計量槽加速９",
+        effect: { triggers: [{ on: "afterTrainer", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "在訓練家使出招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1028740037, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後賦予特殊增強(２)９",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1028740038, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1028740039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028740040, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028740041, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 4050, value: 2, name: "晶光星群・虹玉：威力+2" }),
+      tile(1028740042, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 4050, value: 2, name: "晶光星群・虹玉：威力+2" }),
+      tile(1028740043, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 4050, value: 2, name: "晶光星群・虹玉：威力+2" }),
+      tile(1028740044, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 4050, kind: "passive", name: "晶光星群・虹玉：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4050, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028740045, -1, -2, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1028740046, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "無傷上場時挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1028740047, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "淨空領域時威力↑Ｇ３",
+        effect: { power: [{ scope: "move", who: "allies", value: 0.3, cond: { k: "zone", type: "normal" } }] },
+        encoded: true, desc: "當領域為淨空領域時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1028740048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201901, value: 25, name: "自古流傳的藍之圓盤之晶光星群：威力+25" }),
+      tile(1028740049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201901, value: 25, name: "自古流傳的藍之圓盤之晶光星群：威力+25" })
     ],
     "luckyExclusive": [
       {

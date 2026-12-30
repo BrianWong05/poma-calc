@@ -1,5 +1,6 @@
 /* 米依（2025春季）＆謝米 — 來源：brybry 遊戲資料表（trainerId 10097400000，2026-12-14 取得，首次推出 2025-01-31）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10097400000",
     "releaseDate": "2025-01-31",
@@ -306,715 +307,148 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1009740000,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009740001,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009740002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009740003,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009740004,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009740005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009740006,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009740007,
-        "x": 3, "y": -1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009740008,
-        "x": 2, "y": 0, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "種子閃光：威力+2",
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1009740009,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "種子閃光：威力+2",
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1009740010,
-        "x": 3, "y": 0, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "種子閃光：威力+2",
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1009740011,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "種子閃光：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 465,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 465,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1009740000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009740001, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009740002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009740003, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009740004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009740005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009740006, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009740007, 3, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009740008, 2, -2, 3, 36, { name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1009740009, 1, -2, 3, 36, { name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1009740010, 3, -3, 3, 36, { moveLevel: 2, name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1009740011, 2, -3, 7, 84, {
+        moveLevel: 2, name: "種子閃光：招式後招式計量槽增加２", kind: "passive", moveId: 465,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 465, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009740012,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "鬥陣時異常無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17014001,
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": "anyCircle"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009740012, 1, -3, 8, 96, {
+        moveLevel: 2, name: "鬥陣時異常無效", kind: "passive",
+        effect: { id: 17014001, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: "anyCircle" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，不會陷入異常狀態。"
+      }),
+      tile(1009740013, 3, -4, 10, 120, {
+        moveLevel: 3, name: "種子閃光：攻擊時命中率下降９", kind: "passive", moveId: 465,
+        effect: {
+          id: 18049109,
+          triggers: [{ on: "afterAttackHit", moveId: 465, do: [{ op: "stat", who: "hitTargets", stat: "acc", n: -1 }] }],
+          notes: "階級 9 = 必定發動；降低對手命中率 1 階。"
         },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1009740013,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "種子閃光：攻擊時命中率下降９",
-        "kind": "passive",
-        "moveId": 465,
-        "effect": {
-          "id": 18049109,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 465,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "acc",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 = 必定發動；降低對手命中率 1 階。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的命中率１階段。"
+      }),
+      tile(1009740014, 2, -4, 10, 120, {
+        moveLevel: 3, name: "種子閃光：依對手特防降幅威力↑", kind: "passive", moveId: 465,
+        effect: {
+          id: 13013901,
+          power: [{ scope: "move", moveId: 465, stat: "spd", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，種子閃光威力 +5%，最多 +30%；只對這個招式生效。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的命中率１階段。"
-      },
-      {
-        "cell": 1009740014,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "種子閃光：依對手特防降幅威力↑",
-        "kind": "passive",
-        "moveId": 465,
-        "effect": {
-          "id": 13013901,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 465,
-              "stat": "spd",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，種子閃光威力 +5%，最多 +30%；只對這個招式生效。"
+        encoded: true, desc: "對手的特防降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1009740015, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009740016, -3, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009740017, -2, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009740018, -1, 2, 3, 36, { name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1009740019, -3, 3, 3, 36, { moveLevel: 2, name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1009740020, -2, 3, 7, 84, {
+        moveLevel: 2, name: "謝謝……！：招式後招式次數回復２", kind: "passive", moveId: 10974,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10974, do: [{ op: "restoreUse", moveId: 10974, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009740015,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009740016,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009740017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009740018,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "種子閃光：威力+2",
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1009740019,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "種子閃光：威力+2",
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1009740020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "謝謝……！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10974,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10974,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10974,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009740021, -1, 3, 8, 96, {
+        moveLevel: 2, name: "謝謝……！：招式後下次效果絕佳威力↑Ｇ９", kind: "passive", moveId: 10974,
+        effect: {
+          id: 17080409, triggers: [{ on: "afterTrainer", moveId: 10974, do: [{ op: "seNext", who: "allies" }] }],
+          notes: "階級 9 = 必定發動，我方全體拍組。訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009740021,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "謝謝……！：招式後下次效果絕佳威力↑Ｇ９",
-        "kind": "passive",
-        "moveId": 10974,
-        "effect": {
-          "id": 17080409,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10974,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 = 必定發動，我方全體拍組。訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，會讓我方全體拍組變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1009740022, -3, 4, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後賦予特殊增強Ｇ１", kind: "passive",
+        effect: {
+          id: 17069101,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 1, cat: "spec", who: "allies" }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方全體拍組變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1009740022,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後賦予特殊增強Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 17069101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1009740023, -2, 4, 10, 120, {
+        moveLevel: 3, name: "依對手特防降幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16011601,
+          power: [{ scope: "sync", stat: "spd", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1009740023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手特防降幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16011601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spd",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1009740024, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009740025, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009740026, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009740027, 1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009740028, 2, 2, 3, 36, { name: "祝福之種子閃光：威力+4", kind: "power", moveId: 6106, value: 4 }),
+      tile(1009740029, 3, 2, 3, 36, { name: "祝福之種子閃光：威力+4", kind: "power", moveId: 6106, value: 4 }),
+      tile(1009740030, 1, 3, 3, 36, { moveLevel: 2, name: "祝福之種子閃光：威力+4", kind: "power", moveId: 6106, value: 4 }),
+      tile(1009740031, 2, 3, 8, 96, {
+        moveLevel: 2, name: "上場時擊中要害率提升１", kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1009740032, 3, 3, 7, 84, { moveLevel: 2, name: "特攻+20", kind: "stat", stat: "spa", value: 20 }),
+      tile(1009740033, 1, 4, 10, 120, {
+        moveLevel: 3, name: "上場時特攻提升２", kind: "passive",
+        effect: { id: 18045102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1009740034, 2, 4, 10, 120, {
+        moveLevel: 3, name: "依特攻升幅威力提升", kind: "passive",
+        effect: {
+          id: 13014901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009740024,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009740025,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009740026,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009740027,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009740028,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "祝福之種子閃光：威力+4",
-        "kind": "power",
-        "moveId": 6106,
-        "value": 4
-      },
-      {
-        "cell": 1009740029,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "祝福之種子閃光：威力+4",
-        "kind": "power",
-        "moveId": 6106,
-        "value": 4
-      },
-      {
-        "cell": 1009740030,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "祝福之種子閃光：威力+4",
-        "kind": "power",
-        "moveId": 6106,
-        "value": 4
-      },
-      {
-        "cell": 1009740031,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "上場時擊中要害率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1009740035, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009740036, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009740037, -3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009740038, -1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009740039, -2, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009740040, -3, -2, 3, 36, { name: "祝福之種子閃光：威力+4", kind: "power", moveId: 6106, value: 4 }),
+      tile(1009740041, -1, -3, 3, 36, { moveLevel: 2, name: "祝福之種子閃光：威力+4", kind: "power", moveId: 6106, value: 4 }),
+      tile(1009740042, -2, -3, 8, 96, {
+        moveLevel: 2, name: "鬥陣時招式計量槽加速２", kind: "passive",
+        effect: { id: 12012402, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1009740043, -3, -3, 8, 96, {
+        moveLevel: 2, name: "鬥陣時ＨＰ回復１", kind: "passive",
+        effect: { id: 11014401, notes: "鬥陣時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1009740044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "神奧鬥陣（特殊）時拍組招式↑Ｇ２", kind: "passive",
+        effect: {
+          id: 16019702,
+          power: [{ scope: "sync", value: 0.2, cond: { k: "circle", key: "sinnoh_spec" }, who: "allies" }],
+          notes: "階級 2 × 10% = +20%（官方效果資料 16019702），對我方全體拍組的拍組招式生效；條件是我方場地為神奧鬥陣（特殊）。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1009740032,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "特攻+20",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1009740033,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時特攻提升２",
-        "kind": "passive",
-        "effect": {
-          "id": 18045102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1009740034,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依特攻升幅威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 13014901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009740035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009740036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009740037,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009740038,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009740039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009740040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "祝福之種子閃光：威力+4",
-        "kind": "power",
-        "moveId": 6106,
-        "value": 4
-      },
-      {
-        "cell": 1009740041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "祝福之種子閃光：威力+4",
-        "kind": "power",
-        "moveId": 6106,
-        "value": 4
-      },
-      {
-        "cell": 1009740042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "鬥陣時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12012402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ],
-          "notes": "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1009740043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "鬥陣時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 11014401,
-          "notes": "鬥陣時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1009740044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "神奧鬥陣（特殊）時拍組招式↑Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 16019702,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": {
-                "k": "circle",
-                "key": "sinnoh_spec"
-              },
-              "who": "allies"
-            }
-          ],
-          "notes": "階級 2 × 10% = +20%（官方效果資料 16019702），對我方全體拍組的拍組招式生效；條件是我方場地為神奧鬥陣（特殊）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為神奧鬥陣（特殊）時，會提高我方全體拍組的拍組招式的威力。"
-      },
-      {
-        "cell": 1009740045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "神奧鬥陣（特殊）時間延長３",
-        "kind": "passive",
-        "effect": {
-          "id": 19055303,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "sinnoh_spec",
-              "sec": 30
-            }
-          ],
-          "notes": "延長３ = 30 秒（階級 × 10 秒）。"
-        },
-        "encoded": true,
-        "desc": "我方場地變成神奧鬥陣（特殊）的瞬間在場上時，會延長神奧鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1009740046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "謝意與勇氣開花結果之草之光線：威力+25",
-        "kind": "power",
-        "moveId": 115100,
-        "value": 25
-      },
-      {
-        "cell": 1009740047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "謝意與勇氣開花結果之草之光線：威力+25",
-        "kind": "power",
-        "moveId": 115100,
-        "value": 25
-      }
+        encoded: true, desc: "當我方場地為神奧鬥陣（特殊）時，會提高我方全體拍組的拍組招式的威力。"
+      }),
+      tile(1009740045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "神奧鬥陣（特殊）時間延長３", kind: "passive",
+        effect: { id: 19055303, extends: [{ field: "circle", key: "sinnoh_spec", sec: 30 }], notes: "延長３ = 30 秒（階級 × 10 秒）。" },
+        encoded: true,
+        desc: "我方場地變成神奧鬥陣（特殊）的瞬間在場上時，會延長神奧鬥陣（特殊）的持續時間。"
+      }),
+      tile(1009740046, 0, -3, 5, 60, { moveLevel: 3, name: "謝意與勇氣開花結果之草之光線：威力+25", kind: "power", moveId: 115100, value: 25 }),
+      tile(1009740047, 0, 3, 5, 60, { moveLevel: 3, name: "謝意與勇氣開花結果之草之光線：威力+25", kind: "power", moveId: 115100, value: 25 })
     ],
     "luckyExclusive": [
       {

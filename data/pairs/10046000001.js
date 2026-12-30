@@ -1,5 +1,6 @@
 /* 達拉＆鐵面忍者 — 來源：brybry 遊戲資料表（trainerId 10046000001，2026-12-14 取得，首次推出 2023-10-07）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10046000001",
     "releaseDate": "2023-10-07",
@@ -287,830 +288,123 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1004600100,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1004600101,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1004600102,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1004600103,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1004600104,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1004600105,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1004600106,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1004600107,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1004600108,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "moveId": 522,
-        "kind": "power",
-        "value": 3,
-        "name": "蟲之抵抗：威力+3"
-      },
-      {
-        "cell": 1004600109,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "moveId": 522,
-        "kind": "power",
-        "value": 3,
-        "name": "蟲之抵抗：威力+3"
-      },
-      {
-        "cell": 1004600110,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 522,
-        "kind": "power",
-        "value": 3,
-        "name": "蟲之抵抗：威力+3"
-      },
-      {
-        "cell": 1004600111,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 522,
-        "kind": "passive",
-        "name": "蟲之抵抗：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 522,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
+      tile(1004600100, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1004600101, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1004600102, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1004600103, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1004600104, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1004600105, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1004600106, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1004600107, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1004600108, 2, -2, 3, 36, { moveLevel: 1, moveId: 522, kind: "power", value: 3, name: "蟲之抵抗：威力+3" }),
+      tile(1004600109, 1, -2, 3, 36, { moveLevel: 1, moveId: 522, kind: "power", value: 3, name: "蟲之抵抗：威力+3" }),
+      tile(1004600110, 3, -3, 3, 36, { moveLevel: 2, moveId: 522, kind: "power", value: 3, name: "蟲之抵抗：威力+3" }),
+      tile(1004600111, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 522, kind: "passive", name: "蟲之抵抗：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 522, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1004600112, 1, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "效果絕佳時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: "superEffective" }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1004600113, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手速度下降時拍組招式威力提升５",
+        effect: {
+          power: [{ scope: "sync", value: 0.5, cond: { k: "targetStatDown", stat: "spe" } }],
+          notes: "等級 5 → +50%（官方效果資料 16016205）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1004600112,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "效果絕佳時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "superEffective"
-            }
-          ]
+        encoded: true, desc: "當對手的速度降低時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1004600114, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時速度下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1004600115, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1004600116, -3, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1004600117, -2, 2, 3, 36, { moveLevel: 1, moveId: 522, kind: "power", value: 3, name: "蟲之抵抗：威力+3" }),
+      tile(1004600118, -1, 2, 3, 36, { moveLevel: 1, moveId: 522, kind: "power", value: 3, name: "蟲之抵抗：威力+3" }),
+      tile(1004600119, -3, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "對手失敗時招式計量槽↑１",
+        effect: { triggers: [{ on: "foeMiss", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        desc: "當對手使出以自己為對象的攻擊招式失敗時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1004600120, -2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "混亂中的對手攻擊自身的機率↑５", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "增加對手因陷入混亂狀態而攻擊自身的機率。"
+      }),
+      tile(1004600121, -1, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "攻擊混亂中的對手時ＨＰ回復１", effect: null, encoded: false,
+        desc: "當對手陷入混亂狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
+      }),
+      tile(1004600122, -3, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "招式後要害率提升１",
+        effect: { triggers: [{ on: "afterMoveOrTrainer", requireHit: true, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1004600123, -2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依速度升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的速度提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1004600124, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1004600125, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1004600126, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1004600127, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1004600128, 2, 2, 3, 36, { moveLevel: 1, moveId: 6037, kind: "power", value: 3, name: "極速十字剪：威力+3" }),
+      tile(1004600129, 3, 2, 3, 36, { moveLevel: 1, moveId: 6037, kind: "power", value: 3, name: "極速十字剪：威力+3" }),
+      tile(1004600130, 1, 3, 3, 36, { moveLevel: 2, moveId: 6037, kind: "power", value: 3, name: "極速十字剪：威力+3" }),
+      tile(1004600131, 2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "拍組招式後附帶回復", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "使出拍組招式後，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1004600132, 3, 3, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1004600133, 1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時閃避率提升９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "eva", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的閃避率１階段。"
+      }),
+      tile(1004600134, 2, 4, 10, 120, {
+        moveLevel: 3, moveId: 10469, kind: "passive", name: "不錯唷～！：招式後速度提升２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10469, do: [{ op: "stat", who: "self", stat: "spe", n: 2 }] }] },
+        encoded: true, desc: "招式成功時，會提高自己的速度２階段。"
+      }),
+      tile(1004600135, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1004600136, -2, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1004600137, -3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1004600138, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1004600139, -2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1004600140, -3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1004600141, -1, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後場地招式計量槽加速",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1004600142, -2, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1004600143, -3, -3, 7, 84, {
+        moveLevel: 2, moveId: 19082, kind: "passive", name: "要害攻擊＋：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19082, do: [{ op: "restoreUse", moveId: 19082, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1004600144, -1, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手攻擊降幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }] },
+        encoded: true, desc: "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1004600145, -2, -4, 10, 120, {
+        moveLevel: 3, moveId: 10469, kind: "passive", name: "不錯唷～！：招式後攻擊提升２",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 10469, do: [{ op: "stat", who: "self", stat: "atk", n: 2, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1004600113,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手速度下降時拍組招式威力提升５",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatDown",
-                "stat": "spe"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 16016205）。"
-        },
-        "encoded": true,
-        "desc": "當對手的速度降低時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1004600114,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時速度下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1004600115,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1004600116,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1004600117,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 522,
-        "kind": "power",
-        "value": 3,
-        "name": "蟲之抵抗：威力+3"
-      },
-      {
-        "cell": 1004600118,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 522,
-        "kind": "power",
-        "value": 3,
-        "name": "蟲之抵抗：威力+3"
-      },
-      {
-        "cell": 1004600119,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手失敗時招式計量槽↑１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1004600120,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "混亂中的對手攻擊自身的機率↑５",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "增加對手因陷入混亂狀態而攻擊自身的機率。"
-      },
-      {
-        "cell": 1004600121,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊混亂中的對手時ＨＰ回復１",
-        "effect": null,
-        "encoded": false,
-        "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1004600122,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "招式後要害率提升１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1004600123,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依速度升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1004600124,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1004600125,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1004600126,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1004600127,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1004600128,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 6037,
-        "kind": "power",
-        "value": 3,
-        "name": "極速十字剪：威力+3"
-      },
-      {
-        "cell": 1004600129,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 6037,
-        "kind": "power",
-        "value": 3,
-        "name": "極速十字剪：威力+3"
-      },
-      {
-        "cell": 1004600130,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6037,
-        "kind": "power",
-        "value": 3,
-        "name": "極速十字剪：威力+3"
-      },
-      {
-        "cell": 1004600131,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "拍組招式後附帶回復",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1004600132,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1004600133,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時閃避率提升９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1004600134,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 10469,
-        "kind": "passive",
-        "name": "不錯唷～！：招式後速度提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10469,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的速度２階段。"
-      },
-      {
-        "cell": 1004600135,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1004600136,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1004600137,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1004600138,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1004600139,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1004600140,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1004600141,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後場地招式計量槽加速",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1004600142,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1004600143,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 19082,
-        "kind": "passive",
-        "name": "要害攻擊＋：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19082,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19082,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1004600144,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手攻擊降幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1004600145,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "moveId": 10469,
-        "kind": "passive",
-        "name": "不錯唷～！：招式後攻擊提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10469,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1004600146,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "moveId": 103200,
-        "kind": "power",
-        "value": 25,
-        "name": "用身心吸收知識之蟲之衝擊：威力+25"
-      },
-      {
-        "cell": 1004600147,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 103200,
-        "kind": "power",
-        "value": 25,
-        "name": "用身心吸收知識之蟲之衝擊：威力+25"
-      }
+        encoded: true, desc: "招式成功時，會提高自己的攻擊２階段。"
+      }),
+      tile(1004600146, 0, -3, 5, 60, { moveLevel: 3, moveId: 103200, kind: "power", value: 25, name: "用身心吸收知識之蟲之衝擊：威力+25" }),
+      tile(1004600147, 0, 3, 5, 60, { moveLevel: 3, moveId: 103200, kind: "power", value: 25, name: "用身心吸收知識之蟲之衝擊：威力+25" })
     ],
     "luckyExclusive": [
       {

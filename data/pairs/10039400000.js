@@ -1,5 +1,6 @@
 /* 紫羅蘭（2023冬季）＆彩粉蝶 — 來源：brybry 遊戲資料表（trainerId 10039400000，2026-12-14 取得，首次推出 2023-12-12）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10039400000",
     "releaseDate": "2023-12-12",
@@ -306,756 +307,166 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1003940000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1003940001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1003940002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1003940003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1003940004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1003940005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1003940006,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1003940007,
-        "x": 3, "y": -1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1003940008,
-        "x": 2, "y": 0, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1003940009,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "蟲之抵抗：威力+3",
-        "kind": "power",
-        "moveId": 522,
-        "value": 3
-      },
-      {
-        "cell": 1003940010,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "蟲之抵抗：威力+3",
-        "kind": "power",
-        "moveId": 522,
-        "value": 3
-      },
-      {
-        "cell": 1003940011,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "蟲之抵抗：威力+3",
-        "kind": "power",
-        "moveId": 522,
-        "value": 3
-      },
-      {
-        "cell": 1003940012,
-        "x": 3, "y": 0, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "蟲之抵抗：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 522,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 522,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。"
+      tile(1003940000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1003940001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1003940002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1003940003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1003940004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1003940005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1003940006, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1003940007, 3, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1003940008, 2, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1003940009, 1, -2, 3, 36, { name: "蟲之抵抗：威力+3", kind: "power", moveId: 522, value: 3 }),
+      tile(1003940010, 1, -3, 3, 36, { moveLevel: 2, name: "蟲之抵抗：威力+3", kind: "power", moveId: 522, value: 3 }),
+      tile(1003940011, 2, -3, 3, 36, { moveLevel: 2, name: "蟲之抵抗：威力+3", kind: "power", moveId: 522, value: 3 }),
+      tile(1003940012, 3, -3, 7, 84, {
+        moveLevel: 2, name: "蟲之抵抗：招式後招式計量槽增加２", kind: "passive", moveId: 522,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", moveId: 522, requireHit: true, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1003940013,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手麻痺時威力提升Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 13080302,
-          "power": [
-            {
-              "scope": "move",
-              "who": "allies",
-              "value": 0.2,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 2 → 我方全體招式威力 +20%（通用規則：等級 × 10%）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1003940013, 2, -4, 10, 120, {
+        moveLevel: 3, name: "對手麻痺時威力提升Ｇ２", kind: "passive",
+        effect: {
+          id: 13080302,
+          power: [{ scope: "move", who: "allies", value: 0.2, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 2 → 我方全體招式威力 +20%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "當攻擊對象陷入麻痺狀態時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1003940014,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式瞄準要害１",
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
+        encoded: true, desc: "當攻擊對象陷入麻痺狀態時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1003940014, 3, -4, 10, 120, {
+        moveLevel: 3, name: "拍組招式瞄準要害１", kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1003940015, -1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1003940016, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1003940017, -1, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1003940018, -3, 4, 3, 36, { name: "蟲之抵抗：威力+3", kind: "power", moveId: 522, value: 3 }),
+      tile(1003940019, -2, 4, 3, 36, { name: "蟲之抵抗：威力+3", kind: "power", moveId: 522, value: 3 }),
+      tile(1003940020, -1, 4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1003940021, -3, 5, 9, 108, {
+        moveLevel: 2, name: "玉蟲領域時招式計量槽加速２", kind: "passive",
+        effect: {
+          id: 12011502, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "bug" } }],
+          notes: "玉蟲領域時招式計量槽加速２（沿用其他拍組檔對同類被動的編碼：加速值 = 等級）。"
+        },
+        encoded: true, desc: "當領域為玉蟲領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1003940022, -2, 5, 5, 60, {
+        moveLevel: 2, name: "玉蟲領域時威力提升１", kind: "passive",
+        effect: {
+          id: 13018101, power: [{ scope: "move", value: 0.1, cond: { k: "zone", type: "bug" } }],
+          notes: "等級 1 → 玉蟲領域時招式威力 +10%（通用規則：等級 × 10%）。"
+        },
+        encoded: true, desc: "當領域為玉蟲領域時，會提高招式的威力。"
+      }),
+      tile(1003940023, -1, 5, 8, 96, {
+        moveLevel: 2, name: "玉蟲領域時ＨＰ回復１", kind: "passive",
+        effect: { id: 17048301, notes: "玉蟲領域時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1003940024, -3, 6, 10, 120, {
+        moveLevel: 3, name: "首次上場時計數加速１", kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1003940025, -2, 6, 7, 84, {
+        moveLevel: 3, name: "玉蟲祈願：招式後招式次數回復２", kind: "passive", moveId: 19620,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19620, do: [{ op: "restoreUse", moveId: 19620, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1003940026, 1, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1003940027, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1003940028, 1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1003940029, 3, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1003940030, 2, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1003940031, 1, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1003940032, 3, 2, 7, 84, {
+        moveLevel: 2, name: "對手失敗時招式計量槽↑１", kind: "passive",
+        effect: { id: 12020901, triggers: [{ on: "foeMiss", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        desc: "當對手使出以自己為對象的攻擊招式失敗時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1003940033, 2, 3, 7, 84, {
+        moveLevel: 2, name: "無傷上場時附帶回復", kind: "passive",
+        effect: { id: 17041601, notes: "在 HP 全滿狀態上場時變成附帶回復狀態：只影響我方 HP，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1003940034, 1, 4, 7, 84, {
+        moveLevel: 2, name: "對手麻痺時威力提升５", kind: "passive",
+        effect: {
+          id: 13011205, power: [{ scope: "move", value: 0.5, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 5 → 招式威力 +50%（通用規則：等級 × 10%）。"
+        },
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1003940035, 3, 3, 10, 120, {
+        moveLevel: 3, name: "攻擊麻痺中的對手時速度下降９", kind: "passive",
+        effect: {
+          id: 18101909,
+          triggers: [
             {
-              "scope": "sync",
-              "n": 1
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "paralysis" },
+              do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1003940015,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1003940016,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1003940017,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1003940018,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "蟲之抵抗：威力+3",
-        "kind": "power",
-        "moveId": 522,
-        "value": 3
-      },
-      {
-        "cell": 1003940019,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "蟲之抵抗：威力+3",
-        "kind": "power",
-        "moveId": 522,
-        "value": 3
-      },
-      {
-        "cell": 1003940020,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1003940021,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "玉蟲領域時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12011502,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "bug"
-              }
-            }
-          ],
-          "notes": "玉蟲領域時招式計量槽加速２（沿用其他拍組檔對同類被動的編碼：加速值 = 等級）。"
+        encoded: true, desc: "當對手陷入麻痺狀態且使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1003940036, 2, 4, 10, 120, {
+        moveLevel: 3, name: "對手麻痺時拍組招式↑５", kind: "passive",
+        effect: {
+          id: 16011005, power: [{ scope: "sync", value: 0.5, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 5 → 拍組招式威力 +50%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1003940022,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "玉蟲領域時威力提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 13018101,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "zone",
-                "type": "bug"
-              }
-            }
-          ],
-          "notes": "等級 1 → 玉蟲領域時招式威力 +10%（通用規則：等級 × 10%）。"
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1003940037, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1003940038, -3, 1, 5, 60, {
+        name: "速度下降無效", kind: "passive", effect: { id: 18020501, statImmune: ["spe"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "速度不會降低。"
+      }),
+      tile(1003940039, -2, 0, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1003940040, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1003940041, -3, 0, 7, 84, {
+        moveLevel: 2, name: "混亂中的對手攻擊自身的機率↑５", kind: "passive", effect: { id: 17050405, notes: "此效果尚未模擬。" },
+        encoded: false, desc: "增加對手因陷入混亂狀態而攻擊自身的機率。"
+      }),
+      tile(1003940042, -2, -1, 5, 60, {
+        moveLevel: 2, name: "對手中拍組招式後賦予麻痺", kind: "passive",
+        effect: { id: 17068601, triggers: [{ on: "afterSync", do: [{ op: "status", who: "hitTargets", kind: "paralysis" }] }] },
+        encoded: true, desc: "當以對手為對象的拍組招式成功時，會讓對手陷入麻痺狀態。"
+      }),
+      tile(1003940043, -1, -2, 7, 84, {
+        moveLevel: 2, name: "對準焦點：招式後招式次數回復２", kind: "passive", moveId: 10399,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10399, do: [{ op: "restoreUse", moveId: 10399, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1003940023,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "玉蟲領域時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17048301,
-          "notes": "玉蟲領域時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1003940044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "依對手能力降幅拍組招式威力提升", kind: "passive",
+        effect: {
+          id: 16014201, power: [{ scope: "sync", perTotalStage: 0.067, cap: 1.2, target: "enemy" }],
+          notes: "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
         },
-        "encoded": false,
-        "desc": "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1003940024,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次上場時計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1003940025,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "玉蟲祈願：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19620,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19620,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19620,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1003940026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1003940027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1003940028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1003940029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1003940030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1003940031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1003940032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "對手失敗時招式計量槽↑１",
-        "kind": "passive",
-        "effect": {
-          "id": 12020901,
-          "triggers": [
-            {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1003940033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "無傷上場時附帶回復",
-        "kind": "passive",
-        "effect": {
-          "id": 17041601,
-          "notes": "在 HP 全滿狀態上場時變成附帶回復狀態：只影響我方 HP，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1003940034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "對手麻痺時威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 13011205,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 5 → 招式威力 +50%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1003940035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊麻痺中的對手時速度下降９",
-        "kind": "passive",
-        "effect": {
-          "id": 18101909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態且使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1003940036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手麻痺時拍組招式↑５",
-        "kind": "passive",
-        "effect": {
-          "id": 16011005,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 5 → 拍組招式威力 +50%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1003940037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1003940038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "速度下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020501,
-          "statImmune": [
-            "spe"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "速度不會降低。"
-      },
-      {
-        "cell": 1003940039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1003940040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1003940041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "混亂中的對手攻擊自身的機率↑５",
-        "kind": "passive",
-        "effect": {
-          "id": 17050405,
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "增加對手因陷入混亂狀態而攻擊自身的機率。"
-      },
-      {
-        "cell": 1003940042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "對手中拍組招式後賦予麻痺",
-        "kind": "passive",
-        "effect": {
-          "id": 17068601,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "paralysis"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的拍組招式成功時，會讓對手陷入麻痺狀態。"
-      },
-      {
-        "cell": 1003940043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "對準焦點：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10399,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10399,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10399,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1003940044,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手能力降幅拍組招式威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 16014201,
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "cap": 1.2,
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
-        },
-        "encoded": true,
-        "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1003940045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時特攻提升２",
-        "kind": "passive",
-        "effect": {
-          "id": 18045102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1003940046,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "飛舞冰雪奇幻之蟲之光線：威力+25",
-        "kind": "power",
-        "moveId": 104500,
-        "value": 25
-      },
-      {
-        "cell": 1003940047,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "飛舞冰雪奇幻之蟲之光線：威力+25",
-        "kind": "power",
-        "moveId": 104500,
-        "value": 25
-      }
+        encoded: true, desc: "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1003940045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "上場時特攻提升２", kind: "passive",
+        effect: { id: 18045102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1003940046, 0, 3, 5, 60, { moveLevel: 3, name: "飛舞冰雪奇幻之蟲之光線：威力+25", kind: "power", moveId: 104500, value: 25 }),
+      tile(1003940047, 0, -3, 5, 60, { moveLevel: 3, name: "飛舞冰雪奇幻之蟲之光線：威力+25", kind: "power", moveId: 104500, value: 25 })
     ],
     "luckyExclusive": [
       {

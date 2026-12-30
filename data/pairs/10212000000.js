@@ -1,5 +1,6 @@
 /* 蕃石郎＆火神蛾 — 來源：brybry 2.75 遊戲資料表（trainerId 10212000000，初登場 v2.56.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10212000000",
     "releaseDate": "2025-05-05",
@@ -341,1008 +342,164 @@
       "notes": "PassiveSkillChild：16030402 玉蟲領域時拍組招式↑Ｇ２（+20%）、19052703 玉蟲領域時間延長３（30 秒）。威力依官方效果資料 16030402。"
     },
     "grid": [
-      {
-        "cell": 1800101374,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800101375,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101376,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101377,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101378,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101379,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101380,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1800101381,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "拍組極巨化招式後賦予特殊增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
+      tile(1800101374, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800101375, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101376, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101377, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101378, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101379, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101380, 0, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1800101381, 0, 4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "拍組極巨化招式後賦予特殊增強(１)Ｇ９",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "upNext", n: 1, cat: "spec", who: "allies" }] }] },
+        encoded: true, desc: "使出拍組極巨化招式後，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800101382, 0, 5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "攻擊時攻擊特攻下降９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
+              on: "afterAttackHit",
+              do: [
+                { op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800101382,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -5,
-        "z": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "攻擊時攻擊特攻下降９",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1800101383, 0, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1800101384, -1, -3, 10, 120, {
+        moveLevel: 4, moveId: 19160, kind: "passive", name: "絕佳強化：我方中招後賦予特殊增強(１)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19160, do: [{ op: "upNext", n: 1, cat: "spec", who: "allyTarget" }] }] },
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800101385, 1, -4, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "對手中寶可夢／拍組／拍組極巨化招式後能力↓９",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1800101383,
-        "energy": 8,
-        "orbs": 96,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800101384,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 4,
-        "moveId": 19160,
-        "kind": "passive",
-        "name": "絕佳強化：我方中招後賦予特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19160,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allyTarget"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800101385,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "對手中寶可夢／拍組／拍組極巨化招式後能力↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             },
             {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
+              on: "afterSync",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             },
             {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
+              on: "afterMax",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。「以對手為對象的招式」也包括變化招式，但這組沒有以對手為對象的變化招式，不需要另外加變化招式的觸發。"
         },
-        "encoded": true,
-        "desc": "當以對手為對象的寶可夢招式、拍組招式或拍組極巨化招式成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1800101386,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101387,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101388,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101389,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 522,
-        "value": 4,
-        "name": "蟲之抵抗：威力+4"
-      },
-      {
-        "cell": 1800101390,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 522,
-        "kind": "passive",
-        "name": "蟲之抵抗：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 522,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800101391,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 522,
-        "value": 4,
-        "name": "蟲之抵抗：威力+4"
-      },
-      {
-        "cell": 1800101392,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 522,
-        "value": 4,
-        "name": "蟲之抵抗：威力+4"
-      },
-      {
-        "cell": 1800101393,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手特防降幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spd",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800101394,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式後計數加速２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1800101395,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800101396,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101397,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101398,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101399,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101400,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 522,
-        "value": 4,
-        "name": "蟲之抵抗：威力+4"
-      },
-      {
-        "cell": 1800101401,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 522,
-        "value": 4,
-        "name": "蟲之抵抗：威力+4"
-      },
-      {
-        "cell": 1800101402,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 12120,
-        "kind": "passive",
-        "name": "看是誰比較強！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12120,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12120,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800101403,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 12120,
-        "kind": "passive",
-        "name": "看是誰比較強！：我方中招後下次效果絕佳威力↑９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12120,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "allyTarget"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會讓受到該招式效果影響的我方拍組變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1800101404,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 12120,
-        "kind": "passive",
-        "name": "看是誰比較強！：我方中招後特攻提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12120,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allyTarget",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
-      },
-      {
-        "cell": 1800101405,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 522,
-        "kind": "passive",
-        "name": "蟲之抵抗：效果絕佳時威力提升９",
-        "effect": {
-          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 522 }]
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1800101406,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101407,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800101408,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101409,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101410,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101411,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6122,
-        "value": 4,
-        "name": "蟲鳴・陽炎：威力+4"
-      },
-      {
-        "cell": 1800101412,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6122,
-        "value": 4,
-        "name": "蟲鳴・陽炎：威力+4"
-      },
-      {
-        "cell": 1800101413,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6122,
-        "value": 4,
-        "name": "蟲鳴・陽炎：威力+4"
-      },
-      {
-        "cell": 1800101414,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 6122,
-        "kind": "passive",
-        "name": "蟲鳴・陽炎：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6122,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800101415,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式後下次不消耗計量槽Ｇ",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會讓我方全體拍組變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1800101416,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7016,
-        "value": 100,
-        "name": "極巨蟲蠱：威力+100"
-      },
-      {
-        "cell": 1800101417,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800101418,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101419,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101420,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6122,
-        "value": 4,
-        "name": "蟲鳴・陽炎：威力+4"
-      },
-      {
-        "cell": 1800101421,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6122,
-        "value": 4,
-        "name": "蟲鳴・陽炎：威力+4"
-      },
-      {
-        "cell": 1800101422,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 19160,
-        "kind": "passive",
-        "name": "絕佳強化：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19160,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19160,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800101423,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "bug"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1800101424,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時速度提升Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1800101425,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依速度升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800101426,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 118400,
-        "value": 25,
-        "name": "純真地追求用吃苦變強之蟲之光線：威力+25"
-      },
-      {
-        "cell": 1800101427,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 118400,
-        "value": 25,
-        "name": "純真地追求用吃苦變強之蟲之光線：威力+25"
-      }
+        encoded: true,
+        desc: "當以對手為對象的寶可夢招式、拍組招式或拍組極巨化招式成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1800101386, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101387, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101388, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101389, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 522, value: 4, name: "蟲之抵抗：威力+4" }),
+      tile(1800101390, 1, -3, 7, 84, {
+        moveLevel: 2, moveId: 522, kind: "passive", name: "蟲之抵抗：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 522, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800101391, 2, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 522, value: 4, name: "蟲之抵抗：威力+4" }),
+      tile(1800101392, 3, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 522, value: 4, name: "蟲之抵抗：威力+4" }),
+      tile(1800101393, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手特防降幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spd", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }] },
+        encoded: true, desc: "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1800101394, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式後計數加速２",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -2 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1800101395, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800101396, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101397, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101398, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101399, -2, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101400, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 522, value: 4, name: "蟲之抵抗：威力+4" }),
+      tile(1800101401, -3, 5, 3, 36, { moveLevel: 2, kind: "power", moveId: 522, value: 4, name: "蟲之抵抗：威力+4" }),
+      tile(1800101402, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 12120, kind: "passive", name: "看是誰比較強！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12120, do: [{ op: "restoreUse", moveId: 12120, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800101403, -1, 5, 8, 96, {
+        moveLevel: 2, moveId: 12120, kind: "passive", name: "看是誰比較強！：我方中招後下次效果絕佳威力↑９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12120, do: [{ op: "seNext", who: "allyTarget" }] }] },
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會讓受到該招式效果影響的我方拍組變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1800101404, -3, 6, 10, 120, {
+        moveLevel: 3, moveId: 12120, kind: "passive", name: "看是誰比較強！：我方中招後特攻提升２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12120, do: [{ op: "stat", who: "allyTarget", stat: "spa", n: 2 }] }] },
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
+      }),
+      tile(1800101405, -2, 6, 10, 120, {
+        moveLevel: 3, moveId: 522, kind: "passive", name: "蟲之抵抗：效果絕佳時威力提升９",
+        effect: { power: [{ scope: "move", value: 0.9, cond: "superEffective", moveId: 522 }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1800101406, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101407, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800101408, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101409, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101410, 2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101411, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6122, value: 4, name: "蟲鳴・陽炎：威力+4" }),
+      tile(1800101412, 3, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6122, value: 4, name: "蟲鳴・陽炎：威力+4" }),
+      tile(1800101413, 2, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 6122, value: 4, name: "蟲鳴・陽炎：威力+4" }),
+      tile(1800101414, 1, 4, 7, 84, {
+        moveLevel: 2, moveId: 6122, kind: "passive", name: "蟲鳴・陽炎：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6122, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800101415, 3, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式後下次不消耗計量槽Ｇ",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "freeNext", who: "allies" }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後，會讓我方全體拍組變成下次計量槽消耗０狀態。"
+      }),
+      tile(1800101416, 2, 4, 8, 96, { moveLevel: 3, kind: "power", moveId: 7016, value: 100, name: "極巨蟲蠱：威力+100" }),
+      tile(1800101417, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800101418, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101419, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101420, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6122, value: 4, name: "蟲鳴・陽炎：威力+4" }),
+      tile(1800101421, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6122, value: 4, name: "蟲鳴・陽炎：威力+4" }),
+      tile(1800101422, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 19160, kind: "passive", name: "絕佳強化：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19160, do: [{ op: "restoreUse", moveId: 19160, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800101423, -1, -2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "bug" } }] }, encoded: true,
+        desc: "當領域為玉蟲領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1800101424, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時速度提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1800101425, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依速度升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的速度提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1800101426, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 118400, value: 25, name: "純真地追求用吃苦變強之蟲之光線：威力+25" }),
+      tile(1800101427, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 118400, value: 25, name: "純真地追求用吃苦變強之蟲之光線：威力+25" })
     ],
     "luckyExclusive": [
       {

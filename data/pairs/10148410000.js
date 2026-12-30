@@ -1,5 +1,6 @@
 /* 松葉（學院）＆火爆獸（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10148410000，2026-12-14 取得，首次推出 2025-04-15）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10148410000",
     "releaseDate": "2025-04-15",
@@ -341,750 +342,160 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800100916,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800100917,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100918,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800100919,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100920,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800100921,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800100922,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100923,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800100924,
-        "x": 1, "y": 2, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800100925,
-        "x": 3, "y": 1, "z": -4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800100926,
-        "x": 2, "y": 2, "z": -4,
-        "name": "群魔亂舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 844,
-        "value": 2
-      },
-      {
-        "cell": 1800100927,
-        "x": 1, "y": 3, "z": -4,
-        "name": "群魔亂舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 844,
-        "value": 2
-      },
-      {
-        "cell": 1800100928,
-        "x": 3, "y": 2, "z": -5,
-        "name": "群魔亂舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 844,
-        "value": 2
-      },
-      {
-        "cell": 1800100929,
-        "x": 2, "y": 3, "z": -5,
-        "name": "群魔亂舞：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 844,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 844,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1800100916, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800100917, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100918, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800100919, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100920, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800100921, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800100922, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100923, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800100924, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800100925, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800100926, 2, -4, 3, 36, { name: "群魔亂舞：威力+2", kind: "power", moveId: 844, value: 2 }),
+      tile(1800100927, 1, -4, 3, 36, { name: "群魔亂舞：威力+2", moveLevel: 2, kind: "power", moveId: 844, value: 2 }),
+      tile(1800100928, 3, -5, 3, 36, { name: "群魔亂舞：威力+2", kind: "power", moveId: 844, value: 2 }),
+      tile(1800100929, 2, -5, 7, 84, {
+        name: "群魔亂舞：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 844,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 844, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800100930,
-        "x": 1, "y": 4, "z": -5,
-        "name": "首次上場時場地變成城都鬥陣（特殊）",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19056001,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800100930, 1, -5, 10, 120, {
+        name: "首次上場時場地變成城都鬥陣（特殊）", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19056001,
+          triggers: [{ on: "battleStart", do: [{ op: "circle", key: "johto_spec", name: "城都鬥陣（特殊）", cat: "spec", tag: "城都" }] }]
+        },
+        encoded: true, desc: "首次上場時，會讓我方場地變成城都鬥陣（特殊）。"
+      }),
+      tile(1800100931, 3, -6, 8, 96, {
+        name: "鬥陣時ＨＰ回復1", moveLevel: 2, kind: "passive",
+        effect: { id: 11014401, notes: "鬥陣時每次行動後回復自己的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1800100932, 2, -6, 10, 120, {
+        name: "城都的分析：首次訓練家招式後計數加速1", moveLevel: 3, kind: "passive", moveId: 8204,
+        effect: {
+          id: 15013601,
+          triggers: [{ on: "afterTrainer", moveId: 8204, firstForTrigger: true, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "「訓練家首次使出招式時」：這格掛在城都的分析上，所以只算這個招式首次使出（推測）。"
+        },
+        encoded: true, desc: "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1800100933, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800100934, -3, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800100935, -2, 2, 3, 36, { name: "群魔亂舞・逢魔：威力+2", kind: "power", moveId: 6118, value: 2 }),
+      tile(1800100936, -3, 3, 3, 36, { name: "群魔亂舞・逢魔：威力+2", moveLevel: 2, kind: "power", moveId: 6118, value: 2 }),
+      tile(1800100937, -1, 2, 3, 36, { name: "群魔亂舞・逢魔：威力+2", kind: "power", moveId: 6118, value: 2 }),
+      tile(1800100938, -2, 3, 7, 84, {
+        name: "群魔亂舞・逢魔：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6118,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6118, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800100939, -3, 4, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1800100940, -1, 3, 10, 120, {
+        name: "城都鬥陣（特殊）時間延長3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19055903, extends: [{ field: "circle", key: "johto_spec", sec: 30 }],
+          notes: "延長城都鬥陣（特殊）的持續時間：延長 N × 10 秒，N = 3。"
+        },
+        encoded: true,
+        desc: "我方場地變成城都鬥陣（特殊）的瞬間在場上時，會延長城都鬥陣（特殊）的持續時間。"
+      }),
+      tile(1800100941, -2, 4, 10, 120, {
+        name: "攻擊灼傷中的對手時攻擊特攻↓9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18121509,
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "johto_spec",
-                  "name": "城都鬥陣（特殊）",
-                  "cat": "spec",
-                  "tag": "城都"
-                }
-              ]
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "burn" },
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成城都鬥陣（特殊）。"
-      },
-      {
-        "cell": 1800100931,
-        "x": 3, "y": 3, "z": -6,
-        "name": "鬥陣時ＨＰ回復1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014401,
-          "notes": "鬥陣時每次行動後回復自己的 HP，不影響輸出，未編碼。"
+        encoded: true, desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1800100942, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800100943, 3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800100944, 2, 0, 3, 36, { name: "群魔亂舞・逢魔：威力+2", kind: "power", moveId: 6118, value: 2 }),
+      tile(1800100945, 1, 1, 3, 36, { name: "群魔亂舞・逢魔：威力+2", kind: "power", moveId: 6118, value: 2 }),
+      tile(1800100946, 3, 0, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1800100947, 2, 1, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1800100948, 1, 2, 10, 120, {
+        name: "特攻提升時拍組招式威力提升9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16013309, power: [{ scope: "sync", value: 0.9, cond: { k: "selfStatUp", stat: "spa" } }],
+          notes: "特攻提升時拍組招式威力提升９：等級 9 → +90%（官方效果資料 16013309），條件是自己的特攻階段大於 0。"
         },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800100932,
-        "x": 2, "y": 4, "z": -6,
-        "name": "城都的分析：首次訓練家招式後計數加速1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 8204,
-        "effect": {
-          "id": 15013601,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8204,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「訓練家首次使出招式時」：這格掛在城都的分析上，所以只算這個招式首次使出（推測）。"
+        encoded: true, desc: "當自己的特攻提高時，會提高拍組招式的威力。"
+      }),
+      tile(1800100949, 3, 1, 7, 84, {
+        name: "首次危機時賦予特殊增強1", moveLevel: 2, kind: "passive",
+        effect: { id: 17049401, triggers: [{ on: "firstPinch", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }] },
+        encoded: true, desc: "首次陷入危機時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800100950, 2, 2, 10, 120, {
+        name: "拍組招式後賦予特殊增強(１)9", moveLevel: 3, kind: "passive",
+        effect: { id: 17048609, triggers: [{ on: "afterSync", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800100951, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100952, -2, -1, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1800100953, -1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800100954, -3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800100955, -2, -2, 3, 36, { name: "群魔亂舞：威力+2", kind: "power", moveId: 844, value: 2 }),
+      tile(1800100956, -3, -2, 3, 36, { name: "群魔亂舞：威力+2", kind: "power", moveId: 844, value: 2 }),
+      tile(1800100957, -1, -3, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1800100958, -2, -3, 7, 84, {
+        name: "這是充滿靈魂的課程！：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 11487,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11487, do: [{ op: "restoreUse", moveId: 11487, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具類招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1800100933,
-        "x": -2, "y": 1, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800100934,
-        "x": -3, "y": 1, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800100935,
-        "x": -2, "y": 0, "z": 2,
-        "name": "群魔亂舞・逢魔：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6118,
-        "value": 2
-      },
-      {
-        "cell": 1800100936,
-        "x": -3, "y": 0, "z": 3,
-        "name": "群魔亂舞・逢魔：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6118,
-        "value": 2
-      },
-      {
-        "cell": 1800100937,
-        "x": -1, "y": -1, "z": 2,
-        "name": "群魔亂舞・逢魔：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6118,
-        "value": 2
-      },
-      {
-        "cell": 1800100938,
-        "x": -2, "y": -1, "z": 3,
-        "name": "群魔亂舞・逢魔：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6118,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6118,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800100959, -3, -3, 7, 84, {
+        name: "這是充滿靈魂的課程！：招式後下次效果絕佳威力提升9", moveLevel: 2, kind: "passive", moveId: 11487,
+        effect: {
+          id: 17043509, triggers: [{ on: "afterTrainer", moveId: 11487, do: [{ op: "seNext", who: "self" }] }],
+          notes: "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800100939,
-        "x": -3, "y": -1, "z": 4,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
+        encoded: true, desc: "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1800100960, -1, -4, 10, 120, {
+        name: "攻擊時賦予畏縮３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17041303,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.4 }] }],
+          notes: "40% 機率畏縮（階級 3），依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1800100940,
-        "x": -1, "y": -2, "z": 3,
-        "name": "城都鬥陣（特殊）時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19055903,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "johto_spec",
-              "sec": 30
-            }
-          ],
-          "notes": "延長城都鬥陣（特殊）的持續時間：延長 N × 10 秒，N = 3。"
-        },
-        "encoded": true,
-        "desc": "我方場地變成城都鬥陣（特殊）的瞬間在場上時，會延長城都鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1800100941,
-        "x": -2, "y": -2, "z": 4,
-        "name": "攻擊灼傷中的對手時攻擊特攻↓9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18121509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1800100942,
-        "x": 2, "y": -1, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800100943,
-        "x": 3, "y": -2, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800100944,
-        "x": 2, "y": -2, "z": 0,
-        "name": "群魔亂舞・逢魔：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6118,
-        "value": 2
-      },
-      {
-        "cell": 1800100945,
-        "x": 1, "y": -2, "z": 1,
-        "name": "群魔亂舞・逢魔：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6118,
-        "value": 2
-      },
-      {
-        "cell": 1800100946,
-        "x": 3, "y": -3, "z": 0,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1800100947,
-        "x": 2, "y": -3, "z": 1,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1800100948,
-        "x": 1, "y": -3, "z": 2,
-        "name": "特攻提升時拍組招式威力提升9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16013309,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spa"
-              }
-            }
-          ],
-          "notes": "特攻提升時拍組招式威力提升９：等級 9 → +90%（官方效果資料 16013309），條件是自己的特攻階段大於 0。"
-        },
-        "encoded": true,
-        "desc": "當自己的特攻提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1800100949,
-        "x": 3, "y": -4, "z": 1,
-        "name": "首次危機時賦予特殊增強1",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17049401,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800100950,
-        "x": 2, "y": -4, "z": 2,
-        "name": "拍組招式後賦予特殊增強(１)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17048609,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800100951,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100952,
-        "x": -2, "y": 3, "z": -1,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1800100953,
-        "x": -1, "y": 3, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800100954,
-        "x": -3, "y": 4, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800100955,
-        "x": -2, "y": 4, "z": -2,
-        "name": "群魔亂舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 844,
-        "value": 2
-      },
-      {
-        "cell": 1800100956,
-        "x": -3, "y": 5, "z": -2,
-        "name": "群魔亂舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 844,
-        "value": 2
-      },
-      {
-        "cell": 1800100957,
-        "x": -1, "y": 4, "z": -3,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1800100958,
-        "x": -2, "y": 5, "z": -3,
-        "name": "這是充滿靈魂的課程！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11487,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11487,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11487,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具類招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800100959,
-        "x": -3, "y": 6, "z": -3,
-        "name": "這是充滿靈魂的課程！：招式後下次效果絕佳威力提升9",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11487,
-        "effect": {
-          "id": 17043509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11487,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1800100960,
-        "x": -1, "y": 5, "z": -4,
-        "name": "攻擊時賦予畏縮３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17041303,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率畏縮（階級 3），依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1800100961,
-        "x": -2, "y": 6, "z": -4,
-        "name": "首次上場時計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1800100962,
-        "x": 0, "y": 3, "z": -3,
-        "name": "講述城都傳說之幽靈光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 117500,
-        "value": 25
-      },
-      {
-        "cell": 1800100963,
-        "x": 0, "y": -3, "z": 3,
-        "name": "講述城都傳說之幽靈光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 117500,
-        "value": 25
-      }
+        encoded: true, desc: "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1800100961, -2, -4, 10, 120, {
+        name: "首次上場時計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1800100962, 0, -3, 5, 60, { name: "講述城都傳說之幽靈光線：威力+25", moveLevel: 3, kind: "power", moveId: 117500, value: 25 }),
+      tile(1800100963, 0, 3, 5, 60, { name: "講述城都傳說之幽靈光線：威力+25", moveLevel: 3, kind: "power", moveId: 117500, value: 25 })
     ],
     "luckyExclusive": [
       {

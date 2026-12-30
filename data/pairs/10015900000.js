@@ -1,5 +1,6 @@
 /* 阿爾套裝小剛＆大岩蛇 — 來源：brybry 遊戲資料表（trainerId 10015900000，初登場 v2.65.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10015900000",
     "releaseDate": "2026-02-19",
@@ -369,933 +370,147 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1001590000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001590001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001590002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001590003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001590004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001590005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001590006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20,
-        "name": "攻擊+20"
-      },
-      {
-        "cell": 1001590007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 120100,
-        "value": 50,
-        "name": "心如鐵石的神招之岩崩：威力+50"
-      },
-      {
-        "cell": 1001590008,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次拍組招式後同步招式回復１",
-        "effect": {
-          "restoreFirstBuddy": true
+      tile(1001590000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001590001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001590002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001590003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001590004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001590005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001590006, 0, -2, 0, 5, { moveLevel: 2, kind: "stat", stat: "atk", value: 20, name: "攻擊+20" }),
+      tile(1001590007, 0, -3, 0, 5, { moveLevel: 3, kind: "power", moveId: 120100, value: 50, name: "心如鐵石的神招之岩崩：威力+50" }),
+      tile(1001590008, 0, -4, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "首次拍組招式後同步招式回復１", effect: { restoreFirstBuddy: true }, encoded: true,
+        desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1001590009, 0, -5, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "首次攻擊時變成岩石領域＆岩石領域時間延長３",
+        effect: {
+          extends: [{ field: "zone", key: "rock", sec: 30 }],
+          triggers: [{ on: "afterAttackHit", first: true, do: [{ op: "zone", type: "rock", ex: false }] }]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001590009,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次攻擊時變成岩石領域＆岩石領域時間延長３",
-        "effect": {
-          "extends": [
+        encoded: true,
+        desc: "首次使出招式攻擊成功時，會將領域變成岩石領域。（岩石領域會提高岩石屬性的攻擊的威力。）領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
+      }),
+      tile(1001590010, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001590011, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001590012, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001590013, 2, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6172, value: 2, name: "岩崩・天塊：威力+2" }),
+      tile(1001590014, 3, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6172, value: 2, name: "岩崩・天塊：威力+2" }),
+      tile(1001590015, 2, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6172, value: 2, name: "岩崩・天塊：威力+2" }),
+      tile(1001590016, 3, -4, 7, 84, {
+        moveLevel: 2, moveId: 6172, kind: "passive", name: "岩崩・天塊：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6172, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001590017, 3, -5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "攻擊時攻擊下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊１階段。"
+      }),
+      tile(1001590018, 1, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "妨害機率提升１",
+        effect: {
+          statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：岩崩・天塊的畏縮 30% → 60%。依「有機率的追加效果」設定。"
+        },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1001590019, 2, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊提升時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "selfStatUp", stat: "atk" } }] }, encoded: true,
+        desc: "當自己的攻擊提高時，會提高招式的威力。"
+      }),
+      tile(1001590020, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001590021, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001590022, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001590023, -1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6173, value: 2, name: "尖石攻擊・天穿：威力+2" }),
+      tile(1001590024, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6173, value: 2, name: "尖石攻擊・天穿：威力+2" }),
+      tile(1001590025, -3, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 6173, value: 2, name: "尖石攻擊・天穿：威力+2" }),
+      tile(1001590026, -3, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "岩石領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "rock" } }] }, encoded: true,
+        desc: "當領域為岩石領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1001590027, -2, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "拍組招式後附帶回復", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "使出拍組招式後，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1001590028, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "隊伍使出拍組招式後賦予物理增強(２)９",
+        effect: { triggers: [{ on: "teamSync", do: [{ op: "upNext", n: 2, cat: "phys", who: "self" }] }] },
+        encoded: true, desc: "我方隊伍使出拍組招式後，會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1001590029, -2, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1001590030, 2, 0, 5, 60, { moveLevel: 1, kind: "passive", name: "沙暴無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "不會受到沙暴所造成的傷害。" }),
+      tile(1001590031, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001590032, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001590033, 1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6173, value: 2, name: "尖石攻擊・天穿：威力+2" }),
+      tile(1001590034, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6173, value: 2, name: "尖石攻擊・天穿：威力+2" }),
+      tile(1001590035, 3, 0, 7, 84, {
+        moveLevel: 2, moveId: 19000, kind: "passive", name: "傷藥：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001590036, 3, 1, 10, 120, {
+        moveLevel: 2, moveId: 19000, kind: "passive", name: "傷藥：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1001590037, 2, 2, 7, 84, {
+        moveLevel: 2, moveId: 6173, kind: "passive", name: "尖石攻擊・天穿：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6173, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001590038, 3, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時防禦提升６",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "def", n: 6, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的防禦６階段。"
+      }),
+      tile(1001590039, 2, 3, 10, 120, {
+        moveLevel: 3, moveId: 10159, kind: "passive", name: "牽絆堅若磐石！：招式後賦予物理增強(２)／拍組招式增強(４)",
+        effect: {
+          triggers: [
             {
-              "field": "zone",
-              "key": "rock",
-              "sec": 30
-            }
-          ],
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "rock",
-                  "ex": false
-                }
-              ]
+              on: "afterTrainer", moveId: 10159,
+              do: [{ op: "upNext", n: 2, cat: "phys", who: "self" }, { op: "upNext", n: 4, cat: "sync", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出招式攻擊成功時，會將領域變成岩石領域。（岩石領域會提高岩石屬性的攻擊的威力。）領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
-      },
-      {
-        "cell": 1001590010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001590011,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001590012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001590013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6172,
-        "value": 2,
-        "name": "岩崩・天塊：威力+2"
-      },
-      {
-        "cell": 1001590014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6172,
-        "value": 2,
-        "name": "岩崩・天塊：威力+2"
-      },
-      {
-        "cell": 1001590015,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6172,
-        "value": 2,
-        "name": "岩崩・天塊：威力+2"
-      },
-      {
-        "cell": 1001590016,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 2,
-        "moveId": 6172,
-        "kind": "passive",
-        "name": "岩崩・天塊：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6172,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001590017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時攻擊下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1001590018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "妨害機率提升１",
-        "effect": {
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：岩崩・天塊的畏縮 30% → 60%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1001590019,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊提升時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高招式的威力。"
-      },
-      {
-        "cell": 1001590020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001590021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001590022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001590023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6173,
-        "value": 2,
-        "name": "尖石攻擊・天穿：威力+2"
-      },
-      {
-        "cell": 1001590024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6173,
-        "value": 2,
-        "name": "尖石攻擊・天穿：威力+2"
-      },
-      {
-        "cell": 1001590025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6173,
-        "value": 2,
-        "name": "尖石攻擊・天穿：威力+2"
-      },
-      {
-        "cell": 1001590026,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "岩石領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "rock"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為岩石領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1001590027,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "拍組招式後附帶回復",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1001590028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "隊伍使出拍組招式後賦予物理增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方隊伍使出拍組招式後，會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1001590029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001590030,
-        "energy": 5,
-        "orbs": 60,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "沙暴無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1001590031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001590032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001590033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6173,
-        "value": 2,
-        "name": "尖石攻擊・天穿：威力+2"
-      },
-      {
-        "cell": 1001590034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6173,
-        "value": 2,
-        "name": "尖石攻擊・天穿：威力+2"
-      },
-      {
-        "cell": 1001590035,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001590036,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1001590037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 2,
-        "moveId": 6173,
-        "kind": "passive",
-        "name": "尖石攻擊・天穿：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6173,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001590038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時防禦提升６",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 6,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的防禦６階段。"
-      },
-      {
-        "cell": 1001590039,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 10159,
-        "kind": "passive",
-        "name": "牽絆堅若磐石！：招式後賦予物理增強(２)／拍組招式增強(４)",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10159,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 4,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次物理招式威力增強２階段。招式成功時，會提高自己的下次拍組招式威力增強４階段。"
-      },
-      {
-        "cell": 1001590040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001590041,
-        "energy": 5,
-        "orbs": 60,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1001590042,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001590043,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6172,
-        "value": 2,
-        "name": "岩崩・天塊：威力+2"
-      },
-      {
-        "cell": 1001590044,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6172,
-        "value": 2,
-        "name": "岩崩・天塊：威力+2"
-      },
-      {
-        "cell": 1001590045,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1001590046,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 10159,
-        "kind": "passive",
-        "name": "牽絆堅若磐石！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10159,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10159,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001590047,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "拍組招式後招式計量槽增加６",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 6,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己增加６條招式計量槽。"
-      },
-      {
-        "cell": 1001590048,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依防禦升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "def",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的防禦提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001590049,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1001590050,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 120100,
-        "value": 25,
-        "name": "心如鐵石的神招之岩崩：威力+25"
-      },
-      {
-        "cell": 1001590051,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 120100,
-        "value": 25,
-        "name": "心如鐵石的神招之岩崩：威力+25"
-      }
+        encoded: true,
+        desc: "招式成功時，會提高自己的下次物理招式威力增強２階段。招式成功時，會提高自己的下次拍組招式威力增強４階段。"
+      }),
+      tile(1001590040, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001590041, -1, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1001590042, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001590043, -3, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6172, value: 2, name: "岩崩・天塊：威力+2" }),
+      tile(1001590044, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6172, value: 2, name: "岩崩・天塊：威力+2" }),
+      tile(1001590045, -3, -1, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1001590046, -2, -2, 7, 84, {
+        moveLevel: 2, moveId: 10159, kind: "passive", name: "牽絆堅若磐石！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10159, do: [{ op: "restoreUse", moveId: 10159, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001590047, -3, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "拍組招式後招式計量槽增加６",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "gauge", n: 6, chance: 1 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會幫自己增加６條招式計量槽。"
+      }),
+      tile(1001590048, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依防禦升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "def", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的防禦提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1001590049, -2, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1001590050, 3, -1, 5, 60, { moveLevel: 3, kind: "power", moveId: 120100, value: 25, name: "心如鐵石的神招之岩崩：威力+25" }),
+      tile(1001590051, -3, 2, 5, 60, { moveLevel: 3, kind: "power", moveId: 120100, value: 25, name: "心如鐵石的神招之岩崩：威力+25" })
     ],
     "luckyExclusive": [
       {

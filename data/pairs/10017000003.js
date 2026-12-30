@@ -1,5 +1,6 @@
 /* 葉子＆大針蜂 — 來源：brybry 遊戲資料表（trainerId 10017000003，初登場 v2.72.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10017000003",
     "releaseDate": "2026-09-01",
@@ -302,894 +303,130 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1001700300,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001700301,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001700302,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001700303,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001700304,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001700305,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700306,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 2,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 66400,
-        "value": 30,
-        "name": "從常青森林就相伴左右之蟲之衝擊：威力+30"
-      },
-      {
-        "cell": 1001700307,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 66400,
-        "value": 30,
-        "name": "從常青森林就相伴左右之蟲之衝擊：威力+30"
-      },
-      {
-        "cell": 1001700308,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 0,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 66400,
-        "value": 30,
-        "name": "從常青森林就相伴左右之蟲之衝擊：威力+30"
-      },
-      {
-        "cell": 1001700309,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700310,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
+      tile(1001700300, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001700301, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001700302, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001700303, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001700304, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001700305, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700306, -4, 2, 0, 5, { moveLevel: 1, kind: "power", moveId: 66400, value: 30, name: "從常青森林就相伴左右之蟲之衝擊：威力+30" }),
+      tile(1001700307, -4, 3, 0, 5, { moveLevel: 1, kind: "power", moveId: 66400, value: 30, name: "從常青森林就相伴左右之蟲之衝擊：威力+30" }),
+      tile(1001700308, -4, 4, 0, 5, { moveLevel: 1, kind: "power", moveId: 66400, value: 30, name: "從常青森林就相伴左右之蟲之衝擊：威力+30" }),
+      tile(1001700309, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700310, 3, -2, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1001700311, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 641, value: 3, name: "猛撲：威力+3" }),
+      tile(1001700312, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 641, value: 3, name: "猛撲：威力+3" }),
+      tile(1001700313, 1, -3, 7, 84, {
+        moveLevel: 2, moveId: 641, kind: "passive", name: "猛撲：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 641, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001700314, 2, -3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1001700315, 3, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 641, value: 3, name: "猛撲：威力+3" }),
+      tile(1001700316, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "命中時防禦下降９",
+        effect: {
+          triggers: [
+            { on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] },
+            { on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }], moveId: 6237 }
           ]
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1001700311,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 641,
-        "value": 3,
-        "name": "猛撲：威力+3"
-      },
-      {
-        "cell": 1001700312,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 641,
-        "value": 3,
-        "name": "猛撲：威力+3"
-      },
-      {
-        "cell": 1001700313,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 641,
-        "kind": "passive",
-        "name": "猛撲：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 641,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "使出招式攻擊命中時，會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的防禦１階段。"
+      }),
+      tile(1001700317, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "玉蟲領域時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "zone", type: "bug" } }] }, encoded: true,
+        desc: "當領域為玉蟲領域時，會提高招式的威力。"
+      }),
+      tile(1001700318, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001700319, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700320, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001700321, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001700322, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6237, value: 2, name: "凶毒之雙針：威力+2" }),
+      tile(1001700323, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6237, value: 2, name: "凶毒之雙針：威力+2" }),
+      tile(1001700324, -3, 5, 3, 36, { moveLevel: 2, kind: "power", moveId: 6237, value: 2, name: "凶毒之雙針：威力+2" }),
+      tile(1001700325, -2, 5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "bug" } }] }, encoded: true,
+        desc: "當領域為玉蟲領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1001700326, -1, 5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1001700327, -3, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "玉蟲領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "bug", sec: 30 }] }, encoded: true,
+        desc: "領域變成玉蟲領域的瞬間在場上時，會延長玉蟲領域的持續時間。"
+      }),
+      tile(1001700328, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊提升時拍組招式威力提升５",
+        effect: { power: [{ scope: "sync", value: 0.5, cond: { k: "selfStatUp", stat: "atk" } }] }, encoded: true,
+        desc: "當自己的攻擊提高時，會提高拍組招式的威力。"
+      }),
+      tile(1001700329, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700330, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001700331, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001700332, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700333, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6237, value: 2, name: "凶毒之雙針：威力+2" }),
+      tile(1001700334, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6237, value: 2, name: "凶毒之雙針：威力+2" }),
+      tile(1001700335, 3, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1001700336, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 6237, kind: "passive", name: "凶毒之雙針：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6237, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001700337, 1, 4, 7, 84, {
+        moveLevel: 2, moveId: 10176, kind: "passive", name: "愛因人而異！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10176, do: [{ op: "restoreUse", moveId: 10176, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001700338, 3, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時速度提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1001700339, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手妨害狀態時拍組招式提升９",
+        effect: { power: [{ scope: "sync", value: 0.9, cond: "targetInterference" }] }, encoded: true,
+        desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1001700340, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001700341, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001700342, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 641, value: 3, name: "猛撲：威力+3" }),
+      tile(1001700343, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 641, value: 3, name: "猛撲：威力+3" }),
+      tile(1001700344, -3, 0, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1001700345, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 19021, kind: "passive", name: "防禦強化Ｇ：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19021, do: [{ op: "restoreUse", moveId: 19021, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001700346, -1, -2, 8, 96, {
+        moveLevel: 2, moveId: 19021, kind: "passive", name: "防禦強化Ｇ：招式後防禦提升Ｇ１",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 19021, do: [{ op: "stat", who: "allies", stat: "def", n: 1, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001700314,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1001700315,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 641,
-        "value": 3,
-        "name": "猛撲：威力+3"
-      },
-      {
-        "cell": 1001700316,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "命中時防禦下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ],
-              "moveId": 6237
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1001700317,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "玉蟲領域時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "zone",
-                "type": "bug"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1001700318,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001700319,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700320,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001700321,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001700322,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6237,
-        "value": 2,
-        "name": "凶毒之雙針：威力+2"
-      },
-      {
-        "cell": 1001700323,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6237,
-        "value": 2,
-        "name": "凶毒之雙針：威力+2"
-      },
-      {
-        "cell": 1001700324,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6237,
-        "value": 2,
-        "name": "凶毒之雙針：威力+2"
-      },
-      {
-        "cell": 1001700325,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "bug"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1001700326,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1001700327,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "玉蟲領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "bug",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成玉蟲領域的瞬間在場上時，會延長玉蟲領域的持續時間。"
-      },
-      {
-        "cell": 1001700328,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊提升時拍組招式威力提升５",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1001700329,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700330,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001700331,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001700332,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700333,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6237,
-        "value": 2,
-        "name": "凶毒之雙針：威力+2"
-      },
-      {
-        "cell": 1001700334,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6237,
-        "value": 2,
-        "name": "凶毒之雙針：威力+2"
-      },
-      {
-        "cell": 1001700335,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1001700336,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6237,
-        "kind": "passive",
-        "name": "凶毒之雙針：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6237,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001700337,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 10176,
-        "kind": "passive",
-        "name": "愛因人而異！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10176,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10176,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001700338,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時速度提升Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1001700339,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手妨害狀態時拍組招式提升９",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "targetInterference"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1001700340,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001700341,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001700342,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 641,
-        "value": 3,
-        "name": "猛撲：威力+3"
-      },
-      {
-        "cell": 1001700343,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 641,
-        "value": 3,
-        "name": "猛撲：威力+3"
-      },
-      {
-        "cell": 1001700344,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1001700345,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 19021,
-        "kind": "passive",
-        "name": "防禦強化Ｇ：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19021,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19021,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001700346,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 19021,
-        "kind": "passive",
-        "name": "防禦強化Ｇ：招式後防禦提升Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19021,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的防禦１階段。"
-      },
-      {
-        "cell": 1001700347,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1001700348,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時攻擊提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1001700349,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 66400,
-        "value": 25,
-        "name": "從常青森林就相伴左右之蟲之衝擊：威力+25"
-      },
-      {
-        "cell": 1001700350,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 66400,
-        "value": 25,
-        "name": "從常青森林就相伴左右之蟲之衝擊：威力+25"
-      }
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的防禦１階段。"
+      }),
+      tile(1001700347, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1001700348, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時攻擊提升２",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊２階段。"
+      }),
+      tile(1001700349, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 66400, value: 25, name: "從常青森林就相伴左右之蟲之衝擊：威力+25" }),
+      tile(1001700350, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 66400, value: 25, name: "從常青森林就相伴左右之蟲之衝擊：威力+25" })
     ],
     "luckyExclusive": [
       {

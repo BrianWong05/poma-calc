@@ -30,12 +30,11 @@ function gearImport(h,labels,apply){
     function update(){
       const extra=Object.fromEntries(Object.values(stats).map(key=>[key,0]));
       result={extra,gearPct:0,gearSyncPct:0};
-      for(const {card,active} of picks.values()){
+      for(const {card,checks} of picks.values()){
         for(const x of card.stats)extra[stats[x.type]]+=x.value;
-        for(const i of active){
-          const id=card.skills[i];
-          result[id.startsWith('3001')?'gearPct':'gearSyncPct']+=Number(id.slice(-2));
-        }
+        card.skills.forEach((id,i)=>{
+          if(checks[i].checked)result[id.startsWith('3001')?'gearPct':'gearSyncPct']+=Number(id.slice(-2));
+        });
       }
       confirm.disabled=!picks.size;
       summary.textContent=Object.entries(stats).map(([name,key])=>name+' +'+extra[key]).join('、')
@@ -51,15 +50,10 @@ function gearImport(h,labels,apply){
         select.onchange=()=>{
           list.replaceChildren();picks.delete(slot);
           if(select.value!==''){
-            const card=cards[select.value],active=new Set();
-            picks.set(slot,{card,active});
-            card.skills.forEach((id,i)=>{
-              const check=h('input',{type:'checkbox',disabled:id.startsWith('3003'),onchange:()=>{
-                if(check.checked)active.add(i);else active.delete(i);
-                update();
-              }});
-              list.append(h('div',null,h('label',null,check,' '+labels[id])));
-            });
+            const card=cards[select.value];
+            const checks=card.skills.map(id=>h('input',{type:'checkbox',disabled:id.startsWith('3003'),onchange:update}));
+            picks.set(slot,{card,checks});
+            checks.forEach((check,i)=>list.append(h('div',null,h('label',null,check,' '+labels[card.skills[i]]))));
           }
           update();
         };

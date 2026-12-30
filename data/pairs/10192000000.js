@@ -1,5 +1,6 @@
 /* 赤焰松＆固拉多 — 來源：brybry 遊戲資料表（trainerId 10192000000，2026-12-13 取得，首次推出 2021-05-31）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10192000000",
     "releaseDate": "2021-05-31",
@@ -291,792 +292,180 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1019200000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019200001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1019200002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019200003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019200004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019200005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019200006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019200007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019200008,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 5,
-        "orbs": 60,
-        "name": "斷崖之劍：命中率+10",
-        "kind": "accuracy",
-        "moveId": 618,
-        "value": 10
-      },
-      {
-        "cell": 1019200009,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019200010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "name": "斷崖之劍：威力+2",
-        "kind": "power",
-        "moveId": 618,
-        "value": 2
-      },
-      {
-        "cell": 1019200011,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "斷崖之劍：威力+2",
-        "kind": "power",
-        "moveId": 618,
-        "value": 2
-      },
-      {
-        "cell": 1019200012,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "斷崖之劍：威力+2",
-        "kind": "power",
-        "moveId": 618,
-        "value": 2
-      },
-      {
-        "cell": 1019200013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "斷崖之劍：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 618,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1019200000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019200001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1019200002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019200003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019200004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019200005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019200006, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019200007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019200008, 3, -4, 5, 60, { name: "斷崖之劍：命中率+10", kind: "accuracy", moveId: 618, value: 10 }),
+      tile(1019200009, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019200010, 2, -4, 4, 48, { name: "斷崖之劍：威力+2", kind: "power", moveId: 618, value: 2 }),
+      tile(1019200011, 3, -5, 4, 48, { name: "斷崖之劍：威力+2", kind: "power", moveId: 618, value: 2 }),
+      tile(1019200012, 1, -4, 4, 48, { moveLevel: 2, name: "斷崖之劍：威力+2", kind: "power", moveId: 618, value: 2 }),
+      tile(1019200013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "斷崖之劍：招式後招式計量槽增加３", kind: "passive", moveId: 618,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 618, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019200014, 3, -6, 2, 24, { moveLevel: 2, name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1019200015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "無傷上場時挺住", kind: "passive",
+        effect: { id: 17040201, notes: "「ＨＰ全滿上場時變成挺住狀態」只影響我方 HP，引擎沒有追蹤挺住狀態，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1019200016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "效果絕佳時威力提升１", kind: "passive",
+        effect: {
+          id: 13010401, power: [{ scope: "move", value: 0.1, cond: "superEffective" }],
+          notes: "等級 1 → +10%（通用規則：等級 × 10%）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1019200017, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019200018, -2, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019200019, -3, 4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019200020, -1, 3, 4, 48, { name: "日光束：威力+3", kind: "power", moveId: 76, value: 3 }),
+      tile(1019200021, -2, 4, 7, 84, {
+        name: "要害攻擊＋：招式後招式次數回復２", kind: "passive", moveId: 19082,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19082, do: [{ op: "restoreUse", moveId: 19082, n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1019200022, -3, 5, 4, 48, { name: "日光束：威力+3", kind: "power", moveId: 76, value: 3 }),
+      tile(1019200023, -1, 4, 8, 96, {
+        moveLevel: 2, name: "要害攻擊＋：招式後要害率提升１", kind: "passive", moveId: 19082,
+        effect: {
+          id: 18094401,
+          triggers: [{ on: "afterTrainer", moveId: 19082, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1019200024, -2, 5, 8, 96, {
+        moveLevel: 2, name: "晴天時妨害狀態無效", kind: "passive",
+        effect: { id: 17011501, immune: ["flinch", "confusion", "trap"], immuneIf: "sunny" }, encoded: true,
+        desc: "當天氣為日照強烈時，不會陷入畏縮狀態、混亂狀態或束縛狀態。"
+      }),
+      tile(1019200025, -3, 6, 8, 96, {
+        moveLevel: 2, name: "晴天時ＨＰ回復１", kind: "passive", effect: { id: 17040501, notes: "晴天時回復自己的 HP 只影響我方 HP，未模擬。" },
+        encoded: false, desc: "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1019200026, -1, 5, 10, 120, {
+        moveLevel: 3, name: "晴天時拍組招式威力提升５", kind: "passive",
+        effect: { id: 16010405, power: [{ scope: "sync", value: 0.5, cond: "sunny" }], notes: "等級 5 → 拍組招式威力 +50%（通用規則：等級 × 10%）。" },
+        encoded: true, desc: "當天氣為日照強烈時，會提高拍組招式的威力。"
+      }),
+      tile(1019200027, -2, 6, 15, 180, {
+        moveLevel: 3, name: "首次拍組招式後變成晴天", kind: "passive",
+        effect: { id: 19021101, triggers: [{ on: "afterSync", first: true, do: [{ op: "weather", key: "sunny", ex: false }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
+      }),
+      tile(1019200028, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019200029, 3, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019200030, 2, 0, 4, 48, { name: "日光束：威力+3", kind: "power", moveId: 76, value: 3 }),
+      tile(1019200031, 1, 1, 4, 48, { name: "日光束：威力+3", kind: "power", moveId: 76, value: 3 }),
+      tile(1019200032, 3, 0, 7, 84, {
+        moveLevel: 2, name: "日光束：擊中要害時威力提升１", kind: "passive", moveId: 76,
+        effect: {
+          id: 13010601, power: [{ scope: "move", value: 0.1, cond: "crit", moveId: 76 }],
+          notes: "等級 1 → +10%（通用規則：等級 × 10%）。"
+        },
+        encoded: true, desc: "擊中對手要害時，會提高當下該攻擊的威力。"
+      }),
+      tile(1019200033, 2, 1, 7, 84, {
+        moveLevel: 2, name: "日光束：招式後招式計量槽增加３", kind: "passive", moveId: 76,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 76, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019200034, 1, 2, 4, 48, { moveLevel: 2, name: "日光束：威力+3", kind: "power", moveId: 76, value: 3 }),
+      tile(1019200035, 3, 1, 9, 108, {
+        moveLevel: 3, name: "日光束：攻擊時特防下降９", kind: "passive", moveId: 76,
+        effect: {
+          id: 18046409,
+          triggers: [{ on: "afterAttackHit", moveId: 76, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防１階段。"
+      }),
+      tile(1019200036, 2, 2, 9, 108, {
+        moveLevel: 3, name: "日光束：晴天時威力提升５", kind: "passive", moveId: 76,
+        effect: {
+          id: 13011105, power: [{ scope: "move", value: 0.5, cond: "sunny", moveId: 76 }],
+          notes: "等級 5 → +50%（通用規則：等級 × 10%）。"
+        },
+        encoded: true, desc: "當天氣為日照強烈時，會提高招式的威力。"
+      }),
+      tile(1019200037, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019200038, -3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019200039, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019200040, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019200041, -3, 0, 4, 48, { moveLevel: 2, name: "斷崖之劍：威力+2", kind: "power", moveId: 618, value: 2 }),
+      tile(1019200042, -2, -1, 7, 84, {
+        moveLevel: 2, name: "拓展新的大地！：招式後招式次數回復２", kind: "passive", moveId: 11920,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11920, do: [{ op: "restoreUse", moveId: 11920, n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1019200043, -1, -2, 4, 48, { moveLevel: 2, name: "斷崖之劍：威力+2", kind: "power", moveId: 618, value: 2 }),
+      tile(1019200044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "晴天時招式後計數加速１", kind: "passive",
+        effect: {
+          id: 15011501,
+          triggers: [{ on: "afterMoveOrTrainer", requireHit: true, if: "sunny", do: [{ op: "syncCd", n: -1, chance: 0.2 }] }],
+          notes: "20％ 機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true,
+        desc: "當天氣為日照強烈且招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1019200045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "晴天時寶可夢出招後下次效果絕佳威力提升４", kind: "passive",
+        effect: {
+          id: 17044304, triggers: [{ on: "afterMove", if: "sunny", do: [{ op: "seNext", who: "self", chance: 0.5 }] }],
+          notes: "50％ 機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true,
+        desc: "當天氣為日照強烈且在寶可夢使出招式時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1019200046, 0, -3, 5, 60, { moveLevel: 3, name: "為了人類而進化之斷崖之劍：威力+25", kind: "power", moveId: 82300, value: 25 }),
+      tile(1019200047, 0, 3, 5, 60, { moveLevel: 3, name: "為了人類而進化之斷崖之劍：威力+25", kind: "power", moveId: 82300, value: 25 }),
+      tile(1800100600, 0, -2, 0, 5, {
+        moveLevel: 5, name: "命中時招式計量槽增加９", kind: "passive",
+        effect: {
+          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }],
+          notes: "連續攻擊招式每次命中都增加；這組沒有連續攻擊招式，所以每次行動只算 1 條。"
+        },
+        encoded: true,
+        desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800100601, 0, 2, 0, 5, {
+        moveLevel: 4, name: "馳騁熾熱大地之人", kind: "passive",
+        effect: {
+          id: 99025101,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 618,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "battleStart",
+              do: [{ op: "stat", who: "self", stat: "atk", n: 6 }, { op: "stat", who: "self", stat: "crit", n: 3 }]
             }
           ],
-          "notes": "40％機率，依「有機率的追加效果」設定。"
+          notes: "PassiveSkillChild：18045906 上場時攻擊提升６、18041903 上場時擊中要害率提升３。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019200014,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1019200015,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "無傷上場時挺住",
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "「ＨＰ全滿上場時變成挺住狀態」只影響我方 HP，引擎沒有追蹤挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1019200016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "效果絕佳時威力提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 13010401,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 1 → +10%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1019200017,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019200018,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019200019,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019200020,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "name": "日光束：威力+3",
-        "kind": "power",
-        "moveId": 76,
-        "value": 3
-      },
-      {
-        "cell": 1019200021,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "name": "要害攻擊＋：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19082,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19082,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19082,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1019200022,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "日光束：威力+3",
-        "kind": "power",
-        "moveId": 76,
-        "value": 3
-      },
-      {
-        "cell": 1019200023,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "要害攻擊＋：招式後要害率提升１",
-        "kind": "passive",
-        "moveId": 19082,
-        "effect": {
-          "id": 18094401,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19082,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1019200024,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "晴天時妨害狀態無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17011501,
-          "immune": ["flinch", "confusion", "trap"],
-          "immuneIf": "sunny"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，不會陷入畏縮狀態、混亂狀態或束縛狀態。"
-      },
-      {
-        "cell": 1019200025,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "晴天時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17040501,
-          "notes": "晴天時回復自己的 HP 只影響我方 HP，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1019200026,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "晴天時拍組招式威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 16010405,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": "sunny"
-            }
-          ],
-          "notes": "等級 5 → 拍組招式威力 +50%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1019200027,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 15,
-        "orbs": 180,
-        "moveLevel": 3,
-        "name": "首次拍組招式後變成晴天",
-        "kind": "passive",
-        "effect": {
-          "id": 19021101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "weather",
-                  "key": "sunny",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
-      },
-      {
-        "cell": 1019200028,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019200029,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019200030,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "name": "日光束：威力+3",
-        "kind": "power",
-        "moveId": 76,
-        "value": 3
-      },
-      {
-        "cell": 1019200031,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "日光束：威力+3",
-        "kind": "power",
-        "moveId": 76,
-        "value": 3
-      },
-      {
-        "cell": 1019200032,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "日光束：擊中要害時威力提升１",
-        "kind": "passive",
-        "moveId": 76,
-        "effect": {
-          "id": 13010601,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": "crit",
-              "moveId": 76
-            }
-          ],
-          "notes": "等級 1 → +10%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "擊中對手要害時，會提高當下該攻擊的威力。"
-      },
-      {
-        "cell": 1019200033,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "日光束：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 76,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 76,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019200034,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "日光束：威力+3",
-        "kind": "power",
-        "moveId": 76,
-        "value": 3
-      },
-      {
-        "cell": 1019200035,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "name": "日光束：攻擊時特防下降９",
-        "kind": "passive",
-        "moveId": 76,
-        "effect": {
-          "id": 18046409,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 76,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1019200036,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "name": "日光束：晴天時威力提升５",
-        "kind": "passive",
-        "moveId": 76,
-        "effect": {
-          "id": 13011105,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": "sunny",
-              "moveId": 76
-            }
-          ],
-          "notes": "等級 5 → +50%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，會提高招式的威力。"
-      },
-      {
-        "cell": 1019200037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019200038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019200039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019200040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019200041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "斷崖之劍：威力+2",
-        "kind": "power",
-        "moveId": 618,
-        "value": 2
-      },
-      {
-        "cell": 1019200042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "拓展新的大地！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 11920,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11920,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11920,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1019200043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "斷崖之劍：威力+2",
-        "kind": "power",
-        "moveId": 618,
-        "value": 2
-      },
-      {
-        "cell": 1019200044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "晴天時招式後計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15011501,
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "if": "sunny",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈且招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1019200045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "晴天時寶可夢出招後下次效果絕佳威力提升４",
-        "kind": "passive",
-        "effect": {
-          "id": 17044304,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "if": "sunny",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈且在寶可夢使出招式時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1019200046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "為了人類而進化之斷崖之劍：威力+25",
-        "kind": "power",
-        "moveId": 82300,
-        "value": 25
-      },
-      {
-        "cell": 1019200047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "為了人類而進化之斷崖之劍：威力+25",
-        "kind": "power",
-        "moveId": 82300,
-        "value": 25
-      },
-      {
-        "cell": 1800100600,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "命中時招式計量槽增加９",
-        "kind": "passive",
-        "effect": {
-          "id": 12021909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "連續攻擊招式每次命中都增加；這組沒有連續攻擊招式，所以每次行動只算 1 條。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800100601,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "馳騁熾熱大地之人",
-        "kind": "passive",
-        "effect": {
-          "id": 99025101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 6
-                },
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 3
-                }
-              ]
-            }
-          ],
-          "notes": "PassiveSkillChild：18045906 上場時攻擊提升６、18041903 上場時擊中要害率提升３。"
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊６階段。上場時，會提高自己的擊中要害率３階段。"
-      }
+        encoded: true, desc: "上場時，會提高自己的攻擊６階段。上場時，會提高自己的擊中要害率３階段。"
+      })
     ],
     "luckyExclusive": [
       {

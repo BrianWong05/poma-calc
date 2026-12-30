@@ -1,5 +1,6 @@
 /* 丹瑜（輕便和服）＆大狼犬 — 來源：brybry 遊戲資料表（trainerId 10356800000，初登場 v2.71.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10356800000",
     "releaseDate": "2026-07-31",
@@ -348,953 +349,153 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1035680000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035680001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1035680002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035680003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1035680004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035680005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035680006,
-        "energy": 8,
-        "orbs": 96,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1035680007,
-        "energy": 9,
-        "orbs": 108,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "攻擊時防禦提升Ｇ９",
-        "effect": {
-          "triggers": [
+      tile(1035680000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035680001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1035680002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035680003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1035680004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035680005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035680006, 0, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1035680007, 0, -4, 9, 108, {
+        moveLevel: 4, kind: "passive", name: "攻擊時防禦提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "def", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的防禦１階段。"
+      }),
+      tile(1035680008, -2, -3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後訓練家招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "restoreUse", moveId: 13568, n: 1 }, { op: "restoreUse", moveId: 8224, n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的防禦１階段。"
-      },
-      {
-        "cell": 1035680008,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13568,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "moveId": 8224,
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1035680009, 0, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1035680010, 0, 4, 9, 108, {
+        moveLevel: 4, kind: "passive", name: "攻擊時特防提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spd", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的特防１階段。"
+      }),
+      tile(1035680011, -2, 5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "鬥陣時異常狀態妨害無效Ｇ",
+        effect: {
+          teamImmune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+          immuneIf: "anyCircle"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035680009,
-        "energy": 8,
-        "orbs": 96,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1035680010,
-        "energy": 9,
-        "orbs": 108,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "攻擊時特防提升Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的特防１階段。"
-      },
-      {
-        "cell": 1035680011,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "鬥陣時異常狀態妨害無效Ｇ",
-        "effect": {
-          "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
-          "immuneIf": "anyCircle"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，我方全體拍組不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。"
-      },
-      {
-        "cell": 1035680012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035680013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035680014,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035680015,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035680016,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4,
-        "name": "咬住：威力+4"
-      },
-      {
-        "cell": 1035680017,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4,
-        "name": "咬住：威力+4"
-      },
-      {
-        "cell": 1035680018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4,
-        "name": "咬住：威力+4"
-      },
-      {
-        "cell": 1035680019,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 44,
-        "kind": "passive",
-        "name": "咬住：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 44,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035680020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時攻擊下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1035680021,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1035680022,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "moveId": 44,
-        "kind": "passive",
-        "name": "咬住：妨害機率提升１",
-        "effect": {
-          "moveId": 44,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "依官方效果資料 22010201，成功率變成 2 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1035680023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035680024,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035680025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6213,
-        "value": 3,
-        "name": "利牙之咬碎：威力+3"
-      },
-      {
-        "cell": 1035680026,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6213,
-        "value": 3,
-        "name": "利牙之咬碎：威力+3"
-      },
-      {
-        "cell": 1035680027,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6213,
-        "value": 3,
-        "name": "利牙之咬碎：威力+3"
-      },
-      {
-        "cell": 1035680028,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10,
-        "name": "特防+10"
-      },
-      {
-        "cell": 1035680029,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1035680030,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時特攻下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1035680031,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "訓練家出招後賦予物理增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1035680032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035680033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035680034,
-        "energy": 5,
-        "orbs": 60,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1035680035,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6213,
-        "value": 3,
-        "name": "利牙之咬碎：威力+3"
-      },
-      {
-        "cell": 1035680036,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6213,
-        "value": 3,
-        "name": "利牙之咬碎：威力+3"
-      },
-      {
-        "cell": 1035680037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6213,
-        "kind": "passive",
-        "name": "利牙之咬碎：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6213,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035680038,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035680039,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "上場時速度提升Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1035680040,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "帕底亞鬥陣（物理）時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "circle",
-              "key": "paldea_phys",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成帕底亞鬥陣（物理）的瞬間在場上時，會延長帕底亞鬥陣（物理）的持續時間。"
-      },
-      {
-        "cell": 1035680041,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1035680042,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1035680043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035680044,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035680045,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4,
-        "name": "咬住：威力+4"
-      },
-      {
-        "cell": 1035680046,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 44,
-        "value": 4,
-        "name": "咬住：威力+4"
-      },
-      {
-        "cell": 1035680047,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20,
-        "name": "HP+20"
-      },
-      {
-        "cell": 1035680048,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時賦予混亂４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1035680049,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次危機時閃避率提升１",
-        "effect": {
-          "id": 18042601,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1035680050,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時ＨＰ回復Ｇ９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出招式攻擊成功時，會回復我方全體拍組的ＨＰ。"
-      },
-      {
-        "cell": 1035680051,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次ＨＰ減半時下次傷害防禦",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1035680052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124700,
-        "value": 25,
-        "name": "全村第一鬼氣球破壞王之咬碎：威力+25"
-      },
-      {
-        "cell": 1035680053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124700,
-        "value": 25,
-        "name": "全村第一鬼氣球破壞王之咬碎：威力+25"
-      }
+        encoded: true,
+        desc: "當我方場地為任一鬥陣時，我方全體拍組不會陷入異常狀態，或畏縮、混亂、束縛的狀態變化。"
+      }),
+      tile(1035680012, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035680013, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035680014, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035680015, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035680016, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 44, value: 4, name: "咬住：威力+4" }),
+      tile(1035680017, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 44, value: 4, name: "咬住：威力+4" }),
+      tile(1035680018, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 44, value: 4, name: "咬住：威力+4" }),
+      tile(1035680019, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 44, kind: "passive", name: "咬住：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 44, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035680020, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時攻擊下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊１階段。"
+      }),
+      tile(1035680021, 3, -6, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1035680022, 2, -6, 10, 120, {
+        moveLevel: 3, moveId: 44, kind: "passive", name: "咬住：妨害機率提升１",
+        effect: { moveId: 44, statusChanceMultiplier: 2, statusFamily: "interference", notes: "依官方效果資料 22010201，成功率變成 2 倍。" },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1035680023, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035680024, -3, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035680025, -1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6213, value: 3, name: "利牙之咬碎：威力+3" }),
+      tile(1035680026, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6213, value: 3, name: "利牙之咬碎：威力+3" }),
+      tile(1035680027, -3, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6213, value: 3, name: "利牙之咬碎：威力+3" }),
+      tile(1035680028, -1, 3, 4, 48, { moveLevel: 2, kind: "stat", stat: "spd", value: 10, name: "特防+10" }),
+      tile(1035680029, -2, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1035680030, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時特攻下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
+      }),
+      tile(1035680031, -1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "訓練家出招後賦予物理增強(１)Ｇ９",
+        effect: { triggers: [{ on: "afterTrainer", do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1035680032, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035680033, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035680034, 1, 2, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1035680035, 3, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6213, value: 3, name: "利牙之咬碎：威力+3" }),
+      tile(1035680036, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6213, value: 3, name: "利牙之咬碎：威力+3" }),
+      tile(1035680037, 1, 3, 7, 84, {
+        moveLevel: 2, moveId: 6213, kind: "passive", name: "利牙之咬碎：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6213, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035680038, 3, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035680039, 2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "上場時速度提升Ｇ１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1035680040, 1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "帕底亞鬥陣（物理）時間延長３",
+        effect: { extends: [{ field: "circle", key: "paldea_phys", sec: 30 }] }, encoded: true,
+        desc: "我方場地變成帕底亞鬥陣（物理）的瞬間在場上時，會延長帕底亞鬥陣（物理）的持續時間。"
+      }),
+      tile(1035680041, 3, 3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時招式計量槽加速２", effect: { gaugeAccel: [{ n: 2, cond: "anyCircle" }] },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1035680042, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後計數加速１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1035680043, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035680044, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035680045, -3, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 44, value: 4, name: "咬住：威力+4" }),
+      tile(1035680046, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 44, value: 4, name: "咬住：威力+4" }),
+      tile(1035680047, -1, -2, 4, 48, { moveLevel: 2, kind: "stat", stat: "hp", value: 20, name: "HP+20" }),
+      tile(1035680048, -3, -1, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "攻擊時賦予混亂４",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1035680049, -2, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "首次危機時閃避率提升１",
+        effect: { id: 18042601, triggers: [{ on: "firstPinch", do: [{ op: "stat", who: "self", stat: "eva", n: 1 }] }] },
+        encoded: true, desc: "首次陷入危機時，會提高自己的閃避率１階段。"
+      }),
+      tile(1035680050, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時ＨＰ回復Ｇ９", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "使出招式攻擊成功時，會回復我方全體拍組的ＨＰ。"
+      }),
+      tile(1035680051, -3, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次ＨＰ減半時下次傷害防禦", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1035680052, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124700, value: 25, name: "全村第一鬼氣球破壞王之咬碎：威力+25" }),
+      tile(1035680053, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124700, value: 25, name: "全村第一鬼氣球破壞王之咬碎：威力+25" })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 小菊兒（合眾）＆電飛鼠 — 來源：brybry 遊戲資料表（trainerId 10106800000，2026-12-14 取得，首次推出 2021-12-09）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10106800000",
     "releaseDate": "2021-12-09",
@@ -384,952 +385,216 @@
       "notes": "PassiveSkillChild：16014005 對手麻痺時拍組極巨化招式提升５（+50%）、13018903 電氣場地時威力提升Ｇ３（我方全體招式 +30%）、19026603 電氣場地時間延長３（依規則延長 N×10 秒 = 30 秒）；百分比依官方效果資料。"
     },
     "grid": [
-      {
-        "cell": 1010680000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010680001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010680002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010680003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1010680004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010680005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010680006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010680007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010680008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "蹭蹭臉頰：威力+5",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 609,
-        "value": 5
-      },
-      {
-        "cell": 1010680009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010680010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "蹭蹭臉頰：威力+5",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 609,
-        "value": 5
-      },
-      {
-        "cell": 1010680011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "蹭蹭臉頰：威力+5",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 609,
-        "value": 5
-      },
-      {
-        "cell": 1010680012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "蹭蹭臉頰：威力+5",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 609,
-        "value": 5
-      },
-      {
-        "cell": 1010680013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "蹭蹭臉頰：攻擊時攻擊提升3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 609,
-        "effect": {
-          "id": 18040603,
-          "triggers": [
+      tile(1010680000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010680001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010680002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010680003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1010680004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010680005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010680006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010680007, 2, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010680008, 1, -3, 4, 48, { name: "蹭蹭臉頰：威力+5", kind: "power", moveId: 609, value: 5 }),
+      tile(1010680009, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010680010, 2, -4, 4, 48, { name: "蹭蹭臉頰：威力+5", kind: "power", moveId: 609, value: 5 }),
+      tile(1010680011, 1, -4, 4, 48, { name: "蹭蹭臉頰：威力+5", moveLevel: 2, kind: "power", moveId: 609, value: 5 }),
+      tile(1010680012, 3, -5, 4, 48, { name: "蹭蹭臉頰：威力+5", kind: "power", moveId: 609, value: 5 }),
+      tile(1010680013, 2, -5, 7, 84, {
+        name: "蹭蹭臉頰：攻擊時攻擊提升3", moveLevel: 2, kind: "passive", moveId: 609,
+        effect: {
+          id: 18040603,
+          triggers: [{ on: "afterAttackHit", moveId: 609, do: [{ op: "stat", who: "self", stat: "atk", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有４０％的機率會提高自己的攻擊１階段。"
+      }),
+      tile(1010680014, 1, -5, 10, 120, {
+        name: "蹭蹭臉頰：對手麻痺時威力提升4", moveLevel: 3, kind: "passive", moveId: 609,
+        effect: {
+          id: 13011204,
+          power: [{ scope: "move", moveId: 609, value: 0.4, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 4 → 招式威力 +40%（通用規則：等級 × 10%）。條件在招式本身的麻痺追加效果之前判斷（對手原本就要處於麻痺狀態）。"
+        },
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1010680015, 3, -6, 7, 84, {
+        name: "蹭蹭臉頰：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 609,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 609, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010680016, 2, -6, 10, 120, {
+        name: "效果絕佳時威力提升4", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13010404, power: [{ scope: "move", value: 0.4, cond: "superEffective" }],
+          notes: "等級 4 → +40%（官方效果資料 13010404）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1010680017, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010680018, -3, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1010680019, -2, 2, 3, 36, { name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1010680020, -3, 3, 3, 36, { name: "電擊：威力+4", moveLevel: 2, kind: "power", moveId: 84, value: 4 }),
+      tile(1010680021, -1, 2, 4, 48, { name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1010680022, -2, 3, 7, 84, {
+        name: "綻放耀眼光輝！：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 11068,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11068, do: [{ op: "restoreUse", moveId: 11068, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010680023, -3, 4, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1010680024, -1, 3, 8, 96, {
+        name: "拍組極巨化招式後防禦提升2", moveLevel: 3, kind: "passive",
+        effect: { id: 18096002, triggers: [{ on: "afterMax", do: [{ op: "stat", who: "self", stat: "def", n: 2 }] }] },
+        encoded: true, desc: "使出拍組極巨化招式後，會提高自己的防禦２階段。"
+      }),
+      tile(1010680025, -2, 4, 10, 120, {
+        name: "對手麻痺時拍組極巨化招式提升3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014003, power: [{ scope: "max", value: 0.3, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 3 → 拍組極巨化招式威力 +30%（通用規則：等級 × 10%）。"
+        },
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的拍組極巨化招式的威力。"
+      }),
+      tile(1010680026, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010680027, 3, -1, 4, 48, { name: "蹭蹭臉頰：威力+5", kind: "power", moveId: 609, value: 5 }),
+      tile(1010680028, 2, 0, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010680029, 1, 1, 5, 60, {
+        name: "麻痺無效", kind: "passive", effect: { id: 17010301, immune: ["paralysis"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入麻痺狀態。"
+      }),
+      tile(1010680030, 3, 0, 10, 120, {
+        name: "光牆：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 113,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 113, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010680031, 2, 1, 4, 48, { name: "蹭蹭臉頰：威力+5", moveLevel: 2, kind: "power", moveId: 609, value: 5 }),
+      tile(1010680032, 1, 2, 10, 120, {
+        name: "光牆：招式後特防提升Ｇ1", moveLevel: 3, kind: "passive", moveId: 113,
+        effect: {
+          id: 18048701,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 113, do: [{ op: "stat", who: "allies", stat: "spd", n: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的特防１階段。"
+      }),
+      tile(1010680033, 3, 1, 10, 120, {
+        name: "光牆：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 113,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 113, do: [{ op: "restoreUse", moveId: 113, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010680034, 2, 2, 10, 120, {
+        name: "極巨防壁：拍組極巨化招式後特防提升Ｇ2", moveLevel: 3, kind: "passive", moveId: 7039,
+        effect: {
+          id: 18097402,
+          triggers: [{ on: "afterMax", moveId: 7039, do: [{ op: "stat", who: "allies", stat: "spd", n: 2 }] }],
+          notes: "這格掛在「極巨防壁」（7039）上，只有使出極巨防壁當拍組極巨化招式時才會發動。"
+        },
+        encoded: true, desc: "使出拍組極巨化招式後，會提高我方全體拍組的特防２階段。"
+      }),
+      tile(1010680035, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010680036, -2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010680037, -1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010680038, -3, -1, 3, 36, { name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1010680039, -2, -2, 3, 36, { name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1010680040, -3, -2, 4, 48, { name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1010680041, -1, -3, 3, 36, { name: "電擊：威力+4", moveLevel: 2, kind: "power", moveId: 84, value: 4 }),
+      tile(1010680042, -2, -3, 10, 120, {
+        name: "電擊：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 84,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 84, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010680043, -3, -3, 3, 36, { name: "電擊：威力+4", moveLevel: 2, kind: "power", moveId: 84, value: 4 }),
+      tile(1010680044, -1, -4, 10, 120, {
+        name: "攻擊麻痺中的對手時5種能力下降1", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18097101,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "moveId": 609,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 1,
-                  "chance": 0.4
-                }
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "paralysis" },
+              do: [
+                { op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 0.2 },
+                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.2, sameRoll: true },
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 0.2, sameRoll: true },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 0.2, sameRoll: true },
+                { op: "stat", who: "hitTargets", stat: "spe", n: -1, chance: 0.2, sameRoll: true }
               ]
             }
           ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有４０％的機率會提高自己的攻擊１階段。"
-      },
-      {
-        "cell": 1010680014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "蹭蹭臉頰：對手麻痺時威力提升4",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 609,
-        "effect": {
-          "id": 13011204,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 609,
-              "value": 0.4,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 4 → 招式威力 +40%（通用規則：等級 × 10%）。條件在招式本身的麻痺追加效果之前判斷（對手原本就要處於麻痺狀態）。"
+        encoded: true,
+        desc: "當對手陷入麻痺狀態且使出招式攻擊成功時，有２０％的機率會降低對手的攻擊、防禦、特攻、特防和速度１階段。"
+      }),
+      tile(1010680045, -2, -4, 10, 120, {
+        name: "電擊：攻擊時賦予畏縮1", moveLevel: 3, kind: "passive", moveId: 84,
+        effect: {
+          id: 17041301,
+          triggers: [{ on: "afterAttackHit", moveId: 84, do: [{ op: "status", who: "target", kind: "flinch", chance: 0.2 }] }],
+          notes: "20% 機率畏縮，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1010680015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "蹭蹭臉頰：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 609,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 609,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "使出招式攻擊成功時，有２０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1010680046, 0, -3, 5, 60, { name: "讓你神魂顛倒之電之光線：威力+25", moveLevel: 3, kind: "power", moveId: 88200, value: 25 }),
+      tile(1010680047, 0, 3, 5, 60, { name: "讓你神魂顛倒之電之光線：威力+25", moveLevel: 3, kind: "power", moveId: 88200, value: 25 }),
+      tile(1010680048, 0, -2, 7, 84, {
+        name: "對手麻痺時威力提升3", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13011203, power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 3 → 招式威力 +30%（通用規則：等級 × 10%）。條件在招式本身的麻痺追加效果之前判斷（對手原本就要處於麻痺狀態）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010680016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "效果絕佳時威力提升4",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010404,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.4,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 4 → +40%（官方效果資料 13010404）。"
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1010680049, 0, -4, 10, 120, {
+        name: "寶可夢出招後要害率↑9", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18043609, triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }],
+          notes: "只在寶可夢招式使出時觸發，訓練家招式和道具不算。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1010680017,
-        "x": -2, "y": 1, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010680018,
-        "x": -3, "y": 1, "z": 2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1010680019,
-        "x": -2, "y": 0, "z": 2,
-        "name": "電擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1010680020,
-        "x": -3, "y": 0, "z": 3,
-        "name": "電擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1010680021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1010680022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "綻放耀眼光輝！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11068,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11068,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11068,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1010680050, 0, -5, 10, 120, {
+        name: "首次拍組招式後變成電氣場地", moveLevel: 5, kind: "passive",
+        effect: { id: 19021801, triggers: [{ on: "afterSync", first: true, do: [{ op: "terrain", type: "electric", ex: false }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會將場地變成電氣場地。"
+      }),
+      tile(1010680051, 0, 2, 7, 84, {
+        name: "對手麻痺時拍組招式↑2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16011002, power: [{ scope: "sync", value: 0.2, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 2 → 拍組招式威力 +20%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010680023,
-        "x": -3, "y": -1, "z": 4,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1010680024,
-        "x": -1, "y": -2, "z": 3,
-        "name": "拍組極巨化招式後防禦提升2",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18096002,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1010680052, -1, 4, 10, 120, {
+        name: "拍組極巨化招式後計數加速2", moveLevel: 4, kind: "passive",
+        effect: { id: 15011702, triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -2 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1010680053, 1, 3, 10, 120, {
+        name: "依對手能力降幅拍組招式威力提升", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 16014201, power: [{ scope: "sync", perTotalStage: 0.067, cap: 1.2, target: "enemy" }],
+          notes: "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
         },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會提高自己的防禦２階段。"
-      },
-      {
-        "cell": 1010680025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "對手麻痺時拍組極巨化招式提升3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014003,
-          "power": [
-            {
-              "scope": "max",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 3 → 拍組極巨化招式威力 +30%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的拍組極巨化招式的威力。"
-      },
-      {
-        "cell": 1010680026,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010680027,
-        "x": 3, "y": -2, "z": -1,
-        "name": "蹭蹭臉頰：威力+5",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 609,
-        "value": 5
-      },
-      {
-        "cell": 1010680028,
-        "x": 2, "y": -2, "z": 0,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010680029,
-        "x": 1, "y": -2, "z": 1,
-        "name": "麻痺無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1010680030,
-        "x": 3, "y": -3, "z": 0,
-        "name": "光牆：招式後招式計量槽增加3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 113,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 113,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010680031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "蹭蹭臉頰：威力+5",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 609,
-        "value": 5
-      },
-      {
-        "cell": 1010680032,
-        "x": 1, "y": -3, "z": 2,
-        "name": "光牆：招式後特防提升Ｇ1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 113,
-        "effect": {
-          "id": 18048701,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 113,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的特防１階段。"
-      },
-      {
-        "cell": 1010680033,
-        "x": 3, "y": -4, "z": 1,
-        "name": "光牆：招式後招式次數回復2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 113,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 113,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 113,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010680034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "極巨防壁：拍組極巨化招式後特防提升Ｇ2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 7039,
-        "effect": {
-          "id": 18097402,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "moveId": 7039,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在「極巨防壁」（7039）上，只有使出極巨防壁當拍組極巨化招式時才會發動。"
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會提高我方全體拍組的特防２階段。"
-      },
-      {
-        "cell": 1010680035,
-        "x": -1, "y": 2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010680036,
-        "x": -2, "y": 3, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010680037,
-        "x": -1, "y": 3, "z": -2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010680038,
-        "x": -3, "y": 4, "z": -1,
-        "name": "電擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1010680039,
-        "x": -2, "y": 4, "z": -2,
-        "name": "電擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1010680040,
-        "x": -3, "y": 5, "z": -2,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1010680041,
-        "x": -1, "y": 4, "z": -3,
-        "name": "電擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1010680042,
-        "x": -2, "y": 5, "z": -3,
-        "name": "電擊：招式後招式計量槽增加3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 84,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 84,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010680043,
-        "x": -3, "y": 6, "z": -3,
-        "name": "電擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1010680044,
-        "x": -1, "y": 5, "z": -4,
-        "name": "攻擊麻痺中的對手時5種能力下降1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18097101,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 0.2
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 0.2,
-                  "sameRoll": true
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 0.2,
-                  "sameRoll": true
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 0.2,
-                  "sameRoll": true
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1,
-                  "chance": 0.2,
-                  "sameRoll": true
-                }
-              ]
-            }
-          ],
-          "notes": "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態且使出招式攻擊成功時，有２０％的機率會降低對手的攻擊、防禦、特攻、特防和速度１階段。"
-      },
-      {
-        "cell": 1010680045,
-        "x": -2, "y": 6, "z": -4,
-        "name": "電擊：攻擊時賦予畏縮1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 84,
-        "effect": {
-          "id": 17041301,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 84,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "target",
-                  "kind": "flinch",
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20% 機率畏縮，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有２０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1010680046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "讓你神魂顛倒之電之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 88200,
-        "value": 25
-      },
-      {
-        "cell": 1010680047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "讓你神魂顛倒之電之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 88200,
-        "value": 25
-      },
-      {
-        "cell": 1010680048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "對手麻痺時威力提升3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13011203,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 3 → 招式威力 +30%（通用規則：等級 × 10%）。條件在招式本身的麻痺追加效果之前判斷（對手原本就要處於麻痺狀態）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1010680049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "寶可夢出招後要害率↑9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18043609,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式使出時觸發，訓練家招式和道具不算。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1010680050,
-        "x": 0, "y": 5, "z": -5,
-        "name": "首次拍組招式後變成電氣場地",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19021801,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "terrain",
-                  "type": "electric",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將場地變成電氣場地。"
-      },
-      {
-        "cell": 1010680051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "對手麻痺時拍組招式↑2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16011002,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 2 → 拍組招式威力 +20%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1010680052,
-        "x": -1, "y": -3, "z": 4,
-        "name": "拍組極巨化招式後計數加速2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 15011702,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1010680053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "依對手能力降幅拍組招式威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 16014201,
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "cap": 1.2,
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
-        },
-        "encoded": true,
-        "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
-      }
+        encoded: true, desc: "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
+      })
     ],
     "luckyExclusive": [
       {

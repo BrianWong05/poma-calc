@@ -1,5 +1,6 @@
 /* 小青＆故勒頓（完全形態） — 來源：brybry 遊戲資料表（trainerId 10287000000，2026-12-13 取得，首次推出 2025-02-17）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10287000000",
     "releaseDate": "2025-02-17",
@@ -317,737 +318,153 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1028700000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028700001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028700002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028700003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028700004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028700005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028700006,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "全開猛撞：攻擊時寶可夢變化招式次數回復至多一次９",
-        "kind": "passive",
-        "moveId": 878,
-        "effect": {
-          "id": 13062009,
-          "triggers": [
+      tile(1028700000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028700001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028700002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028700003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028700004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028700005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028700006, 0, -2, 0, 5, {
+        moveLevel: 5, name: "全開猛撞：攻擊時寶可夢變化招式次數回復至多一次９", kind: "passive", moveId: 878,
+        effect: {
+          id: 13062009,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 878,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 241,
-                  "n": 1
-                }
-              ]
+              on: "afterMove", requireHit: true, moveId: 878, firstForTrigger: true,
+              do: [{ op: "restoreUse", moveId: 241, n: 1 }]
             }
           ],
-          "notes": "回復對象「寶可夢的變化招式」只有大晴天（２次）；「此效果在對戰中僅會發揮１次」以 firstForTrigger 表示。"
+          notes: "回復對象「寶可夢的變化招式」只有大晴天（２次）；「此效果在對戰中僅會發揮１次」以 firstForTrigger 表示。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會幫自己的寶可夢的變化招式的使用次數回復１次。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1028700007,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "首次拍組招式後變成晴天",
-        "kind": "passive",
-        "effect": {
-          "id": 19021101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "weather",
-                  "key": "sunny",
-                  "ex": false
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "使出招式攻擊成功時，會幫自己的寶可夢的變化招式的使用次數回復１次。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1028700007, 0, 2, 0, 5, {
+        moveLevel: 4, name: "首次拍組招式後變成晴天", kind: "passive",
+        effect: { id: 19021101, triggers: [{ on: "afterSync", first: true, do: [{ op: "weather", key: "sunny", ex: false }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
+      }),
+      tile(1028700008, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028700009, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028700010, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028700011, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028700012, 2, -4, 3, 36, { name: "全開猛撞：威力+2", kind: "power", moveId: 878, value: 2 }),
+      tile(1028700013, 3, -5, 3, 36, { name: "全開猛撞：威力+2", kind: "power", moveId: 878, value: 2 }),
+      tile(1028700014, 1, -4, 3, 36, { moveLevel: 2, name: "全開猛撞：威力+2", kind: "power", moveId: 878, value: 2 }),
+      tile(1028700015, 2, -5, 9, 108, {
+        moveLevel: 2, name: "晴天時攻擊招式威力↓２", kind: "passive",
+        effect: { id: 13021302, notes: "「晴天時減輕受到招式攻擊時的傷害」只影響我方受傷，未模擬（石盤名稱寫「攻擊招式威力↓２」，說明是減傷）。" }, encoded: false,
+        desc: "當天氣為日照強烈時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1028700016, 3, -6, 4, 48, { moveLevel: 2, name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1028700017, 1, -5, 10, 120, {
+        moveLevel: 3, name: "首次寶可夢變化招式次數為０時物理增強２", kind: "passive",
+        effect: {
+          id: 17080102,
+          triggers: [{ on: "firstDepleteMove", moveId: 241, do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] }],
+          notes: "「寶可夢的變化招式」只有大晴天。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
-      },
-      {
-        "cell": 1028700008,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028700009,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028700010,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028700011,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028700012,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 878,
-        "value": 2
-      },
-      {
-        "cell": 1028700013,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 878,
-        "value": 2
-      },
-      {
-        "cell": 1028700014,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 878,
-        "value": 2
-      },
-      {
-        "cell": 1028700015,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "晴天時攻擊招式威力↓２",
-        "kind": "passive",
-        "effect": {
-          "id": 13021302,
-          "notes": "「晴天時減輕受到招式攻擊時的傷害」只影響我方受傷，未模擬（石盤名稱寫「攻擊招式威力↓２」，說明是減傷）。"
+        encoded: true,
+        desc: "當寶可夢的變化招式的使用次數首次變成０時，會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1028700018, 2, -6, 10, 120, {
+        moveLevel: 3, name: "晴天時威力提升５", kind: "passive",
+        effect: { id: 13011105, power: [{ scope: "move", value: 0.5, cond: "sunny" }], notes: "等級 5 → +50%（官方效果資料 13011105）。" },
+        encoded: true, desc: "當天氣為日照強烈時，會提高招式的威力。"
+      }),
+      tile(1028700019, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028700020, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028700021, -3, 4, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1028700022, -1, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028700023, -2, 4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028700024, -3, 5, 3, 36, { name: "全開猛撞：威力+2", kind: "power", moveId: 878, value: 2 }),
+      tile(1028700025, -1, 4, 3, 36, { moveLevel: 2, name: "全開猛撞：威力+2", kind: "power", moveId: 878, value: 2 }),
+      tile(1028700026, -2, 5, 7, 84, {
+        moveLevel: 2, name: "全開猛撞：招式後招式計量槽增加２", kind: "passive", moveId: 878,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 878, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "等級 2 → 30％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1028700016,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1028700017,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次寶可夢變化招式次數為０時物理增強２",
-        "kind": "passive",
-        "effect": {
-          "id": 17080102,
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 241,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "「寶可夢的變化招式」只有大晴天。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028700027, -3, 6, 4, 48, { moveLevel: 2, name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1028700028, -1, 5, 10, 120, {
+        moveLevel: 3, name: "晴天時拍組招式威力提升５", kind: "passive",
+        effect: { id: 16010405, power: [{ scope: "sync", value: 0.5, cond: "sunny" }], notes: "等級 5 → +50%（官方效果資料 16010405）。" },
+        encoded: true, desc: "當天氣為日照強烈時，會提高拍組招式的威力。"
+      }),
+      tile(1028700029, -2, 6, 10, 120, {
+        moveLevel: 3, name: "拍組招式瞄準要害１", kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1028700030, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028700031, 3, -1, 5, 60, {
+        name: "速度下降無效", kind: "passive", effect: { id: 18020501, statImmune: ["spe"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "速度不會降低。"
+      }),
+      tile(1028700032, 2, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028700033, 1, 1, 3, 36, { name: "Ｓ・全開猛撞：威力+2", kind: "power", moveId: 6104, value: 2 }),
+      tile(1028700034, 3, 0, 3, 36, { moveLevel: 2, name: "Ｓ・全開猛撞：威力+2", kind: "power", moveId: 6104, value: 2 }),
+      tile(1028700035, 2, 1, 3, 36, { moveLevel: 2, name: "Ｓ・全開猛撞：威力+2", kind: "power", moveId: 6104, value: 2 }),
+      tile(1028700036, 1, 2, 8, 96, {
+        moveLevel: 2, name: "晴天時ＨＰ回復１", kind: "passive", effect: { id: 17040501, notes: "晴天時回復自己的 HP 不影響輸出，未模擬。" },
+        encoded: false, desc: "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1028700037, 3, 1, 10, 120, {
+        moveLevel: 3, name: "依速度升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16010501,
+          power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], value: 0 }],
+          notes: "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當寶可夢的變化招式的使用次數首次變成０時，會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1028700018,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "晴天時威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 13011105,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": "sunny"
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13011105）。"
+        encoded: true, desc: "自己的速度提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1028700038, 2, 2, 10, 120, {
+        moveLevel: 3, name: "無傷上場時挺住", kind: "passive",
+        effect: { id: 17040201, notes: "「ＨＰ全滿的狀態上場時變成挺住狀態」引擎沒有挺住狀態，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1028700039, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028700040, -3, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028700041, -2, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028700042, -1, -1, 3, 36, { name: "Ｓ・全開猛撞：威力+2", kind: "power", moveId: 6104, value: 2 }),
+      tile(1028700043, -3, 0, 3, 36, { moveLevel: 2, name: "Ｓ・全開猛撞：威力+2", kind: "power", moveId: 6104, value: 2 }),
+      tile(1028700044, -2, -1, 7, 84, {
+        moveLevel: 2, name: "閃亮亮的回憶！：招式後招式次數回復２", kind: "passive", moveId: 12870,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12870, do: [{ op: "restoreUse", moveId: 12870, n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，會提高招式的威力。"
-      },
-      {
-        "cell": 1028700019,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028700020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028700021,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 5,
-        "orbs": 60,
-        "name": "攻擊下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028700045, -1, -2, 9, 108, {
+        moveLevel: 2, name: "晴天時招式計量槽加速２", kind: "passive",
+        effect: { id: 12010202, gaugeAccel: [{ n: 2, cond: "sunny" }] }, encoded: true, desc: "當天氣為日照強烈時，招式計量槽會累積得較快。"
+      }),
+      tile(1028700046, -3, -1, 10, 120, {
+        moveLevel: 3, name: "自身引發晴天時下次不消耗計量槽９", kind: "passive",
+        effect: {
+          id: 17080209,
+          triggers: [{ on: "selfSetWeather", if: { k: "setField", key: "sunny" }, do: [{ op: "freeNext", who: "self" }] }]
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1028700022,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028700023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028700024,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 878,
-        "value": 2
-      },
-      {
-        "cell": 1028700025,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 878,
-        "value": 2
-      },
-      {
-        "cell": 1028700026,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "全開猛撞：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 878,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 878,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "當自己使天氣變成日照強烈時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1028700047, -2, -2, 10, 120, {
+        moveLevel: 3, name: "閃亮亮的回憶！：招式後賦予物理增強(２)９", kind: "passive", moveId: 12870,
+        effect: {
+          id: 17060309,
+          triggers: [{ on: "afterTrainer", moveId: 12870, do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer；９ → 機率 100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028700027,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1028700028,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "晴天時拍組招式威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 16010405,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": "sunny"
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 16010405）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1028700029,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式瞄準要害１",
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1028700030,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028700031,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "速度下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020501,
-          "statImmune": [
-            "spe"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "速度不會降低。"
-      },
-      {
-        "cell": 1028700032,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028700033,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "Ｓ・全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 6104,
-        "value": 2
-      },
-      {
-        "cell": 1028700034,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "Ｓ・全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 6104,
-        "value": 2
-      },
-      {
-        "cell": 1028700035,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "Ｓ・全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 6104,
-        "value": 2
-      },
-      {
-        "cell": 1028700036,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "晴天時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17040501,
-          "notes": "晴天時回復自己的 HP 不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1028700037,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依速度升幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16010501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "value": 0
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028700038,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "無傷上場時挺住",
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "「ＨＰ全滿的狀態上場時變成挺住狀態」引擎沒有挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1028700039,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028700040,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028700041,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028700042,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "Ｓ・全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 6104,
-        "value": 2
-      },
-      {
-        "cell": 1028700043,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "Ｓ・全開猛撞：威力+2",
-        "kind": "power",
-        "moveId": 6104,
-        "value": 2
-      },
-      {
-        "cell": 1028700044,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "閃亮亮的回憶！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 12870,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12870,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12870,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028700045,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "晴天時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12010202,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "sunny"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1028700046,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "自身引發晴天時下次不消耗計量槽９",
-        "kind": "passive",
-        "effect": {
-          "id": 17080209,
-          "triggers": [
-            {
-              "on": "selfSetWeather",
-              "if": {
-                "k": "setField",
-                "key": "sunny"
-              },
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己使天氣變成日照強烈時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1028700047,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "閃亮亮的回憶！：招式後賦予物理增強(２)９",
-        "kind": "passive",
-        "moveId": 12870,
-        "effect": {
-          "id": 17060309,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12870,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer；９ → 機率 100%。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1028700048,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "橘子碩果芬芳的遠古之全開猛撞：威力+25",
-        "kind": "power",
-        "moveId": 111300,
-        "value": 25
-      },
-      {
-        "cell": 1028700049,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "橘子碩果芬芳的遠古之全開猛撞：威力+25",
-        "kind": "power",
-        "moveId": 111300,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1028700048, 0, -3, 5, 60, { moveLevel: 3, name: "橘子碩果芬芳的遠古之全開猛撞：威力+25", kind: "power", moveId: 111300, value: 25 }),
+      tile(1028700049, 0, 3, 5, 60, { moveLevel: 3, name: "橘子碩果芬芳的遠古之全開猛撞：威力+25", kind: "power", moveId: 111300, value: 25 })
     ],
     "luckyExclusive": [
       {

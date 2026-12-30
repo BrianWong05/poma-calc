@@ -1,5 +1,6 @@
 /* 阿爾套裝古魯夏＆浩大鯨 — 來源：brybry 遊戲資料表（trainerId 10294900000，2026-12-23 取得，v2.76.0 新增，首次推出 2027-01-17）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10294900000",
     "releaseDate": "2027-01-17",
@@ -382,836 +383,167 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1029490000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029490001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029490002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029490003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029490004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029490005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029490006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "HP+40",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 40
-      },
-      {
-        "cell": 1029490007,
-        "x": 0, "y": 3, "z": -3,
-        "name": "雨露霜雪的神招之雪崩：威力+50",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 127300,
-        "value": 50
-      },
-      {
-        "cell": 1029490008,
-        "x": 0, "y": 4, "z": -4,
-        "name": "冰凍光束・聖冷：首次招式後招式次數回復１",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 6254,
-        "effect": {
-          "id": 16021201,
-          "triggers": [
+      tile(1029490000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029490001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029490002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029490003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029490004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029490005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029490006, 0, -2, 0, 5, { name: "HP+40", moveLevel: 2, kind: "stat", stat: "hp", value: 40 }),
+      tile(1029490007, 0, -3, 0, 5, { name: "雨露霜雪的神招之雪崩：威力+50", moveLevel: 3, kind: "power", moveId: 127300, value: 50 }),
+      tile(1029490008, 0, -4, 0, 5, {
+        name: "冰凍光束・聖冷：首次招式後招式次數回復１", moveLevel: 4, kind: "passive", moveId: 6254,
+        effect: {
+          id: 16021201,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6254,
-              "firstMoveUse": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6254,
-                  "n": 1
-                }
-              ]
+              on: "afterMove", requireHit: true, moveId: 6254, firstMoveUse: true,
+              do: [{ op: "restoreUse", moveId: 6254, n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029490009,
-        "x": 0, "y": 5, "z": -5,
-        "name": "首次拍組招式後計數加速３＆變成冰柱領域",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19074701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                },
-                {
-                  "op": "zone",
-                  "type": "ice",
-                  "ex": false
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029490009, 0, -5, 0, 5, {
+        name: "首次拍組招式後計數加速３＆變成冰柱領域", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 19074701,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -3 }, { op: "zone", type: "ice", ex: false }] }]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。首次使出拍組招式時，會將領域變成冰柱領域。（冰柱領域會提高冰屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1029490010,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029490011,
-        "x": 2, "y": 0, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029490012,
-        "x": 3, "y": -1, "z": -2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
+        encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。首次使出拍組招式時，會將領域變成冰柱領域。（冰柱領域會提高冰屬性的攻擊的威力。）"
+      }),
+      tile(1029490010, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029490011, 2, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029490012, 3, -2, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1029490013, 2, -3, 3, 36, { name: "冰凍光束・聖冷：威力+4", kind: "power", moveId: 6254, value: 4 }),
+      tile(1029490014, 3, -3, 3, 36, { name: "冰凍光束・聖冷：威力+4", kind: "power", moveId: 6254, value: 4 }),
+      tile(1029490015, 2, -4, 8, 96, {
+        name: "首次拍組招式後場地招式計量槽加速", moveLevel: 2, kind: "passive",
+        effect: { id: 19020501, triggers: [{ on: "afterSync", first: true, do: [{ op: "gaugeAccelField" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1029490016, 3, -4, 8, 96, {
+        name: "冰雹時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12010502, gaugeAccel: [{ n: 2, cond: { k: "weather", key: "hail" } }] }, encoded: true,
+        desc: "當天氣為冰雹時，招式計量槽會累積得較快。"
+      }),
+      tile(1029490017, 3, -5, 8, 96, {
+        name: "攻擊時要害率提升Ｇ９", moveLevel: 2, kind: "passive",
+        effect: { id: 18097209, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1029490018, 1, -4, 10, 120, {
+        name: "擊中要害無效", moveLevel: 3, kind: "passive", effect: { id: 21010101, notes: "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未模擬。" },
+        encoded: false, desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1029490019, 2, -5, 10, 120, {
+        name: "首次拍組招式後下次吸引全體招式", moveLevel: 3, kind: "passive",
+        effect: { id: 17101101, notes: "下次吸引全體招式狀態：只影響對手攻擊的對象，未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次吸引全體招式狀態。"
+      }),
+      tile(1029490020, -2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029490021, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029490022, -2, 3, 3, 36, { name: "冰凍牙・神牙：威力+4", kind: "power", moveId: 6253, value: 4 }),
+      tile(1029490023, -1, 3, 3, 36, { name: "冰凍牙・神牙：威力+4", kind: "power", moveId: 6253, value: 4 }),
+      tile(1029490024, -1, 4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029490025, -3, 3, 8, 96, {
+        name: "攻擊時攻擊提升Ｇ９", moveLevel: 2, kind: "passive",
+        effect: { id: 18111509, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
+      }),
+      tile(1029490026, -3, 4, 8, 96, {
+        name: "攻擊時特攻提升Ｇ９", moveLevel: 2, kind: "passive",
+        effect: { id: 18111609, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spa", n: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的特攻１階段。"
+      }),
+      tile(1029490027, -2, 4, 7, 84, {
+        name: "冰凍牙・神牙：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 6253,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6253, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1029490013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "冰凍光束・聖冷：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6254,
-        "value": 4
-      },
-      {
-        "cell": 1029490014,
-        "x": 3, "y": 0, "z": -3,
-        "name": "冰凍光束・聖冷：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6254,
-        "value": 4
-      },
-      {
-        "cell": 1029490015,
-        "x": 2, "y": 2, "z": -4,
-        "name": "首次拍組招式後場地招式計量槽加速",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 19020501,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1029490028, -3, 5, 10, 120, {
+        name: "首次上場時拍組招式增強Ｇ５", moveLevel: 3, kind: "passive",
+        effect: { id: 17087305, triggers: [{ on: "battleStart", do: [{ op: "upNext", who: "allies", cat: "sync", n: 5 }] }] },
+        encoded: true, desc: "首次上場時，會提高我方全體拍組的下次拍組招式威力增強５階段。"
+      }),
+      tile(1029490029, -2, 5, 10, 120, {
+        name: "冰凍牙・神牙：異常狀態妨害機率提升２", moveLevel: 3, kind: "passive", moveId: 6253,
+        effect: { id: 22010602, statusChanceMultiplier: 3, notes: "異常狀態妨害機率提升２：依官方效果資料 22010602，成功率變成 3 倍（冰凍牙・神牙的畏縮和冰凍 10% → 30%）。" },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入異常狀態，或畏縮、混亂、束縛的狀態變化時，會提高該追加效果的成功率。"
+      }),
+      tile(1029490030, 2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029490031, 1, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029490032, 2, 1, 3, 36, { name: "冰凍光束・聖冷：威力+4", kind: "power", moveId: 6254, value: 4 }),
+      tile(1029490033, 1, 2, 3, 36, { name: "冰凍光束・聖冷：威力+4", kind: "power", moveId: 6254, value: 4 }),
+      tile(1029490034, 1, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029490035, 3, 0, 3, 36, { name: "冰凍光束・聖冷：威力+4", moveLevel: 2, kind: "power", moveId: 6254, value: 4 }),
+      tile(1029490036, 3, 1, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1029490037, 2, 2, 7, 84, {
+        name: "冰凍光束・聖冷：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 6254,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6254, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1029490016,
-        "x": 3, "y": 1, "z": -4,
-        "name": "冰雹時招式計量槽加速２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010502,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1029490038, 3, 2, 10, 120, {
+        name: "攻擊時攻擊下降９", moveLevel: 3, kind: "passive",
+        effect: { id: 18048309, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊１階段。"
+      }),
+      tile(1029490039, 2, 3, 10, 120, {
+        name: "攻擊時特攻下降９", moveLevel: 3, kind: "passive",
+        effect: { id: 18105909, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
+      }),
+      tile(1029490040, -2, 0, 3, 36, { name: "冰凍牙・神牙：威力+4", kind: "power", moveId: 6253, value: 4 }),
+      tile(1029490041, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029490042, -3, 1, 5, 60, { name: "冰凍無效", kind: "passive", effect: { id: 17010401, immune: ["freeze"] }, encoded: true, desc: "不會陷入冰凍狀態。" }),
+      tile(1029490043, -3, 0, 3, 36, { name: "冰凍牙・神牙：威力+4", kind: "power", moveId: 6253, value: 4 }),
+      tile(1029490044, -2, -1, 3, 36, { name: "冰凍牙・神牙：威力+4", kind: "power", moveId: 6253, value: 4 }),
+      tile(1029490045, -3, -1, 8, 96, {
+        name: "冰雹時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17040301, notes: "每次行動後回復自己的 HP：只影響我方 HP，未模擬。" }, encoded: false,
+        desc: "當天氣為冰雹時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1029490046, -2, -2, 8, 96, {
+        name: "首次危機時ＨＰ回復２", moveLevel: 2, kind: "passive",
+        effect: { id: 11010102, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 20 }] }] },
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
+      }),
+      tile(1029490047, -3, -2, 8, 96, {
+        name: "冰柱領域時攻擊招式↓２", moveLevel: 2, kind: "passive",
+        effect: { id: 13024802, notes: "減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "當領域為冰柱領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1029490048, -1, -3, 10, 120, {
+        name: "冰柱領域時異常無效Ｇ", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17013601, teamImmune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          immuneIf: { k: "zone", type: "ice" }
         },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1029490017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "攻擊時要害率提升Ｇ９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18097209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當領域為冰柱領域時，我方全體拍組不會陷入異常狀態。"
+      }),
+      tile(1029490049, -2, -3, 10, 120, {
+        name: "雪啊，結晶啊：首次招式後招式次數回復１", moveLevel: 3, kind: "passive", moveId: 12949,
+        effect: {
+          id: 16021201,
+          triggers: [{ on: "afterTrainer", moveId: 12949, firstMoveUse: true, do: [{ op: "restoreUse", moveId: 12949, n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1029490018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1029490019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "首次拍組招式後下次吸引全體招式",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17101101,
-          "notes": "下次吸引全體招式狀態：只影響對手攻擊的對象，未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次吸引全體招式狀態。"
-      },
-      {
-        "cell": 1029490020,
-        "x": -2, "y": 0, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029490021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029490022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "冰凍牙・神牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6253,
-        "value": 4
-      },
-      {
-        "cell": 1029490023,
-        "x": -1, "y": -2, "z": 3,
-        "name": "冰凍牙・神牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6253,
-        "value": 4
-      },
-      {
-        "cell": 1029490024,
-        "x": -1, "y": -3, "z": 4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029490025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "攻擊時攻擊提升Ｇ９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18111509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1029490026,
-        "x": -3, "y": -1, "z": 4,
-        "name": "攻擊時特攻提升Ｇ９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18111609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1029490027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "冰凍牙・神牙：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6253,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6253,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1029490028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "首次上場時拍組招式增強Ｇ５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17087305,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "sync",
-                  "n": 5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會提高我方全體拍組的下次拍組招式威力增強５階段。"
-      },
-      {
-        "cell": 1029490029,
-        "x": -2, "y": -3, "z": 5,
-        "name": "冰凍牙・神牙：異常狀態妨害機率提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 6253,
-        "effect": {
-          "id": 22010602,
-          "statusChanceMultiplier": 3,
-          "notes": "異常狀態妨害機率提升２：依官方效果資料 22010602，成功率變成 3 倍（冰凍牙・神牙的畏縮和冰凍 10% → 30%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態，或畏縮、混亂、束縛的狀態變化時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1029490030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029490031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029490032,
-        "x": 2, "y": -3, "z": 1,
-        "name": "冰凍光束・聖冷：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6254,
-        "value": 4
-      },
-      {
-        "cell": 1029490033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "冰凍光束・聖冷：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6254,
-        "value": 4
-      },
-      {
-        "cell": 1029490034,
-        "x": 1, "y": -4, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029490035,
-        "x": 3, "y": -3, "z": 0,
-        "name": "冰凍光束・聖冷：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6254,
-        "value": 4
-      },
-      {
-        "cell": 1029490036,
-        "x": 3, "y": -4, "z": 1,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1029490037,
-        "x": 2, "y": -4, "z": 2,
-        "name": "冰凍光束・聖冷：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6254,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6254,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1029490038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "攻擊時攻擊下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18048309,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1029490039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "攻擊時特攻下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18105909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1029490040,
-        "x": -2, "y": 2, "z": 0,
-        "name": "冰凍牙・神牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6253,
-        "value": 4
-      },
-      {
-        "cell": 1029490041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029490042,
-        "x": -3, "y": 2, "z": 1,
-        "name": "冰凍無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010401,
-          "immune": [
-            "freeze"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入冰凍狀態。"
-      },
-      {
-        "cell": 1029490043,
-        "x": -3, "y": 3, "z": 0,
-        "name": "冰凍牙・神牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6253,
-        "value": 4
-      },
-      {
-        "cell": 1029490044,
-        "x": -2, "y": 3, "z": -1,
-        "name": "冰凍牙・神牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6253,
-        "value": 4
-      },
-      {
-        "cell": 1029490045,
-        "x": -3, "y": 4, "z": -1,
-        "name": "冰雹時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17040301,
-          "notes": "每次行動後回復自己的 HP：只影響我方 HP，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為冰雹時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1029490046,
-        "x": -2, "y": 4, "z": -2,
-        "name": "首次危機時ＨＰ回復２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11010102,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1029490047,
-        "x": -3, "y": 5, "z": -2,
-        "name": "冰柱領域時攻擊招式↓２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13024802,
-          "notes": "減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為冰柱領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1029490048,
-        "x": -1, "y": 4, "z": -3,
-        "name": "冰柱領域時異常無效Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17013601,
-          "teamImmune": [
-            "paralysis",
-            "poison",
-            "toxic",
-            "burn",
-            "sleep",
-            "freeze"
-          ],
-          "immuneIf": {
-            "k": "zone",
-            "type": "ice"
-          }
-        },
-        "encoded": true,
-        "desc": "當領域為冰柱領域時，我方全體拍組不會陷入異常狀態。"
-      },
-      {
-        "cell": 1029490049,
-        "x": -2, "y": 5, "z": -3,
-        "name": "雪啊，結晶啊：首次招式後招式次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12949,
-        "effect": {
-          "id": 16021201,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12949,
-              "firstMoveUse": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12949,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029490050,
-        "x": 3, "y": -2, "z": -1,
-        "name": "雨露霜雪的神招之雪崩：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 127300,
-        "value": 25
-      },
-      {
-        "cell": 1029490051,
-        "x": -3, "y": 1, "z": 2,
-        "name": "雨露霜雪的神招之雪崩：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 127300,
-        "value": 25
-      }
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029490050, 3, -1, 5, 60, { name: "雨露霜雪的神招之雪崩：威力+25", moveLevel: 3, kind: "power", moveId: 127300, value: 25 }),
+      tile(1029490051, -3, 2, 5, 60, { name: "雨露霜雪的神招之雪崩：威力+25", moveLevel: 3, kind: "power", moveId: 127300, value: 25 })
     ],
     "luckyExclusive": [
       {

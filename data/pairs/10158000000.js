@@ -1,5 +1,6 @@
 /* 卡露妮＆沙奈朵 — 來源：brybry 遊戲資料表（trainerId 10158000000，2026-12-14 取得，首次推出 2021-03-31）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10158000000",
     "releaseDate": "2021-03-31",
@@ -292,979 +293,181 @@
       "notes": "PassiveSkillChild：16014401 依特攻升幅拍組招式↑（官方效果資料 PassiveSkillElement：特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%）、17076509 命中時賦予特殊增強(１)９、17076609 命中時賦予拍組招式增強(１)９。這兩招沒有連續攻擊，所以每次行動只觸發一次；只在寶可夢招式攻擊命中時觸發。"
     },
     "grid": [
-      {
-        "cell": 1015800000,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015800001,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1015800002,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015800003,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1015800004,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015800005,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015800006,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015800007,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015800008,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015800009,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015800010,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "name": "月亮之力：威力+3",
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1015800011,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "月亮之力：威力+3",
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1015800012,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "月亮之力：威力+3",
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1015800013,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "月亮之力：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 585,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 585,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1015800000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015800001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1015800002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015800003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1015800004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015800005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015800006, 1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015800007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015800008, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015800009, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015800010, 2, -4, 4, 48, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1015800011, 3, -5, 4, 48, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1015800012, 1, -4, 4, 48, { moveLevel: 2, name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1015800013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "月亮之力：招式後招式計量槽增加２", kind: "passive", moveId: 585,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 585, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015800014,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "打動心弦女演員之月亮之力：威力+25",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 25
-      },
-      {
-        "cell": 1015800015,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手特攻降幅拍組招式威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16012801,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015800014, 3, -6, 5, 60, { moveLevel: 2, name: "打動心弦女演員之月亮之力：威力+25", kind: "power", moveId: 61500, value: 25 }),
+      tile(1015800015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "依對手特攻降幅拍組招式威力↑", kind: "passive",
+        effect: {
+          id: 16012801,
+          power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1015800016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "月亮之力：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 585,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 585,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1015800016, 2, -6, 7, 84, {
+        moveLevel: 3, name: "月亮之力：招式後招式計量槽增加２", kind: "passive", moveId: 585,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 585, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015800017,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015800018,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015800019,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015800020,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1015800021,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "name": "要害攻擊＋：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19082,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19082,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19082,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015800017, -1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015800018, -2, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015800019, -3, 4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015800020, -1, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1015800021, -2, 4, 7, 84, {
+        name: "要害攻擊＋：招式後招式次數回復２", kind: "passive", moveId: 19082,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19082, do: [{ op: "restoreUse", moveId: 19082, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1015800022,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "魔法閃耀：威力+3",
-        "kind": "power",
-        "moveId": 605,
-        "value": 3
-      },
-      {
-        "cell": 1015800023,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "魔法閃耀：威力+3",
-        "kind": "power",
-        "moveId": 605,
-        "value": 3
-      },
-      {
-        "cell": 1015800024,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1015800025,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "打動心弦女演員之月亮之力：威力+25",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 25
-      },
-      {
-        "cell": 1015800026,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "拍組招式效果絕佳時威力↑２",
-        "kind": "passive",
-        "effect": {
-          "id": 16010302,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 16010302）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1015800022, -3, 5, 4, 48, { name: "魔法閃耀：威力+3", kind: "power", moveId: 605, value: 3 }),
+      tile(1015800023, -1, 4, 4, 48, { moveLevel: 2, name: "魔法閃耀：威力+3", kind: "power", moveId: 605, value: 3 }),
+      tile(1015800024, -2, 5, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1015800025, -3, 6, 5, 60, { moveLevel: 2, name: "打動心弦女演員之月亮之力：威力+25", kind: "power", moveId: 61500, value: 25 }),
+      tile(1015800026, -1, 5, 8, 96, {
+        moveLevel: 3, name: "拍組招式效果絕佳時威力↑２", kind: "passive",
+        effect: {
+          id: 16010302, power: [{ scope: "sync", value: 0.2, cond: "superEffective" }],
+          notes: "等級 2 → +20%（官方效果資料 16010302）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該拍組招式的威力。"
-      },
-      {
-        "cell": 1015800027,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次上場時計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當效果絕佳時，會提高該拍組招式的威力。"
+      }),
+      tile(1015800027, -2, 6, 10, 120, {
+        moveLevel: 3, name: "首次上場時計數加速１", kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1015800028, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015800029, 3, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015800030, 2, 0, 4, 48, { name: "魔法閃耀：威力+3", kind: "power", moveId: 605, value: 3 }),
+      tile(1015800031, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015800032, 3, 0, 4, 48, { moveLevel: 2, name: "魔法閃耀：威力+3", kind: "power", moveId: 605, value: 3 }),
+      tile(1015800033, 2, 1, 7, 84, {
+        moveLevel: 2, name: "魔法閃耀：招式後招式計量槽增加２", kind: "passive", moveId: 605,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 605, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1015800028,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015800029,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015800030,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "name": "魔法閃耀：威力+3",
-        "kind": "power",
-        "moveId": 605,
-        "value": 3
-      },
-      {
-        "cell": 1015800031,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015800032,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "魔法閃耀：威力+3",
-        "kind": "power",
-        "moveId": 605,
-        "value": 3
-      },
-      {
-        "cell": 1015800033,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "魔法閃耀：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 605,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 605,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015800034, 1, 2, 4, 48, { moveLevel: 2, name: "魔法閃耀：威力+3", kind: "power", moveId: 605, value: 3 }),
+      tile(1015800035, 3, 1, 10, 120, {
+        moveLevel: 3, name: "魔法閃耀：效果絕佳時威力提升１", kind: "passive", moveId: 605,
+        effect: {
+          id: 13010401, power: [{ scope: "move", moveId: 605, value: 0.1, cond: "superEffective" }],
+          notes: "等級 1 → +10%（官方效果資料 13010401）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015800034,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "魔法閃耀：威力+3",
-        "kind": "power",
-        "moveId": 605,
-        "value": 3
-      },
-      {
-        "cell": 1015800035,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "魔法閃耀：效果絕佳時威力提升１",
-        "kind": "passive",
-        "moveId": 605,
-        "effect": {
-          "id": 13010401,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 605,
-              "value": 0.1,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 1 → +10%（官方效果資料 13010401）。"
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1015800036, 2, 2, 5, 60, { moveLevel: 3, name: "打動心弦女演員之月亮之力：威力+25", kind: "power", moveId: 61500, value: 25 }),
+      tile(1015800037, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015800038, -3, 1, 5, 60, {
+        name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "特攻不會降低。"
+      }),
+      tile(1015800039, -2, 0, 7, 84, {
+        name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1015800040, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1015800041, -3, 0, 4, 48, { moveLevel: 2, name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1015800042, -2, -1, 7, 84, {
+        moveLevel: 2, name: "耀眼給你看！：招式後招式次數回復２", kind: "passive", moveId: 11580,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11580, do: [{ op: "restoreUse", moveId: 11580, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1015800036,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "打動心弦女演員之月亮之力：威力+25",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 25
-      },
-      {
-        "cell": 1015800037,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015800038,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "特攻下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1015800043, -1, -2, 4, 48, { moveLevel: 2, name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1015800044, -3, -1, 8, 96, {
+        moveLevel: 3, name: "耀眼給你看！：招式後速度提升１", kind: "passive", moveId: 11580,
+        effect: {
+          id: 18046201,
+          triggers: [{ on: "afterTrainer", moveId: 11580, do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1015800039,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
+        encoded: true, desc: "招式成功時，會提高自己的速度１階段。"
+      }),
+      tile(1015800045, -2, -2, 5, 60, { moveLevel: 3, name: "打動心弦女演員之月亮之力：威力+25", kind: "power", moveId: 61500, value: 25 }),
+      tile(1015800046, 0, -3, 5, 60, { moveLevel: 3, name: "打動心弦女演員之月亮之力：威力+25", kind: "power", moveId: 61500, value: 25 }),
+      tile(1015800047, 0, 3, 5, 60, { moveLevel: 3, name: "打動心弦女演員之月亮之力：威力+25", kind: "power", moveId: 61500, value: 25 }),
+      tile(1015800048, 0, -2, 8, 96, {
+        moveLevel: 2, name: "下降機率提升１", kind: "passive",
+        effect: {
+          id: 22010301, statDropChanceMultiplier: 2,
+          notes: "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：月亮之力的特攻−1 30% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1015800040,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1015800041,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "速度+10",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1015800042,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "耀眼給你看！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 11580,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11580,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11580,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1015800049, 0, -4, 10, 120, {
+        moveLevel: 4, name: "攻擊時特攻下降９", kind: "passive",
+        effect: {
+          id: 18105909,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1015800043,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "月亮之力：威力+3",
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1015800044,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "耀眼給你看！：招式後速度提升１",
-        "kind": "passive",
-        "moveId": 11580,
-        "effect": {
-          "id": 18046201,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11580,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
+      }),
+      tile(1015800050, -1, -3, 10, 120, {
+        moveLevel: 5, name: "耀眼給你看！：招式後計數加速９", kind: "passive", moveId: 11580,
+        effect: {
+          id: 15010609, triggers: [{ on: "afterTrainer", moveId: 11580, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1015800045,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "打動心弦女演員之月亮之力：威力+25",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 25
-      },
-      {
-        "cell": 1015800046,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "打動心弦女演員之月亮之力：威力+25",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 25
-      },
-      {
-        "cell": 1015800047,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "打動心弦女演員之月亮之力：威力+25",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 25
-      },
-      {
-        "cell": 1015800048,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "下降機率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 22010301,
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：月亮之力的特攻−1 30% → 60%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1015800051, 0, 2, 7, 84, {
+        moveLevel: 2, name: "上場時速度提升１", kind: "passive",
+        effect: { id: 18041801, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的速度１階段。"
+      }),
+      tile(1015800052, 0, 4, 10, 120, {
+        moveLevel: 4, name: "命中時招式計量槽增加９", kind: "passive",
+        effect: {
+          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }],
+          notes: "這組寶可夢招式都沒有連續攻擊，每次行動只加 1 條。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1015800049,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "name": "攻擊時特攻下降９",
-        "kind": "passive",
-        "effect": {
-          "id": 18105909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1015800050,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "name": "耀眼給你看！：招式後計數加速９",
-        "kind": "passive",
-        "moveId": 11580,
-        "effect": {
-          "id": 15010609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11580,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1015800051,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "上場時速度提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18041801,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1015800052,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "name": "命中時招式計量槽增加９",
-        "kind": "passive",
-        "effect": {
-          "id": 12021909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這組寶可夢招式都沒有連續攻擊，每次行動只加 1 條。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015800053,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "name": "首次拍組招式後ＨＰ中回復Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 11012701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1800102732,
-        "x": -4,
-        "y": 2,
-        "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "name": "打動心弦女演員之月亮之力：威力+30",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 30
-      },
-      {
-        "cell": 1800102733,
-        "x": -4,
-        "y": 1,
-        "z": 3,
-        "energy": 0,
-        "orbs": 5,
-        "name": "打動心弦女演員之月亮之力：威力+30",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 30
-      },
-      {
-        "cell": 1800102734,
-        "x": -4,
-        "y": 0,
-        "z": 4,
-        "energy": 0,
-        "orbs": 5,
-        "name": "打動心弦女演員之月亮之力：威力+30",
-        "kind": "power",
-        "moveId": 61500,
-        "value": 30
-      }
+        encoded: true,
+        desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015800053, 1, 3, 10, 120, {
+        moveLevel: 5, name: "首次拍組招式後ＨＰ中回復Ｇ１", kind: "passive",
+        effect: { id: 11012701, triggers: [{ on: "afterSync", first: true, do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
+      }),
+      tile(1800102732, -4, 2, 0, 5, { name: "打動心弦女演員之月亮之力：威力+30", kind: "power", moveId: 61500, value: 30 }),
+      tile(1800102733, -4, 3, 0, 5, { name: "打動心弦女演員之月亮之力：威力+30", kind: "power", moveId: 61500, value: 30 }),
+      tile(1800102734, -4, 4, 0, 5, { name: "打動心弦女演員之月亮之力：威力+30", kind: "power", moveId: 61500, value: 30 })
     ],
     "luckyExclusive": [
       {

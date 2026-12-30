@@ -1,5 +1,6 @@
 /* 小優（競技服）＆閃焰王牌 — 來源：brybry 2.75 遊戲資料表（trainerId 10243810000，初登場 v2.35.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10243810000",
     "releaseDate": "2023-08-02",
@@ -515,978 +516,159 @@
       "notes": "PassiveSkillChild：16015405 攻擊提升時拍組極巨化招式威力提升５（等級 × 10% = +50%）、19050201 超極巨破陣火球後變成晴天。19050401 極巨飛衝後變成藍天領域、19050301 極巨拳鬥後變成拳頭領域：各用 afterMax 加 moveId。"
     },
     "grid": [
-      {
-        "cell": 1024381000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024381001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024381002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024381003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024381004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024381005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024381006,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "效果絕佳時威力提升１",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": "superEffective"
-            }
-          ]
+      tile(1024381000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024381001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024381002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024381003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024381004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024381005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024381006, 0, -2, 5, 60, {
+        moveLevel: 2, kind: "passive", name: "效果絕佳時威力提升１",
+        effect: { power: [{ scope: "move", value: 0.1, cond: "superEffective" }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1024381007, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "拍組招式瞄準要害１", effect: { critStage: [{ scope: "sync", n: 1 }] },
+        encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1024381008, 0, -5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "攻擊時防禦下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
+      }),
+      tile(1024381009, 0, 2, 5, 60, {
+        moveLevel: 2, kind: "passive", name: "上場時命中率提升１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "acc", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的命中率１階段。"
+      }),
+      tile(1024381010, -1, 4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "攻擊時速度提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1024381011, 1, 3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "無傷時寶可夢招式及拍組招式傷害↓５", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿時，會減輕受到招式或拍組招式攻擊時的傷害。"
+      }),
+      tile(1024381012, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024381013, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024381014, 1, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 780, value: 3, name: "火焰球：威力+3" }),
+      tile(1024381015, 3, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 780, value: 3, name: "火焰球：威力+3" }),
+      tile(1024381016, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 780, value: 3, name: "火焰球：威力+3" }),
+      tile(1024381017, 1, -4, 7, 84, {
+        moveLevel: 2, moveId: 780, kind: "passive", name: "火焰球：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 780, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024381018, 3, -5, 3, 36, { moveLevel: 1, kind: "accuracy", moveId: 780, value: 5, name: "火焰球：命中率+5" }),
+      tile(1024381019, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 780, kind: "passive", name: "火焰球：異常機率提升２",
+        effect: {
+          statusChanceMultiplier: 3, statusFamily: "abnormal",
+          notes: "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍（火焰球的灼傷 10% 變 30%）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1024381007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "拍組招式瞄準要害１",
-        "effect": {
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1024381020, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1024381021, 3, -6, 5, 60, {
+        moveLevel: 2, kind: "passive", name: "對手灼傷時威力提升１",
+        effect: { power: [{ scope: "move", value: 0.1, cond: { k: "targetStatusKind", kind: "burn" } }] },
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1024381022, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式後下次效果絕佳威力↑",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1024381023, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024381024, -3, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 340, value: 3, name: "彈跳：威力+3" }),
+      tile(1024381025, -2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 340, value: 3, name: "彈跳：威力+3" }),
+      tile(1024381026, -3, 3, 5, 60, { moveLevel: 2, kind: "accuracy", moveId: 340, value: 10, name: "彈跳：命中率+10" }),
+      tile(1024381027, -1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 340, value: 3, name: "彈跳：威力+3" }),
+      tile(1024381028, -2, 3, 5, 60, {
+        moveLevel: 2, moveId: 340, kind: "passive", name: "彈跳：效果絕佳時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: "superEffective", moveId: 340 }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1024381029, -3, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "對手失敗時閃避率提升９",
+        effect: { triggers: [{ on: "foeMiss", do: [{ op: "stat", who: "self", stat: "eva", n: 1 }] }] }, encoded: true,
+        desc: "當對手使出以自己為對象的攻擊招式失敗時，會提高自己的閃避率１階段。"
+      }),
+      tile(1024381030, -1, 3, 7, 84, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後快攻次數回復３",
+        effect: {
+          id: 16020203, triggers: [{ on: "afterSync", do: [{ op: "restoreUse", moveId: 340, n: 3 }] }],
+          notes: "「有快攻效果的招式」只有彈跳（340，Move 表 tags 含快攻 bit 4），回復 3 次。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1024381008,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "攻擊時防禦下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "使出拍組招式後，會幫自己有快攻效果的招式的使用次數回復３次。"
+      }),
+      tile(1024381031, -2, 4, 7, 84, { moveLevel: 3, kind: "power", moveId: 98900, value: 50, name: "用華麗招式進攻之飛行衝擊：威力+50" }),
+      tile(1024381032, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024381033, 3, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 136, value: 3, name: "飛膝踢：威力+3" }),
+      tile(1024381034, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 136, value: 3, name: "飛膝踢：威力+3" }),
+      tile(1024381035, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 136, value: 3, name: "飛膝踢：威力+3" }),
+      tile(1024381036, 3, 0, 7, 84, {
+        moveLevel: 2, moveId: 136, kind: "passive", name: "飛膝踢：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 136, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024381037, 2, 1, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1024381038, 1, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後下次傷害防禦", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1024381039, 3, 1, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "危機時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: "pinch" }] }, encoded: true, desc: "在陷入危機時，會提高招式的威力。"
+      }),
+      tile(1024381040, 2, 2, 7, 84, { moveLevel: 3, kind: "power", moveId: 99000, value: 50, name: "奪下勝利之格鬥衝擊：威力+50" }),
+      tile(1024381041, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024381042, -2, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "速度下降無效", effect: { statImmune: ["spe"] }, encoded: true, desc: "速度不會降低。" }),
+      tile(1024381043, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024381044, -3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024381045, -2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024381046, -3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1024381047, -1, -3, 7, 84, {
+        moveLevel: 2, moveId: 12437, kind: "passive", name: "比賽開始！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12437, do: [{ op: "restoreUse", moveId: 12437, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024381048, -2, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "拍組極巨化招式後附帶回復", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "使出拍組極巨化招式後，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1024381049, -3, -3, 7, 84, {
+        moveLevel: 2, moveId: 12437, kind: "passive", name: "比賽開始！：招式後命中率提升１",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 12437, do: [{ op: "stat", who: "self", stat: "acc", n: 1, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1024381009,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "上場時命中率提升１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的命中率１階段。"
-      },
-      {
-        "cell": 1024381010,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "攻擊時速度提升Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1024381011,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "無傷時寶可夢招式及拍組招式傷害↓５",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿時，會減輕受到招式或拍組招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1024381012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024381013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024381014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 780,
-        "value": 3,
-        "name": "火焰球：威力+3"
-      },
-      {
-        "cell": 1024381015,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 780,
-        "value": 3,
-        "name": "火焰球：威力+3"
-      },
-      {
-        "cell": 1024381016,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 780,
-        "value": 3,
-        "name": "火焰球：威力+3"
-      },
-      {
-        "cell": 1024381017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "moveId": 780,
-        "kind": "passive",
-        "name": "火焰球：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 780,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024381018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 780,
-        "value": 5,
-        "name": "火焰球：命中率+5"
-      },
-      {
-        "cell": 1024381019,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 780,
-        "kind": "passive",
-        "name": "火焰球：異常機率提升２",
-        "effect": {
-          "statusChanceMultiplier": 3,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍（火焰球的灼傷 10% 變 30%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1024381020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1024381021,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手灼傷時威力提升１",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1024381022,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式後下次效果絕佳威力↑",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1024381023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024381024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 340,
-        "value": 3,
-        "name": "彈跳：威力+3"
-      },
-      {
-        "cell": 1024381025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 340,
-        "value": 3,
-        "name": "彈跳：威力+3"
-      },
-      {
-        "cell": 1024381026,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 340,
-        "value": 10,
-        "name": "彈跳：命中率+10"
-      },
-      {
-        "cell": 1024381027,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 340,
-        "value": 3,
-        "name": "彈跳：威力+3"
-      },
-      {
-        "cell": 1024381028,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 340,
-        "kind": "passive",
-        "name": "彈跳：效果絕佳時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "superEffective",
-              "moveId": 340
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1024381029,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手失敗時閃避率提升９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1024381030,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後快攻次數回復３",
-        "effect": {
-          "id": 16020203,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 340,
-                  "n": 3
-                }
-              ]
-            }
-          ],
-          "notes": "「有快攻效果的招式」只有彈跳（340，Move 表 tags 含快攻 bit 4），回復 3 次。"
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己有快攻效果的招式的使用次數回復３次。"
-      },
-      {
-        "cell": 1024381031,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98900,
-        "value": 50,
-        "name": "用華麗招式進攻之飛行衝擊：威力+50"
-      },
-      {
-        "cell": 1024381032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024381033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 136,
-        "value": 3,
-        "name": "飛膝踢：威力+3"
-      },
-      {
-        "cell": 1024381034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 136,
-        "value": 3,
-        "name": "飛膝踢：威力+3"
-      },
-      {
-        "cell": 1024381035,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 136,
-        "value": 3,
-        "name": "飛膝踢：威力+3"
-      },
-      {
-        "cell": 1024381036,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 136,
-        "kind": "passive",
-        "name": "飛膝踢：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 136,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024381037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1024381038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後下次傷害防禦",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1024381039,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "危機時威力提升３",
-        "effect": {
-          "power": [{ "scope": "move", "value": 0.3, "cond": "pinch" }]
-        },
-        "encoded": true,
-        "desc": "在陷入危機時，會提高招式的威力。"
-      },
-      {
-        "cell": 1024381040,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 99000,
-        "value": 50,
-        "name": "奪下勝利之格鬥衝擊：威力+50"
-      },
-      {
-        "cell": 1024381041,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024381042,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "速度下降無效",
-        "effect": {
-          "statImmune": [
-            "spe"
-          ]
-        },
-        "encoded": true,
-        "desc": "速度不會降低。"
-      },
-      {
-        "cell": 1024381043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024381044,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024381045,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024381046,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1024381047,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 12437,
-        "kind": "passive",
-        "name": "比賽開始！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12437,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12437,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024381048,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "拍組極巨化招式後附帶回復",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出拍組極巨化招式後，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1024381049,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 12437,
-        "kind": "passive",
-        "name": "比賽開始！：招式後命中率提升１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12437,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的命中率１階段。"
-      },
-      {
-        "cell": 1024381050,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式後攻擊提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1024381051,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手失敗時賦予物理增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1024381052,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98800,
-        "value": 50,
-        "name": "立志成為隊上王牌之火之衝擊：威力+50"
-      },
-      {
-        "cell": 1024381053,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式效果絕佳時威力提升５",
-        "effect": {
-          "power": [{ "scope": "max", "value": 0.5, "cond": "superEffective" }]
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該拍組極巨化招式的威力。"
-      }
+        encoded: true, desc: "招式成功時，會提高自己的命中率１階段。"
+      }),
+      tile(1024381050, -1, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式後攻擊提升２",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "stat", who: "self", stat: "atk", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "使出拍組極巨化招式後，會提高自己的攻擊２階段。"
+      }),
+      tile(1024381051, -2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手失敗時賦予物理增強(２)９",
+        effect: { triggers: [{ on: "foeMiss", do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] }] },
+        encoded: true,
+        desc: "當對手使出以自己為對象的攻擊招式失敗時會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1024381052, 0, -3, 7, 84, { moveLevel: 3, kind: "power", moveId: 98800, value: 50, name: "立志成為隊上王牌之火之衝擊：威力+50" }),
+      tile(1024381053, 0, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式效果絕佳時威力提升５",
+        effect: { power: [{ scope: "max", value: 0.5, cond: "superEffective" }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該拍組極巨化招式的威力。"
+      })
     ],
     "luckyExclusive": [
       {

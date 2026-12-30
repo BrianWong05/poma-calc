@@ -1,5 +1,6 @@
 /* 卡露妮（鎧甲）＆凱路迪歐（覺悟的樣子） — 來源：brybry 遊戲資料表（trainerId 10158400000，2026-12-14 取得，首次推出 2021-10-29）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10158400000",
     "releaseDate": "2021-10-29",
@@ -244,741 +245,156 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1015840000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015840001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1015840002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015840003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1015840004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015840005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015840006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1015840007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015840008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015840009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "神秘之劍：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 548,
-        "value": 2
-      },
-      {
-        "cell": 1015840010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "神秘之劍：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 548,
-        "value": 2
-      },
-      {
-        "cell": 1015840011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "神秘之劍：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 548,
-        "value": 2
-      },
-      {
-        "cell": 1015840012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "特防下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020401,
-          "statImmune": [
-            "spd"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1015840000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015840001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1015840002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015840003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1015840004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015840005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015840006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1015840007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015840008, 1, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015840009, 3, -4, 3, 36, { name: "神秘之劍：威力+2", kind: "power", moveId: 548, value: 2 }),
+      tile(1015840010, 2, -4, 3, 36, { name: "神秘之劍：威力+2", kind: "power", moveId: 548, value: 2 }),
+      tile(1015840011, 1, -4, 3, 36, { name: "神秘之劍：威力+2", moveLevel: 2, kind: "power", moveId: 548, value: 2 }),
+      tile(1015840012, 3, -5, 5, 60, {
+        name: "特防下降無效", kind: "passive", effect: { id: 18020401, statImmune: ["spd"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "特防不會降低。"
+      }),
+      tile(1015840013, 2, -5, 7, 84, {
+        name: "神秘之劍：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 548,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 548, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1015840013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "神秘之劍：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 548,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 548,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015840014, 1, -5, 10, 120, {
+        name: "依防禦升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13012401, power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015840014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "依防禦升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13012401,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "自己的防禦提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1015840015, 3, -6, 4, 48, { name: "速度+10", moveLevel: 2, kind: "stat", stat: "spe", value: 10 }),
+      tile(1015840016, 2, -6, 10, 120, {
+        name: "依速度升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010501, power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "自己的防禦提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1015840015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1015840016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "依速度升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "自己的速度提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1015840017, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015840018, -3, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015840019, -2, 2, 7, 84, {
+        name: "波導彈：招式後招式計量槽增加2", kind: "passive", moveId: 396,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 396, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1015840017,
-        "x": -2, "y": 1, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015840018,
-        "x": -3, "y": 1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015840019,
-        "x": -2, "y": 0, "z": 2,
-        "name": "波導彈：招式後招式計量槽增加2",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 396,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 396,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015840020, -3, 3, 3, 36, { name: "波導彈：威力+4", moveLevel: 2, kind: "power", moveId: 396, value: 4 }),
+      tile(1015840021, -1, 2, 3, 36, { name: "波導彈：威力+4", kind: "power", moveId: 396, value: 4 }),
+      tile(1015840022, -2, 3, 3, 36, { name: "波導彈：威力+4", moveLevel: 2, kind: "power", moveId: 396, value: 4 }),
+      tile(1015840023, -3, 4, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1015840024, -1, 3, 10, 120, {
+        name: "依特防升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16013901, power: [{ scope: "sync", stat: "spd", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16013901），特防 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015840020,
-        "x": -3, "y": 0, "z": 3,
-        "name": "波導彈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 396,
-        "value": 4
-      },
-      {
-        "cell": 1015840021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "波導彈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 396,
-        "value": 4
-      },
-      {
-        "cell": 1015840022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "波導彈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 396,
-        "value": 4
-      },
-      {
-        "cell": 1015840023,
-        "x": -3, "y": -1, "z": 4,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1015840024,
-        "x": -1, "y": -2, "z": 3,
-        "name": "依特防升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16013901,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spd",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16013901），特防 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "自己的特防提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1015840025, -2, 4, 7, 84, {
+        name: "波導彈：招式後招式計量槽增加2", moveLevel: 3, kind: "passive", moveId: 396,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 396, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "自己的特防提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1015840025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "波導彈：招式後招式計量槽增加2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 396,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 396,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015840026, 2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015840027, 3, -1, 3, 36, { name: "神秘之劍：威力+2", kind: "power", moveId: 548, value: 2 }),
+      tile(1015840028, 2, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015840029, 1, 1, 3, 36, { name: "神秘之劍：威力+2", kind: "power", moveId: 548, value: 2 }),
+      tile(1015840030, 3, 0, 3, 36, { name: "神秘之劍：威力+2", moveLevel: 2, kind: "power", moveId: 548, value: 2 }),
+      tile(1015840031, 2, 1, 7, 84, {
+        name: "招式計量槽填充：招式後招式次數回復1", moveLevel: 2, kind: "passive", moveId: 19100,
+        effect: {
+          id: 13060201,
+          triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "restoreUse", moveId: 19100, n: 1, chance: 0.2 }] }],
+          notes: "20% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015840026,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015840027,
-        "x": 3, "y": -2, "z": -1,
-        "name": "神秘之劍：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 548,
-        "value": 2
-      },
-      {
-        "cell": 1015840028,
-        "x": 2, "y": -2, "z": 0,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015840029,
-        "x": 1, "y": -2, "z": 1,
-        "name": "神秘之劍：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 548,
-        "value": 2
-      },
-      {
-        "cell": 1015840030,
-        "x": 3, "y": -3, "z": 0,
-        "name": "神秘之劍：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 548,
-        "value": 2
-      },
-      {
-        "cell": 1015840031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "招式計量槽填充：招式後招式次數回復1",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": 13060201,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19100,
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1015840032, 1, 2, 7, 84, {
+        name: "招式計量槽填充：招式後招式次數回復2", moveLevel: 3, kind: "passive", moveId: 19100,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "restoreUse", moveId: 19100, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1015840032,
-        "x": 1, "y": -3, "z": 2,
-        "name": "招式計量槽填充：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19100,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1015840033, 3, 1, 8, 96, {
+        name: "招式計量槽填充：招式後招式計量槽增加9", moveLevel: 2, kind: "passive", moveId: 19100,
+        effect: {
+          id: 12020109,
+          triggers: [{ on: "afterTrainer", requireHit: true, moveId: 19100, do: [{ op: "gauge", n: 1 }] }],
+          notes: "訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1015840033,
-        "x": 3, "y": -4, "z": 1,
-        "name": "招式計量槽填充：招式後招式計量槽增加9",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015840034, 2, 2, 7, 84, {
+        name: "上場時特攻提升１", moveLevel: 3, kind: "passive",
+        effect: { id: 18045101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻１階段。"
+      }),
+      tile(1015840035, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015840036, -2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015840037, -1, -2, 3, 36, { name: "波導彈：威力+4", kind: "power", moveId: 396, value: 4 }),
+      tile(1015840038, -3, -1, 3, 36, { name: "波導彈：威力+4", kind: "power", moveId: 396, value: 4 }),
+      tile(1015840039, -2, -2, 3, 36, { name: "波導彈：威力+4", kind: "power", moveId: 396, value: 4 }),
+      tile(1015840040, -3, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015840041, -1, -3, 5, 60, {
+        name: "防禦下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020201, statImmune: ["def"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "防禦不會降低。"
+      }),
+      tile(1015840042, -2, -3, 7, 84, {
+        name: "高潔之魂！：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 11584,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11584, do: [{ op: "restoreUse", moveId: 11584, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015840034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "上場時特攻提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1015840043, -3, -3, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1015840044, -1, -4, 10, 120, {
+        name: "波導彈：攻擊時賦予畏縮２", moveLevel: 3, kind: "passive", moveId: 396,
+        effect: {
+          id: 17041302,
+          triggers: [{ on: "afterAttackHit", moveId: 396, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻１階段。"
-      },
-      {
-        "cell": 1015840035,
-        "x": -1, "y": 2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015840036,
-        "x": -2, "y": 3, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015840037,
-        "x": -1, "y": 3, "z": -2,
-        "name": "波導彈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 396,
-        "value": 4
-      },
-      {
-        "cell": 1015840038,
-        "x": -3, "y": 4, "z": -1,
-        "name": "波導彈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 396,
-        "value": 4
-      },
-      {
-        "cell": 1015840039,
-        "x": -2, "y": 4, "z": -2,
-        "name": "波導彈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 396,
-        "value": 4
-      },
-      {
-        "cell": 1015840040,
-        "x": -3, "y": 5, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015840041,
-        "x": -1, "y": 4, "z": -3,
-        "name": "防禦下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020201,
-          "statImmune": [
-            "def"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1015840045, -2, -4, 8, 96, {
+        name: "高潔之魂！：招式後特攻提升1", moveLevel: 3, kind: "passive", moveId: 11584,
+        effect: {
+          id: 18044001,
+          triggers: [{ on: "afterTrainer", moveId: 11584, do: [{ op: "stat", who: "self", stat: "spa", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1015840042,
-        "x": -2, "y": 5, "z": -3,
-        "name": "高潔之魂！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11584,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11584,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11584,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1015840043,
-        "x": -3, "y": 6, "z": -3,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1015840044,
-        "x": -1, "y": 5, "z": -4,
-        "name": "波導彈：攻擊時賦予畏縮２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 396,
-        "effect": {
-          "id": 17041302,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 396,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1015840045,
-        "x": -2, "y": 6, "z": -4,
-        "name": "高潔之魂！：招式後特攻提升1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11584,
-        "effect": {
-          "id": 18044001,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11584,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的特攻１階段。"
-      },
-      {
-        "cell": 1015840046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "抓住未來與榮耀之格鬥光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 85100,
-        "value": 25
-      },
-      {
-        "cell": 1015840047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "抓住未來與榮耀之格鬥光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 85100,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，會提高自己的特攻１階段。"
+      }),
+      tile(1015840046, 0, -3, 5, 60, { name: "抓住未來與榮耀之格鬥光線：威力+25", moveLevel: 3, kind: "power", moveId: 85100, value: 25 }),
+      tile(1015840047, 0, 3, 5, 60, { name: "抓住未來與榮耀之格鬥光線：威力+25", moveLevel: 3, kind: "power", moveId: 85100, value: 25 })
     ],
     "luckyExclusive": [
       {

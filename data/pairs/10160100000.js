@@ -1,5 +1,6 @@
 /* 美極套裝水蓮＆卡璞・蝶蝶 — 來源：brybry 遊戲資料表（trainerId 10160100000，2026-12-14 取得，首次推出 2023-05-14）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10160100000",
     "releaseDate": "2023-05-14",
@@ -333,889 +334,215 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、16018905 精神場地時拍組招式威力↑５（等級 5 → +50%，官方效果資料 16018905）、21010601 精神場地時擊中要害無效。"
     },
     "grid": [
-      {
-        "cell": 1016010000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1016010001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1016010002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1016010003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1016010004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1016010005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016010006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "精神場地時威力提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13016101,
-          "power": [
+      tile(1016010000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1016010001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1016010002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1016010003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1016010004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1016010005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016010006, 0, -2, 7, 84, {
+        name: "精神場地時威力提升１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13016101, power: [{ scope: "move", value: 0.1, cond: { k: "terrain", type: "psychic" } }],
+          notes: "等級 1 → +10%（官方效果資料 13016101）。"
+        },
+        encoded: true, desc: "當場地為精神場地時，會提高招式的威力。"
+      }),
+      tile(1016010007, 0, -4, 10, 120, {
+        name: "首次拍組招式後計數加速１", moveLevel: 4, kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1016010008, -1, -3, 10, 120, {
+        name: "依特攻升幅拍組招式↑", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 16014401, power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1016010009, 0, 2, 7, 84, {
+        name: "效果絕佳時威力提升１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13010401, power: [{ scope: "move", value: 0.1, cond: "superEffective" }],
+          notes: "等級 1 → +10%（官方效果資料 13010401）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1016010010, 0, 4, 10, 120, {
+        name: "精神場地：招式後場地招式計量槽加速９", moveLevel: 4, kind: "passive", moveId: 640,
+        effect: {
+          id: 19023709,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 640, do: [{ op: "gaugeAccelField" }] }],
+          notes: "精神場地是寶可夢招式，用 afterMove 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1016010011, 1, 3, 10, 120, {
+        name: "全種類下降無效", moveLevel: 5, kind: "passive",
+        effect: { id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1016010012, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1016010013, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1016010014, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1016010015, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016010016, 2, -4, 3, 36, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1016010017, 3, -5, 3, 36, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1016010018, 1, -4, 3, 36, { name: "月亮之力：威力+3", moveLevel: 2, kind: "power", moveId: 585, value: 3 }),
+      tile(1016010019, 2, -5, 7, 84, {
+        name: "月亮之力：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 585,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 585, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1016010020, 3, -6, 7, 84, {
+        name: "電氣場地時威力提升５", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13013705, power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "electric" } }],
+          notes: "電氣場地時才有效（這組自己設定的是精神場地）；等級 5 → +50%（官方效果資料 13013705）。"
+        },
+        encoded: true, desc: "當場地為電氣場地時，會提高招式的威力。"
+      }),
+      tile(1016010021, 1, -5, 8, 96, {
+        name: "拍組招式擊中要害化", moveLevel: 3, kind: "passive",
+        effect: { id: 16015101, alwaysCritScope: "sync", notes: "「除了特定情況之外」指對手的要害無效效果，引擎沒有，照一律擊中要害編碼。" },
+        encoded: true, desc: "除了特定情況之外，拍組招式必定會擊中要害。"
+      }),
+      tile(1016010022, 2, -6, 8, 96, {
+        name: "月亮之力：下降機率提升２", moveLevel: 3, kind: "passive", moveId: 585,
+        effect: {
+          id: 22010302, statDropChanceMultiplier: 3,
+          notes: "下降機率提升２：依官方效果資料 22010302，成功率變成 3 倍。只提高月亮之力本身的追加效果：月亮之力的特攻−1 30% → 90%。依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1016010023, -1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1016010024, -2, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1016010025, -3, 4, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1016010026, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016010027, -2, 4, 3, 36, { name: "新精神利刃：威力+2", kind: "power", moveId: 6018, value: 2 }),
+      tile(1016010028, -3, 5, 7, 84, {
+        name: "精神場地：招式後招式計量槽增加３", kind: "passive", moveId: 640,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 640, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1016010029, -1, 4, 3, 36, { name: "新精神利刃：威力+2", moveLevel: 2, kind: "power", moveId: 6018, value: 2 }),
+      tile(1016010030, -2, 5, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1016010031, -3, 6, 7, 84, {
+        name: "精神場地：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 640,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 640, do: [{ op: "restoreUse", moveId: 640, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1016010032, -1, 5, 10, 120, {
+        name: "精神場地時攻擊時賦予物理增強(１)４", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17064404,
+          triggers: [
             {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "terrain",
-                "type": "psychic"
-              }
+              on: "afterAttackHit", if: { k: "terrain", type: "psychic" },
+              do: [{ op: "upNext", who: "self", cat: "phys", n: 1, chance: 0.5 }]
             }
           ],
-          "notes": "等級 1 → +10%（官方效果資料 13016101）。"
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當場地為精神場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1016010007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次拍組招式後計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "當場地為精神場地且使出招式攻擊成功時，有５０％的機率會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1016010033, -2, 6, 10, 120, {
+        name: "精神場地時使出招式時招式計量槽增加９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 12022209,
+          triggers: [{ on: "afterMoveOrTrainer", if: { k: "terrain", type: "psychic" }, do: [{ op: "gauge", n: 1 }] }],
+          notes: "「使出招式時」沒有指名是誰的招式，寶可夢招式、訓練家招式和道具都算（afterMoveOrTrainer）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1016010008,
-        "x": -1, "y": 4, "z": -3,
-        "name": "依特攻升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 16014401,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "當場地為精神場地且使出招式時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1016010034, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016010035, 3, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1016010036, 2, 0, 3, 36, { name: "新精神利刃：威力+2", kind: "power", moveId: 6018, value: 2 }),
+      tile(1016010037, 1, 1, 3, 36, { name: "新精神利刃：威力+2", kind: "power", moveId: 6018, value: 2 }),
+      tile(1016010038, 3, 0, 3, 36, { name: "新精神利刃：威力+2", moveLevel: 2, kind: "power", moveId: 6018, value: 2 }),
+      tile(1016010039, 2, 1, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1016010040, 1, 2, 9, 108, {
+        name: "精神場地時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010702, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "psychic" } }],
+          notes: "精神場地時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010702 也是 +50%）。"
         },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1016010009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "效果絕佳時威力提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13010401,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 1 → +10%（官方效果資料 13010401）。"
+        encoded: true, desc: "當場地為精神場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1016010041, 3, 1, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1016010010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "精神場地：招式後場地招式計量槽加速９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 640,
-        "effect": {
-          "id": 19023709,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 640,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "精神場地是寶可夢招式，用 afterMove 加 moveId。"
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1016010042, 2, 2, 12, 144, {
+        name: "拍組招式後變成精神場地", moveLevel: 3, kind: "passive",
+        effect: { id: 19024901, triggers: [{ on: "afterSync", do: [{ op: "terrain", type: "psychic", ex: false }] }] },
+        encoded: true, desc: "使出拍組招式後，會將場地變成精神場地。"
+      }),
+      tile(1016010043, -2, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1016010044, -3, 1, 5, 60, {
+        name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "特攻不會降低。"
+      }),
+      tile(1016010045, -2, 0, 3, 36, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1016010046, -1, -1, 3, 36, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1016010047, -3, 0, 7, 84, {
+        name: "拋竿時機！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11601,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11601, do: [{ op: "restoreUse", moveId: 11601, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1016010011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1016010048, -2, -1, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1016010049, -1, -2, 8, 96, {
+        name: "精神場地時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17042901, notes: "精神場地時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當場地為精神場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1016010050, -3, -1, 10, 120, {
+        name: "拋竿時機！：招式後計數加速９", moveLevel: 3, kind: "passive", moveId: 11601,
+        effect: {
+          id: 15010609, triggers: [{ on: "afterTrainer", moveId: 11601, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1016010012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1016010013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1016010014,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1016010015,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016010016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1016010017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1016010018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1016010019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "月亮之力：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 585,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 585,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1016010051, -2, -2, 10, 120, {
+        name: "依特攻升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13014901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1016010020,
-        "x": 3, "y": 3, "z": -6,
-        "name": "電氣場地時威力提升５",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13013705,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              }
-            }
-          ],
-          "notes": "電氣場地時才有效（這組自己設定的是精神場地）；等級 5 → +50%（官方效果資料 13013705）。"
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1016010021,
-        "x": 1, "y": 4, "z": -5,
-        "name": "拍組招式擊中要害化",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16015101,
-          "alwaysCritScope": "sync",
-          "notes": "「除了特定情況之外」指對手的要害無效效果，引擎沒有，照一律擊中要害編碼。"
-        },
-        "encoded": true,
-        "desc": "除了特定情況之外，拍組招式必定會擊中要害。"
-      },
-      {
-        "cell": 1016010022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "月亮之力：下降機率提升２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 585,
-        "effect": {
-          "id": 22010302,
-          "statDropChanceMultiplier": 3,
-          "notes": "下降機率提升２：依官方效果資料 22010302，成功率變成 3 倍。只提高月亮之力本身的追加效果：月亮之力的特攻−1 30% → 90%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1016010023,
-        "x": -1, "y": -1, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1016010024,
-        "x": -2, "y": -1, "z": 3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1016010025,
-        "x": -3, "y": -1, "z": 4,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1016010026,
-        "x": -1, "y": -2, "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016010027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "新精神利刃：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6018,
-        "value": 2
-      },
-      {
-        "cell": 1016010028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "精神場地：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 640,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 640,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1016010029,
-        "x": -1, "y": -3, "z": 4,
-        "name": "新精神利刃：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6018,
-        "value": 2
-      },
-      {
-        "cell": 1016010030,
-        "x": -2, "y": -3, "z": 5,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1016010031,
-        "x": -3, "y": -3, "z": 6,
-        "name": "精神場地：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 640,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 640,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 640,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1016010032,
-        "x": -1, "y": -4, "z": 5,
-        "name": "精神場地時攻擊時賦予物理增強(１)４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17064404,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "terrain",
-                "type": "psychic"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當場地為精神場地且使出招式攻擊成功時，有５０％的機率會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1016010033,
-        "x": -2, "y": -4, "z": 6,
-        "name": "精神場地時使出招式時招式計量槽增加９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12022209,
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "if": {
-                "k": "terrain",
-                "type": "psychic"
-              },
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「使出招式時」沒有指名是誰的招式，寶可夢招式、訓練家招式和道具都算（afterMoveOrTrainer）。"
-        },
-        "encoded": true,
-        "desc": "當場地為精神場地且使出招式時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1016010034,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016010035,
-        "x": 3, "y": -2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1016010036,
-        "x": 2, "y": -2, "z": 0,
-        "name": "新精神利刃：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6018,
-        "value": 2
-      },
-      {
-        "cell": 1016010037,
-        "x": 1, "y": -2, "z": 1,
-        "name": "新精神利刃：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6018,
-        "value": 2
-      },
-      {
-        "cell": 1016010038,
-        "x": 3, "y": -3, "z": 0,
-        "name": "新精神利刃：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6018,
-        "value": 2
-      },
-      {
-        "cell": 1016010039,
-        "x": 2, "y": -3, "z": 1,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1016010040,
-        "x": 1, "y": -3, "z": 2,
-        "name": "精神場地時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010702,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "psychic"
-              }
-            }
-          ],
-          "notes": "精神場地時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010702 也是 +50%）。"
-        },
-        "encoded": true,
-        "desc": "當場地為精神場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1016010041,
-        "x": 3, "y": -4, "z": 1,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1016010042,
-        "x": 2, "y": -4, "z": 2,
-        "name": "拍組招式後變成精神場地",
-        "energy": 12,
-        "orbs": 144,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19024901,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "terrain",
-                  "type": "psychic",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會將場地變成精神場地。"
-      },
-      {
-        "cell": 1016010043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1016010044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1016010045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1016010046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1016010047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "拋竿時機！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11601,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11601,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11601,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1016010048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1016010049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "精神場地時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17042901,
-          "notes": "精神場地時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當場地為精神場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1016010050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "拋竿時機！：招式後計數加速９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11601,
-        "effect": {
-          "id": 15010609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11601,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1016010051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "依特攻升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13014901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1016010052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "天真無邪地戲弄之至高精神破壞波：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 51101,
-        "value": 25
-      },
-      {
-        "cell": 1016010053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "天真無邪地戲弄之至高精神破壞波：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 51101,
-        "value": 25
-      }
+        encoded: true, desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1016010052, 0, -3, 5, 60, { name: "天真無邪地戲弄之至高精神破壞波：威力+25", moveLevel: 3, kind: "power", moveId: 51101, value: 25 }),
+      tile(1016010053, 0, 3, 5, 60, { name: "天真無邪地戲弄之至高精神破壞波：威力+25", moveLevel: 3, kind: "power", moveId: 51101, value: 25 })
     ],
     "luckyExclusive": [
       {

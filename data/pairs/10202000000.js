@@ -1,5 +1,6 @@
 /* 大麗＆樂天河童 — 來源：brybry 遊戲資料表（trainerId 10202000000，2026-12-14 取得，首次推出 2024-03-22）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10202000000",
     "releaseDate": "2024-03-22",
@@ -367,889 +368,214 @@
       "notes": "PassiveSkillChild：16019005 特攻↑時拍組極巨化招式威力↑５（等級 5 → 拍組極巨化招式威力 +50%，條件是自己的特攻階段大於 0；官方效果資料 16019005）、19021201 首次拍組招式後變成下雨、19053101 首次拍組招式後變成青草場地（說明文字的場地名稱 tag 在 MoveAndPassiveSkillDigit 是 40000323，對到 tag_name_with_prepositions 的「青草場地」）。"
     },
     "grid": [
-      {
-        "cell": 1020200000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1020200001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1020200002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1020200003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1020200004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1020200005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1020200006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "下雨時招式計量槽加速２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010102,
-          "gaugeAccel": [
+      tile(1020200000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1020200001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1020200002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1020200003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1020200004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1020200005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1020200006, 0, -2, 7, 84, {
+        name: "下雨時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010102, gaugeAccel: [{ n: 2, cond: "rain" }],
+          notes: "下雨時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010102 也是 +50%）。"
+        },
+        encoded: true, desc: "當天氣為下雨時，招式計量槽會累積得較快。"
+      }),
+      tile(1020200007, 0, -4, 10, 120, {
+        name: "拍組極巨化招式後計數加速２", moveLevel: 4, kind: "passive",
+        effect: { id: 15011702, triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -2 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1020200008, 0, -5, 10, 120, {
+        name: "攻擊時命中率下降９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18049109,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "acc", n: -1 }] }],
+          notes: "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的命中率１階段。"
+      }),
+      tile(1020200009, 0, 2, 7, 84, {
+        name: "青草場地時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12011602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }],
+          notes: "青草場地時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12011602 也是 +50%）。"
+        },
+        encoded: true, desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1020200010, -1, 4, 10, 120, {
+        name: "攻擊混亂中的對手時能力下降９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18100209,
+          triggers: [
             {
-              "n": 2,
-              "cond": "rain"
+              on: "afterAttackHit", hitTargetIf: { k: "targetConfused" },
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "下雨時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010102 也是 +50%）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當天氣為下雨時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1020200007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "拍組極巨化招式後計數加速２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 15011702,
-          "triggers": [
+        encoded: true,
+        desc: "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1020200011, 1, 3, 10, 120, {
+        name: "必中化", moveLevel: 5, kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1020200012, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1020200013, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1020200014, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1020200015, 3, -4, 3, 36, { name: "濁流：威力+3", kind: "power", moveId: 330, value: 3 }),
+      tile(1020200016, 2, -4, 3, 36, { name: "濁流：威力+3", kind: "power", moveId: 330, value: 3 }),
+      tile(1020200017, 1, -4, 3, 36, { name: "濁流：威力+3", moveLevel: 2, kind: "power", moveId: 330, value: 3 }),
+      tile(1020200018, 3, -5, 5, 60, { name: "濁流：命中率+10", kind: "accuracy", moveId: 330, value: 10 }),
+      tile(1020200019, 2, -5, 8, 96, {
+        name: "濁流：下降機率提升１", moveLevel: 2, kind: "passive", moveId: 330,
+        effect: {
+          id: 22010301, statDropChanceMultiplier: 2,
+          notes: "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高濁流本身的追加效果：濁流的命中率−1 30% → 60%。依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1020200020, 1, -5, 9, 108, {
+        name: "拍組極巨化招式後物理／特殊增強Ｇ１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17069901,
+          triggers: [
             {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
+              on: "afterMax",
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }, { op: "upNext", who: "allies", cat: "spec", n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1020200008,
-        "x": 0, "y": 5, "z": -5,
-        "name": "攻擊時命中率下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18049109,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "acc",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。"
+        encoded: true,
+        desc: "使出拍組極巨化招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1020200021, 3, -6, 7, 84, {
+        name: "順其自然就好啦♪：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 12020,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12020, do: [{ op: "restoreUse", moveId: 12020, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的命中率１階段。"
-      },
-      {
-        "cell": 1020200009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "青草場地時招式計量槽加速２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011602,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "青草場地時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12011602 也是 +50%）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1020200022, 2, -6, 10, 120, {
+        name: "上場時擊中要害率提升１", moveLevel: 3, kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1020200023, -2, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1020200024, -3, 2, 5, 60, {
+        name: "混亂無效", kind: "passive", effect: { id: 17010701, immune: ["confusion"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入混亂狀態。"
+      }),
+      tile(1020200025, -2, 2, 3, 36, { name: "飛葉快刀：威力+4", kind: "power", moveId: 75, value: 4 }),
+      tile(1020200026, -3, 3, 3, 36, { name: "飛葉快刀：威力+4", moveLevel: 2, kind: "power", moveId: 75, value: 4 }),
+      tile(1020200027, -1, 2, 3, 36, { name: "飛葉快刀：威力+4", kind: "power", moveId: 75, value: 4 }),
+      tile(1020200028, -2, 3, 3, 36, { name: "飛葉快刀：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 75, value: 5 }),
+      tile(1020200029, -3, 4, 9, 108, {
+        name: "搖晃舞：招式後招式計量槽增加９", moveLevel: 2, kind: "passive", moveId: 298,
+        effect: {
+          id: 12020109, triggers: [{ on: "afterMove", requireHit: true, moveId: 298, do: [{ op: "gauge", n: 1 }] }],
+          notes: "等級 9 的說明沒有寫機率，編成 100%；搖晃舞是變化招式，成功（沒有標示沒命中）即觸發。"
         },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1020200010,
-        "x": -1, "y": -3, "z": 4,
-        "name": "攻擊混亂中的對手時能力下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18100209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetConfused"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1020200030, -1, 3, 10, 120, {
+        name: "對手妨害狀態時拍組招式提升９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014509, power: [{ scope: "sync", value: 0.9, cond: "targetInterference" }],
+          notes: "等級 9 → +90%（官方效果資料 16014509）；條件「對手陷入畏縮、混亂或束縛」用引擎的 targetInterference。"
         },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1020200011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "必中化",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
+        encoded: true, desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1020200031, -2, 4, 8, 96, {
+        name: "飛葉快刀：對手混亂時威力提升９", moveLevel: 3, kind: "passive", moveId: 75,
+        effect: {
+          id: 13011809, power: [{ scope: "move", moveId: 75, value: 0.9, cond: "targetConfused" }],
+          notes: "等級 9 → +90%（官方效果資料 13011809）。"
         },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1020200012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1020200013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1020200014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1020200015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "濁流：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 330,
-        "value": 3
-      },
-      {
-        "cell": 1020200016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "濁流：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 330,
-        "value": 3
-      },
-      {
-        "cell": 1020200017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "濁流：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 330,
-        "value": 3
-      },
-      {
-        "cell": 1020200018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "濁流：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "accuracy",
-        "moveId": 330,
-        "value": 10
-      },
-      {
-        "cell": 1020200019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "濁流：下降機率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 330,
-        "effect": {
-          "id": 22010301,
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高濁流本身的追加效果：濁流的命中率−1 30% → 60%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "當對手陷入混亂狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1020200032, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1020200033, 3, -1, 3, 36, { name: "飛葉快刀：威力+4", kind: "power", moveId: 75, value: 4 }),
+      tile(1020200034, 2, 0, 7, 84, {
+        name: "飛葉快刀：招式後招式計量槽增加３", kind: "passive", moveId: 75,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 75, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1020200020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "拍組極巨化招式後物理／特殊增強Ｇ１",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17069901,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1020200035, 1, 1, 3, 36, { name: "飛葉快刀：威力+4", kind: "power", moveId: 75, value: 4 }),
+      tile(1020200036, 3, 0, 8, 96, {
+        name: "青草場地時威力提升５", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13018505, power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "grass" } }],
+          notes: "等級 5 → +50%（官方效果資料 13018505）。"
         },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1020200021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "順其自然就好啦♪：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12020,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12020,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12020,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        encoded: true, desc: "當場地為青草場地時，會提高招式的威力。"
+      }),
+      tile(1020200037, 2, 1, 8, 96, {
+        name: "青草場地時攻擊招式威力↓２", moveLevel: 2, kind: "passive",
+        effect: { id: 13021402, notes: "青草場地時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1020200038, 1, 2, 10, 120, {
+        name: "效果絕佳時下次效果絕佳威力提升４", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17046404,
+          triggers: [{ on: "afterAttackHit", if: "superEffective", do: [{ op: "seNext", who: "self", chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1020200022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "上場時擊中要害率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當招式的效果絕佳時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1020200039, 3, 1, 8, 96, { name: "極巨草原：威力+100", moveLevel: 2, kind: "power", moveId: 7025, value: 100 }),
+      tile(1020200040, 2, 2, 10, 120, {
+        name: "青草場地時間延長５", moveLevel: 3, kind: "passive",
+        effect: { id: 19027405, extends: [{ field: "terrain", key: "grass", sec: 50 }], notes: "延長 N × 10 秒（等級 5 → 50 秒）。" },
+        encoded: true, desc: "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
+      }),
+      tile(1020200041, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1020200042, -2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1020200043, -1, -2, 3, 36, { name: "濁流：威力+3", kind: "power", moveId: 330, value: 3 }),
+      tile(1020200044, -3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1020200045, -2, -2, 7, 84, {
+        name: "濁流：招式後招式計量槽增加３", kind: "passive", moveId: 330,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 330, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1020200023,
-        "x": -2, "y": 1, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1020200024,
-        "x": -3, "y": 1, "z": 2,
-        "name": "混亂無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010701,
-          "immune": [
-            "confusion"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入混亂狀態。"
-      },
-      {
-        "cell": 1020200025,
-        "x": -2, "y": 0, "z": 2,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1020200026,
-        "x": -3, "y": 0, "z": 3,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1020200027,
-        "x": -1, "y": -1, "z": 2,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1020200028,
-        "x": -2, "y": -1, "z": 3,
-        "name": "飛葉快刀：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 75,
-        "value": 5
-      },
-      {
-        "cell": 1020200029,
-        "x": -3, "y": -1, "z": 4,
-        "name": "搖晃舞：招式後招式計量槽增加９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 298,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 298,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的說明沒有寫機率，編成 100%；搖晃舞是變化招式，成功（沒有標示沒命中）即觸發。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1020200030,
-        "x": -1, "y": -2, "z": 3,
-        "name": "對手妨害狀態時拍組招式提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014509,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "targetInterference"
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 16014509）；條件「對手陷入畏縮、混亂或束縛」用引擎的 targetInterference。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1020200031,
-        "x": -2, "y": -2, "z": 4,
-        "name": "飛葉快刀：對手混亂時威力提升９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 75,
-        "effect": {
-          "id": 13011809,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 75,
-              "value": 0.9,
-              "cond": "targetConfused"
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 13011809）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1020200032,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1020200033,
-        "x": 3, "y": -2, "z": -1,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1020200034,
-        "x": 2, "y": -2, "z": 0,
-        "name": "飛葉快刀：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 75,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 75,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1020200035,
-        "x": 1, "y": -2, "z": 1,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1020200036,
-        "x": 3, "y": -3, "z": 0,
-        "name": "青草場地時威力提升５",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13018505,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13018505）。"
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1020200037,
-        "x": 2, "y": -3, "z": 1,
-        "name": "青草場地時攻擊招式威力↓２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13021402,
-          "notes": "青草場地時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1020200038,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "name": "效果絕佳時下次效果絕佳威力提升４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17046404,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "superEffective",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當招式的效果絕佳時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1020200039,
-        "x": 3, "y": -4, "z": 1,
-        "name": "極巨草原：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 7025,
-        "value": 100
-      },
-      {
-        "cell": 1020200040,
-        "x": 2, "y": -4, "z": 2,
-        "name": "青草場地時間延長５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19027405,
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "grass",
-              "sec": 50
-            }
-          ],
-          "notes": "延長 N × 10 秒（等級 5 → 50 秒）。"
-        },
-        "encoded": true,
-        "desc": "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
-      },
-      {
-        "cell": 1020200041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1020200042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1020200043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "濁流：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 330,
-        "value": 3
-      },
-      {
-        "cell": 1020200044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1020200045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "濁流：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 330,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 330,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1020200046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "濁流：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 330,
-        "value": 3
-      },
-      {
-        "cell": 1020200047,
-        "x": -1, "y": 4, "z": -3,
-        "name": "下雨時異常無效",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17012501,
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": "rain"
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1020200048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "下雨時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17041501,
-          "notes": "下雨時每次行動後回復自己的 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1020200049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "極巨水流：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 7024,
-        "value": 100
-      },
-      {
-        "cell": 1020200050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "下雨時威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13011605,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": "rain"
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13011605）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，會提高招式的威力。"
-      },
-      {
-        "cell": 1020200051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "下雨時間延長５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19020905,
-          "extends": [
-            {
-              "field": "weather",
-              "key": "rain",
-              "sec": 50
-            }
-          ],
-          "notes": "延長 N × 10 秒（等級 5 → 50 秒）。"
-        },
-        "encoded": true,
-        "desc": "天氣變成下雨的瞬間在場上時，會延長下雨的持續時間。"
-      },
-      {
-        "cell": 1020200052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "輪盤女神展露微笑之水之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106700,
-        "value": 25
-      },
-      {
-        "cell": 1020200053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "輪盤女神展露微笑之水之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106700,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1020200046, -3, -2, 3, 36, { name: "濁流：威力+3", kind: "power", moveId: 330, value: 3 }),
+      tile(1020200047, -1, -3, 9, 108, {
+        name: "下雨時異常無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17012501, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: "rain" },
+        encoded: true, desc: "當天氣為下雨時，不會陷入異常狀態。"
+      }),
+      tile(1020200048, -2, -3, 8, 96, {
+        name: "下雨時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17041501, notes: "下雨時每次行動後回復自己的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1020200049, -3, -3, 8, 96, { name: "極巨水流：威力+100", moveLevel: 2, kind: "power", moveId: 7024, value: 100 }),
+      tile(1020200050, -1, -4, 10, 120, {
+        name: "下雨時威力提升５", moveLevel: 3, kind: "passive",
+        effect: { id: 13011605, power: [{ scope: "move", value: 0.5, cond: "rain" }], notes: "等級 5 → +50%（官方效果資料 13011605）。" },
+        encoded: true, desc: "當天氣為下雨時，會提高招式的威力。"
+      }),
+      tile(1020200051, -2, -4, 10, 120, {
+        name: "下雨時間延長５", moveLevel: 3, kind: "passive",
+        effect: { id: 19020905, extends: [{ field: "weather", key: "rain", sec: 50 }], notes: "延長 N × 10 秒（等級 5 → 50 秒）。" },
+        encoded: true, desc: "天氣變成下雨的瞬間在場上時，會延長下雨的持續時間。"
+      }),
+      tile(1020200052, 0, -3, 5, 60, { name: "輪盤女神展露微笑之水之光線：威力+25", moveLevel: 3, kind: "power", moveId: 106700, value: 25 }),
+      tile(1020200053, 0, 3, 5, 60, { name: "輪盤女神展露微笑之水之光線：威力+25", moveLevel: 3, kind: "power", moveId: 106700, value: 25 })
     ],
     "luckyExclusive": [
       {

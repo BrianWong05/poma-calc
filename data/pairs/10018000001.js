@@ -1,5 +1,6 @@
 /* 克麗絲＆雷伊布 — 來源：brybry 遊戲資料表（trainerId 10018000001，2026-12-14 取得，首次推出 2022-11-21）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10018000001",
     "releaseDate": "2022-11-21",
@@ -276,1030 +277,173 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1001800148,
-        "energy": 0,
-        "orbs": 5,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 20,
-        "name": "防禦+20"
-      },
-      {
-        "cell": 1001800149,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時能力下降９",
-        "effect": {
-          "triggers": [
+      tile(1001800148, -2, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 20, name: "防禦+20" }),
+      tile(1001800149, -3, 0, 3, 36, {
+        moveLevel: 2, kind: "passive", name: "攻擊時能力下降９",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1001800150,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1001800150, -3, 1, 5, 60, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1001800151, 2, -2, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 20, name: "特防+20" }),
+      tile(1001800152, 3, -3, 3, 36, {
+        moveLevel: 2, kind: "passive", name: "寶可夢首次使出變化招式時物理／特殊增強Ｇ２",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
+              on: "afterMove", cat: "status", firstForTrigger: true,
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }, { op: "upNext", who: "allies", cat: "spec", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1001800151,
-        "energy": 0,
-        "orbs": 5,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20,
-        "name": "特防+20"
-      },
-      {
-        "cell": 1001800152,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "寶可夢首次使出變化招式時物理／特殊增強Ｇ２",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
+      }),
+      tile(1001800153, 3, -2, 5, 60, {
+        moveLevel: 3, kind: "passive", name: "首次上場時變成電氣場地",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "terrain", type: "electric", ex: false }] }] },
+        encoded: true, desc: "首次上場時，會將場地變成電氣場地。"
+      }),
+      tile(1001890000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001890001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001890002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001890003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001890004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001890005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001890006, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001890007, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001890008, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001890009, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001890010, 2, -4, 3, 36, { moveLevel: 1, moveId: 435, kind: "power", value: 3, name: "放電：威力+3" }),
+      tile(1001890011, 1, -4, 7, 84, {
+        moveLevel: 2, kind: "passive", moveId: 435, name: "放電：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 435, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001890012, 3, -5, 3, 36, { moveLevel: 1, moveId: 435, kind: "power", value: 3, name: "放電：威力+3" }),
+      tile(1001890013, 2, -5, 3, 36, { moveLevel: 2, moveId: 435, kind: "power", value: 3, name: "放電：威力+3" }),
+      tile(1001890014, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手中寶可夢招式及拍組招式後特攻↓９",
+        effect: {
+          triggers: [
+            { on: "afterMoveAtFoe", do: [{ op: "stat", who: "moveTargets", stat: "spa", n: -1 }] },
+            { on: "afterSync", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }] }
+          ]
+        },
+        encoded: true,
+        desc: "當使出以對手為對象的寶可夢招式時，會降低對手的特攻１階段。在使出以對手為對象的拍組招式後，會降低對手的特攻１階段。"
+      }),
+      tile(1001890015, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1001890016, 2, -6, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後招式計量槽增加６",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "gauge", n: 6, chance: 1 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會幫自己增加６條招式計量槽。"
+      }),
+      tile(1001890017, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001890018, -3, 2, 3, 36, { moveLevel: 1, moveId: 84, kind: "power", value: 4, name: "電擊：威力+4" }),
+      tile(1001890019, -2, 2, 7, 84, {
+        moveLevel: 1, kind: "passive", moveId: 84, name: "電擊：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 84, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001890020, -3, 3, 3, 36, { moveLevel: 2, moveId: 84, kind: "power", value: 4, name: "電擊：威力+4" }),
+      tile(1001890021, -1, 2, 3, 36, { moveLevel: 1, moveId: 84, kind: "power", value: 4, name: "電擊：威力+4" }),
+      tile(1001890022, -2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "拍組招式後解除異常狀態",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
+              on: "afterSync",
+              do: [{ op: "cure", who: "self", kinds: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"] }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1001800153,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時變成電氣場地",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "terrain",
-                  "type": "electric",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將場地變成電氣場地。"
-      },
-      {
-        "cell": 1001890000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001890001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001890002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001890003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001890004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001890005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001890006,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001890007,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001890008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001890009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001890010,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "moveId": 435,
-        "kind": "power",
-        "value": 3,
-        "name": "放電：威力+3"
-      },
-      {
-        "cell": 1001890011,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 435,
-        "name": "放電：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 435,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001890012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "moveId": 435,
-        "kind": "power",
-        "value": 3,
-        "name": "放電：威力+3"
-      },
-      {
-        "cell": 1001890013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 435,
-        "kind": "power",
-        "value": 3,
-        "name": "放電：威力+3"
-      },
-      {
-        "cell": 1001890014,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中寶可夢招式及拍組招式後特攻↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特攻１階段。在使出以對手為對象的拍組招式後，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1001890015,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1001890016,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後招式計量槽增加６",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 6,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己增加６條招式計量槽。"
-      },
-      {
-        "cell": 1001890017,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001890018,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 84,
-        "kind": "power",
-        "value": 4,
-        "name": "電擊：威力+4"
-      },
-      {
-        "cell": 1001890019,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "passive",
-        "moveId": 84,
-        "name": "電擊：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 84,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001890020,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 84,
-        "kind": "power",
-        "value": 4,
-        "name": "電擊：威力+4"
-      },
-      {
-        "cell": 1001890021,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 84,
-        "kind": "power",
-        "value": 4,
-        "name": "電擊：威力+4"
-      },
-      {
-        "cell": 1001890022,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "拍組招式後解除異常狀態",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "cure",
-                  "who": "self",
-                  "kinds": [
-                    "paralysis",
-                    "poison",
-                    "toxic",
-                    "burn",
-                    "sleep",
-                    "freeze"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1001890023,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "拍組招式後閃避率提升Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "eva",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高我方全體拍組的閃避率２階段。"
-      },
-      {
-        "cell": 1001890024,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1001890025,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後ＨＰ中回復Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1001890026,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001890027,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "moveId": 84,
-        "kind": "power",
-        "value": 4,
-        "name": "電擊：威力+4"
-      },
-      {
-        "cell": 1001890028,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "passive",
-        "moveId": 86,
-        "name": "電磁波：招式後招式計量槽增加２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 86,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001890029,
-        "energy": 5,
-        "orbs": 60,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "麻痺無效",
-        "effect": {
-          "immune": [
-            "paralysis"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1001890030,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 86,
-        "kind": "accuracy",
-        "value": 10,
-        "name": "電磁波：命中率+10"
-      },
-      {
-        "cell": 1001890031,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手麻痺時威力提升５",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1001890032,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手麻痺時拍組招式↑５",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1001890033,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10,
-        "name": "防禦+10"
-      },
-      {
-        "cell": 1001890034,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001890035,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001890036,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001890037,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001890038,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001890039,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "moveId": 435,
-        "kind": "power",
-        "value": 3,
-        "name": "放電：威力+3"
-      },
-      {
-        "cell": 1001890040,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "moveId": 435,
-        "kind": "power",
-        "value": 3,
-        "name": "放電：威力+3"
-      },
-      {
-        "cell": 1001890041,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10189,
-        "name": "我有好好預習喔！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10189,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10189,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001890042,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "電氣場地時ＨＰ回復１",
-        "effect": {
-          "notes": "當天氣／場地條件成立時，寶可夢每次行動後回復自己的ＨＰ：不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1001890043,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "電氣場地時威力提升５",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1001890044,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "電氣場地時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1001890045,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "電氣場地時拍組招式威力提升５",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1001890046,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "moveId": 94500,
-        "kind": "power",
-        "value": 25,
-        "name": "靈光劈哩啪啦閃之電之光線：威力+25"
-      },
-      {
-        "cell": 1001890047,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 94500,
-        "kind": "power",
-        "value": 25,
-        "name": "靈光劈哩啪啦閃之電之光線：威力+25"
-      }
+        encoded: true, desc: "使出拍組招式後，會解除自己的異常狀態。"
+      }),
+      tile(1001890023, -3, 4, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "拍組招式後閃避率提升Ｇ２",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "stat", who: "allies", stat: "eva", n: 2 }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高我方全體拍組的閃避率２階段。"
+      }),
+      tile(1001890024, -1, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後計數加速１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1001890025, -2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後ＨＰ中回復Ｇ１",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true, desc: "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
+      }),
+      tile(1001890026, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001890027, 3, -1, 3, 36, { moveLevel: 1, moveId: 84, kind: "power", value: 4, name: "電擊：威力+4" }),
+      tile(1001890028, 2, 0, 7, 84, {
+        moveLevel: 1, kind: "passive", moveId: 86, name: "電磁波：招式後招式計量槽增加２",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 86, do: [{ op: "gauge", n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001890029, 1, 1, 5, 60, { moveLevel: 1, kind: "passive", name: "麻痺無效", effect: { immune: ["paralysis"] }, encoded: true, desc: "不會陷入麻痺狀態。" }),
+      tile(1001890030, 3, 0, 5, 60, { moveLevel: 2, moveId: 86, kind: "accuracy", value: 10, name: "電磁波：命中率+10" }),
+      tile(1001890031, 2, 1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "對手麻痺時威力提升５",
+        effect: { power: [{ scope: "move", value: 0.5, cond: { k: "targetStatusKind", kind: "paralysis" } }] },
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1001890032, 1, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手麻痺時拍組招式↑５",
+        effect: { power: [{ scope: "sync", value: 0.5, cond: { k: "targetStatusKind", kind: "paralysis" } }] },
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1001890033, 3, 1, 4, 48, { moveLevel: 2, kind: "stat", stat: "def", value: 10, name: "防禦+10" }),
+      tile(1001890034, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1001890035, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001890036, -2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001890037, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001890038, -3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001890039, -2, -2, 3, 36, { moveLevel: 1, moveId: 435, kind: "power", value: 3, name: "放電：威力+3" }),
+      tile(1001890040, -3, -2, 3, 36, { moveLevel: 1, moveId: 435, kind: "power", value: 3, name: "放電：威力+3" }),
+      tile(1001890041, -1, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", moveId: 10189, name: "我有好好預習喔！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10189, do: [{ op: "restoreUse", moveId: 10189, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001890042, -2, -3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "電氣場地時ＨＰ回復１", effect: { notes: "當天氣／場地條件成立時，寶可夢每次行動後回復自己的ＨＰ：不影響輸出，未編碼。" },
+        encoded: false, desc: "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1001890043, -3, -3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "電氣場地時威力提升５",
+        effect: { power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "electric" } }] }, encoded: true,
+        desc: "當場地為電氣場地時，會提高招式的威力。"
+      }),
+      tile(1001890044, -1, -4, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "電氣場地時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "electric" } }] }, encoded: true,
+        desc: "當場地為電氣場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1001890045, -2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "電氣場地時拍組招式威力提升５",
+        effect: { power: [{ scope: "sync", value: 0.5, cond: { k: "terrain", type: "electric" } }] }, encoded: true,
+        desc: "當場地為電氣場地時，會提高拍組招式的威力。"
+      }),
+      tile(1001890046, 0, -3, 5, 60, { moveLevel: 3, moveId: 94500, kind: "power", value: 25, name: "靈光劈哩啪啦閃之電之光線：威力+25" }),
+      tile(1001890047, 0, 3, 5, 60, { moveLevel: 3, moveId: 94500, kind: "power", value: 25, name: "靈光劈哩啪啦閃之電之光線：威力+25" })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 美極套裝格拉吉歐＆瑪機雅娜 — 來源：brybry 遊戲資料表（trainerId 10119100000，2026-12-13 取得，首次推出 2024-02-19）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10119100000",
     "releaseDate": "2024-02-19",
@@ -293,811 +294,179 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1011910000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011910001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011910002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011910003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011910004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011910005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011910006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011910007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011910008,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011910009,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "花朵加農炮：威力+2",
-        "kind": "power",
-        "moveId": 658,
-        "value": 2
-      },
-      {
-        "cell": 1011910010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 5,
-        "orbs": 60,
-        "name": "沙暴無效",
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "沙暴傷害無效不影響輸出，未編碼。"
+      tile(1011910000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011910001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011910002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011910003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011910004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011910005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011910006, 1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011910007, 2, -3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011910008, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011910009, 1, -3, 3, 36, { name: "花朵加農炮：威力+2", kind: "power", moveId: 658, value: 2 }),
+      tile(1011910010, 2, -4, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "沙暴傷害無效不影響輸出，未編碼。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1011910011, 3, -5, 3, 36, { name: "花朵加農炮：威力+2", kind: "power", moveId: 658, value: 2 }),
+      tile(1011910012, 1, -4, 3, 36, { moveLevel: 2, name: "花朵加農炮：威力+2", kind: "power", moveId: 658, value: 2 }),
+      tile(1011910013, 2, -5, 5, 60, { moveLevel: 2, name: "花朵加農炮：命中率+10", kind: "accuracy", moveId: 658, value: 10 }),
+      tile(1011910014, 3, -6, 7, 84, {
+        moveLevel: 2, name: "效果絕佳時威力提升２", kind: "passive",
+        effect: {
+          id: 13010402, power: [{ scope: "move", value: 0.2, cond: "superEffective" }],
+          notes: "等級 2 → +20%（官方效果資料 13010402）。"
         },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1011910011,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "花朵加農炮：威力+2",
-        "kind": "power",
-        "moveId": 658,
-        "value": 2
-      },
-      {
-        "cell": 1011910012,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "花朵加農炮：威力+2",
-        "kind": "power",
-        "moveId": 658,
-        "value": 2
-      },
-      {
-        "cell": 1011910013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "花朵加農炮：命中率+10",
-        "kind": "accuracy",
-        "moveId": 658,
-        "value": 10
-      },
-      {
-        "cell": 1011910014,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "效果絕佳時威力提升２",
-        "kind": "passive",
-        "effect": {
-          "id": 13010402,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "superEffective"
-            }
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1011910015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "上場時特攻下降Ｇ２", kind: "passive",
+        effect: { id: 18048102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "spa", n: -2 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的特攻２階段。"
+      }),
+      tile(1011910016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "對手中拍組招式後特攻下降４", kind: "passive",
+        effect: {
+          id: 18113704, triggers: [{ on: "afterSync", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -4 }] }],
+          notes: "「以對手為對象的拍組招式成功時」依既有編碼用 afterSync；拍組招式的目標是單一對手，每次拍組招式後降低特攻４階段。"
+        },
+        encoded: true, desc: "當以對手為對象的拍組招式成功時，會降低對手的特攻４階段。"
+      }),
+      tile(1011910017, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011910018, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011910019, -3, 4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011910020, -1, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011910021, -2, 4, 3, 36, { name: "突圍花朵加農炮：威力+3", kind: "power", moveId: 6045, value: 3 }),
+      tile(1011910022, -3, 5, 3, 36, { name: "突圍花朵加農炮：威力+3", kind: "power", moveId: 6045, value: 3 }),
+      tile(1011910023, -1, 4, 3, 36, { moveLevel: 2, name: "突圍花朵加農炮：威力+3", kind: "power", moveId: 6045, value: 3 }),
+      tile(1011910024, -2, 5, 7, 84, {
+        moveLevel: 2, name: "首次拍組招式後下次效果絕佳威力提升", kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1011910025, -3, 6, 7, 84, {
+        moveLevel: 2, name: "拍組招式後附帶回復", kind: "passive", effect: { id: 17045501, notes: "附帶回復的持續 HP 效果不影響輸出，未模擬。" },
+        encoded: false, desc: "使出拍組招式後，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1011910026, -1, 5, 10, 120, {
+        moveLevel: 3, name: "依特攻升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16014401, power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1011910027, -2, 6, 12, 144, {
+        moveLevel: 3, name: "首次拍組招式後同步招式回復１", kind: "passive", effect: { id: 13061101, restoreFirstBuddy: true },
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1011910028, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011910029, 3, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011910030, 2, 0, 3, 36, { name: "突圍花朵加農炮：威力+3", kind: "power", moveId: 6045, value: 3 }),
+      tile(1011910031, 1, 1, 3, 36, { name: "突圍花朵加農炮：威力+3", kind: "power", moveId: 6045, value: 3 }),
+      tile(1011910032, 3, 0, 8, 96, {
+        moveLevel: 2, name: "速度提升時拍組招式威力提升３", kind: "passive",
+        effect: {
+          id: 16015803, power: [{ scope: "sync", value: 0.3, cond: { k: "selfStatUp", stat: "spe" } }],
+          notes: "等級 3 → +30%（官方效果資料 16015803）；條件是自己的速度處於提高狀態。"
+        },
+        encoded: true, desc: "當自己的速度提高時，會提高拍組招式的威力。"
+      }),
+      tile(1011910033, 2, 1, 7, 84, {
+        moveLevel: 2, name: "速度強化＋：招式後招式次數回復２", kind: "passive", moveId: 19052,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19052, do: [{ op: "restoreUse", moveId: 19052, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。這個招式不是一般的寶可夢招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011910034, 1, 2, 7, 84, {
+        moveLevel: 2, name: "靈魂激昂……！：招式後招式次數回復２", kind: "passive", moveId: 11191,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11191, do: [{ op: "restoreUse", moveId: 11191, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。這個招式不是一般的寶可夢招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011910035, 3, 1, 10, 120, {
+        moveLevel: 3, name: "速度強化＋：招式後下次不消耗計量槽９", kind: "passive", moveId: 19052,
+        effect: {
+          id: 17046509, triggers: [{ on: "afterTrainer", moveId: 19052, do: [{ op: "freeNext", who: "self" }] }],
+          notes: "這個招式不是一般的寶可夢招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1011910036, 2, 2, 10, 120, {
+        moveLevel: 3, name: "靈魂激昂……！：招式後計數加速９", kind: "passive", moveId: 11191,
+        effect: {
+          id: 15010609, triggers: [{ on: "afterTrainer", moveId: 11191, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1011910037, -2, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011910038, -3, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011910039, -2, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011910040, -1, -1, 3, 36, { name: "花朵加農炮：威力+2", kind: "power", moveId: 658, value: 2 }),
+      tile(1011910041, -3, 0, 3, 36, { moveLevel: 2, name: "花朵加農炮：威力+2", kind: "power", moveId: 658, value: 2 }),
+      tile(1011910042, -2, -1, 7, 84, {
+        moveLevel: 2, name: "花朵加農炮：招式後招式計量槽增加３", kind: "passive", moveId: 658,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 658, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011910043, -1, -2, 8, 96, {
+        moveLevel: 2, name: "打倒對手時賦予特殊增強(２)９", kind: "passive",
+        effect: {
+          id: 17068209, triggers: [{ on: "afterKO", do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }],
+          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
+        },
+        encoded: true, desc: "使出招式打倒對手時，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1011910044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "訓練家招式後賦予特殊增強(１)９", kind: "passive",
+        effect: {
+          id: 17068709, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }],
+          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+        },
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1011910045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "依對手特攻降幅威力↑", kind: "passive",
+        effect: {
+          id: 13011901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13011901）：對手特攻每降低 1 階，招式威力 +5%，最多 +30%。"
+        },
+        encoded: true, desc: "對手的特攻降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1011910046, 0, -3, 5, 60, { moveLevel: 3, name: "以溫柔相互扶持的靈魂之花朵加農炮：威力+25", kind: "power", moveId: 102000, value: 25 }),
+      tile(1011910047, 0, 3, 5, 60, { moveLevel: 3, name: "以溫柔相互扶持的靈魂之花朵加農炮：威力+25", kind: "power", moveId: 102000, value: 25 }),
+      tile(1800101926, 0, -2, 0, 5, {
+        moveLevel: 5, name: "花朵加農炮：攻擊時特攻４↓９", kind: "passive", moveId: 658,
+        effect: {
+          id: 18121809,
+          triggers: [{ on: "afterAttackHit", moveId: 658, do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -4 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻４階段。"
+      }),
+      tile(1800101927, 0, 2, 0, 5, {
+        moveLevel: 4, name: "首次上場時＆首次拍組招式後賦予特殊增強２", kind: "passive",
+        effect: {
+          id: 17084102,
+          triggers: [
+            { on: "battleStart", do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] },
+            { on: "afterSync", first: true, do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }
           ],
-          "notes": "等級 2 → +20%（官方效果資料 13010402）。"
+          notes: "PassiveSkillChild：17071902 首次上場時特殊增強２、17078702 首次拍組招式後特殊增強２。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1011910015,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時特攻下降Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 18048102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spa",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的特攻２階段。"
-      },
-      {
-        "cell": 1011910016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手中拍組招式後特攻下降４",
-        "kind": "passive",
-        "effect": {
-          "id": 18113704,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -4
-                }
-              ]
-            }
-          ],
-          "notes": "「以對手為對象的拍組招式成功時」依既有編碼用 afterSync；拍組招式的目標是單一對手，每次拍組招式後降低特攻４階段。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的拍組招式成功時，會降低對手的特攻４階段。"
-      },
-      {
-        "cell": 1011910017,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011910018,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011910019,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011910020,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011910021,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "突圍花朵加農炮：威力+3",
-        "kind": "power",
-        "moveId": 6045,
-        "value": 3
-      },
-      {
-        "cell": 1011910022,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "突圍花朵加農炮：威力+3",
-        "kind": "power",
-        "moveId": 6045,
-        "value": 3
-      },
-      {
-        "cell": 1011910023,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "突圍花朵加農炮：威力+3",
-        "kind": "power",
-        "moveId": 6045,
-        "value": 3
-      },
-      {
-        "cell": 1011910024,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1011910025,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "拍組招式後附帶回復",
-        "kind": "passive",
-        "effect": {
-          "id": 17045501,
-          "notes": "附帶回復的持續 HP 效果不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1011910026,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依特攻升幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16014401,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1011910027,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 12,
-        "orbs": 144,
-        "moveLevel": 3,
-        "name": "首次拍組招式後同步招式回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 13061101,
-          "restoreFirstBuddy": true
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011910028,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011910029,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011910030,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "突圍花朵加農炮：威力+3",
-        "kind": "power",
-        "moveId": 6045,
-        "value": 3
-      },
-      {
-        "cell": 1011910031,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "突圍花朵加農炮：威力+3",
-        "kind": "power",
-        "moveId": 6045,
-        "value": 3
-      },
-      {
-        "cell": 1011910032,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "速度提升時拍組招式威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 16015803,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spe"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 16015803）；條件是自己的速度處於提高狀態。"
-        },
-        "encoded": true,
-        "desc": "當自己的速度提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1011910033,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "速度強化＋：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19052,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19052,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19052,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。這個招式不是一般的寶可夢招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011910034,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "靈魂激昂……！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 11191,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11191,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11191,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。這個招式不是一般的寶可夢招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011910035,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "速度強化＋：招式後下次不消耗計量槽９",
-        "kind": "passive",
-        "moveId": 19052,
-        "effect": {
-          "id": 17046509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19052,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "這個招式不是一般的寶可夢招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1011910036,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "靈魂激昂……！：招式後計數加速９",
-        "kind": "passive",
-        "moveId": 11191,
-        "effect": {
-          "id": 15010609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11191,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1011910037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011910038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011910039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011910040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "花朵加農炮：威力+2",
-        "kind": "power",
-        "moveId": 658,
-        "value": 2
-      },
-      {
-        "cell": 1011910041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "花朵加農炮：威力+2",
-        "kind": "power",
-        "moveId": 658,
-        "value": 2
-      },
-      {
-        "cell": 1011910042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "花朵加農炮：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 658,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 658,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011910043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "打倒對手時賦予特殊增強(２)９",
-        "kind": "passive",
-        "effect": {
-          "id": 17068209,
-          "triggers": [
-            {
-              "on": "afterKO",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
-        },
-        "encoded": true,
-        "desc": "使出招式打倒對手時，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1011910044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "訓練家招式後賦予特殊增強(１)９",
-        "kind": "passive",
-        "effect": {
-          "id": 17068709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1011910045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手特攻降幅威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 13011901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13011901）：對手特攻每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的特攻降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1011910046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "以溫柔相互扶持的靈魂之花朵加農炮：威力+25",
-        "kind": "power",
-        "moveId": 102000,
-        "value": 25
-      },
-      {
-        "cell": 1011910047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "以溫柔相互扶持的靈魂之花朵加農炮：威力+25",
-        "kind": "power",
-        "moveId": 102000,
-        "value": 25
-      },
-      {
-        "cell": 1800101926,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "花朵加農炮：攻擊時特攻４↓９",
-        "kind": "passive",
-        "moveId": 658,
-        "effect": {
-          "id": 18121809,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 658,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻４階段。"
-      },
-      {
-        "cell": 1800101927,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "首次上場時＆首次拍組招式後賦予特殊增強２",
-        "kind": "passive",
-        "effect": {
-          "id": 17084102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "PassiveSkillChild：17071902 首次上場時特殊增強２、17078702 首次拍組招式後特殊增強２。"
-        },
-        "encoded": true,
-        "desc": "首次上場時，會提高自己的下次特殊招式威力增強２階段。首次使出拍組招式時，會提高自己的下次特殊招式威力增強２階段。"
-      }
+        encoded: true,
+        desc: "首次上場時，會提高自己的下次特殊招式威力增強２階段。首次使出拍組招式時，會提高自己的下次特殊招式威力增強２階段。"
+      })
     ],
     "luckyExclusive": [
       {

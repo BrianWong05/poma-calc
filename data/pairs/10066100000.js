@@ -1,5 +1,6 @@
 /* 美極套裝鎯琊＆賽富豪 — 來源：brybry 遊戲資料表（trainerId 10066100000，2026-12-13 取得，首次推出 2024-09-17）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10066100000",
     "releaseDate": "2024-09-17",
@@ -316,751 +317,167 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1006610000,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006610001,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1006610002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006610003,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1006610004,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006610005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1006610006,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1006610007,
-        "x": 3, "y": -1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006610008,
-        "x": 2, "y": 0, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "淘金潮：威力+2",
-        "kind": "power",
-        "moveId": 874,
-        "value": 2
-      },
-      {
-        "cell": 1006610009,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "淘金潮：威力+2",
-        "kind": "power",
-        "moveId": 874,
-        "value": 2
-      },
-      {
-        "cell": 1006610010,
-        "x": 3, "y": 0, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "淘金潮：威力+2",
-        "kind": "power",
-        "moveId": 874,
-        "value": 2
-      },
-      {
-        "cell": 1006610011,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "淘金潮：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 874,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 874,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1006610000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006610001, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1006610002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006610003, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1006610004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006610005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1006610006, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1006610007, 3, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006610008, 2, -2, 3, 36, { name: "淘金潮：威力+2", kind: "power", moveId: 874, value: 2 }),
+      tile(1006610009, 1, -2, 3, 36, { name: "淘金潮：威力+2", kind: "power", moveId: 874, value: 2 }),
+      tile(1006610010, 3, -3, 3, 36, { moveLevel: 2, name: "淘金潮：威力+2", kind: "power", moveId: 874, value: 2 }),
+      tile(1006610011, 2, -3, 7, 84, {
+        moveLevel: 2, name: "淘金潮：招式後招式計量槽增加３", kind: "passive", moveId: 874,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 874, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1006610012,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "寶可夢出招後速度↑９",
-        "kind": "passive",
-        "effect": {
-          "id": 18040509,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1006610012, 1, -3, 8, 96, {
+        moveLevel: 2, name: "寶可夢出招後速度↑９", kind: "passive",
+        effect: { id: 18040509, triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的速度１階段。"
+      }),
+      tile(1006610013, 3, -4, 10, 120, {
+        moveLevel: 3, name: "帕希歐的團結：訓練家出招後賦予特殊增強(１)Ｇ９", kind: "passive", moveId: 8229,
+        effect: {
+          id: 17046209,
+          triggers: [{ on: "afterTrainer", moveId: 8229, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1 }] }],
+          notes: "帕希歐的團結在引擎裡是道具類招式（group item），只會觸發 afterTrainer，所以用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "在訓練家使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1006610014, 2, -4, 10, 120, {
+        moveLevel: 3, name: "依特攻升幅威力提升", kind: "passive",
+        effect: {
+          id: 13014901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
+        },
+        encoded: true, desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1006610015, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1006610016, -3, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006610017, -2, 2, 3, 36, { name: "淘金潮：威力+2", kind: "power", moveId: 874, value: 2 }),
+      tile(1006610018, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006610019, -3, 3, 3, 36, { moveLevel: 2, name: "淘金潮：威力+2", kind: "power", moveId: 874, value: 2 }),
+      tile(1006610020, -2, 3, 7, 84, {
+        moveLevel: 2, name: "鬥陣時ＨＰ回復１", kind: "passive", effect: { id: 11014401, notes: "回復自己的ＨＰ不影響輸出，未編碼。" },
+        encoded: false, desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1006610021, -1, 3, 7, 84, {
+        moveLevel: 2, name: "鬥陣時招式計量槽加速２", kind: "passive",
+        effect: { id: 12012402, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1006610022, -3, 4, 10, 120, {
+        moveLevel: 3, name: "帕希歐鬥陣（防禦）時間延長３", kind: "passive",
+        effect: {
+          id: 19029603, extends: [{ field: "circle", key: "pasio_def", sec: 30 }],
+          notes: "帕希歐鬥陣（防禦）時間延長３：以 30 秒表示（階級 ３ × 10 秒）。"
+        },
+        encoded: true,
+        desc: "我方場地變成帕希歐鬥陣（防禦）的瞬間在場上時，會延長帕希歐鬥陣（防禦）的持續時間。"
+      }),
+      tile(1006610023, -2, 4, 10, 120, {
+        moveLevel: 3, name: "帕希歐鬥陣（防禦）時寶可夢招式及拍組招式↑Ｇ２", kind: "passive",
+        effect: {
+          id: 13080902,
+          power: [{ scope: "moveAndSync", who: "allies", value: 0.2, cond: { k: "circle", key: "pasio_def" } }],
+          notes: "威力提升２ = 階級 2 × 10% = +20%（FORMAT.md 的通用規則）；條件為我方場地是帕希歐鬥陣（防禦）。"
+        },
+        encoded: true,
+        desc: "當我方場地為帕希歐鬥陣（防禦）時，會提高我方全體拍組的招式和拍組招式的威力。"
+      }),
+      tile(1006610024, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006610025, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006610026, 3, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006610027, 1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1006610028, 2, 2, 3, 36, { name: "千金淘金潮：威力+3", kind: "power", moveId: 6079, value: 3 }),
+      tile(1006610029, 3, 2, 3, 36, { name: "千金淘金潮：威力+3", kind: "power", moveId: 6079, value: 3 }),
+      tile(1006610030, 1, 3, 2, 24, { moveLevel: 2, name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1006610031, 2, 3, 7, 84, {
+        moveLevel: 2, name: "見識王者的光輝吧！：招式後招式次數回復２", kind: "passive", moveId: 10661,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10661, do: [{ op: "restoreUse", moveId: 10661, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1006610032, 3, 3, 8, 96, {
+        moveLevel: 2, name: "見識王者的光輝吧！：招式後附帶回復９", kind: "passive", moveId: 10661,
+        effect: { id: 17042609, notes: "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。" }, encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1006610033, 1, 4, 10, 120, {
+        moveLevel: 3, name: "擊中要害無效", kind: "passive", effect: { id: 21010101, notes: "對手攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。" },
+        encoded: false, desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1006610034, 2, 4, 10, 120, {
+        moveLevel: 3, name: "見識王者的光輝吧！：招式後賦予特殊增強(２)９", kind: "passive", moveId: 10661,
+        effect: {
+          id: 17066409,
+          triggers: [{ on: "afterTrainer", moveId: 10661, do: [{ op: "upNext", who: "self", cat: "spec", n: 2 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1006610035, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1006610036, -2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006610037, -3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006610038, -1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006610039, -2, -2, 3, 36, { name: "千金淘金潮：威力+3", kind: "power", moveId: 6079, value: 3 }),
+      tile(1006610040, -3, -2, 3, 36, { name: "千金淘金潮：威力+3", kind: "power", moveId: 6079, value: 3 }),
+      tile(1006610041, -1, -3, 3, 36, { moveLevel: 2, name: "千金淘金潮：威力+3", kind: "power", moveId: 6079, value: 3 }),
+      tile(1006610042, -2, -3, 4, 48, { moveLevel: 2, name: "特攻+10", kind: "stat", stat: "spa", value: 10 }),
+      tile(1006610043, -3, -3, 8, 96, {
+        moveLevel: 2, name: "格鬥屬性防守", kind: "passive",
+        effect: { id: 24010701, notes: "可減輕受到格鬥屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "可減輕受到格鬥屬性招式攻擊時的傷害。"
+      }),
+      tile(1006610044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "依特攻升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16014401, power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1006610045, -2, -4, 12, 144, {
+        moveLevel: 3, name: "首次拍組招式後招式次數回復１", kind: "passive",
+        effect: {
+          id: 16020101, triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", n: 1 }] }],
+          notes: "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
+        },
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
+      }),
+      tile(1006610046, 0, -3, 5, 60, { moveLevel: 3, name: "威嚴閃耀黃金光芒的王者之淘金潮：威力+25", kind: "power", moveId: 105900, value: 25 }),
+      tile(1006610047, 0, 3, 5, 60, { moveLevel: 3, name: "威嚴閃耀黃金光芒的王者之淘金潮：威力+25", kind: "power", moveId: 105900, value: 25 }),
+      tile(1006610048, 0, -2, 0, 5, {
+        moveLevel: 5, name: "自身引發帕希歐鬥陣（防禦）時特殊增強Ｇ１", kind: "passive",
+        effect: {
+          id: 17089901,
+          triggers: [
             {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
+              on: "selfSetCircle", if: { k: "setField", key: "pasio_def" },
+              do: [{ op: "upNext", who: "allies", cat: "spec", n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1006610013,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "帕希歐的團結：訓練家出招後賦予特殊增強(１)Ｇ９",
-        "kind": "passive",
-        "moveId": 8229,
-        "effect": {
-          "id": 17046209,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8229,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "帕希歐的團結在引擎裡是道具類招式（group item），只會觸發 afterTrainer，所以用 afterTrainer 加 moveId。"
+        encoded: true,
+        desc: "當自己將我方場地變成帕希歐鬥陣（防禦）時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1006610049, 0, 2, 0, 5, {
+        moveLevel: 4, name: "首次上場時場地變成帕希歐鬥陣（防禦）", kind: "passive",
+        effect: {
+          id: 19061201,
+          triggers: [{ on: "battleStart", do: [{ op: "circle", key: "pasio_def", name: "帕希歐鬥陣（防禦）", cat: "def", tag: "帕希歐" }] }]
         },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1006610014,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依特攻升幅威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 13014901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1006610015,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1006610016,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006610017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "淘金潮：威力+2",
-        "kind": "power",
-        "moveId": 874,
-        "value": 2
-      },
-      {
-        "cell": 1006610018,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006610019,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "淘金潮：威力+2",
-        "kind": "power",
-        "moveId": 874,
-        "value": 2
-      },
-      {
-        "cell": 1006610020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鬥陣時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 11014401,
-          "notes": "回復自己的ＨＰ不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1006610021,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鬥陣時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12012402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ],
-          "notes": "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1006610022,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "帕希歐鬥陣（防禦）時間延長３",
-        "kind": "passive",
-        "effect": {
-          "id": 19029603,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "pasio_def",
-              "sec": 30
-            }
-          ],
-          "notes": "帕希歐鬥陣（防禦）時間延長３：以 30 秒表示（階級 ３ × 10 秒）。"
-        },
-        "encoded": true,
-        "desc": "我方場地變成帕希歐鬥陣（防禦）的瞬間在場上時，會延長帕希歐鬥陣（防禦）的持續時間。"
-      },
-      {
-        "cell": 1006610023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "帕希歐鬥陣（防禦）時寶可夢招式及拍組招式↑Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 13080902,
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "who": "allies",
-              "value": 0.2,
-              "cond": {
-                "k": "circle",
-                "key": "pasio_def"
-              }
-            }
-          ],
-          "notes": "威力提升２ = 階級 2 × 10% = +20%（FORMAT.md 的通用規則）；條件為我方場地是帕希歐鬥陣（防禦）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為帕希歐鬥陣（防禦）時，會提高我方全體拍組的招式和拍組招式的威力。"
-      },
-      {
-        "cell": 1006610024,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006610025,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006610026,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006610027,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1006610028,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "千金淘金潮：威力+3",
-        "kind": "power",
-        "moveId": 6079,
-        "value": 3
-      },
-      {
-        "cell": 1006610029,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "千金淘金潮：威力+3",
-        "kind": "power",
-        "moveId": 6079,
-        "value": 3
-      },
-      {
-        "cell": 1006610030,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1006610031,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "見識王者的光輝吧！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10661,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10661,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10661,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1006610032,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "見識王者的光輝吧！：招式後附帶回復９",
-        "kind": "passive",
-        "moveId": 10661,
-        "effect": {
-          "id": 17042609,
-          "notes": "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1006610033,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "擊中要害無效",
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1006610034,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "見識王者的光輝吧！：招式後賦予特殊增強(２)９",
-        "kind": "passive",
-        "moveId": 10661,
-        "effect": {
-          "id": 17066409,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10661,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1006610035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1006610036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006610037,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006610038,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006610039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "千金淘金潮：威力+3",
-        "kind": "power",
-        "moveId": 6079,
-        "value": 3
-      },
-      {
-        "cell": 1006610040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "千金淘金潮：威力+3",
-        "kind": "power",
-        "moveId": 6079,
-        "value": 3
-      },
-      {
-        "cell": 1006610041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "千金淘金潮：威力+3",
-        "kind": "power",
-        "moveId": 6079,
-        "value": 3
-      },
-      {
-        "cell": 1006610042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特攻+10",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1006610043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "格鬥屬性防守",
-        "kind": "passive",
-        "effect": {
-          "id": 24010701,
-          "notes": "可減輕受到格鬥屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到格鬥屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1006610044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依特攻升幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16014401,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1006610045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 12,
-        "orbs": 144,
-        "moveLevel": 3,
-        "name": "首次拍組招式後招式次數回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 16020101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1006610046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "威嚴閃耀黃金光芒的王者之淘金潮：威力+25",
-        "kind": "power",
-        "moveId": 105900,
-        "value": 25
-      },
-      {
-        "cell": 1006610047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "威嚴閃耀黃金光芒的王者之淘金潮：威力+25",
-        "kind": "power",
-        "moveId": 105900,
-        "value": 25
-      },
-      {
-        "cell": 1006610048,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "自身引發帕希歐鬥陣（防禦）時特殊增強Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 17089901,
-          "triggers": [
-            {
-              "on": "selfSetCircle",
-              "if": {
-                "k": "setField",
-                "key": "pasio_def"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己將我方場地變成帕希歐鬥陣（防禦）時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1006610049,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "首次上場時場地變成帕希歐鬥陣（防禦）",
-        "kind": "passive",
-        "effect": {
-          "id": 19061201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "pasio_def",
-                  "name": "帕希歐鬥陣（防禦）",
-                  "cat": "def",
-                  "tag": "帕希歐"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成帕希歐鬥陣（防禦）。"
-      }
+        encoded: true, desc: "首次上場時，會讓我方場地變成帕希歐鬥陣（防禦）。"
+      })
     ],
     "luckyExclusive": [
       {

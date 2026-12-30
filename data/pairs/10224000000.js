@@ -1,5 +1,6 @@
 /* 阿泉＆巨牙鯊 — 來源：brybry 遊戲資料表（trainerId 10224000000，首次推出 2026-10-21）；格式見 ADDING-A-PAIR.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10224000000",
     "releaseDate": "2026-10-21",
@@ -261,734 +262,146 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1022400000,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1022400001,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1022400002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1022400003,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022400004,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1022400005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1022400006,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1022400007,
-        "x": 3, "y": -1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022400008,
-        "x": 2, "y": 0, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "衝浪：威力+2",
-        "kind": "power",
-        "moveId": 57,
-        "value": 2
-      },
-      {
-        "cell": 1022400009,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "衝浪：威力+2",
-        "kind": "power",
-        "moveId": 57,
-        "value": 2
-      },
-      {
-        "cell": 1022400010,
-        "x": 3, "y": 0, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "衝浪：威力+2",
-        "kind": "power",
-        "moveId": 57,
-        "value": 2
-      },
-      {
-        "cell": 1022400011,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "衝浪：招式後招式計量槽增加3",
-        "kind": "passive",
-        "moveId": 57,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1022400000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1022400001, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1022400002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1022400003, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022400004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1022400005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1022400006, 2, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1022400007, 3, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022400008, 2, -2, 3, 36, { name: "衝浪：威力+2", kind: "power", moveId: 57, value: 2 }),
+      tile(1022400009, 1, -2, 3, 36, { name: "衝浪：威力+2", kind: "power", moveId: 57, value: 2 }),
+      tile(1022400010, 3, -3, 3, 36, { moveLevel: 2, name: "衝浪：威力+2", kind: "power", moveId: 57, value: 2 }),
+      tile(1022400011, 2, -3, 7, 84, {
+        moveLevel: 2, name: "衝浪：招式後招式計量槽增加3", kind: "passive", moveId: 57,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 57, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1022400012, 1, -3, 7, 84, {
+        moveLevel: 2, name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1022400013, 3, -4, 10, 120, {
+        moveLevel: 3, name: "上場時擊中要害率提升１", kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1022400014, 2, -4, 10, 120, {
+        moveLevel: 3, name: "下雨時威力提升３", kind: "passive",
+        effect: { id: 13011603, power: [{ scope: "move", value: 0.3, cond: "rain" }] }, encoded: true,
+        desc: "當天氣為下雨時，會提高招式的威力。"
+      }),
+      tile(1022400015, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1022400016, -3, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1022400017, -2, 2, 3, 36, { name: "水流噴射：威力+4", kind: "power", moveId: 453, value: 4 }),
+      tile(1022400018, -1, 2, 3, 36, { name: "水流噴射：威力+4", kind: "power", moveId: 453, value: 4 }),
+      tile(1022400019, -3, 3, 3, 36, { moveLevel: 2, name: "水流噴射：威力+4", kind: "power", moveId: 453, value: 4 }),
+      tile(1022400020, -2, 3, 7, 84, {
+        moveLevel: 2, name: "水流噴射：招式後招式計量槽增加3", kind: "passive", moveId: 453,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 453, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1022400021, -1, 3, 7, 84, {
+        moveLevel: 2, name: "做好覺悟吧！：招式後招式次數回復2", kind: "passive", moveId: 12249,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12249, do: [{ op: "restoreUse", moveId: 12249, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1022400022, -3, 4, 10, 120, {
+        moveLevel: 3, name: "快攻招式後賦予物理增強(１)Ｇ9", kind: "passive",
+        effect: {
+          id: 17073909,
+          triggers: [{ on: "afterMove", moveId: 453, do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }] }],
+          notes: "「快攻招式」只有水流噴射（453）。"
+        },
+        encoded: true,
+        desc: "當使出有快攻效果的招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1022400023, -2, 4, 10, 120, {
+        moveLevel: 3, name: "快攻招式後能力下降２階段9", kind: "passive",
+        effect: {
+          id: 18117409,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 57,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterMove", moveId: 453,
+              do: [{ op: "stat", who: "moveTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -2 }]
             }
           ],
-          "notes": "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+          notes: "「快攻招式」只有水流噴射（453）。「攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1022400012,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true,
+        desc: "當使出有快攻效果的招式時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力２階段。"
+      }),
+      tile(1022400024, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1022400025, 2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1022400026, 3, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1022400027, 1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022400028, 2, 2, 3, 36, { name: "水流噴射：威力+4", kind: "power", moveId: 453, value: 4 }),
+      tile(1022400029, 3, 2, 3, 36, { name: "水流噴射：威力+4", kind: "power", moveId: 453, value: 4 }),
+      tile(1022400030, 1, 3, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1022400031, 2, 3, 7, 84, {
+        moveLevel: 2, name: "水流噴射：寶可夢出招後速度↑９", kind: "passive", moveId: 453,
+        effect: { id: 18040509, triggers: [{ on: "afterMove", moveId: 453, do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的速度１階段。"
+      }),
+      tile(1022400032, 3, 3, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1022400033, 1, 4, 10, 120, {
+        moveLevel: 3, name: "依攻擊升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16010601,
+          power: [{ scope: "sync", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], stat: "atk", value: 0 }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1022400013,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時擊中要害率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1022400034, 2, 4, 10, 120, {
+        moveLevel: 3, name: "拍組招式瞄準要害１", kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1022400035, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1022400036, -2, -1, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1022400037, -3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1022400038, -1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1022400039, -2, -2, 3, 36, { name: "衝浪：威力+2", kind: "power", moveId: 57, value: 2 }),
+      tile(1022400040, -3, -2, 3, 36, { name: "衝浪：威力+2", kind: "power", moveId: 57, value: 2 }),
+      tile(1022400041, -1, -3, 4, 48, { moveLevel: 2, name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1022400042, -2, -3, 7, 84, {
+        moveLevel: 2, name: "求雨：招式後招式次數回復1", kind: "passive", moveId: 240,
+        effect: {
+          id: 13060201,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 240, do: [{ op: "restoreUse", moveId: 240, n: 1, chance: 0.2 }] }],
+          notes: "20% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1022400014,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "下雨時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13011603,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "rain"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，會提高招式的威力。"
-      },
-      {
-        "cell": 1022400015,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1022400016,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1022400017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "水流噴射：威力+4",
-        "kind": "power",
-        "moveId": 453,
-        "value": 4
-      },
-      {
-        "cell": 1022400018,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "水流噴射：威力+4",
-        "kind": "power",
-        "moveId": 453,
-        "value": 4
-      },
-      {
-        "cell": 1022400019,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "水流噴射：威力+4",
-        "kind": "power",
-        "moveId": 453,
-        "value": 4
-      },
-      {
-        "cell": 1022400020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "水流噴射：招式後招式計量槽增加3",
-        "kind": "passive",
-        "moveId": 453,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 453,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1022400021,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "做好覺悟吧！：招式後招式次數回復2",
-        "kind": "passive",
-        "moveId": 12249,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12249,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12249,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1022400022,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "快攻招式後賦予物理增強(１)Ｇ9",
-        "kind": "passive",
-        "effect": {
-          "id": 17073909,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 453,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「快攻招式」只有水流噴射（453）。"
-        },
-        "encoded": true,
-        "desc": "當使出有快攻效果的招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1022400023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "快攻招式後能力下降２階段9",
-        "kind": "passive",
-        "effect": {
-          "id": 18117409,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 453,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "「快攻招式」只有水流噴射（453）。「攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當使出有快攻效果的招式時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力２階段。"
-      },
-      {
-        "cell": 1022400024,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1022400025,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1022400026,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1022400027,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022400028,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "水流噴射：威力+4",
-        "kind": "power",
-        "moveId": 453,
-        "value": 4
-      },
-      {
-        "cell": 1022400029,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "水流噴射：威力+4",
-        "kind": "power",
-        "moveId": 453,
-        "value": 4
-      },
-      {
-        "cell": 1022400030,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1022400031,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "水流噴射：寶可夢出招後速度↑９",
-        "kind": "passive",
-        "moveId": 453,
-        "effect": {
-          "id": 18040509,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 453,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1022400032,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1022400033,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依攻擊升幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "stat": "atk",
-              "value": 0
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1022400034,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式瞄準要害１",
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1022400035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1022400036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "畏縮無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1022400037,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1022400038,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1022400039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "衝浪：威力+2",
-        "kind": "power",
-        "moveId": 57,
-        "value": 2
-      },
-      {
-        "cell": 1022400040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "衝浪：威力+2",
-        "kind": "power",
-        "moveId": 57,
-        "value": 2
-      },
-      {
-        "cell": 1022400041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1022400042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "求雨：招式後招式次數回復1",
-        "kind": "passive",
-        "moveId": 240,
-        "effect": {
-          "id": 13060201,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 240,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 240,
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1022400043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "下雨時ＨＰ回復１",
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1022400044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "下雨時攻擊時下次不消耗計量槽9",
-        "kind": "passive",
-        "effect": {
-          "id": 17078009,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "rain",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1022400045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "下雨時間延長3",
-        "kind": "passive",
-        "effect": {
-          "id": 19020903,
-          "extends": [
-            {
-              "field": "weather",
-              "key": "rain",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "天氣變成下雨的瞬間在場上時，會延長下雨的持續時間。"
-      },
-      {
-        "cell": 1022400046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "海洋隊的智囊釋放之水之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 130600,
-        "value": 25
-      },
-      {
-        "cell": 1022400047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "海洋隊的智囊釋放之水之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 130600,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1022400043, -3, -3, 8, 96, { moveLevel: 2, name: "下雨時ＨＰ回復１", kind: "passive", effect: null, encoded: false, desc: "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。" }),
+      tile(1022400044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "下雨時攻擊時下次不消耗計量槽9", kind: "passive",
+        effect: { id: 17078009, triggers: [{ on: "afterAttackHit", if: "rain", do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "當天氣為下雨且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1022400045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "下雨時間延長3", kind: "passive",
+        effect: { id: 19020903, extends: [{ field: "weather", key: "rain", sec: 30 }] }, encoded: true,
+        desc: "天氣變成下雨的瞬間在場上時，會延長下雨的持續時間。"
+      }),
+      tile(1022400046, 0, -3, 5, 60, { moveLevel: 3, name: "海洋隊的智囊釋放之水之衝擊：威力+25", kind: "power", moveId: 130600, value: 25 }),
+      tile(1022400047, 0, 3, 5, 60, { moveLevel: 3, name: "海洋隊的智囊釋放之水之衝擊：威力+25", kind: "power", moveId: 130600, value: 25 })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 美極套裝N＆酋雷姆 — 來源：brybry 2.75 遊戲資料表（trainerId 10089100000，初登場 v2.26.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10089100000",
     "releaseDate": "2022-11-14",
@@ -317,925 +318,152 @@
       "notes": "PassiveSkillChild：13081902 對手異常時威力提升Ｇ２（+20%）。威力依官方效果資料 13081902。"
     },
     "grid": [
-      {
-        "cell": 1008910000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1008910001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1008910002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1008910003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1008910004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1008910005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1008910006,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
+      tile(1008910000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1008910001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1008910002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1008910003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1008910004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1008910005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1008910006, 0, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1008910007, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "等待時賦予物理增強(１)９",
+        effect: {
+          triggers: [{ on: "charge", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }],
+          notes: "「變成等待出招狀態或等待攻擊狀態時」用 on: 'charge'（引擎只有等待攻擊）。這組會進入等待攻擊的只有冰凍伏特，這一階會被再次使用時的冰凍伏特用掉。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1008910007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "等待時賦予物理增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "charge",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「變成等待出招狀態或等待攻擊狀態時」用 on: 'charge'（引擎只有等待攻擊）。這組會進入等待攻擊的只有冰凍伏特，這一階會被再次使用時的冰凍伏特用掉。"
+        encoded: true,
+        desc: "變成等待出招狀態或等待攻擊狀態時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1008910008, 0, -5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "拍組招式瞄準要害１", effect: { critStage: [{ scope: "sync", n: 1 }] },
+        encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1008910009, 0, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1008910010, -1, 4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "寶可夢出招後速度↑Ｇ９",
+        effect: {
+          triggers: [{ on: "afterMove", do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }],
+          notes: "說明沒有寫機率，編成 100%。"
         },
-        "encoded": true,
-        "desc": "變成等待出招狀態或等待攻擊狀態時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1008910008,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "拍組招式瞄準要害１",
-        "effect": {
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
+        encoded: true, desc: "在寶可夢使出招式時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1008910011, 1, 3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "等待中寶可夢招式及拍組招式傷害↓５", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在等待出招狀態或等待攻擊狀態時，會減輕受到招式或拍組招式攻擊時的傷害。"
+      }),
+      tile(1008910012, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1008910013, 2, -3, 5, 60, { moveLevel: 1, kind: "passive", name: "冰雹無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "不會受到冰雹所造成的傷害。" }),
+      tile(1008910014, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1008910015, 3, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 553, value: 2, name: "冰凍伏特：威力+2" }),
+      tile(1008910016, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 553, value: 2, name: "冰凍伏特：威力+2" }),
+      tile(1008910017, 1, -4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "上場時命中率提升１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "acc", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的命中率１階段。"
+      }),
+      tile(1008910018, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 553, value: 2, name: "冰凍伏特：威力+2" }),
+      tile(1008910019, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 553, kind: "passive", name: "冰凍伏特：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 553, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008910020, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1008910021, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1008910022, 2, -6, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "對手特攻下降時拍組招式威力提升６",
+        effect: { power: [{ scope: "sync", value: 0.6, cond: { k: "targetStatDown", stat: "spa" } }] }, encoded: true,
+        desc: "當對手的特攻降低時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1008910023, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1008910024, -3, 2, 3, 36, { moveLevel: 1, kind: "accuracy", moveId: 553, value: 5, name: "冰凍伏特：命中率+5" }),
+      tile(1008910025, -2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 553, value: 2, name: "冰凍伏特：威力+2" }),
+      tile(1008910026, -3, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 553, value: 2, name: "冰凍伏特：威力+2" }),
+      tile(1008910027, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1008910028, -2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "冰雹時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當天氣為冰雹時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1008910029, -3, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "冰雹時全種類下降無效",
+        effect: { statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"], immuneIf: { k: "weather", key: "hail" } },
+        encoded: true, desc: "當天氣為冰雹時，所有的能力都不會降低。"
+      }),
+      tile(1008910030, -1, 3, 7, 84, {
+        moveLevel: 3, kind: "passive", name: "冰雹時招式計量槽加速３",
+        effect: { gaugeAccel: [{ n: 3, cond: { k: "weather", key: "hail" } }] }, encoded: true,
+        desc: "當天氣為冰雹時，招式計量槽會累積得較快。"
+      }),
+      tile(1008910031, -2, 4, 10, 120, { moveLevel: 3, kind: "passive", name: "必中化", effect: { sureHit: true }, encoded: true, desc: "招式必定會命中。" }),
+      tile(1008910032, 2, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1008910033, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1008910034, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 58, value: 4, name: "冰凍光束：威力+4" }),
+      tile(1008910035, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 58, value: 4, name: "冰凍光束：威力+4" }),
+      tile(1008910036, 3, 0, 2, 24, { moveLevel: 2, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1008910037, 2, 1, 7, 84, {
+        moveLevel: 2, moveId: 10891, kind: "passive", name: "我的公式！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10891, do: [{ op: "restoreUse", moveId: 10891, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1008910038, 1, 2, 10, 120, {
+        moveLevel: 3, moveId: 10891, kind: "passive", name: "我的公式！：招式後攻擊提升２",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 10891, do: [{ op: "stat", who: "self", stat: "atk", n: 2, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1008910009,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
+        encoded: true, desc: "招式成功時，會提高自己的攻擊２階段。"
+      }),
+      tile(1008910039, 3, 1, 7, 84, {
+        moveLevel: 2, moveId: 10891, kind: "passive", name: "我的公式！：招式後特攻提升２",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 10891, do: [{ op: "stat", who: "self", stat: "spa", n: 2, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1008910010,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "寶可夢出招後速度↑Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫機率，編成 100%。"
+        encoded: true, desc: "招式成功時，會提高自己的特攻２階段。"
+      }),
+      tile(1008910040, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後下次傷害防禦", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1008910041, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1008910042, -2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1008910043, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1008910044, -3, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "冰凍無效", effect: { immune: ["freeze"] }, encoded: true, desc: "不會陷入冰凍狀態。" }),
+      tile(1008910045, -2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 58, value: 4, name: "冰凍光束：威力+4" }),
+      tile(1008910046, -3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1008910047, -1, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 58, value: 4, name: "冰凍光束：威力+4" }),
+      tile(1008910048, -2, -3, 7, 84, {
+        moveLevel: 2, moveId: 58, kind: "passive", name: "冰凍光束：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 58, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008910049, -3, -3, 10, 120, {
+        moveLevel: 2, moveId: 58, kind: "passive", name: "冰凍光束：效果絕佳時威力提升９",
+        effect: { power: [{ scope: "move", value: 0.9, cond: "superEffective", moveId: 58 }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1008910050, -1, -4, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "異常機率提升２",
+        effect: {
+          statusChanceMultiplier: 3, statusFamily: "abnormal",
+          notes: "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰凍伏特的麻痺 30% → 90%、冰凍光束的冰凍 10% → 30%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1008910011,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "等待中寶可夢招式及拍組招式傷害↓５",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在等待出招狀態或等待攻擊狀態時，會減輕受到招式或拍組招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1008910012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1008910013,
-        "energy": 5,
-        "orbs": 60,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "冰雹無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到冰雹所造成的傷害。"
-      },
-      {
-        "cell": 1008910014,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1008910015,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 553,
-        "value": 2,
-        "name": "冰凍伏特：威力+2"
-      },
-      {
-        "cell": 1008910016,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 553,
-        "value": 2,
-        "name": "冰凍伏特：威力+2"
-      },
-      {
-        "cell": 1008910017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "上場時命中率提升１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的命中率１階段。"
-      },
-      {
-        "cell": 1008910018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 553,
-        "value": 2,
-        "name": "冰凍伏特：威力+2"
-      },
-      {
-        "cell": 1008910019,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 553,
-        "kind": "passive",
-        "name": "冰凍伏特：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 553,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008910020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1008910021,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1008910022,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手特攻下降時拍組招式威力提升６",
-        "effect": {
-          "power": [{ "scope": "sync", "value": 0.6, "cond": { "k": "targetStatDown", "stat": "spa" } }]
-        },
-        "encoded": true,
-        "desc": "當對手的特攻降低時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1008910023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1008910024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 553,
-        "value": 5,
-        "name": "冰凍伏特：命中率+5"
-      },
-      {
-        "cell": 1008910025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 553,
-        "value": 2,
-        "name": "冰凍伏特：威力+2"
-      },
-      {
-        "cell": 1008910026,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 553,
-        "value": 2,
-        "name": "冰凍伏特：威力+2"
-      },
-      {
-        "cell": 1008910027,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1008910028,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "冰雹時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為冰雹時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1008910029,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "冰雹時全種類下降無效",
-        "effect": {
-          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
-          "immuneIf": { "k": "weather", "key": "hail" }
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，所有的能力都不會降低。"
-      },
-      {
-        "cell": 1008910030,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "冰雹時招式計量槽加速３",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 3,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1008910031,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "必中化",
-        "effect": {
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1008910032,
-        "energy": 5,
-        "orbs": 60,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1008910033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1008910034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4,
-        "name": "冰凍光束：威力+4"
-      },
-      {
-        "cell": 1008910035,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4,
-        "name": "冰凍光束：威力+4"
-      },
-      {
-        "cell": 1008910036,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1008910037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 10891,
-        "kind": "passive",
-        "name": "我的公式！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10891,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10891,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1008910038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 3,
-        "moveId": 10891,
-        "kind": "passive",
-        "name": "我的公式！：招式後攻擊提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10891,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1008910039,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 10891,
-        "kind": "passive",
-        "name": "我的公式！：招式後特攻提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10891,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1008910040,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後下次傷害防禦",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1008910041,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1008910042,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1008910043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1008910044,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "冰凍無效",
-        "effect": {
-          "immune": [
-            "freeze"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入冰凍狀態。"
-      },
-      {
-        "cell": 1008910045,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4,
-        "name": "冰凍光束：威力+4"
-      },
-      {
-        "cell": 1008910046,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1008910047,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4,
-        "name": "冰凍光束：威力+4"
-      },
-      {
-        "cell": 1008910048,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 58,
-        "kind": "passive",
-        "name": "冰凍光束：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 58,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008910049,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 58,
-        "kind": "passive",
-        "name": "冰凍光束：效果絕佳時威力提升９",
-        "effect": {
-          "power": [{ "scope": "move", "value": 0.9, "cond": "superEffective", "moveId": 58 }]
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1008910050,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "異常機率提升２",
-        "effect": {
-          "statusChanceMultiplier": 3,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰凍伏特的麻痺 30% → 90%、冰凍光束的冰凍 10% → 30%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1008910051,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手異常時拍組招式威力提升６",
-        "effect": {
-          "power": [{ "scope": "sync", "value": 0.6, "cond": "targetAilment" }]
-        },
-        "encoded": true,
-        "desc": "當對手陷入異常狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1008910052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 91000,
-        "value": 25,
-        "name": "改變世界的耀眼信念之冰凍伏特：威力+25"
-      },
-      {
-        "cell": 1008910053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 91000,
-        "value": 25,
-        "name": "改變世界的耀眼信念之冰凍伏特：威力+25"
-      }
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1008910051, -2, -4, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "對手異常時拍組招式威力提升６",
+        effect: { power: [{ scope: "sync", value: 0.6, cond: "targetAilment" }] }, encoded: true,
+        desc: "當對手陷入異常狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1008910052, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 91000, value: 25, name: "改變世界的耀眼信念之冰凍伏特：威力+25" }),
+      tile(1008910053, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 91000, value: 25, name: "改變世界的耀眼信念之冰凍伏特：威力+25" })
     ],
     "luckyExclusive": [
       {

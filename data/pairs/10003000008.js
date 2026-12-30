@@ -1,5 +1,6 @@
 /* 卡魯穆＆仙子伊布 — 來源：brybry 遊戲資料表（trainerId 10003000008，2026-12-14 取得，首次推出 2024-11-21）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10003000008",
     "releaseDate": "2024-11-21",
@@ -272,1042 +273,199 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1000300800,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1000300801,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1000300802,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000300803,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1000300804,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000300805,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1000300806,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1000300807,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000300808,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000300809,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "睡眠無效",
-        "effect": {
-          "id": 17010601,
-          "immune": [
-            "sleep"
+      tile(1000300800, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1000300801, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1000300802, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000300803, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1000300804, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000300805, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1000300806, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1000300807, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000300808, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000300809, 3, -4, 5, 60, {
+        moveLevel: 1, kind: "passive", name: "睡眠無效", effect: { id: 17010601, immune: ["sleep"] }, encoded: true,
+        desc: "不會陷入睡眠狀態。"
+      }),
+      tile(1000300810, 2, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1000300811, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 605, value: 4, name: "魔法閃耀：威力+4" }),
+      tile(1000300812, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 605, value: 4, name: "魔法閃耀：威力+4" }),
+      tile(1000300813, 2, -5, 7, 84, {
+        moveLevel: 2, kind: "passive", moveId: 605, name: "魔法閃耀：招式後招式計量槽增加3",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 605, do: [{ op: "gauge", n: 1, chance: 0.4 }] }]
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000300814, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後計數加速1",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1000300815, 3, -6, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "妖精領域時招式計量槽加速2",
+        effect: {
+          id: 12011802, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "fairy" } }],
+          notes: "妖精領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+        },
+        encoded: true, desc: "當領域為妖精領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1000300816, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "妖精領域時威力提升5",
+        effect: {
+          id: 13018005, power: [{ scope: "move", value: 0.5, cond: { k: "zone", type: "fairy" } }],
+          notes: "妖精領域時招式威力 +50%（等級 5 → 階級×10%，官方效果資料 13018005）；文字只寫「招式」不含拍組招式，編成 scope move。"
+        },
+        encoded: true, desc: "當領域為妖精領域時，會提高招式的威力。"
+      }),
+      tile(1000300817, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1000300818, -3, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000300819, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000300820, -3, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 605, value: 4, name: "魔法閃耀：威力+4" }),
+      tile(1000300821, -1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 605, value: 4, name: "魔法閃耀：威力+4" }),
+      tile(1000300822, -2, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 605, value: 4, name: "魔法閃耀：威力+4" }),
+      tile(1000300823, -3, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", moveId: 10037, name: "你就好好看著吧！：招式後招式次數回復2",
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10037, do: [{ op: "restoreUse", moveId: 10037, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1000300824, -1, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手中寶可夢招式及拍組招式後特防↓9",
+        effect: {
+          id: 18104409,
+          triggers: [
+            { on: "afterMoveAtFoe", do: [{ op: "stat", who: "moveTargets", stat: "spd", n: -1 }] },
+            { on: "afterSync", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }
           ]
         },
-        "encoded": true,
-        "desc": "不會陷入睡眠狀態。"
-      },
-      {
-        "cell": 1000300810,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1000300811,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 605,
-        "value": 4,
-        "name": "魔法閃耀：威力+4"
-      },
-      {
-        "cell": 1000300812,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 605,
-        "value": 4,
-        "name": "魔法閃耀：威力+4"
-      },
-      {
-        "cell": 1000300813,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 605,
-        "name": "魔法閃耀：招式後招式計量槽增加3",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 605,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
+        encoded: true,
+        desc: "當使出以對手為對象的寶可夢招式時，會降低對手的特防１階段。在使出以對手為對象的拍組招式後，會降低對手的特防１階段。"
+      }),
+      tile(1000300825, -2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後ＨＰ中回復Ｇ1",
+        effect: { id: 11010701, triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true, desc: "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
+      }),
+      tile(1000300826, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000300827, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000300828, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1000300829, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 585, value: 3, name: "月亮之力：威力+3" }),
+      tile(1000300830, 3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 585, value: 3, name: "月亮之力：威力+3" }),
+      tile(1000300831, 2, 1, 7, 84, {
+        moveLevel: 2, kind: "passive", moveId: 585, name: "月亮之力：招式後招式計量槽增加3",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 585, do: [{ op: "gauge", n: 1, chance: 0.4 }] }]
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000300832, 1, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手中寶可夢招式及拍組招式後特攻↓9",
+        effect: {
+          id: 18104309,
+          triggers: [
+            { on: "afterMoveAtFoe", do: [{ op: "stat", who: "moveTargets", stat: "spa", n: -1 }] },
+            { on: "afterSync", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }] }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000300814,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後計數加速1",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "當使出以對手為對象的寶可夢招式時，會降低對手的特攻１階段。在使出以對手為對象的拍組招式後，會降低對手的特攻１階段。"
+      }),
+      tile(1000300833, 3, 1, 7, 84, {
+        moveLevel: 2, kind: "passive", moveId: 585, name: "月亮之力：下降機率提升３",
+        effect: {
+          id: 22010303, statDropChanceMultiplier: 4,
+          notes: "下降機率提升３：依官方效果資料 22010303，成功率變成 4 倍。只提高月亮之力本身的追加效果：月亮之力的特攻−1 30% → 100%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1000300815,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "妖精領域時招式計量槽加速2",
-        "effect": {
-          "id": 12011802,
-          "gaugeAccel": [
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1000300834, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手攻擊降幅拍組招式↑",
+        effect: {
+          id: 16011501,
+          power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1000300835, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1000300836, -2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1000300837, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1000300838, -3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1000300839, -2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 585, value: 3, name: "月亮之力：威力+3" }),
+      tile(1000300840, -3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 585, value: 3, name: "月亮之力：威力+3" }),
+      tile(1000300841, -1, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 585, value: 3, name: "月亮之力：威力+3" }),
+      tile(1000300842, -2, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", moveId: 204, name: "撒嬌：招式後招式計量槽增加3",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 204, do: [{ op: "gauge", n: 1, chance: 0.4 }] }]
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000300843, -3, -3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "上場時擊中要害率提升１",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1000300844, -1, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手中寶可夢招式後攻擊下降9",
+        effect: { id: 18109209, triggers: [{ on: "afterMoveAtFoe", do: [{ op: "stat", who: "moveTargets", stat: "atk", n: -1 }] }] },
+        encoded: true, desc: "當使出以對手為對象的寶可夢招式時，會降低對手的攻擊１階段。"
+      }),
+      tile(1000300845, -2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", moveId: 204, name: "撒嬌：寶可夢出招後下次不消耗計量槽9",
+        effect: { id: 17044109, triggers: [{ on: "afterMove", moveId: 204, do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1000300846, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 112800, value: 25, name: "與你並肩戰鬥之 妖精光線：威力+25" }),
+      tile(1000300847, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 112800, value: 25, name: "與你並肩戰鬥之 妖精光線：威力+25" }),
+      tile(1000300848, -2, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 20, name: "防禦+20" }),
+      tile(1000300849, -3, 0, 3, 36, {
+        moveLevel: 2, kind: "passive", name: "攻擊時能力下降９",
+        effect: {
+          id: 18041609,
+          triggers: [
             {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "fairy"
-              }
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "妖精領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當領域為妖精領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1000300816,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "妖精領域時威力提升5",
-        "effect": {
-          "id": 13018005,
-          "power": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1000300850, -3, 1, 5, 60, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1000300851, 2, -2, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 20, name: "特防+20" }),
+      tile(1000300852, 3, -3, 3, 36, {
+        moveLevel: 2, kind: "passive", name: "寶可夢首次使出變化招式時物理／特殊增強Ｇ2",
+        effect: {
+          id: 17100502,
+          triggers: [
             {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "zone",
-                "type": "fairy"
-              }
-            }
-          ],
-          "notes": "妖精領域時招式威力 +50%（等級 5 → 階級×10%，官方效果資料 13018005）；文字只寫「招式」不含拍組招式，編成 scope move。"
-        },
-        "encoded": true,
-        "desc": "當領域為妖精領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1000300817,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1000300818,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000300819,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000300820,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 605,
-        "value": 4,
-        "name": "魔法閃耀：威力+4"
-      },
-      {
-        "cell": 1000300821,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 605,
-        "value": 4,
-        "name": "魔法閃耀：威力+4"
-      },
-      {
-        "cell": 1000300822,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 605,
-        "value": 4,
-        "name": "魔法閃耀：威力+4"
-      },
-      {
-        "cell": 1000300823,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10037,
-        "name": "你就好好看著吧！：招式後招式次數回復2",
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10037,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10037,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000300824,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中寶可夢招式及拍組招式後特防↓9",
-        "effect": {
-          "id": 18104409,
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
+              on: "afterMove", cat: "status", firstForTrigger: true,
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }, { op: "upNext", who: "allies", cat: "spec", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特防１階段。在使出以對手為對象的拍組招式後，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1000300825,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後ＨＰ中回復Ｇ1",
-        "effect": {
-          "id": 11010701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1000300826,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000300827,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000300828,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1000300829,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3,
-        "name": "月亮之力：威力+3"
-      },
-      {
-        "cell": 1000300830,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3,
-        "name": "月亮之力：威力+3"
-      },
-      {
-        "cell": 1000300831,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 585,
-        "name": "月亮之力：招式後招式計量槽增加3",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 585,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000300832,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中寶可夢招式及拍組招式後特攻↓9",
-        "effect": {
-          "id": 18104309,
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特攻１階段。在使出以對手為對象的拍組招式後，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1000300833,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 585,
-        "name": "月亮之力：下降機率提升３",
-        "effect": {
-          "id": 22010303,
-          "statDropChanceMultiplier": 4,
-          "notes": "下降機率提升３：依官方效果資料 22010303，成功率變成 4 倍。只提高月亮之力本身的追加效果：月亮之力的特攻−1 30% → 100%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1000300834,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手攻擊降幅拍組招式↑",
-        "effect": {
-          "id": 16011501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000300835,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1000300836,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1000300837,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1000300838,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1000300839,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3,
-        "name": "月亮之力：威力+3"
-      },
-      {
-        "cell": 1000300840,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3,
-        "name": "月亮之力：威力+3"
-      },
-      {
-        "cell": 1000300841,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3,
-        "name": "月亮之力：威力+3"
-      },
-      {
-        "cell": 1000300842,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 204,
-        "name": "撒嬌：招式後招式計量槽增加3",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 204,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000300843,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "上場時擊中要害率提升１",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1000300844,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中寶可夢招式後攻擊下降9",
-        "effect": {
-          "id": 18109209,
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1000300845,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 204,
-        "name": "撒嬌：寶可夢出招後下次不消耗計量槽9",
-        "effect": {
-          "id": 17044109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 204,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1000300846,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112800,
-        "value": 25,
-        "name": "與你並肩戰鬥之 妖精光線：威力+25"
-      },
-      {
-        "cell": 1000300847,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112800,
-        "value": 25,
-        "name": "與你並肩戰鬥之 妖精光線：威力+25"
-      },
-      {
-        "cell": 1000300848,
-        "energy": 0,
-        "orbs": 5,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 20,
-        "name": "防禦+20"
-      },
-      {
-        "cell": 1000300849,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時能力下降９",
-        "effect": {
-          "id": 18041609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1000300850,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1000300851,
-        "energy": 0,
-        "orbs": 5,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20,
-        "name": "特防+20"
-      },
-      {
-        "cell": 1000300852,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "寶可夢首次使出變化招式時物理／特殊增強Ｇ2",
-        "effect": {
-          "id": 17100502,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1000300853,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時變成妖精領域",
-        "effect": {
-          "id": 19023201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "fairy",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）"
-      }
+        encoded: true,
+        desc: "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
+      }),
+      tile(1000300853, 3, -2, 5, 60, {
+        moveLevel: 3, kind: "passive", name: "首次上場時變成妖精領域",
+        effect: { id: 19023201, triggers: [{ on: "battleStart", do: [{ op: "zone", type: "fairy", ex: false }] }] },
+        encoded: true,
+        desc: "首次上場時，會將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）"
+      })
     ],
     "luckyExclusive": [
       {

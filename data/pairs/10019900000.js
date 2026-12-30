@@ -1,5 +1,6 @@
 /* 小悠（冠軍）＆固拉多 — 來源：brybry 遊戲資料表（trainerId 10019900000，初登場 v2.54.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10019900000",
     "releaseDate": "2025-03-02",
@@ -310,830 +311,123 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800100050,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800100051,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800100052,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800100053,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800100054,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800100055,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800100056,
-        "energy": 0,
-        "orbs": 0,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "豐緣鬥陣（物理）時間延長５",
-        "effect": {
-          "extends": [
-            {
-              "field": "circle",
-              "key": "hoenn_phys",
-              "sec": 50
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成豐緣鬥陣（物理）的瞬間在場上時，會延長豐緣鬥陣（物理）的持續時間。"
-      },
-      {
-        "cell": 1800100057,
-        "energy": 0,
-        "orbs": 0,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "晴天時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "weather",
-              "key": "sunny",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
-      },
-      {
-        "cell": 1800100058,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800100059,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800100060,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 618,
-        "value": 2,
-        "name": "斷崖之劍：威力+2"
-      },
-      {
-        "cell": 1800100061,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 618,
-        "value": 2,
-        "name": "斷崖之劍：威力+2"
-      },
-      {
-        "cell": 1800100062,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1800100063,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 618,
-        "kind": "passive",
-        "name": "斷崖之劍：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 618,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800100064,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 618,
-        "value": 2,
-        "name": "斷崖之劍：威力+2"
-      },
-      {
-        "cell": 1800100065,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "天氣變化時寶可夢招式及拍組招式↑３",
-        "effect": {
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "value": 0.3,
-              "cond": {
-                "k": "weather"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "只有在天氣變化時，會提高招式的威力。只有在天氣變化時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1800100066,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 30,
-        "name": "攻擊+30"
-      },
-      {
-        "cell": 1800100067,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800100068,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800100069,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800100070,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800100071,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6109,
-        "value": 2,
-        "name": "斷崖之劍・紅：威力+2"
-      },
-      {
-        "cell": 1800100072,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6109,
-        "value": 2,
-        "name": "斷崖之劍・紅：威力+2"
-      },
-      {
-        "cell": 1800100073,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6109,
-        "value": 2,
-        "name": "斷崖之劍・紅：威力+2"
-      },
-      {
-        "cell": 1800100074,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "火屬性防守",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到火屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1800100075,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "拍組招式後下次計量槽消耗０",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1800100076,
-        "energy": 9,
-        "orbs": 108,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後物理增強Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1800100077,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800100078,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800100079,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800100080,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800100081,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6109,
-        "value": 2,
-        "name": "斷崖之劍・紅：威力+2"
-      },
-      {
-        "cell": 1800100082,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800100083,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6109,
-        "value": 2,
-        "name": "斷崖之劍・紅：威力+2"
-      },
-      {
-        "cell": 1800100084,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "晴天時異常無效",
-        "effect": {
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": "sunny"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1800100085,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "晴天時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1800100086,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "ＥＸ晴天時寶可夢／拍組／拍組極巨化招式水屬性傷害↓５",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為ＥＸ日照強烈時，會減輕水屬性的・招式・拍組招式・拍組極巨化招式所造成的傷害。"
-      },
-      {
-        "cell": 1800100087,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後變成晴天",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "weather",
-                  "key": "sunny",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
-      },
-      {
-        "cell": 1800100088,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 10199,
-        "kind": "passive",
-        "name": "閃耀於藍天的榮耀：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10199,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10199,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800100089,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800100090,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "灼傷無效",
-        "effect": {
-          "immune": [
-            "burn"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1800100091,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 618,
-        "value": 2,
-        "name": "斷崖之劍：威力+2"
-      },
-      {
-        "cell": 1800100092,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800100093,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 618,
-        "value": 2,
-        "name": "斷崖之劍：威力+2"
-      },
-      {
-        "cell": 1800100094,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800100095,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1800100096,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "全種類下降無效",
-        "effect": {
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1800100097,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時變成大地領域",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "ground",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將領域變成大地領域。（大地領域會提高地面屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1800100098,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 111500,
-        "value": 25,
-        "name": "驅散雨雲的大地化身之斷崖之劍：威力+25"
-      },
-      {
-        "cell": 1800100099,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 111500,
-        "value": 25,
-        "name": "驅散雨雲的大地化身之斷崖之劍：威力+25"
-      }
+      tile(1800100050, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800100051, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800100052, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800100053, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800100054, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800100055, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800100056, 0, -2, 0, 0, {
+        moveLevel: 5, kind: "passive", name: "豐緣鬥陣（物理）時間延長５",
+        effect: { extends: [{ field: "circle", key: "hoenn_phys", sec: 50 }] }, encoded: true,
+        desc: "我方場地變成豐緣鬥陣（物理）的瞬間在場上時，會延長豐緣鬥陣（物理）的持續時間。"
+      }),
+      tile(1800100057, 0, 2, 0, 0, {
+        moveLevel: 4, kind: "passive", name: "晴天時間延長３",
+        effect: { extends: [{ field: "weather", key: "sunny", sec: 30 }] }, encoded: true,
+        desc: "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
+      }),
+      tile(1800100058, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800100059, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800100060, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 618, value: 2, name: "斷崖之劍：威力+2" }),
+      tile(1800100061, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 618, value: 2, name: "斷崖之劍：威力+2" }),
+      tile(1800100062, 1, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1800100063, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 618, kind: "passive", name: "斷崖之劍：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 618, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800100064, 3, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 618, value: 2, name: "斷崖之劍：威力+2" }),
+      tile(1800100065, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "天氣變化時寶可夢招式及拍組招式↑３",
+        effect: { power: [{ scope: "moveAndSync", value: 0.3, cond: { k: "weather" } }] }, encoded: true,
+        desc: "只有在天氣變化時，會提高招式的威力。只有在天氣變化時，會提高拍組招式的威力。"
+      }),
+      tile(1800100066, 3, -4, 10, 120, { moveLevel: 3, kind: "stat", stat: "atk", value: 30, name: "攻擊+30" }),
+      tile(1800100067, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800100068, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800100069, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800100070, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800100071, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6109, value: 2, name: "斷崖之劍・紅：威力+2" }),
+      tile(1800100072, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6109, value: 2, name: "斷崖之劍・紅：威力+2" }),
+      tile(1800100073, -3, 5, 3, 36, { moveLevel: 2, kind: "power", moveId: 6109, value: 2, name: "斷崖之劍・紅：威力+2" }),
+      tile(1800100074, -2, 5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "火屬性防守", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "可減輕受到火屬性招式攻擊時的傷害。"
+      }),
+      tile(1800100075, -1, 5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "拍組招式後下次計量槽消耗０",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "freeNext", who: "self" }] }] }, encoded: true,
+        desc: "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1800100076, -3, 6, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後物理增強Ｇ１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1800100077, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1800100078, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800100079, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800100080, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800100081, 3, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6109, value: 2, name: "斷崖之劍・紅：威力+2" }),
+      tile(1800100082, 2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800100083, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6109, value: 2, name: "斷崖之劍・紅：威力+2" }),
+      tile(1800100084, 3, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "晴天時異常無效",
+        effect: { immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: "sunny" },
+        encoded: true, desc: "當天氣為日照強烈時，不會陷入異常狀態。"
+      }),
+      tile(1800100085, 2, 3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "晴天時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當天氣為日照強烈時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1800100086, 1, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "ＥＸ晴天時寶可夢／拍組／拍組極巨化招式水屬性傷害↓５", effect: { notes: "此效果尚未模擬。" },
+        encoded: false,
+        desc: "當天氣為ＥＸ日照強烈時，會減輕水屬性的・招式・拍組招式・拍組極巨化招式所造成的傷害。"
+      }),
+      tile(1800100087, 3, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後變成晴天",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "weather", key: "sunny", ex: false }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
+      }),
+      tile(1800100088, 2, 4, 7, 84, {
+        moveLevel: 3, moveId: 10199, kind: "passive", name: "閃耀於藍天的榮耀：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10199, do: [{ op: "restoreUse", moveId: 10199, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800100089, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800100090, -3, 1, 5, 60, { moveLevel: 1, kind: "passive", name: "灼傷無效", effect: { immune: ["burn"] }, encoded: true, desc: "不會陷入灼傷狀態。" }),
+      tile(1800100091, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 618, value: 2, name: "斷崖之劍：威力+2" }),
+      tile(1800100092, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800100093, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 618, value: 2, name: "斷崖之劍：威力+2" }),
+      tile(1800100094, -2, -1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1800100095, -1, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時招式計量槽加速２", effect: { gaugeAccel: [{ n: 2, cond: "anyCircle" }] },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1800100096, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "全種類下降無效",
+        effect: { statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1800100097, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時變成大地領域",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "zone", type: "ground", ex: false }] }] }, encoded: true,
+        desc: "首次上場時，會將領域變成大地領域。（大地領域會提高地面屬性的攻擊的威力。）"
+      }),
+      tile(1800100098, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 111500, value: 25, name: "驅散雨雲的大地化身之斷崖之劍：威力+25" }),
+      tile(1800100099, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 111500, value: 25, name: "驅散雨雲的大地化身之斷崖之劍：威力+25" })
     ],
     "luckyExclusive": [
       {

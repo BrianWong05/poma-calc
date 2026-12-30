@@ -1,5 +1,6 @@
 /* 小春（2026週年慶）＆厄鬼椪（碧草面具） — 來源：brybry 遊戲資料表（trainerId 10286400000，初登場 v2.66.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10286400000",
     "releaseDate": "2026-02-28",
@@ -313,930 +314,162 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1028640000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028640001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028640002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028640003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028640004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028640005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028640006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "moveId": 4051,
-        "kind": "passive",
-        "name": "太晶爆發・碧玉：首次招式後招式次數回復１",
-        "effect": {
-          "triggers": [
+      tile(1028640000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028640001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028640002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028640003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028640004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028640005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028640006, 0, -2, 0, 5, {
+        moveLevel: 5, moveId: 4051, kind: "passive", name: "太晶爆發・碧玉：首次招式後招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "firstMoveUse": true,
-              "requireHit": true,
-              "moveId": 4051,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 4051,
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
+              on: "afterMove", firstMoveUse: true, requireHit: true, moveId: 4051,
+              do: [{ op: "restoreUse", moveId: 4051, n: 1, chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028640007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "碧草面具潛藏的力量",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028640007, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "碧草面具潛藏的力量",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 5,
-                  "cat": "sync",
-                  "who": "self"
-                },
-                {
-                  "op": "resistance",
-                  "type": "grass",
-                  "n": 1
-                }
-              ]
+              on: "battleStart",
+              do: [{ op: "upNext", n: 5, cat: "sync", who: "self" }, { op: "resistance", type: "grass", n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，會提高自己的下次拍組招式威力增強５階段。首次上場時，會提高自己的草屬性抵抗１階段。"
-      },
-      {
-        "cell": 1028640008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028640009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028640010,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
+        encoded: true,
+        desc: "首次上場時，會提高自己的下次拍組招式威力增強５階段。首次上場時，會提高自己的草屬性抵抗１階段。"
+      }),
+      tile(1028640008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028640009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028640010, 3, -4, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1028640011, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028640012, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 904, value: 2, name: "棘藤棒：威力+2" }),
+      tile(1028640013, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 904, value: 2, name: "棘藤棒：威力+2" }),
+      tile(1028640014, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 904, value: 2, name: "棘藤棒：威力+2" }),
+      tile(1028640015, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 904, kind: "passive", name: "棘藤棒：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 904, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028640016, 3, -6, 9, 108, {
+        moveLevel: 2, moveId: 904, kind: "passive", name: "棘藤棒：攻擊時賦予混亂９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 904, do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1028640011,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028640012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 904,
-        "value": 2,
-        "name": "棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 904,
-        "value": 2,
-        "name": "棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 904,
-        "value": 2,
-        "name": "棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640015,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 904,
-        "kind": "passive",
-        "name": "棘藤棒：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
+      }),
+      tile(1028640017, 1, -5, 10, 120, {
+        moveLevel: 3, moveId: 904, kind: "passive", name: "棘藤棒：攻擊時能力２↓９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 904,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028640016,
-        "energy": 9,
-        "orbs": 108,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "moveId": 904,
-        "kind": "passive",
-        "name": "棘藤棒：攻擊時賦予混亂９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 904,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1028640017,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "moveId": 904,
-        "kind": "passive",
-        "name": "棘藤棒：攻擊時能力２↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 904,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -2
-                }
-              ]
+              on: "afterAttackHit", moveId: 904,
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -2 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。"
-      },
-      {
-        "cell": 1028640018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。"
+      }),
+      tile(1028640018, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1028640019, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028640020, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028640021, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028640022, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028640023, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6183, value: 2, name: "蒼翠萬頃之棘藤棒：威力+2" }),
+      tile(1028640024, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6183, value: 2, name: "蒼翠萬頃之棘藤棒：威力+2" }),
+      tile(1028640025, -1, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6183, value: 2, name: "蒼翠萬頃之棘藤棒：威力+2" }),
+      tile(1028640026, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 6183, kind: "passive", name: "蒼翠萬頃之棘藤棒：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6183, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028640027, -3, 6, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "青草場地時攻擊時下次不消耗計量槽４",
+        effect: {
+          triggers: [{ on: "afterAttackHit", if: { k: "terrain", type: "grass" }, do: [{ op: "freeNext", who: "self", chance: 0.5 }] }]
+        },
+        encoded: true,
+        desc: "當場地為青草場地且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1028640028, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "青草場地時威力提升５",
+        effect: { power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，會提高招式的威力。"
+      }),
+      tile(1028640029, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "自身引發青草場地時下次效果絕佳威力↑",
+        effect: { triggers: [{ on: "selfSetTerrain", if: { k: "setField", key: "grass" }, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "當自己使場地變成青草場地時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1028640030, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028640031, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028640032, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 4051, value: 2, name: "太晶爆發・碧玉：威力+2" }),
+      tile(1028640033, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 4051, value: 2, name: "太晶爆發・碧玉：威力+2" }),
+      tile(1028640034, 3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 4051, value: 2, name: "太晶爆發・碧玉：威力+2" }),
+      tile(1028640035, 2, 1, 7, 84, {
+        moveLevel: 2, moveId: 4051, kind: "passive", name: "太晶爆發・碧玉：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4051, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028640036, 1, 2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "青草場地時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1028640037, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "全種類下降無效",
+        effect: { statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1028640038, 2, 2, 10, 120, {
+        moveLevel: 3, moveId: 12864, kind: "passive", name: "欣欣向榮吧，綠面具！：首次招式後招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
+              on: "afterTrainer", firstMoveUse: true, moveId: 12864,
+              do: [{ op: "restoreUse", moveId: 12864, n: 1, chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028640019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028640020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028640021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028640022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028640023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6183,
-        "value": 2,
-        "name": "蒼翠萬頃之棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6183,
-        "value": 2,
-        "name": "蒼翠萬頃之棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6183,
-        "value": 2,
-        "name": "蒼翠萬頃之棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640026,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 6183,
-        "kind": "passive",
-        "name": "蒼翠萬頃之棘藤棒：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6183,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028640027,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時攻擊時下次不消耗計量槽４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "terrain",
-                "type": "grass"
-              },
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1028640028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "青草場地時威力提升５",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1028640029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "自身引發青草場地時下次效果絕佳威力↑",
-        "effect": {
-          "triggers": [
-            {
-              "on": "selfSetTerrain",
-              "if": {
-                "k": "setField",
-                "key": "grass"
-              },
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己使場地變成青草場地時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1028640030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028640031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028640032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4051,
-        "value": 2,
-        "name": "太晶爆發・碧玉：威力+2"
-      },
-      {
-        "cell": 1028640033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4051,
-        "value": 2,
-        "name": "太晶爆發・碧玉：威力+2"
-      },
-      {
-        "cell": 1028640034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4051,
-        "value": 2,
-        "name": "太晶爆發・碧玉：威力+2"
-      },
-      {
-        "cell": 1028640035,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 4051,
-        "kind": "passive",
-        "name": "太晶爆發・碧玉：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4051,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028640036,
-        "energy": 9,
-        "orbs": 108,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1028640037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "全種類下降無效",
-        "effect": {
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1028640038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "moveId": 12864,
-        "kind": "passive",
-        "name": "欣欣向榮吧，綠面具！：首次招式後招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "firstMoveUse": true,
-              "moveId": 12864,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12864,
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028640039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028640040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028640041,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 904,
-        "value": 2,
-        "name": "棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4051,
-        "value": 2,
-        "name": "太晶爆發・碧玉：威力+2"
-      },
-      {
-        "cell": 1028640043,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6183,
-        "value": 2,
-        "name": "蒼翠萬頃之棘藤棒：威力+2"
-      },
-      {
-        "cell": 1028640044,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 12864,
-        "kind": "passive",
-        "name": "欣欣向榮吧，綠面具！：招式後賦予物理增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12864,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1028640045,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1028640046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "隊伍使出拍組招式後賦予物理增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方隊伍使出拍組招式後，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1028640047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "moveId": 12864,
-        "kind": "passive",
-        "name": "欣欣向榮吧，綠面具！：招式後挺住９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1028640048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200503,
-        "value": 25,
-        "name": "流傳鄉里的碧之假面之太晶爆發：威力+25"
-      },
-      {
-        "cell": 1028640049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200503,
-        "value": 25,
-        "name": "流傳鄉里的碧之假面之太晶爆發：威力+25"
-      }
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028640039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028640040, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028640041, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 904, value: 2, name: "棘藤棒：威力+2" }),
+      tile(1028640042, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 4051, value: 2, name: "太晶爆發・碧玉：威力+2" }),
+      tile(1028640043, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6183, value: 2, name: "蒼翠萬頃之棘藤棒：威力+2" }),
+      tile(1028640044, -2, -1, 9, 108, {
+        moveLevel: 2, moveId: 12864, kind: "passive", name: "欣欣向榮吧，綠面具！：招式後賦予物理增強(１)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12864, do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1028640045, -1, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "青草場地時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1028640046, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "隊伍使出拍組招式後賦予物理增強(１)９",
+        effect: { triggers: [{ on: "teamSync", do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }] }] },
+        encoded: true, desc: "我方隊伍使出拍組招式後，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1028640047, -2, -2, 10, 120, {
+        moveLevel: 3, moveId: 12864, kind: "passive", name: "欣欣向榮吧，綠面具！：招式後挺住９", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓自己變成挺住狀態。"
+      }),
+      tile(1028640048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200503, value: 25, name: "流傳鄉里的碧之假面之太晶爆發：威力+25" }),
+      tile(1028640049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200503, value: 25, name: "流傳鄉里的碧之假面之太晶爆發：威力+25" })
     ],
     "luckyExclusive": [
       {

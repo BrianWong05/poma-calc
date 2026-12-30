@@ -1,5 +1,6 @@
 /* 小茜（2022冬季）＆萌芽鹿 — 來源：brybry 遊戲資料表（trainerId 10026400000，2026-12-14 取得，首次推出 2022-12-16）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10026400000",
     "releaseDate": "2022-12-16",
@@ -325,877 +326,189 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1002640000,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002640001,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1002640002,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002640003,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1002640004,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002640005,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002640006,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1002640007,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002640008,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002640009,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "頭錘：威力+3",
-        "kind": "power",
-        "moveId": 29,
-        "value": 3
-      },
-      {
-        "cell": 1002640010,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "name": "頭錘：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 29,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 29,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1002640000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002640001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1002640002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002640003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1002640004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002640005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002640006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1002640007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002640008, 1, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002640009, 3, -4, 3, 36, { name: "頭錘：威力+3", kind: "power", moveId: 29, value: 3 }),
+      tile(1002640010, 2, -4, 7, 84, {
+        name: "頭錘：招式後招式計量槽增加３", kind: "passive", moveId: 29,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 29, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002640011,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "頭錘：威力+3",
-        "kind": "power",
-        "moveId": 29,
-        "value": 3
-      },
-      {
-        "cell": 1002640012,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "頭錘：威力+3",
-        "kind": "power",
-        "moveId": 29,
-        "value": 3
-      },
-      {
-        "cell": 1002640013,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "攻擊時攻擊提升９",
-        "kind": "passive",
-        "effect": {
-          "id": 18040609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "說明文沒有機率，當作 100%。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002640011, 1, -4, 3, 36, { moveLevel: 2, name: "頭錘：威力+3", kind: "power", moveId: 29, value: 3 }),
+      tile(1002640012, 3, -5, 3, 36, { name: "頭錘：威力+3", kind: "power", moveId: 29, value: 3 }),
+      tile(1002640013, 2, -5, 10, 120, {
+        moveLevel: 2, name: "攻擊時攻擊提升９", kind: "passive",
+        effect: {
+          id: 18040609, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "atk", n: 1 }] }],
+          notes: "說明文沒有機率，當作 100%。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的攻擊１階段。"
-      },
-      {
-        "cell": 1002640014,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "場地變化時拍組招式威力提升９",
-        "kind": "passive",
-        "effect": {
-          "id": 16015709,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "anyTerrain"
-            }
-          ],
-          "notes": "「只有在場地變化時」依官方日文「フィールドが変化しているときだけ」指場上有任一場地的期間（anyTerrain）；階級 9 × 10% = +90%（官方效果資料 16015709）。"
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的攻擊１階段。"
+      }),
+      tile(1002640014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "場地變化時拍組招式威力提升９", kind: "passive",
+        effect: {
+          id: 16015709, power: [{ scope: "sync", value: 0.9, cond: "anyTerrain" }],
+          notes: "「只有在場地變化時」依官方日文「フィールドが変化しているときだけ」指場上有任一場地的期間（anyTerrain）；階級 9 × 10% = +90%（官方效果資料 16015709）。"
         },
-        "encoded": true,
-        "desc": "只有在場地變化時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1002640015,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "速度+20",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20
-      },
-      {
-        "cell": 1002640016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "頭錘：妨害機率提升１",
-        "kind": "passive",
-        "moveId": 29,
-        "effect": {
-          "id": 22010201,
-          "moveId": 29,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "依官方效果資料 22010201，成功率變成 2 倍（頭錘畏縮 30% 變 60%）。"
+        encoded: true, desc: "只有在場地變化時，會提高拍組招式的威力。"
+      }),
+      tile(1002640015, 3, -6, 7, 84, { moveLevel: 2, name: "速度+20", kind: "stat", stat: "spe", value: 20 }),
+      tile(1002640016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "頭錘：妨害機率提升１", kind: "passive", moveId: 29,
+        effect: {
+          id: 22010201, moveId: 29, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "依官方效果資料 22010201，成功率變成 2 倍（頭錘畏縮 30% 變 60%）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1002640017,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002640018,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "木角：威力+3",
-        "kind": "power",
-        "moveId": 532,
-        "value": 3
-      },
-      {
-        "cell": 1002640019,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "木角：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 532,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 532,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1002640017, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002640018, -3, 2, 3, 36, { name: "木角：威力+3", kind: "power", moveId: 532, value: 3 }),
+      tile(1002640019, -2, 2, 7, 84, {
+        name: "木角：招式後招式計量槽增加３", kind: "passive", moveId: 532,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 532, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002640020,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "木角：威力+3",
-        "kind": "power",
-        "moveId": 532,
-        "value": 3
-      },
-      {
-        "cell": 1002640021,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "木角：威力+3",
-        "kind": "power",
-        "moveId": 532,
-        "value": 3
-      },
-      {
-        "cell": 1002640022,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "青草場地時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12011602,
-          "gaugeAccel": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002640020, -3, 3, 3, 36, { moveLevel: 2, name: "木角：威力+3", kind: "power", moveId: 532, value: 3 }),
+      tile(1002640021, -1, 2, 3, 36, { name: "木角：威力+3", kind: "power", moveId: 532, value: 3 }),
+      tile(1002640022, -2, 3, 7, 84, {
+        moveLevel: 2, name: "青草場地時招式計量槽加速２", kind: "passive",
+        effect: { id: 12011602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1002640023, -3, 4, 7, 84, {
+        moveLevel: 2, name: "青草場地時ＨＰ回復１", kind: "passive",
+        effect: { id: 17048901, notes: "青草場地時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1002640024, -1, 3, 10, 120, {
+        moveLevel: 3, name: "上場時擊中要害率提升１", kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1002640025, -2, 4, 7, 84, {
+        moveLevel: 3, name: "青草場地時威力提升３", kind: "passive",
+        effect: {
+          id: 13018503, power: [{ scope: "move", value: 0.3, cond: { k: "terrain", type: "grass" } }],
+          notes: "階級 3 × 10% = +30%（通用規則）。"
+        },
+        encoded: true, desc: "當場地為青草場地時，會提高招式的威力。"
+      }),
+      tile(1002640026, 2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002640027, 3, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002640028, 2, 0, 3, 36, { name: "木角：威力+3", kind: "power", moveId: 532, value: 3 }),
+      tile(1002640029, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002640030, 3, 0, 7, 84, {
+        moveLevel: 2, name: "精神場地時ＨＰ回復１", kind: "passive",
+        effect: { id: 17042901, notes: "精神場地時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。" }, encoded: false,
+        desc: "當場地為精神場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1002640031, 2, 1, 7, 84, {
+        moveLevel: 2, name: "精神場地時招式計量槽加速２", kind: "passive",
+        effect: {
+          id: 12010702, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "psychic" } }],
+          notes: "精神場地時招式計量槽加速２（沿用其他拍組檔對同類被動的編碼：加速值 = 階級）。"
+        },
+        encoded: true, desc: "當場地為精神場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1002640032, 1, 2, 10, 120, {
+        moveLevel: 3, name: "對手妨害狀態時拍組招式提升９", kind: "passive",
+        effect: {
+          id: 16014509, power: [{ scope: "sync", value: 0.9, cond: "targetInterference" }],
+          notes: "對手陷入畏縮、混亂或束縛時拍組招式威力 +90%（階級 9 × 10%）。"
+        },
+        encoded: true, desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1002640033, 3, 1, 7, 84, {
+        moveLevel: 2, name: "對手中招後賦予混亂４", kind: "passive",
+        effect: {
+          id: 17040704,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "50% 機率混亂（MoveAndPassiveSkillDigit），依「有機率的追加效果」設定。「以對手為對象的招式成功時」以 afterAttackHit 編碼（只含攻擊招式）。"
+        },
+        encoded: true, desc: "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1002640034, 2, 2, 10, 120, {
+        moveLevel: 3, name: "攻擊妨害狀態對手時特防↓９", kind: "passive",
+        effect: {
+          id: 18098509,
+          triggers: [{ on: "afterAttackHit", if: "targetInterference", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }],
+          notes: "「對手陷入畏縮、混亂或束縛狀態」依 targetInterference 判斷；若同一次攻擊才讓對手混亂，是否算數取決於觸發順序，這裡以攻擊後的狀態判斷。"
+        },
+        encoded: true,
+        desc: "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會降低對手的特防１階段。"
+      }),
+      tile(1002640035, -1, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002640036, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002640037, -1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002640038, -3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002640039, -2, -2, 3, 36, { name: "頭錘：威力+3", kind: "power", moveId: 29, value: 3 }),
+      tile(1002640040, -3, -2, 7, 84, {
+        name: "招式計量槽填充：招式後招式次數回復２", kind: "passive", moveId: 19100,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "restoreUse", moveId: 19100, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002640041, -1, -3, 7, 84, {
+        moveLevel: 2, name: "電氣場地時ＨＰ回復１", kind: "passive",
+        effect: { id: 17042801, notes: "電氣場地時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。" }, encoded: false,
+        desc: "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1002640042, -2, -3, 7, 84, {
+        moveLevel: 2, name: "電氣場地時招式計量槽加速２", kind: "passive",
+        effect: { id: 12010602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "electric" } }] }, encoded: true,
+        desc: "當場地為電氣場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1002640043, -3, -3, 10, 120, {
+        moveLevel: 2, name: "招式計量槽填充：招式後速度提升Ｇ１", kind: "passive", moveId: 19100,
+        effect: {
+          id: 18044101,
+          triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }],
+          notes: "招式計量槽填充是道具招式，「招式成功時」只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1002640044, -1, -4, 7, 84, {
+        moveLevel: 3, name: "電氣場地時攻擊時速度下降Ｇ９", kind: "passive",
+        effect: {
+          id: 18105609,
+          triggers: [
             {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
+              on: "afterAttackHit", if: { k: "terrain", type: "electric" },
+              do: [{ op: "stat", who: "opps", stat: "spe", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1002640023,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "青草場地時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17048901,
-          "notes": "青草場地時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。"
+        encoded: true, desc: "當場地為電氣場地且使出招式攻擊成功時，會降低對手全體拍組的速度１階段。"
+      }),
+      tile(1002640045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後招式次數回復１", kind: "passive",
+        effect: {
+          id: 16020101, triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", n: 1 }] }],
+          notes: "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
         },
-        "encoded": false,
-        "desc": "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1002640024,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時擊中要害率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1002640025,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "青草場地時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13018503,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "階級 3 × 10% = +30%（通用規則）。"
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1002640026,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002640027,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002640028,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "木角：威力+3",
-        "kind": "power",
-        "moveId": 532,
-        "value": 3
-      },
-      {
-        "cell": 1002640029,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002640030,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "精神場地時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17042901,
-          "notes": "精神場地時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為精神場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1002640031,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "精神場地時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12010702,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "psychic"
-              }
-            }
-          ],
-          "notes": "精神場地時招式計量槽加速２（沿用其他拍組檔對同類被動的編碼：加速值 = 階級）。"
-        },
-        "encoded": true,
-        "desc": "當場地為精神場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1002640032,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手妨害狀態時拍組招式提升９",
-        "kind": "passive",
-        "effect": {
-          "id": 16014509,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "targetInterference"
-            }
-          ],
-          "notes": "對手陷入畏縮、混亂或束縛時拍組招式威力 +90%（階級 9 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1002640033,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "對手中招後賦予混亂４",
-        "kind": "passive",
-        "effect": {
-          "id": 17040704,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率混亂（MoveAndPassiveSkillDigit），依「有機率的追加效果」設定。「以對手為對象的招式成功時」以 afterAttackHit 編碼（只含攻擊招式）。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1002640034,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊妨害狀態對手時特防↓９",
-        "kind": "passive",
-        "effect": {
-          "id": 18098509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "targetInterference",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「對手陷入畏縮、混亂或束縛狀態」依 targetInterference 判斷；若同一次攻擊才讓對手混亂，是否算數取決於觸發順序，這裡以攻擊後的狀態判斷。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1002640035,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002640036,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002640037,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002640038,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002640039,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "頭錘：威力+3",
-        "kind": "power",
-        "moveId": 29,
-        "value": 3
-      },
-      {
-        "cell": 1002640040,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "招式計量槽填充：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19100,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002640041,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "電氣場地時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17042801,
-          "notes": "電氣場地時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1002640042,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "電氣場地時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12010602,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1002640043,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "招式計量槽填充：招式後速度提升Ｇ１",
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": 18044101,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "招式計量槽填充是道具招式，「招式成功時」只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1002640044,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "電氣場地時攻擊時速度下降Ｇ９",
-        "kind": "passive",
-        "effect": {
-          "id": 18105609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "terrain",
-                "type": "electric"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地且使出招式攻擊成功時，會降低對手全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1002640045,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後招式次數回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 16020101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002640046,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "讓你幸福個夠之一般衝擊：威力+25",
-        "kind": "power",
-        "moveId": 94100,
-        "value": 25
-      },
-      {
-        "cell": 1002640047,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "讓你幸福個夠之一般衝擊：威力+25",
-        "kind": "power",
-        "moveId": 94100,
-        "value": 25
-      }
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
+      }),
+      tile(1002640046, 0, -3, 5, 60, { moveLevel: 3, name: "讓你幸福個夠之一般衝擊：威力+25", kind: "power", moveId: 94100, value: 25 }),
+      tile(1002640047, 0, 3, 5, 60, { moveLevel: 3, name: "讓你幸福個夠之一般衝擊：威力+25", kind: "power", moveId: 94100, value: 25 })
     ],
     "luckyExclusive": [
       {

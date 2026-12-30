@@ -28,14 +28,15 @@ const CalculatorOptimizer = (() => {
   // The cheapest cells to open so that each cell is linked. Picked cells cost nothing.
   function routes(slot, pair) {
     const on = picked(slot, pair), found = new Map([[CENTRE, []]]), done = new Set();
+    const byCost = (a, b) => energyOf(a) - energyOf(b) || a.length - b.length;
     for (;;) {
-      const at = [...found.keys()].filter(c => !done.has(c)).sort((a, b) => energyOf(found.get(a)) - energyOf(found.get(b)) || found.get(a).length - found.get(b).length)[0];
+      const at = [...found.keys()].filter(c => !done.has(c)).sort((a, b) => byCost(found.get(a), found.get(b)))[0];
       if (!at) return found;
       done.add(at);
       for (const c of openCells(slot, pair)) {
         if (done.has(c) || !near(at, c)) continue;
         const route = on.includes(c) ? found.get(at) : [...found.get(at), c], old = found.get(c);
-        if (!old || energyOf(route) < energyOf(old) || energyOf(route) === energyOf(old) && route.length < old.length) found.set(c, route);
+        if (!old || byCost(route, old) < 0) found.set(c, route);
       }
     }
   }
@@ -62,38 +63,53 @@ const CalculatorOptimizer = (() => {
   // The linked cells within the budget with the highest summed worth (a list), the cheaper ones on a tie; null when the
   // cells in `must` do not fit. Exact: it decides cell by cell and remembers only how the cells that still touch
   // undecided ones are grouped (0 = closed, 1 = linked to the centre, 2+ = not linked yet), with the best sum per energy.
-  function heaviest(cells, budget, worth, must) {
-    const order = [...cells].sort((a, b) => a.x - b.x || a.z - b.z), none = cells.length ? worth(cells[0]).map(() => 0) : [];
-    let edge = [], states = new Map([['', { groups: [], best: [{ sum: none }] }]]);
-    order.forEach((cell, i) => {
+  function heaviest(cells, budget, worth, must, links = new Map()) {
+    const order = [...cells].sort((a, b) => a.x - b.x || a.z - b.z);
+    const none = cells.length ? worth(cells[0]).map(() => 0) : [];
+    // The shape of the frontier depends on the board, not the scores. Reuse its transitions
+    // across rounds of this search. Forced cells can change, so filter those edges at run time.
+    let edge = [], states = new Map([['', { groups: [], best: [{ sum: none, energy: 0 }] }]]);
+    for (const [i, cell] of order.entries()) {
       const rest = order.slice(i + 1), all = [...edge, cell], stays = all.map(c => rest.some(d => near(c, d)));
       const touches = edge.map(c => near(c, cell)), inner = near(CENTRE, cell), innerLeft = rest.some(c => near(CENTRE, c));
-      const next = new Map(), own = worth(cell);
-      for (const { groups, best } of states.values()) for (const take of must(cell) ? [true] : [false, true]) {
+      const next = new Map(), own = worth(cell), changesRank = own.some(Boolean), required = must(cell);
+      function connect(groups, take) {
         const joins = take ? groups.filter((g, k) => g && touches[k]) : [];
         if (take && inner) joins.push(1);
         const group = !take ? 0 : joins.length ? Math.min(...joins) : Infinity;
         const now = [...groups.map(g => joins.includes(g) ? group : g), group], kept = now.filter((_, k) => stays[k]);
-        // a group that can no longer reach the centre
-        if (now.some(g => g > 1 && !kept.includes(g)) || !innerLeft && !kept.includes(1) && kept.some(Boolean)) continue;
-        const names = [0, 1, ...new Set(kept.filter(g => g > 1))], ids = kept.map(g => names.indexOf(g)), key = ids.join();
-        if (!next.has(key)) next.set(key, { groups: ids, best: [] });
-        const to = next.get(key).best;
-        best.forEach((from, energy) => {
-          const at = energy + (take ? cell.energy || 0 : 0), sum = take ? from.sum.map((n, k) => n + own[k]) : from.sum;
-          if (at <= budget && !(to[at] && compare(to[at].sum, sum) >= 0)) to[at] = take ? { sum, cell, from } : from;
-        });
+        if (now.some(g => g > 1 && !kept.includes(g)) || !innerLeft && !kept.includes(1) && kept.some(Boolean)) return null;
+        const names = [0, 1, ...new Set(kept.filter(g => g > 1))], ids = kept.map(g => names.indexOf(g));
+        return { key: ids.join(), groups: ids };
       }
-      // dearer and not better: drop
+      if (!links.has(i)) links.set(i, new Map());
+      const layer = links.get(i);
+      for (const [key, { groups, best }] of states) {
+        if (!layer.has(key)) layer.set(key, [connect(groups, false), connect(groups, true)]);
+        const branches = layer.get(key);
+        for (let take = required ? 1 : 0; take <= 1; take++) {
+          const dest = branches[take];
+          if (!dest) continue;
+          if (!next.has(dest.key)) next.set(dest.key, { groups: dest.groups, best: [] });
+          const to = next.get(dest.key).best, cost = take ? cell.energy || 0 : 0;
+          for (const from of best) {
+            const energy = from.energy + cost;
+            if (energy > budget) break;
+            const sum = take && changesRank ? from.sum.map((n, k) => n + own[k]) : from.sum;
+            if (!to[energy] || compare(to[energy].sum, sum) < 0) to[energy] = take ? { sum, cell, from, energy } : from;
+          }
+        }
+      }
+      // Compact in energy order. Only a strictly better rank can justify spending more.
       for (const { best } of next.values()) {
-        let top = null;
-        best.forEach((b, energy) => { if (!top || compare(b.sum, top) > 0) top = b.sum; else delete best[energy]; });
+        let n = 0;
+        for (const b of best) if (b && (!n || compare(b.sum, best[n - 1].sum) > 0)) best[n++] = b;
+        best.length = n;
       }
       edge = all.filter((_, k) => stays[k]);
       states = next;
-    });
-    let last = null;
-    states.get('')?.best.forEach(b => { last = b; });
+    }
+    let last = states.get('')?.best.at(-1);
     if (!last) return null;
     const found = [];
     for (; last.cell; last = last.from) found.push(last.cell);
@@ -122,43 +138,40 @@ const CalculatorOptimizer = (() => {
   // On equal ranks the picked cells stay, so cells that do not add damage (healing, defence) are kept where they fit;
   // then the cheaper board wins.
   function* bestGrid(slot, pair, budget, keep, goal) {
-    const cells = openCells(slot, pair), now = picked(slot, pair), ranks = new Map();
-    const gridOf = set => pair.grid.filter(c => set.includes(c)).map(c => c.cell);
-    const chance = goal === 'chance', candidates = new Map();
-    function* rank(set) {
-      const grid = gridOf(set), key = grid.join();
-      if (!ranks.has(key)) ranks.set(key, yield chance ? { grid, trials: 20 } : { grid });
-      return ranks.get(key);
+    const cells = openCells(slot, pair), now = picked(slot, pair);
+    const chance = goal === 'chance', boards = new Map(), candidates = new Set(), links = new Map();
+    // One entry for each set of cells, measured the first time it is asked for
+    function* measured(set) {
+      const grid = pair.grid.filter(c => set.includes(c)).map(c => c.cell), key = grid.join();
+      if (!boards.has(key)) {
+        const value = yield chance ? { grid, trials: 20 } : { grid };
+        const ties = [set.filter(c => now.includes(c)).length, -energyOf(set)];
+        boards.set(key, { grid, value, ties, full: [...value, ...ties] });
+      }
+      return boards.get(key);
     }
+    function* rank(set) { return (yield* measured(set)).value; }
     const faults = gridFaults(slot, pair, budget);
     if (keep && (faults.locked || faults.over)) return null;
     let best = null;
-    const tieBreak = set => [set.filter(c => now.includes(c)).length, -energyOf(set)];
     function* consider(set) {
-      const value = yield* rank(set), candidate = { set, value, full: [...value, ...tieBreak(set)] };
-      if (chance) candidates.set(gridOf(set).join(), candidate);
-      if (!best || compare(candidate.full, best.full) > 0) best = candidate;
-      return value;
+      const board = yield* measured(set);
+      board.set ??= set;   // swaps are tried in the order of these cells
+      candidates.add(board);
+      if (!best || compare(board.full, best.full) > 0) best = board;
+      return board.value;
     }
     // Only legal boards enter consider(). Never compare a 20-trial rank with a full one.
     // Keep the pre-swap winner even if several lucky swaps pushed it out of the top five.
-    function* result(beforeSwaps) {
-      if (!best || !chance) return best && gridOf(best.set);
+    function* result(beforeSwaps = best) {
+      if (!best || !chance) return best && best.grid;
       // Ties can split over 100 trials. Keep the first five boards as well as
       // the best representative of each of the first five distinct battle ranks.
-      const limit = 5, ranked = [...candidates.values()].sort((a, b) => compare(b.full, a.full));
-      const top = new Set(ranked.slice(0, limit));
-      let distinct = 0;
-      for (const [i, candidate] of ranked.entries()) {
-        if (i && compare(candidate.value, ranked[i - 1].value) === 0) continue;
-        top.add(candidate);
-        if (++distinct === limit) break;
-      }
-      if (beforeSwaps) top.add(candidates.get(gridOf(beforeSwaps.set).join()));
+      const limit = 5, ranked = [...candidates].sort((a, b) => compare(b.full, a.full));
+      const distinct = ranked.filter((c, i) => !i || compare(c.value, ranked[i - 1].value) !== 0);
       let winner = null;
-      for (const { set } of top) {
-        const grid = gridOf(set), value = yield { grid, final: true };
-        const full = [...value, ...tieBreak(set)];
+      for (const { grid, ties } of new Set([...ranked.slice(0, limit), ...distinct.slice(0, limit), beforeSwaps])) {
+        const full = [...yield { grid, final: true }, ...ties];
         if (!winner || compare(full, winner.full) > 0) winner = { grid, full };
       }
       return winner.grid;
@@ -170,9 +183,9 @@ const CalculatorOptimizer = (() => {
       yield* consider(all);
       return yield* result();
     }
-    const fixed = keep ? now : [], boards = affordableBoards(cells, fixed, budget);
-    if (boards) {
-      for (const { set } of boards.reverse()) if (linked(set).length === set.length) yield* consider(set);
+    const fixed = keep ? now : [], affordable = affordableBoards(cells, fixed, budget);
+    if (affordable) {
+      for (const { set } of affordable.reverse()) if (linked(set).length === set.length) yield* consider(set);
       return yield* result();
     }
     for (const start of [now.filter(c => cells.includes(c)), cells]) {
@@ -183,18 +196,22 @@ const CalculatorOptimizer = (() => {
           const without = at.filter(x => x !== c);
           if (compare(yield* rank(without), yield* rank(at)) >= 0) at = without;
         }
-        const base = yield* rank(at), worth = new Map();
-        for (const c of cells) {
-          const change = at.includes(c) ? minus(base, yield* rank(at.filter(x => x !== c))) : minus(yield* rank([...at, c]), base);
-          worth.set(c, [...change, now.includes(c) ? 1 : 0]);
+        // Both starts can reduce to the same board. Its marginal scores and proposal are identical.
+        const board = yield* measured(at);
+        if (!board.proposal) {
+          const base = board.value, worth = new Map();
+          for (const c of cells) {
+            const change = at.includes(c) ? minus(base, yield* rank(at.filter(x => x !== c))) : minus(yield* rank([...at, c]), base);
+            worth.set(c, [...change, now.includes(c) ? 1 : 0]);
+          }
+          const free = c => !c.energy && near(CENTRE, c) && (worth.get(c).find(Boolean) ?? 0) >= 0;
+          board.proposal = heaviest(cells, budget, c => worth.get(c), c => free(c) || fixed.includes(c), links);
+          if (!board.proposal) return null;
         }
-        const free = c => !c.energy && near(CENTRE, c) && (worth.get(c).find(Boolean) ?? 0) >= 0;
-        const set = heaviest(cells, budget, c => worth.get(c), c => free(c) || fixed.includes(c));
-        if (!set) return null;
-        const next = yield* consider(set);
+        const next = yield* consider(board.proposal);
         if (value && compare(next, value) <= 0) break;
         value = next;
-        at = set;
+        at = board.proposal;
       }
     }
     // Summing individual gains can alternate between stacking attack and stacking power.
@@ -216,9 +233,37 @@ const CalculatorOptimizer = (() => {
     return yield* result(beforeSwaps);
   }
 
+  // One cache per search. Keep passive/learn cells in board order. For the additive
+  // tiles, compare only values actually read across all runs (including zero bonuses).
+  function gridScores(pair) {
+    const scores = new Map();
+    return (grid, trials) => {
+      const fixed = [], values = new Map();
+      for (const c of pair.grid) {
+        if (!grid.includes(c.cell)) continue;
+        if (c.kind === 'passive' && !c.effect) continue;
+        if (c.kind === 'power' || c.kind === 'stat') {
+          const key = c.kind === 'power' ? c.moveId : c.stat;
+          values.set(key, (values.get(key) || 0) + c.value);
+        } else fixed.push(c.cell);
+      }
+      const key = trials + ':' + fixed.join();
+      if (!scores.has(key)) scores.set(key, []);
+      const list = scores.get(key);
+      const found = list.find(entry => entry.inputs.every(([k, n]) => (values.get(k) || 0) === n));
+      const reads = new Set();
+      return { found, reads, save(m, problems) {
+        const entry = { m, rank: [-problems, ...m.rank], inputs: Array.from(reads, k => [k, values.get(k) || 0]) };
+        list.push(entry);
+        return entry;
+      } };
+    };
+  }
+
   // ── What the searches compare ──
+  const allHits = s => [...Object.values(s.hits), ...(s.extra || [])];
   const sum = hits => hits.reduce((n, hit) => n + hit.dealt + hit.overkill, 0);
-  const fullDamage = steps => steps.reduce((n, s) => n + sum([...Object.values(s.hits), ...(s.extra || [])]), 0);
+  const fullDamage = steps => steps.reduce((n, s) => n + sum(allHits(s)), 0);
   // One move of one pair. A counter is dealt in the foe's step.
   const moveDamage = (steps, slot, key) => steps.reduce((n, s) => n + (s.foe ? sum((s.extra || []).filter(x => x.slot === slot && 'm' + x.moveId === key))
     : !s.action.paused && s.action.slot === slot && s.opt?.key === key ? fullDamage([s]) : 0), 0);
@@ -249,11 +294,18 @@ const CalculatorOptimizer = (() => {
     }
     if (kind === 'chance') {
       let wins = 0, all = 0;
+      const scores = new Map();
       // The same seeds for every plan, so plans differ by their settings and not by luck
       for (let trial = 1; trial <= trials; trial++) {
-        const T = rerun({ trial }), at = clearedAt(T);
-        // see 'fewest'
-        if (at >= 0 && !T.steps.slice(0, at + 1).some(s => s.unusable)) wins++;
+        let T = scores.get(trial);
+        if (!T) {
+          const peers = [];
+          for (let seed = trial + 1; seed <= Math.min(trials, trial + TRIALS - 1); seed++) if (!scores.has(seed)) peers.push(seed);
+          T = rerun({ trial, trialOnly: true, peers });
+          for (const other of T.peers || []) scores.set(other.seed, other);
+        }
+        const at = T.won == null ? clearedAt(T) : -1;
+        if (T.won || at >= 0 && !T.steps.slice(0, at + 1).some(s => s.unusable)) wins++;
         all += T.total;
         yield;
       }
@@ -275,7 +327,7 @@ const CalculatorOptimizer = (() => {
     for (let last = performance.now(); ;) {
       const step = work.next();
       if (step.done) return step;
-      if (performance.now() - last <= 16) continue;
+      if (step.value !== 'progress' && performance.now() - last <= 16) continue;
       if (!await pause()) return { done: false };
       last = performance.now();
     }
@@ -333,78 +385,61 @@ const CalculatorOptimizer = (() => {
   // Keep enemy turns fixed. Enumerate short plans, use pairwise swaps for longer plans.
   function* orders(actions) {
     const positions = actions.flatMap((a, i) => a.foe || a.paused ? [] : [i]);
-    const order = actions.map((_, i) => i);
-    function swap(i, j) {
+    const start = actions.map((_, i) => i);
+    const candidate = order => ({ label: order.map(i => i + 1).join(' → '), actions: order.map(i => actions[i]) });
+    function swapped(order, i, j) {
       const a = positions[i], b = positions[j];
-      [order[a], order[b]] = [order[b], order[a]];
+      return order.map((n, k) => k === a ? order[b] : k === b ? order[a] : n);
     }
-    function candidate() {
-      return { label: order.map(i => i + 1).join(' → '), actions: order.map(i => actions[i]) };
+    function* permute(order, i) {
+      if (i < positions.length) for (let j = i; j < positions.length; j++) yield* permute(swapped(order, i, j), i + 1);
+      else if (order.some((n, k) => n !== k)) yield candidate(order);
     }
-    function* permute(i) {
-      if (i === positions.length) {
-        if (order.some((v, k) => v !== k)) yield candidate();
-        return;
-      }
-      for (let j = i; j < positions.length; j++) {
-        swap(i, j);
-        yield* permute(i + 1);
-        swap(i, j);
-      }
-    }
-    if (positions.length <= 6) yield* permute(0);
+    if (positions.length <= 6) yield* permute(start, 0);
     else for (let distance = 1; distance < positions.length; distance++) {
-      for (let i = 0; i + distance < positions.length; i++) {
-        swap(i, i + distance);
-        yield candidate();
-        swap(i, i + distance);
-      }
+      for (let i = 0; i + distance < positions.length; i++) yield candidate(swapped(start, i, i + distance));
     }
   }
 
   function issues(plan, result, pairs) {
-    const notes = [];
-    const bonuses = result.steps.flatMap(s => [...Object.values(s.hits), ...(s.extra || [])]
-      .flatMap(hit => hit.analysis?.additive || []));
+    const notes = new Set();
+    const bonuses = result.steps.flatMap(allHits).flatMap(hit => hit.analysis?.additive || []);
     plan.team.forEach((slot, i) => {
       if (!slot) return;
-      const pair = pairs[slot.pairId], name = pair.short || pair.name;
-      const seen = new Set();
-      if (slot.sa && slot.moveLevel < 5) notes.push(name + '：超覺醒需招式等級 5');
-      for (const id of slot.grid) {
+      const pair = pairs[slot.pairId], note = text => notes.add((pair.short || pair.name) + '：' + text);
+      if (slot.sa && slot.moveLevel < 5) note('超覺醒需招式等級 5');
+      for (const [k, id] of slot.grid.entries()) {
         const cell = pair.grid?.find(c => c.cell === id);
-        if (seen.has(id)) notes.push(name + '：重複選取石盤格 ' + id);
-        seen.add(id);
-        if (!cell) { notes.push(name + '：找不到石盤格 ' + id); continue; }
-        if (cell.moveLevel > slot.moveLevel) notes.push(name + '：' + cell.name + ' 需要招式等級 ' + cell.moveLevel);
-        if (cell.kind === 'passive' && !cell.effect) notes.push(name + '：' + cell.name + ' 尚未納入引擎');
+        if (slot.grid.indexOf(id) < k) note('重複選取石盤格 ' + id);
+        if (!cell) { note('找不到石盤格 ' + id); continue; }
+        if (cell.moveLevel > slot.moveLevel) note(cell.name + ' 需要招式等級 ' + cell.moveLevel);
+        if (cell.kind === 'passive' && !cell.effect) note(cell.name + ' 尚未納入引擎');
         if (cell.kind === 'power' && !result.steps.some(s => !s.action.paused && !s.foe && s.action.slot === i && s.opt?.move?.id === cell.moveId))
-          notes.push(name + '：本次沒有使用「' + cell.name + '」對應的招式');
+          note('本次沒有使用「' + cell.name + '」對應的招式');
       }
       const names = new Set();
       for (const passive of result.units[i]?.passives || []) {
         if (!passive.name) continue;
-        if (names.has(passive.name)) notes.push(name + '：重複的被動「' + passive.name + '」，請確認是否需要疊加');
+        if (names.has(passive.name)) note('重複的被動「' + passive.name + '」，請確認是否需要疊加');
         names.add(passive.name);
         if (passive.power?.length && (passive.fromGrid || passive.fromLucky) &&
             !bonuses.some(part => part.startsWith(passive.name + ' ') || part.startsWith(passive.name + '（')))
-          notes.push(name + '：「' + passive.name + '」未出現在本次傷害的威力加算中');
+          note('「' + passive.name + '」未出現在本次傷害的威力加算中');
       }
     });
     result.steps.forEach((s, i) => {
       if (s.action.paused) return;
-      const prefix = `第 ${i + 1} 筆・`;
-      for (const warning of s.warn) notes.push(prefix + warning);
-      for (const reason of new Set(Object.values(s.hits).map(hit => hit.zero).filter(Boolean))) notes.push(prefix + reason);
+      const note = text => notes.add(`第 ${i + 1} 筆・${text}`);
+      for (const text of [...s.warn, ...Object.values(s.hits).map(hit => hit.zero).filter(Boolean)]) note(text);
       if (s.charging && !result.steps.slice(i + 1).some(next => !next.action.paused && !next.foe && next.action.slot === s.action.slot &&
-        next.opt?.key === s.opt?.key && !next.charging)) notes.push(prefix + '等待攻擊後未再次出招');
+        next.opt?.key === s.opt?.key && !next.charging)) note('等待攻擊後未再次出招');
       // 擋下對手的招式會反擊、解除防禦，不用再次出招：看最後是不是還在防禦
       if (s.protecting && result.units[s.action.slot].protecting && !result.steps.slice(i + 1).some(next => next.protecting && next.action.slot === s.action.slot))
-        notes.push(prefix + '進入防禦狀態後未再次出招');
+        note('進入防禦狀態後未再次出招');
     });
-    return [...new Set(notes)];
+    return [...notes];
   }
 
-  return { compare, measuring, measure, inSlices, clearedAt, gridFaults, grid, heaviest, bestGrid, training, lucky, equipment, gearBonus, orders, issues };
+  return { compare, measuring, measure, inSlices, clearedAt, gridScores, gridFaults, grid, heaviest, bestGrid, training, lucky, equipment, gearBonus, orders, issues };
 })();
 if (typeof module !== 'undefined') module.exports = CalculatorOptimizer;

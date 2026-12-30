@@ -1,5 +1,6 @@
 /* 鬥也＆雷電雲（靈獸形態） — 來源：brybry 遊戲資料表（trainerId 10020000001，初登場 v2.60.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10020000001",
     "releaseDate": "2025-09-05",
@@ -319,801 +320,110 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1002000100,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1002000101,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1002000102,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1002000103,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1002000104,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1002000105,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1002000106,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1002000107,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 847,
-        "value": 2,
-        "name": "鳴雷風暴：威力+2"
-      },
-      {
-        "cell": 1002000108,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 847,
-        "value": 2,
-        "name": "鳴雷風暴：威力+2"
-      },
-      {
-        "cell": 1002000109,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 847,
-        "value": 2,
-        "name": "鳴雷風暴：威力+2"
-      },
-      {
-        "cell": 1002000110,
-        "energy": 4,
-        "orbs": 48,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1002000111,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 847,
-        "kind": "passive",
-        "name": "鳴雷風暴：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 847,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002000112,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "麻痺無效",
-        "effect": {
-          "immune": [
-            "paralysis"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1002000113,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時速度提升Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1002000114,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1002000115,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1002000116,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1002000117,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1002000118,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1002000119,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6149,
-        "value": 2,
-        "name": "鳴雷風暴・盛夏：威力+2"
-      },
-      {
-        "cell": 1002000120,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6149,
-        "value": 2,
-        "name": "鳴雷風暴・盛夏：威力+2"
-      },
-      {
-        "cell": 1002000121,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6149,
-        "value": 2,
-        "name": "鳴雷風暴・盛夏：威力+2"
-      },
-      {
-        "cell": 1002000122,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 19160,
-        "kind": "passive",
-        "name": "絕佳強化：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19160,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19160,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002000123,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1002000124,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後賦予特殊增強Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1002000125,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手特攻降幅拍組招式威力↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1002000126,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1002000127,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1002000128,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1002000129,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1002000130,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 6149,
-        "kind": "passive",
-        "name": "鳴雷風暴・盛夏：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6149,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002000131,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6149,
-        "value": 2,
-        "name": "鳴雷風暴・盛夏：威力+2"
-      },
-      {
-        "cell": 1002000132,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6149,
-        "value": 2,
-        "name": "鳴雷風暴・盛夏：威力+2"
-      },
-      {
-        "cell": 1002000133,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "電氣場地時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為電氣場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1002000134,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "電氣場地時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1002000135,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "必中化",
-        "effect": {
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1002000136,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "電氣場地時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "electric",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
-      },
-      {
-        "cell": 1002000137,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1002000138,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 847,
-        "value": 2,
-        "name": "鳴雷風暴：威力+2"
-      },
-      {
-        "cell": 1002000139,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 847,
-        "value": 2,
-        "name": "鳴雷風暴：威力+2"
-      },
-      {
-        "cell": 1002000140,
-        "energy": 5,
-        "orbs": 60,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 847,
-        "value": 10,
-        "name": "鳴雷風暴：命中率+10"
-      },
-      {
-        "cell": 1002000141,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 847,
-        "value": 10,
-        "name": "鳴雷風暴：命中率+10"
-      },
-      {
-        "cell": 1002000142,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 10209,
-        "kind": "passive",
-        "name": "我看到獲勝的方法囉：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10209,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10209,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002000143,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 847,
-        "kind": "passive",
-        "name": "鳴雷風暴：異常機率提升１",
-        "effect": {
-          "statusChanceMultiplier": 2,
-          "statusFamily": "abnormal",
-          "notes": "依官方效果資料 22010101，成功率變成 2 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1002000144,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "妨害狀態無效",
-        "effect": {
-          "immune": ["flinch", "confusion", "trap"]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態、混亂狀態或束縛狀態。"
-      },
-      {
-        "cell": 1002000145,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時特攻提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1002000146,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 122000,
-        "value": 25,
-        "name": "不亞於暴風的雷鳴之電之光線：威力+25"
-      },
-      {
-        "cell": 1002000147,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 122000,
-        "value": 25,
-        "name": "不亞於暴風的雷鳴之電之光線：威力+25"
-      }
+      tile(1002000100, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1002000101, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1002000102, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1002000103, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1002000104, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1002000105, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1002000106, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1002000107, 3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 847, value: 2, name: "鳴雷風暴：威力+2" }),
+      tile(1002000108, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 847, value: 2, name: "鳴雷風暴：威力+2" }),
+      tile(1002000109, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 847, value: 2, name: "鳴雷風暴：威力+2" }),
+      tile(1002000110, 1, -3, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1002000111, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 847, kind: "passive", name: "鳴雷風暴：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 847, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002000112, 3, -3, 5, 60, { moveLevel: 2, kind: "passive", name: "麻痺無效", effect: { immune: ["paralysis"] }, encoded: true, desc: "不會陷入麻痺狀態。" }),
+      tile(1002000113, 2, -4, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "攻擊時速度提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1002000114, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1002000115, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1002000116, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1002000117, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1002000118, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1002000119, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6149, value: 2, name: "鳴雷風暴・盛夏：威力+2" }),
+      tile(1002000120, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6149, value: 2, name: "鳴雷風暴・盛夏：威力+2" }),
+      tile(1002000121, -3, 5, 3, 36, { moveLevel: 2, kind: "power", moveId: 6149, value: 2, name: "鳴雷風暴・盛夏：威力+2" }),
+      tile(1002000122, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 19160, kind: "passive", name: "絕佳強化：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19160, do: [{ op: "restoreUse", moveId: 19160, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002000123, -1, 5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1002000124, -3, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後賦予特殊增強Ｇ２",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 2, cat: "spec", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
+      }),
+      tile(1002000125, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手特攻降幅拍組招式威力↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }] },
+        encoded: true, desc: "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1002000126, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1002000127, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1002000128, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1002000129, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1002000130, 2, 2, 7, 84, {
+        moveLevel: 1, moveId: 6149, kind: "passive", name: "鳴雷風暴・盛夏：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6149, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002000131, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6149, value: 2, name: "鳴雷風暴・盛夏：威力+2" }),
+      tile(1002000132, 3, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6149, value: 2, name: "鳴雷風暴・盛夏：威力+2" }),
+      tile(1002000133, 2, 3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "電氣場地時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當場地為電氣場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1002000134, 1, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "電氣場地時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1002000135, 3, 3, 10, 120, { moveLevel: 3, kind: "passive", name: "必中化", effect: { sureHit: true }, encoded: true, desc: "招式必定會命中。" }),
+      tile(1002000136, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "電氣場地時間延長３",
+        effect: { extends: [{ field: "terrain", key: "electric", sec: 30 }] }, encoded: true,
+        desc: "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
+      }),
+      tile(1002000137, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1002000138, -3, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 847, value: 2, name: "鳴雷風暴：威力+2" }),
+      tile(1002000139, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 847, value: 2, name: "鳴雷風暴：威力+2" }),
+      tile(1002000140, -1, -1, 5, 60, { moveLevel: 1, kind: "accuracy", moveId: 847, value: 10, name: "鳴雷風暴：命中率+10" }),
+      tile(1002000141, -3, 0, 5, 60, { moveLevel: 2, kind: "accuracy", moveId: 847, value: 10, name: "鳴雷風暴：命中率+10" }),
+      tile(1002000142, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 10209, kind: "passive", name: "我看到獲勝的方法囉：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10209, do: [{ op: "restoreUse", moveId: 10209, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002000143, -1, -2, 8, 96, {
+        moveLevel: 2, moveId: 847, kind: "passive", name: "鳴雷風暴：異常機率提升１",
+        effect: { statusChanceMultiplier: 2, statusFamily: "abnormal", notes: "依官方效果資料 22010101，成功率變成 2 倍。" },
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1002000144, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "妨害狀態無效", effect: { immune: ["flinch", "confusion", "trap"] },
+        encoded: true, desc: "不會陷入畏縮狀態、混亂狀態或束縛狀態。"
+      }),
+      tile(1002000145, -2, -2, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "上場時特攻提升２",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1002000146, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 122000, value: 25, name: "不亞於暴風的雷鳴之電之光線：威力+25" }),
+      tile(1002000147, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 122000, value: 25, name: "不亞於暴風的雷鳴之電之光線：威力+25" })
     ],
     "luckyExclusive": [
       {

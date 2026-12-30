@@ -1,5 +1,6 @@
 /* 蓋伊＆大竺葵 — 來源：brybry 2.75 遊戲資料表（trainerId 10367000000，初登場 v2.71.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10367000000",
     "releaseDate": "2026-08-16",
@@ -430,1003 +431,153 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1036700000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1036700001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1036700002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1036700003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1036700004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1036700005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1036700006,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後特殊增強１",
-        "effect": {
-          "triggers": [
+      tile(1036700000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1036700001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1036700002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1036700003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1036700004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1036700005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1036700006, 0, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後特殊增強１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1036700007, 0, -4, 10, 120, {
+        moveLevel: 4, moveId: 13670, kind: "passive", name: "相信夥伴！：首次招式後計數加速２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 13670, do: [{ op: "syncCd", n: -2 }], first: true }] },
+        encoded: true, desc: "首次招式成功時，會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1036700008, -1, -3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "卡洛斯鬥陣（特殊）時間延長５",
+        effect: { extends: [{ field: "circle", key: "kalos_spec", sec: 50 }] }, encoded: true,
+        desc: "我方場地變成卡洛斯鬥陣（特殊）的瞬間在場上時，會延長卡洛斯鬥陣（特殊）的持續時間。"
+      }),
+      tile(1036700009, 0, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "訓練家出招後場地招式計量槽加速９",
+        effect: { triggers: [{ on: "afterTrainer", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "在訓練家使出招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1036700010, 0, 4, 10, 120, {
+        moveLevel: 4, moveId: 6217, kind: "passive", name: "日光束・四式：攻擊時賦予畏縮９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 6217, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 1 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
+      }),
+      tile(1036700011, 1, 3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "首次卡洛斯的分析次數為０時招式次數回復１",
+        effect: { triggers: [{ on: "firstDepleteMove", moveId: 8216, do: [{ op: "restoreUse", moveId: 8216, n: 1 }] }] },
+        encoded: true, desc: "當「卡洛斯的分析」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1036700012, -4, 2, 0, 5, { moveLevel: 1, kind: "power", moveId: 65300, value: 30, name: "幫助人和寶可夢之日光束：威力+30" }),
+      tile(1036700013, -4, 3, 0, 5, { moveLevel: 1, kind: "power", moveId: 65300, value: 30, name: "幫助人和寶可夢之日光束：威力+30" }),
+      tile(1036700014, -4, 4, 0, 5, { moveLevel: 1, kind: "power", moveId: 65300, value: 30, name: "幫助人和寶可夢之日光束：威力+30" }),
+      tile(1036700015, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1036700016, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1036700017, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1036700018, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1036700019, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6216, value: 2, name: "飛葉風暴・爛漫：威力+2" }),
+      tile(1036700020, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6216, value: 2, name: "飛葉風暴・爛漫：威力+2" }),
+      tile(1036700021, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6216, value: 2, name: "飛葉風暴・爛漫：威力+2" }),
+      tile(1036700022, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 6216, kind: "passive", name: "飛葉風暴・爛漫：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6216, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1036700023, 3, -6, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1036700024, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時攻擊特攻下降９",
+        effect: {
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
+              on: "afterAttackHit",
+              do: [
+                { op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1036700007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "moveId": 13670,
-        "kind": "passive",
-        "name": "相信夥伴！：首次招式後計數加速２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13670,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ],
-              "first": true
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次招式成功時，會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1036700008,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "卡洛斯鬥陣（特殊）時間延長５",
-        "effect": {
-          "extends": [
-            {
-              "field": "circle",
-              "key": "kalos_spec",
-              "sec": 50
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成卡洛斯鬥陣（特殊）的瞬間在場上時，會延長卡洛斯鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1036700009,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "訓練家出招後場地招式計量槽加速９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1036700010,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "moveId": 6217,
-        "kind": "passive",
-        "name": "日光束・四式：攻擊時賦予畏縮９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 6217,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1036700011,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次卡洛斯的分析次數為０時招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 8216,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 8216,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當「卡洛斯的分析」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1036700012,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 2,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 65300,
-        "value": 30,
-        "name": "幫助人和寶可夢之日光束：威力+30"
-      },
-      {
-        "cell": 1036700013,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 65300,
-        "value": 30,
-        "name": "幫助人和寶可夢之日光束：威力+30"
-      },
-      {
-        "cell": 1036700014,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 0,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 65300,
-        "value": 30,
-        "name": "幫助人和寶可夢之日光束：威力+30"
-      },
-      {
-        "cell": 1036700015,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1036700016,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1036700017,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1036700018,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1036700019,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6216,
-        "value": 2,
-        "name": "飛葉風暴・爛漫：威力+2"
-      },
-      {
-        "cell": 1036700020,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6216,
-        "value": 2,
-        "name": "飛葉風暴・爛漫：威力+2"
-      },
-      {
-        "cell": 1036700021,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6216,
-        "value": 2,
-        "name": "飛葉風暴・爛漫：威力+2"
-      },
-      {
-        "cell": 1036700022,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 6216,
-        "kind": "passive",
-        "name": "飛葉風暴・爛漫：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6216,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1036700023,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1036700024,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時攻擊特攻下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1036700025,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "特攻提升時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spa"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己的特攻提高時，會提高招式的威力。"
-      },
-      {
-        "cell": 1036700026,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1036700027,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特攻下降無效",
-        "effect": {
-          "statImmune": [
-            "spa"
-          ]
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1036700028,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1036700029,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1036700030,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6217,
-        "value": 2,
-        "name": "日光束・四式：威力+2"
-      },
-      {
-        "cell": 1036700031,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6217,
-        "value": 2,
-        "name": "日光束・四式：威力+2"
-      },
-      {
-        "cell": 1036700032,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6217,
-        "value": 2,
-        "name": "日光束・四式：威力+2"
-      },
-      {
-        "cell": 1036700033,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1036700034,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1036700035,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "無傷上場時挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1036700036,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "隊伍使出拍組招式後賦予特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方隊伍使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1036700037,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1036700038,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1036700039,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6217,
-        "value": 2,
-        "name": "日光束・四式：威力+2"
-      },
-      {
-        "cell": 1036700040,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6217,
-        "value": 2,
-        "name": "日光束・四式：威力+2"
-      },
-      {
-        "cell": 1036700041,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 6217,
-        "kind": "passive",
-        "name": "日光束・四式：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6217,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1036700042,
-        "energy": 4,
-        "orbs": 48,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10,
-        "name": "速度+10"
-      },
-      {
-        "cell": 1036700043,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次危機時ＨＰ回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1036700044,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "必中化",
-        "effect": {
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1036700045,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式瞄準要害１",
-        "effect": {
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1036700046,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1036700047,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1036700048,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6216,
-        "value": 2,
-        "name": "飛葉風暴・爛漫：威力+2"
-      },
-      {
-        "cell": 1036700049,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6216,
-        "value": 2,
-        "name": "飛葉風暴・爛漫：威力+2"
-      },
-      {
-        "cell": 1036700050,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1036700051,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1036700052,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 13670,
-        "kind": "passive",
-        "name": "相信夥伴！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13670,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13670,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1036700053,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "減輕物理＆特殊傷害時間延長５",
-        "effect": {
-          "extends": [
-            {
-              "field": "physDR",
-              "sec": 50
-            },
-            {
-              "field": "specDR",
-              "sec": 50
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成減輕物理傷害狀態的瞬間在場上時，會延長減輕物理傷害狀態的持續時間。我方場地變成減輕特殊傷害狀態的瞬間在場上時，會延長減輕特殊傷害狀態的持續時間。"
-      },
-      {
-        "cell": 1036700054,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1036700055,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 65300,
-        "value": 25,
-        "name": "幫助人和寶可夢之日光束：威力+25"
-      },
-      {
-        "cell": 1036700056,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 65300,
-        "value": 25,
-        "name": "幫助人和寶可夢之日光束：威力+25"
-      }
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1036700025, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "特攻提升時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "selfStatUp", stat: "spa" } }] }, encoded: true,
+        desc: "當自己的特攻提高時，會提高招式的威力。"
+      }),
+      tile(1036700026, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1036700027, -2, 3, 5, 60, { moveLevel: 1, kind: "passive", name: "特攻下降無效", effect: { statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1036700028, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1036700029, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1036700030, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6217, value: 2, name: "日光束・四式：威力+2" }),
+      tile(1036700031, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6217, value: 2, name: "日光束・四式：威力+2" }),
+      tile(1036700032, -1, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6217, value: 2, name: "日光束・四式：威力+2" }),
+      tile(1036700033, -2, 5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1036700034, -3, 6, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時招式計量槽加速２", effect: { gaugeAccel: [{ n: 2, cond: "anyCircle" }] },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1036700035, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "無傷上場時挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1036700036, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "隊伍使出拍組招式後賦予特殊增強(１)９",
+        effect: { triggers: [{ on: "teamSync", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "我方隊伍使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1036700037, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1036700038, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1036700039, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6217, value: 2, name: "日光束・四式：威力+2" }),
+      tile(1036700040, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6217, value: 2, name: "日光束・四式：威力+2" }),
+      tile(1036700041, 3, 0, 7, 84, {
+        moveLevel: 2, moveId: 6217, kind: "passive", name: "日光束・四式：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6217, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1036700042, 2, 1, 4, 48, { moveLevel: 2, kind: "stat", stat: "spe", value: 10, name: "速度+10" }),
+      tile(1036700043, 1, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "首次危機時ＨＰ回復２",
+        effect: { triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 20 }] }] }, encoded: true,
+        desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
+      }),
+      tile(1036700044, 3, 1, 10, 120, { moveLevel: 3, kind: "passive", name: "必中化", effect: { sureHit: true }, encoded: true, desc: "招式必定會命中。" }),
+      tile(1036700045, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式瞄準要害１", effect: { critStage: [{ scope: "sync", n: 1 }] },
+        encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1036700046, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1036700047, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1036700048, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6216, value: 2, name: "飛葉風暴・爛漫：威力+2" }),
+      tile(1036700049, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6216, value: 2, name: "飛葉風暴・爛漫：威力+2" }),
+      tile(1036700050, -3, 0, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1036700051, -2, -1, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1036700052, -1, -2, 7, 84, {
+        moveLevel: 2, moveId: 13670, kind: "passive", name: "相信夥伴！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 13670, do: [{ op: "restoreUse", moveId: 13670, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1036700053, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "減輕物理＆特殊傷害時間延長５",
+        effect: { extends: [{ field: "physDR", sec: 50 }, { field: "specDR", sec: 50 }] }, encoded: true,
+        desc: "我方場地變成減輕物理傷害狀態的瞬間在場上時，會延長減輕物理傷害狀態的持續時間。我方場地變成減輕特殊傷害狀態的瞬間在場上時，會延長減輕特殊傷害狀態的持續時間。"
+      }),
+      tile(1036700054, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1036700055, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 65300, value: 25, name: "幫助人和寶可夢之日光束：威力+25" }),
+      tile(1036700056, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 65300, value: 25, name: "幫助人和寶可夢之日光束：威力+25" })
     ],
     "luckyExclusive": [
       {

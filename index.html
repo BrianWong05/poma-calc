@@ -54,6 +54,7 @@ addEventListener('error', e => {
 <script src="pair-picker.js" charset="utf-8"></script>
 <script src="calc-plan.js" charset="utf-8"></script>
 <script src="calc-report.js" charset="utf-8"></script>
+<script src="page-controls.js"></script>
 <script src="calc-ui.js" charset="utf-8"></script>
 <script src="calc-save.js" charset="utf-8"></script>
 <script src="calc-history.js" charset="utf-8"></script>
@@ -96,16 +97,14 @@ let broken = false;      // 自己的計算上次畫出來是「算不出來」�
 CalcSave.open();
 
 function challengeLineup(d) {
-  if (typeof ChallengeLineups === 'undefined') return;
   if (d.mode === 'challenge') return ChallengeLineups[d.challenge.weak + d.challenge.count];
-  if (d.mode === 'sparring') {
-    const stage = M.SPARRING[d.sparring.stage];
-    const lineup = ChallengeLineups[stage.weak + stage.count];
-    if (lineup?.center.mon === stage.mon) return lineup;
-  }
+  if (d.mode !== 'sparring') return;
+  const stage = M.SPARRING[d.sparring.stage];
+  const lineup = ChallengeLineups[stage.weak + stage.count];
+  if (lineup?.center.mon === stage.mon) return lineup;
 }
 // 算一份資料的整串行動：正在編輯的就是 S，A/B 比較的另一個方案用它存著的資料
-const runPlan = (d, { refreshCircles = false, trial, standing } = {}) => M.run({ refreshCircles, trial, standing, mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
+const runPlan = (d, options) => M.run({ ...options, mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
     gearBonus: (unit, move, kind, type, field) => CalculatorOptimizer.gearBonus(GearModel, gearLabels, unit, move, kind, type, field) },
   foes: currentFoes(d), allies: d.allies, field: d.field, actions: d.actions });
 
@@ -145,12 +144,14 @@ function renderTyped() {
     for (const b of app.querySelectorAll('[data-fk^="history:undo"]')) b.disabled = !editHistory().past.length;   // 接下來那一下可能就是按復原
     try { app.querySelector('.tally')?.replaceWith(tally(runPlan(S))); CalcSave.store(snap); } catch {}   // 算不出來的不存，重畫時會說明
   }
-  redrawDue = true;
-  redrawSoon();
+  redrawLater();
 }
+// 算不出來、圖片畫不出來時的說明
+const failNote = (text, err) => h('p', { class: 'err', role: 'alert' }, text + (err?.message || err));
+// failed：上一次畫到一半出的錯。這時不再算一次，只說明
 function draw(failed) {
   ActionState.unwatch();
-  const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
+  const fk = focusNext || document.activeElement?.dataset?.fk;
   const missing = teamMissing;
   focusNext = null; teamMissing = false;
   GridBoard.keepScroll();
@@ -158,42 +159,37 @@ function draw(failed) {
   if (S.undo && S.undo.after !== snap) S.undo = null;
   shareChanged(snap);
   // 分頁顯示時（窄於 60rem）「全部重設」放在標題右邊，切到哪個分頁都看得到；寬版照舊放在「對手」那一行最右邊
-  const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav(h, 'calc'));
-  const resetButton = h('button', { type: 'button', class: 'btn reset-all', 'data-fk': 'reset', disabled: packOf({ ...S, bench: {} }) === blankSnap, onclick: reset }, resetLabel());
+  const top = side => h('header', { class: 'top' }, h('h1', null, '傷害計算'), side, siteNav('calc'));
+  const resetButton = buttonEl({ class: 'btn reset-all', 'data-fk': 'reset', disabled: packOf({ ...S, bench: {} }) === blankSnap, onclick: reset }, resetLabel());
   // 看別人的展示連結時不寫進自己的編輯紀錄
   if (viewing() !== 'theirs') recordEdit(snap);
-  let R;
-  try {
-    if (failed) throw failed;
-    R = runPlan(S);
-  } catch (err) {
-    if (!failed) console.error(err);
-    if (viewing()) { app.replaceChildren(showcasePage(null, top(), err)); return; }
+  let R = null;
+  try { if (!failed) R = runPlan(S); } catch (err) { console.error(err); failed = err; }
+  // 展示模式：唯讀的頁面，不存檔（看別人的時候 S 是別人的計算）
+  if (viewing()) {
+    app.replaceChildren(showcasePage(R, top(), failed));
+    if (R && fk) byFk(fk)?.focus({ preventScroll: true });
+    return;
+  }
+  if (failed) {
     broken = true;
     // 算不出來的狀態不存進計算器存檔：重新整理會回到上一次算得出來的樣子，也可以按全部重設。
     // 比較中從這裡切到另一個方案的話，這一份照樣留在這個分頁當另一個方案（顯示「算不出來」）
-    app.replaceChildren(h('div', { class: 'page' }, top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), h('p', { class: 'err', role: 'alert' }, '算不出來：' + (err && err.message ? err.message : err)), resetButton));
-    return;
-  }
-  // 展示模式：唯讀的頁面，不存檔（看別人的時候 S 是別人的計算）
-  if (viewing()) {
-    app.replaceChildren(showcasePage(R, top()));
-    const el = fk && app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
-    if (el) el.focus({ preventScroll: true });
+    app.replaceChildren(div('page', top(), workflow(), comparison && comparePanel(null), shareAsk(), undoNote('top'), undoNote('team'), failNote('算不出來：', failed), resetButton));
     return;
   }
   const settingsScroll = app.querySelector('.settings')?.scrollTop || 0;
   const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !CalcSave.failed }, '這個瀏覽器存不進這一頁的計算，重新整理或關掉分頁後可能會不見。');
   const header = [
-    top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton : null)),
+    top(div('top-acts', !comparison && comparePanel(R), compact.matches && resetButton)),
     workflow(), comparison && comparePanel(R), CalcSave.ask(), shareAsk(), undoNote('top'), undoNote('team'),
-    missing ? h('p', { class: 'notice is-warn', role: 'status' }, '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。') : null,
+    missing && statusNote('notice is-warn', '找不到要套用的隊伍，可能已經在「我的隊伍」刪掉了。'),
     saveNote];
   const foes = foeSection(R, resetButton), allies = allySection(R), actions = actionSection(R), dock = actionDock(R);
   const settings = h('aside', { class: 'settings', tabindex: '-1', 'aria-label': '對手和我方' }, foes, allies);
-  const tabs = compact.matches && h('div', { class: 'calc-tabs', role: 'group', 'aria-label': '計算步驟' },
+  const tabs = compact.matches && controlGroup('calc-tabs', '計算步驟',
     [['foes', '對手設定'], ['allies', '我方隊伍'], ['actions', '行動計算']].map(([key, label]) =>
-      h('button', { type: 'button', 'data-fk': 'panel:' + key, 'aria-pressed': String(panel === key),
+      buttonEl({ 'data-fk': 'panel:' + key, 'aria-pressed': String(panel === key),
         onclick: () => {
           if (panel === key) return;
           panelScroll.set(panel, window.scrollY);
@@ -205,7 +201,7 @@ function draw(failed) {
           window.scrollTo({ top: panelScroll.get(key) ?? start, behavior: 'instant' });
         } }, label)),
     // 頁首的「復原」捲走之後，這一顆還在
-    withIcon(h('button', { type: 'button', class: 'tab-undo', 'data-fk': 'history:undo-tab', 'aria-label': '復原上一步', title: '復原上一步',
+    withIcon(buttonEl({ class: 'tab-undo', 'data-fk': 'history:undo-tab', 'aria-label': '復原上一步', title: '復原上一步',
       disabled: !editHistory().past.length, onclick: () => travel(false) }), 'undo'));
   if (compact.matches) {
     settings.hidden = panel === 'actions';
@@ -214,16 +210,16 @@ function draw(failed) {
     actions.hidden = panel !== 'actions';
     dock.querySelector('.addrow').hidden = actions.hidden;
   }
-  app.replaceChildren(h('div', { class: 'page' }, header, tabs,
-    h('div', { class: 'calc-layout' }, settings,
+  app.replaceChildren(div('page', header, tabs,
+    div('calc-layout', settings,
       h('div', { class: 'action-column', tabindex: '-1' }, actions, dock))));
   ActionState.fold();   // 馬上收合：等 ResizeObserver 的話，revealAction 捲好之後卡片還會移動（不是每個瀏覽器都會自己補回來）
   settings.scrollTop = settingsScroll;
   GridBoard.mount();
   if (fk) {
     // 窄卡片的收合、複製、刪除在「⋯」裡：看不到的按鈕改把焦點放回「⋯」
-    let el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
-    if (el && !el.getClientRects().length) el = app.querySelector(`[data-fk="${CSS.escape(fk.replace(/:(fold|copy|del)$/, ':more'))}"]`) || el;
+    let el = byFk(fk);
+    if (el && !el.getClientRects().length) el = byFk(fk.replace(/:(fold|copy|del)$/, ':more')) || el;
     if (el?.disabled) { el = el.parentElement; el.tabIndex = -1; }   // 加到上限、移到最前面之後按鈕停用了：焦點留在那一組按鈕，不跑回頁首
     if (el) el.focus({ preventScroll: true });
     if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
@@ -239,13 +235,13 @@ let teamMissing = false;
   const id = new URLSearchParams(location.search).get('team');
   if (id != null) {
     history.replaceState(null, '', location.pathname + location.hash);
-    if (!useSaved(id, 'team')) teamMissing = true;
+    teamMissing = !useSaved(id, 'team');
   }
 }
 // 從隊伍頁按上一頁回來、另一個分頁改了隊伍：重畫，我方的選單才是最新的。另一個分頁存了計算也要重畫，才會問
 window.addEventListener('pageshow', e => { if (e.persisted) { keepLayout(); render(); } });
 window.addEventListener('storage', e => {
-  if (e.key === TEAMS_KEY || e.key === KEY) { redrawDue = true; redrawSoon(); }   // 正在用的選單和「配置存檔」不能被換掉
+  if (e.key === TEAMS_KEY || e.key === KEY) redrawLater();   // 正在用的選單和「配置存檔」不能被換掉
 });
 // 已經開著這一頁時貼上分享連結，只有 # 後面變了，頁面不會重新載入
 window.addEventListener('hashchange', takeShare);
@@ -254,10 +250,7 @@ takeShare();
 </script>
 <script>
 // 到這裡還是「正在載入」：有檔案沒載到，或載到了但跑不起來
-{
-  const loading = document.getElementById('loading');
-  if (loading) loading.textContent = (window.PAIRS ? '網頁' : '拍組資料') + '載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。';
-}
+document.getElementById('loading')?.replaceChildren((window.PAIRS ? '網頁' : '拍組資料') + '載入失敗，請檢查網路後重新整理。這台裝置上存的資料都還在。');
 </script>
 </body>
 </html>

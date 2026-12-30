@@ -1,5 +1,6 @@
 /* 卡奇＆風速狗 — 來源：brybry 遊戲資料表（trainerId 10149000001，2026-12-14 取得，首次推出 2023-07-21）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10149000001",
     "releaseDate": "2023-07-21",
@@ -257,737 +258,162 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1014900100,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014900101,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1014900102,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014900103,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1014900104,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014900105,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014900106,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1014900107,
-        "x": 2, "y": 1, "z": -3,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1014900100, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014900101, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1014900102, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014900103, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1014900104, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014900105, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014900106, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1014900107, 2, -3, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1014900108, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014900109, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014900110, 2, -4, 3, 36, { name: "火花：威力+4", kind: "power", moveId: 52, value: 4 }),
+      tile(1014900111, 1, -4, 3, 36, { name: "火花：威力+4", moveLevel: 2, kind: "power", moveId: 52, value: 4 }),
+      tile(1014900112, 3, -5, 3, 36, { name: "火花：威力+4", kind: "power", moveId: 52, value: 4 }),
+      tile(1014900113, 2, -5, 7, 84, {
+        name: "火花：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 52,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 52, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％ 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1014900108,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014900109,
-        "x": 3, "y": 1, "z": -4,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014900110,
-        "x": 2, "y": 2, "z": -4,
-        "name": "火花：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 52,
-        "value": 4
-      },
-      {
-        "cell": 1014900111,
-        "x": 1, "y": 3, "z": -4,
-        "name": "火花：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 52,
-        "value": 4
-      },
-      {
-        "cell": 1014900112,
-        "x": 3, "y": 2, "z": -5,
-        "name": "火花：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 52,
-        "value": 4
-      },
-      {
-        "cell": 1014900113,
-        "x": 2, "y": 3, "z": -5,
-        "name": "火花：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 52,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014900114, 1, -5, 9, 108, {
+        name: "攻擊灼傷中的對手時攻擊下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18109609,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 52,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014900114,
-        "x": 1, "y": 4, "z": -5,
-        "name": "攻擊灼傷中的對手時攻擊下降９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18109609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "burn" },
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1014900115,
-        "x": 3, "y": 3, "z": -6,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1014900116,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "name": "依對手能力降幅拍組招式威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014201,
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "cap": 1.2,
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
+        encoded: true, desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊１階段。"
+      }),
+      tile(1014900115, 3, -6, 4, 48, { name: "速度+10", moveLevel: 2, kind: "stat", stat: "spe", value: 10 }),
+      tile(1014900116, 2, -6, 10, 120, {
+        name: "依對手能力降幅拍組招式威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014201, power: [{ scope: "sync", perTotalStage: 0.067, cap: 1.2, target: "enemy" }],
+          notes: "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
         },
-        "encoded": true,
-        "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1014900117,
-        "x": -2, "y": 1, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014900118,
-        "x": -3, "y": 1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014900119,
-        "x": -2, "y": 0, "z": 2,
-        "name": "火花：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 52,
-        "value": 4
-      },
-      {
-        "cell": 1014900120,
-        "x": -3, "y": 0, "z": 3,
-        "name": "鬼火：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 261,
-        "value": 10
-      },
-      {
-        "cell": 1014900121,
-        "x": -1, "y": -1, "z": 2,
-        "name": "火花：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 52,
-        "value": 4
-      },
-      {
-        "cell": 1014900122,
-        "x": -2, "y": -1, "z": 3,
-        "name": "鬼火：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 261,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 261,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％ 機率，依「有機率的追加效果」設定。"
+        encoded: true, desc: "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1014900117, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014900118, -3, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014900119, -2, 2, 3, 36, { name: "火花：威力+4", kind: "power", moveId: 52, value: 4 }),
+      tile(1014900120, -3, 3, 5, 60, { name: "鬼火：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 261, value: 10 }),
+      tile(1014900121, -1, 2, 3, 36, { name: "火花：威力+4", kind: "power", moveId: 52, value: 4 }),
+      tile(1014900122, -2, 3, 7, 84, {
+        name: "鬼火：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 261,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 261, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％ 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014900123,
-        "x": -3, "y": -1, "z": 4,
-        "name": "對手灼傷傷害提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17050102,
-          "notes": "增加灼傷持續傷害，不在引擎模擬範圍內，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014900123, -3, 4, 10, 120, {
+        name: "對手灼傷傷害提升２", moveLevel: 2, kind: "passive", effect: { id: 17050102, notes: "增加灼傷持續傷害，不在引擎模擬範圍內，未編碼。" },
+        encoded: false, desc: "增加對手受到的灼傷傷害。"
+      }),
+      tile(1014900124, -1, 3, 10, 120, {
+        name: "招式後招式計量槽增加９", moveLevel: 3, kind: "passive",
+        effect: { id: 12020109, triggers: [{ on: "afterMoveOrTrainer", requireHit: true, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014900125, -2, 4, 10, 120, {
+        name: "上場時攻擊下降Ｇ２", moveLevel: 3, kind: "passive",
+        effect: { id: 18040102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "atk", n: -2 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的攻擊２階段。"
+      }),
+      tile(1014900126, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014900127, 3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014900128, 2, 0, 3, 36, { name: "火焰旋渦：威力+3", kind: "power", moveId: 83, value: 3 }),
+      tile(1014900129, 1, 1, 3, 36, { name: "火焰旋渦：威力+3", kind: "power", moveId: 83, value: 3 }),
+      tile(1014900130, 3, 0, 7, 84, {
+        name: "過來吧！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11499,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11499, do: [{ op: "restoreUse", moveId: 11499, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "增加對手受到的灼傷傷害。"
-      },
-      {
-        "cell": 1014900124,
-        "x": -1, "y": -2, "z": 3,
-        "name": "招式後招式計量槽增加９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12020109,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1014900131, 2, 1, 8, 96, {
+        name: "對手束縛時威力提升３", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13012803, power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "trap" } }],
+          notes: "等級 3 → 招式威力 +30%（通用規則：等級 × 10%）。"
+        },
+        encoded: true, desc: "當對手陷入束縛狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1014900132, 1, 2, 10, 120, {
+        name: "過來吧！：招式後計數加速９", moveLevel: 3, kind: "passive", moveId: 11499,
+        effect: {
+          id: 15010609, triggers: [{ on: "afterTrainer", moveId: 11499, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1014900133, 3, 1, 10, 120, {
+        name: "對手束縛傷害增加５", moveLevel: 2, kind: "passive", effect: { id: 17050205, notes: "增加束縛持續傷害，不在引擎模擬範圍內，未編碼。" },
+        encoded: false, desc: "增加對手受到的束縛傷害。"
+      }),
+      tile(1014900134, 2, 2, 10, 120, {
+        name: "拍組招式後附帶回復Ｇ", moveLevel: 3, kind: "passive",
+        effect: { id: 17043301, notes: "拍組招式後讓我方全體附帶回復狀態（持續回復 HP）不影響輸出，未編碼。" }, encoded: false,
+        desc: "使出拍組招式後，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1014900135, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1014900136, -2, -1, 5, 60, {
+        name: "束縛無效", kind: "passive", effect: { id: 17010901, immune: ["trap"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入束縛狀態。"
+      }),
+      tile(1014900137, -1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014900138, -3, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1014900139, -2, -2, 3, 36, { name: "火焰旋渦：威力+3", kind: "power", moveId: 83, value: 3 }),
+      tile(1014900140, -3, -2, 3, 36, { name: "火焰旋渦：威力+3", kind: "power", moveId: 83, value: 3 }),
+      tile(1014900141, -1, -3, 3, 36, { name: "火焰旋渦：威力+3", moveLevel: 2, kind: "power", moveId: 83, value: 3 }),
+      tile(1014900142, -2, -3, 7, 84, {
+        name: "火焰旋渦：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 83,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 83, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％ 機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014900143, -3, -3, 5, 60, { name: "火焰旋渦：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 83, value: 10 }),
+      tile(1014900144, -1, -4, 9, 108, {
+        name: "攻擊束縛中的對手時速度下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18109709,
+          triggers: [
             {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "trap" },
+              do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014900125,
-        "x": -2, "y": -2, "z": 4,
-        "name": "上場時攻擊下降Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18040102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "atk",
-                  "n": -2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當對手陷入束縛狀態且使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1014900145, -2, -4, 9, 108, {
+        name: "對手妨害狀態時拍組招式提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014505, power: [{ scope: "sync", value: 0.5, cond: "targetInterference" }],
+          notes: "對手陷入畏縮、混亂或束縛時拍組招式威力 +50%（階級 5 × 10%）。"
         },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的攻擊２階段。"
-      },
-      {
-        "cell": 1014900126,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014900127,
-        "x": 3, "y": -2, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014900128,
-        "x": 2, "y": -2, "z": 0,
-        "name": "火焰旋渦：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 83,
-        "value": 3
-      },
-      {
-        "cell": 1014900129,
-        "x": 1, "y": -2, "z": 1,
-        "name": "火焰旋渦：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 83,
-        "value": 3
-      },
-      {
-        "cell": 1014900130,
-        "x": 3, "y": -3, "z": 0,
-        "name": "過來吧！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11499,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11499,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11499,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1014900131,
-        "x": 2, "y": -3, "z": 1,
-        "name": "對手束縛時威力提升３",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13012803,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "trap"
-              }
-            }
-          ],
-          "notes": "等級 3 → 招式威力 +30%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入束縛狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1014900132,
-        "x": 1, "y": -3, "z": 2,
-        "name": "過來吧！：招式後計數加速９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11499,
-        "effect": {
-          "id": 15010609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11499,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1014900133,
-        "x": 3, "y": -4, "z": 1,
-        "name": "對手束縛傷害增加５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17050205,
-          "notes": "增加束縛持續傷害，不在引擎模擬範圍內，未編碼。"
-        },
-        "encoded": false,
-        "desc": "增加對手受到的束縛傷害。"
-      },
-      {
-        "cell": 1014900134,
-        "x": 2, "y": -4, "z": 2,
-        "name": "拍組招式後附帶回復Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17043301,
-          "notes": "拍組招式後讓我方全體附帶回復狀態（持續回復 HP）不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1014900135,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1014900136,
-        "x": -2, "y": 3, "z": -1,
-        "name": "束縛無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010901,
-          "immune": [
-            "trap"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入束縛狀態。"
-      },
-      {
-        "cell": 1014900137,
-        "x": -1, "y": 3, "z": -2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014900138,
-        "x": -3, "y": 4, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1014900139,
-        "x": -2, "y": 4, "z": -2,
-        "name": "火焰旋渦：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 83,
-        "value": 3
-      },
-      {
-        "cell": 1014900140,
-        "x": -3, "y": 5, "z": -2,
-        "name": "火焰旋渦：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 83,
-        "value": 3
-      },
-      {
-        "cell": 1014900141,
-        "x": -1, "y": 4, "z": -3,
-        "name": "火焰旋渦：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 83,
-        "value": 3
-      },
-      {
-        "cell": 1014900142,
-        "x": -2, "y": 5, "z": -3,
-        "name": "火焰旋渦：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 83,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 83,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014900143,
-        "x": -3, "y": 6, "z": -3,
-        "name": "火焰旋渦：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 83,
-        "value": 10
-      },
-      {
-        "cell": 1014900144,
-        "x": -1, "y": 5, "z": -4,
-        "name": "攻擊束縛中的對手時速度下降９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18109709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "trap"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入束縛狀態且使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1014900145,
-        "x": -2, "y": 6, "z": -4,
-        "name": "對手妨害狀態時拍組招式提升５",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014505,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": "targetInterference"
-            }
-          ],
-          "notes": "對手陷入畏縮、混亂或束縛時拍組招式威力 +50%（階級 5 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1014900146,
-        "x": 0, "y": 3, "z": -3,
-        "name": "一起徹夜跳舞之超強極限爆焰彈：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 50202,
-        "value": 25
-      },
-      {
-        "cell": 1014900147,
-        "x": 0, "y": -3, "z": 3,
-        "name": "一起徹夜跳舞之超強極限爆焰彈：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 50202,
-        "value": 25
-      }
+        encoded: true, desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1014900146, 0, -3, 5, 60, { name: "一起徹夜跳舞之超強極限爆焰彈：威力+25", moveLevel: 3, kind: "power", moveId: 50202, value: 25 }),
+      tile(1014900147, 0, 3, 5, 60, { name: "一起徹夜跳舞之超強極限爆焰彈：威力+25", moveLevel: 3, kind: "power", moveId: 50202, value: 25 })
     ],
     "luckyExclusive": [
       {

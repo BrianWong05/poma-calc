@@ -1,5 +1,6 @@
 /* 丹帝＆噴火龍 — 來源：brybry 遊戲資料表（trainerId 10247000000，2026-12-13 取得，首次推出 2021-02-26）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10247000000",
     "releaseDate": "2021-02-26",
@@ -334,750 +335,149 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1024700000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024700001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1024700002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024700003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024700004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024700005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024700006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024700007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024700008,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024700009,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024700010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "name": "煉獄：威力+2",
-        "kind": "power",
-        "moveId": 517,
-        "value": 2
-      },
-      {
-        "cell": 1024700011,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "煉獄：威力+2",
-        "kind": "power",
-        "moveId": 517,
-        "value": 2
-      },
-      {
-        "cell": 1024700012,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "煉獄：威力+2",
-        "kind": "power",
-        "moveId": 517,
-        "value": 2
-      },
-      {
-        "cell": 1024700013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "煉獄：招式後招式計量槽增加５",
-        "kind": "passive",
-        "moveId": 517,
-        "effect": {
-          "id": 12020105,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 517,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.6
-                }
-              ]
-            }
-          ],
-          "notes": "等級 5 → 60％機率（資料表數字），依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1024700000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024700001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1024700002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024700003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024700004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024700005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024700006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024700007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024700008, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024700009, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024700010, 2, -4, 4, 48, { name: "煉獄：威力+2", kind: "power", moveId: 517, value: 2 }),
+      tile(1024700011, 3, -5, 4, 48, { name: "煉獄：威力+2", kind: "power", moveId: 517, value: 2 }),
+      tile(1024700012, 1, -4, 4, 48, { moveLevel: 2, name: "煉獄：威力+2", kind: "power", moveId: 517, value: 2 }),
+      tile(1024700013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "煉獄：招式後招式計量槽增加５", kind: "passive", moveId: 517,
+        effect: {
+          id: 12020105,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 517, do: [{ op: "gauge", n: 1, chance: 0.6 }] }],
+          notes: "等級 5 → 60％機率（資料表數字），依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有６０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024700014,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1024700015,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 3,
-        "name": "煉獄：威力+3",
-        "kind": "power",
-        "moveId": 517,
-        "value": 3
-      },
-      {
-        "cell": 1024700016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 3,
-        "name": "無傷上場時下次效果絕佳威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 13015001,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "if": "unscathed",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "「ＨＰ全滿的狀態上場時」：引擎假設拍組 HP 全滿，上場時一律發動。"
+        encoded: true, desc: "招式成功時，有６０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024700014, 3, -6, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1024700015, 1, -5, 4, 48, { moveLevel: 3, name: "煉獄：威力+3", kind: "power", moveId: 517, value: 3 }),
+      tile(1024700016, 2, -6, 6, 72, {
+        moveLevel: 3, name: "無傷上場時下次效果絕佳威力提升", kind: "passive",
+        effect: {
+          id: 13015001, triggers: [{ on: "battleStart", if: "unscathed", do: [{ op: "seNext", who: "self" }] }],
+          notes: "「ＨＰ全滿的狀態上場時」：引擎假設拍組 HP 全滿，上場時一律發動。"
         },
-        "encoded": true,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1024700017,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1024700018,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024700019,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024700020,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024700021,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 4,
-        "orbs": 48,
-        "name": "地震：威力+3",
-        "kind": "power",
-        "moveId": 89,
-        "value": 3
-      },
-      {
-        "cell": 1024700022,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "name": "上場時下次必中要害",
-        "kind": "passive",
-        "effect": {
-          "id": 17041201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "在ＨＰ全滿的狀態上場時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1024700017, -1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1024700018, -2, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024700019, -3, 4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024700020, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024700021, -2, 4, 4, 48, { name: "地震：威力+3", kind: "power", moveId: 89, value: 3 }),
+      tile(1024700022, -3, 5, 7, 84, {
+        name: "上場時下次必中要害", kind: "passive",
+        effect: { id: 17041201, triggers: [{ on: "battleStart", do: [{ op: "critNext", who: "self" }] }] },
+        encoded: true, desc: "上場時，會讓自己變成下次必中要害狀態。"
+      }),
+      tile(1024700023, -1, 4, 4, 48, { moveLevel: 2, name: "暴風：威力+3", kind: "power", moveId: 542, value: 3 }),
+      tile(1024700024, -2, 5, 4, 48, { moveLevel: 2, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1024700025, -3, 6, 8, 96, {
+        moveLevel: 2, name: "拍組招式後招式計量槽增加６", kind: "passive",
+        effect: { id: 12020206, triggers: [{ on: "afterSync", do: [{ op: "gauge", n: 6 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會幫自己增加６條招式計量槽。"
+      }),
+      tile(1024700026, -1, 5, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後招式次數回復１", kind: "passive",
+        effect: {
+          id: 16020101, triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", n: 1 }] }],
+          notes: "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
         },
-        "encoded": true,
-        "desc": "上場時，會讓自己變成下次必中要害狀態。"
-      },
-      {
-        "cell": 1024700023,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "暴風：威力+3",
-        "kind": "power",
-        "moveId": 542,
-        "value": 3
-      },
-      {
-        "cell": 1024700024,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1024700025,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "拍組招式後招式計量槽增加６",
-        "kind": "passive",
-        "effect": {
-          "id": 12020206,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 6
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
+      }),
+      tile(1024700027, -2, 6, 10, 120, {
+        moveLevel: 3, name: "對手灼傷時威力提升３", kind: "passive",
+        effect: {
+          id: 13011303, power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 3 → +30%（官方效果資料 13011303）。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己增加６條招式計量槽。"
-      },
-      {
-        "cell": 1024700026,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後招式次數回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 16020101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1024700028, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024700029, 3, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024700030, 2, 0, 7, 84, {
+        name: "暴風：招式後招式計量槽增加３", kind: "passive", moveId: 542,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 542, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024700027,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手灼傷時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13011303,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13011303）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024700031, 1, 1, 4, 48, { name: "暴風：威力+3", kind: "power", moveId: 542, value: 3 }),
+      tile(1024700032, 3, 0, 4, 48, { moveLevel: 2, name: "暴風：威力+3", kind: "power", moveId: 542, value: 3 }),
+      tile(1024700033, 2, 1, 4, 48, { moveLevel: 2, name: "暴風：威力+3", kind: "power", moveId: 542, value: 3 }),
+      tile(1024700034, 1, 2, 4, 48, { moveLevel: 2, name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1024700035, 3, 1, 10, 120, {
+        moveLevel: 3, name: "拍組招式後解除能力下降３", kind: "passive",
+        effect: { id: 18080303, triggers: [{ on: "afterSync", do: [{ op: "clearDrops", chance: 0.4 }] }] },
+        encoded: true, desc: "使出拍組招式後，有４０％的機率會讓自己被降低的能力回到初始狀態。"
+      }),
+      tile(1024700036, 2, 2, 10, 120, {
+        moveLevel: 3, name: "對手灼傷時拍組招式↑５", kind: "passive",
+        effect: {
+          id: 16012905, power: [{ scope: "sync", value: 0.5, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 5 → +50%（官方效果資料 16012905）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1024700028,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024700029,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024700030,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "name": "暴風：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 542,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 542,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1024700037, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024700038, -3, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1024700039, -2, 0, 4, 48, { name: "地震：威力+3", kind: "power", moveId: 89, value: 3 }),
+      tile(1024700040, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024700041, -3, 0, 4, 48, { moveLevel: 2, name: "地震：威力+3", kind: "power", moveId: 89, value: 3 }),
+      tile(1024700042, -2, -1, 7, 84, {
+        moveLevel: 2, name: "地震：招式後招式計量槽增加３", kind: "passive", moveId: 89,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 89, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024700031,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "暴風：威力+3",
-        "kind": "power",
-        "moveId": 542,
-        "value": 3
-      },
-      {
-        "cell": 1024700032,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "暴風：威力+3",
-        "kind": "power",
-        "moveId": 542,
-        "value": 3
-      },
-      {
-        "cell": 1024700033,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "暴風：威力+3",
-        "kind": "power",
-        "moveId": 542,
-        "value": 3
-      },
-      {
-        "cell": 1024700034,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "速度+10",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1024700035,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式後解除能力下降３",
-        "kind": "passive",
-        "effect": {
-          "id": 18080303,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "clearDrops",
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024700043, -1, -2, 4, 48, { moveLevel: 2, name: "地震：威力+3", kind: "power", moveId: 89, value: 3 }),
+      tile(1024700044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "危機時解除能力下降至多一次９", kind: "passive",
+        effect: { id: 18080209, triggers: [{ on: "firstPinch", do: [{ op: "clearDrops" }] }] }, encoded: true,
+        desc: "在陷入危機時會讓自己被降低的能力回到初始狀態。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1024700045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "寶可夢出招後速度↑２", kind: "passive",
+        effect: {
+          id: 18040502,
+          triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "spe", n: 1, chance: 0.3 }] }],
+          notes: "30％機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，有４０％的機率會讓自己被降低的能力回到初始狀態。"
-      },
-      {
-        "cell": 1024700036,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手灼傷時拍組招式↑５",
-        "kind": "passive",
-        "effect": {
-          "id": 16012905,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 16012905）。"
+        encoded: true, desc: "在寶可夢使出招式時，有３０％的機率會提高自己的速度１階段。"
+      }),
+      tile(1024700046, 0, -3, 5, 60, { moveLevel: 3, name: "不敗王者的絕招之大字爆炎：威力+25", kind: "power", moveId: 81800, value: 25 }),
+      tile(1024700047, 0, 3, 5, 60, { moveLevel: 3, name: "不敗王者的絕招之大字爆炎：威力+25", kind: "power", moveId: 81800, value: 25 }),
+      tile(1800100598, 0, -2, 0, 5, {
+        moveLevel: 5, name: "對手火傷害場地時攻擊時下次不消耗計量槽９", kind: "passive",
+        effect: {
+          id: 17081409,
+          triggers: [{ on: "afterAttackHit", if: { k: "hazard", type: "fire" }, do: [{ op: "freeNext", who: "self" }] }],
+          notes: "條件「對手場地為火傷害場地」用 hazard: fire；火傷害場地由超極巨地獄滅焰設定。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1024700037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024700038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1024700039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "name": "地震：威力+3",
-        "kind": "power",
-        "moveId": 89,
-        "value": 3
-      },
-      {
-        "cell": 1024700040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024700041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "地震：威力+3",
-        "kind": "power",
-        "moveId": 89,
-        "value": 3
-      },
-      {
-        "cell": 1024700042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "地震：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 89,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 89,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        encoded: true,
+        desc: "當對手場地為火傷害場地且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1800100599, 0, 2, 0, 5, {
+        moveLevel: 4, name: "寶可夢／拍組／拍組極巨化招式效果絕佳時威力↑５", kind: "passive",
+        effect: {
+          id: 13017105, power: [{ scope: "all", value: 0.5, cond: "superEffective" }],
+          notes: "等級 5 → +50%（官方效果資料 13017105）；寶可夢招式、拍組招式、拍組極巨化招式都適用。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024700043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "地震：威力+3",
-        "kind": "power",
-        "moveId": 89,
-        "value": 3
-      },
-      {
-        "cell": 1024700044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "危機時解除能力下降至多一次９",
-        "kind": "passive",
-        "effect": {
-          "id": 18080209,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "clearDrops"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在陷入危機時會讓自己被降低的能力回到初始狀態。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1024700045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "寶可夢出招後速度↑２",
-        "kind": "passive",
-        "effect": {
-          "id": 18040502,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有３０％的機率會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1024700046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "不敗王者的絕招之大字爆炎：威力+25",
-        "kind": "power",
-        "moveId": 81800,
-        "value": 25
-      },
-      {
-        "cell": 1024700047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "不敗王者的絕招之大字爆炎：威力+25",
-        "kind": "power",
-        "moveId": 81800,
-        "value": 25
-      },
-      {
-        "cell": 1800100598,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "對手火傷害場地時攻擊時下次不消耗計量槽９",
-        "kind": "passive",
-        "effect": {
-          "id": 17081409,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "hazard",
-                "type": "fire"
-              },
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "條件「對手場地為火傷害場地」用 hazard: fire；火傷害場地由超極巨地獄滅焰設定。"
-        },
-        "encoded": true,
-        "desc": "當對手場地為火傷害場地且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1800100599,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "寶可夢／拍組／拍組極巨化招式效果絕佳時威力↑５",
-        "kind": "passive",
-        "effect": {
-          "id": 13017105,
-          "power": [
-            {
-              "scope": "all",
-              "value": 0.5,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13017105）；寶可夢招式、拍組招式、拍組極巨化招式都適用。"
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。當效果絕佳時，會提高該拍組招式的威力。當效果絕佳時，會提高該拍組極巨化招式的威力。"
-      }
+        encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。當效果絕佳時，會提高該拍組招式的威力。當效果絕佳時，會提高該拍組極巨化招式的威力。"
+      })
     ],
     "luckyExclusive": [
       {

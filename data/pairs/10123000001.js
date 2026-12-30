@@ -1,5 +1,6 @@
 /* 美月＆月亮伊布 — 來源：brybry 遊戲資料表（trainerId 10123000001，2026-12-14 取得，首次推出 2023-11-21）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10123000001",
     "releaseDate": "2023-11-21",
@@ -301,992 +302,166 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1012300100,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1012300101,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1012300102,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1012300103,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1012300104,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1012300105,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1012300106,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1012300107,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1012300108,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1012300109,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1012300110,
-        "energy": 5,
-        "orbs": 60,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
+      tile(1012300100, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1012300101, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1012300102, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1012300103, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1012300104, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1012300105, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1012300106, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1012300107, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1012300108, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1012300109, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1012300110, 2, -4, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1012300111, 1, -4, 3, 36, { moveLevel: 2, moveId: 44, kind: "power", value: 3, name: "咬住：威力+3" }),
+      tile(1012300112, 3, -5, 3, 36, { moveLevel: 1, moveId: 44, kind: "power", value: 3, name: "咬住：威力+3" }),
+      tile(1012300113, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 236, kind: "passive", name: "月光：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 236, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012300114, 1, -5, 7, 84, {
+        moveLevel: 3, moveId: 236, kind: "passive", name: "月光：招式後招式次數回復２",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 236, do: [{ op: "restoreUse", moveId: 236, n: 1, chance: 0.3 }] }]
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012300115, 3, -6, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成挺住狀態。"
+      }),
+      tile(1012300116, 2, -6, 10, 120, {
+        moveLevel: 3, moveId: 236, kind: "passive", name: "月光：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1012300117, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1012300118, -3, 2, 3, 36, { moveLevel: 1, moveId: 242, kind: "power", value: 3, name: "咬碎：威力+3" }),
+      tile(1012300119, -2, 2, 5, 60, { moveLevel: 1, kind: "passive", name: "防禦下降無效", effect: { statImmune: ["def"] }, encoded: true, desc: "防禦不會降低。" }),
+      tile(1012300120, -3, 3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "惡顏領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為惡顏領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1012300121, -1, 2, 3, 36, { moveLevel: 1, moveId: 242, kind: "power", value: 3, name: "咬碎：威力+3" }),
+      tile(1012300122, -2, 3, 7, 84, {
+        moveLevel: 2, moveId: 11239, kind: "passive", name: "活力充沛！：招式後招式次數回復３",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11239, do: [{ op: "restoreUse", moveId: 11239, n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012300123, -3, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "惡顏領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dark" } }] }, encoded: true,
+        desc: "當領域為惡顏領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1012300124, -1, 3, 7, 84, {
+        moveLevel: 3, moveId: 11239, kind: "passive", name: "活力充沛！：招式後要害率提升１",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11239, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1012300125, -2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手中寶可夢招式及拍組招式後特攻下降２階段９",
+        effect: {
+          triggers: [
+            { on: "afterMoveAtFoe", do: [{ op: "stat", who: "moveTargets", stat: "spa", n: -2 }] },
+            { on: "afterSync", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -2 }] }
           ]
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1012300111,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "moveId": 44,
-        "kind": "power",
-        "value": 3,
-        "name": "咬住：威力+3"
-      },
-      {
-        "cell": 1012300112,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "moveId": 44,
-        "kind": "power",
-        "value": 3,
-        "name": "咬住：威力+3"
-      },
-      {
-        "cell": 1012300113,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 236,
-        "kind": "passive",
-        "name": "月光：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "當使出以對手為對象的寶可夢招式時，會降低對手的特攻２階段。在使出以對手為對象的拍組招式後，會降低對手的特攻２階段。"
+      }),
+      tile(1012300126, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1012300127, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1012300128, 2, 0, 3, 36, { moveLevel: 1, moveId: 242, kind: "power", value: 3, name: "咬碎：威力+3" }),
+      tile(1012300129, 1, 1, 3, 36, { moveLevel: 1, moveId: 242, kind: "power", value: 3, name: "咬碎：威力+3" }),
+      tile(1012300130, 3, 0, 3, 36, { moveLevel: 2, moveId: 242, kind: "power", value: 3, name: "咬碎：威力+3" }),
+      tile(1012300131, 2, 1, 8, 96, {
+        moveLevel: 2, moveId: 242, kind: "passive", name: "咬碎：下降機率提升１",
+        effect: {
+          id: 22010301, statDropChanceMultiplier: 2,
+          notes: "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高咬碎本身的追加效果：咬碎的防禦−1 20% → 40%。依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1012300132, 1, 2, 8, 96, {
+        moveLevel: 3, moveId: 242, kind: "passive", name: "咬碎：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 242, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012300133, 3, 1, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1012300134, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手防禦降幅威力↑",
+        effect: { power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3, target: "enemy" }] }, encoded: true,
+        desc: "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1012300135, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1012300136, -2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1012300137, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1012300138, -3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1012300139, -2, -2, 3, 36, { moveLevel: 1, moveId: 44, kind: "power", value: 3, name: "咬住：威力+3" }),
+      tile(1012300140, -3, -2, 3, 36, { moveLevel: 1, moveId: 44, kind: "power", value: 3, name: "咬住：威力+3" }),
+      tile(1012300141, -1, -3, 3, 36, { moveLevel: 2, moveId: 44, kind: "power", value: 3, name: "咬住：威力+3" }),
+      tile(1012300142, -2, -3, 7, 84, {
+        moveLevel: 2, moveId: 44, kind: "passive", name: "咬住：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 44, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012300143, -3, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "上場時閃避率提升２",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "eva", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的閃避率２階段。"
+      }),
+      tile(1012300144, -1, -4, 9, 108, {
+        moveLevel: 3, moveId: 44, kind: "passive", name: "咬住：妨害機率提升１",
+        effect: { moveId: 44, statusChanceMultiplier: 2, statusFamily: "interference", notes: "依官方效果資料 22010201，成功率變成 2 倍。" },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1012300145, -2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手防禦降幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "def", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }] },
+        encoded: true, desc: "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1012300146, 0, -3, 5, 60, { moveLevel: 3, moveId: 51602, kind: "power", value: 25, name: "在夜空中飄浮之黑洞吞噬萬物滅：威力+25" }),
+      tile(1012300147, 0, 3, 5, 60, { moveLevel: 3, moveId: 51602, kind: "power", value: 25, name: "在夜空中飄浮之黑洞吞噬萬物滅：威力+25" }),
+      tile(1012300148, -2, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 20, name: "防禦+20" }),
+      tile(1012300149, -3, 0, 3, 36, {
+        moveLevel: 2, kind: "passive", name: "攻擊時能力下降９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 236,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012300114,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "moveId": 236,
-        "kind": "passive",
-        "name": "月光：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 236,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 236,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012300115,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1012300116,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "moveId": 236,
-        "kind": "passive",
-        "name": "月光：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1012300117,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1012300118,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 242,
-        "kind": "power",
-        "value": 3,
-        "name": "咬碎：威力+3"
-      },
-      {
-        "cell": 1012300119,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "防禦下降無效",
-        "effect": {
-          "statImmune": [
-            "def"
-          ]
-        },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1012300120,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "惡顏領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為惡顏領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1012300121,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 242,
-        "kind": "power",
-        "value": 3,
-        "name": "咬碎：威力+3"
-      },
-      {
-        "cell": 1012300122,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 11239,
-        "kind": "passive",
-        "name": "活力充沛！：招式後招式次數回復３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11239,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11239,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012300123,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "惡顏領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dark"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為惡顏領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1012300124,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 11239,
-        "kind": "passive",
-        "name": "活力充沛！：招式後要害率提升１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11239,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1012300125,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中寶可夢招式及拍組招式後特攻下降２階段９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "spa",
-                  "n": -2
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的特攻２階段。在使出以對手為對象的拍組招式後，會降低對手的特攻２階段。"
-      },
-      {
-        "cell": 1012300126,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1012300127,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1012300128,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "moveId": 242,
-        "kind": "power",
-        "value": 3,
-        "name": "咬碎：威力+3"
-      },
-      {
-        "cell": 1012300129,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "moveId": 242,
-        "kind": "power",
-        "value": 3,
-        "name": "咬碎：威力+3"
-      },
-      {
-        "cell": 1012300130,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 242,
-        "kind": "power",
-        "value": 3,
-        "name": "咬碎：威力+3"
-      },
-      {
-        "cell": 1012300131,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 242,
-        "kind": "passive",
-        "name": "咬碎：下降機率提升１",
-        "effect": {
-          "id": 22010301,
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高咬碎本身的追加效果：咬碎的防禦−1 20% → 40%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1012300132,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 3,
-        "moveId": 242,
-        "kind": "passive",
-        "name": "咬碎：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 242,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012300133,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1012300134,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手防禦降幅威力↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012300135,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1012300136,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1012300137,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1012300138,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1012300139,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "moveId": 44,
-        "kind": "power",
-        "value": 3,
-        "name": "咬住：威力+3"
-      },
-      {
-        "cell": 1012300140,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "moveId": 44,
-        "kind": "power",
-        "value": 3,
-        "name": "咬住：威力+3"
-      },
-      {
-        "cell": 1012300141,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 44,
-        "kind": "power",
-        "value": 3,
-        "name": "咬住：威力+3"
-      },
-      {
-        "cell": 1012300142,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 44,
-        "kind": "passive",
-        "name": "咬住：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 44,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012300143,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "上場時閃避率提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的閃避率２階段。"
-      },
-      {
-        "cell": 1012300144,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "moveId": 44,
-        "kind": "passive",
-        "name": "咬住：妨害機率提升１",
-        "effect": {
-          "moveId": 44,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "依官方效果資料 22010201，成功率變成 2 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1012300145,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手防禦降幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "def",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012300146,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "moveId": 51602,
-        "kind": "power",
-        "value": 25,
-        "name": "在夜空中飄浮之黑洞吞噬萬物滅：威力+25"
-      },
-      {
-        "cell": 1012300147,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 51602,
-        "kind": "power",
-        "value": 25,
-        "name": "在夜空中飄浮之黑洞吞噬萬物滅：威力+25"
-      },
-      {
-        "cell": 1012300148,
-        "energy": 0,
-        "orbs": 5,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 20,
-        "name": "防禦+20"
-      },
-      {
-        "cell": 1012300149,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時能力下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1012300150,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1012300150, -3, 1, 5, 60, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1012300151, 2, -2, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 20, name: "特防+20" }),
+      tile(1012300152, 3, -3, 3, 36, {
+        moveLevel: 2, kind: "passive", name: "寶可夢首次使出變化招式時物理／特殊增強Ｇ２",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
+              on: "afterMove", cat: "status", firstForTrigger: true,
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }, { op: "upNext", who: "allies", cat: "spec", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1012300151,
-        "energy": 0,
-        "orbs": 5,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20,
-        "name": "特防+20"
-      },
-      {
-        "cell": 1012300152,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "寶可夢首次使出變化招式時物理／特殊增強Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1012300153,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時變成惡顏領域",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "dark",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將領域變成惡顏領域。（惡顏領域會提高惡屬性的攻擊的威力。）"
-      }
+        encoded: true,
+        desc: "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
+      }),
+      tile(1012300153, 3, -2, 5, 60, {
+        moveLevel: 3, kind: "passive", name: "首次上場時變成惡顏領域",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "zone", type: "dark", ex: false }] }] }, encoded: true,
+        desc: "首次上場時，會將領域變成惡顏領域。（惡顏領域會提高惡屬性的攻擊的威力。）"
+      })
     ],
     "luckyExclusive": [
       {

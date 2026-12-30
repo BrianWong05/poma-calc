@@ -1,5 +1,6 @@
 /* 哈烏＆熾焰咆哮虎 — 來源：brybry 2.75 遊戲資料表（trainerId 10098000002，初登場 v2.68.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10098000002",
     "releaseDate": "2026-05-01",
@@ -283,902 +284,139 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1009800200,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009800201,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1009800202,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1009800203,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1009800204,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1009800205,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1009800206,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1009800207,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1009800208,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1009800209,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 655,
-        "value": 4,
-        "name": "狂舞揮打：威力+4"
-      },
-      {
-        "cell": 1009800210,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 655,
-        "value": 4,
-        "name": "狂舞揮打：威力+4"
-      },
-      {
-        "cell": 1009800211,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 655,
-        "kind": "passive",
-        "name": "狂舞揮打：攻擊時賦予麻痺４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 655,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "paralysis",
-                  "chance": 0.5
-                }
-              ]
-            }
+      tile(1009800200, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009800201, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1009800202, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1009800203, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1009800204, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1009800205, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1009800206, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1009800207, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1009800208, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1009800209, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 655, value: 4, name: "狂舞揮打：威力+4" }),
+      tile(1009800210, 1, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 655, value: 4, name: "狂舞揮打：威力+4" }),
+      tile(1009800211, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 655, kind: "passive", name: "狂舞揮打：攻擊時賦予麻痺４",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 655, do: [{ op: "status", who: "hitTargets", kind: "paralysis", chance: 0.5 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入麻痺狀態。"
+      }),
+      tile(1009800212, 3, -3, 7, 84, {
+        moveLevel: 2, moveId: 655, kind: "passive", name: "狂舞揮打：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 655, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009800213, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次惡顏祈願次數為０時物理增強３",
+        effect: { triggers: [{ on: "firstDepleteMove", moveId: 19660, do: [{ op: "upNext", n: 3, cat: "phys", who: "self" }] }] },
+        encoded: true,
+        desc: "當「惡顏祈願」的使用次數首次變成０時，會提高自己的下次物理招式威力增強３階段。"
+      }),
+      tile(1009800214, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "我方引發天氣／場地／領域時賦予物理增強(１)９",
+        effect: {
+          triggers: [
+            { on: "teamSetWeather", do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }] },
+            { on: "teamSetTerrain", do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }] },
+            { on: "teamSetZone", do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }] }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入麻痺狀態。"
-      },
-      {
-        "cell": 1009800212,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 655,
-        "kind": "passive",
-        "name": "狂舞揮打：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "當我方使天氣、場地或領域生效時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1009800215, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009800216, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1009800217, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1009800218, -3, 4, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1009800219, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 655, value: 4, name: "狂舞揮打：威力+4" }),
+      tile(1009800220, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 655, value: 4, name: "狂舞揮打：威力+4" }),
+      tile(1009800221, -3, 5, 3, 36, { moveLevel: 2, kind: "power", moveId: 655, value: 4, name: "狂舞揮打：威力+4" }),
+      tile(1009800222, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 10988, kind: "passive", name: "我要徹底追求樂趣！：招式後招式次數回復３",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10988, do: [{ op: "restoreUse", moveId: 10988, n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009800223, -1, 5, 9, 108, {
+        moveLevel: 2, moveId: 10988, kind: "passive", name: "我要徹底追求樂趣！：我方中招後賦予物理增強(２)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10988, do: [{ op: "upNext", n: 2, cat: "phys", who: "allyTarget" }] }] },
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次物理招式威力增強２階段。"
+      }),
+      tile(1009800224, -3, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時賦予拍組招式增強(２)９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 2, cat: "sync", who: "self" }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
+      }),
+      tile(1009800225, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1009800226, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1009800227, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1009800228, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1009800229, 3, 1, 8, 96, {
+        moveLevel: 1, kind: "passive", name: "超能力屬性防守", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "可減輕受到超能力屬性招式攻擊時的傷害。"
+      }),
+      tile(1009800230, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6195, value: 3, name: "超旋風ＤＤ金勾臂：威力+3" }),
+      tile(1009800231, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6195, value: 3, name: "超旋風ＤＤ金勾臂：威力+3" }),
+      tile(1009800232, 3, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6195, value: 3, name: "超旋風ＤＤ金勾臂：威力+3" }),
+      tile(1009800233, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 19660, kind: "passive", name: "惡顏祈願：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19660, do: [{ op: "restoreUse", moveId: 19660, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009800234, 1, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "惡顏領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dark" } }] }, encoded: true,
+        desc: "當領域為惡顏領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1009800235, 3, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時特攻下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
+      }),
+      tile(1009800236, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "惡顏領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "dark", sec: 30 }] }, encoded: true,
+        desc: "領域變成惡顏領域的瞬間在場上時，會延長惡顏領域的持續時間。"
+      }),
+      tile(1009800237, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009800238, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1009800239, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1009800240, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6195, value: 3, name: "超旋風ＤＤ金勾臂：威力+3" }),
+      tile(1009800241, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6195, value: 3, name: "超旋風ＤＤ金勾臂：威力+3" }),
+      tile(1009800242, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 6195, kind: "passive", name: "超旋風ＤＤ金勾臂：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6195, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009800243, -1, -2, 9, 108, {
+        moveLevel: 2, moveId: 6195, kind: "passive", name: "超旋風ＤＤ金勾臂：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6195, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009800244, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後訓練家招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 655,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009800213,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次惡顏祈願次數為０時物理增強３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 19660,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當「惡顏祈願」的使用次數首次變成０時，會提高自己的下次物理招式威力增強３階段。"
-      },
-      {
-        "cell": 1009800214,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "我方引發天氣／場地／領域時賦予物理增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSetWeather",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "teamSetTerrain",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "teamSetZone",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方使天氣、場地或領域生效時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1009800215,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009800216,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1009800217,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1009800218,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1009800219,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 655,
-        "value": 4,
-        "name": "狂舞揮打：威力+4"
-      },
-      {
-        "cell": 1009800220,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 655,
-        "value": 4,
-        "name": "狂舞揮打：威力+4"
-      },
-      {
-        "cell": 1009800221,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 655,
-        "value": 4,
-        "name": "狂舞揮打：威力+4"
-      },
-      {
-        "cell": 1009800222,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 10988,
-        "kind": "passive",
-        "name": "我要徹底追求樂趣！：招式後招式次數回復３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10988,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10988,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009800223,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 10988,
-        "kind": "passive",
-        "name": "我要徹底追求樂趣！：我方中招後賦予物理增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10988,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "phys",
-                  "who": "allyTarget"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1009800224,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時賦予拍組招式增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
-      },
-      {
-        "cell": 1009800225,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009800226,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1009800227,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1009800228,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1009800229,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "超能力屬性防守",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到超能力屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1009800230,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6195,
-        "value": 3,
-        "name": "超旋風ＤＤ金勾臂：威力+3"
-      },
-      {
-        "cell": 1009800231,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6195,
-        "value": 3,
-        "name": "超旋風ＤＤ金勾臂：威力+3"
-      },
-      {
-        "cell": 1009800232,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6195,
-        "value": 3,
-        "name": "超旋風ＤＤ金勾臂：威力+3"
-      },
-      {
-        "cell": 1009800233,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 19660,
-        "kind": "passive",
-        "name": "惡顏祈願：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19660,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19660,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009800234,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "惡顏領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dark"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為惡顏領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1009800235,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時特攻下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1009800236,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "惡顏領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "dark",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成惡顏領域的瞬間在場上時，會延長惡顏領域的持續時間。"
-      },
-      {
-        "cell": 1009800237,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009800238,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1009800239,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1009800240,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6195,
-        "value": 3,
-        "name": "超旋風ＤＤ金勾臂：威力+3"
-      },
-      {
-        "cell": 1009800241,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6195,
-        "value": 3,
-        "name": "超旋風ＤＤ金勾臂：威力+3"
-      },
-      {
-        "cell": 1009800242,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 6195,
-        "kind": "passive",
-        "name": "超旋風ＤＤ金勾臂：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6195,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009800243,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 6195,
-        "kind": "passive",
-        "name": "超旋風ＤＤ金勾臂：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6195,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009800244,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10988,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "moveId": 19660,
-                  "n": 1
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "restoreUse", moveId: 10988, n: 1 }, { op: "restoreUse", moveId: 19660, n: 1 }]
             }
           ],
-          "notes": "這組的訓練家招式是「我要徹底追求樂趣！」（10988）和道具「惡顏祈願」（19660）。"
+          notes: "這組的訓練家招式是「我要徹底追求樂趣！」（10988）和道具「惡顏祈願」（19660）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009800245,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手速度降幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009800246,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 126100,
-        "value": 25,
-        "name": "把優勢發揮出來之惡之衝擊：威力+25"
-      },
-      {
-        "cell": 1009800247,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 126100,
-        "value": 25,
-        "name": "把優勢發揮出來之惡之衝擊：威力+25"
-      }
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1009800245, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手速度降幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3, target: "enemy" }] }, encoded: true,
+        desc: "對手的速度降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1009800246, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 126100, value: 25, name: "把優勢發揮出來之惡之衝擊：威力+25" }),
+      tile(1009800247, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 126100, value: 25, name: "把優勢發揮出來之惡之衝擊：威力+25" })
     ],
     "luckyExclusive": [
       {

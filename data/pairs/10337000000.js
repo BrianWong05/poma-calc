@@ -1,5 +1,6 @@
 /* 寇沙＆樹才怪 — 來源：brybry 2.75 遊戲資料表（trainerId 10337000000，初登場 v2.64.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10337000000",
     "releaseDate": "2026-01-16",
@@ -441,1038 +442,174 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1033700000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1033700001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1033700002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1033700003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1033700004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1033700005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1033700006,
-        "energy": 9,
-        "orbs": 108,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "岩石領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
+      tile(1033700000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1033700001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1033700002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1033700003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1033700004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1033700005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1033700006, 0, -2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "岩石領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "rock" } }] }, encoded: true,
+        desc: "當領域為岩石領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1033700007, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "對手抵抗↓時威力提升Ｇ３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "targetRebuff" }, who: "allies" }] }, encoded: true,
+        desc: "當攻擊對象的屬性抵抗降低時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1033700008, 0, -5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "我方引發天氣／場地／領域時賦予物理增強(１)Ｇ９",
+        effect: {
+          triggers: [
+            { on: "teamSetWeather", do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }] },
+            { on: "teamSetTerrain", do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }] },
+            { on: "teamSetZone", do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }] }
+          ]
+        },
+        encoded: true,
+        desc: "當我方使天氣、場地或領域生效時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1033700009, 0, 2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "青草場地時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1033700010, -1, 4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "天氣場地領域變化時拍組招式↑Ｇ３",
+        effect: { power: [{ scope: "sync", value: 0.3, cond: { k: "anyField" }, who: "allies" }] }, encoded: true,
+        desc: "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。"
+      }),
+      tile(1033700011, 1, 3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "青草場地＆岩石領域時間延長３",
+        effect: { extends: [{ field: "terrain", key: "grass", sec: 30 }, { field: "zone", key: "rock", sec: 30 }] },
+        encoded: true,
+        desc: "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
+      }),
+      tile(1033700012, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1033700013, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1033700014, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1033700015, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1033700016, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 157, value: 3, name: "岩崩：威力+3" }),
+      tile(1033700017, 1, -4, 7, 84, {
+        moveLevel: 2, moveId: 157, kind: "passive", name: "岩崩：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 157, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1033700018, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 157, value: 3, name: "岩崩：威力+3" }),
+      tile(1033700019, 2, -5, 9, 108, {
+        moveLevel: 2, moveId: 157, kind: "passive", name: "岩崩：妨害機率提升１",
+        effect: { moveId: 157, statusChanceMultiplier: 2, statusFamily: "interference", notes: "依官方效果資料 22010201，成功率變成 2 倍。" },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1033700020, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "岩石領域時攻擊時攻擊２↓９",
+        effect: {
+          triggers: [
             {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "rock"
-              }
+              on: "afterAttackHit", if: { k: "zone", type: "rock" },
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -2, chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當領域為岩石領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1033700007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "對手抵抗↓時威力提升Ｇ３",
-        "effect": {
-          "power": [
+        encoded: true, desc: "當領域為岩石領域且使出招式攻擊成功時，會降低對手的攻擊２階段。"
+      }),
+      tile(1033700021, 3, -6, 9, 108, {
+        moveLevel: 2, moveId: 157, kind: "passive", name: "岩崩：效果絕佳時威力提升９",
+        effect: { power: [{ scope: "move", value: 0.9, cond: "superEffective", moveId: 157 }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1033700022, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後變成岩石領域",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "zone", type: "rock", ex: false }] }] },
+        encoded: true,
+        desc: "首次使出拍組招式時，會將領域變成岩石領域。（岩石領域會提高岩石屬性的攻擊的威力。）"
+      }),
+      tile(1033700023, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1033700024, -3, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1033700025, -2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6166, value: 3, name: "硬質木槌：威力+3" }),
+      tile(1033700026, -3, 3, 7, 84, {
+        moveLevel: 2, moveId: 6166, kind: "passive", name: "硬質木槌：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6166, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1033700027, -1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6166, value: 3, name: "硬質木槌：威力+3" }),
+      tile(1033700028, -2, 3, 7, 84, {
+        moveLevel: 2, moveId: 13370, kind: "passive", name: "塑造，開始！！：招式後招式次數回復３",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 13370, do: [{ op: "restoreUse", moveId: 13370, n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1033700029, -3, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "攻擊時賦予混亂４",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1033700030, -1, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手防禦降幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "def", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }] },
+        encoded: true, desc: "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1033700031, -2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手妨害狀態時威力↑３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: "targetInterference" }] }, encoded: true,
+        desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1033700032, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1033700033, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1033700034, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 4048, value: 4, name: "太晶爆發・翠銅：威力+4" }),
+      tile(1033700035, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 4048, value: 4, name: "太晶爆發・翠銅：威力+4" }),
+      tile(1033700036, 3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 4048, value: 4, name: "太晶爆發・翠銅：威力+4" }),
+      tile(1033700037, 2, 1, 7, 84, {
+        moveLevel: 2, moveId: 4048, kind: "passive", name: "太晶爆發・翠銅：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4048, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1033700038, 1, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "青草場地時攻擊時防禦２↓９",
+        effect: {
+          triggers: [
             {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetRebuff"
-              },
-              "who": "allies"
+              on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -2, chance: 1 }],
+              if: { k: "terrain", type: "grass" }
             }
           ]
         },
-        "encoded": true,
-        "desc": "當攻擊對象的屬性抵抗降低時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1033700008,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "我方引發天氣／場地／領域時賦予物理增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSetWeather",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            },
-            {
-              "on": "teamSetTerrain",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            },
-            {
-              "on": "teamSetZone",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方使天氣、場地或領域生效時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1033700009,
-        "energy": 9,
-        "orbs": 108,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1033700010,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "天氣場地領域變化時拍組招式↑Ｇ３",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "anyField"
-              },
-              "who": "allies"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "只有在天氣、場地或領域變化時，會提高我方全體拍組的拍組招式的威力。"
-      },
-      {
-        "cell": 1033700011,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "青草場地＆岩石領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "grass",
-              "sec": 30
-            },
-            {
-              "field": "zone",
-              "key": "rock",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
-      },
-      {
-        "cell": 1033700012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1033700013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1033700014,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1033700015,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1033700016,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 157,
-        "value": 3,
-        "name": "岩崩：威力+3"
-      },
-      {
-        "cell": 1033700017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "moveId": 157,
-        "kind": "passive",
-        "name": "岩崩：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 157,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1033700018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 157,
-        "value": 3,
-        "name": "岩崩：威力+3"
-      },
-      {
-        "cell": 1033700019,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 157,
-        "kind": "passive",
-        "name": "岩崩：妨害機率提升１",
-        "effect": {
-          "moveId": 157,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "依官方效果資料 22010201，成功率變成 2 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1033700020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "岩石領域時攻擊時攻擊２↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "zone",
-                "type": "rock"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為岩石領域且使出招式攻擊成功時，會降低對手的攻擊２階段。"
-      },
-      {
-        "cell": 1033700021,
-        "energy": 9,
-        "orbs": 108,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "moveId": 157,
-        "kind": "passive",
-        "name": "岩崩：效果絕佳時威力提升９",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.9,
-              "cond": "superEffective",
-              "moveId": 157
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1033700022,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後變成岩石領域",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "rock",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將領域變成岩石領域。（岩石領域會提高岩石屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1033700023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1033700024,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1033700025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6166,
-        "value": 3,
-        "name": "硬質木槌：威力+3"
-      },
-      {
-        "cell": 1033700026,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6166,
-        "kind": "passive",
-        "name": "硬質木槌：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6166,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1033700027,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6166,
-        "value": 3,
-        "name": "硬質木槌：威力+3"
-      },
-      {
-        "cell": 1033700028,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 13370,
-        "kind": "passive",
-        "name": "塑造，開始！！：招式後招式次數回復３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13370,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13370,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1033700029,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時賦予混亂４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1033700030,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手防禦降幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "def",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1033700031,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手妨害狀態時威力↑３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "targetInterference"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1033700032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1033700033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1033700034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4048,
-        "value": 4,
-        "name": "太晶爆發・翠銅：威力+4"
-      },
-      {
-        "cell": 1033700035,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4048,
-        "value": 4,
-        "name": "太晶爆發・翠銅：威力+4"
-      },
-      {
-        "cell": 1033700036,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4048,
-        "value": 4,
-        "name": "太晶爆發・翠銅：威力+4"
-      },
-      {
-        "cell": 1033700037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 4048,
-        "kind": "passive",
-        "name": "太晶爆發・翠銅：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4048,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1033700038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "青草場地時攻擊時防禦２↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -2,
-                  "chance": 1
-                }
-              ],
-              "if": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地且使出招式攻擊成功時，會降低對手的防禦２階段。"
-      },
-      {
-        "cell": 1033700039,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1033700040,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後變成青草場地",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "terrain",
-                  "type": "grass",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將場地變成青草場地。"
-      },
-      {
-        "cell": 1033700041,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1033700042,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1033700043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1033700044,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "命中率下降無效",
-        "effect": {
-          "statImmune": [
-            "acc"
-          ]
-        },
-        "encoded": true,
-        "desc": "命中率不會降低。"
-      },
-      {
-        "cell": 1033700045,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 157,
-        "value": 10,
-        "name": "岩崩：命中率+10"
-      },
-      {
-        "cell": 1033700046,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 157,
-        "value": 3,
-        "name": "岩崩：威力+3"
-      },
-      {
-        "cell": 1033700047,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6166,
-        "value": 3,
-        "name": "硬質木槌：威力+3"
-      },
-      {
-        "cell": 1033700048,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1033700049,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1033700050,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：招式後招式次數回復３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1033700051,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次訓練家招式後計數加速２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1033700052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200502,
-        "value": 25,
-        "name": "由崇尚自然藝術家創作之太晶爆發：威力+25"
-      },
-      {
-        "cell": 1033700053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200502,
-        "value": 25,
-        "name": "由崇尚自然藝術家創作之太晶爆發：威力+25"
-      }
+        encoded: true, desc: "當場地為青草場地且使出招式攻擊成功時，會降低對手的防禦２階段。"
+      }),
+      tile(1033700039, 3, 1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "青草場地時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1033700040, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後變成青草場地",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "terrain", type: "grass", ex: false }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會將場地變成青草場地。"
+      }),
+      tile(1033700041, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1033700042, -2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1033700043, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1033700044, -3, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "命中率下降無效", effect: { statImmune: ["acc"] }, encoded: true, desc: "命中率不會降低。" }),
+      tile(1033700045, -2, -2, 5, 60, { moveLevel: 1, kind: "accuracy", moveId: 157, value: 10, name: "岩崩：命中率+10" }),
+      tile(1033700046, -3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 157, value: 3, name: "岩崩：威力+3" }),
+      tile(1033700047, -1, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 6166, value: 3, name: "硬質木槌：威力+3" }),
+      tile(1033700048, -2, -3, 10, 120, {
+        moveLevel: 2, moveId: 19000, kind: "passive", name: "傷藥：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1033700049, -3, -3, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1033700050, -1, -4, 7, 84, {
+        moveLevel: 3, moveId: 19000, kind: "passive", name: "傷藥：招式後招式次數回復３",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1033700051, -2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次訓練家招式後計數加速２",
+        effect: { triggers: [{ on: "afterTrainer", firstForTrigger: true, do: [{ op: "syncCd", n: -2 }] }] },
+        encoded: true, desc: "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1033700052, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200502, value: 25, name: "由崇尚自然藝術家創作之太晶爆發：威力+25" }),
+      tile(1033700053, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200502, value: 25, name: "由崇尚自然藝術家創作之太晶爆發：威力+25" })
     ],
     "luckyExclusive": [
       {

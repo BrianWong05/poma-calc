@@ -8,11 +8,9 @@
   'use strict';
 
   const PREFIX = 'PoMaCalc1:';
-  const SLOT_ZH = ['左', '中央', '右'];
+  const SLOT_ZH = ['左', '中央', '右'], { clamp } = E;
   // PoMaTools 存的幸運技能編號（遊戲的被動技能編號）→ 引擎 LUCKY 的 key；引擎沒收錄的不在裡面
   const LUCKY_ID = Object.fromEntries(Object.values(E.LUCKY).filter(Boolean).map(x => [x.id, x.key]));
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-
   const toB64 = bytes => btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
@@ -21,29 +19,24 @@
    * 有沒有拍組（0／1）、訓練家編號 6 位元組、等級、招式等級（6 以上是超覺醒）、潛力、星級<<5｜EX 體系<<4、幸運技能編號 4 位元組、
    * 戰鬥設定（這一頁用不到，跳過）、石盤格數、每一格在拍組石盤資料裡的位置。 */
   function readPoMaTools(data) {
-    let b;
-    try { b = fromB64(data); } catch (e) { b = new Uint8Array(0); }
-    let o = 0;
-    const u8 = () => { if (o >= b.length) throw new Error('short'); return b[o++]; };
     try {
+      const b = fromB64(data);
+      let o = 0;
+      const u8 = () => { if (o >= b.length) throw new Error('short'); return b[o++]; };
+      const uint = bytes => { let n = 0; for (; bytes > 0; bytes--) n = n * 256 + u8(); return n; };
       const magic = u8();
       if (magic !== 253 && magic !== 254) throw new Error('magic');
       const n = u8(), out = [];
       for (let k = 0; k < n; k++) {
         if (!u8()) { out.push(null); continue; }
-        let id = 0;
-        for (let j = 0; j < 6; j++) id = id * 256 + u8();
-        const level = u8(), bonus = u8(), potential = u8(), rb = u8();
-        let cookie = 0;
-        for (let j = 0; j < 4; j++) cookie = cookie * 256 + u8();
+        const pairId = String(uint(6)), level = u8(), bonus = u8(), potential = u8(), rb = u8(), cookie = uint(4);
         o += 4 + 2 + 3;              // 能力階段、增強、氣魄／HP／異常
         u8();                        // 妨害狀態
         const rebuffs = u8();
         o += rebuffs * 2;            // 屬性抵抗
         if (magic === 253) o += 12;  // 戰鬥用的能力值
-        const grid = [];
-        for (let j = u8(); j > 0; j--) grid.push(u8());
-        out.push({ id: String(id), level, bonus, potential, rarity: rb >> 5 & 7, exRole: !!(rb >> 4 & 1), cookie, grid });
+        const grid = Array.from({ length: u8() }, u8);
+        out.push({ pairId, level, bonus, potential, rarity: rb >> 5 & 7, exRole: !!(rb >> 4 & 1), cookie, grid });
       }
       return out;
     } catch (e) {
@@ -52,21 +45,26 @@
   }
 
   // PoMaTools 的一組 → 這一頁的培養欄位。裝備加成、額外能力值連結裡沒有，不給
-  function fromPoMaTools(s, pair) {
-    const notes = [];
-    const ex6 = s.rarity >= 6;
+  function fromPoMaTools(s, pair, notes) {
+    const ex6 = s.rarity >= 6, name = pair.short || pair.name;
     const potential = ex6 ? 0 : clamp((s.rarity - (pair.rarity || 5)) * 20 + s.potential, 0, E.potentialMax(pair, {}));
     const own = (pair.luckyExclusive || []).find(x => x.id === s.cookie);
-    const lucky = !s.cookie ? '' : own ? own.key : LUCKY_ID[s.cookie] || '';
-    if (s.cookie && !lucky) notes.push(`${pair.short || pair.name}的幸運技能（編號 ${s.cookie}）這一頁沒有收錄，先當作沒有。`);
+    const lucky = own?.key || LUCKY_ID[s.cookie] || '';
+    if (s.cookie && !lucky) notes.push(`${name}的幸運技能（編號 ${s.cookie}）這一頁沒有收錄，先當作沒有。`);
     const cells = pair.grid || [], picked = [...new Set(s.grid)];
     const grid = picked.filter(i => i < cells.length).map(i => cells[i].cell);
-    if (grid.length < picked.length) notes.push(`${pair.short || pair.name}有 ${picked.length - grid.length} 格石盤對不上，略過了。`);
-    return {
-      slot: { pairId: pair.id, level: clamp(s.level, 1, 200), moveLevel: clamp(s.bonus, 1, 5), sa: clamp(s.bonus - 5, 0, 5), ex6, exRole: s.exRole && !!pair.exRole, potential, lucky, grid },
-      notes,
-    };
+    if (grid.length < picked.length) notes.push(`${name}有 ${picked.length - grid.length} 格石盤對不上，略過了。`);
+    return { pairId: pair.id, level: clamp(s.level, 1, 200), moveLevel: clamp(s.bonus, 1, 5), sa: clamp(s.bonus - 5, 0, 5), ex6, exRole: s.exRole && !!pair.exRole, potential, lucky, grid };
   }
+
+  // 左、中央、右三格各讀一組。沒有資料的拍組空著，寫進 notes
+  const readSlots = (list, pairs, notes, read) => [0, 1, 2].map(i => {
+    const t = list[i];
+    if (!t || typeof t !== 'object') return null;
+    if (pairs[t.pairId]) return read(t, pairs[t.pairId], SLOT_ZH[i]);
+    notes.push(`${SLOT_ZH[i]}的拍組（編號 ${t.pairId}）這一頁還沒有資料，空著。`);
+    return null;
+  });
 
   // 這一頁的隊伍 → 隊伍代碼。石盤存成格子在拍組資料裡的位置，代碼比較短
   function encodeTeam(name, team, pairs) {
@@ -84,15 +82,11 @@
     const tries = [after.match(/^[A-Za-z0-9_\-\s]*/)[0].replace(/\s+/g, ''), after.match(/^[A-Za-z0-9_-]*/)[0]];
     let d = null;
     for (const body of tries) {
-      try { d = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromB64(body))); break; } catch (e) { d = null; }
+      try { d = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromB64(body))); break; } catch {}
     }
     if (!d || !Array.isArray(d.team)) throw new Error('隊伍代碼不完整，請重新複製一次。');
     const notes = [];
-    const team = [0, 1, 2].map(i => {
-      const t = d.team[i];
-      if (!t || typeof t !== 'object') return null;
-      const pair = pairs[t.pairId];
-      if (!pair) { notes.push(`${SLOT_ZH[i]}的拍組（編號 ${t.pairId}）這一頁還沒有資料，空著。`); return null; }
+    const team = readSlots(d.team, pairs, notes, (t, pair) => {
       const cells = pair.grid || [];
       return { ...t, grid: (Array.isArray(t.grid) ? t.grid : []).filter(k => Number.isInteger(k) && cells[k]).map(k => cells[k].cell) };
     });
@@ -111,16 +105,10 @@
     const notes = [];
     if (snaps.length > 3) notes.push(`一隊只放得下三組，後面 ${snaps.length - 3} 組略過了。`);
     const seen = new Set();
-    const team = [0, 1, 2].map(i => {
-      const s = snaps[i];
-      if (!s) return null;
-      const pair = pairs[s.id];
-      if (!pair) { notes.push(`${SLOT_ZH[i]}的拍組（編號 ${s.id}）這一頁還沒有資料，空著。`); return null; }
-      if (seen.has(s.id)) { notes.push(`${pair.short || pair.name}重複了，${SLOT_ZH[i]}空著。`); return null; }
-      seen.add(s.id);
-      const r = fromPoMaTools(s, pair);
-      notes.push(...r.notes);
-      return r.slot;
+    const team = readSlots(snaps, pairs, notes, (s, pair, where) => {
+      if (seen.has(s.pairId)) { notes.push(`${pair.short || pair.name}重複了，${where}空著。`); return null; }
+      seen.add(s.pairId);
+      return fromPoMaTools(s, pair, notes);
     });
     return { from: 'pomatools', name: '', team, notes };
   }

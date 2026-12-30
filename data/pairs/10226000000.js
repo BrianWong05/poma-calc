@@ -1,5 +1,6 @@
 /* 歲星＆坦克臭鼬 — 來源：brybry 2.75 遊戲資料表（trainerId 10226000000，初登場 v2.72.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10226000000",
     "releaseDate": "2026-09-16",
@@ -261,735 +262,151 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1022600000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1022600001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022600002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1022600003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022600004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1022600005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1022600006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1022600007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1022600008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "毒液衝擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 474,
-        "value": 4
-      },
-      {
-        "cell": 1022600009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022600010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "毒液衝擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 474,
-        "value": 4
-      },
-      {
-        "cell": 1022600011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "cureFirst": "abnormal"
+      tile(1022600000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1022600001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022600002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1022600003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022600004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1022600005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1022600006, 1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1022600007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1022600008, 1, -3, 3, 36, { name: "毒液衝擊：威力+4", kind: "power", moveId: 474, value: 4 }),
+      tile(1022600009, 3, -4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022600010, 2, -4, 3, 36, { name: "毒液衝擊：威力+4", kind: "power", moveId: 474, value: 4 }),
+      tile(1022600011, 1, -4, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: null, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1022600012, 3, -5, 3, 36, { name: "毒液衝擊：威力+4", kind: "power", moveId: 474, value: 4 }),
+      tile(1022600013, 2, -5, 7, 84, {
+        name: "特攻強化Ｇ：招式後招式次數回復２", moveLevel: 2, moveId: 19031, kind: "passive",
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19031, do: [{ op: "restoreUse", moveId: 19031, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。特攻強化Ｇ在引擎裡是道具類招式，所以用 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1022600012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "毒液衝擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 474,
-        "value": 4
-      },
-      {
-        "cell": 1022600013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "特攻強化Ｇ：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "moveId": 19031,
-        "kind": "passive",
-        "effect": {
-          "id": 13060202,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1022600014, 1, -5, 10, 120, {
+        name: "攻擊中毒中的對手時能力下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18110409,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 19031,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19031,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" },
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。特攻強化Ｇ在引擎裡是道具類招式，所以用 afterTrainer。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1022600014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "攻擊中毒中的對手時能力下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18110409,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力１階段。"
+      }),
+      tile(1022600015, 3, -6, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1022600016, 2, -6, 10, 120, {
+        name: "特攻強化Ｇ：招式後特攻提升Ｇ１", moveLevel: 3, moveId: 19031, kind: "passive",
+        effect: {
+          id: 18048601,
+          triggers: [{ on: "afterTrainer", moveId: 19031, do: [{ op: "stat", who: "allies", stat: "spa", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1022600015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1022600016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "特攻強化Ｇ：招式後特攻提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "moveId": 19031,
-        "kind": "passive",
-        "effect": {
-          "id": 18048601,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19031,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的特攻１階段。"
+      }),
+      tile(1022600017, -2, 2, 5, 60, { name: "特防下降無效", kind: "passive", effect: { id: null, statImmune: ["spd"] }, encoded: true, desc: "特防不會降低。" }),
+      tile(1022600018, -3, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022600019, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1022600020, -2, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1022600021, -3, 4, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: null, cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1022600022, -1, 3, 8, 96, {
+        name: "超能力屬性防守", moveLevel: 2, kind: "passive", effect: { id: 24011101, notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "可減輕受到超能力屬性招式攻擊時的傷害。"
+      }),
+      tile(1022600023, -2, 4, 8, 96, {
+        name: "劇毒領域時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12011902, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "poison" } }] }, encoded: true,
+        desc: "當領域為劇毒領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1022600024, -3, 5, 10, 120, {
+        name: "劇毒領域時間延長３", moveLevel: 3, kind: "passive",
+        effect: { id: 19026403, extends: [{ field: "zone", key: "poison", sec: 30 }] }, encoded: true,
+        desc: "領域變成劇毒領域的瞬間在場上時，會延長劇毒領域的持續時間。"
+      }),
+      tile(1022600025, -1, 4, 10, 120, {
+        name: "拍組招式後ＨＰ中回復Ｇ１", moveLevel: 3, kind: "passive",
+        effect: { id: 11010701, triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true, desc: "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
+      }),
+      tile(1022600026, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1022600027, 2, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022600028, 1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1022600029, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1022600030, 2, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022600031, 1, 3, 5, 60, { name: "劇毒：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 92, value: 10 }),
+      tile(1022600032, 3, 2, 5, 60, {
+        name: "中毒無效", kind: "passive", effect: { id: null, immune: ["poison", "toxic"] }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1022600033, 2, 3, 7, 84, {
+        name: "劇毒：招式後招式計量槽增加３", moveLevel: 2, moveId: 92, kind: "passive",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 92, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1022600017,
-        "x": -2, "y": 0, "z": 2,
-        "name": "特防下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "statImmune": [
-            "spd"
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1022600034, 1, 4, 10, 120, {
+        name: "攻擊中毒中的對手時計量槽↑９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 12022909,
+          triggers: [{ on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" }, do: [{ op: "gauge", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1022600018,
-        "x": -3, "y": 0, "z": 3,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022600019,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1022600020,
-        "x": -2, "y": -1, "z": 3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1022600021,
-        "x": -3, "y": -1, "z": 4,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "cureFirst": "interference"
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1022600035, 3, 3, 4, 48, { name: "特防+10", moveLevel: 2, kind: "stat", stat: "spd", value: 10 }),
+      tile(1022600036, 2, 4, 10, 120, {
+        name: "哦～你挺強的嘛：訓練家出招後賦予特殊增強(１)Ｇ９", moveLevel: 3, moveId: 12269, kind: "passive",
+        effect: {
+          id: 17046209,
+          triggers: [{ on: "afterTrainer", moveId: 12269, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1022600022,
-        "x": -1, "y": -2, "z": 3,
-        "name": "超能力屬性防守",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 24011101,
-          "notes": "此效果尚未模擬。"
+        encoded: true, desc: "在訓練家使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1022600037, -2, 0, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1022600038, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1022600039, -3, 0, 3, 36, { name: "毒液衝擊：威力+4", kind: "power", moveId: 474, value: 4 }),
+      tile(1022600040, -2, -1, 3, 36, { name: "毒液衝擊：威力+4", kind: "power", moveId: 474, value: 4 }),
+      tile(1022600041, -1, -2, 8, 96, {
+        name: "對手中毒傷害增加２", moveLevel: 2, kind: "passive", effect: { id: 17050302, notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "增加對手受到的中毒及劇毒傷害。"
+      }),
+      tile(1022600042, -3, -1, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1022600043, -2, -2, 7, 84, {
+        name: "毒液衝擊：招式後招式計量槽增加３", moveLevel: 2, moveId: 474, kind: "passive",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 474, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
         },
-        "encoded": false,
-        "desc": "可減輕受到超能力屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1022600023,
-        "x": -2, "y": -2, "z": 4,
-        "name": "劇毒領域時招式計量槽加速２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011902,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "poison"
-              }
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1022600044, -1, -3, 10, 120, {
+        name: "首次拍組招式後挺住", moveLevel: 3, kind: "passive", effect: { id: 17043401, notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成挺住狀態。"
+      }),
+      tile(1022600045, -3, -2, 10, 120, {
+        name: "首次拍組招式後賦予特殊增強Ｇ１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17069101,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當領域為劇毒領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1022600024,
-        "x": -3, "y": -2, "z": 5,
-        "name": "劇毒領域時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19026403,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "poison",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成劇毒領域的瞬間在場上時，會延長劇毒領域的持續時間。"
-      },
-      {
-        "cell": 1022600025,
-        "x": -1, "y": -3, "z": 4,
-        "name": "拍組招式後ＨＰ中回復Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11010701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1022600026,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1022600027,
-        "x": 2, "y": -3, "z": 1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022600028,
-        "x": 1, "y": -3, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1022600029,
-        "x": 3, "y": -4, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1022600030,
-        "x": 2, "y": -4, "z": 2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022600031,
-        "x": 1, "y": -4, "z": 3,
-        "name": "劇毒：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 92,
-        "value": 10
-      },
-      {
-        "cell": 1022600032,
-        "x": 3, "y": -5, "z": 2,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "immune": [
-            "poison",
-            "toxic"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1022600033,
-        "x": 2, "y": -5, "z": 3,
-        "name": "劇毒：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "moveId": 92,
-        "kind": "passive",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 92,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1022600034,
-        "x": 1, "y": -5, "z": 4,
-        "name": "攻擊中毒中的對手時計量槽↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12022909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1022600035,
-        "x": 3, "y": -6, "z": 3,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1022600036,
-        "x": 2, "y": -6, "z": 4,
-        "name": "哦～你挺強的嘛：訓練家出招後賦予特殊增強(１)Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "moveId": 12269,
-        "kind": "passive",
-        "effect": {
-          "id": 17046209,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12269,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1022600037,
-        "x": -2, "y": 2, "z": 0,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1022600038,
-        "x": -1, "y": 2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1022600039,
-        "x": -3, "y": 3, "z": 0,
-        "name": "毒液衝擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 474,
-        "value": 4
-      },
-      {
-        "cell": 1022600040,
-        "x": -2, "y": 3, "z": -1,
-        "name": "毒液衝擊：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 474,
-        "value": 4
-      },
-      {
-        "cell": 1022600041,
-        "x": -1, "y": 3, "z": -2,
-        "name": "對手中毒傷害增加２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17050302,
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "增加對手受到的中毒及劇毒傷害。"
-      },
-      {
-        "cell": 1022600042,
-        "x": -3, "y": 4, "z": -1,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1022600043,
-        "x": -2, "y": 4, "z": -2,
-        "name": "毒液衝擊：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "moveId": 474,
-        "kind": "passive",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 474,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1022600044,
-        "x": -1, "y": 4, "z": -3,
-        "name": "首次拍組招式後挺住",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17043401,
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1022600045,
-        "x": -3, "y": 5, "z": -2,
-        "name": "首次拍組招式後賦予特殊增強Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17069101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1022600046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "又酷又熱情的幹部之毒之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 129600,
-        "value": 25
-      },
-      {
-        "cell": 1022600047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "又酷又熱情的幹部之毒之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 129600,
-        "value": 25
-      }
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1022600046, 0, -3, 5, 60, { name: "又酷又熱情的幹部之毒之光線：威力+25", moveLevel: 3, kind: "power", moveId: 129600, value: 25 }),
+      tile(1022600047, 0, 3, 5, 60, { name: "又酷又熱情的幹部之毒之光線：威力+25", moveLevel: 3, kind: "power", moveId: 129600, value: 25 })
     ],
     "luckyExclusive": [
       {

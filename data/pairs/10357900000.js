@@ -1,5 +1,6 @@
 /* 阿爾套裝烏栗＆蜜集大蛇 — 來源：brybry 遊戲資料表（trainerId 10357900000，2026-12-23 取得，v2.76.0 新增，首次推出 2027-01-15）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10357900000",
     "releaseDate": "2027-01-15",
@@ -322,813 +323,166 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1035790000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1035790001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1035790002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1035790003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1035790004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1035790005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1035790006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "特攻+20",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1035790007,
-        "x": 0, "y": 3, "z": -3,
-        "name": "山川草木的神招之糖漿炸彈：威力+50",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 128200,
-        "value": 50
-      },
-      {
-        "cell": 1035790008,
-        "x": 0, "y": 4, "z": -4,
-        "name": "糖漿炸彈・神魂：首次招式後招式次數回復１",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 6256,
-        "effect": {
-          "id": 16021201,
-          "triggers": [
+      tile(1035790000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1035790001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1035790002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1035790003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1035790004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1035790005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1035790006, 0, -2, 0, 5, { name: "特攻+20", moveLevel: 2, kind: "stat", stat: "spa", value: 20 }),
+      tile(1035790007, 0, -3, 0, 5, { name: "山川草木的神招之糖漿炸彈：威力+50", moveLevel: 3, kind: "power", moveId: 128200, value: 50 }),
+      tile(1035790008, 0, -4, 0, 5, {
+        name: "糖漿炸彈・神魂：首次招式後招式次數回復１", moveLevel: 4, kind: "passive", moveId: 6256,
+        effect: {
+          id: 16021201,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6256,
-              "firstMoveUse": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6256,
-                  "n": 1
-                }
-              ]
+              on: "afterMove", requireHit: true, moveId: 6256, firstMoveUse: true,
+              do: [{ op: "restoreUse", moveId: 6256, n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035790009,
-        "x": 0, "y": 5, "z": -5,
-        "name": "首次拍組招式後計數加速３＆場地變成帕底亞鬥陣（特殊）",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19074801,
-          "triggers": [
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1035790009, 0, -5, 0, 5, {
+        name: "首次拍組招式後計數加速３＆場地變成帕底亞鬥陣（特殊）", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 19074801,
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                },
-                {
-                  "op": "circle",
-                  "key": "paldea_spec",
-                  "name": "帕底亞鬥陣（特殊）",
-                  "cat": "spec",
-                  "tag": "帕底亞"
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "syncCd", n: -3 }, { op: "circle", key: "paldea_spec", name: "帕底亞鬥陣（特殊）", cat: "spec", tag: "帕底亞" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。首次使出拍組招式時，會讓我方場地變成帕底亞鬥陣（特殊）。"
-      },
-      {
-        "cell": 1035790010,
-        "x": 1, "y": 1, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1035790011,
-        "x": 2, "y": 0, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1035790012,
-        "x": 3, "y": -1, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1035790013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "能量球・聖命：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6255,
-        "value": 4
-      },
-      {
-        "cell": 1035790014,
-        "x": 3, "y": 0, "z": -3,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ]
+        encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。首次使出拍組招式時，會讓我方場地變成帕底亞鬥陣（特殊）。"
+      }),
+      tile(1035790010, 1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1035790011, 2, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1035790012, 3, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1035790013, 2, -3, 3, 36, { name: "能量球・聖命：威力+4", kind: "power", moveId: 6255, value: 4 }),
+      tile(1035790014, 3, -3, 5, 60, { name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1035790015, 2, -4, 9, 108, {
+        name: "青草場地時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12011602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1035790016, 3, -4, 3, 36, { name: "能量球・聖命：威力+4", moveLevel: 2, kind: "power", moveId: 6255, value: 4 }),
+      tile(1035790017, 3, -5, 8, 96, {
+        name: "青草場地時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17048901, notes: "每次行動後回復自己的 HP：只影響我方 HP，未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1035790018, 1, -4, 10, 120, {
+        name: "青草場地時寶可夢／拍組招式↑３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13087203, power: [{ scope: "moveAndSync", value: 0.3, cond: { k: "terrain", type: "grass" } }],
+          notes: "等級 3 → +30%（官方效果資料 13087203，招式和拍組招式相同）。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1035790015,
-        "x": 2, "y": 2, "z": -4,
-        "name": "青草場地時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011602,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
+        encoded: true, desc: "當場地為青草場地時，會提高自己的招式和拍組招式的威力。"
+      }),
+      tile(1035790019, 2, -5, 10, 120, {
+        name: "青草場地時間延長５", moveLevel: 3, kind: "passive",
+        effect: { id: 19027405, extends: [{ field: "terrain", key: "grass", sec: 50 }] }, encoded: true,
+        desc: "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
+      }),
+      tile(1035790020, -2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1035790021, -1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1035790022, -2, 3, 3, 36, { name: "糖漿炸彈・神魂：威力+3", kind: "power", moveId: 6256, value: 3 }),
+      tile(1035790023, -1, 3, 3, 36, { name: "糖漿炸彈・神魂：威力+3", kind: "power", moveId: 6256, value: 3 }),
+      tile(1035790024, -1, 4, 3, 36, { name: "糖漿炸彈・神魂：威力+3", kind: "power", moveId: 6256, value: 3 }),
+      tile(1035790025, -3, 3, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1035790026, -3, 4, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1035790027, -2, 4, 7, 84, {
+        name: "糖漿炸彈・神魂：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 6256,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6256, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1035790016,
-        "x": 3, "y": 1, "z": -4,
-        "name": "能量球・聖命：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6255,
-        "value": 4
-      },
-      {
-        "cell": 1035790017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "青草場地時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17048901,
-          "notes": "每次行動後回復自己的 HP：只影響我方 HP，未模擬。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035790028, -3, 5, 8, 96, {
+        name: "哇咧有夠開心！：招式後賦予特殊增強(２)９", moveLevel: 3, kind: "passive", moveId: 13579,
+        effect: {
+          id: 17066409,
+          triggers: [{ on: "afterTrainer", moveId: 13579, do: [{ op: "upNext", who: "self", cat: "spec", n: 2 }] }]
         },
-        "encoded": false,
-        "desc": "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1035790018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "青草場地時寶可夢／拍組招式↑３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13087203,
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "value": 0.3,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13087203，招式和拍組招式相同）。"
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1035790029, -2, 5, 8, 96, {
+        name: "哇咧有夠開心！：訓練家出招後賦予拍組招式增強(５)９", moveLevel: 3, kind: "passive", moveId: 13579,
+        effect: {
+          id: 17097309,
+          triggers: [{ on: "afterTrainer", moveId: 13579, do: [{ op: "upNext", who: "self", cat: "sync", n: 5 }] }]
         },
-        "encoded": true,
-        "desc": "當場地為青草場地時，會提高自己的招式和拍組招式的威力。"
-      },
-      {
-        "cell": 1035790019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "青草場地時間延長５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19027405,
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "grass",
-              "sec": 50
-            }
-          ]
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的下次拍組招式威力增強５階段。"
+      }),
+      tile(1035790030, 2, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1035790031, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1035790032, 2, 1, 3, 36, { name: "能量球・聖命：威力+4", kind: "power", moveId: 6255, value: 4 }),
+      tile(1035790033, 1, 2, 3, 36, { name: "能量球・聖命：威力+4", kind: "power", moveId: 6255, value: 4 }),
+      tile(1035790034, 1, 3, 3, 36, { name: "能量球・聖命：威力+4", kind: "power", moveId: 6255, value: 4 }),
+      tile(1035790035, 3, 0, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1035790036, 3, 1, 8, 96, {
+        name: "攻擊時賦予拍組招式增強(１)９", moveLevel: 2, kind: "passive",
+        effect: { id: 17075209, triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", who: "self", cat: "sync", n: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強１階段。"
+      }),
+      tile(1035790037, 2, 2, 7, 84, {
+        name: "能量球・聖命：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 6255,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6255, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
-      },
-      {
-        "cell": 1035790020,
-        "x": -2, "y": 0, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1035790021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1035790022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "糖漿炸彈・神魂：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6256,
-        "value": 3
-      },
-      {
-        "cell": 1035790023,
-        "x": -1, "y": -2, "z": 3,
-        "name": "糖漿炸彈・神魂：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6256,
-        "value": 3
-      },
-      {
-        "cell": 1035790024,
-        "x": -1, "y": -3, "z": 4,
-        "name": "糖漿炸彈・神魂：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6256,
-        "value": 3
-      },
-      {
-        "cell": 1035790025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1035790026,
-        "x": -3, "y": -1, "z": 4,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035790038, 3, 2, 10, 120, {
+        name: "依特攻升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014401, power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1035790027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "糖漿炸彈・神魂：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6256,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6256,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1035790039, 2, 3, 10, 120, {
+        name: "攻擊時命中率下降９", moveLevel: 3, kind: "passive",
+        effect: { id: 18049109, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "acc", n: -1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的命中率１階段。"
+      }),
+      tile(1035790040, -2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1035790041, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1035790042, -3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1035790043, -3, 0, 5, 60, { name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"] }, encoded: true, desc: "不會陷入灼傷狀態。" }),
+      tile(1035790044, -2, -1, 3, 36, { name: "糖漿炸彈・神魂：威力+3", kind: "power", moveId: 6256, value: 3 }),
+      tile(1035790045, -3, -1, 3, 36, { name: "糖漿炸彈・神魂：威力+3", moveLevel: 2, kind: "power", moveId: 6256, value: 3 }),
+      tile(1035790046, -2, -2, 8, 96, {
+        name: "能量球・聖命：攻擊時賦予混亂４", moveLevel: 2, kind: "passive", moveId: 6255,
+        effect: {
+          id: 17047404,
+          triggers: [{ on: "afterAttackHit", moveId: 6255, do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035790028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "哇咧有夠開心！：招式後賦予特殊增強(２)９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 13579,
-        "effect": {
-          "id": 17066409,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13579,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1035790029,
-        "x": -2, "y": -3, "z": 5,
-        "name": "哇咧有夠開心！：訓練家出招後賦予拍組招式增強(５)９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 13579,
-        "effect": {
-          "id": 17097309,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13579,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "sync",
-                  "n": 5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次拍組招式威力增強５階段。"
-      },
-      {
-        "cell": 1035790030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1035790031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1035790032,
-        "x": 2, "y": -3, "z": 1,
-        "name": "能量球・聖命：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6255,
-        "value": 4
-      },
-      {
-        "cell": 1035790033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "能量球・聖命：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6255,
-        "value": 4
-      },
-      {
-        "cell": 1035790034,
-        "x": 1, "y": -4, "z": 3,
-        "name": "能量球・聖命：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6255,
-        "value": 4
-      },
-      {
-        "cell": 1035790035,
-        "x": 3, "y": -3, "z": 0,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1035790036,
-        "x": 3, "y": -4, "z": 1,
-        "name": "攻擊時賦予拍組招式增強(１)９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17075209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "sync",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強１階段。"
-      },
-      {
-        "cell": 1035790037,
-        "x": 2, "y": -4, "z": 2,
-        "name": "能量球・聖命：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6255,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6255,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035790038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "依特攻升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014401,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [
-                0,
-                0.17,
-                0.33,
-                0.5,
-                0.67,
-                0.84,
-                1
-              ]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1035790039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "攻擊時命中率下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18049109,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "acc",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的命中率１階段。"
-      },
-      {
-        "cell": 1035790040,
-        "x": -2, "y": 2, "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1035790041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1035790042,
-        "x": -3, "y": 2, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1035790043,
-        "x": -3, "y": 3, "z": 0,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1035790044,
-        "x": -2, "y": 3, "z": -1,
-        "name": "糖漿炸彈・神魂：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6256,
-        "value": 3
-      },
-      {
-        "cell": 1035790045,
-        "x": -3, "y": 4, "z": -1,
-        "name": "糖漿炸彈・神魂：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6256,
-        "value": 3
-      },
-      {
-        "cell": 1035790046,
-        "x": -2, "y": 4, "z": -2,
-        "name": "能量球・聖命：攻擊時賦予混亂４",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6255,
-        "effect": {
-          "id": 17047404,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 6255,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1035790047,
-        "x": -3, "y": 5, "z": -2,
-        "name": "青草場地時攻擊招式威力↓２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13021402,
-          "notes": "減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1035790048,
-        "x": -1, "y": 4, "z": -3,
-        "name": "隊伍使出拍組招式後賦予特殊增強(２)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17092909,
-          "triggers": [
-            {
-              "on": "teamSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方隊伍使出拍組招式後，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1035790049,
-        "x": -2, "y": 5, "z": -3,
-        "name": "糖漿炸彈・神魂：威力+250",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 6256,
-        "value": 250
-      },
-      {
-        "cell": 1035790050,
-        "x": 3, "y": -2, "z": -1,
-        "name": "山川草木的神招之糖漿炸彈：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 128200,
-        "value": 25
-      },
-      {
-        "cell": 1035790051,
-        "x": -3, "y": 1, "z": 2,
-        "name": "山川草木的神招之糖漿炸彈：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 128200,
-        "value": 25
-      }
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1035790047, -3, -2, 7, 84, {
+        name: "青草場地時攻擊招式威力↓２", moveLevel: 2, kind: "passive",
+        effect: { id: 13021402, notes: "減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1035790048, -1, -3, 10, 120, {
+        name: "隊伍使出拍組招式後賦予特殊增強(２)９", moveLevel: 3, kind: "passive",
+        effect: { id: 17092909, triggers: [{ on: "teamSync", do: [{ op: "upNext", who: "self", cat: "spec", n: 2 }] }] },
+        encoded: true, desc: "我方隊伍使出拍組招式後，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1035790049, -2, -3, 10, 120, { name: "糖漿炸彈・神魂：威力+250", moveLevel: 3, kind: "power", moveId: 6256, value: 250 }),
+      tile(1035790050, 3, -1, 5, 60, { name: "山川草木的神招之糖漿炸彈：威力+25", moveLevel: 3, kind: "power", moveId: 128200, value: 25 }),
+      tile(1035790051, -3, 2, 5, 60, { name: "山川草木的神招之糖漿炸彈：威力+25", moveLevel: 3, kind: "power", moveId: 128200, value: 25 })
     ],
     "luckyExclusive": [
       {

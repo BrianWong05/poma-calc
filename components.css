@@ -1,5 +1,7 @@
 /* 傷害計算、隊伍與裝備頁共用的基礎樣式 */
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); line-height: 1.5; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+button, select, input, textarea { font: inherit; color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 /* 小於 16px 的輸入欄，iPhone 點下去會放大整頁，之後也不會縮回來 */
 @media (pointer: coarse) { input:not([type="checkbox"], [type="range"]), textarea { font-size: 1rem !important; } }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -10,16 +12,39 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-d
 .btn:hover { background: var(--color-fill); }
 .btn:active { background: var(--color-rule); }
 .btn:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
+.btn.is-main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.btn.is-main:hover, .btn.is-main:active { border-color: var(--color-focus); background: var(--color-focus); }
+.btn.is-main:disabled { border-color: var(--color-rule); background: transparent; color: var(--color-rule); }
+.btn.is-icon { width: var(--ctl-h); padding: 0; }
 
-/* 計算器與隊伍編輯器共用的數值控制 */
-.stp { display: grid; grid-template-columns: var(--ctl-h) minmax(0, 1fr) var(--ctl-h); min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
-.stp-b { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+/* 狀態的圖示按鈕 */
+.status-options { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
+.btn.status-btn { gap: var(--space-3xs); padding-inline: var(--space-2xs); border-radius: var(--radius-row); font-size: var(--text-sm); white-space: normal; }
+.status-btn[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-fill); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.status-icon { flex: none; width: 1.25rem; height: 1.25rem; }
+.ex-mark { color: var(--color-accent); font-size: var(--text-2xs); font-weight: 700; }
+
+/* 屬性的圖示和名稱 */
+.type-label { display: inline-flex; align-items: center; gap: var(--space-3xs); vertical-align: middle; }
+.type-label img { flex: none; width: 1rem; height: 1rem; object-fit: contain; }
+
+/* 藥丸形的控制：加減數值（.stp）、縮放石盤（.hexzoom）、選一項（.seg）。外框和裡面的按鈕同一個樣子 */
+.stp, .hexzoom, .seg { min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
+.stp { display: grid; grid-template-columns: var(--ctl-h) minmax(0, 1fr) var(--ctl-h); }
+.hexzoom { display: inline-grid; grid-template-columns: var(--ctl-h) 3.5rem var(--ctl-h); margin-inline-start: auto; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.stp-b, .hexzoom button, .seg button { padding: 0; border: 0; background: transparent; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.stp-b, .hexzoom button { font-size: var(--text-lg); line-height: 1; }
+.seg button { border-inline-start: 1px solid var(--color-rule); color: var(--color-ink); font-size: var(--text-md); white-space: nowrap; }
+.seg button:first-child { border-inline-start: 0; }
 :is(.stp, .hexzoom) > button:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
 :is(.stp, .hexzoom) > button:last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
-.stp-b:hover { background: var(--color-fill); }
-.stp-b:active { background: var(--color-rule); }
-.stp-b:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
-.stp-b:focus-visible, .stp-v:focus-visible { outline-offset: -2px; }
+.stp-b:hover, .hexzoom button:hover, .seg button:hover { background: var(--color-fill); }
+.stp-b:active, .hexzoom button:active, .seg button:active { background: var(--color-rule); }
+.seg button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.stp-b:disabled, .hexzoom button:disabled, .seg button:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
+.stp-b:focus-visible, .stp-v:focus-visible, .hexzoom button:focus-visible, .seg button:focus-visible { outline-offset: -2px; }
+.hexzoom output { display: grid; place-items: center; border-inline: 1px solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-sm); }
 .stp-v { display: grid; place-items: center; border-inline: 1px solid var(--color-rule); font-size: var(--text-lg); color: var(--color-ink); }
 .stp input.stp-v {
   width: 100%;
@@ -57,6 +82,7 @@ button { touch-action: manipulation; }
 .sec { margin-top: var(--space-md); }
 .sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-xs); min-height: var(--ctl-h); margin-bottom: var(--space-2xs); }
 .note { font-size: var(--text-sm); color: var(--color-muted); }
+.empty { padding: var(--space-sm); font-size: var(--text-md); color: var(--color-muted); }
 .pos { flex: none; display: inline-grid; place-items: center; min-width: 2.5rem; height: 1.5rem; padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-fill); font-size: var(--text-xs); white-space: nowrap; }
 
 /* 欄位和勾選框 */
@@ -64,6 +90,7 @@ button { touch-action: manipulation; }
 input.inp::-webkit-outer-spin-button, input.inp::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
 .fld { display: grid; gap: var(--space-4xs); min-width: 0; font-size: var(--text-xs); color: var(--color-muted); }
 .fld > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fld > span small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
 .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
 .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); }
 .chk { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: var(--ctl-h); font-size: var(--text-md); color: var(--color-ink); white-space: nowrap; cursor: pointer; }
@@ -79,9 +106,39 @@ details.more[open] > summary::before { rotate: 90deg; }
 details.more > summary:hover { color: var(--color-accent); }
 details.more > summary small { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-size: var(--text-xs); color: var(--color-muted); }
 
-/* 石盤的盤面（grid-board.js）。格子多大（--hex-r）、盤面多高、一格寫幾行，由各頁定 */
+/* 算式：左邊名稱，右邊數值 */
+.bd { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: var(--space-3xs) var(--space-xs); font-size: var(--text-sm); }
+.bd dt { color: var(--color-muted); }
+.bd dd { overflow-wrap: anywhere; }
+
+/* 鬥陣的清單（page-controls.js）。寬的時候一列怎麼排，由各頁定 */
+.circles { padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
+.circles-h { font-size: var(--text-xs); color: var(--color-muted); }
+.circles-h small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
+.cl { display: grid; gap: var(--space-2xs); padding: 0; list-style: none; }
+@media (min-width: 60rem) { .cl { grid-template-columns: repeat(auto-fill, minmax(min(100%, 33rem), 1fr)); column-gap: var(--space-sm); } }
+/* 手機：第一行地區＋移除，第二行種類、對數各半 */
+.crow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.crow > .sel { flex: 1 1 calc(100% - var(--ctl-h) - var(--space-2xs) - 1px); }
+.crow > .btn { order: 1; }
+.crow > .seg { order: 2; flex: 1 1 calc(50% - var(--space-2xs)); }
+
+/* 並排的三欄（.trio），隊伍頁和裝備頁的一欄（.col）、切換三格拍組的按鈕（.sc） */
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+.col { display: grid; gap: var(--space-2xs); min-width: 0; padding: var(--space-xs) var(--space-sm) var(--space-sm); }
+.col-h { display: flex; gap: var(--space-2xs); min-height: var(--ctl-h); }
+.col-h h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); }
+.sc { display: grid; justify-items: center; min-width: 0; padding: var(--space-2xs) var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-card); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.sc:hover { background: var(--color-fill); }
+.sc b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); font-weight: 400; font-size: var(--text-md); white-space: nowrap; }
+.sc.is-empty b { color: var(--color-muted); }
+.sc[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+
+/* 石盤的盤面（grid-board.js）：格子照遊戲裡的位置排，放不下就在框裡捲動。計算頁的格子（--hex-r）比較大 */
+.hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain auto; }
 .hexboard { position: relative; width: calc((var(--w) * 1.5 + 2) * var(--hex-r)); height: calc((var(--h) + 1) * 1.732 * var(--hex-r)); margin: var(--space-2xs) auto; }
 .hex { position: absolute; left: calc(var(--x) * 1.5 * var(--hex-r)); top: calc(var(--y) * 1.732 * var(--hex-r)); display: grid; place-items: center; width: calc(2 * var(--hex-r) - 2px); height: calc(1.732 * var(--hex-r) - 2px); padding: 0; border: 0; background: var(--hex-c, var(--color-rule)); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); font-size: calc(var(--text-2xs) * var(--hex-z, 1)); line-height: 1.2; color: var(--color-muted); touch-action: pan-x pan-y; }
+.hex > span { position: relative; display: -webkit-box; max-width: 66%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; text-wrap: balance; }
 .hex::before { content: ""; position: absolute; inset: 2px; background: var(--color-fill); clip-path: inherit; transition: background-color var(--dur-short) var(--ease-out); }
 button.hex { cursor: pointer; }
 button.hex:hover::before { background: color-mix(in oklab, var(--hex-c) 18%, var(--color-card)); }
@@ -100,17 +157,18 @@ button.hex:focus-visible::before { inset: 4px; }
 .hex.k-learn { --hex-c: var(--hex-learn); }
 button.hex.is-idle::before, .hexkey .is-idle { background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--color-card) 4px 7px); }   /* 不影響傷害。線用卡片的底色，上面的字才清楚 */
 .hexwrap.is-drag, .hexwrap.is-drag .hex { cursor: grabbing; }
-.hexzoom { display: inline-grid; grid-template-columns: var(--ctl-h) 3.5rem var(--ctl-h); min-height: var(--ctl-h); margin-inline-start: auto; border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
-.hexzoom button { padding: 0; border: 0; background: transparent; font-size: var(--text-lg); line-height: 1; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.hexzoom button:hover { background: var(--color-fill); }
-.hexzoom button:active { background: var(--color-rule); }
-.hexzoom button:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
-.hexzoom button:focus-visible { outline-offset: -2px; }
-.hexzoom output { display: grid; place-items: center; border-inline: 1px solid var(--color-rule); font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
-.hexkey { display: flex; flex-wrap: wrap; gap: var(--space-4xs) var(--space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-xs); color: var(--color-muted); }
+.hexkey { display: flex; flex-wrap: wrap; gap: var(--space-4xs) var(--space-xs); padding: 0; list-style: none; font-size: var(--text-xs); color: var(--color-muted); }
 .hexkey li { display: flex; align-items: center; gap: var(--space-3xs); }
 .hexkey i { width: .75rem; height: .75rem; border-radius: var(--radius-pill); background: var(--hex-c); }
 .hexinfo { min-height: 2.5lh; font-size: var(--text-sm); color: var(--color-muted); }
 .hexinfo b { font-weight: 500; color: var(--color-ink); }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
+
+/* 表單與版面共用的預設值。計算頁另外調整欄距和底部累計列。 */
+.page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) var(--space-xl) max(var(--space-sm), env(safe-area-inset-left)); }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
+.inp { width: 100%; min-width: 0; min-height: var(--ctl-h); margin: 0; padding: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); transition: border-color var(--dur-short) var(--ease-out); }
+details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-2xs); }
+input.inp[type="number"] { padding-inline: var(--space-2xs); font-family: var(--font-display); text-align: center; appearance: textfield; }
+.sec-h h2 { min-width: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }

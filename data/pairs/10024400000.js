@@ -1,5 +1,6 @@
 /* 婉龍（2024秋季）＆雪妖女 — 來源：brybry 遊戲資料表（trainerId 10024400000，2026-12-14 取得，首次推出 2024-10-17）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10024400000",
     "releaseDate": "2024-10-17",
@@ -286,783 +287,182 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1002440000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002440001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002440002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002440003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002440004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002440005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002440006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002440007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002440008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002440009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "細雪：威力+2",
-        "kind": "power",
-        "moveId": 181,
-        "value": 2
-      },
-      {
-        "cell": 1002440010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "細雪：威力+2",
-        "kind": "power",
-        "moveId": 181,
-        "value": 2
-      },
-      {
-        "cell": 1002440011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "細雪：威力+2",
-        "kind": "power",
-        "moveId": 181,
-        "value": 2
-      },
-      {
-        "cell": 1002440012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002440013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "細雪：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 181,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 181,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1002440000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002440001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002440002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002440003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002440004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002440005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002440006, 1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002440007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002440008, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002440009, 3, -4, 3, 36, { name: "細雪：威力+2", kind: "power", moveId: 181, value: 2 }),
+      tile(1002440010, 2, -4, 3, 36, { name: "細雪：威力+2", kind: "power", moveId: 181, value: 2 }),
+      tile(1002440011, 1, -4, 3, 36, { moveLevel: 2, name: "細雪：威力+2", kind: "power", moveId: 181, value: 2 }),
+      tile(1002440012, 3, -5, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002440013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "細雪：招式後招式計量槽增加３", kind: "passive", moveId: 181,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 181, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002440014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後命中閃避下降Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 18118202,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002440014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後命中閃避下降Ｇ２", kind: "passive",
+        effect: {
+          id: 18118202,
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "acc",
-                  "n": -2
-                },
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "eva",
-                  "n": -2
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "stat", who: "opps", stat: "acc", n: -2 }, { op: "stat", who: "opps", stat: "eva", n: -2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會降低對手全體拍組的命中率和閃避率２階段。"
-      },
-      {
-        "cell": 1002440015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "首次危機時ＨＰ回復２",
-        "kind": "passive",
-        "effect": {
-          "id": 11010102,
-          "triggers": [
+        encoded: true, desc: "首次使出拍組招式時，會降低對手全體拍組的命中率和閃避率２階段。"
+      }),
+      tile(1002440015, 3, -6, 8, 96, {
+        moveLevel: 2, name: "首次危機時ＨＰ回復２", kind: "passive",
+        effect: { id: 11010102, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 20 }] }] },
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
+      }),
+      tile(1002440016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "首次上場時７種能力下降Ｇ１", kind: "passive",
+        effect: {
+          id: 18118001,
+          triggers: [
             {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1002440016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次上場時７種能力下降Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 18118001,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "def",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spa",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spd",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spe",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "acc",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "eva",
-                  "n": -1
-                }
+              on: "battleStart",
+              do: [
+                { op: "stat", who: "opps", stat: "atk", n: -1 }, { op: "stat", who: "opps", stat: "def", n: -1 },
+                { op: "stat", who: "opps", stat: "spa", n: -1 }, { op: "stat", who: "opps", stat: "spd", n: -1 },
+                { op: "stat", who: "opps", stat: "spe", n: -1 }, { op: "stat", who: "opps", stat: "acc", n: -1 },
+                { op: "stat", who: "opps", stat: "eva", n: -1 }
               ]
             }
           ],
-          "notes": "首次上場時降低對手全體拍組攻擊、防禦、特攻、特防、速度、命中率和閃避率各 1 階段。"
+          notes: "首次上場時降低對手全體拍組攻擊、防禦、特攻、特防、速度、命中率和閃避率各 1 階段。"
         },
-        "encoded": true,
-        "desc": "首次上場時，會降低對手全體拍組的攻擊、防禦、特攻、特防、速度、命中率和閃避率１階段。"
-      },
-      {
-        "cell": 1002440017,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002440018,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002440019,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "咒冰之暴風雪：威力+2",
-        "kind": "power",
-        "moveId": 6085,
-        "value": 2
-      },
-      {
-        "cell": 1002440020,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "咒冰之暴風雪：威力+2",
-        "kind": "power",
-        "moveId": 6085,
-        "value": 2
-      },
-      {
-        "cell": 1002440021,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "咒冰之暴風雪：威力+2",
-        "kind": "power",
-        "moveId": 6085,
-        "value": 2
-      },
-      {
-        "cell": 1002440022,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "請接受我的採訪：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10249,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
+        encoded: true,
+        desc: "首次上場時，會降低對手全體拍組的攻擊、防禦、特攻、特防、速度、命中率和閃避率１階段。"
+      }),
+      tile(1002440017, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002440018, -3, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002440019, -2, 2, 3, 36, { name: "咒冰之暴風雪：威力+2", kind: "power", moveId: 6085, value: 2 }),
+      tile(1002440020, -3, 3, 3, 36, { moveLevel: 2, name: "咒冰之暴風雪：威力+2", kind: "power", moveId: 6085, value: 2 }),
+      tile(1002440021, -1, 2, 3, 36, { name: "咒冰之暴風雪：威力+2", kind: "power", moveId: 6085, value: 2 }),
+      tile(1002440022, -2, 3, 7, 84, {
+        moveLevel: 2, name: "請接受我的採訪：招式後招式次數回復２", kind: "passive", moveId: 10249,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10249, do: [{ op: "restoreUse", moveId: 10249, n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002440023, -3, 4, 10, 120, {
+        moveLevel: 2, name: "請接受我的採訪：招式後要害率提升１", kind: "passive", moveId: 10249,
+        effect: {
+          id: 18094401,
+          triggers: [{ on: "afterTrainer", moveId: 10249, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1002440024, -1, 3, 10, 120, {
+        moveLevel: 3, name: "依特攻升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16014401, power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1002440025, -2, 4, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後同步招式回復１", kind: "passive", effect: { id: 13061101, restoreFirstBuddy: true },
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1002440026, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002440027, 3, -1, 3, 36, { name: "咒冰之暴風雪：威力+2", kind: "power", moveId: 6085, value: 2 }),
+      tile(1002440028, 2, 0, 3, 36, { name: "咒冰之暴風雪：威力+2", kind: "power", moveId: 6085, value: 2 }),
+      tile(1002440029, 1, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002440030, 3, 0, 7, 84, {
+        moveLevel: 2, name: "冰雹：招式後招式次數回復２", kind: "passive", moveId: 258,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 258, do: [{ op: "restoreUse", moveId: 258, n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。冰雹是寶可夢的變化招式，用 afterMove。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002440031, 2, 1, 7, 84, {
+        moveLevel: 2, name: "冰雹時妨害狀態無效", kind: "passive",
+        effect: { id: 17014401, immune: ["flinch", "confusion", "trap"], immuneIf: { k: "weather", key: "hail" } },
+        encoded: true, desc: "當天氣為冰雹時，不會陷入畏縮狀態、混亂狀態或束縛狀態。"
+      }),
+      tile(1002440032, 1, 2, 10, 120, {
+        moveLevel: 3, name: "冰雹時攻擊時特防下降９", kind: "passive",
+        effect: {
+          id: 18118109,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 10249,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10249,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
+              on: "afterAttackHit", if: { k: "weather", key: "hail" },
+              do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }]
             }
           ],
-          "notes": "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+          notes: "階級 9 → 必定發動。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002440023,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "請接受我的採訪：招式後要害率提升１",
-        "kind": "passive",
-        "moveId": 10249,
-        "effect": {
-          "id": 18094401,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10249,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "當天氣為冰雹且使出招式攻擊成功時，會降低對手的特防１階段。"
+      }),
+      tile(1002440033, 3, 1, 7, 84, {
+        moveLevel: 2, name: "冰雹時異常無效", kind: "passive",
+        effect: {
+          id: 17013001, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          immuneIf: { k: "weather", key: "hail" }
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1002440024,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依特攻升幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16014401,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "當天氣為冰雹時，不會陷入異常狀態。"
+      }),
+      tile(1002440034, 2, 2, 10, 120, {
+        moveLevel: 3, name: "冰雹：招式後賦予拍組招式增強(４)９", kind: "passive", moveId: 258,
+        effect: {
+          id: 17073309,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 258, do: [{ op: "upNext", n: 4, cat: "sync", who: "self" }] }],
+          notes: "階級 9 → 必定發動。冰雹是寶可夢的變化招式，用 afterMove。"
         },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1002440025,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後同步招式回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 13061101,
-          "restoreFirstBuddy": true
+        encoded: true, desc: "招式成功時，會提高自己的下次拍組招式威力增強４階段。"
+      }),
+      tile(1002440035, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002440036, -2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002440037, -1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002440038, -3, -1, 3, 36, { name: "細雪：威力+2", kind: "power", moveId: 181, value: 2 }),
+      tile(1002440039, -2, -2, 3, 36, { name: "細雪：威力+2", kind: "power", moveId: 181, value: 2 }),
+      tile(1002440040, -3, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002440041, -1, -3, 4, 48, { moveLevel: 2, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1002440042, -2, -3, 8, 96, {
+        moveLevel: 2, name: "冰雹時ＨＰ回復１", kind: "passive",
+        effect: { id: 17040301, notes: "冰雹時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當天氣為冰雹時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1002440043, -3, -3, 9, 108, {
+        moveLevel: 2, name: "冰雹時招式計量槽加速２", kind: "passive",
+        effect: { id: 12010502, gaugeAccel: [{ n: 2, cond: { k: "weather", key: "hail" } }] }, encoded: true,
+        desc: "當天氣為冰雹時，招式計量槽會累積得較快。"
+      }),
+      tile(1002440044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "冰雹時間延長５", kind: "passive",
+        effect: { id: 19025205, extends: [{ field: "weather", key: "hail", sec: 50 }], notes: "延長 N × 10 秒（等級 5 → 50 秒）。" },
+        encoded: true, desc: "天氣變成冰雹的瞬間在場上時，會延長冰雹的持續時間。"
+      }),
+      tile(1002440045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "冰雹時威力提升Ｇ２", kind: "passive",
+        effect: {
+          id: 13080702, power: [{ scope: "move", value: 0.2, cond: { k: "weather", key: "hail" }, who: "allies" }],
+          notes: "等級 2 → 我方全體拍組招式威力 +20%（Ｇ系列的基本倍率：等級 × 10%，沿用既有拍組檔的編碼；官方效果資料 13080702）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002440026,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002440027,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "咒冰之暴風雪：威力+2",
-        "kind": "power",
-        "moveId": 6085,
-        "value": 2
-      },
-      {
-        "cell": 1002440028,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "咒冰之暴風雪：威力+2",
-        "kind": "power",
-        "moveId": 6085,
-        "value": 2
-      },
-      {
-        "cell": 1002440029,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002440030,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "冰雹：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 258,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 258,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 258,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。冰雹是寶可夢的變化招式，用 afterMove。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002440031,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "冰雹時妨害狀態無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17014401,
-          "immune": ["flinch", "confusion", "trap"],
-          "immuneIf": { "k": "weather", "key": "hail" }
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，不會陷入畏縮狀態、混亂狀態或束縛狀態。"
-      },
-      {
-        "cell": 1002440032,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "冰雹時攻擊時特防下降９",
-        "kind": "passive",
-        "effect": {
-          "id": 18118109,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "weather",
-                "key": "hail"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動。"
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹且使出招式攻擊成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1002440033,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "冰雹時異常無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17013001,
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": { "k": "weather", "key": "hail" }
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1002440034,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "冰雹：招式後賦予拍組招式增強(４)９",
-        "kind": "passive",
-        "moveId": 258,
-        "effect": {
-          "id": 17073309,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 258,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 4,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動。冰雹是寶可夢的變化招式，用 afterMove。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次拍組招式威力增強４階段。"
-      },
-      {
-        "cell": 1002440035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002440036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002440037,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002440038,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "細雪：威力+2",
-        "kind": "power",
-        "moveId": 181,
-        "value": 2
-      },
-      {
-        "cell": 1002440039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "細雪：威力+2",
-        "kind": "power",
-        "moveId": 181,
-        "value": 2
-      },
-      {
-        "cell": 1002440040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002440041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1002440042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "冰雹時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17040301,
-          "notes": "冰雹時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當天氣為冰雹時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1002440043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "冰雹時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12010502,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1002440044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "冰雹時間延長５",
-        "kind": "passive",
-        "effect": {
-          "id": 19025205,
-          "extends": [
-            {
-              "field": "weather",
-              "key": "hail",
-              "sec": 50
-            }
-          ],
-          "notes": "延長 N × 10 秒（等級 5 → 50 秒）。"
-        },
-        "encoded": true,
-        "desc": "天氣變成冰雹的瞬間在場上時，會延長冰雹的持續時間。"
-      },
-      {
-        "cell": 1002440045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "冰雹時威力提升Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 13080702,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              },
-              "who": "allies"
-            }
-          ],
-          "notes": "等級 2 → 我方全體拍組招式威力 +20%（Ｇ系列的基本倍率：等級 × 10%，沿用既有拍組檔的編碼；官方效果資料 13080702）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1002440046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "記敘雪山遊魂之冰之光線：威力+25",
-        "kind": "power",
-        "moveId": 111200,
-        "value": 25
-      },
-      {
-        "cell": 1002440047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "記敘雪山遊魂之冰之光線：威力+25",
-        "kind": "power",
-        "moveId": 111200,
-        "value": 25
-      }
+        encoded: true, desc: "當天氣為冰雹時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1002440046, 0, -3, 5, 60, { moveLevel: 3, name: "記敘雪山遊魂之冰之光線：威力+25", kind: "power", moveId: 111200, value: 25 }),
+      tile(1002440047, 0, 3, 5, 60, { moveLevel: 3, name: "記敘雪山遊魂之冰之光線：威力+25", kind: "power", moveId: 111200, value: 25 })
     ],
     "luckyExclusive": [
       {

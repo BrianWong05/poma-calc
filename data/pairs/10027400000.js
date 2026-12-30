@@ -1,5 +1,6 @@
 /* 菜種（2024夏季）＆破破舵輪 — 來源：brybry 遊戲資料表（trainerId 10027400000，2026-12-14 取得，首次推出 2024-06-28）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10027400000",
     "releaseDate": "2024-06-28",
@@ -335,766 +336,167 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1002740000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002740001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002740002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002740003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002740004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002740005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002740006,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002740007,
-        "x": 3, "y": -1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002740008,
-        "x": 2, "y": 0, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "夏日風韻暗影球：威力+4",
-        "kind": "power",
-        "moveId": 6069,
-        "value": 4
-      },
-      {
-        "cell": 1002740009,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "夏日風韻暗影球：威力+4",
-        "kind": "power",
-        "moveId": 6069,
-        "value": 4
-      },
-      {
-        "cell": 1002740010,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "夏日風韻暗影球：威力+4",
-        "kind": "power",
-        "moveId": 6069,
-        "value": 4
-      },
-      {
-        "cell": 1002740011,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "金屬音：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 319,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 319,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1002740000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002740001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002740002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002740003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002740004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002740005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002740006, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002740007, 3, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002740008, 2, -2, 3, 36, { name: "夏日風韻暗影球：威力+4", kind: "power", moveId: 6069, value: 4 }),
+      tile(1002740009, 1, -2, 3, 36, { name: "夏日風韻暗影球：威力+4", kind: "power", moveId: 6069, value: 4 }),
+      tile(1002740010, 1, -3, 3, 36, { moveLevel: 2, name: "夏日風韻暗影球：威力+4", kind: "power", moveId: 6069, value: 4 }),
+      tile(1002740011, 2, -3, 7, 84, {
+        moveLevel: 2, name: "金屬音：招式後招式計量槽增加３", kind: "passive", moveId: 319,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 319, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002740012,
-        "x": 3, "y": 0, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "速度+10",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1002740013,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "寶可夢使出變化招式時特攻提升９",
-        "kind": "passive",
-        "effect": {
-          "id": 18116509,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 = 必定發動；「在寶可夢使出變化招式時」用 afterMove 加 cat status 表示，不要求命中。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002740012, 3, -3, 4, 48, { moveLevel: 2, name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1002740013, 2, -4, 10, 120, {
+        moveLevel: 3, name: "寶可夢使出變化招式時特攻提升９", kind: "passive",
+        effect: {
+          id: 18116509,
+          triggers: [{ on: "afterMove", cat: "status", do: [{ op: "stat", who: "self", stat: "spa", n: 1 }] }],
+          notes: "階級 9 = 必定發動；「在寶可夢使出變化招式時」用 afterMove 加 cat status 表示，不要求命中。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會提高自己的特攻１階段。"
-      },
-      {
-        "cell": 1002740014,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "寶可夢使出變化招式時賦予特殊增強(１)９",
-        "kind": "passive",
-        "effect": {
-          "id": 17071709,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 = 必定發動；「在寶可夢使出變化招式時」用 afterMove 加 cat status 表示，不要求命中。"
+        encoded: true, desc: "在寶可夢使出變化招式時，會提高自己的特攻１階段。"
+      }),
+      tile(1002740014, 3, -4, 10, 120, {
+        moveLevel: 3, name: "寶可夢使出變化招式時賦予特殊增強(１)９", kind: "passive",
+        effect: {
+          id: 17071709,
+          triggers: [{ on: "afterMove", cat: "status", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }],
+          notes: "階級 9 = 必定發動；「在寶可夢使出變化招式時」用 afterMove 加 cat status 表示，不要求命中。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1002740015,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002740016,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002740017,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002740018,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "加農光炮：威力+3",
-        "kind": "power",
-        "moveId": 430,
-        "value": 3
-      },
-      {
-        "cell": 1002740019,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "加農光炮：威力+3",
-        "kind": "power",
-        "moveId": 430,
-        "value": 3
-      },
-      {
-        "cell": 1002740020,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "加農光炮：威力+3",
-        "kind": "power",
-        "moveId": 430,
-        "value": 3
-      },
-      {
-        "cell": 1002740021,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "加農光炮：對手中招後賦予混亂４",
-        "kind": "passive",
-        "moveId": 430,
-        "effect": {
-          "id": 17040704,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 430,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率混亂（階級 4），依「有機率的追加效果」設定。「以對手為對象的招式成功時」以 afterAttackHit 編碼（只含攻擊招式）。"
+        encoded: true, desc: "在寶可夢使出變化招式時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1002740015, -1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002740016, -2, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002740017, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002740018, -3, 4, 3, 36, { name: "加農光炮：威力+3", kind: "power", moveId: 430, value: 3 }),
+      tile(1002740019, -2, 4, 3, 36, { name: "加農光炮：威力+3", kind: "power", moveId: 430, value: 3 }),
+      tile(1002740020, -1, 4, 3, 36, { name: "加農光炮：威力+3", kind: "power", moveId: 430, value: 3 }),
+      tile(1002740021, -3, 5, 7, 84, {
+        moveLevel: 2, name: "加農光炮：對手中招後賦予混亂４", kind: "passive", moveId: 430,
+        effect: {
+          id: 17040704,
+          triggers: [{ on: "afterAttackHit", moveId: 430, do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "50% 機率混亂（階級 4），依「有機率的追加效果」設定。「以對手為對象的招式成功時」以 afterAttackHit 編碼（只含攻擊招式）。"
         },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1002740022,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1002740022, -2, 5, 7, 84, {
+        moveLevel: 2, name: "首次拍組招式後下次效果絕佳威力提升", kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1002740023, -1, 5, 7, 84, {
+        moveLevel: 2, name: "加農光炮：招式後招式計量槽增加３", kind: "passive", moveId: 430,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 430, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1002740023,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "加農光炮：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 430,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 430,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002740024, -3, 6, 7, 84, {
+        moveLevel: 3, name: "我、我才不怕呢！？：招式後招式次數回復２", kind: "passive", moveId: 10274,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10274, do: [{ op: "restoreUse", moveId: 10274, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002740024,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "我、我才不怕呢！？：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10274,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10274,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10274,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002740025, -2, 6, 10, 120, {
+        moveLevel: 3, name: "依對手特防降幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16011601,
+          power: [{ scope: "sync", stat: "spd", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002740025,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手特防降幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16011601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spd",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1002740026, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002740027, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002740028, 1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002740029, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002740030, 2, 2, 3, 36, { name: "加農光炮：威力+3", kind: "power", moveId: 430, value: 3 }),
+      tile(1002740031, 1, 3, 3, 36, { name: "加農光炮：威力+3", kind: "power", moveId: 430, value: 3 }),
+      tile(1002740032, 3, 2, 7, 84, {
+        moveLevel: 2, name: "鋼鐵領域時威力提升３", kind: "passive",
+        effect: {
+          id: 13017703, power: [{ scope: "move", value: 0.3, cond: { k: "zone", type: "steel" } }],
+          notes: "階級 3 × 10% = +30%（通用規則）；「提高招式的威力」包含寶可夢招式和同步招式（scope move）。"
         },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1002740026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002740027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002740028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002740029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002740030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "加農光炮：威力+3",
-        "kind": "power",
-        "moveId": 430,
-        "value": 3
-      },
-      {
-        "cell": 1002740031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "加農光炮：威力+3",
-        "kind": "power",
-        "moveId": 430,
-        "value": 3
-      },
-      {
-        "cell": 1002740032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鋼鐵領域時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13017703,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "zone",
-                "type": "steel"
-              }
-            }
-          ],
-          "notes": "階級 3 × 10% = +30%（通用規則）；「提高招式的威力」包含寶可夢招式和同步招式（scope move）。"
+        encoded: true, desc: "當領域為鋼鐵領域時，會提高招式的威力。"
+      }),
+      tile(1002740033, 2, 3, 7, 84, {
+        moveLevel: 2, name: "加農光炮：下降機率提升５", kind: "passive", moveId: 430,
+        effect: {
+          id: 22010305, statDropChanceMultiplier: 6,
+          notes: "下降機率提升５：依官方效果資料 22010305，成功率變成 6 倍。只提高加農光炮本身的追加效果：加農光炮的特防−1 10% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當領域為鋼鐵領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1002740033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "加農光炮：下降機率提升５",
-        "kind": "passive",
-        "moveId": 430,
-        "effect": {
-          "id": 22010305,
-          "statDropChanceMultiplier": 6,
-          "notes": "下降機率提升５：依官方效果資料 22010305，成功率變成 6 倍。只提高加農光炮本身的追加效果：加農光炮的特防−1 10% → 60%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1002740034, 1, 4, 7, 84, {
+        moveLevel: 2, name: "妖怪領域時招式計量槽加速３", kind: "passive",
+        effect: { id: 12011403, gaugeAccel: [{ n: 3, cond: { k: "zone", type: "ghost" } }], notes: "加速值 3 沿用階級 = 加速值的既有寫法。" },
+        encoded: true, desc: "當領域為妖怪領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1002740035, 3, 3, 10, 120, {
+        moveLevel: 3, name: "鋼鐵領域時間延長５", kind: "passive",
+        effect: { id: 19027805, extends: [{ field: "zone", key: "steel", sec: 50 }], notes: "延長５ = 階級 5 × 10 秒。" },
+        encoded: true, desc: "領域變成鋼鐵領域的瞬間在場上時，會延長鋼鐵領域的持續時間。"
+      }),
+      tile(1002740036, 2, 4, 10, 120, {
+        moveLevel: 3, name: "妖怪領域時間延長３", kind: "passive",
+        effect: { id: 19029103, extends: [{ field: "zone", key: "ghost", sec: 30 }], notes: "延長３ = 階級 3 × 10 秒。" },
+        encoded: true, desc: "領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。"
+      }),
+      tile(1002740037, -2, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002740038, -3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002740039, -2, 0, 3, 36, { name: "夏日風韻暗影球：威力+4", kind: "power", moveId: 6069, value: 4 }),
+      tile(1002740040, -1, -1, 3, 36, { name: "夏日風韻暗影球：威力+4", kind: "power", moveId: 6069, value: 4 }),
+      tile(1002740041, -3, 0, 7, 84, {
+        moveLevel: 2, name: "夏日風韻暗影球：招式後招式計量槽增加３", kind: "passive", moveId: 6069,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6069, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1002740034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "妖怪領域時招式計量槽加速３",
-        "kind": "passive",
-        "effect": {
-          "id": 12011403,
-          "gaugeAccel": [
-            {
-              "n": 3,
-              "cond": {
-                "k": "zone",
-                "type": "ghost"
-              }
-            }
-          ],
-          "notes": "加速值 3 沿用階級 = 加速值的既有寫法。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002740042, -2, -1, 4, 48, { moveLevel: 2, name: "特攻+10", kind: "stat", stat: "spa", value: 10 }),
+      tile(1002740043, -1, -2, 7, 84, {
+        moveLevel: 2, name: "寶可夢首次使出變化招式時場地招式計量槽加速", kind: "passive",
+        effect: {
+          id: 19022101,
+          triggers: [{ on: "afterMove", cat: "status", firstForTrigger: true, do: [{ op: "gaugeAccelField" }] }],
+          notes: "「寶可夢首次使出變化招式時」：用 afterMove 加 cat status 並限定只發動一次（firstForTrigger）；不要求命中。"
         },
-        "encoded": true,
-        "desc": "當領域為妖怪領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1002740035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "鋼鐵領域時間延長５",
-        "kind": "passive",
-        "effect": {
-          "id": 19027805,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "steel",
-              "sec": 50
-            }
-          ],
-          "notes": "延長５ = 階級 5 × 10 秒。"
+        encoded: true, desc: "在寶可夢首次使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1002740044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "上場時特防下降Ｇ２", kind: "passive",
+        effect: { id: 18046702, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "spd", n: -2 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的特防２階段。"
+      }),
+      tile(1002740045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "依對手特防降幅威力↑", kind: "passive",
+        effect: {
+          id: 13013901, power: [{ scope: "move", stat: "spd", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "領域變成鋼鐵領域的瞬間在場上時，會延長鋼鐵領域的持續時間。"
-      },
-      {
-        "cell": 1002740036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "妖怪領域時間延長３",
-        "kind": "passive",
-        "effect": {
-          "id": 19029103,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "ghost",
-              "sec": 30
-            }
-          ],
-          "notes": "延長３ = 階級 3 × 10 秒。"
-        },
-        "encoded": true,
-        "desc": "領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。"
-      },
-      {
-        "cell": 1002740037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002740038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002740039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "夏日風韻暗影球：威力+4",
-        "kind": "power",
-        "moveId": 6069,
-        "value": 4
-      },
-      {
-        "cell": 1002740040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "夏日風韻暗影球：威力+4",
-        "kind": "power",
-        "moveId": 6069,
-        "value": 4
-      },
-      {
-        "cell": 1002740041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "夏日風韻暗影球：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 6069,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6069,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002740042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特攻+10",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1002740043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "寶可夢首次使出變化招式時場地招式計量槽加速",
-        "kind": "passive",
-        "effect": {
-          "id": 19022101,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "「寶可夢首次使出變化招式時」：用 afterMove 加 cat status 並限定只發動一次（firstForTrigger）；不要求命中。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1002740044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時特防下降Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 18046702,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的特防２階段。"
-      },
-      {
-        "cell": 1002740045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手特防降幅威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 13013901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spd",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1002740046,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "鼓起勇氣向前行之幽靈光線：威力+25",
-        "kind": "power",
-        "moveId": 108200,
-        "value": 25
-      },
-      {
-        "cell": 1002740047,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "鼓起勇氣向前行之幽靈光線：威力+25",
-        "kind": "power",
-        "moveId": 108200,
-        "value": 25
-      }
+        encoded: true, desc: "對手的特防降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1002740046, 0, 3, 5, 60, { moveLevel: 3, name: "鼓起勇氣向前行之幽靈光線：威力+25", kind: "power", moveId: 108200, value: 25 }),
+      tile(1002740047, 0, -3, 5, 60, { moveLevel: 3, name: "鼓起勇氣向前行之幽靈光線：威力+25", kind: "power", moveId: 108200, value: 25 })
     ],
     "luckyExclusive": [
       {

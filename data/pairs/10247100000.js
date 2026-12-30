@@ -1,5 +1,6 @@
 /* 美極套裝丹帝＆無極汰那 — 來源：brybry 遊戲資料表（trainerId 10247100000，2026-12-14 取得，首次推出 2021-08-12）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10247100000",
     "releaseDate": "2021-08-12",
@@ -336,922 +337,206 @@
       "notes": "PassiveSkillChild：23011401 拍組極巨化招式全體化、17070703 拍組極巨化招式後特殊增強3、17077005 拍組極巨化招式後拍組招式增強5。"
     },
     "grid": [
-      {
-        "cell": 1024710000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024710001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024710002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024710003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024710004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024710005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024710006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024710007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024710008,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024710009,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024710010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "無限大啊！：招式後招式計量槽增加4",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "moveId": 12471,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
+      tile(1024710000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024710001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024710002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024710003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024710004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024710005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024710006, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024710007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024710008, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024710009, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024710010, 2, -4, 5, 60, {
+        name: "無限大啊！：招式後招式計量槽增加4", kind: "passive", moveId: 12471,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterTrainer", requireHit: true, moveId: 12471, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024710011, 3, -5, 4, 48, { name: "極巨炮：威力+2", kind: "power", moveId: 744, value: 2 }),
+      tile(1024710012, 1, -4, 4, 48, { name: "極巨炮：威力+2", moveLevel: 2, kind: "power", moveId: 744, value: 2 }),
+      tile(1024710013, 2, -5, 5, 60, {
+        name: "無限大啊！：招式後招式次數回復3", moveLevel: 2, kind: "passive", moveId: 12471,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 12471, do: [{ op: "restoreUse", moveId: 12471, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024710014, 3, -6, 7, 84, {
+        name: "依對手速度降幅威力提升", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13013201, power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
+        },
+        encoded: true, desc: "對手的速度降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1024710015, 1, -5, 10, 120, {
+        name: "拍組極巨化招式後速度下降Ｇ1", moveLevel: 3, kind: "passive",
+        effect: { id: 18095501, triggers: [{ on: "afterMax", do: [{ op: "stat", who: "opps", stat: "spe", n: -1 }] }] },
+        encoded: true, desc: "使出拍組極巨化招式後，會降低對手全體拍組的速度１階段。"
+      }),
+      tile(1024710016, 2, -6, 4, 48, { name: "速度+10", moveLevel: 3, kind: "stat", stat: "spe", value: 10 }),
+      tile(1024710017, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024710018, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024710019, -3, 4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024710020, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024710021, -2, 4, 4, 48, { name: "極巨炮：威力+2", kind: "power", moveId: 744, value: 2 }),
+      tile(1024710022, -3, 5, 4, 48, { name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1024710023, -1, 4, 4, 48, { name: "極巨炮：威力+2", moveLevel: 2, kind: "power", moveId: 744, value: 2 }),
+      tile(1024710024, -2, 5, 5, 60, {
+        name: "極巨炮：招式後招式計量槽增加4", moveLevel: 2, kind: "passive", moveId: 744,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 744, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024710025, -3, 6, 4, 48, { name: "極巨炮：威力+2", moveLevel: 2, kind: "power", moveId: 744, value: 2 }),
+      tile(1024710026, -1, 5, 8, 96, {
+        name: "依速度升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010501, power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的速度提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1024710027, -2, 6, 8, 96, { name: "無極光束：威力+100", moveLevel: 3, kind: "power", moveId: 7002, value: 100 }),
+      tile(1024710028, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024710029, 3, -1, 4, 48, { name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1024710030, 2, 0, 5, 60, {
+        name: "要害攻擊＋：招式後招式計量槽增加4", kind: "passive", moveId: 19082,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterTrainer", requireHit: true, moveId: 19082, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024710031, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024710032, 3, 0, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1024710033, 2, 1, 7, 84, {
+        name: "要害攻擊＋：招式後招式次數回復3", moveLevel: 2, kind: "passive", moveId: 19082,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19082, do: [{ op: "restoreUse", moveId: 19082, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024710034, 1, 2, 8, 96, {
+        name: "無傷上場時挺住", moveLevel: 2, kind: "passive",
+        effect: { id: 17040201, notes: "在ＨＰ全滿時上場會變成挺住狀態：引擎沒有追蹤挺住狀態，未編碼。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1024710035, 3, 1, 8, 96, {
+        name: "拍組極巨化招式後計數加速1", moveLevel: 3, kind: "passive",
+        effect: { id: 15011701, triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1024710036, 2, 2, 10, 120, {
+        name: "威力隨招式計量槽提升3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13010503, power: [{ scope: "move", perGauge: 0.03 }],
+          notes: "「選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多」：選擇招式時每有 1 格計量槽 +3%（等級 ３），6 格 +18%；只算整格，看付出招式消耗前的格數。依據：Bulbapedia（Power Flux：格數 × 等級 ÷ 100）和 brybry-pokemas-enhancer（每級最多 +6%）一致，官方效果資料 13010503 也是每格 +3%。只加寶可夢招式（含同步招式）。"
+        },
+        encoded: true, desc: "選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。"
+      }),
+      tile(1024710037, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024710038, -3, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1024710039, -2, 0, 5, 60, {
+        name: "速度強化＋：招式後招式計量槽增加4", kind: "passive", moveId: 19052,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterTrainer", requireHit: true, moveId: 19052, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024710040, -1, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024710041, -3, 0, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1024710042, -2, -1, 7, 84, {
+        name: "速度強化＋：招式後招式次數回復3", moveLevel: 2, kind: "passive", moveId: 19052,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19052, do: [{ op: "restoreUse", moveId: 19052, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024710043, -1, -2, 5, 60, {
+        name: "特防下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020401, statImmune: ["spd"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "特防不會降低。"
+      }),
+      tile(1024710044, -3, -1, 4, 48, { name: "特防+10", moveLevel: 3, kind: "stat", stat: "spd", value: 10 }),
+      tile(1024710045, -2, -2, 10, 120, {
+        name: "上場時擊中要害率提升１", moveLevel: 3, kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1024710046, 0, -3, 5, 60, { name: "迎接最高潮之龍之光線：威力+25", moveLevel: 3, kind: "power", moveId: 82600, value: 25 }),
+      tile(1024710047, 0, 3, 5, 60, { name: "迎接最高潮之龍之光線：威力+25", moveLevel: 3, kind: "power", moveId: 82600, value: 25 }),
+      tile(1024710048, 0, -2, 5, 60, {
+        name: "中毒無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1024710049, 0, -4, 9, 108, {
+        name: "無限大啊！：招式後下次不消耗計量槽9", moveLevel: 4, kind: "passive", moveId: 12471,
+        effect: {
+          id: 17046509, triggers: [{ on: "afterTrainer", moveId: 12471, do: [{ op: "freeNext", who: "self" }] }],
+          notes: "無限大啊！是訓練家招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1024710050, -1, -3, 10, 120, {
+        name: "拍組極巨化招式後計數加速2", moveLevel: 5, kind: "passive",
+        effect: { id: 15011702, triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -2 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1024710051, 0, 2, 5, 60, {
+        name: "灼傷無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1024710052, 0, 4, 10, 120, {
+        name: "訓練家招式後賦予特殊增強(１)9", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 17068709, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }],
+          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+        },
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1024710053, 1, 3, 10, 120, {
+        name: "對手中拍組極巨化招式後７種能力下降9", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18113109,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 12471,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
+              on: "afterMax", requireHit: true,
+              do: [
+                { op: "stat", who: "hitTargets", stat: "atk", n: -1 },
+                { op: "stat", who: "hitTargets", stat: "def", n: -1 },
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1 },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1 },
+                { op: "stat", who: "hitTargets", stat: "spe", n: -1 },
+                { op: "stat", who: "hitTargets", stat: "acc", n: -1 },
+                { op: "stat", who: "hitTargets", stat: "eva", n: -1 }
               ]
             }
           ],
-          "notes": "50% 機率，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+          notes: "降低對手七項能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）各１階段。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024710011,
-        "x": 3, "y": 2, "z": -5,
-        "name": "極巨炮：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 744,
-        "value": 2
-      },
-      {
-        "cell": 1024710012,
-        "x": 1, "y": 3, "z": -4,
-        "name": "極巨炮：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 744,
-        "value": 2
-      },
-      {
-        "cell": 1024710013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "無限大啊！：招式後招式次數回復3",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12471,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12471,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12471,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024710014,
-        "x": 3, "y": 3, "z": -6,
-        "name": "依對手速度降幅威力提升",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13013201,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1024710015,
-        "x": 1, "y": 4, "z": -5,
-        "name": "拍組極巨化招式後速度下降Ｇ1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18095501,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會降低對手全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1024710016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1024710017,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024710018,
-        "x": -2, "y": -1, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024710019,
-        "x": -3, "y": -1, "z": 4,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024710020,
-        "x": -1, "y": -2, "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024710021,
-        "x": -2, "y": -2, "z": 4,
-        "name": "極巨炮：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 744,
-        "value": 2
-      },
-      {
-        "cell": 1024710022,
-        "x": -3, "y": -2, "z": 5,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1024710023,
-        "x": -1, "y": -3, "z": 4,
-        "name": "極巨炮：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 744,
-        "value": 2
-      },
-      {
-        "cell": 1024710024,
-        "x": -2, "y": -3, "z": 5,
-        "name": "極巨炮：招式後招式計量槽增加4",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 744,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 744,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024710025,
-        "x": -3, "y": -3, "z": 6,
-        "name": "極巨炮：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 744,
-        "value": 2
-      },
-      {
-        "cell": 1024710026,
-        "x": -1, "y": -4, "z": 5,
-        "name": "依速度升幅拍組招式↑",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1024710027,
-        "x": -2, "y": -4, "z": 6,
-        "name": "無極光束：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7002,
-        "value": 100
-      },
-      {
-        "cell": 1024710028,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024710029,
-        "x": 3, "y": -2, "z": -1,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1024710030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "要害攻擊＋：招式後招式計量槽增加4",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "moveId": 19082,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 19082,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024710031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024710032,
-        "x": 3, "y": -3, "z": 0,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1024710033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "要害攻擊＋：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19082,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19082,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19082,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024710034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "無傷上場時挺住",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "在ＨＰ全滿時上場會變成挺住狀態：引擎沒有追蹤挺住狀態，未編碼。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1024710035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "拍組極巨化招式後計數加速1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15011701,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1024710036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "威力隨招式計量槽提升3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010503,
-          "power": [
-            {
-              "scope": "move",
-              "perGauge": 0.03
-            }
-          ],
-          "notes": "「選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多」：選擇招式時每有 1 格計量槽 +3%（等級 ３），6 格 +18%；只算整格，看付出招式消耗前的格數。依據：Bulbapedia（Power Flux：格數 × 等級 ÷ 100）和 brybry-pokemas-enhancer（每級最多 +6%）一致，官方效果資料 13010503 也是每格 +3%。只加寶可夢招式（含同步招式）。"
-        },
-        "encoded": true,
-        "desc": "選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1024710037,
-        "x": -2, "y": 1, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024710038,
-        "x": -3, "y": 2, "z": 1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1024710039,
-        "x": -2, "y": 2, "z": 0,
-        "name": "速度強化＋：招式後招式計量槽增加4",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "moveId": 19052,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 19052,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024710040,
-        "x": -1, "y": 2, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024710041,
-        "x": -3, "y": 3, "z": 0,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1024710042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "速度強化＋：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19052,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19052,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19052,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024710043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "特防下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020401,
-          "statImmune": [
-            "spd"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1024710044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1024710045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "上場時擊中要害率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1024710046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "迎接最高潮之龍之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 82600,
-        "value": 25
-      },
-      {
-        "cell": 1024710047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "迎接最高潮之龍之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 82600,
-        "value": 25
-      },
-      {
-        "cell": 1024710048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1024710049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "無限大啊！：招式後下次不消耗計量槽9",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 12471,
-        "effect": {
-          "id": 17046509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12471,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "無限大啊！是訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1024710050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "拍組極巨化招式後計數加速2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 15011702,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1024710051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1024710052,
-        "x": 0, "y": -4, "z": 4,
-        "name": "訓練家招式後賦予特殊增強(１)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17068709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1024710053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "對手中拍組極巨化招式後７種能力下降9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18113109,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "acc",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "eva",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "降低對手七項能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）各１階段。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的拍組極巨化招式成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率１階段。"
-      }
+        encoded: true,
+        desc: "當以對手為對象的拍組極巨化招式成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率１階段。"
+      })
     ],
     "luckyExclusive": [
       {

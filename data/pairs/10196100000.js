@@ -1,5 +1,6 @@
 /* 美極套裝弗拉達利＆波爾凱尼恩 — 來源：brybry 遊戲資料表（trainerId 10196100000，2026-12-14 取得，首次推出 2023-02-13）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10196100000",
     "releaseDate": "2023-02-13",
@@ -295,902 +296,208 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、13082402 對手灼傷時威力↑Ｇ２（攻擊對象灼傷時我方全體招式威力 +20%，等級 2 × 10%，沿用 10356000000 的編碼）、19052001 首次攻擊時變成下雨（首次使出招式攻擊成功時將天氣變成下雨）。"
     },
     "grid": [
-      {
-        "cell": 1019610000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019610001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019610002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019610003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019610004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019610005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019610006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "對手灼傷時威力提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13011301,
-          "power": [
+      tile(1019610000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019610001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019610002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019610003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019610004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019610005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019610006, 0, -2, 7, 84, {
+        name: "對手灼傷時威力提升１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13011301, power: [{ scope: "move", value: 0.1, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 1 → +10%（官方效果資料 13011301）。"
+        },
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1019610007, 0, -4, 10, 120, {
+        name: "必中化", moveLevel: 4, kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1019610008, -1, -3, 10, 120, {
+        name: "攻擊灼傷中的對手時攻擊特防下降９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18106309,
+          triggers: [
             {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "burn" },
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spd", n: -1 }]
             }
           ],
-          "notes": "等級 1 → +10%（官方效果資料 13011301）。"
+          notes: "等級 9 說明沒有寫機率，編成 100%。對手攻擊和特防不影響我方輸出，只記在紀錄裡。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1019610007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "必中化",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
+        encoded: true, desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊和特防１階段。"
+      }),
+      tile(1019610009, 0, 2, 7, 84, {
+        name: "對手灼傷時拍組招式↑２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16012902, power: [{ scope: "sync", value: 0.2, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 2 → +20%（官方效果資料 16012902）。"
         },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1019610008,
-        "x": -1, "y": 4, "z": -3,
-        "name": "攻擊灼傷中的對手時攻擊特防下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18106309,
-          "triggers": [
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1019610010, 0, 4, 10, 120, {
+        name: "拍組招式後下次計量槽消耗０", moveLevel: 4, kind: "passive",
+        effect: { id: 17043201, triggers: [{ on: "afterSync", do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1019610011, 1, 3, 10, 120, {
+        name: "拍組招式後下次效果絕佳威力提升９", moveLevel: 5, kind: "passive",
+        effect: { id: 17048509, triggers: [{ on: "afterSync", do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "使出拍組招式後，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1019610012, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019610013, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019610014, 3, -4, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1019610015, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019610016, 2, -4, 7, 84, {
+        name: "蒸汽爆炸：招式後招式計量槽增加２", kind: "passive", moveId: 592,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 592, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019610017, 3, -5, 3, 36, { name: "蒸汽爆炸：威力+2", kind: "power", moveId: 592, value: 2 }),
+      tile(1019610018, 1, -4, 3, 36, { name: "蒸汽爆炸：威力+2", moveLevel: 2, kind: "power", moveId: 592, value: 2 }),
+      tile(1019610019, 2, -5, 7, 84, {
+        name: "蒸汽爆炸：招式後招式計量槽增加４", moveLevel: 2, kind: "passive", moveId: 592,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 592, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019610020, 3, -6, 8, 96, {
+        name: "水屬性防守", moveLevel: 2, kind: "passive",
+        effect: { id: 24010301, notes: "可減輕受到特定屬性招式攻擊時的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "可減輕受到水屬性招式攻擊時的傷害。"
+      }),
+      tile(1019610021, 1, -5, 10, 120, {
+        name: "依特攻升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13014901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
+        },
+        encoded: true, desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1019610022, 2, -6, 10, 120, {
+        name: "首次拍組招式後計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1019610023, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019610024, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019610025, -3, 4, 3, 36, { name: "熱風：威力+3", kind: "power", moveId: 257, value: 3 }),
+      tile(1019610026, -1, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019610027, -2, 4, 3, 36, { name: "熱風：威力+3", kind: "power", moveId: 257, value: 3 }),
+      tile(1019610028, -3, 5, 3, 36, { name: "熱風：威力+3", kind: "power", moveId: 257, value: 3 }),
+      tile(1019610029, -1, 4, 3, 36, { name: "熱風：威力+3", moveLevel: 2, kind: "power", moveId: 257, value: 3 }),
+      tile(1019610030, -2, 5, 7, 84, {
+        name: "熱風：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 257,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 257, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019610031, -3, 6, 5, 60, { name: "熱風：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 257, value: 10 }),
+      tile(1019610032, -1, 5, 10, 120, {
+        name: "熱風：攻擊時賦予灼傷４", moveLevel: 3, kind: "passive", moveId: 257,
+        effect: {
+          id: 17061204,
+          triggers: [{ on: "afterAttackHit", moveId: 257, do: [{ op: "status", who: "hitTargets", kind: "burn", chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「異常機率提升」是否也提高這個石盤效果的機率沒有資料，維持 50%。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入灼傷狀態。"
+      }),
+      tile(1019610033, -2, 6, 10, 120, {
+        name: "熱風：效果絕佳時威力提升９", moveLevel: 3, kind: "passive", moveId: 257,
+        effect: {
+          id: 13010409, power: [{ scope: "move", value: 0.9, cond: "superEffective", moveId: 257 }],
+          notes: "等級 9 → +90%（官方效果資料 13010409）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1019610034, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019610035, 3, -1, 3, 36, { name: "高溫水炮：威力+3", kind: "power", moveId: 6008, value: 3 }),
+      tile(1019610036, 2, 0, 3, 36, { name: "高溫水炮：威力+3", kind: "power", moveId: 6008, value: 3 }),
+      tile(1019610037, 1, 1, 3, 36, { name: "高溫水炮：威力+3", kind: "power", moveId: 6008, value: 3 }),
+      tile(1019610038, 3, 0, 3, 36, { name: "高溫水炮：威力+3", moveLevel: 2, kind: "power", moveId: 6008, value: 3 }),
+      tile(1019610039, 2, 1, 7, 84, { name: "特攻+20", moveLevel: 2, kind: "stat", stat: "spa", value: 20 }),
+      tile(1019610040, 1, 2, 7, 84, {
+        name: "信念之炎！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11961,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11961, do: [{ op: "restoreUse", moveId: 11961, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1019610041, 3, 1, 10, 120, {
+        name: "信念之炎！：招式後賦予特殊增強(１)９", moveLevel: 3, kind: "passive", moveId: 11961,
+        effect: {
+          id: 17048709,
+          triggers: [{ on: "afterTrainer", moveId: 11961, do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1019610042, 2, 2, 10, 120, {
+        name: "信念之炎！：招式後特攻提升２", moveLevel: 3, kind: "passive", moveId: 11961,
+        effect: {
+          id: 18044002,
+          triggers: [{ on: "afterTrainer", moveId: 11961, do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的特攻２階段。"
+      }),
+      tile(1019610043, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019610044, -3, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019610045, -2, 0, 3, 36, { name: "蒸汽爆炸：命中率+5", kind: "accuracy", moveId: 592, value: 5 }),
+      tile(1019610046, -1, -1, 3, 36, { name: "蒸汽爆炸：威力+2", kind: "power", moveId: 592, value: 2 }),
+      tile(1019610047, -3, 0, 3, 36, { name: "蒸汽爆炸：威力+2", moveLevel: 2, kind: "power", moveId: 592, value: 2 }),
+      tile(1019610048, -2, -1, 9, 108, {
+        name: "下雨時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12010102, gaugeAccel: [{ n: 2, cond: "rain" }], notes: "下雨時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當天氣為下雨時，招式計量槽會累積得較快。"
+      }),
+      tile(1019610049, -1, -2, 8, 96, {
+        name: "下雨時威力提升２", moveLevel: 2, kind: "passive",
+        effect: { id: 13011602, power: [{ scope: "move", value: 0.2, cond: "rain" }], notes: "等級 2 → 招式威力 +20%（通用規則：等級 × 10%）。" },
+        encoded: true, desc: "當天氣為下雨時，會提高招式的威力。"
+      }),
+      tile(1019610050, -3, -1, 10, 120, {
+        name: "對手灼傷時拍組招式↑９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16012909, power: [{ scope: "sync", value: 0.9, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 9 → +90%（官方效果資料 16012909）。"
+        },
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1019610051, -2, -2, 10, 120, {
+        name: "攻擊灼傷中的對手時賦予特殊增強(１)２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17062102,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "burn" },
+              do: [{ op: "upNext", who: "self", cat: "spec", n: 1, chance: 0.3 }]
             }
           ],
-          "notes": "等級 9 說明沒有寫機率，編成 100%。對手攻擊和特防不影響我方輸出，只記在紀錄裡。"
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊和特防１階段。"
-      },
-      {
-        "cell": 1019610009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "對手灼傷時拍組招式↑２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16012902,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 16012902）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1019610010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "拍組招式後下次計量槽消耗０",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17043201,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1019610011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "拍組招式後下次效果絕佳威力提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17048509,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1019610012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019610013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019610014,
-        "x": 3, "y": 1, "z": -4,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1019610015,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019610016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "蒸汽爆炸：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 592,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 592,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019610017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "蒸汽爆炸：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 592,
-        "value": 2
-      },
-      {
-        "cell": 1019610018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "蒸汽爆炸：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 592,
-        "value": 2
-      },
-      {
-        "cell": 1019610019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "蒸汽爆炸：招式後招式計量槽增加４",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 592,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 592,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019610020,
-        "x": 3, "y": 3, "z": -6,
-        "name": "水屬性防守",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 24010301,
-          "notes": "可減輕受到特定屬性招式攻擊時的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到水屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1019610021,
-        "x": 1, "y": 4, "z": -5,
-        "name": "依特攻升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13014901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1019610022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "首次拍組招式後計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1019610023,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019610024,
-        "x": -2, "y": -1, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019610025,
-        "x": -3, "y": -1, "z": 4,
-        "name": "熱風：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 257,
-        "value": 3
-      },
-      {
-        "cell": 1019610026,
-        "x": -1, "y": -2, "z": 3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019610027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "熱風：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 257,
-        "value": 3
-      },
-      {
-        "cell": 1019610028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "熱風：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 257,
-        "value": 3
-      },
-      {
-        "cell": 1019610029,
-        "x": -1, "y": -3, "z": 4,
-        "name": "熱風：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 257,
-        "value": 3
-      },
-      {
-        "cell": 1019610030,
-        "x": -2, "y": -3, "z": 5,
-        "name": "熱風：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 257,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 257,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019610031,
-        "x": -3, "y": -3, "z": 6,
-        "name": "熱風：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 257,
-        "value": 10
-      },
-      {
-        "cell": 1019610032,
-        "x": -1, "y": -4, "z": 5,
-        "name": "熱風：攻擊時賦予灼傷４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 257,
-        "effect": {
-          "id": 17061204,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 257,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "burn",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「異常機率提升」是否也提高這個石盤效果的機率沒有資料，維持 50%。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入灼傷狀態。"
-      },
-      {
-        "cell": 1019610033,
-        "x": -2, "y": -4, "z": 6,
-        "name": "熱風：效果絕佳時威力提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 257,
-        "effect": {
-          "id": 13010409,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.9,
-              "cond": "superEffective",
-              "moveId": 257
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 13010409）。"
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1019610034,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019610035,
-        "x": 3, "y": -2, "z": -1,
-        "name": "高溫水炮：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6008,
-        "value": 3
-      },
-      {
-        "cell": 1019610036,
-        "x": 2, "y": -2, "z": 0,
-        "name": "高溫水炮：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6008,
-        "value": 3
-      },
-      {
-        "cell": 1019610037,
-        "x": 1, "y": -2, "z": 1,
-        "name": "高溫水炮：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6008,
-        "value": 3
-      },
-      {
-        "cell": 1019610038,
-        "x": 3, "y": -3, "z": 0,
-        "name": "高溫水炮：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6008,
-        "value": 3
-      },
-      {
-        "cell": 1019610039,
-        "x": 2, "y": -3, "z": 1,
-        "name": "特攻+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1019610040,
-        "x": 1, "y": -3, "z": 2,
-        "name": "信念之炎！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11961,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11961,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11961,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1019610041,
-        "x": 3, "y": -4, "z": 1,
-        "name": "信念之炎！：招式後賦予特殊增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11961,
-        "effect": {
-          "id": 17048709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11961,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1019610042,
-        "x": 2, "y": -4, "z": 2,
-        "name": "信念之炎！：招式後特攻提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11961,
-        "effect": {
-          "id": 18044002,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11961,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1019610043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019610044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019610045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "蒸汽爆炸：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "accuracy",
-        "moveId": 592,
-        "value": 5
-      },
-      {
-        "cell": 1019610046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "蒸汽爆炸：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 592,
-        "value": 2
-      },
-      {
-        "cell": 1019610047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "蒸汽爆炸：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 592,
-        "value": 2
-      },
-      {
-        "cell": 1019610048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "下雨時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010102,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "rain"
-            }
-          ],
-          "notes": "下雨時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1019610049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "下雨時威力提升２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13011602,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "rain"
-            }
-          ],
-          "notes": "等級 2 → 招式威力 +20%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，會提高招式的威力。"
-      },
-      {
-        "cell": 1019610050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "對手灼傷時拍組招式↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16012909,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 16012909）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1019610051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "攻擊灼傷中的對手時賦予特殊增強(１)２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17062102,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，有３０％的機率會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1019610052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "建造美麗國度之水炮：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 93800,
-        "value": 25
-      },
-      {
-        "cell": 1019610053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "建造美麗國度之水炮：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 93800,
-        "value": 25
-      }
+        encoded: true,
+        desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，有３０％的機率會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1019610052, 0, -3, 5, 60, { name: "建造美麗國度之水炮：威力+25", moveLevel: 3, kind: "power", moveId: 93800, value: 25 }),
+      tile(1019610053, 0, 3, 5, 60, { name: "建造美麗國度之水炮：威力+25", moveLevel: 3, kind: "power", moveId: 93800, value: 25 })
     ],
     "luckyExclusive": [
       {

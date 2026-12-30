@@ -1,5 +1,6 @@
 /* 鳴依（2019冬季）＆信使鳥 — 來源：brybry 遊戲資料表（trainerId 10101100000，2026-12-14 取得，首次推出 2019-12-12）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10101100000",
     "releaseDate": "2019-12-12",
@@ -207,746 +208,159 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1010110000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010110001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010110002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010110003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010110004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010110005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010110006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010110007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010110008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "name": "啄鑽：威力+3",
-        "kind": "power",
-        "moveId": 65,
-        "value": 3
-      },
-      {
-        "cell": 1010110009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010110010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 6,
-        "orbs": 72,
-        "name": "啄鑽：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 65,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1010110000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010110001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010110002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010110003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010110004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010110005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010110006, 1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010110007, 2, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010110008, 1, -3, 4, 48, { name: "啄鑽：威力+3", kind: "power", moveId: 65, value: 3 }),
+      tile(1010110009, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010110010, 2, -4, 6, 72, {
+        name: "啄鑽：招式後招式計量槽增加３", kind: "passive", moveId: 65,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 65, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010110011, 1, -4, 4, 48, { moveLevel: 2, name: "啄鑽：威力+3", kind: "power", moveId: 65, value: 3 }),
+      tile(1010110012, 3, -5, 4, 48, { name: "啄鑽：威力+3", kind: "power", moveId: 65, value: 3 }),
+      tile(1010110013, 2, -5, 4, 48, { moveLevel: 2, name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1010110014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "冰雹時寶可夢出招後要害率↑G１", kind: "passive",
+        effect: {
+          id: 18090401,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 65,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterMove", if: { k: "weather", key: "hail" },
+              do: [{ op: "stat", who: "allies", stat: "crit", n: 1, chance: 0.2 }]
             }
           ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "等級 1 → ２０％機率；冰雹天氣且使出寶可夢招式時。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010110011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "啄鑽：威力+3",
-        "kind": "power",
-        "moveId": 65,
-        "value": 3
-      },
-      {
-        "cell": 1010110012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "啄鑽：威力+3",
-        "kind": "power",
-        "moveId": 65,
-        "value": 3
-      },
-      {
-        "cell": 1010110013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1010110014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "冰雹時寶可夢出招後要害率↑G１",
-        "kind": "passive",
-        "effect": {
-          "id": 18090401,
-          "triggers": [
+        encoded: true,
+        desc: "當天氣為冰雹且在寶可夢使出招式時，有２０％的機率會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1010110015, 3, -6, 8, 96, {
+        moveLevel: 2, name: "寶可夢出招後防禦↑４", kind: "passive",
+        effect: {
+          id: 18040804,
+          triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "def", n: 1, chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "在寶可夢使出招式時，有５０％的機率會提高自己的防禦１階段。"
+      }),
+      tile(1010110016, 2, -6, 10, 120, { moveLevel: 3, name: "HP+50", kind: "stat", stat: "hp", value: 50 }),
+      tile(1010110017, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010110018, -3, 3, 3, 36, { name: "燕返：威力+4", kind: "power", moveId: 332, value: 4 }),
+      tile(1010110019, -1, 2, 3, 36, { name: "燕返：威力+4", kind: "power", moveId: 332, value: 4 }),
+      tile(1010110020, -2, 3, 6, 72, {
+        name: "燕返：招式後招式計量槽增加３", kind: "passive", moveId: 332,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 332, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010110021, -3, 4, 8, 96, {
+        moveLevel: 2, name: "威力隨招式計量槽提升３", kind: "passive",
+        effect: {
+          id: 13010503, power: [{ scope: "move", perGauge: 0.03 }],
+          notes: "「選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多」：選擇招式時每有 1 格計量槽 +3%（等級 ３），6 格 +18%；只算整格，看付出招式消耗前的格數。依據：Bulbapedia（Power Flux：格數 × 等級 ÷ 100）和 brybry-pokemas-enhancer（每級最多 +6%）一致，官方效果資料 13010503 也是每格 +3%。只加寶可夢招式（含同步招式）。"
+        },
+        encoded: true, desc: "選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。"
+      }),
+      tile(1010110022, -1, 3, 3, 36, { moveLevel: 2, name: "燕返：威力+4", kind: "power", moveId: 332, value: 4 }),
+      tile(1010110023, -2, 4, 4, 48, { moveLevel: 2, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1010110024, -3, 5, 8, 96, {
+        moveLevel: 3, name: "鳴依送大禮：招式後能力提升Ｇ２", kind: "passive", moveId: 11011,
+        effect: {
+          id: 18090502,
+          triggers: [
             {
-              "on": "afterMove",
-              "if": {
-                "k": "weather",
-                "key": "hail"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
+              on: "afterTrainer", moveId: 11011, requireHit: true,
+              do: [{ op: "stat", who: "allies", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: 2 }]
             }
           ],
-          "notes": "等級 1 → ２０％機率；冰雹天氣且使出寶可夢招式時。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當天氣為冰雹且在寶可夢使出招式時，有２０％的機率會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1010110015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "寶可夢出招後防禦↑４",
-        "kind": "passive",
-        "effect": {
-          "id": 18040804,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "招式成功時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。"
+      }),
+      tile(1010110025, -1, 4, 8, 96, {
+        moveLevel: 3, name: "燕返：攻擊時攻擊提升４", kind: "passive", moveId: 332,
+        effect: {
+          id: 18040604,
+          triggers: [{ on: "afterAttackHit", moveId: 332, do: [{ op: "stat", who: "self", stat: "atk", n: 1, chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有５０％的機率會提高自己的防禦１階段。"
-      },
-      {
-        "cell": 1010110016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "HP+50",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 50
-      },
-      {
-        "cell": 1010110017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010110018,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "燕返：威力+4",
-        "kind": "power",
-        "moveId": 332,
-        "value": 4
-      },
-      {
-        "cell": 1010110019,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "燕返：威力+4",
-        "kind": "power",
-        "moveId": 332,
-        "value": 4
-      },
-      {
-        "cell": 1010110020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 6,
-        "orbs": 72,
-        "name": "燕返：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 332,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 332,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會提高自己的攻擊１階段。"
+      }),
+      tile(1010110026, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010110027, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010110028, 1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010110029, 3, 1, 3, 36, { name: "燕返：威力+4", kind: "power", moveId: 332, value: 4 }),
+      tile(1010110030, 2, 2, 7, 84, {
+        name: "力量強化Ｇ：招式後招式次數回復３", kind: "passive", moveId: 19011,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19011, do: [{ op: "restoreUse", moveId: 19011, n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010110021,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "威力隨招式計量槽提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13010503,
-          "power": [
-            {
-              "scope": "move",
-              "perGauge": 0.03
-            }
-          ],
-          "notes": "「選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多」：選擇招式時每有 1 格計量槽 +3%（等級 ３），6 格 +18%；只算整格，看付出招式消耗前的格數。依據：Bulbapedia（Power Flux：格數 × 等級 ÷ 100）和 brybry-pokemas-enhancer（每級最多 +6%）一致，官方效果資料 13010503 也是每格 +3%。只加寶可夢招式（含同步招式）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010110031, 1, 3, 8, 96, {
+        moveLevel: 2, name: "冰雹時防禦提升", kind: "passive",
+        effect: { id: 23010201, notes: "冰雹時防禦變成 1.5 倍：只影響我方受到的傷害，未模擬。" }, encoded: false, desc: "當天氣為冰雹時，防禦會變成１．５倍。"
+      }),
+      tile(1010110032, 3, 2, 3, 36, { name: "燕返：威力+4", kind: "power", moveId: 332, value: 4 }),
+      tile(1010110033, 2, 3, 4, 48, { moveLevel: 2, name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1010110034, 1, 4, 7, 84, { moveLevel: 3, name: "速度+20", kind: "stat", stat: "spe", value: 20 }),
+      tile(1010110035, 3, 3, 8, 96, {
+        moveLevel: 2, name: "上場時速度提升Ｇ１", kind: "passive",
+        effect: { id: 18090301, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1010110036, 2, 4, 15, 180, {
+        moveLevel: 3, name: "首次上場時變成冰雹", kind: "passive",
+        effect: {
+          id: 19020301, triggers: [{ on: "battleStart", do: [{ op: "weather", key: "hail", ex: false }] }],
+          notes: "「首次上場時」以 battleStart 編碼；冰雹的持續時間由引擎設定決定。"
         },
-        "encoded": true,
-        "desc": "選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1010110022,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "燕返：威力+4",
-        "kind": "power",
-        "moveId": 332,
-        "value": 4
-      },
-      {
-        "cell": 1010110023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1010110024,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "鳴依送大禮：招式後能力提升Ｇ２",
-        "kind": "passive",
-        "moveId": 11011,
-        "effect": {
-          "id": 18090502,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11011,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "首次上場時，會將天氣變成冰雹。"
+      }),
+      tile(1010110037, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010110038, -1, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010110039, -3, 0, 4, 48, { name: "啄鑽：威力+3", kind: "power", moveId: 65, value: 3 }),
+      tile(1010110040, -2, -1, 7, 84, {
+        name: "鳴依送大禮：招式後招式次數回復３", kind: "passive", moveId: 11011,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 11011, do: [{ op: "restoreUse", moveId: 11011, n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力２階段。"
-      },
-      {
-        "cell": 1010110025,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "燕返：攻擊時攻擊提升４",
-        "kind": "passive",
-        "moveId": 332,
-        "effect": {
-          "id": 18040604,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 332,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會提高自己的攻擊１階段。"
-      },
-      {
-        "cell": 1010110026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010110027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010110028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010110029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "燕返：威力+4",
-        "kind": "power",
-        "moveId": 332,
-        "value": 4
-      },
-      {
-        "cell": 1010110030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "力量強化Ｇ：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 19011,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19011,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19011,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010110031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "冰雹時防禦提升",
-        "kind": "passive",
-        "effect": {
-          "id": 23010201,
-          "notes": "冰雹時防禦變成 1.5 倍：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為冰雹時，防禦會變成１．５倍。"
-      },
-      {
-        "cell": 1010110032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "燕返：威力+4",
-        "kind": "power",
-        "moveId": 332,
-        "value": 4
-      },
-      {
-        "cell": 1010110033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "防禦+10",
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1010110034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "速度+20",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20
-      },
-      {
-        "cell": 1010110035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "上場時速度提升Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 18090301,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1010110036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 15,
-        "orbs": 180,
-        "moveLevel": 3,
-        "name": "首次上場時變成冰雹",
-        "kind": "passive",
-        "effect": {
-          "id": 19020301,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "weather",
-                  "key": "hail",
-                  "ex": false
-                }
-              ]
-            }
-          ],
-          "notes": "「首次上場時」以 battleStart 編碼；冰雹的持續時間由引擎設定決定。"
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將天氣變成冰雹。"
-      },
-      {
-        "cell": 1010110037,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010110038,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010110039,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "name": "啄鑽：威力+3",
-        "kind": "power",
-        "moveId": 65,
-        "value": 3
-      },
-      {
-        "cell": 1010110040,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "name": "鳴依送大禮：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 11011,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11011,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11011,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010110041,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "冰雹時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12010502,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ],
-          "notes": "冰雹時計量槽累積 ×[1＋2×25%÷拍組數]。"
-        },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1010110042,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1010110043,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "防禦+10",
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1010110044,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 3,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1010110045,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "被攻擊時招式計量槽增加４",
-        "kind": "passive",
-        "effect": {
-          "id": 12020404,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010110046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "鳴依送大禮之啄鑽：威力+25",
-        "kind": "power",
-        "moveId": 77400,
-        "value": 25
-      },
-      {
-        "cell": 1010110047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "鳴依送大禮之啄鑽：威力+25",
-        "kind": "power",
-        "moveId": 77400,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010110041, -1, -2, 7, 84, {
+        moveLevel: 2, name: "冰雹時招式計量槽加速２", kind: "passive",
+        effect: { id: 12010502, gaugeAccel: [{ n: 2, cond: { k: "weather", key: "hail" } }], notes: "冰雹時計量槽累積 ×[1＋2×25%÷拍組數]。" },
+        encoded: true, desc: "當天氣為冰雹時，招式計量槽會累積得較快。"
+      }),
+      tile(1010110042, -3, -1, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1010110043, -2, -2, 4, 48, { moveLevel: 2, name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1010110044, -1, -3, 4, 48, { moveLevel: 3, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1010110045, -3, -2, 10, 120, {
+        moveLevel: 3, name: "被攻擊時招式計量槽增加４", kind: "passive",
+        effect: { id: 12020404, triggers: [{ on: "hitByMove", do: [{ op: "gauge", n: 1, chance: 0.5 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010110046, 0, -3, 5, 60, { moveLevel: 3, name: "鳴依送大禮之啄鑽：威力+25", kind: "power", moveId: 77400, value: 25 }),
+      tile(1010110047, 0, 3, 5, 60, { moveLevel: 3, name: "鳴依送大禮之啄鑽：威力+25", kind: "power", moveId: 77400, value: 25 })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 共平（冠軍）＆雙斧戰龍 — 來源：brybry 遊戲資料表（trainerId 10100900000，2026-12-13 取得，首次推出 2023-11-30）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10100900000",
     "releaseDate": "2023-11-30",
@@ -296,767 +297,161 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1010090000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010090001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010090002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010090003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010090004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010090005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010090006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010090007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010090008,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010090009,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010090010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鱗射：威力+1",
-        "kind": "power",
-        "moveId": 799,
-        "value": 1
-      },
-      {
-        "cell": 1010090011,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鱗射：威力+1",
-        "kind": "power",
-        "moveId": 799,
-        "value": 1
-      },
-      {
-        "cell": 1010090012,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "鱗射：命中率+10",
-        "kind": "accuracy",
-        "moveId": 799,
-        "value": 10
-      },
-      {
-        "cell": 1010090013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "鱗射：威力+1",
-        "kind": "power",
-        "moveId": 799,
-        "value": 1
-      },
-      {
-        "cell": 1010090014,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鱗射：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 799,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 799,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1010090000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010090001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010090002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010090003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010090004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010090005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010090006, 1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010090007, 2, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010090008, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010090009, 1, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010090010, 2, -4, 3, 36, { name: "鱗射：威力+1", kind: "power", moveId: 799, value: 1 }),
+      tile(1010090011, 3, -5, 3, 36, { name: "鱗射：威力+1", kind: "power", moveId: 799, value: 1 }),
+      tile(1010090012, 1, -4, 5, 60, { moveLevel: 2, name: "鱗射：命中率+10", kind: "accuracy", moveId: 799, value: 10 }),
+      tile(1010090013, 2, -5, 3, 36, { moveLevel: 2, name: "鱗射：威力+1", kind: "power", moveId: 799, value: 1 }),
+      tile(1010090014, 3, -6, 7, 84, {
+        moveLevel: 2, name: "鱗射：招式後招式計量槽增加３", kind: "passive", moveId: 799,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 799, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010090015,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "能力下降時賦予物理增強(１)９",
-        "kind": "passive",
-        "effect": {
-          "id": 17068309,
-          "triggers": [
-            {
-              "on": "ownStatDrop",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010090015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "能力下降時賦予物理增強(１)９", kind: "passive",
+        effect: { id: 17068309, triggers: [{ on: "ownStatDrop", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }] },
+        encoded: true, desc: "當自己的某項能力降低時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1010090016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "鱗射：連續招式次數最大化", kind: "passive", moveId: 799,
+        effect: { id: 13030201, maxHits: { moveId: 799, n: 5 }, notes: "鱗射固定連續攻擊 5 次（２～５次的最大值），以 maxHits 表示。" },
+        encoded: true, desc: "當自己使出有連續效果的招式且招式成功時，連續攻擊的次數會達到最大。"
+      }),
+      tile(1010090017, -1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010090018, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010090019, -3, 4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010090020, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010090021, -2, 4, 3, 36, { name: "漆黑之逆鱗：威力+3", kind: "power", moveId: 6040, value: 3 }),
+      tile(1010090022, -3, 5, 3, 36, { name: "漆黑之逆鱗：威力+3", kind: "power", moveId: 6040, value: 3 }),
+      tile(1010090023, -1, 4, 7, 84, {
+        moveLevel: 2, name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1010090024, -2, 5, 7, 84, {
+        moveLevel: 2, name: "龍之領域時妨害狀態無效", kind: "passive",
+        effect: { id: 17013401, immune: ["flinch", "confusion", "trap"], immuneIf: { k: "zone", type: "dragon" } },
+        encoded: true, desc: "當領域為龍之領域時，不會陷入畏縮、混亂或束縛狀態。"
+      }),
+      tile(1010090025, -3, 6, 8, 96, {
+        moveLevel: 2, name: "合眾鬥陣（物理）時威力↑３", kind: "passive",
+        effect: {
+          id: 13080203, power: [{ scope: "move", value: 0.3, cond: { k: "circle", key: "unova_phys" } }],
+          notes: "等級 3 → +30%（官方效果資料 13080203）。"
         },
-        "encoded": true,
-        "desc": "當自己的某項能力降低時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1010090016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "鱗射：連續招式次數最大化",
-        "kind": "passive",
-        "moveId": 799,
-        "effect": {
-          "id": 13030201,
-          "maxHits": { "moveId": 799, "n": 5 },
-          "notes": "鱗射固定連續攻擊 5 次（２～５次的最大值），以 maxHits 表示。"
+        encoded: true, desc: "當我方場地為合眾鬥陣（物理）時，會提高招式的威力。"
+      }),
+      tile(1010090026, -1, 5, 10, 120, {
+        moveLevel: 3, name: "命中時防禦下降２", kind: "passive",
+        effect: {
+          id: 18044202,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.3, perHit: true }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。鱗射是連續攻擊，每次命中各判定一次（perHit）。"
         },
-        "encoded": true,
-        "desc": "當自己使出有連續效果的招式且招式成功時，連續攻擊的次數會達到最大。"
-      },
-      {
-        "cell": 1010090017,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010090018,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010090019,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010090020,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010090021,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "漆黑之逆鱗：威力+3",
-        "kind": "power",
-        "moveId": 6040,
-        "value": 3
-      },
-      {
-        "cell": 1010090022,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "漆黑之逆鱗：威力+3",
-        "kind": "power",
-        "moveId": 6040,
-        "value": 3
-      },
-      {
-        "cell": 1010090023,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true,
+        desc: "使出招式攻擊命中時，有３０％的機率會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都有３０％的機率會降低對手的防禦１階段。"
+      }),
+      tile(1010090027, -2, 6, 10, 120, {
+        moveLevel: 3, name: "依攻擊升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1010090024,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "龍之領域時妨害狀態無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17013401,
-          "immune": ["flinch", "confusion", "trap"],
-          "immuneIf": { "k": "zone", "type": "dragon" }
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1010090028, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010090029, 3, -1, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1010090030, 2, 0, 3, 36, { name: "鱗射：威力+1", kind: "power", moveId: 799, value: 1 }),
+      tile(1010090031, 1, 1, 3, 36, { name: "鱗射：威力+1", kind: "power", moveId: 799, value: 1 }),
+      tile(1010090032, 3, 0, 7, 84, {
+        moveLevel: 2, name: "速度提升時拍組招式威力提升５", kind: "passive",
+        effect: {
+          id: 16015805, power: [{ scope: "sync", value: 0.5, cond: { k: "selfStatUp", stat: "spe" } }],
+          notes: "等級 5 → +50%（官方效果資料 16015805）；條件是自己的速度處於提高狀態。"
         },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，不會陷入畏縮、混亂或束縛狀態。"
-      },
-      {
-        "cell": 1010090025,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "合眾鬥陣（物理）時威力↑３",
-        "kind": "passive",
-        "effect": {
-          "id": 13080203,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "circle",
-                "key": "unova_phys"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13080203）。"
+        encoded: true, desc: "當自己的速度提高時，會提高拍組招式的威力。"
+      }),
+      tile(1010090033, 2, 1, 7, 84, {
+        moveLevel: 2, name: "邁向榮耀的挑戰：招式後招式次數回復２", kind: "passive", moveId: 11009,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11009, do: [{ op: "restoreUse", moveId: 11009, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當我方場地為合眾鬥陣（物理）時，會提高招式的威力。"
-      },
-      {
-        "cell": 1010090026,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "命中時防禦下降２",
-        "kind": "passive",
-        "effect": {
-          "id": 18044202,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 0.3,
-                  "perHit": true
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。鱗射是連續攻擊，每次命中各判定一次（perHit）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010090034, 1, 2, 7, 84, {
+        moveLevel: 2, name: "龍之領域時攻擊招式威力↓２", kind: "passive",
+        effect: { id: 13022302, notes: "當領域為龍之領域時減輕受到招式攻擊時的傷害：不影響輸出，未模擬。" }, encoded: false,
+        desc: "當領域為龍之領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1010090035, 3, 1, 10, 120, {
+        moveLevel: 3, name: "全種類下降無效", kind: "passive",
+        effect: { id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1010090036, 2, 2, 10, 120, {
+        moveLevel: 3, name: "合眾鬥陣（物理）時拍組招式威力↑９", kind: "passive",
+        effect: {
+          id: 16017109, power: [{ scope: "sync", value: 0.9, cond: { k: "circle", key: "unova_phys" } }],
+          notes: "等級 9 → +90%（官方效果資料 16017109）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，有３０％的機率會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都有３０％的機率會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1010090027,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依攻擊升幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "當我方場地為合眾鬥陣（物理）時，會提高拍組招式的威力。"
+      }),
+      tile(1010090037, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010090038, -3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010090039, -2, 0, 3, 36, { name: "漆黑之逆鱗：威力+3", kind: "power", moveId: 6040, value: 3 }),
+      tile(1010090040, -1, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010090041, -3, 0, 7, 84, {
+        moveLevel: 2, name: "漆黑之逆鱗：招式後招式計量槽增加３", kind: "passive", moveId: 6040,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6040, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1010090028,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010090029,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "畏縮無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010090042, -2, -1, 3, 36, { moveLevel: 2, name: "漆黑之逆鱗：威力+3", kind: "power", moveId: 6040, value: 3 }),
+      tile(1010090043, -1, -2, 3, 36, { moveLevel: 2, name: "漆黑之逆鱗：威力+3", kind: "power", moveId: 6040, value: 3 }),
+      tile(1010090044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "命中時攻擊下降２", kind: "passive",
+        effect: {
+          id: 18112702,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 0.3, perHit: true }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。鱗射是連續攻擊，每次命中各判定一次（perHit）。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1010090030,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鱗射：威力+1",
-        "kind": "power",
-        "moveId": 799,
-        "value": 1
-      },
-      {
-        "cell": 1010090031,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鱗射：威力+1",
-        "kind": "power",
-        "moveId": 799,
-        "value": 1
-      },
-      {
-        "cell": 1010090032,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "速度提升時拍組招式威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 16015805,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spe"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 16015805）；條件是自己的速度處於提高狀態。"
-        },
-        "encoded": true,
-        "desc": "當自己的速度提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1010090033,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "邁向榮耀的挑戰：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 11009,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11009,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11009,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010090034,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "龍之領域時攻擊招式威力↓２",
-        "kind": "passive",
-        "effect": {
-          "id": 13022302,
-          "notes": "當領域為龍之領域時減輕受到招式攻擊時的傷害：不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為龍之領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1010090035,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "全種類下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1010090036,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "合眾鬥陣（物理）時拍組招式威力↑９",
-        "kind": "passive",
-        "effect": {
-          "id": 16017109,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "circle",
-                "key": "unova_phys"
-              }
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 16017109）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為合眾鬥陣（物理）時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1010090037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010090038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010090039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "漆黑之逆鱗：威力+3",
-        "kind": "power",
-        "moveId": 6040,
-        "value": 3
-      },
-      {
-        "cell": 1010090040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010090041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "漆黑之逆鱗：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 6040,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6040,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010090042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "漆黑之逆鱗：威力+3",
-        "kind": "power",
-        "moveId": 6040,
-        "value": 3
-      },
-      {
-        "cell": 1010090043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "漆黑之逆鱗：威力+3",
-        "kind": "power",
-        "moveId": 6040,
-        "value": 3
-      },
-      {
-        "cell": 1010090044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "命中時攻擊下降２",
-        "kind": "passive",
-        "effect": {
-          "id": 18112702,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 0.3,
-                  "perHit": true
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。鱗射是連續攻擊，每次命中各判定一次（perHit）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，有３０％的機率會降低對手的攻擊１階段。若使出有連續效果的招式，則在每次攻擊命中時，都有３０％的機率會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1010090045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "合眾鬥陣（物理）時間延長３",
-        "kind": "passive",
-        "effect": {
-          "id": 19026803,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "unova_phys",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成合眾鬥陣（物理）的瞬間在場上時，會延長合眾鬥陣（物理）的持續時間。"
-      },
-      {
-        "cell": 1010090046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "共鳴於火熱鬥志之龍爪：威力+25",
-        "kind": "power",
-        "moveId": 103800,
-        "value": 25
-      },
-      {
-        "cell": 1010090047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "共鳴於火熱鬥志之龍爪：威力+25",
-        "kind": "power",
-        "moveId": 103800,
-        "value": 25
-      },
-      {
-        "cell": 1800100606,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "龍之領域時間延長３",
-        "kind": "passive",
-        "effect": {
-          "id": 19025803,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "dragon",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成龍之領域的瞬間在場上時，會延長龍之領域的持續時間。"
-      },
-      {
-        "cell": 1800100607,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "首次上場時變成龍之領域",
-        "kind": "passive",
-        "effect": {
-          "id": 19023301,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "dragon",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
-      }
+        encoded: true,
+        desc: "使出招式攻擊命中時，有３０％的機率會降低對手的攻擊１階段。若使出有連續效果的招式，則在每次攻擊命中時，都有３０％的機率會降低對手的攻擊１階段。"
+      }),
+      tile(1010090045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "合眾鬥陣（物理）時間延長３", kind: "passive",
+        effect: { id: 19026803, extends: [{ field: "circle", key: "unova_phys", sec: 30 }] }, encoded: true,
+        desc: "我方場地變成合眾鬥陣（物理）的瞬間在場上時，會延長合眾鬥陣（物理）的持續時間。"
+      }),
+      tile(1010090046, 0, -3, 5, 60, { moveLevel: 3, name: "共鳴於火熱鬥志之龍爪：威力+25", kind: "power", moveId: 103800, value: 25 }),
+      tile(1010090047, 0, 3, 5, 60, { moveLevel: 3, name: "共鳴於火熱鬥志之龍爪：威力+25", kind: "power", moveId: 103800, value: 25 }),
+      tile(1800100606, 0, -2, 0, 5, {
+        moveLevel: 5, name: "龍之領域時間延長３", kind: "passive",
+        effect: { id: 19025803, extends: [{ field: "zone", key: "dragon", sec: 30 }] }, encoded: true,
+        desc: "領域變成龍之領域的瞬間在場上時，會延長龍之領域的持續時間。"
+      }),
+      tile(1800100607, 0, 2, 0, 5, {
+        moveLevel: 4, name: "首次上場時變成龍之領域", kind: "passive",
+        effect: { id: 19023301, triggers: [{ on: "battleStart", do: [{ op: "zone", type: "dragon", ex: false }] }] },
+        encoded: true, desc: "首次上場時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
+      })
     ],
     "luckyExclusive": [
       {

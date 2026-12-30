@@ -1,5 +1,6 @@
 /* 阿爾套裝N＆索羅亞克 — 來源：brybry 遊戲資料表（trainerId 10089900000，初登場 v2.54.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10089900000",
     "releaseDate": "2025-03-10",
@@ -349,876 +350,124 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800100150,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800100151,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800100152,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800100153,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800100154,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800100155,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800100156,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20,
-        "name": "特攻+20"
-      },
-      {
-        "cell": 1800100157,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112100,
-        "value": 50,
-        "name": "變化自如的神招之暗黑爆破：威力+50"
-      },
-      {
-        "cell": 1800100158,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "對手抵抗↓時拍組招式↑９",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "targetRebuff"
-              }
-            }
-          ]
+      tile(1800100150, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800100151, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800100152, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800100153, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800100154, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800100155, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800100156, 0, -2, 0, 5, { moveLevel: 2, kind: "stat", stat: "spa", value: 20, name: "特攻+20" }),
+      tile(1800100157, 0, -3, 0, 5, { moveLevel: 3, kind: "power", moveId: 112100, value: 50, name: "變化自如的神招之暗黑爆破：威力+50" }),
+      tile(1800100158, 0, -4, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "對手抵抗↓時拍組招式↑９",
+        effect: { power: [{ scope: "sync", value: 0.9, cond: { k: "targetRebuff" } }] }, encoded: true,
+        desc: "當對手的屬性抵抗降低時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1800100159, 0, -5, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後同步招式回復１", effect: { restoreFirstBuddy: true }, encoded: true,
+        desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1800100160, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800100161, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800100162, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800100163, 2, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 539, value: 2, name: "暗黑爆破：威力+2" }),
+      tile(1800100164, 3, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 539, value: 2, name: "暗黑爆破：威力+2" }),
+      tile(1800100165, 2, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 539, value: 2, name: "暗黑爆破：威力+2" }),
+      tile(1800100166, 3, -4, 4, 48, { moveLevel: 2, kind: "stat", stat: "spe", value: 10, name: "速度+10" }),
+      tile(1800100167, 3, -5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1800100168, 1, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "異常無效",
+        effect: { immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"] }, encoded: true,
+        desc: "不會陷入異常狀態。"
+      }),
+      tile(1800100169, 2, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手抵抗↓時威力提升Ｇ２",
+        effect: { power: [{ scope: "move", value: 0.2, cond: { k: "targetRebuff" }, who: "allies" }] }, encoded: true,
+        desc: "當攻擊對象的屬性抵抗降低時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1800100170, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800100171, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800100172, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800100173, -1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6111, value: 3, name: "暗黑爆破・暝天：威力+3" }),
+      tile(1800100174, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6111, value: 3, name: "暗黑爆破・暝天：威力+3" }),
+      tile(1800100175, -3, 3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "首次上場時特殊增強１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "首次上場時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800100176, -3, 4, 7, 84, {
+        moveLevel: 2, moveId: 19001, kind: "passive", name: "迷你傷藥Ｇ：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19001, do: [{ op: "restoreUse", moveId: 19001, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800100177, -2, 4, 10, 120, {
+        moveLevel: 2, moveId: 19001, kind: "passive", name: "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800100178, -3, 5, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後場地能力無法提升",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "noRaiseField" }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓對手場地變成能力無法提升狀態。"
+      }),
+      tile(1800100179, -2, 5, 10, 120, { moveLevel: 3, kind: "passive", name: "擊中要害無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "對手的攻擊不會擊中要害。" }),
+      tile(1800100180, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800100181, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800100182, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800100183, 1, 2, 5, 60, { moveLevel: 1, kind: "passive", name: "特攻下降無效", effect: { statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1800100184, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6111, value: 3, name: "暗黑爆破・暝天：威力+3" }),
+      tile(1800100185, 3, 0, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後下次效果絕佳威力提升",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1800100186, 3, 1, 3, 36, { moveLevel: 2, kind: "power", moveId: 6111, value: 3, name: "暗黑爆破・暝天：威力+3" }),
+      tile(1800100187, 2, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6111, value: 3, name: "暗黑爆破・暝天：威力+3" }),
+      tile(1800100188, 3, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1800100189, 2, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手能力降幅拍組招式威力提升",
+        effect: {
+          power: [{ scope: "sync", perTotalStage: 0.067, cap: 1.2, target: "enemy" }],
+          notes: "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
         },
-        "encoded": true,
-        "desc": "當對手的屬性抵抗降低時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1800100159,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後同步招式回復１",
-        "effect": {
-          "restoreFirstBuddy": true
+        encoded: true, desc: "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1800100190, -2, 0, 3, 36, { moveLevel: 1, kind: "accuracy", moveId: 539, value: 5, name: "暗黑爆破：命中率+5" }),
+      tile(1800100191, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800100192, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800100193, -3, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 539, value: 2, name: "暗黑爆破：威力+2" }),
+      tile(1800100194, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 539, value: 2, name: "暗黑爆破：威力+2" }),
+      tile(1800100195, -3, -1, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1800100196, -2, -2, 9, 108, {
+        moveLevel: 2, moveId: 10897, kind: "passive", name: "讓你看看我的愛吧！：招式後賦予拍組招式增強(３)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10897, do: [{ op: "upNext", n: 3, cat: "sync", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會提高自己的下次拍組招式威力增強３階段。"
+      }),
+      tile(1800100197, -3, -2, 7, 84, {
+        moveLevel: 2, moveId: 10897, kind: "passive", name: "讓你看看我的愛吧！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10897, do: [{ op: "restoreUse", moveId: 10897, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800100198, -1, -3, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後賦予特殊增強(１)９",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800100199, -2, -3, 10, 120, {
+        moveLevel: 3, moveId: 10897, kind: "passive", name: "讓你看看我的愛吧！：招式後閃避率提升４",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 10897, do: [{ op: "stat", who: "self", stat: "eva", n: 4, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800100160,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800100161,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800100162,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800100163,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 539,
-        "value": 2,
-        "name": "暗黑爆破：威力+2"
-      },
-      {
-        "cell": 1800100164,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 539,
-        "value": 2,
-        "name": "暗黑爆破：威力+2"
-      },
-      {
-        "cell": 1800100165,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 539,
-        "value": 2,
-        "name": "暗黑爆破：威力+2"
-      },
-      {
-        "cell": 1800100166,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10,
-        "name": "速度+10"
-      },
-      {
-        "cell": 1800100167,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1800100168,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "異常無效",
-        "effect": {
-          "immune": [
-            "paralysis",
-            "poison",
-            "toxic",
-            "burn",
-            "sleep",
-            "freeze"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入異常狀態。"
-      },
-      {
-        "cell": 1800100169,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手抵抗↓時威力提升Ｇ２",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": {
-                "k": "targetRebuff"
-              },
-              "who": "allies"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當攻擊對象的屬性抵抗降低時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1800100170,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800100171,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800100172,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800100173,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6111,
-        "value": 3,
-        "name": "暗黑爆破・暝天：威力+3"
-      },
-      {
-        "cell": 1800100174,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6111,
-        "value": 3,
-        "name": "暗黑爆破・暝天：威力+3"
-      },
-      {
-        "cell": 1800100175,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次上場時特殊增強１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800100176,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 19001,
-        "kind": "passive",
-        "name": "迷你傷藥Ｇ：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19001,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19001,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800100177,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 19001,
-        "kind": "passive",
-        "name": "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800100178,
-        "energy": 9,
-        "orbs": 108,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後場地能力無法提升",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "noRaiseField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓對手場地變成能力無法提升狀態。"
-      },
-      {
-        "cell": 1800100179,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "擊中要害無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1800100180,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800100181,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800100182,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800100183,
-        "energy": 5,
-        "orbs": 60,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特攻下降無效",
-        "effect": {
-          "statImmune": [
-            "spa"
-          ]
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1800100184,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6111,
-        "value": 3,
-        "name": "暗黑爆破・暝天：威力+3"
-      },
-      {
-        "cell": 1800100185,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1800100186,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6111,
-        "value": 3,
-        "name": "暗黑爆破・暝天：威力+3"
-      },
-      {
-        "cell": 1800100187,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6111,
-        "value": 3,
-        "name": "暗黑爆破・暝天：威力+3"
-      },
-      {
-        "cell": 1800100188,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1800100189,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手能力降幅拍組招式威力提升",
-        "effect": {
-          "power": [{ "scope": "sync", "perTotalStage": 0.067, "cap": 1.2, "target": "enemy" }],
-          "notes": "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
-        },
-        "encoded": true,
-        "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800100190,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 539,
-        "value": 5,
-        "name": "暗黑爆破：命中率+5"
-      },
-      {
-        "cell": 1800100191,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800100192,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800100193,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 539,
-        "value": 2,
-        "name": "暗黑爆破：威力+2"
-      },
-      {
-        "cell": 1800100194,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 539,
-        "value": 2,
-        "name": "暗黑爆破：威力+2"
-      },
-      {
-        "cell": 1800100195,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1800100196,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 10897,
-        "kind": "passive",
-        "name": "讓你看看我的愛吧！：招式後賦予拍組招式增強(３)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10897,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次拍組招式威力增強３階段。"
-      },
-      {
-        "cell": 1800100197,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 10897,
-        "kind": "passive",
-        "name": "讓你看看我的愛吧！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10897,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10897,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800100198,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後賦予特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800100199,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 3,
-        "moveId": 10897,
-        "kind": "passive",
-        "name": "讓你看看我的愛吧！：招式後閃避率提升４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10897,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 4,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率４階段。"
-      },
-      {
-        "cell": 1800100200,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112100,
-        "value": 25,
-        "name": "變化自如的神招之暗黑爆破：威力+25"
-      },
-      {
-        "cell": 1800100201,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112100,
-        "value": 25,
-        "name": "變化自如的神招之暗黑爆破：威力+25"
-      }
+        encoded: true, desc: "招式成功時，會提高自己的閃避率４階段。"
+      }),
+      tile(1800100200, 3, -1, 5, 60, { moveLevel: 3, kind: "power", moveId: 112100, value: 25, name: "變化自如的神招之暗黑爆破：威力+25" }),
+      tile(1800100201, -3, 2, 5, 60, { moveLevel: 3, kind: "power", moveId: 112100, value: 25, name: "變化自如的神招之暗黑爆破：威力+25" })
     ],
     "luckyExclusive": [
       {

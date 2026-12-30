@@ -1,5 +1,6 @@
 /* 阿爾套裝阿響＆洛奇亞 — 來源：brybry 遊戲資料表（trainerId 10112900000，初登場 v2.58.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10112900000",
     "releaseDate": "2025-07-17",
@@ -374,883 +375,138 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800102798,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102799,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800102800,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102801,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800102802,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102803,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102804,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20,
-        "name": "特攻+20"
-      },
-      {
-        "cell": 1800102805,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 114900,
-        "value": 50,
-        "name": "銀河落九天的神招之氣旋攻擊：威力+50"
-      },
-      {
-        "cell": 1800102806,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次拍組招式後同步招式回復１",
-        "effect": {
-          "restoreFirstBuddy": true
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800102807,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "藍天領域時間延長３",
-        "effect": {
-          "extends": [
+      tile(1800102798, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102799, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800102800, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102801, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800102802, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102803, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102804, 0, -2, 0, 5, { moveLevel: 2, kind: "stat", stat: "spa", value: 20, name: "特攻+20" }),
+      tile(1800102805, 0, -3, 0, 5, { moveLevel: 3, kind: "power", moveId: 114900, value: 50, name: "銀河落九天的神招之氣旋攻擊：威力+50" }),
+      tile(1800102806, 0, -4, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "首次拍組招式後同步招式回復１", effect: { restoreFirstBuddy: true }, encoded: true,
+        desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1800102807, 0, -5, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "藍天領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "flying", sec: 30 }] }, encoded: true,
+        desc: "領域變成藍天領域的瞬間在場上時，會延長藍天領域的持續時間。"
+      }),
+      tile(1800102808, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102809, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102810, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800102811, 2, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 177, value: 2, name: "氣旋攻擊：威力+2" }),
+      tile(1800102812, 3, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 177, value: 2, name: "氣旋攻擊：威力+2" }),
+      tile(1800102813, 2, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 177, value: 2, name: "氣旋攻擊：威力+2" }),
+      tile(1800102814, 3, -4, 7, 84, {
+        moveLevel: 2, moveId: 177, kind: "passive", name: "氣旋攻擊：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 177, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800102815, 3, -5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1800102816, 1, -4, 9, 108, { moveLevel: 3, kind: "passive", name: "必中化", effect: { sureHit: true }, encoded: true, desc: "招式必定會命中。" }),
+      tile(1800102817, 2, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時拍組招式增強４",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "upNext", n: 4, cat: "sync", who: "self" }] }] },
+        encoded: true, desc: "首次上場時，會提高自己的下次拍組招式威力增強４階段。"
+      }),
+      tile(1800102818, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800102819, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102820, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102821, -1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6133, value: 2, name: "氣旋攻擊・聖海：威力+2" }),
+      tile(1800102822, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6133, value: 2, name: "氣旋攻擊・聖海：威力+2" }),
+      tile(1800102823, -3, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 6133, value: 2, name: "氣旋攻擊・聖海：威力+2" }),
+      tile(1800102824, -3, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "攻擊麻痺中的對手時速度下降９",
+        effect: {
+          triggers: [
             {
-              "field": "zone",
-              "key": "flying",
-              "sec": 30
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "paralysis" },
+              do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1, chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "領域變成藍天領域的瞬間在場上時，會延長藍天領域的持續時間。"
-      },
-      {
-        "cell": 1800102808,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102809,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102810,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800102811,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 177,
-        "value": 2,
-        "name": "氣旋攻擊：威力+2"
-      },
-      {
-        "cell": 1800102812,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 177,
-        "value": 2,
-        "name": "氣旋攻擊：威力+2"
-      },
-      {
-        "cell": 1800102813,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 177,
-        "value": 2,
-        "name": "氣旋攻擊：威力+2"
-      },
-      {
-        "cell": 1800102814,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 2,
-        "moveId": 177,
-        "kind": "passive",
-        "name": "氣旋攻擊：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "當對手陷入麻痺狀態且使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1800102825, -2, 4, 7, 84, {
+        moveLevel: 2, moveId: 86, kind: "passive", name: "電磁波：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 86, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800102826, -3, 5, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "寶可夢首次使出變化招式時特殊增強Ｇ１",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 177,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterMove", cat: "status", firstForTrigger: true,
+              do: [{ op: "upNext", n: 1, cat: "spec", who: "allies" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800102815,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
+        encoded: true,
+        desc: "在寶可夢首次使出變化招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800102827, -2, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "寶可夢首次使出變化招式時下次傷害防禦", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在寶可夢首次使出變化招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1800102828, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102829, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102830, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102831, 1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 177, value: 2, name: "氣旋攻擊：威力+2" }),
+      tile(1800102832, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 177, value: 2, name: "氣旋攻擊：威力+2" }),
+      tile(1800102833, 3, 0, 3, 36, { moveLevel: 2, kind: "accuracy", moveId: 177, value: 5, name: "氣旋攻擊：命中率+5" }),
+      tile(1800102834, 3, 1, 8, 96, {
+        moveLevel: 2, moveId: 86, kind: "passive", name: "電磁波：招式後下次效果絕佳威力提升９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 86, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1800102835, 2, 2, 5, 60, { moveLevel: 2, kind: "accuracy", moveId: 86, value: 10, name: "電磁波：命中率+10" }),
+      tile(1800102836, 3, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手麻痺時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "paralysis" } }] },
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1800102837, 2, 3, 10, 120, {
+        moveLevel: 3, moveId: 177, kind: "passive", name: "氣旋攻擊：攻擊時賦予畏縮４",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 177, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.5 }] }]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1800102816,
-        "energy": 9,
-        "orbs": 108,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "必中化",
-        "effect": {
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1800102817,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時拍組招式增強４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 4,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會提高自己的下次拍組招式威力增強４階段。"
-      },
-      {
-        "cell": 1800102818,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800102819,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102820,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102821,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6133,
-        "value": 2,
-        "name": "氣旋攻擊・聖海：威力+2"
-      },
-      {
-        "cell": 1800102822,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6133,
-        "value": 2,
-        "name": "氣旋攻擊・聖海：威力+2"
-      },
-      {
-        "cell": 1800102823,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6133,
-        "value": 2,
-        "name": "氣旋攻擊・聖海：威力+2"
-      },
-      {
-        "cell": 1800102824,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊麻痺中的對手時速度下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態且使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1800102825,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 86,
-        "kind": "passive",
-        "name": "電磁波：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 86,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800102826,
-        "energy": 9,
-        "orbs": 108,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "寶可夢首次使出變化招式時特殊增強Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800102827,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "寶可夢首次使出變化招式時下次傷害防禦",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在寶可夢首次使出變化招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1800102828,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102829,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102830,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102831,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 177,
-        "value": 2,
-        "name": "氣旋攻擊：威力+2"
-      },
-      {
-        "cell": 1800102832,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 177,
-        "value": 2,
-        "name": "氣旋攻擊：威力+2"
-      },
-      {
-        "cell": 1800102833,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 177,
-        "value": 5,
-        "name": "氣旋攻擊：命中率+5"
-      },
-      {
-        "cell": 1800102834,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 86,
-        "kind": "passive",
-        "name": "電磁波：招式後下次效果絕佳威力提升９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 86,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1800102835,
-        "energy": 5,
-        "orbs": 60,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 86,
-        "value": 10,
-        "name": "電磁波：命中率+10"
-      },
-      {
-        "cell": 1800102836,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手麻痺時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1800102837,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 177,
-        "kind": "passive",
-        "name": "氣旋攻擊：攻擊時賦予畏縮４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 177,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1800102838,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800102839,
-        "energy": 5,
-        "orbs": 60,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1800102840,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102841,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6133,
-        "value": 2,
-        "name": "氣旋攻擊・聖海：威力+2"
-      },
-      {
-        "cell": 1800102842,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6133,
-        "value": 2,
-        "name": "氣旋攻擊・聖海：威力+2"
-      },
-      {
-        "cell": 1800102843,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 11122,
-        "kind": "passive",
-        "name": "展現靈魂的光輝！：招式後附帶回復９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1800102844,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "藍天領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為藍天領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800102845,
-        "energy": 9,
-        "orbs": 108,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "藍天領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "flying"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為藍天領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1800102846,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1800102847,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手麻痺時拍組招式↑９",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1800102848,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 114900,
-        "value": 25,
-        "name": "銀河落九天的神招之氣旋攻擊：威力+25"
-      },
-      {
-        "cell": 1800102849,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 114900,
-        "value": 25,
-        "name": "銀河落九天的神招之氣旋攻擊：威力+25"
-      }
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1800102838, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800102839, -1, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1800102840, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102841, -3, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6133, value: 2, name: "氣旋攻擊・聖海：威力+2" }),
+      tile(1800102842, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6133, value: 2, name: "氣旋攻擊・聖海：威力+2" }),
+      tile(1800102843, -3, -1, 7, 84, {
+        moveLevel: 2, moveId: 11122, kind: "passive", name: "展現靈魂的光輝！：招式後附帶回復９", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1800102844, -2, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "藍天領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為藍天領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1800102845, -3, -2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "藍天領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "flying" } }] }, encoded: true,
+        desc: "當領域為藍天領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1800102846, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後計數加速１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1800102847, -2, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手麻痺時拍組招式↑９",
+        effect: { power: [{ scope: "sync", value: 0.9, cond: { k: "targetStatusKind", kind: "paralysis" } }] },
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1800102848, 3, -1, 5, 60, { moveLevel: 3, kind: "power", moveId: 114900, value: 25, name: "銀河落九天的神招之氣旋攻擊：威力+25" }),
+      tile(1800102849, -3, 2, 5, 60, { moveLevel: 3, kind: "power", moveId: 114900, value: 25, name: "銀河落九天的神招之氣旋攻擊：威力+25" })
     ],
     "luckyExclusive": [
       {

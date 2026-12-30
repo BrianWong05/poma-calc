@@ -1,5 +1,6 @@
 /* 珠貝（表演服）＆索羅亞克（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10285400000，2026-12-14 取得，首次推出 2024-03-16）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, name: data.name, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10285400000",
     "releaseDate": "2024-03-16",
@@ -280,771 +281,169 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1028540000,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": 0, "z": -1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028540001,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": -1, "z": 0,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028540002,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": -1, "z": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028540003,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 0, "z": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028540004,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 1, "z": 0,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028540005,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": 1, "z": -1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028540006,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": 1, "z": -2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028540007,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": 1, "z": -3,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028540008,
-        "name": "冤冤相報：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 3, "y": 1, "z": -4,
-        "kind": "power",
-        "moveId": 841,
-        "value": 2
-      },
-      {
-        "cell": 1028540009,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": 2, "z": -3,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028540010,
-        "name": "冤冤相報：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": 2, "z": -4,
-        "kind": "passive",
-        "moveId": 841,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 841,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1028540000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028540001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028540002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028540003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028540004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028540005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028540006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028540007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028540008, 3, -4, 3, 36, { name: "冤冤相報：威力+2", kind: "power", moveId: 841, value: 2 }),
+      tile(1028540009, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028540010, 2, -4, 7, 84, {
+        name: "冤冤相報：招式後招式計量槽增加３", kind: "passive", moveId: 841,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 841, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028540011,
-        "name": "冤冤相報：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 3, "y": 2, "z": -5,
-        "kind": "power",
-        "moveId": 841,
-        "value": 2
-      },
-      {
-        "cell": 1028540012,
-        "name": "冤冤相報：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 1, "y": 3, "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 841,
-        "value": 2
-      },
-      {
-        "cell": 1028540013,
-        "name": "對手束縛傷害增加２",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": 3, "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17050202,
-          "notes": "增加對手受到的束縛傷害：引擎不模擬束縛的持續傷害，未模擬。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028540011, 3, -5, 3, 36, { name: "冤冤相報：威力+2", kind: "power", moveId: 841, value: 2 }),
+      tile(1028540012, 1, -4, 3, 36, { name: "冤冤相報：威力+2", moveLevel: 2, kind: "power", moveId: 841, value: 2 }),
+      tile(1028540013, 2, -5, 7, 84, {
+        name: "對手束縛傷害增加２", moveLevel: 2, kind: "passive",
+        effect: { id: 17050202, notes: "增加對手受到的束縛傷害：引擎不模擬束縛的持續傷害，未模擬。" }, encoded: false, desc: "增加對手受到的束縛傷害。"
+      }),
+      tile(1028540014, 3, -6, 8, 96, {
+        name: "攻擊妨害狀態對手時下次效果絕佳威力提升２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17069402,
+          triggers: [{ on: "afterAttackHit", if: "targetInterference", do: [{ op: "seNext", who: "self", chance: 0.3 }] }],
+          notes: "對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時有 30% 機率（desc 明寫），依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
-        "desc": "增加對手受到的束縛傷害。"
-      },
-      {
-        "cell": 1028540014,
-        "name": "攻擊妨害狀態對手時下次效果絕佳威力提升２",
-        "energy": 8,
-        "orbs": 96,
-        "x": 3, "y": 3, "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17069402,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "targetInterference",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self",
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時有 30% 機率（desc 明寫），依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，有３０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1028540015, 1, -5, 10, 120, {
+        name: "對手束縛時威力提升３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13012803, power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "trap" } }],
+          notes: "等級 3 → +30%（官方效果資料 13012803）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，有３０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1028540015,
-        "name": "對手束縛時威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "x": 1, "y": 4, "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13012803,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "trap"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13012803）。"
+        encoded: true, desc: "當對手陷入束縛狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1028540016, 2, -6, 10, 120, {
+        name: "攻擊時賦予特殊增強(１)４", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17069504,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", who: "self", cat: "spec", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率（desc 明寫），依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入束縛狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1028540016,
-        "name": "攻擊時賦予特殊增強(１)４",
-        "energy": 10,
-        "orbs": 120,
-        "x": 2, "y": 4, "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17069504,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率（desc 明寫），依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "使出招式攻擊成功時，有５０％的機率會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1028540017, -1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028540018, -2, 3, 5, 60, {
+        name: "束縛無效", kind: "passive", effect: { id: 17010901, immune: ["trap"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入束縛狀態。"
+      }),
+      tile(1028540019, -3, 4, 3, 36, { name: "冤冤相報・幻妖：威力+3", kind: "power", moveId: 6052, value: 3 }),
+      tile(1028540020, -1, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028540021, -2, 4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028540022, -3, 5, 3, 36, { name: "冤冤相報・幻妖：威力+3", kind: "power", moveId: 6052, value: 3 }),
+      tile(1028540023, -1, 4, 3, 36, { name: "冤冤相報・幻妖：威力+3", moveLevel: 2, kind: "power", moveId: 6052, value: 3 }),
+      tile(1028540024, -2, 5, 9, 108, {
+        name: "拍組招式後賦予特殊增強(１)９", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17048609, triggers: [{ on: "afterSync", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }],
+          notes: "等級 9 沒有機率字樣，編成 100%。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1028540017,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": -1, "z": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028540018,
-        "name": "束縛無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": -2, "y": -1, "z": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17010901,
-          "immune": [
-            "trap"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1028540025, -3, 6, 8, 96, {
+        name: "格鬥屬性防守", moveLevel: 2, kind: "passive",
+        effect: { id: 24010701, notes: "可減輕受到格鬥屬性招式攻擊時的傷害：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "可減輕受到格鬥屬性招式攻擊時的傷害。"
+      }),
+      tile(1028540026, -1, 5, 10, 120, {
+        name: "依對手攻擊降幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011501,
+          power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "不會陷入束縛狀態。"
-      },
-      {
-        "cell": 1028540019,
-        "name": "冤冤相報・幻妖：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "x": -3, "y": -1, "z": 4,
-        "kind": "power",
-        "moveId": 6052,
-        "value": 3
-      },
-      {
-        "cell": 1028540020,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": -2, "z": 3,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028540021,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": -2, "z": 4,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028540022,
-        "name": "冤冤相報・幻妖：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "x": -3, "y": -2, "z": 5,
-        "kind": "power",
-        "moveId": 6052,
-        "value": 3
-      },
-      {
-        "cell": 1028540023,
-        "name": "冤冤相報・幻妖：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "x": -1, "y": -3, "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6052,
-        "value": 3
-      },
-      {
-        "cell": 1028540024,
-        "name": "拍組招式後賦予特殊增強(１)９",
-        "energy": 9,
-        "orbs": 108,
-        "x": -2, "y": -3, "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17048609,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 沒有機率字樣，編成 100%。"
+        encoded: true, desc: "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1028540027, -2, 6, 10, 120, {
+        name: "上場時攻擊下降Ｇ２", moveLevel: 3, kind: "passive",
+        effect: { id: 18040102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "atk", n: -2 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的攻擊２階段。"
+      }),
+      tile(1028540028, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028540029, 3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028540030, 2, 0, 3, 36, { name: "冤冤相報：威力+2", kind: "power", moveId: 841, value: 2 }),
+      tile(1028540031, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028540032, 3, 0, 3, 36, { name: "冤冤相報：威力+2", moveLevel: 2, kind: "power", moveId: 841, value: 2 }),
+      tile(1028540033, 2, 1, 7, 84, {
+        name: "我能真心誠意對戰！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 12854,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12854, do: [{ op: "restoreUse", moveId: 12854, n: 1, chance: 0.3 }] }],
+          notes: "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1028540025,
-        "name": "格鬥屬性防守",
-        "energy": 8,
-        "orbs": 96,
-        "x": -3, "y": -3, "z": 6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 24010701,
-          "notes": "可減輕受到格鬥屬性招式攻擊時的傷害：只影響我方受到的傷害，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028540034, 1, 2, 8, 96, {
+        name: "對手失敗時速度提升Ｇ９", moveLevel: 2, kind: "passive",
+        effect: { id: 18095109, triggers: [{ on: "foeMiss", do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "當對手使出以自己為對象的攻擊招式失敗時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1028540035, 3, 1, 9, 108, {
+        name: "我能真心誠意對戰！：招式後特攻提升２", moveLevel: 3, kind: "passive", moveId: 12854,
+        effect: {
+          id: 18044002,
+          triggers: [{ on: "afterTrainer", moveId: 12854, do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }],
+          notes: "我能真心誠意對戰！是訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "可減輕受到格鬥屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1028540026,
-        "name": "依對手攻擊降幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "x": -1, "y": -4, "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "招式成功時，會提高自己的特攻２階段。"
+      }),
+      tile(1028540036, 2, 2, 9, 108, {
+        name: "我能真心誠意對戰！：招式後閃避率提升２", moveLevel: 3, kind: "passive", moveId: 12854,
+        effect: {
+          id: 18046802,
+          triggers: [{ on: "afterTrainer", moveId: 12854, do: [{ op: "stat", who: "self", stat: "eva", n: 2 }] }],
+          notes: "我能真心誠意對戰！是訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028540027,
-        "name": "上場時攻擊下降Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": -4, "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18040102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "atk",
-                  "n": -2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，會提高自己的閃避率２階段。"
+      }),
+      tile(1028540037, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028540038, -3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028540039, -2, 0, 3, 36, { name: "冤冤相報・幻妖：威力+3", kind: "power", moveId: 6052, value: 3 }),
+      tile(1028540040, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028540041, -3, 0, 3, 36, { name: "冤冤相報・幻妖：威力+3", moveLevel: 2, kind: "power", moveId: 6052, value: 3 }),
+      tile(1028540042, -2, -1, 7, 84, {
+        name: "要害攻擊Ｇ＋：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 19083,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19083, do: [{ op: "restoreUse", moveId: 19083, n: 1, chance: 0.3 }] }],
+          notes: "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的攻擊２階段。"
-      },
-      {
-        "cell": 1028540028,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": -1, "z": -1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028540029,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 3, "y": -2, "z": -1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028540030,
-        "name": "冤冤相報：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 2, "y": -2, "z": 0,
-        "kind": "power",
-        "moveId": 841,
-        "value": 2
-      },
-      {
-        "cell": 1028540031,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": -2, "z": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028540032,
-        "name": "冤冤相報：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 3, "y": -3, "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 841,
-        "value": 2
-      },
-      {
-        "cell": 1028540033,
-        "name": "我能真心誠意對戰！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": -3, "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12854,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12854,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12854,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028540043, -1, -2, 9, 108, {
+        name: "對手失敗時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 11010301, triggers: [{ on: "foeMiss", do: [{ op: "healMaxHp", who: "self", percent: 20, chance: 0.2 }] }] },
+        encoded: true,
+        desc: "當對手使出以自己為對象的攻擊招式失敗時，有２０％的機率會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
+      }),
+      tile(1028540044, -3, -1, 10, 120, {
+        name: "攻擊妨害狀態對手時特防↓９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18098509,
+          triggers: [{ on: "afterAttackHit", if: "targetInterference", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }],
+          notes: "等級 9 沒有機率字樣，編成 100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028540034,
-        "name": "對手失敗時速度提升Ｇ９",
-        "energy": 8,
-        "orbs": 96,
-        "x": 1, "y": -3, "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18095109,
-          "triggers": [
-            {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1028540035,
-        "name": "我能真心誠意對戰！：招式後特攻提升２",
-        "energy": 9,
-        "orbs": 108,
-        "x": 3, "y": -4, "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12854,
-        "effect": {
-          "id": 18044002,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12854,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "我能真心誠意對戰！是訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1028540036,
-        "name": "我能真心誠意對戰！：招式後閃避率提升２",
-        "energy": 9,
-        "orbs": 108,
-        "x": 2, "y": -4, "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12854,
-        "effect": {
-          "id": 18046802,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12854,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "我能真心誠意對戰！是訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率２階段。"
-      },
-      {
-        "cell": 1028540037,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": 1, "z": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028540038,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -3, "y": 2, "z": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028540039,
-        "name": "冤冤相報・幻妖：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "x": -2, "y": 2, "z": 0,
-        "kind": "power",
-        "moveId": 6052,
-        "value": 3
-      },
-      {
-        "cell": 1028540040,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": 2, "z": -1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028540041,
-        "name": "冤冤相報・幻妖：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "x": -3, "y": 3, "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6052,
-        "value": 3
-      },
-      {
-        "cell": 1028540042,
-        "name": "要害攻擊Ｇ＋：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "x": -2, "y": 3, "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19083,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19083,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19083,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028540043,
-        "name": "對手失敗時ＨＰ回復１",
-        "energy": 9,
-        "orbs": 108,
-        "x": -1, "y": 3, "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11010301,
-          "triggers": [
-            {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "self",
-                  "percent": 20,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時，有２０％的機率會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1028540044,
-        "name": "攻擊妨害狀態對手時特防↓９",
-        "energy": 10,
-        "orbs": 120,
-        "x": -3, "y": 4, "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18098509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "targetInterference",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 沒有機率字樣，編成 100%。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1028540045,
-        "name": "拍組招式瞄準要害１",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": 4, "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1028540046,
-        "name": "與笛聲共舞之幽靈光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": 3, "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106600,
-        "value": 25
-      },
-      {
-        "cell": 1028540047,
-        "name": "與笛聲共舞之幽靈光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": -3, "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106600,
-        "value": 25
-      }
+        encoded: true,
+        desc: "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會降低對手的特防１階段。"
+      }),
+      tile(1028540045, -2, -2, 10, 120, {
+        name: "拍組招式瞄準要害１", moveLevel: 3, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1028540046, 0, -3, 5, 60, { name: "與笛聲共舞之幽靈光線：威力+25", moveLevel: 3, kind: "power", moveId: 106600, value: 25 }),
+      tile(1028540047, 0, 3, 5, 60, { name: "與笛聲共舞之幽靈光線：威力+25", moveLevel: 3, kind: "power", moveId: 106600, value: 25 })
     ],
     "luckyExclusive": [
       {

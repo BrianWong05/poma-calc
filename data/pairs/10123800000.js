@@ -1,5 +1,6 @@
 /* 美月（阿羅拉）＆虛吾伊德 — 來源：brybry 遊戲資料表（trainerId 10123800000，2026-12-14 取得，首次推出 2024-08-02）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10123800000",
     "releaseDate": "2024-08-02",
@@ -314,844 +315,193 @@
       "notes": "PassiveSkillChild：15010301 首次拍組招式後計數加速１、16020601 首次拍組招式後訓練家招式次數回復１（究極機會！和道具阿羅拉的分析）、19053401 首次上場時場地變成阿羅拉鬥陣（特殊）。"
     },
     "grid": [
-      {
-        "cell": 1012380000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012380001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012380002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012380003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012380004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012380005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012380006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1012380000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012380001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012380002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012380003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012380004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012380005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012380006, 0, -2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1012380007, 0, -4, 9, 108, {
+        name: "首次拍組招式後下次傷害防禦", moveLevel: 4, kind: "passive",
+        effect: { id: 17046901, notes: "首次使出拍組招式時自己變成下次傷害防禦狀態：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1012380008, -1, -3, 10, 120, {
+        name: "阿羅拉鬥陣（特殊）時間延長３", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 19029303, extends: [{ field: "circle", key: "alola_spec", sec: 30 }],
+          notes: "阿羅拉鬥陣（特殊）的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1012380007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次拍組招式後下次傷害防禦",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17046901,
-          "notes": "首次使出拍組招式時自己變成下次傷害防禦狀態：只影響我方受到的傷害，未編碼。"
+        encoded: true,
+        desc: "我方場地變成阿羅拉鬥陣（特殊）的瞬間在場上時，會延長阿羅拉鬥陣（特殊）的持續時間。"
+      }),
+      tile(1012380009, 0, 2, 7, 84, {
+        name: "鬥陣時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12012402, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1012380010, 0, 4, 10, 120, {
+        name: "招式後招式計量槽２↑９", moveLevel: 4, kind: "passive",
+        effect: { id: 18117209, triggers: [{ on: "afterMoveOrTrainer", requireHit: true, do: [{ op: "gauge", n: 2 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1012380011, 1, 3, 10, 120, {
+        name: "我方引發鬥陣時賦予特殊增強(１)９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17072609, triggers: [{ on: "teamSetCircle", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }],
+          notes: "「我方將我方場地變成任一鬥陣時」用 teamSetCircle（我方任一拍組，含自己，設定鬥陣時觸發）。"
         },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1012380008,
-        "x": -1, "y": 4, "z": -3,
-        "name": "阿羅拉鬥陣（特殊）時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19029303,
-          "extends": [
+        encoded: true, desc: "當我方將我方場地變成任一鬥陣時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1012380012, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012380013, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012380014, 3, -4, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" },
+        encoded: false, desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1012380015, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012380016, 2, -4, 3, 36, { name: "溶解液：威力+4", kind: "power", moveId: 51, value: 4 }),
+      tile(1012380017, 3, -5, 3, 36, { name: "溶解液：威力+4", kind: "power", moveId: 51, value: 4 }),
+      tile(1012380018, 1, -4, 3, 36, { name: "溶解液：威力+4", moveLevel: 2, kind: "power", moveId: 51, value: 4 }),
+      tile(1012380019, 2, -5, 7, 84, {
+        name: "溶解液：招式後招式計量槽增加２", moveLevel: 2, kind: "passive", moveId: 51,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 51, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012380020, 3, -6, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1012380021, 1, -5, 10, 120, {
+        name: "首次上場時計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1012380022, 2, -6, 10, 120, {
+        name: "阿羅拉鬥陣（特殊）時拍組招式威力↑９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16018009, power: [{ scope: "sync", value: 0.9, cond: { k: "circle", key: "alola_spec" } }],
+          notes: "等級 9 → 拍組招式威力 +90%（官方效果資料 16018009）。條件為我方場地是阿羅拉鬥陣（特殊）。"
+        },
+        encoded: true, desc: "當我方場地為阿羅拉鬥陣（特殊）時，會提高拍組招式的威力。"
+      }),
+      tile(1012380023, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012380024, -2, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012380025, -3, 4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012380026, -1, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012380027, -2, 4, 5, 60, { name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1012380028, -3, 5, 3, 36, { name: "溶解液：威力+4", kind: "power", moveId: 51, value: 4 }),
+      tile(1012380029, -1, 4, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1012380030, -2, 5, 3, 36, { name: "溶解液：威力+4", moveLevel: 2, kind: "power", moveId: 51, value: 4 }),
+      tile(1012380031, -3, 6, 4, 48, { name: "速度+10", moveLevel: 2, kind: "stat", stat: "spe", value: 10 }),
+      tile(1012380032, -1, 5, 10, 120, {
+        name: "對手特防↓時拍組招式↑５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16018105, power: [{ scope: "sync", value: 0.5, cond: { k: "targetStatDown", stat: "spd" } }],
+          notes: "等級 5 → 拍組招式威力 +50%（官方效果資料 16018105）。條件為目標對手的特防降低。"
+        },
+        encoded: true, desc: "當對手的特防降低時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1012380033, -2, 6, 10, 120, {
+        name: "究極機會！：招式後特攻提升２", moveLevel: 3, kind: "passive", moveId: 11238,
+        effect: {
+          id: 18044002,
+          triggers: [{ on: "afterTrainer", moveId: 11238, do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }],
+          notes: "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的特攻２階段。"
+      }),
+      tile(1012380034, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012380035, 3, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012380036, 2, 0, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012380037, 1, 1, 3, 36, { name: "幽魂流星光束：威力+2", kind: "power", moveId: 6074, value: 2 }),
+      tile(1012380038, 3, 0, 7, 84, {
+        name: "究極機會！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11238,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11238, do: [{ op: "restoreUse", moveId: 11238, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012380039, 2, 1, 3, 36, { name: "幽魂流星光束：威力+2", moveLevel: 2, kind: "power", moveId: 6074, value: 2 }),
+      tile(1012380040, 1, 2, 8, 96, {
+        name: "攻擊中毒中的對手時速度提升９", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18106909,
+          triggers: [
             {
-              "field": "circle",
-              "key": "alola_spec",
-              "sec": 30
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" },
+              do: [{ op: "stat", who: "self", stat: "spe", n: 1 }]
             }
           ],
-          "notes": "阿羅拉鬥陣（特殊）的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
+          notes: "「中毒或劇毒」以 targetStatusKind poison 判斷（引擎把劇毒也算中毒）。"
         },
-        "encoded": true,
-        "desc": "我方場地變成阿羅拉鬥陣（特殊）的瞬間在場上時，會延長阿羅拉鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1012380009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "鬥陣時招式計量槽加速２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12012402,
-          "gaugeAccel": [
+        encoded: true, desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會提高自己的速度１階段。"
+      }),
+      tile(1012380041, 3, 1, 10, 120, {
+        name: "攻擊中毒中的對手時賦予特殊增強(１)４", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17067604,
+          triggers: [
             {
-              "n": 2,
-              "cond": "anyCircle"
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" },
+              do: [{ op: "upNext", who: "self", cat: "spec", n: 1, chance: 0.5 }]
             }
           ],
-          "notes": "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+          notes: "遊戲說明為 50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「中毒或劇毒」以 targetStatusKind poison 判斷。"
         },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1012380010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "招式後招式計量槽２↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18117209,
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，有５０％的機率會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1012380042, 2, 2, 10, 120, {
+        name: "依速度升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13012301, power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13012301）：自己的速度每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1012380011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "我方引發鬥陣時賦予特殊增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17072609,
-          "triggers": [
-            {
-              "on": "teamSetCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「我方將我方場地變成任一鬥陣時」用 teamSetCircle（我方任一拍組，含自己，設定鬥陣時觸發）。"
+        encoded: true, desc: "自己的速度提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1012380043, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012380044, -3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012380045, -2, 0, 3, 36, { name: "幽魂流星光束：威力+2", kind: "power", moveId: 6074, value: 2 }),
+      tile(1012380046, -1, -1, 3, 36, { name: "幽魂流星光束：威力+2", kind: "power", moveId: 6074, value: 2 }),
+      tile(1012380047, -3, 0, 3, 36, { name: "幽魂流星光束：威力+2", moveLevel: 2, kind: "power", moveId: 6074, value: 2 }),
+      tile(1012380048, -2, -1, 7, 84, {
+        name: "對手中毒傷害增加２", moveLevel: 2, kind: "passive",
+        effect: { id: 17050302, notes: "增加對手受到的中毒及劇毒傷害：引擎不模擬中毒的持續傷害，未編碼。" }, encoded: false, desc: "增加對手受到的中毒及劇毒傷害。"
+      }),
+      tile(1012380049, -1, -2, 7, 84, {
+        name: "溶解液：招式後招式計量槽增加２", moveLevel: 2, kind: "passive", moveId: 51,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 51, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當我方將我方場地變成任一鬥陣時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1012380012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012380013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012380014,
-        "x": 3, "y": 1, "z": -4,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012380050, -3, -1, 10, 120, {
+        name: "等待中寶可夢招式及拍組招式傷害↓５", moveLevel: 3, kind: "passive",
+        effect: { id: 13021505, notes: "等待出招狀態或等待攻擊狀態時減輕受到招式和拍組招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false,
+        desc: "在等待出招狀態或等待攻擊狀態時，會減輕受到招式或拍組招式攻擊時的傷害。"
+      }),
+      tile(1012380051, -2, -2, 10, 120, {
+        name: "等待時賦予特殊增強(１)９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17072709, triggers: [{ on: "charge", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }],
+          notes: "「變成等待出招狀態或等待攻擊狀態時」用 on: 'charge'（引擎只有等待攻擊）。這組會進入等待攻擊的只有幽魂流星光束，這一階會被再次使用時的幽魂流星光束用掉；有鬥陣而跳過等待時不提高。"
         },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1012380015,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012380016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "溶解液：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 51,
-        "value": 4
-      },
-      {
-        "cell": 1012380017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "溶解液：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 51,
-        "value": 4
-      },
-      {
-        "cell": 1012380018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "溶解液：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 51,
-        "value": 4
-      },
-      {
-        "cell": 1012380019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "溶解液：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 51,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 51,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012380020,
-        "x": 3, "y": 3, "z": -6,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1012380021,
-        "x": 1, "y": 4, "z": -5,
-        "name": "首次上場時計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1012380022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "阿羅拉鬥陣（特殊）時拍組招式威力↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16018009,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "circle",
-                "key": "alola_spec"
-              }
-            }
-          ],
-          "notes": "等級 9 → 拍組招式威力 +90%（官方效果資料 16018009）。條件為我方場地是阿羅拉鬥陣（特殊）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為阿羅拉鬥陣（特殊）時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1012380023,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012380024,
-        "x": -2, "y": -1, "z": 3,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012380025,
-        "x": -3, "y": -1, "z": 4,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012380026,
-        "x": -1, "y": -2, "z": 3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012380027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ]
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1012380028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "溶解液：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 51,
-        "value": 4
-      },
-      {
-        "cell": 1012380029,
-        "x": -1, "y": -3, "z": 4,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1012380030,
-        "x": -2, "y": -3, "z": 5,
-        "name": "溶解液：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 51,
-        "value": 4
-      },
-      {
-        "cell": 1012380031,
-        "x": -3, "y": -3, "z": 6,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1012380032,
-        "x": -1, "y": -4, "z": 5,
-        "name": "對手特防↓時拍組招式↑５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16018105,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatDown",
-                "stat": "spd"
-              }
-            }
-          ],
-          "notes": "等級 5 → 拍組招式威力 +50%（官方效果資料 16018105）。條件為目標對手的特防降低。"
-        },
-        "encoded": true,
-        "desc": "當對手的特防降低時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1012380033,
-        "x": -2, "y": -4, "z": 6,
-        "name": "究極機會！：招式後特攻提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11238,
-        "effect": {
-          "id": 18044002,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11238,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1012380034,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012380035,
-        "x": 3, "y": -2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012380036,
-        "x": 2, "y": -2, "z": 0,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012380037,
-        "x": 1, "y": -2, "z": 1,
-        "name": "幽魂流星光束：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6074,
-        "value": 2
-      },
-      {
-        "cell": 1012380038,
-        "x": 3, "y": -3, "z": 0,
-        "name": "究極機會！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11238,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11238,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11238,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012380039,
-        "x": 2, "y": -3, "z": 1,
-        "name": "幽魂流星光束：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6074,
-        "value": 2
-      },
-      {
-        "cell": 1012380040,
-        "x": 1, "y": -3, "z": 2,
-        "name": "攻擊中毒中的對手時速度提升９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18106909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「中毒或劇毒」以 targetStatusKind poison 判斷（引擎把劇毒也算中毒）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1012380041,
-        "x": 3, "y": -4, "z": 1,
-        "name": "攻擊中毒中的對手時賦予特殊增強(１)４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17067604,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "遊戲說明為 50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「中毒或劇毒」以 targetStatusKind poison 判斷。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，有５０％的機率會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1012380042,
-        "x": 2, "y": -4, "z": 2,
-        "name": "依速度升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13012301,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13012301）：自己的速度每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012380043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012380044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012380045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "幽魂流星光束：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6074,
-        "value": 2
-      },
-      {
-        "cell": 1012380046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "幽魂流星光束：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6074,
-        "value": 2
-      },
-      {
-        "cell": 1012380047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "幽魂流星光束：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6074,
-        "value": 2
-      },
-      {
-        "cell": 1012380048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "對手中毒傷害增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17050302,
-          "notes": "增加對手受到的中毒及劇毒傷害：引擎不模擬中毒的持續傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "增加對手受到的中毒及劇毒傷害。"
-      },
-      {
-        "cell": 1012380049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "溶解液：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 51,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 51,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012380050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "等待中寶可夢招式及拍組招式傷害↓５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13021505,
-          "notes": "等待出招狀態或等待攻擊狀態時減輕受到招式和拍組招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "在等待出招狀態或等待攻擊狀態時，會減輕受到招式或拍組招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1012380051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "等待時賦予特殊增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17072709,
-          "triggers": [
-            {
-              "on": "charge",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「變成等待出招狀態或等待攻擊狀態時」用 on: 'charge'（引擎只有等待攻擊）。這組會進入等待攻擊的只有幽魂流星光束，這一階會被再次使用時的幽魂流星光束用掉；有鬥陣而跳過等待時不提高。"
-        },
-        "encoded": true,
-        "desc": "變成等待出招狀態或等待攻擊狀態時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1012380052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "以可愛動作使出之毀天滅地巨岩墜：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 51303,
-        "value": 25
-      },
-      {
-        "cell": 1012380053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "以可愛動作使出之毀天滅地巨岩墜：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 51303,
-        "value": 25
-      }
+        encoded: true,
+        desc: "變成等待出招狀態或等待攻擊狀態時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1012380052, 0, -3, 5, 60, { name: "以可愛動作使出之毀天滅地巨岩墜：威力+25", moveLevel: 3, kind: "power", moveId: 51303, value: 25 }),
+      tile(1012380053, 0, 3, 5, 60, { name: "以可愛動作使出之毀天滅地巨岩墜：威力+25", moveLevel: 3, kind: "power", moveId: 51303, value: 25 })
     ],
     "luckyExclusive": [
       {

@@ -13,26 +13,21 @@ function positionPicker(menu, trigger, columns = 1) {
 
 // 方向鍵移動到底就繞回另一頭，兩欄的選單左右鍵也能移動。
 const menuKeys = (columns = 1) => e => {
-  const offset = { ArrowDown: columns, ArrowUp: -columns,
-    ...(columns === 2 ? { ArrowRight: 1, ArrowLeft: -1 } : {}) }[e.key];
+  const offset = { ArrowDown: columns, ArrowUp: -columns, ArrowRight: columns - 1, ArrowLeft: 1 - columns }[e.key];
   if (!offset && e.key !== 'Home' && e.key !== 'End') return;
   e.preventDefault();
   const buttons = [...e.currentTarget.querySelectorAll('button:enabled')];
-  const next = buttons.indexOf(document.activeElement) + offset;
-  const index = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : (next + buttons.length) % buttons.length;
-  buttons[index]?.focus();
+  const next = (buttons.indexOf(document.activeElement) + offset) % buttons.length;
+  buttons.at(e.key === 'Home' ? 0 : e.key === 'End' ? -1 : next)?.focus();
 };
 
 if (!CSS.supports('(appearance: base-select) and selector(::picker(select))') && 'showPopover' in HTMLElement.prototype) {
   // 只在展開時讀取選項，讓裝備辨識隨時能更新清單，也不用每次重畫都複製拍組資料。
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
   function openSelect(select) {
     select.focus({ preventScroll: true });
-    const menu = document.createElement('div');
-    menu.className = 'action-menu select-menu';
-    menu.popover = 'auto';
-    menu.setAttribute('role', 'group');
-    const label = select.getAttribute('aria-label') || select.labels[0]?.firstChild?.textContent.trim();
-    if (label) menu.setAttribute('aria-label', label);
+    const label = select.ariaLabel || select.labels[0]?.firstChild?.textContent.trim();
+    const menu = make('div', { className: 'action-menu select-menu', popover: 'auto', role: 'group', ariaLabel: label || null });
     menu.addEventListener('keydown', menuKeys());
     menu.addEventListener('keydown', e => {
       // 讓 Tab 從原欄位繼續，避免逐一走過整份拍組名單。
@@ -43,27 +38,17 @@ if (!CSS.supports('(appearance: base-select) and selector(::picker(select))') &&
       if (option.hidden || option.parentElement.hidden) continue;
       if (group !== option.parentElement) {
         group = option.parentElement;
-        if (group.tagName === 'OPTGROUP') {
-          const heading = document.createElement('div');
-          heading.textContent = group.label;
-          menu.append(heading);
-        }
+        if (group.tagName === 'OPTGROUP') menu.append(make('div', { textContent: group.label }));
       }
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.className = 'action-option';
+      const item = make('button', { type: 'button', className: 'action-option', disabled: option.matches(':disabled'),
+        autofocus: option.selected, ariaPressed: String(option.selected), textContent: option.label,
+        onclick: () => {
+          menu.hidePopover();
+          if (option.selected || !select.isConnected || select.disabled) return;
+          select.selectedIndex = option.index;
+          for (const type of ['input', 'change']) select.dispatchEvent(new Event(type, { bubbles: true }));
+        } });
       if (option.dataset.swatch) item.dataset.swatch = option.dataset.swatch;
-      item.disabled = option.matches(':disabled');
-      item.autofocus = option.selected;
-      item.setAttribute('aria-pressed', String(option.selected));
-      item.textContent = option.label;
-      item.onclick = () => {
-        menu.hidePopover();
-        if (option.selected || !select.isConnected || select.disabled) return;
-        select.selectedIndex = option.index;
-        select.dispatchEvent(new Event('input', { bubbles: true }));
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      };
       menu.append(item);
     }
     menu.ontoggle = e => { if (e.newState === 'closed') menu.remove(); };
@@ -76,13 +61,8 @@ if (!CSS.supports('(appearance: base-select) and selector(::picker(select))') &&
   document.addEventListener('mousedown', e => {
     if (e.button === 0 && single(e.target)) e.preventDefault();
   });
-  document.addEventListener('click', e => {
-    if (!single(e.target)) return;
-    e.preventDefault();
-    openSelect(e.target);
-  });
-  document.addEventListener('keydown', e => {
-    if (!single(e.target) || !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+  for (const type of ['click', 'keydown']) document.addEventListener(type, e => {
+    if (!single(e.target) || type === 'keydown' && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
     openSelect(e.target);
   });

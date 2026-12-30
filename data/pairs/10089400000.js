@@ -1,5 +1,6 @@
 /* N（2021週年慶）＆萊希拉姆 — 來源：brybry 遊戲資料表（trainerId 10089400000，2026-12-13 取得，首次推出 2021-08-30）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10089400000",
     "releaseDate": "2021-08-30",
@@ -271,801 +272,187 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1008940000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1008940001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1008940002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1008940003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1008940004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1008940005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008940006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1008940007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "name": "青焰：命中率+10",
-        "kind": "accuracy",
-        "moveId": 551,
-        "value": 10
-      },
-      {
-        "cell": 1008940008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1008940009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1008940010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "name": "青焰：威力+2",
-        "kind": "power",
-        "moveId": 551,
-        "value": 2
-      },
-      {
-        "cell": 1008940011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "青焰：威力+2",
-        "kind": "power",
-        "moveId": 551,
-        "value": 2
-      },
-      {
-        "cell": 1008940012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "青焰：威力+2",
-        "kind": "power",
-        "moveId": 551,
-        "value": 2
-      },
-      {
-        "cell": 1008940013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "青焰：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 551,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1008940000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1008940001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1008940002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1008940003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1008940004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1008940005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008940006, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1008940007, 2, -3, 5, 60, { name: "青焰：命中率+10", kind: "accuracy", moveId: 551, value: 10 }),
+      tile(1008940008, 1, -3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1008940009, 3, -4, 4, 48, { name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1008940010, 2, -4, 4, 48, { name: "青焰：威力+2", kind: "power", moveId: 551, value: 2 }),
+      tile(1008940011, 1, -4, 4, 48, { moveLevel: 2, name: "青焰：威力+2", kind: "power", moveId: 551, value: 2 }),
+      tile(1008940012, 3, -5, 4, 48, { name: "青焰：威力+2", kind: "power", moveId: 551, value: 2 }),
+      tile(1008940013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "青焰：招式後招式計量槽增加３", kind: "passive", moveId: 551,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 551, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008940014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "效果絕佳時威力提升１", kind: "passive",
+        effect: {
+          id: 13010401, power: [{ scope: "move", value: 0.1, cond: "superEffective" }],
+          notes: "等級 1 → +10%（官方效果資料 13010401）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1008940015, 3, -6, 8, 96, {
+        moveLevel: 2, name: "青焰：異常機率提升１", kind: "passive", moveId: 551,
+        effect: {
+          id: 22010101, moveId: 551, statusChanceMultiplier: 2, statusFamily: "abnormal",
+          notes: "異常機率提升１：依官方效果資料 22010101，成功率變成 2 倍（青焰的灼傷 20% 變 40%）。"
+        },
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1008940016, 2, -6, 9, 108, {
+        moveLevel: 3, name: "青焰：招式後速度提升Ｇ１", kind: "passive", moveId: 551,
+        effect: {
+          id: 18044101,
+          triggers: [{ on: "afterMove", moveId: 551, requireHit: true, do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1008940017, -2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1008940018, -3, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1008940019, -2, 2, 7, 84, {
+        name: "真正的愛！：招式後招式次數回復２", kind: "passive", moveId: 10894,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10894, do: [{ op: "restoreUse", moveId: 10894, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。傷藥、訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1008940020, -3, 3, 4, 48, { moveLevel: 2, name: "青焰：威力+2", kind: "power", moveId: 551, value: 2 }),
+      tile(1008940021, -1, 2, 9, 108, {
+        name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1008940022, -2, 3, 4, 48, { moveLevel: 2, name: "青焰：威力+2", kind: "power", moveId: 551, value: 2 }),
+      tile(1008940023, -3, 4, 4, 48, { moveLevel: 2, name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1008940024, -1, 3, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後計數加速１", kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1008940025, -2, 4, 8, 96, {
+        moveLevel: 3, name: "無傷上場時下次效果絕佳威力提升", kind: "passive",
+        effect: {
+          id: 13015001, triggers: [{ on: "battleStart", do: [{ op: "seNext", who: "self" }], if: "unscathed" }],
+          notes: "「HP 全滿的狀態上場時」引擎的 unscathed 條件（預設 HP 全滿）。"
+        },
+        encoded: true, desc: "在ＨＰ全滿的狀態上場時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1008940026, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008940027, 3, -1, 4, 48, { name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1008940028, 2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1008940029, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008940030, 3, 0, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1008940031, 2, 1, 7, 84, {
+        moveLevel: 2, name: "要害攻擊＋：招式後招式次數回復２", kind: "passive", moveId: 19082,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19082, do: [{ op: "restoreUse", moveId: 19082, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。傷藥、訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1008940032, 1, 2, 8, 96, {
+        moveLevel: 3, name: "依對手特攻降幅拍組招式威力↑", kind: "passive",
+        effect: {
+          id: 16012801,
+          power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1008940033, 3, 1, 8, 96, {
+        moveLevel: 2, name: "依對手攻擊降幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16011501,
+          power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1008940034, 2, 2, 10, 120, {
+        moveLevel: 3, name: "必中化", kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1008940035, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1008940036, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1008940037, -1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1008940038, -3, -1, 4, 48, { name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1008940039, -2, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1008940040, -3, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1008940041, -1, -3, 4, 48, { moveLevel: 2, name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1008940042, -2, -3, 7, 84, {
+        moveLevel: 2, name: "戰吼：招式後招式計量槽增加３", kind: "passive", moveId: 568,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 568, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008940043, -3, -3, 7, 84, {
+        moveLevel: 2, name: "上場時擊中要害率提升１", kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1008940044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "戰吼：寶可夢變化招式後特攻下降Ｇ４", kind: "passive", moveId: 568,
+        effect: {
+          id: 18095904,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 551,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterMove", requireHit: true, moveId: 568,
+              do: [{ op: "stat", who: "opps", stat: "spa", n: -1, chance: 0.5 }]
             }
           ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "等級 4 → ５０％機率降低對手全體拍組的特攻 1 階段。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008940014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "效果絕佳時威力提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 13010401,
-          "power": [
+        encoded: true,
+        desc: "在寶可夢使出的變化招式成功時，有５０％的機率會降低對手全體拍組的特攻１階段。"
+      }),
+      tile(1008940045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "戰吼：寶可夢變化招式後攻擊下降Ｇ４", kind: "passive", moveId: 568,
+        effect: {
+          id: 18095804,
+          triggers: [
             {
-              "scope": "move",
-              "value": 0.1,
-              "cond": "superEffective"
+              on: "afterMove", requireHit: true, moveId: 568,
+              do: [{ op: "stat", who: "opps", stat: "atk", n: -1, chance: 0.5 }]
             }
           ],
-          "notes": "等級 1 → +10%（官方效果資料 13010401）。"
+          notes: "等級 4 → ５０％機率降低對手全體拍組的攻擊 1 階段。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1008940015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "青焰：異常機率提升１",
-        "kind": "passive",
-        "moveId": 551,
-        "effect": {
-          "id": 22010101,
-          "moveId": 551,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升１：依官方效果資料 22010101，成功率變成 2 倍（青焰的灼傷 20% 變 40%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1008940016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "name": "青焰：招式後速度提升Ｇ１",
-        "kind": "passive",
-        "moveId": 551,
-        "effect": {
-          "id": 18044101,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 551,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1008940017,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1008940018,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1008940019,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "真正的愛！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10894,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10894,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10894,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。傷藥、訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1008940020,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "青焰：威力+2",
-        "kind": "power",
-        "moveId": 551,
-        "value": 2
-      },
-      {
-        "cell": 1008940021,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 9,
-        "orbs": 108,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1008940022,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "青焰：威力+2",
-        "kind": "power",
-        "moveId": 551,
-        "value": 2
-      },
-      {
-        "cell": 1008940023,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "速度+10",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1008940024,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1008940025,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "無傷上場時下次效果絕佳威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 13015001,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ],
-              "if": "unscathed"
-            }
-          ],
-          "notes": "「HP 全滿的狀態上場時」引擎的 unscathed 條件（預設 HP 全滿）。"
-        },
-        "encoded": true,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1008940026,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008940027,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1008940028,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1008940029,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008940030,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1008940031,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "要害攻擊＋：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19082,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19082,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19082,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。傷藥、訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1008940032,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "依對手特攻降幅拍組招式威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16012801,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1008940033,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "依對手攻擊降幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16011501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1008940034,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "必中化",
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1008940035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1008940036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1008940037,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1008940038,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "速度+10",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1008940039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1008940040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1008940041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "防禦+10",
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1008940042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "戰吼：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 568,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 568,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008940043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "上場時擊中要害率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1008940044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "戰吼：寶可夢變化招式後特攻下降Ｇ４",
-        "kind": "passive",
-        "moveId": 568,
-        "effect": {
-          "id": 18095904,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 568,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率降低對手全體拍組的特攻 1 階段。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出的變化招式成功時，有５０％的機率會降低對手全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1008940045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "戰吼：寶可夢變化招式後攻擊下降Ｇ４",
-        "kind": "passive",
-        "moveId": 568,
-        "effect": {
-          "id": 18095804,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 568,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率降低對手全體拍組的攻擊 1 階段。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出的變化招式成功時，有５０％的機率會降低對手全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1008940046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "撼動世界的愛之青焰：威力+25",
-        "kind": "power",
-        "moveId": 83400,
-        "value": 25
-      },
-      {
-        "cell": 1008940047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "撼動世界的愛之青焰：威力+25",
-        "kind": "power",
-        "moveId": 83400,
-        "value": 25
-      },
-      {
-        "cell": 1008940048,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "首次訓練家招式後計數加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 15013602,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1008940049,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "青焰：命中時招式計量槽增加９",
-        "kind": "passive",
-        "moveId": 551,
-        "effect": {
-          "id": 12021909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 551,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
-      }
+        encoded: true,
+        desc: "在寶可夢使出的變化招式成功時，有５０％的機率會降低對手全體拍組的攻擊１階段。"
+      }),
+      tile(1008940046, 0, -3, 5, 60, { moveLevel: 3, name: "撼動世界的愛之青焰：威力+25", kind: "power", moveId: 83400, value: 25 }),
+      tile(1008940047, 0, 3, 5, 60, { moveLevel: 3, name: "撼動世界的愛之青焰：威力+25", kind: "power", moveId: 83400, value: 25 }),
+      tile(1008940048, 0, -2, 0, 5, {
+        moveLevel: 5, name: "首次訓練家招式後計數加速２", kind: "passive",
+        effect: { id: 15013602, triggers: [{ on: "afterTrainer", firstForTrigger: true, do: [{ op: "syncCd", n: -2 }] }] },
+        encoded: true, desc: "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1008940049, 0, 2, 0, 5, {
+        moveLevel: 4, name: "青焰：命中時招式計量槽增加９", kind: "passive", moveId: 551,
+        effect: { id: 12021909, triggers: [{ on: "afterAttackHit", moveId: 551, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true,
+        desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
+      })
     ],
     "luckyExclusive": [
       {

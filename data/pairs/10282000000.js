@@ -1,5 +1,6 @@
 /* 阿球＆敗露球菇 — 來源：brybry 遊戲資料表（trainerId 10282000000，2026-12-14 取得，首次推出 2023-03-21）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10282000000",
     "releaseDate": "2023-03-21",
@@ -356,828 +357,141 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1028200000,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028200001,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028200002,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028200003,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028200004,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028200005,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028200006,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028200007,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028200008,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028200009,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1028200010,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "name": "吸取：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 71,
-        "value": 4
-      },
-      {
-        "cell": 1028200011,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "name": "吸取：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 71,
-        "value": 4
-      },
-      {
-        "cell": 1028200012,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "name": "吸取：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 71,
-        "value": 4
-      },
-      {
-        "cell": 1028200013,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "name": "吸取：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 71,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1028200000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028200001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028200002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028200003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028200004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028200005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028200006, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028200007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028200008, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028200009, 3, -4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1028200010, 2, -4, 3, 36, { name: "吸取：威力+4", kind: "power", moveId: 71, value: 4 }),
+      tile(1028200011, 1, -4, 3, 36, { name: "吸取：威力+4", moveLevel: 2, kind: "power", moveId: 71, value: 4 }),
+      tile(1028200012, 3, -5, 3, 36, { name: "吸取：威力+4", kind: "power", moveId: 71, value: 4 }),
+      tile(1028200013, 2, -5, 7, 84, {
+        name: "吸取：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 71,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", moveId: 71, requireHit: true, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028200014, 1, -5, 10, 120, {
+        name: "全種類下降無效", moveLevel: 3, kind: "passive",
+        effect: { id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1028200015, 3, -6, 4, 48, { name: "特防+10", moveLevel: 2, kind: "stat", stat: "spd", value: 10 }),
+      tile(1028200016, 2, -6, 8, 96, {
+        name: "吸取：對手中招後賦予中毒４", moveLevel: 3, kind: "passive", moveId: 71,
+        effect: {
+          id: 17041004,
+          triggers: [{ on: "afterAttackHit", moveId: 71, do: [{ op: "status", who: "hitTargets", kind: "poison", chance: 0.5 }] }],
+          notes: "50％機率中毒，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入中毒狀態。"
+      }),
+      tile(1028200017, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028200018, -3, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028200019, -1, 2, 3, 36, { name: "清除之煙：威力+4", kind: "power", moveId: 499, value: 4 }),
+      tile(1028200020, -2, 3, 3, 36, { name: "清除之煙：威力+4", kind: "power", moveId: 499, value: 4 }),
+      tile(1028200021, -3, 4, 3, 36, { name: "清除之煙：威力+4", moveLevel: 2, kind: "power", moveId: 499, value: 4 }),
+      tile(1028200022, -1, 3, 7, 84, {
+        name: "清除之煙：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 499,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", moveId: 499, requireHit: true, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028200023, -2, 4, 7, 84, {
+        name: "清除之煙：寶可夢出招後特防↑９", moveLevel: 2, kind: "passive", moveId: 499,
+        effect: { id: 18090809, triggers: [{ on: "afterMove", moveId: 499, do: [{ op: "stat", who: "self", stat: "spd", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的特防１階段。"
+      }),
+      tile(1028200024, -3, 5, 10, 120, {
+        name: "擊中要害無效", moveLevel: 3, kind: "passive", effect: { id: 21010101, notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1028200025, -1, 4, 10, 120, {
+        name: "被攻擊時５種能力中提升１種Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18106209,
+          triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "allies", randomStat: ["atk", "def", "spa", "spd", "spe"], n: 1 }] }]
+        },
+        encoded: true,
+        desc: "受到招式攻擊時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力１階段。"
+      }),
+      tile(1028200026, 1, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028200027, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028200028, 1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028200029, 3, 1, 3, 36, { name: "清除之煙：威力+4", kind: "power", moveId: 499, value: 4 }),
+      tile(1028200030, 2, 2, 3, 36, { name: "清除之煙：威力+4", kind: "power", moveId: 499, value: 4 }),
+      tile(1028200031, 1, 3, 2, 24, { name: "特防+5", moveLevel: 2, kind: "stat", stat: "spd", value: 5 }),
+      tile(1028200032, 3, 2, 10, 120, {
+        name: "加油加油啊球！：招式後５種能力中提升１種Ｇ９", kind: "passive", moveId: 12820,
+        effect: {
+          id: 18107109,
+          triggers: [
             {
-              "on": "afterMove",
-              "moveId": 71,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterTrainer", moveId: 12820, requireHit: true,
+              do: [{ op: "stat", who: "allies", randomStat: ["atk", "def", "spa", "spd", "spe"], n: 1 }]
             }
           ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028200014,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "name": "全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
+        encoded: true,
+        desc: "招式成功時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力１階段。"
+      }),
+      tile(1028200033, 2, 3, 8, 96, {
+        name: "加油加油啊球！：招式後計數加速１", moveLevel: 2, kind: "passive", moveId: 12820,
+        effect: {
+          id: 15010601, triggers: [{ on: "afterTrainer", moveId: 12820, do: [{ op: "syncCd", n: -1, chance: 0.2 }] }],
+          notes: "20％機率減少 1 次行動數，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1028200015,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1028200016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "name": "吸取：對手中招後賦予中毒４",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 71,
-        "effect": {
-          "id": 17041004,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 71,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "poison",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％機率中毒，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1028200034, 1, 4, 10, 120, {
+        name: "加油加油啊球！：ＨＰ回復招式回復量增加１", moveLevel: 3, kind: "passive", moveId: 12820,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1028200035, 3, 3, 2, 24, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1028200036, 2, 4, 2, 24, { name: "特防+20", moveLevel: 3, kind: "stat", stat: "spd", value: 20 }),
+      tile(1028200037, -2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028200038, -1, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028200039, -3, 0, 3, 36, { name: "吸取：威力+4", kind: "power", moveId: 71, value: 4 }),
+      tile(1028200040, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028200041, -1, -2, 3, 36, { name: "吸取：威力+4", moveLevel: 2, kind: "power", moveId: 71, value: 4 }),
+      tile(1028200042, -3, -1, 7, 84, {
+        name: "招式計量槽填充：招式後招式次數回復３", moveLevel: 2, kind: "passive", moveId: 19100,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "restoreUse", moveId: 19100, n: 1, chance: 0.4 }] }],
+          notes: "40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入中毒狀態。"
-      },
-      {
-        "cell": 1028200017,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028200018,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028200019,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "name": "清除之煙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 499,
-        "value": 4
-      },
-      {
-        "cell": 1028200020,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "name": "清除之煙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 499,
-        "value": 4
-      },
-      {
-        "cell": 1028200021,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "name": "清除之煙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 499,
-        "value": 4
-      },
-      {
-        "cell": 1028200022,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "name": "清除之煙：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 499,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 499,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028200023,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "name": "清除之煙：寶可夢出招後特防↑９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 499,
-        "effect": {
-          "id": 18090809,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 499,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spd",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的特防１階段。"
-      },
-      {
-        "cell": 1028200024,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1028200025,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "name": "被攻擊時５種能力中提升１種Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18106209,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe"
-                  ],
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力１階段。"
-      },
-      {
-        "cell": 1028200026,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028200027,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028200028,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028200029,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "name": "清除之煙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 499,
-        "value": 4
-      },
-      {
-        "cell": 1028200030,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "name": "清除之煙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 499,
-        "value": 4
-      },
-      {
-        "cell": 1028200031,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028200032,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "name": "加油加油啊球！：招式後５種能力中提升１種Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "kind": "passive",
-        "moveId": 12820,
-        "effect": {
-          "id": 18107109,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12820,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe"
-                  ],
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的攻擊、防禦、特攻、特防、速度中的一種能力１階段。"
-      },
-      {
-        "cell": 1028200033,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "name": "加油加油啊球！：招式後計數加速１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12820,
-        "effect": {
-          "id": 15010601,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12820,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20％機率減少 1 次行動數，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1028200034,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "name": "加油加油啊球！：ＨＰ回復招式回復量增加１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12820,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1028200035,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "name": "HP+20",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1028200036,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "name": "特防+20",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20
-      },
-      {
-        "cell": 1028200037,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028200038,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028200039,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "name": "吸取：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 71,
-        "value": 4
-      },
-      {
-        "cell": 1028200040,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028200041,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "name": "吸取：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 71,
-        "value": 4
-      },
-      {
-        "cell": 1028200042,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "name": "招式計量槽填充：招式後招式次數回復３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19100,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028200043,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "name": "清除之煙：寶可夢出招後防禦↑９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 499,
-        "effect": {
-          "id": 18040809,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 499,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的防禦１階段。"
-      },
-      {
-        "cell": 1028200044,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "name": "招式計量槽填充：招式後招式計量槽增加９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028200045,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "name": "妨害狀態無效",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17011201,
-          "immune": [
-            "flinch",
-            "confusion",
-            "trap"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態、混亂狀態或束縛狀態。"
-      },
-      {
-        "cell": 1028200046,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "name": "極度深奧之毒之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 96200,
-        "value": 25
-      },
-      {
-        "cell": 1028200047,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "name": "極度深奧之毒之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 96200,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028200043, -2, -2, 7, 84, {
+        name: "清除之煙：寶可夢出招後防禦↑９", moveLevel: 2, kind: "passive", moveId: 499,
+        effect: { id: 18040809, triggers: [{ on: "afterMove", moveId: 499, do: [{ op: "stat", who: "self", stat: "def", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的防禦１階段。"
+      }),
+      tile(1028200044, -1, -3, 7, 84, {
+        name: "招式計量槽填充：招式後招式計量槽增加９", moveLevel: 3, kind: "passive", moveId: 19100,
+        effect: { id: 12020109, triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028200045, -3, -2, 9, 108, {
+        name: "妨害狀態無效", moveLevel: 3, kind: "passive",
+        effect: { id: 17011201, immune: ["flinch", "confusion", "trap"] }, encoded: true, desc: "不會陷入畏縮狀態、混亂狀態或束縛狀態。"
+      }),
+      tile(1028200046, 0, -3, 5, 60, { name: "極度深奧之毒之光線：威力+25", moveLevel: 3, kind: "power", moveId: 96200, value: 25 }),
+      tile(1028200047, 0, 3, 5, 60, { name: "極度深奧之毒之光線：威力+25", moveLevel: 3, kind: "power", moveId: 96200, value: 25 })
     ],
     "luckyExclusive": [
       {

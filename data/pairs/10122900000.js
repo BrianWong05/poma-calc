@@ -1,5 +1,6 @@
 /* 小陽（冠軍）＆奈克洛茲瑪（黃昏之鬃） — 來源：brybry 遊戲資料表（trainerId 10122900000，初登場 v2.57.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10122900000",
     "releaseDate": "2025-05-30",
@@ -382,839 +383,122 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800102108,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102109,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102110,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102111,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102112,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102113,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102114,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "我方引發鬥陣時賦予物理增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSetCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
+      tile(1800102108, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102109, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102110, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102111, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102112, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102113, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102114, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "我方引發鬥陣時賦予物理增強(１)Ｇ９",
+        effect: { triggers: [{ on: "teamSetCircle", do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }] }] },
+        encoded: true,
+        desc: "當我方將我方場地變成任一鬥陣時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1800102115, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "首次拍組招式後訓練家招式次數回復１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 11227, n: 1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1800102116, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102117, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102118, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102119, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102120, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 665, value: 2, name: "流星閃衝：威力+2" }),
+      tile(1800102121, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 665, value: 2, name: "流星閃衝：威力+2" }),
+      tile(1800102122, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 665, value: 2, name: "流星閃衝：威力+2" }),
+      tile(1800102123, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 665, kind: "passive", name: "流星閃衝：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 665, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800102124, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1800102125, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "atk", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的攻擊提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1800102126, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "全種類下降無效",
+        effect: { statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1800102127, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102128, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102129, -3, 4, 5, 60, { moveLevel: 1, kind: "passive", name: "沙暴無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "不會受到沙暴所造成的傷害。" }),
+      tile(1800102130, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102131, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6126, value: 2, name: "日輪流星閃衝：威力+2" }),
+      tile(1800102132, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6126, value: 2, name: "日輪流星閃衝：威力+2" }),
+      tile(1800102133, -1, 4, 2, 24, { moveLevel: 2, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102134, -2, 5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "被攻擊效果絕佳時寶可夢／拍組招式↓３", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "減輕自己受到效果絕佳之招式或效果絕佳之拍組招式攻擊時的傷害。"
+      }),
+      tile(1800102135, -3, 6, 9, 108, {
+        moveLevel: 2, moveId: 11227, kind: "passive", name: "觸及太陽的榮耀：訓練家出招後賦予物理增強(１)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11227, do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1800102136, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "無傷上場時挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1800102137, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "鬥陣時拍組招式↑Ｇ２",
+        effect: { power: [{ scope: "sync", value: 0.2, cond: "anyCircle", who: "allies" }] }, encoded: true,
+        desc: "當我方場地為任一鬥陣時，會提高我方全體拍組的拍組招式的威力。"
+      }),
+      tile(1800102138, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102139, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102140, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6126, value: 2, name: "日輪流星閃衝：威力+2" }),
+      tile(1800102141, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6126, value: 2, name: "日輪流星閃衝：威力+2" }),
+      tile(1800102142, 3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6126, value: 2, name: "日輪流星閃衝：威力+2" }),
+      tile(1800102143, 2, 1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1800102144, 1, 2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1800102145, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "鬥陣時拍組招式威力↑９",
+        effect: { power: [{ scope: "sync", value: 0.9, cond: "anyCircle" }] }, encoded: true,
+        desc: "當我方場地為任一鬥陣時，會提高拍組招式的威力。"
+      }),
+      tile(1800102146, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "我方引發鬥陣時下次不消耗計量槽９",
+        effect: { triggers: [{ on: "teamSetCircle", do: [{ op: "freeNext", who: "self" }] }] }, encoded: true,
+        desc: "當我方將我方場地變成任一鬥陣時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1800102147, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102148, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102149, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 665, value: 2, name: "流星閃衝：威力+2" }),
+      tile(1800102150, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102151, -3, 0, 7, 84, {
+        moveLevel: 2, moveId: 234, kind: "passive", name: "晨光：招式後招式次數回復２",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 234, do: [{ op: "restoreUse", moveId: 234, n: 1, chance: 0.3 }] }]
         },
-        "encoded": true,
-        "desc": "當我方將我方場地變成任一鬥陣時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1800102115,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11227,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800102116,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102117,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102118,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102119,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102120,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 665,
-        "value": 2,
-        "name": "流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102121,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 665,
-        "value": 2,
-        "name": "流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102122,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 665,
-        "value": 2,
-        "name": "流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102123,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 665,
-        "kind": "passive",
-        "name": "流星閃衝：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 665,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800102124,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1800102125,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "atk",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800102126,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "全種類下降無效",
-        "effect": {
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1800102127,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102128,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102129,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "沙暴無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1800102130,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102131,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6126,
-        "value": 2,
-        "name": "日輪流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102132,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6126,
-        "value": 2,
-        "name": "日輪流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102133,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102134,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "被攻擊效果絕佳時寶可夢／拍組招式↓３",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "減輕自己受到效果絕佳之招式或效果絕佳之拍組招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1800102135,
-        "energy": 9,
-        "orbs": 108,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "moveId": 11227,
-        "kind": "passive",
-        "name": "觸及太陽的榮耀：訓練家出招後賦予物理增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11227,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1800102136,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "無傷上場時挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1800102137,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "鬥陣時拍組招式↑Ｇ２",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": "anyCircle",
-              "who": "allies"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，會提高我方全體拍組的拍組招式的威力。"
-      },
-      {
-        "cell": 1800102138,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102139,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102140,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6126,
-        "value": 2,
-        "name": "日輪流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102141,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6126,
-        "value": 2,
-        "name": "日輪流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102142,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6126,
-        "value": 2,
-        "name": "日輪流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102143,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800102144,
-        "energy": 9,
-        "orbs": 108,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1800102145,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "鬥陣時拍組招式威力↑９",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "anyCircle"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1800102146,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "我方引發鬥陣時下次不消耗計量槽９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSetCircle",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方將我方場地變成任一鬥陣時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1800102147,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102148,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102149,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 665,
-        "value": 2,
-        "name": "流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102150,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102151,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 234,
-        "kind": "passive",
-        "name": "晨光：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 234,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 234,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800102152,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 234,
-        "kind": "passive",
-        "name": "晨光：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800102153,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 665,
-        "value": 2,
-        "name": "流星閃衝：威力+2"
-      },
-      {
-        "cell": 1800102154,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後下次效果絕佳威力提升９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1800102155,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時賦予拍組招式增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
-      },
-      {
-        "cell": 1800102156,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 114000,
-        "value": 25,
-        "name": "耀亮黃昏天空的日蝕之流星閃衝：威力+25"
-      },
-      {
-        "cell": 1800102157,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 114000,
-        "value": 25,
-        "name": "耀亮黃昏天空的日蝕之流星閃衝：威力+25"
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800102152, -2, -1, 10, 120, {
+        moveLevel: 2, moveId: 234, kind: "passive", name: "晨光：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800102153, -1, -2, 3, 36, { moveLevel: 2, kind: "power", moveId: 665, value: 2, name: "流星閃衝：威力+2" }),
+      tile(1800102154, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後下次效果絕佳威力提升９",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "使出拍組招式後，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1800102155, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時賦予拍組招式增強(２)９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 2, cat: "sync", who: "self" }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
+      }),
+      tile(1800102156, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 114000, value: 25, name: "耀亮黃昏天空的日蝕之流星閃衝：威力+25" }),
+      tile(1800102157, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 114000, value: 25, name: "耀亮黃昏天空的日蝕之流星閃衝：威力+25" })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 美極套裝坂木＆尼多王 — 來源：brybry 遊戲資料表（trainerId 10140100000，2026-12-14 取得，首次推出 2022-05-19）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10140100000",
     "releaseDate": "2022-05-19",
@@ -318,910 +319,206 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速１、19052901 極巨大地後變成大地領域（afterMax + moveId 7011；大地領域提高地面屬性攻擊的威力，一般領域時間）。"
     },
     "grid": [
-      {
-        "cell": 1014010000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014010001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014010002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014010003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014010004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014010005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014010006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014010007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
+      tile(1014010000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014010001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014010002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014010003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014010004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014010005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014010006, 1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014010007, 2, -3, 5, 60, {
+        name: "中毒無效", kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1014010008, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014010009, 1, -3, 4, 48, { name: "百萬噸重踢：威力+3", kind: "power", moveId: 25, value: 3 }),
+      tile(1014010010, 2, -4, 4, 48, { name: "百萬噸重踢：威力+3", kind: "power", moveId: 25, value: 3 }),
+      tile(1014010011, 3, -5, 4, 48, { name: "百萬噸重踢：威力+3", kind: "power", moveId: 25, value: 3 }),
+      tile(1014010012, 1, -4, 10, 120, {
+        name: "效果絕佳時威力提升2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13010402, power: [{ scope: "move", value: 0.2, cond: "superEffective" }],
+          notes: "等級 2 → +20%（官方效果資料 13010402）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1014010013, 2, -5, 7, 84, {
+        name: "百萬噸重踢：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 25,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 25, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014010014, 3, -6, 7, 84, { name: "攻擊+20", moveLevel: 2, kind: "stat", stat: "atk", value: 20 }),
+      tile(1014010015, 1, -5, 10, 120, {
+        name: "擊中要害時下次必中要害9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17048209,
+          triggers: [
+            { on: "afterAttackHit", if: "crit", do: [{ op: "critNext", who: "self" }] },
+            { on: "afterSync", if: "crit", do: [{ op: "critNext", who: "self" }] },
+            { on: "afterMax", if: "crit", do: [{ op: "critNext", who: "self" }] }
           ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+          notes: "擊中對手要害時（寶可夢招式、拍組招式、拍組極巨化招式）讓自己變成下次必中要害狀態，以 if: crit 編碼。"
         },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1014010008,
-        "x": 3, "y": 1, "z": -4,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014010009,
-        "x": 1, "y": 2, "z": -3,
-        "name": "百萬噸重踢：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 25,
-        "value": 3
-      },
-      {
-        "cell": 1014010010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "百萬噸重踢：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 25,
-        "value": 3
-      },
-      {
-        "cell": 1014010011,
-        "x": 3, "y": 2, "z": -5,
-        "name": "百萬噸重踢：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 25,
-        "value": 3
-      },
-      {
-        "cell": 1014010012,
-        "x": 1, "y": 3, "z": -4,
-        "name": "效果絕佳時威力提升2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13010402,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13010402）。"
+        encoded: true, desc: "擊中對手要害時，會讓自己變成下次必中要害狀態。"
+      }),
+      tile(1014010016, 2, -6, 8, 96, { name: "極巨大地：威力+100", moveLevel: 3, kind: "power", moveId: 7011, value: 100 }),
+      tile(1014010017, -1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014010018, -2, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014010019, -3, 4, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1014010020, -1, 3, 4, 48, { name: "毒擊：威力+3", kind: "power", moveId: 398, value: 3 }),
+      tile(1014010021, -2, 4, 7, 84, {
+        name: "毒擊：招式後招式計量槽增加3", kind: "passive", moveId: 398,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 398, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1014010013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "百萬噸重踢：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 25,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 25,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014010022, -3, 5, 4, 48, { name: "毒擊：威力+3", kind: "power", moveId: 398, value: 3 }),
+      tile(1014010023, -1, 4, 7, 84, {
+        name: "毒擊：效果絕佳時威力提升3", moveLevel: 2, kind: "passive", moveId: 398,
+        effect: {
+          id: 13010403, power: [{ scope: "move", moveId: 398, value: 0.3, cond: "superEffective" }],
+          notes: "等級 3 → +30%（官方效果資料 13010403）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014010014,
-        "x": 3, "y": 3, "z": -6,
-        "name": "攻擊+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20
-      },
-      {
-        "cell": 1014010015,
-        "x": 1, "y": 4, "z": -5,
-        "name": "擊中要害時下次必中要害9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17048209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "afterMax",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "擊中對手要害時（寶可夢招式、拍組招式、拍組極巨化招式）讓自己變成下次必中要害狀態，以 if: crit 編碼。"
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1014010024, -2, 5, 4, 48, { name: "毒擊：威力+3", moveLevel: 2, kind: "power", moveId: 398, value: 3 }),
+      tile(1014010025, -3, 6, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1014010026, -1, 5, 10, 120, {
+        name: "毒擊：依攻擊升幅威力提升", moveLevel: 3, kind: "passive", moveId: 398,
+        effect: {
+          id: 13013401, power: [{ scope: "move", moveId: 398, stat: "atk", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13013401）：自己的攻擊每提高 1 階，毒擊威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "擊中對手要害時，會讓自己變成下次必中要害狀態。"
-      },
-      {
-        "cell": 1014010016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "極巨大地：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7011,
-        "value": 100
-      },
-      {
-        "cell": 1014010017,
-        "x": -1, "y": -1, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014010018,
-        "x": -2, "y": -1, "z": 3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014010019,
-        "x": -3, "y": -1, "z": 4,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "自己的攻擊提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1014010027, -2, 6, 8, 96, { name: "極巨酸毒：威力+100", moveLevel: 3, kind: "power", moveId: 7009, value: 100 }),
+      tile(1014010028, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014010029, 3, -1, 4, 48, { name: "鐵尾：威力+3", kind: "power", moveId: 231, value: 3 }),
+      tile(1014010030, 2, 0, 7, 84, {
+        name: "鐵尾：招式後招式計量槽增加3", kind: "passive", moveId: 231,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 231, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1014010020,
-        "x": -1, "y": -2, "z": 3,
-        "name": "毒擊：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 398,
-        "value": 3
-      },
-      {
-        "cell": 1014010021,
-        "x": -2, "y": -2, "z": 4,
-        "name": "毒擊：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 398,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 398,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014010031, 1, 1, 4, 48, { name: "鐵尾：威力+3", kind: "power", moveId: 231, value: 3 }),
+      tile(1014010032, 3, 0, 4, 48, { name: "鐵尾：威力+3", moveLevel: 2, kind: "power", moveId: 231, value: 3 }),
+      tile(1014010033, 2, 1, 8, 96, {
+        name: "鐵尾：下降機率提升1", moveLevel: 2, kind: "passive", moveId: 231,
+        effect: {
+          id: 22010301, statDropChanceMultiplier: 2,
+          notes: "下降機率提升1：依官方效果資料 22010301，成功率變成 2 倍。只提高鐵尾本身的追加效果：鐵尾的防禦−1 30% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014010022,
-        "x": -3, "y": -2, "z": 5,
-        "name": "毒擊：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 398,
-        "value": 3
-      },
-      {
-        "cell": 1014010023,
-        "x": -1, "y": -3, "z": 4,
-        "name": "毒擊：效果絕佳時威力提升3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 398,
-        "effect": {
-          "id": 13010403,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 398,
-              "value": 0.3,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13010403）。"
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1014010034, 1, 2, 8, 96, {
+        name: "拍組招式效果絕佳時威力↑3", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16010303, power: [{ scope: "sync", value: 0.3, cond: "superEffective" }],
+          notes: "等級 3 → +30%（官方效果資料 16010303）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1014010024,
-        "x": -2, "y": -3, "z": 5,
-        "name": "毒擊：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 398,
-        "value": 3
-      },
-      {
-        "cell": 1014010025,
-        "x": -3, "y": -3, "z": 6,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1014010026,
-        "x": -1, "y": -4, "z": 5,
-        "name": "毒擊：依攻擊升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 398,
-        "effect": {
-          "id": 13013401,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 398,
-              "stat": "atk",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013401）：自己的攻擊每提高 1 階，毒擊威力 +5%，最多 +30%。"
+        encoded: true, desc: "當效果絕佳時，會提高該拍組招式的威力。"
+      }),
+      tile(1014010035, 3, 1, 8, 96, { name: "極巨鋼鐵：威力+100", moveLevel: 3, kind: "power", moveId: 7019, value: 100 }),
+      tile(1014010036, 2, 2, 9, 108, {
+        name: "首次拍組招式後下次效果絕佳威力提升", moveLevel: 3, kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1014010037, -2, 1, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1014010038, -3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014010039, -2, 0, 7, 84, {
+        name: "等著痛不欲生吧：招式後招式次數回復2", kind: "passive", moveId: 11401,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11401, do: [{ op: "restoreUse", moveId: 11401, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1014010027,
-        "x": -2, "y": -4, "z": 6,
-        "name": "極巨酸毒：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7009,
-        "value": 100
-      },
-      {
-        "cell": 1014010028,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014010029,
-        "x": 3, "y": -2, "z": -1,
-        "name": "鐵尾：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 231,
-        "value": 3
-      },
-      {
-        "cell": 1014010030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "鐵尾：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 231,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 231,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1014010040, -1, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014010041, -3, 0, 8, 96, {
+        name: "沙暴時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: { id: 12010402, gaugeAccel: [{ n: 2, cond: { k: "weather", key: "sandstorm" } }] }, encoded: true,
+        desc: "當天氣為沙暴時，招式計量槽會累積得較快。"
+      }),
+      tile(1014010042, -2, -1, 10, 120, {
+        name: "沙暴時威力提升2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13010202, power: [{ scope: "move", value: 0.2, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "等級 2 → +20%（官方效果資料 13010202）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014010031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "鐵尾：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 231,
-        "value": 3
-      },
-      {
-        "cell": 1014010032,
-        "x": 3, "y": -3, "z": 0,
-        "name": "鐵尾：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 231,
-        "value": 3
-      },
-      {
-        "cell": 1014010033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "鐵尾：下降機率提升1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 231,
-        "effect": {
-          "id": 22010301,
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升1：依官方效果資料 22010301，成功率變成 2 倍。只提高鐵尾本身的追加效果：鐵尾的防禦−1 30% → 60%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "當天氣為沙暴時，會提高招式的威力。"
+      }),
+      tile(1014010043, -1, -2, 9, 108, {
+        name: "拍組極巨化招式後下次效果絕佳威力↑", moveLevel: 2, kind: "passive",
+        effect: { id: 17045301, triggers: [{ on: "afterMax", do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1014010044, -3, -1, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1014010034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "拍組招式效果絕佳時威力↑3",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16010303,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 16010303）。"
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1014010045, -2, -2, 10, 120, {
+        name: "拍組招式後招式計量槽增加6", moveLevel: 3, kind: "passive",
+        effect: { id: 12020206, triggers: [{ on: "afterSync", do: [{ op: "gauge", n: 6 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會幫自己增加６條招式計量槽。"
+      }),
+      tile(1014010046, 0, -3, 5, 60, { name: "野心不滅之地面衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 90000, value: 25 }),
+      tile(1014010047, 0, 3, 5, 60, { name: "野心不滅之地面衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 90000, value: 25 }),
+      tile(1014010048, 0, -2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030501, cureFirst: "abnormal", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1014010049, 0, -4, 9, 108, {
+        name: "拍組極巨化招式後防禦下降Ｇ2", moveLevel: 4, kind: "passive",
+        effect: { id: 18109502, triggers: [{ on: "afterMax", do: [{ op: "stat", who: "opps", stat: "def", n: -2 }] }] },
+        encoded: true, desc: "使出拍組極巨化招式後，會降低對手全體拍組的防禦２階段。"
+      }),
+      tile(1014010050, -1, -3, 10, 120, {
+        name: "拍組極巨化招式後計數加速3", moveLevel: 5, kind: "passive",
+        effect: { id: 15011703, triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -3 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少３次。"
+      }),
+      tile(1014010051, 0, 2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1014010052, 0, 4, 10, 120, {
+        name: "招式後招式計量槽增加9", moveLevel: 4, kind: "passive",
+        effect: { id: 12020109, triggers: [{ on: "afterMoveOrTrainer", requireHit: true, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014010053, 1, 3, 10, 120, {
+        name: "首次危機時ＨＰ回復6", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 11010106, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 60 }] }],
+          notes: "「首次陷入危機時」以 firstPinch 觸發，回復最大 HP 的 60％（遊戲說明「約為自己最大ＨＰ的６０％」）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該拍組招式的威力。"
-      },
-      {
-        "cell": 1014010035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "極巨鋼鐵：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7019,
-        "value": 100
-      },
-      {
-        "cell": 1014010036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1014010037,
-        "x": -2, "y": 1, "z": 1,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1014010038,
-        "x": -3, "y": 2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014010039,
-        "x": -2, "y": 2, "z": 0,
-        "name": "等著痛不欲生吧：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 11401,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11401,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11401,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1014010040,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014010041,
-        "x": -3, "y": 3, "z": 0,
-        "name": "沙暴時招式計量槽加速2",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1014010042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "沙暴時威力提升2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13010202,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13010202）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，會提高招式的威力。"
-      },
-      {
-        "cell": 1014010043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "拍組極巨化招式後下次效果絕佳威力↑",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17045301,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1014010044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1014010045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "拍組招式後招式計量槽增加6",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12020206,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 6
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己增加６條招式計量槽。"
-      },
-      {
-        "cell": 1014010046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "野心不滅之地面衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 90000,
-        "value": 25
-      },
-      {
-        "cell": 1014010047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "野心不滅之地面衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 90000,
-        "value": 25
-      },
-      {
-        "cell": 1014010048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1014010049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "拍組極巨化招式後防禦下降Ｇ2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18109502,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會降低對手全體拍組的防禦２階段。"
-      },
-      {
-        "cell": 1014010050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "拍組極巨化招式後計數加速3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 15011703,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少３次。"
-      },
-      {
-        "cell": 1014010051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1014010052,
-        "x": 0, "y": -4, "z": 4,
-        "name": "招式後招式計量槽增加9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014010053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "首次危機時ＨＰ回復6",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 11010106,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 60
-                }
-              ]
-            }
-          ],
-          "notes": "「首次陷入危機時」以 firstPinch 觸發，回復最大 HP 的 60％（遊戲說明「約為自己最大ＨＰ的６０％」）。"
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的６０％。"
-      }
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的６０％。"
+      })
     ],
     "luckyExclusive": [
       {

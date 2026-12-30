@@ -1,5 +1,6 @@
 /* 青綠（關都）＆化石翼龍 — 來源：brybry 遊戲資料表（trainerId 10021800000，2026-12-14 取得，首次推出 2021-09-18）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10021800000",
     "releaseDate": "2021-09-18",
@@ -348,902 +349,198 @@
       "notes": "PassiveSkillChild：15010102 首次上場時計數加速２、19051901 首次拍組招式後變成岩石領域、19023803 岩石領域時間延長３（依規則延長 N×10 秒 = 30 秒）。"
     },
     "grid": [
-      {
-        "cell": 1002180000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002180001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1002180002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002180003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002180004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002180005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1002180006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1002180007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1002180008,
-        "x": 3, "y": 1, "z": -4,
-        "name": "破壞光線：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2
-      },
-      {
-        "cell": 1002180009,
-        "x": 1, "y": 2, "z": -3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1002180010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "破壞光線：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2
-      },
-      {
-        "cell": 1002180011,
-        "x": 3, "y": 2, "z": -5,
-        "name": "破壞光線：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2
-      },
-      {
-        "cell": 1002180012,
-        "x": 1, "y": 3, "z": -4,
-        "name": "破壞光線：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 63,
-        "value": 10
-      },
-      {
-        "cell": 1002180013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "破壞光線：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 63,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1002180000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002180001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1002180002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002180003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002180004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002180005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1002180006, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1002180007, 2, -3, 4, 48, { name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1002180008, 3, -4, 4, 48, { name: "破壞光線：威力+2", kind: "power", moveId: 63, value: 2 }),
+      tile(1002180009, 1, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1002180010, 2, -4, 4, 48, { name: "破壞光線：威力+2", kind: "power", moveId: 63, value: 2 }),
+      tile(1002180011, 3, -5, 4, 48, { name: "破壞光線：威力+2", kind: "power", moveId: 63, value: 2 }),
+      tile(1002180012, 1, -4, 5, 60, { name: "破壞光線：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 63, value: 10 }),
+      tile(1002180013, 2, -5, 7, 84, {
+        name: "破壞光線：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 63,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 63, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002180014, 3, -6, 5, 60, { name: "世界第一認真之尖石攻擊：威力+25", moveLevel: 2, kind: "power", moveId: 62200, value: 25 }),
+      tile(1002180015, 1, -5, 10, 120, {
+        name: "擊中要害時威力提升1", moveLevel: 3, kind: "passive",
+        effect: { id: 13010601, power: [{ scope: "all", value: 0.1, cond: "crit" }], notes: "等級 1 → +10%（官方效果資料 13010601）。" },
+        encoded: true, desc: "擊中對手要害時，會提高當下該攻擊的威力。"
+      }),
+      tile(1002180016, 2, -6, 10, 120, {
+        name: "破壞光線：招式後計數加速1", moveLevel: 3, kind: "passive", moveId: 63,
+        effect: {
+          id: 15010601,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 63, do: [{ op: "syncCd", n: -1, chance: 0.2 }] }],
+          notes: "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1002180017, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1002180018, -2, 3, 4, 48, { name: "原始之力：威力+4", kind: "power", moveId: 246, value: 4 }),
+      tile(1002180019, -3, 4, 4, 48, { name: "原始之力：威力+4", kind: "power", moveId: 246, value: 4 }),
+      tile(1002180020, -1, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1002180021, -2, 4, 7, 84, {
+        name: "原始之力：招式後招式計量槽增加3", kind: "passive", moveId: 246,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 246, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1002180022, -3, 5, 4, 48, { name: "原始之力：威力+4", kind: "power", moveId: 246, value: 4 }),
+      tile(1002180023, -1, 4, 8, 96, {
+        name: "上場時擊中要害率提升1", moveLevel: 2, kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1002180024, -2, 5, 8, 96, {
+        name: "原始之力：提升機率↑1", moveLevel: 2, kind: "passive", moveId: 246,
+        effect: {
+          id: 22010501, statUpChanceMultiplier: 2,
+          notes: "提升機率↑1：依官方效果資料 22010501，成功率變成 2 倍。只提高原始之力本身的追加效果：原始之力的攻擊+1 10% → 20%、原始之力的防禦+1 10% → 20%、原始之力的特攻+1 10% → 20%、原始之力的特防+1 10% → 20%、原始之力的速度+1 10% → 20%。依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當招式的追加效果可提高能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1002180025, -3, 6, 5, 60, { name: "世界第一認真之尖石攻擊：威力+25", moveLevel: 2, kind: "power", moveId: 62200, value: 25 }),
+      tile(1002180026, -1, 5, 10, 120, {
+        name: "首次上場時計數加速1", moveLevel: 3, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1002180027, -2, 6, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1002180028, 2, -1, 4, 48, { name: "捨身衝撞：威力+3", kind: "power", moveId: 38, value: 3 }),
+      tile(1002180029, 3, -1, 4, 48, { name: "捨身衝撞：威力+3", kind: "power", moveId: 38, value: 3 }),
+      tile(1002180030, 2, 0, 7, 84, {
+        name: "要害攻擊Ｇ＋：招式後招式次數回復2", kind: "passive", moveId: 19083,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19083, do: [{ op: "restoreUse", moveId: 19083, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002180031, 1, 1, 4, 48, { name: "捨身衝撞：威力+3", kind: "power", moveId: 38, value: 3 }),
+      tile(1002180032, 3, 0, 10, 120, {
+        name: "首次危機時ＨＰ回復4", moveLevel: 2, kind: "passive",
+        effect: { id: 11010104, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] },
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1002180033, 2, 1, 4, 48, { name: "捨身衝撞：威力+3", moveLevel: 2, kind: "power", moveId: 38, value: 3 }),
+      tile(1002180034, 1, 2, 10, 120, {
+        name: "捨身衝撞：效果絕佳時威力提升2", moveLevel: 2, kind: "passive", moveId: 38,
+        effect: {
+          id: 13010402, power: [{ scope: "move", moveId: 38, value: 0.2, cond: "superEffective" }],
+          notes: "等級 2 → +20%（官方效果資料 13010402）。"
+        },
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1002180035, 3, 1, 10, 120, {
+        name: "拍組招式瞄準要害1", moveLevel: 3, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1002180036, 2, 2, 5, 60, { name: "世界第一認真之尖石攻擊：威力+25", moveLevel: 3, kind: "power", moveId: 62200, value: 25 }),
+      tile(1002180037, -2, 1, 4, 48, { name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1002180038, -3, 1, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1002180039, -2, 0, 7, 84, {
+        name: "讓我看看你的本事！：招式後招式次數回復2", kind: "passive", moveId: 10218,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10218, do: [{ op: "restoreUse", moveId: 10218, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1002180040, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1002180041, -3, 0, 9, 108, {
+        name: "沙暴時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: { id: 12010402, gaugeAccel: [{ n: 2, cond: { k: "weather", key: "sandstorm" } }] }, encoded: true,
+        desc: "當天氣為沙暴時，招式計量槽會累積得較快。"
+      }),
+      tile(1002180042, -2, -1, 4, 48, { name: "破壞光線：威力+2", moveLevel: 2, kind: "power", moveId: 63, value: 2 }),
+      tile(1002180043, -1, -2, 4, 48, { name: "破壞光線：威力+2", moveLevel: 2, kind: "power", moveId: 63, value: 2 }),
+      tile(1002180044, -3, -1, 9, 108, {
+        name: "沙暴時威力提升1", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13010201, power: [{ scope: "move", value: 0.1, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "等級 1 → +10%（官方效果資料 13010201）。"
+        },
+        encoded: true, desc: "當天氣為沙暴時，會提高招式的威力。"
+      }),
+      tile(1002180045, -2, -2, 5, 60, { name: "世界第一認真之尖石攻擊：威力+25", moveLevel: 3, kind: "power", moveId: 62200, value: 25 }),
+      tile(1002180046, 0, -3, 5, 60, { name: "世界第一認真之尖石攻擊：威力+25", moveLevel: 3, kind: "power", moveId: 62200, value: 25 }),
+      tile(1002180047, 0, 3, 5, 60, { name: "世界第一認真之尖石攻擊：威力+25", moveLevel: 3, kind: "power", moveId: 62200, value: 25 }),
+      tile(1002180048, 0, -2, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1002180049, 0, -4, 10, 120, {
+        name: "必中化", moveLevel: 4, kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1002180050, -1, -3, 10, 120, {
+        name: "攻擊時防禦特防下降9", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18113609,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 63,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }, { op: "stat", who: "hitTargets", stat: "spd", n: -1 }]
             }
           ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002180014,
-        "x": 3, "y": 3, "z": -6,
-        "name": "世界第一認真之尖石攻擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 25
-      },
-      {
-        "cell": 1002180015,
-        "x": 1, "y": 4, "z": -5,
-        "name": "擊中要害時威力提升1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010601,
-          "power": [
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
+      }),
+      tile(1002180051, 0, 2, 5, 60, {
+        name: "混亂無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010701, immune: ["confusion"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入混亂狀態。"
+      }),
+      tile(1002180052, 0, 4, 10, 120, {
+        name: "全種類下降無效", moveLevel: 4, kind: "passive",
+        effect: { id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1002180053, 1, 3, 10, 120, {
+        name: "讓我看看你的本事！：招式後賦予物理／特殊增強(1)9", moveLevel: 5, kind: "passive", moveId: 10218,
+        effect: {
+          id: 17049209,
+          triggers: [
             {
-              "scope": "all",
-              "value": 0.1,
-              "cond": "crit"
+              on: "afterTrainer", moveId: 10218,
+              do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }, { op: "upNext", who: "self", cat: "spec", n: 1 }]
             }
           ],
-          "notes": "等級 1 → +10%（官方效果資料 13010601）。"
+          notes: "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "擊中對手要害時，會提高當下該攻擊的威力。"
-      },
-      {
-        "cell": 1002180016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "破壞光線：招式後計數加速1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 63,
-        "effect": {
-          "id": 15010601,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 63,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1002180017,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1002180018,
-        "x": -2, "y": -1, "z": 3,
-        "name": "原始之力：威力+4",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 246,
-        "value": 4
-      },
-      {
-        "cell": 1002180019,
-        "x": -3, "y": -1, "z": 4,
-        "name": "原始之力：威力+4",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 246,
-        "value": 4
-      },
-      {
-        "cell": 1002180020,
-        "x": -1, "y": -2, "z": 3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1002180021,
-        "x": -2, "y": -2, "z": 4,
-        "name": "原始之力：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 246,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 246,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1002180022,
-        "x": -3, "y": -2, "z": 5,
-        "name": "原始之力：威力+4",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 246,
-        "value": 4
-      },
-      {
-        "cell": 1002180023,
-        "x": -1, "y": -3, "z": 4,
-        "name": "上場時擊中要害率提升1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1002180024,
-        "x": -2, "y": -3, "z": 5,
-        "name": "原始之力：提升機率↑1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 246,
-        "effect": {
-          "id": 22010501,
-          "statUpChanceMultiplier": 2,
-          "notes": "提升機率↑1：依官方效果資料 22010501，成功率變成 2 倍。只提高原始之力本身的追加效果：原始之力的攻擊+1 10% → 20%、原始之力的防禦+1 10% → 20%、原始之力的特攻+1 10% → 20%、原始之力的特防+1 10% → 20%、原始之力的速度+1 10% → 20%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可提高能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1002180025,
-        "x": -3, "y": -3, "z": 6,
-        "name": "世界第一認真之尖石攻擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 25
-      },
-      {
-        "cell": 1002180026,
-        "x": -1, "y": -4, "z": 5,
-        "name": "首次上場時計數加速1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1002180027,
-        "x": -2, "y": -4, "z": 6,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1002180028,
-        "x": 2, "y": -1, "z": -1,
-        "name": "捨身衝撞：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 38,
-        "value": 3
-      },
-      {
-        "cell": 1002180029,
-        "x": 3, "y": -2, "z": -1,
-        "name": "捨身衝撞：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 38,
-        "value": 3
-      },
-      {
-        "cell": 1002180030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "要害攻擊Ｇ＋：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19083,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19083,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19083,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002180031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "捨身衝撞：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 38,
-        "value": 3
-      },
-      {
-        "cell": 1002180032,
-        "x": 3, "y": -3, "z": 0,
-        "name": "首次危機時ＨＰ回復4",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11010104,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1002180033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "捨身衝撞：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 38,
-        "value": 3
-      },
-      {
-        "cell": 1002180034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "捨身衝撞：效果絕佳時威力提升2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 38,
-        "effect": {
-          "id": 13010402,
-          "power": [
-            {
-              "scope": "move",
-              "moveId": 38,
-              "value": 0.2,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13010402）。"
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1002180035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "拍組招式瞄準要害1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1002180036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "世界第一認真之尖石攻擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 25
-      },
-      {
-        "cell": 1002180037,
-        "x": -2, "y": 1, "z": 1,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1002180038,
-        "x": -3, "y": 2, "z": 1,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1002180039,
-        "x": -2, "y": 2, "z": 0,
-        "name": "讓我看看你的本事！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 10218,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10218,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10218,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1002180040,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1002180041,
-        "x": -3, "y": 3, "z": 0,
-        "name": "沙暴時招式計量槽加速2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1002180042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "破壞光線：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2
-      },
-      {
-        "cell": 1002180043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "破壞光線：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2
-      },
-      {
-        "cell": 1002180044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "沙暴時威力提升1",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010201,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "等級 1 → +10%（官方效果資料 13010201）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，會提高招式的威力。"
-      },
-      {
-        "cell": 1002180045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "世界第一認真之尖石攻擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 25
-      },
-      {
-        "cell": 1002180046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "世界第一認真之尖石攻擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 25
-      },
-      {
-        "cell": 1002180047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "世界第一認真之尖石攻擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 25
-      },
-      {
-        "cell": 1002180048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1002180049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "必中化",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1002180050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "攻擊時防禦特防下降9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18113609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
-      },
-      {
-        "cell": 1002180051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "混亂無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010701,
-          "immune": [
-            "confusion"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入混亂狀態。"
-      },
-      {
-        "cell": 1002180052,
-        "x": 0, "y": -4, "z": 4,
-        "name": "全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1002180053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "讓我看看你的本事！：招式後賦予物理／特殊增強(1)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 10218,
-        "effect": {
-          "id": 17049209,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10218,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                },
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800102744,
-        "x": -4, "y": 2, "z": 2,
-        "name": "世界第一認真之尖石攻擊：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 30
-      },
-      {
-        "cell": 1800102745,
-        "x": -4, "y": 1, "z": 3,
-        "name": "世界第一認真之尖石攻擊：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 30
-      },
-      {
-        "cell": 1800102746,
-        "x": -4, "y": 0, "z": 4,
-        "name": "世界第一認真之尖石攻擊：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 62200,
-        "value": 30
-      }
+        encoded: true,
+        desc: "招式成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1800102744, -4, 2, 0, 5, { name: "世界第一認真之尖石攻擊：威力+30", kind: "power", moveId: 62200, value: 30 }),
+      tile(1800102745, -4, 3, 0, 5, { name: "世界第一認真之尖石攻擊：威力+30", kind: "power", moveId: 62200, value: 30 }),
+      tile(1800102746, -4, 4, 0, 5, { name: "世界第一認真之尖石攻擊：威力+30", kind: "power", moveId: 62200, value: 30 })
     ],
     "luckyExclusive": [
       {

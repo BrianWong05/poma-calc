@@ -1,5 +1,6 @@
 /* 菊子＆阿柏怪 — 來源：brybry 遊戲資料表（trainerId 10061000001，2026-12-14 取得，首次推出 2023-05-07）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10061000001",
     "releaseDate": "2023-05-07",
@@ -234,743 +235,156 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1006100100,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006100101,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006100102,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006100103,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006100104,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006100105,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1006100106,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006100107,
-        "x": 2, "y": 1, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006100108,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006100109,
-        "x": 3, "y": 1, "z": -4,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1006100100, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006100101, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006100102, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006100103, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006100104, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006100105, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1006100106, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006100107, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006100108, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006100109, 3, -4, 5, 60, {
+        name: "中毒無效", kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1006100110, 2, -4, 3, 36, { name: "毒針：威力+4", kind: "power", moveId: 40, value: 4 }),
+      tile(1006100111, 1, -4, 3, 36, { name: "毒針：威力+4", moveLevel: 2, kind: "power", moveId: 40, value: 4 }),
+      tile(1006100112, 3, -5, 3, 36, { name: "毒針：威力+4", kind: "power", moveId: 40, value: 4 }),
+      tile(1006100113, 2, -5, 7, 84, {
+        name: "毒針：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 40,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 40, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％ 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1006100110,
-        "x": 2, "y": 2, "z": -4,
-        "name": "毒針：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 40,
-        "value": 4
-      },
-      {
-        "cell": 1006100111,
-        "x": 1, "y": 3, "z": -4,
-        "name": "毒針：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 40,
-        "value": 4
-      },
-      {
-        "cell": 1006100112,
-        "x": 3, "y": 2, "z": -5,
-        "name": "毒針：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 40,
-        "value": 4
-      },
-      {
-        "cell": 1006100113,
-        "x": 2, "y": 3, "z": -5,
-        "name": "毒針：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 40,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 40,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％ 機率，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1006100114, 1, -5, 8, 96, {
+        name: "毒針：異常機率提升２", moveLevel: 3, kind: "passive", moveId: 40,
+        effect: {
+          id: 22010102, moveId: 40, statusChanceMultiplier: 3, statusFamily: "abnormal",
+          notes: "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍（毒針的中毒 30% 變 90%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1006100114,
-        "x": 1, "y": 4, "z": -5,
-        "name": "毒針：異常機率提升２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 40,
-        "effect": {
-          "id": 22010102,
-          "moveId": 40,
-          "statusChanceMultiplier": 3,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍（毒針的中毒 30% 變 90%）。"
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1006100115, 3, -6, 8, 96, {
+        name: "對手中毒傷害增加２", moveLevel: 2, kind: "passive", effect: { id: 17050302, notes: "增加中毒持續傷害，不在引擎模擬範圍內，未編碼。" },
+        encoded: false, desc: "增加對手受到的中毒及劇毒傷害。"
+      }),
+      tile(1006100116, 2, -6, 10, 120, {
+        name: "上場時擊中要害率提升Ｇ１", moveLevel: 3, kind: "passive",
+        effect: { id: 18096101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1006100117, -2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006100118, -3, 3, 3, 36, { name: "緊束：威力+4", kind: "power", moveId: 35, value: 4 }),
+      tile(1006100119, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1006100120, -2, 3, 3, 36, { name: "緊束：威力+4", kind: "power", moveId: 35, value: 4 }),
+      tile(1006100121, -3, 4, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1006100122, -1, 3, 7, 84, {
+        name: "好好表現啊：招式後附帶回復９", moveLevel: 2, kind: "passive", moveId: 10619,
+        effect: { id: 17042609, notes: "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。" }, encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1006100123, -2, 4, 7, 84, {
+        name: "好好表現啊：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 10619,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10619, do: [{ op: "restoreUse", moveId: 10619, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1006100115,
-        "x": 3, "y": 3, "z": -6,
-        "name": "對手中毒傷害增加２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17050302,
-          "notes": "增加中毒持續傷害，不在引擎模擬範圍內，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1006100124, -3, 5, 10, 120, {
+        name: "好好表現啊：招式後特攻提升Ｇ１", moveLevel: 3, kind: "passive", moveId: 10619,
+        effect: {
+          id: 18048601,
+          triggers: [{ on: "afterTrainer", moveId: 10619, do: [{ op: "stat", who: "allies", stat: "spa", n: 1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "增加對手受到的中毒及劇毒傷害。"
-      },
-      {
-        "cell": 1006100116,
-        "x": 2, "y": 4, "z": -6,
-        "name": "上場時擊中要害率提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18096101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的特攻１階段。"
+      }),
+      tile(1006100125, -1, 4, 10, 120, {
+        name: "好好表現啊：招式後攻擊提升Ｇ１", moveLevel: 3, kind: "passive", moveId: 10619,
+        effect: {
+          id: 18045701,
+          triggers: [{ on: "afterTrainer", moveId: 10619, do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1006100117,
-        "x": -2, "y": 0, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006100118,
-        "x": -3, "y": 0, "z": 3,
-        "name": "緊束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 35,
-        "value": 4
-      },
-      {
-        "cell": 1006100119,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1006100120,
-        "x": -2, "y": -1, "z": 3,
-        "name": "緊束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 35,
-        "value": 4
-      },
-      {
-        "cell": 1006100121,
-        "x": -3, "y": -1, "z": 4,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1006100122,
-        "x": -1, "y": -2, "z": 3,
-        "name": "好好表現啊：招式後附帶回復９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10619,
-        "effect": {
-          "id": 17042609,
-          "notes": "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。"
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的攻擊１階段。"
+      }),
+      tile(1006100126, 1, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006100127, 2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006100128, 1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006100129, 3, 1, 5, 60, {
+        name: "束縛無效", kind: "passive", effect: { id: 17010901, immune: ["trap"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入束縛狀態。"
+      }),
+      tile(1006100130, 2, 2, 3, 36, { name: "緊束：威力+4", kind: "power", moveId: 35, value: 4 }),
+      tile(1006100131, 1, 3, 3, 36, { name: "緊束：威力+4", moveLevel: 2, kind: "power", moveId: 35, value: 4 }),
+      tile(1006100132, 3, 2, 5, 60, { name: "緊束：命中率+10", kind: "accuracy", moveId: 35, value: 10 }),
+      tile(1006100133, 2, 3, 7, 84, {
+        name: "緊束：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 35,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 35, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％ 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1006100123,
-        "x": -2, "y": -2, "z": 4,
-        "name": "好好表現啊：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10619,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10619,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10619,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1006100134, 1, 4, 10, 120, {
+        name: "首次危機時ＨＰ回復４", moveLevel: 3, kind: "passive",
+        effect: { id: 11010104, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] },
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1006100135, 3, 3, 10, 120, {
+        name: "對手束縛傷害增加２", moveLevel: 2, kind: "passive", effect: { id: 17050202, notes: "增加束縛持續傷害，不在引擎模擬範圍內，未編碼。" },
+        encoded: false, desc: "增加對手受到的束縛傷害。"
+      }),
+      tile(1006100136, 2, 4, 10, 120, {
+        name: "異常無效", moveLevel: 3, kind: "passive",
+        effect: { id: 17011701, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入異常狀態。"
+      }),
+      tile(1006100137, -2, 0, 3, 36, { name: "毒針：威力+4", kind: "power", moveId: 40, value: 4 }),
+      tile(1006100138, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006100139, -3, 0, 3, 36, { name: "毒針：威力+4", kind: "power", moveId: 40, value: 4 }),
+      tile(1006100140, -2, -1, 7, 84, {
+        name: "瞪眼：招式後招式計量槽增加３", kind: "passive", moveId: 43,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 43, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％ 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1006100124,
-        "x": -3, "y": -2, "z": 5,
-        "name": "好好表現啊：招式後特攻提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 10619,
-        "effect": {
-          "id": 18048601,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10619,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1006100141, -1, -2, 8, 96, {
+        name: "上場時攻擊下降Ｇ１", moveLevel: 2, kind: "passive",
+        effect: { id: 18040101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "atk", n: -1 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的攻擊１階段。"
+      }),
+      tile(1006100142, -3, -1, 4, 48, { name: "特防+10", moveLevel: 2, kind: "stat", stat: "spd", value: 10 }),
+      tile(1006100143, -2, -2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1006100144, -1, -3, 10, 120, {
+        name: "瞪眼：寶可夢首次使出變化招式時場地招式計量槽加速", moveLevel: 3, kind: "passive", moveId: 43,
+        effect: {
+          id: 19022101,
+          triggers: [{ on: "afterMove", cat: "status", moveId: 43, firstForTrigger: true, do: [{ op: "gaugeAccelField" }] }],
+          notes: "這格掛在瞪眼上，依規則限定 moveId；瞪眼是菊子唯一的寶可夢變化招式，所以「寶可夢首次使出變化招式時」就是瞪眼的首次使用。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1006100125,
-        "x": -1, "y": -3, "z": 4,
-        "name": "好好表現啊：招式後攻擊提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 10619,
-        "effect": {
-          "id": 18045701,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10619,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1006100126,
-        "x": 1, "y": -2, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006100127,
-        "x": 2, "y": -3, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006100128,
-        "x": 1, "y": -3, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006100129,
-        "x": 3, "y": -4, "z": 1,
-        "name": "束縛無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010901,
-          "immune": [
-            "trap"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入束縛狀態。"
-      },
-      {
-        "cell": 1006100130,
-        "x": 2, "y": -4, "z": 2,
-        "name": "緊束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 35,
-        "value": 4
-      },
-      {
-        "cell": 1006100131,
-        "x": 1, "y": -4, "z": 3,
-        "name": "緊束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 35,
-        "value": 4
-      },
-      {
-        "cell": 1006100132,
-        "x": 3, "y": -5, "z": 2,
-        "name": "緊束：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "accuracy",
-        "moveId": 35,
-        "value": 10
-      },
-      {
-        "cell": 1006100133,
-        "x": 2, "y": -5, "z": 3,
-        "name": "緊束：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 35,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 35,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1006100134,
-        "x": 1, "y": -5, "z": 4,
-        "name": "首次危機時ＨＰ回復４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11010104,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1006100135,
-        "x": 3, "y": -6, "z": 3,
-        "name": "對手束縛傷害增加２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17050202,
-          "notes": "增加束縛持續傷害，不在引擎模擬範圍內，未編碼。"
-        },
-        "encoded": false,
-        "desc": "增加對手受到的束縛傷害。"
-      },
-      {
-        "cell": 1006100136,
-        "x": 2, "y": -6, "z": 4,
-        "name": "異常無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17011701,
-          "immune": [
-            "paralysis",
-            "poison",
-            "toxic",
-            "burn",
-            "sleep",
-            "freeze"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入異常狀態。"
-      },
-      {
-        "cell": 1006100137,
-        "x": -2, "y": 2, "z": 0,
-        "name": "毒針：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 40,
-        "value": 4
-      },
-      {
-        "cell": 1006100138,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006100139,
-        "x": -3, "y": 3, "z": 0,
-        "name": "毒針：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 40,
-        "value": 4
-      },
-      {
-        "cell": 1006100140,
-        "x": -2, "y": 3, "z": -1,
-        "name": "瞪眼：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 43,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 43,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1006100141,
-        "x": -1, "y": 3, "z": -2,
-        "name": "上場時攻擊下降Ｇ１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18040101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1006100142,
-        "x": -3, "y": 4, "z": -1,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1006100143,
-        "x": -2, "y": 4, "z": -2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1006100144,
-        "x": -1, "y": 4, "z": -3,
-        "name": "瞪眼：寶可夢首次使出變化招式時場地招式計量槽加速",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 43,
-        "effect": {
-          "id": 19022101,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "moveId": 43,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在瞪眼上，依規則限定 moveId；瞪眼是菊子唯一的寶可夢變化招式，所以「寶可夢首次使出變化招式時」就是瞪眼的首次使用。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1006100145,
-        "x": -3, "y": 5, "z": -2,
-        "name": "瞪眼：寶可夢變化招式後ＨＰ回復Ｇ３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 43,
-        "effect": {
-          "id": 18092903,
-          "notes": "回復我方全體拍組的 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "在寶可夢使出的變化招式成功時，有４０％的機率會回復我方全體拍組的ＨＰ。"
-      },
-      {
-        "cell": 1006100146,
-        "x": 0, "y": 3, "z": -3,
-        "name": "發揮長年經驗之毒之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 97700,
-        "value": 25
-      },
-      {
-        "cell": 1006100147,
-        "x": 0, "y": -3, "z": 3,
-        "name": "發揮長年經驗之毒之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 97700,
-        "value": 25
-      }
+        encoded: true, desc: "在寶可夢首次使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1006100145, -3, -2, 10, 120, {
+        name: "瞪眼：寶可夢變化招式後ＨＰ回復Ｇ３", moveLevel: 3, kind: "passive", moveId: 43,
+        effect: { id: 18092903, notes: "回復我方全體拍組的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "在寶可夢使出的變化招式成功時，有４０％的機率會回復我方全體拍組的ＨＰ。"
+      }),
+      tile(1006100146, 0, -3, 5, 60, { name: "發揮長年經驗之毒之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 97700, value: 25 }),
+      tile(1006100147, 0, 3, 5, 60, { name: "發揮長年經驗之毒之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 97700, value: 25 })
     ],
     "luckyExclusive": [
       {

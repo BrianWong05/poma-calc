@@ -1,5 +1,6 @@
 /* Ｎ＆土地雲 — 來源：brybry 2.75 遊戲資料表（trainerId 10089000003，初登場 v2.60.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10089000003",
     "releaseDate": "2025-09-05",
@@ -313,808 +314,108 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1008900300,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1008900301,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1008900302,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1008900303,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1008900304,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1008900305,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1008900306,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1008900307,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 848,
-        "value": 2,
-        "name": "熱沙風暴：威力+2"
-      },
-      {
-        "cell": 1008900308,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 848,
-        "value": 2,
-        "name": "熱沙風暴：威力+2"
-      },
-      {
-        "cell": 1008900309,
-        "energy": 5,
-        "orbs": 60,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "沙暴無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1008900310,
-        "energy": 4,
-        "orbs": 48,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1008900311,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 848,
-        "kind": "passive",
-        "name": "熱沙風暴：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 848,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008900312,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 848,
-        "value": 2,
-        "name": "熱沙風暴：威力+2"
-      },
-      {
-        "cell": 1008900313,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時防禦提升Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的防禦１階段。"
-      },
-      {
-        "cell": 1008900314,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1008900315,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1008900316,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1008900317,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1008900318,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1008900319,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6150,
-        "value": 2,
-        "name": "熱沙風暴・深秋：威力+2"
-      },
-      {
-        "cell": 1008900320,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6150,
-        "value": 2,
-        "name": "熱沙風暴・深秋：威力+2"
-      },
-      {
-        "cell": 1008900321,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6150,
-        "value": 2,
-        "name": "熱沙風暴・深秋：威力+2"
-      },
-      {
-        "cell": 1008900322,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 19160,
-        "kind": "passive",
-        "name": "絕佳強化：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19160,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19160,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1008900323,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "無傷上場時附帶回復",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1008900324,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後賦予特殊增強Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1008900325,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手攻擊降幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1008900326,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1008900327,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1008900328,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1008900329,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 848,
-        "value": 10,
-        "name": "熱沙風暴：命中率+10"
-      },
-      {
-        "cell": 1008900330,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 848,
-        "value": 2,
-        "name": "熱沙風暴：威力+2"
-      },
-      {
-        "cell": 1008900331,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 848,
-        "value": 2,
-        "name": "熱沙風暴：威力+2"
-      },
-      {
-        "cell": 1008900332,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 848,
-        "value": 10,
-        "name": "熱沙風暴：命中率+10"
-      },
-      {
-        "cell": 1008900333,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 10895,
-        "kind": "passive",
-        "name": "這是協調的公式：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10895,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10895,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1008900334,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 848,
-        "kind": "passive",
-        "name": "熱沙風暴：異常機率提升１",
-        "effect": {
-          "moveId": 848,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "abnormal",
-          "notes": "依官方效果資料 22010101，成功率變成 2 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1008900335,
-        "energy": 9,
-        "orbs": 108,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時特攻提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1008900336,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "擊中要害無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1008900337,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1008900338,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1008900339,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6150,
-        "value": 2,
-        "name": "熱沙風暴・深秋：威力+2"
-      },
-      {
-        "cell": 1008900340,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6150,
-        "value": 2,
-        "name": "熱沙風暴・深秋：威力+2"
-      },
-      {
-        "cell": 1008900341,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 6150,
-        "kind": "passive",
-        "name": "熱沙風暴・深秋：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6150,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008900342,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "大地領域時計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "ground"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為大地領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1008900343,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "大地領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為大地領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1008900344,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "大地領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "ground",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成大地領域的瞬間在場上時，會延長大地領域的持續時間。"
-      },
-      {
-        "cell": 1008900345,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "必中化",
-        "effect": {
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1008900346,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 122100,
-        "value": 25,
-        "name": "平息旋風與雷擊之地面光線：威力+25"
-      },
-      {
-        "cell": 1008900347,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 122100,
-        "value": 25,
-        "name": "平息旋風與雷擊之地面光線：威力+25"
-      }
+      tile(1008900300, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1008900301, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1008900302, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1008900303, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1008900304, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1008900305, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1008900306, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1008900307, 3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 848, value: 2, name: "熱沙風暴：威力+2" }),
+      tile(1008900308, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 848, value: 2, name: "熱沙風暴：威力+2" }),
+      tile(1008900309, 1, -2, 5, 60, { moveLevel: 1, kind: "passive", name: "沙暴無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "不會受到沙暴所造成的傷害。" }),
+      tile(1008900310, 1, -3, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1008900311, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 848, kind: "passive", name: "熱沙風暴：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 848, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008900312, 3, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 848, value: 2, name: "熱沙風暴：威力+2" }),
+      tile(1008900313, 2, -4, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "攻擊時防禦提升Ｇ９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "def", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的防禦１階段。"
+      }),
+      tile(1008900314, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1008900315, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1008900316, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1008900317, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1008900318, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1008900319, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6150, value: 2, name: "熱沙風暴・深秋：威力+2" }),
+      tile(1008900320, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6150, value: 2, name: "熱沙風暴・深秋：威力+2" }),
+      tile(1008900321, -3, 5, 3, 36, { moveLevel: 2, kind: "power", moveId: 6150, value: 2, name: "熱沙風暴・深秋：威力+2" }),
+      tile(1008900322, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 19160, kind: "passive", name: "絕佳強化：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19160, do: [{ op: "restoreUse", moveId: 19160, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1008900323, -1, 5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "無傷上場時附帶回復", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1008900324, -3, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後賦予特殊增強Ｇ２",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 2, cat: "spec", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
+      }),
+      tile(1008900325, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手攻擊降幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }] },
+        encoded: true, desc: "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1008900326, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1008900327, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1008900328, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1008900329, 3, 1, 5, 60, { moveLevel: 1, kind: "accuracy", moveId: 848, value: 10, name: "熱沙風暴：命中率+10" }),
+      tile(1008900330, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 848, value: 2, name: "熱沙風暴：威力+2" }),
+      tile(1008900331, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 848, value: 2, name: "熱沙風暴：威力+2" }),
+      tile(1008900332, 3, 2, 5, 60, { moveLevel: 2, kind: "accuracy", moveId: 848, value: 10, name: "熱沙風暴：命中率+10" }),
+      tile(1008900333, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 10895, kind: "passive", name: "這是協調的公式：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10895, do: [{ op: "restoreUse", moveId: 10895, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1008900334, 1, 4, 8, 96, {
+        moveLevel: 2, moveId: 848, kind: "passive", name: "熱沙風暴：異常機率提升１",
+        effect: { moveId: 848, statusChanceMultiplier: 2, statusFamily: "abnormal", notes: "依官方效果資料 22010101，成功率變成 2 倍。" },
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1008900335, 3, 3, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "上場時特攻提升２",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1008900336, 2, 4, 10, 120, { moveLevel: 3, kind: "passive", name: "擊中要害無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "對手的攻擊不會擊中要害。" }),
+      tile(1008900337, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1008900338, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1008900339, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6150, value: 2, name: "熱沙風暴・深秋：威力+2" }),
+      tile(1008900340, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6150, value: 2, name: "熱沙風暴・深秋：威力+2" }),
+      tile(1008900341, -3, 0, 7, 84, {
+        moveLevel: 2, moveId: 6150, kind: "passive", name: "熱沙風暴・深秋：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6150, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008900342, -2, -1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "大地領域時計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "ground" } }] }, encoded: true,
+        desc: "當領域為大地領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1008900343, -1, -2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "大地領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為大地領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1008900344, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "大地領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "ground", sec: 30 }] }, encoded: true,
+        desc: "領域變成大地領域的瞬間在場上時，會延長大地領域的持續時間。"
+      }),
+      tile(1008900345, -2, -2, 10, 120, { moveLevel: 3, kind: "passive", name: "必中化", effect: { sureHit: true }, encoded: true, desc: "招式必定會命中。" }),
+      tile(1008900346, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 122100, value: 25, name: "平息旋風與雷擊之地面光線：威力+25" }),
+      tile(1008900347, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 122100, value: 25, name: "平息旋風與雷擊之地面光線：威力+25" })
     ],
     "luckyExclusive": [
       {

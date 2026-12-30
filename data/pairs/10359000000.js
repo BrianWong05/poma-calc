@@ -1,5 +1,6 @@
 /* 望羅（馴化師）＆騎拉帝納（起源形態） — 來源：brybry 遊戲資料表（trainerId 10359000000，初登場 v2.60.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10359000000",
     "releaseDate": "2025-09-15",
@@ -358,882 +359,141 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1035900000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035900001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1035900002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035900003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035900004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035900005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035900006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後計數加速３",
-        "effect": {
-          "triggers": [
+      tile(1035900000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035900001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1035900002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035900003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035900004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035900005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035900006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後計數加速３",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -3 }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。"
+      }),
+      tile(1035900007, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "暗影",
+        effect: {
+          extends: [{ field: "zone", key: "ghost", sec: 30 }],
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                }
-              ]
+              on: "afterAttackHit", if: { k: "zone", type: "ghost" },
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }, { op: "upNext", n: 1, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。"
-      },
-      {
-        "cell": 1035900007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "暗影",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "ghost",
-              "sec": 30
-            }
-          ],
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "zone",
-                "type": "ghost"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。當領域為妖怪領域且使出招式攻擊成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1035900008, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035900009, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035900010, 2, -2, 4, 48, { moveLevel: 1, kind: "power", moveId: 467, value: 5, name: "暗影潛襲：威力+5" }),
+      tile(1035900011, 1, -2, 4, 48, { moveLevel: 1, kind: "power", moveId: 467, value: 5, name: "暗影潛襲：威力+5" }),
+      tile(1035900012, 1, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1035900013, 2, -3, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1035900014, 3, -3, 4, 48, { moveLevel: 2, kind: "power", moveId: 467, value: 5, name: "暗影潛襲：威力+5" }),
+      tile(1035900015, 2, -4, 12, 144, {
+        moveLevel: 3, moveId: 467, kind: "passive", name: "暗影潛襲：攻擊時防禦６↓９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 467, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -6, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "領域變成妖怪領域的瞬間在場上時，會延長妖怪領域的持續時間。當領域為妖怪領域且使出招式攻擊成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1035900008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035900009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035900010,
-        "energy": 4,
-        "orbs": 48,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 467,
-        "value": 5,
-        "name": "暗影潛襲：威力+5"
-      },
-      {
-        "cell": 1035900011,
-        "energy": 4,
-        "orbs": 48,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 467,
-        "value": 5,
-        "name": "暗影潛襲：威力+5"
-      },
-      {
-        "cell": 1035900012,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦６階段。"
+      }),
+      tile(1035900016, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後拍組招式增強１０",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 10, cat: "sync", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高自己的下次拍組招式威力增強１０階段。"
+      }),
+      tile(1035900017, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035900018, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035900019, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035900020, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035900021, -2, 4, 4, 48, { moveLevel: 1, kind: "power", moveId: 247, value: 5, name: "暗影球：威力+5" }),
+      tile(1035900022, -1, 4, 4, 48, { moveLevel: 1, kind: "power", moveId: 247, value: 5, name: "暗影球：威力+5" }),
+      tile(1035900023, -3, 5, 4, 48, { moveLevel: 2, kind: "power", moveId: 247, value: 5, name: "暗影球：威力+5" }),
+      tile(1035900024, -2, 5, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1035900025, -1, 5, 8, 96, {
+        moveLevel: 2, moveId: 247, kind: "passive", name: "暗影球：效果絕佳時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: "superEffective", moveId: 247 }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1035900026, -3, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後特殊增強５",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 5, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高自己的下次特殊招式威力增強５階段。"
+      }),
+      tile(1035900027, -2, 6, 12, 144, {
+        moveLevel: 3, moveId: 247, kind: "passive", name: "暗影球：攻擊時特防６↓９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 247, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -6, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1035900013,
-        "energy": 4,
-        "orbs": 48,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1035900014,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 467,
-        "value": 5,
-        "name": "暗影潛襲：威力+5"
-      },
-      {
-        "cell": 1035900015,
-        "energy": 12,
-        "orbs": 144,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "moveId": 467,
-        "kind": "passive",
-        "name": "暗影潛襲：攻擊時防禦６↓９",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防６階段。"
+      }),
+      tile(1035900028, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035900029, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035900030, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1035900031, 3, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6147, value: 2, name: "毀壞世界之暗影潛襲：威力+2" }),
+      tile(1035900032, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6147, value: 2, name: "毀壞世界之暗影潛襲：威力+2" }),
+      tile(1035900033, 1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035900034, 3, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "妖怪領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為妖怪領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1035900035, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 13590, kind: "passive", name: "打倒他們吧！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 13590, do: [{ op: "restoreUse", moveId: 13590, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1035900036, 1, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "妖怪領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "ghost" } }] }, encoded: true,
+        desc: "當領域為妖怪領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1035900037, 3, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後物理增強３",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 3, cat: "phys", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高自己的下次物理招式威力增強３階段。"
+      }),
+      tile(1035900038, 2, 4, 8, 96, {
+        moveLevel: 3, moveId: 13590, kind: "passive", name: "打倒他們吧！：訓練家出招後賦予物理／特殊增強(１)Ｇ９",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "moveId": 467,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -6,
-                  "chance": 1
-                }
-              ]
+              on: "afterTrainer", moveId: 13590,
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦６階段。"
-      },
-      {
-        "cell": 1035900016,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後拍組招式增強１０",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 10,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高自己的下次拍組招式威力增強１０階段。"
-      },
-      {
-        "cell": 1035900017,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035900018,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035900019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035900020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035900021,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 247,
-        "value": 5,
-        "name": "暗影球：威力+5"
-      },
-      {
-        "cell": 1035900022,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 247,
-        "value": 5,
-        "name": "暗影球：威力+5"
-      },
-      {
-        "cell": 1035900023,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 247,
-        "value": 5,
-        "name": "暗影球：威力+5"
-      },
-      {
-        "cell": 1035900024,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1035900025,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 247,
-        "kind": "passive",
-        "name": "暗影球：效果絕佳時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "superEffective",
-              "moveId": 247
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1035900026,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後特殊增強５",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 5,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高自己的下次特殊招式威力增強５階段。"
-      },
-      {
-        "cell": 1035900027,
-        "energy": 12,
-        "orbs": 144,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 247,
-        "kind": "passive",
-        "name": "暗影球：攻擊時特防６↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 247,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -6,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防６階段。"
-      },
-      {
-        "cell": 1035900028,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035900029,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035900030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1035900031,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6147,
-        "value": 2,
-        "name": "毀壞世界之暗影潛襲：威力+2"
-      },
-      {
-        "cell": 1035900032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6147,
-        "value": 2,
-        "name": "毀壞世界之暗影潛襲：威力+2"
-      },
-      {
-        "cell": 1035900033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035900034,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "妖怪領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為妖怪領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1035900035,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 13590,
-        "kind": "passive",
-        "name": "打倒他們吧！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13590,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13590,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035900036,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "妖怪領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "ghost"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為妖怪領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1035900037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後物理增強３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高自己的下次物理招式威力增強３階段。"
-      },
-      {
-        "cell": 1035900038,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 13590,
-        "kind": "passive",
-        "name": "打倒他們吧！：訓練家出招後賦予物理／特殊增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13590,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1035900039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1035900040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035900041,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6147,
-        "value": 2,
-        "name": "毀壞世界之暗影潛襲：威力+2"
-      },
-      {
-        "cell": 1035900042,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035900043,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6147,
-        "value": 2,
-        "name": "毀壞世界之暗影潛襲：威力+2"
-      },
-      {
-        "cell": 1035900044,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "地面屬性防守",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到地面屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1035900045,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1035900046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次危機時ＨＰ完全回復",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 100
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，為自己最大ＨＰ的１００％。"
-      },
-      {
-        "cell": 1035900047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1035900048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 117100,
-        "value": 25,
-        "name": "夢想著要創造更棒的世界之暗影潛襲：威力+25"
-      },
-      {
-        "cell": 1035900049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 117100,
-        "value": 25,
-        "name": "夢想著要創造更棒的世界之暗影潛襲：威力+25"
-      }
+        encoded: true,
+        desc: "在訓練家使出招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1035900039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1035900040, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035900041, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6147, value: 2, name: "毀壞世界之暗影潛襲：威力+2" }),
+      tile(1035900042, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035900043, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6147, value: 2, name: "毀壞世界之暗影潛襲：威力+2" }),
+      tile(1035900044, -2, -1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "地面屬性防守", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "可減輕受到地面屬性招式攻擊時的傷害。"
+      }),
+      tile(1035900045, -1, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1035900046, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次危機時ＨＰ完全回復",
+        effect: { triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 100 }] }] }, encoded: true,
+        desc: "首次陷入危機時，會回復自己的ＨＰ，為自己最大ＨＰ的１００％。"
+      }),
+      tile(1035900047, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1035900048, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 117100, value: 25, name: "夢想著要創造更棒的世界之暗影潛襲：威力+25" }),
+      tile(1035900049, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 117100, value: 25, name: "夢想著要創造更棒的世界之暗影潛襲：威力+25" })
     ],
     "luckyExclusive": [
       {

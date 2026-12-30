@@ -1,5 +1,6 @@
 /* 彩豆（制服）＆怪力 — 來源：brybry 2.75 遊戲資料表（trainerId 10250800000）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10250800000",
     "releaseDate": "2026-11-12",
@@ -368,870 +369,186 @@
       "notes": "PassiveSkillChild：16017302 鬥陣時拍組招式↑Ｇ2（等級 2 → 我方全體拍組招式威力 +20%）、17091609 訓練家出招後賦予物理增強(２)9。「在訓練家使出招式時」依英文官方文本（when its Trainer uses a move）解讀為自己的訓練家招式；若其實是任何訓練家出招都觸發，需另加 allyTrainer。"
     },
     "grid": [
-      {
-        "cell": 1025080000,
-        "x": -1, "y": 1, "z": 0,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1025080001,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1025080002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1025080003,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1025080004,
-        "x": 1, "y": 0, "z": -1,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1025080005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1025080006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "cureFirst": "abnormal",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1025080000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1025080001, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1025080002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1025080003, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1025080004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1025080005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1025080006, 0, -2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive",
+        effect: { id: null, cureFirst: "abnormal", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1025080007, 0, -4, 9, 108, {
+        name: "擊中要害時下次不消耗計量槽9", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 17043909,
+          triggers: [
+            { on: "afterAttackHit", if: "crit", do: [{ op: "freeNext", who: "self" }] },
+            { on: "afterSync", if: "crit", do: [{ op: "freeNext", who: "self" }] },
+            { on: "afterMax", if: "crit", do: [{ op: "freeNext", who: "self" }] }
+          ]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1025080007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "擊中要害時下次不消耗計量槽9",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17043909,
-          "triggers": [
+        encoded: true, desc: "擊中對手要害時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1025080008, 1, -4, 10, 120, {
+        name: "伽勒爾的熱情：首次訓練家招式後變成拳頭領域", moveLevel: 5, kind: "passive", moveId: 8221,
+        effect: {
+          id: 19073401,
+          triggers: [{ on: "afterTrainer", moveId: 8221, first: true, do: [{ op: "zone", type: "fighting" }] }]
+        },
+        encoded: true,
+        desc: "在訓練家首次使出招式時，會將領域變成拳頭領域。（拳頭領域會提高格鬥屬性的攻擊的威力。）"
+      }),
+      tile(1025080009, 0, 2, 5, 60, {
+        name: "防禦下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: null, statImmune: ["def"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "防禦不會降低。"
+      }),
+      tile(1025080010, 0, 4, 10, 120, { name: "超極巨會心一擊：威力+200", moveLevel: 4, kind: "power", moveId: 7056, value: 200 }),
+      tile(1025080011, -1, 4, 10, 120, {
+        name: "拍組極巨化招式後伽勒爾的熱情次數回復1", moveLevel: 5, kind: "passive",
+        effect: {
+          id: null, triggers: [{ on: "afterMax", do: [{ op: "restoreUse", moveId: 8221, n: 1 }] }],
+          notes: "使出拍組極巨化招式後，伽勒爾的熱情的使用次數回復 1（可以用第 3 次）。"
+        },
+        encoded: true, desc: "使出拍組極巨化招式後，會幫自己的「伽勒爾的熱情」的使用次數回復１次。"
+      }),
+      tile(1025080012, 2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1025080013, 3, -2, 5, 60, {
+        name: "混亂無效", kind: "passive", effect: { id: null, immune: ["confusion"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入混亂狀態。"
+      }),
+      tile(1025080014, 2, -2, 3, 36, { name: "爆裂拳：威力+4", kind: "power", moveId: 223, value: 4 }),
+      tile(1025080015, 1, -2, 3, 36, { name: "爆裂拳：威力+4", kind: "power", moveId: 223, value: 4 }),
+      tile(1025080016, 3, -3, 4, 48, { name: "速度+10", moveLevel: 2, kind: "stat", stat: "spe", value: 10 }),
+      tile(1025080017, 2, -3, 7, 84, {
+        name: "對手混亂時威力提升3", moveLevel: 2, kind: "passive",
+        effect: { id: 13011803, power: [{ scope: "move", value: 0.3, cond: "targetConfused" }] }, encoded: true,
+        desc: "當對手陷入混亂狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1025080018, 1, -3, 3, 36, { name: "爆裂拳：威力+4", moveLevel: 2, kind: "power", moveId: 223, value: 4 }),
+      tile(1025080019, 3, -4, 9, 108, {
+        name: "拍組招式瞄準要害１", moveLevel: 3, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1025080020, 2, -4, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601,
+          power: [{ scope: "sync", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], stat: "atk", value: 0 }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1025080021, -2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1025080022, -3, 2, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: null, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1025080023, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1025080024, -1, 2, 3, 36, { name: "剛強破壞之十字劈：威力+4", kind: "power", moveId: 6244, value: 4 }),
+      tile(1025080025, -3, 3, 3, 36, { name: "剛強破壞之十字劈：威力+4", moveLevel: 2, kind: "power", moveId: 6244, value: 4 }),
+      tile(1025080026, -2, 3, 7, 84, {
+        name: "伽勒爾的熱情：招式後招式計量槽增加4", moveLevel: 2, kind: "passive", moveId: 8221,
+        effect: {
+          id: null, triggers: [{ on: "afterTrainer", moveId: 8221, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率計量槽 +1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1025080027, -1, 3, 7, 84, {
+        name: "鬥陣時ＨＰ回復1", moveLevel: 2, kind: "passive", effect: null, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1025080028, -3, 4, 10, 120, {
+        name: "自身引發鬥陣時賦予物理增強(１)Ｇ9", moveLevel: 3, kind: "passive",
+        effect: { id: 17099709, triggers: [{ on: "selfSetCircle", do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }] }] },
+        encoded: true,
+        desc: "當自己將我方場地變成任一鬥陣時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1025080029, -2, 4, 10, 120, {
+        name: "拍組極巨化招式後計數加速1", moveLevel: 3, kind: "passive",
+        effect: { id: 15011701, triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1025080030, 1, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1025080031, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1025080032, 3, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1025080033, 1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1025080034, 2, 2, 3, 36, { name: "剛強破壞之十字劈：威力+4", kind: "power", moveId: 6244, value: 4 }),
+      tile(1025080035, 3, 2, 3, 36, { name: "剛強破壞之十字劈：威力+4", kind: "power", moveId: 6244, value: 4 }),
+      tile(1025080036, 1, 3, 7, 84, {
+        name: "鬥陣時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: { id: null, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（巴哈姆特、seppin 實測公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1025080037, 2, 3, 7, 84, {
+        name: "剛強破壞之十字劈：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6244,
+        effect: {
+          id: null,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6244, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1025080038, 3, 3, 7, 84, {
+        name: "對手混亂時拍組招式↑5", moveLevel: 2, kind: "passive",
+        effect: { id: 16011105, power: [{ scope: "sync", value: 0.5, cond: "targetConfused" }] }, encoded: true,
+        desc: "當對手陷入混亂狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1025080039, 1, 4, 10, 120, {
+        name: "依攻擊升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013401, power: [{ scope: "move", perStage: 0.05, stat: "atk", cap: 0.3, value: 0 }],
+          notes: "每提高 1 階攻擊，招式威力 +5%，最多 +30%（攻擊 +6 時滿額）。"
+        },
+        encoded: true, desc: "自己的攻擊提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1025080040, 2, 4, 10, 120, { name: "必中化", moveLevel: 3, kind: "passive", effect: { sureHit: true }, encoded: true, desc: "招式必定會命中。" }),
+      tile(1025080041, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1025080042, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1025080043, -3, -1, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: null, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1025080044, -1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1025080045, -2, -2, 3, 36, { name: "爆裂拳：威力+4", kind: "power", moveId: 223, value: 4 }),
+      tile(1025080046, -3, -2, 3, 36, { name: "爆裂拳：威力+4", kind: "power", moveId: 223, value: 4 }),
+      tile(1025080047, -1, -3, 8, 96, {
+        name: "攻擊混亂中的對手時攻擊↓9", moveLevel: 2, kind: "passive",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "afterMax",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: "targetConfused",
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "擊中對手要害時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1025080008,
-        "x": 1, "y": 3, "z": -4,
-        "name": "伽勒爾的熱情：首次訓練家招式後變成拳頭領域",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 8221,
-        "effect": {
-          "id": 19073401,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8221,
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "fighting"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊１階段。"
+      }),
+      tile(1025080048, -2, -3, 7, 84, {
+        name: "爆裂拳：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 223,
+        effect: {
+          id: null,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 223, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會將領域變成拳頭領域。（拳頭領域會提高格鬥屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1025080009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "防禦下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "statImmune": [
-            "def"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1025080010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "超極巨會心一擊：威力+200",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "power",
-        "moveId": 7056,
-        "value": 200
-      },
-      {
-        "cell": 1025080011,
-        "x": -1, "y": -3, "z": 4,
-        "name": "拍組極巨化招式後伽勒爾的熱情次數回復1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 8221,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "使出拍組極巨化招式後，伽勒爾的熱情的使用次數回復 1（可以用第 3 次）。"
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會幫自己的「伽勒爾的熱情」的使用次數回復１次。"
-      },
-      {
-        "cell": 1025080012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1025080013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "混亂無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "immune": [
-            "confusion"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入混亂狀態。"
-      },
-      {
-        "cell": 1025080014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "爆裂拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 223,
-        "value": 4
-      },
-      {
-        "cell": 1025080015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "爆裂拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 223,
-        "value": 4
-      },
-      {
-        "cell": 1025080016,
-        "x": 3, "y": 0, "z": -3,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1025080017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "對手混亂時威力提升3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13011803,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "targetConfused"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1025080018,
-        "x": 1, "y": 2, "z": -3,
-        "name": "爆裂拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 223,
-        "value": 4
-      },
-      {
-        "cell": 1025080019,
-        "x": 3, "y": 1, "z": -4,
-        "name": "拍組招式瞄準要害１",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1025080020,
-        "x": 2, "y": 2, "z": -4,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "stat": "atk",
-              "value": 0
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1025080021,
-        "x": -2, "y": 1, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1025080022,
-        "x": -3, "y": 1, "z": 2,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1025080023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1025080024,
-        "x": -1, "y": -1, "z": 2,
-        "name": "剛強破壞之十字劈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6244,
-        "value": 4
-      },
-      {
-        "cell": 1025080025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "剛強破壞之十字劈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6244,
-        "value": 4
-      },
-      {
-        "cell": 1025080026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "伽勒爾的熱情：招式後招式計量槽增加4",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 8221,
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8221,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1025080027,
-        "x": -1, "y": -2, "z": 3,
-        "name": "鬥陣時ＨＰ回復1",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1025080028,
-        "x": -3, "y": -1, "z": 4,
-        "name": "自身引發鬥陣時賦予物理增強(１)Ｇ9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17099709,
-          "triggers": [
-            {
-              "on": "selfSetCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己將我方場地變成任一鬥陣時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1025080029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "拍組極巨化招式後計數加速1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15011701,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1025080030,
-        "x": 1, "y": -2, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1025080031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1025080032,
-        "x": 3, "y": -4, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1025080033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1025080034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "剛強破壞之十字劈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6244,
-        "value": 4
-      },
-      {
-        "cell": 1025080035,
-        "x": 3, "y": -5, "z": 2,
-        "name": "剛強破壞之十字劈：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6244,
-        "value": 4
-      },
-      {
-        "cell": 1025080036,
-        "x": 1, "y": -4, "z": 3,
-        "name": "鬥陣時招式計量槽加速2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ],
-          "notes": "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（巴哈姆特、seppin 實測公式）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1025080037,
-        "x": 2, "y": -5, "z": 3,
-        "name": "剛強破壞之十字劈：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6244,
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6244,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1025080038,
-        "x": 3, "y": -6, "z": 3,
-        "name": "對手混亂時拍組招式↑5",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16011105,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": "targetConfused"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1025080039,
-        "x": 1, "y": -5, "z": 4,
-        "name": "依攻擊升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013401,
-          "power": [
-            {
-              "scope": "move",
-              "perStage": 0.05,
-              "stat": "atk",
-              "cap": 0.3,
-              "value": 0
-            }
-          ],
-          "notes": "每提高 1 階攻擊，招式威力 +5%，最多 +30%（攻擊 +6 時滿額）。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1025080040,
-        "x": 2, "y": -6, "z": 4,
-        "name": "必中化",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1025080041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1025080042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1025080043,
-        "x": -3, "y": 4, "z": -1,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1025080044,
-        "x": -1, "y": 3, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1025080045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "爆裂拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 223,
-        "value": 4
-      },
-      {
-        "cell": 1025080046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "爆裂拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 223,
-        "value": 4
-      },
-      {
-        "cell": 1025080047,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "name": "攻擊混亂中的對手時攻擊↓9",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": "targetConfused",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1025080048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "爆裂拳：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 223,
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 223,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1025080049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1025080050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "拳頭領域時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19056503,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "fighting",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成拳頭領域的瞬間在場上時，會延長拳頭領域的持續時間。"
-      },
-      {
-        "cell": 1025080051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "首次危機時ＨＰ回復4",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1025080052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "擊碎牆壁之格鬥衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 130000,
-        "value": 25
-      },
-      {
-        "cell": 1025080053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "擊碎牆壁之格鬥衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 130000,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1025080049, -3, -3, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1025080050, -1, -4, 10, 120, {
+        name: "拳頭領域時間延長3", moveLevel: 3, kind: "passive",
+        effect: { id: 19056503, extends: [{ field: "zone", key: "fighting", sec: 30 }] }, encoded: true,
+        desc: "領域變成拳頭領域的瞬間在場上時，會延長拳頭領域的持續時間。"
+      }),
+      tile(1025080051, -2, -4, 10, 120, {
+        name: "首次危機時ＨＰ回復4", moveLevel: 3, kind: "passive",
+        effect: { triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1025080052, 0, -3, 5, 60, { name: "擊碎牆壁之格鬥衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 130000, value: 25 }),
+      tile(1025080053, 0, 3, 5, 60, { name: "擊碎牆壁之格鬥衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 130000, value: 25 })
     ],
     "luckyExclusive": [
       {

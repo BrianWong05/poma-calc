@@ -1,5 +1,6 @@
 /* 明耀＆狙射樹梟 — 來源：brybry 2.75 遊戲資料表（trainerId 10290000000）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10290000000",
     "releaseDate": "2023-10-01",
@@ -316,842 +317,181 @@
       "notes": "子技能：寶可夢首次出招後變成拳頭領域（已編碼；名稱寫「出招後」，所以在第一招的傷害之後才變成拳頭領域）、首次危機時ＨＰ回復4（firstPinch 觸發，回復最大 HP 的 40%，和冠軍瑪俐「尖釘的好勝」的回復量相同）、無傷上場時挺住。引擎的 first 是「每個招式各自第一次」，所以另外用 teamOnce 讓拳頭領域整場只設一次。"
     },
     "grid": [
-      {
-        "cell": 1029000000,
-        "x": -1, "y": 1, "z": 0,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029000001,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029000002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029000003,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029000004,
-        "x": 1, "y": 0, "z": -1,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029000005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029000006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "cureFirst": "abnormal",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1029000000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029000001, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029000002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029000003, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029000004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029000005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029000006, 0, -2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive",
+        effect: { id: null, cureFirst: "abnormal", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1029000007, 0, -4, 10, 120, {
+        name: "三連箭：妨害機率提升１", moveLevel: 4, kind: "passive", moveId: 843,
+        effect: {
+          id: 22010201, name: "妨害機率提升１", statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。只提高三連箭本身的追加效果：三連箭的畏縮 30% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1029000007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "三連箭：妨害機率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 843,
-        "effect": {
-          "id": 22010201,
-          "name": "妨害機率提升１",
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。只提高三連箭本身的追加效果：三連箭的畏縮 30% → 60%。依「有機率的追加效果」設定。"
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1029000008, 1, -4, 10, 120, {
+        name: "攻擊時速度下降２階段9", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18102909, name: "攻擊時速度下降２階段9",
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -2 }] }],
+          notes: "等級 9 的「攻擊時…」機率為 100%（說明文也沒有寫機率）。對手速度不影響傷害。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1029000008,
-        "x": 1, "y": 3, "z": -4,
-        "name": "攻擊時速度下降２階段9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18102909,
-          "name": "攻擊時速度下降２階段9",
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的「攻擊時…」機率為 100%（說明文也沒有寫機率）。對手速度不影響傷害。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度２階段。"
+      }),
+      tile(1029000009, 0, 2, 7, 84, {
+        name: "首次拍組招式後場地招式計量槽加速", moveLevel: 2, kind: "passive",
+        effect: {
+          id: null, triggers: [{ on: "afterSync", first: true, do: [{ op: "gaugeAccelField" }] }],
+          notes: "首次拍組招式後我方場地變成招式計量槽加速狀態（×1.5，持續時間同場地效果）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度２階段。"
-      },
-      {
-        "cell": 1029000009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "首次拍組招式後場地招式計量槽加速",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "首次拍組招式後我方場地變成招式計量槽加速狀態（×1.5，持續時間同場地效果）。"
+        encoded: true, desc: "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1029000010, 0, 4, 10, 120, {
+        name: "團結一心！：招式後閃避率提升Ｇ2", moveLevel: 4, kind: "passive", moveId: 12900,
+        effect: {
+          id: 18047302, name: "招式後閃避率提升Ｇ2",
+          triggers: [{ on: "afterTrainer", moveId: 12900, do: [{ op: "stat", who: "allies", stat: "eva", n: 2 }] }]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1029000010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "團結一心！：招式後閃避率提升Ｇ2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 12900,
-        "effect": {
-          "id": 18047302,
-          "name": "招式後閃避率提升Ｇ2",
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12900,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "eva",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的閃避率２階段。"
+      }),
+      tile(1029000011, -1, 4, 10, 120, {
+        name: "訓練家出招後賦予物理增強(１)9", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17045609, name: "訓練家出招後賦予物理增強(１)9",
+          triggers: [{ on: "afterTrainer", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的閃避率２階段。"
-      },
-      {
-        "cell": 1029000011,
-        "x": -1, "y": -3, "z": 4,
-        "name": "訓練家出招後賦予物理增強(１)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17045609,
-          "name": "訓練家出招後賦予物理增強(１)9",
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1029000012, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029000013, 3, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029000014, 2, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029000015, 1, -2, 3, 36, { name: "三連箭：威力+3", kind: "power", moveId: 843, value: 3 }),
+      tile(1029000016, 3, -3, 3, 36, { name: "三連箭：威力+3", moveLevel: 2, kind: "power", moveId: 843, value: 3 }),
+      tile(1029000017, 2, -3, 3, 36, { name: "三連箭：威力+3", moveLevel: 2, kind: "power", moveId: 843, value: 3 }),
+      tile(1029000018, 1, -3, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: null, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1029000019, 3, -4, 10, 120, {
+        name: "三連箭：招式後招式計量槽增加9", moveLevel: 3, kind: "passive", moveId: 843,
+        effect: { id: 12020109, name: "招式後招式計量槽增加9", triggers: [{ on: "afterAttackHit", moveId: 843, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1029000020, 2, -4, 10, 120, {
+        name: "首次上場時計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010101, name: "首次上場時計數加速１", triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1029000021, -2, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029000022, -3, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029000023, -2, 2, 3, 36, { name: "三連箭：威力+3", kind: "power", moveId: 843, value: 3 }),
+      tile(1029000024, -1, 2, 3, 36, { name: "三連箭：威力+3", kind: "power", moveId: 843, value: 3 }),
+      tile(1029000025, -3, 3, 4, 48, { name: "速度+10", moveLevel: 2, kind: "stat", stat: "spe", value: 10 }),
+      tile(1029000026, -2, 3, 7, 84, {
+        name: "拳頭領域時ＨＰ回復1", moveLevel: 2, kind: "passive", effect: null, encoded: false,
+        notes: "拳頭領域時每次行動後回復ＨＰ：沒有公布回復量，未編碼。", desc: "當領域為拳頭領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1029000027, -1, 3, 9, 108, {
+        name: "拳頭領域時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: { id: null, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "fighting" } }], notes: "拳頭領域時計量槽累積 ×[1＋2×25%÷拍組數]。" },
+        encoded: true, desc: "當領域為拳頭領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1029000028, -3, 4, 7, 84, {
+        name: "招式計量槽填充：招式後ＨＰ回復9", moveLevel: 3, kind: "passive", moveId: 19100,
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "healMaxHp", percent: 20 }] }] },
+        encoded: true, desc: "招式成功時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
+      }),
+      tile(1029000029, -2, 4, 10, 120, {
+        name: "團結一心！：招式後攻擊提升2", moveLevel: 3, kind: "passive", moveId: 12900,
+        effect: {
+          id: 18045302, name: "招式後攻擊提升2",
+          triggers: [{ on: "afterTrainer", moveId: 12900, do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }]
         },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1029000012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029000013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029000014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029000015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "三連箭：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 843,
-        "value": 3
-      },
-      {
-        "cell": 1029000016,
-        "x": 3, "y": 0, "z": -3,
-        "name": "三連箭：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 843,
-        "value": 3
-      },
-      {
-        "cell": 1029000017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "三連箭：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 843,
-        "value": 3
-      },
-      {
-        "cell": 1029000018,
-        "x": 1, "y": 2, "z": -3,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，會提高自己的攻擊２階段。"
+      }),
+      tile(1029000030, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029000031, 2, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029000032, 3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029000033, 1, 2, 3, 36, { name: "三連箭・五月雨：威力+3", kind: "power", moveId: 6032, value: 3 }),
+      tile(1029000034, 2, 2, 3, 36, { name: "三連箭・五月雨：威力+3", kind: "power", moveId: 6032, value: 3 }),
+      tile(1029000035, 3, 2, 3, 36, { name: "三連箭・五月雨：威力+3", kind: "power", moveId: 6032, value: 3 }),
+      tile(1029000036, 1, 3, 7, 84, {
+        name: "招式計量槽填充：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 19100,
+        effect: {
+          id: null,
+          triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "restoreUse", moveId: 19100, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率回復招式計量槽填充的使用次數 1 次。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1029000019,
-        "x": 3, "y": 1, "z": -4,
-        "name": "三連箭：招式後招式計量槽增加9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 843,
-        "effect": {
-          "id": 12020109,
-          "name": "招式後招式計量槽增加9",
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 843,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029000037, 2, 3, 5, 60, {
+        name: "首次危機時下次效果絕佳威力提升", moveLevel: 2, kind: "passive",
+        effect: {
+          triggers: [{ on: "firstPinch", do: [{ op: "seNext", who: "self" }] }],
+          notes: "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1029000020,
-        "x": 2, "y": 2, "z": -4,
-        "name": "首次上場時計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "name": "首次上場時計數加速１",
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次陷入危機時， 會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1029000038, 3, 3, 7, 84, {
+        name: "下降機率提升１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 22010301, name: "下降機率提升１", statDropChanceMultiplier: 2,
+          notes: "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：三連箭的防禦−1 50% → 100%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1029000021,
-        "x": -2, "y": 1, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029000022,
-        "x": -3, "y": 1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029000023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "三連箭：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 843,
-        "value": 3
-      },
-      {
-        "cell": 1029000024,
-        "x": -1, "y": -1, "z": 2,
-        "name": "三連箭：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 843,
-        "value": 3
-      },
-      {
-        "cell": 1029000025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1029000026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "拳頭領域時ＨＰ回復1",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "notes": "拳頭領域時每次行動後回復ＨＰ：沒有公布回復量，未編碼。",
-        "desc": "當領域為拳頭領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1029000027,
-        "x": -1, "y": -2, "z": 3,
-        "name": "拳頭領域時招式計量槽加速2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "fighting"
-              }
-            }
-          ],
-          "notes": "拳頭領域時計量槽累積 ×[1＋2×25%÷拍組數]。"
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1029000039, 1, 4, 5, 60, { name: "時空流浪者之三連箭：威力+25", moveLevel: 3, kind: "power", moveId: 98000, value: 25 }),
+      tile(1029000040, 2, 4, 10, 120, {
+        name: "依對手防禦降幅威力↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013801, power: [{ scope: "move", perStage: 0.05, stat: "def", target: "enemy", cap: 0.3, value: 0 }],
+          notes: "對手防禦每降低１階段，招式（不含拍組招式）威力＋5%，最多＋30%。"
         },
-        "encoded": true,
-        "desc": "當領域為拳頭領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1029000028,
-        "x": -3, "y": -1, "z": 4,
-        "name": "招式計量槽填充：招式後ＨＰ回復9",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1029000041, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029000042, -2, -1, 5, 60, {
+        name: "麻痺無效", kind: "passive", effect: { id: null, immune: ["paralysis"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入麻痺狀態。"
+      }),
+      tile(1029000043, -3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029000044, -1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029000045, -2, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029000046, -3, -2, 3, 36, { name: "三連箭・五月雨：威力+3", kind: "power", moveId: 6032, value: 3 }),
+      tile(1029000047, -1, -3, 3, 36, { name: "三連箭・五月雨：威力+3", moveLevel: 2, kind: "power", moveId: 6032, value: 3 }),
+      tile(1029000048, -2, -3, 5, 60, {
+        name: "速度下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: null, statImmune: ["spe"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "速度不會降低。"
+      }),
+      tile(1029000049, -3, -3, 7, 84, {
+        name: "團結一心！：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 12900,
+        effect: {
+          id: null,
+          triggers: [{ on: "afterTrainer", moveId: 12900, do: [{ op: "restoreUse", moveId: 12900, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率回復團結一心！的使用次數 1 次。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1029000029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "團結一心！：招式後攻擊提升2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12900,
-        "effect": {
-          "id": 18045302,
-          "name": "招式後攻擊提升2",
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12900,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029000050, -1, -4, 5, 60, { name: "時空流浪者之三連箭：威力+25", moveLevel: 3, kind: "power", moveId: 98000, value: 25 }),
+      tile(1029000051, -2, -4, 10, 120, {
+        name: "攻擊提升時拍組招式威力提升5", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014805, name: "攻擊提升時拍組招式威力提升5",
+          power: [{ scope: "sync", value: 0.5, cond: { k: "selfStatUp", stat: "atk" } }]
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1029000030,
-        "x": 1, "y": -2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029000031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029000032,
-        "x": 3, "y": -4, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029000033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "三連箭・五月雨：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6032,
-        "value": 3
-      },
-      {
-        "cell": 1029000034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "三連箭・五月雨：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6032,
-        "value": 3
-      },
-      {
-        "cell": 1029000035,
-        "x": 3, "y": -5, "z": 2,
-        "name": "三連箭・五月雨：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6032,
-        "value": 3
-      },
-      {
-        "cell": 1029000036,
-        "x": 1, "y": -4, "z": 3,
-        "name": "招式計量槽填充：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19100,
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19100,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率回復招式計量槽填充的使用次數 1 次。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029000037,
-        "x": 2, "y": -5, "z": 3,
-        "name": "首次危機時下次效果絕佳威力提升",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時， 會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1029000038,
-        "x": 3, "y": -6, "z": 3,
-        "name": "下降機率提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 22010301,
-          "name": "下降機率提升１",
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：三連箭的防禦−1 50% → 100%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1029000039,
-        "x": 1, "y": -5, "z": 4,
-        "name": "時空流浪者之三連箭：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98000,
-        "value": 25
-      },
-      {
-        "cell": 1029000040,
-        "x": 2, "y": -6, "z": 4,
-        "name": "依對手防禦降幅威力↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013801,
-          "power": [
-            {
-              "scope": "move",
-              "perStage": 0.05,
-              "stat": "def",
-              "target": "enemy",
-              "cap": 0.3,
-              "value": 0
-            }
-          ],
-          "notes": "對手防禦每降低１階段，招式（不含拍組招式）威力＋5%，最多＋30%。"
-        },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1029000041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029000042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "麻痺無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "immune": [
-            "paralysis"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1029000043,
-        "x": -3, "y": 4, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029000044,
-        "x": -1, "y": 3, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029000045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029000046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "三連箭・五月雨：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6032,
-        "value": 3
-      },
-      {
-        "cell": 1029000047,
-        "x": -1, "y": 4, "z": -3,
-        "name": "三連箭・五月雨：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6032,
-        "value": 3
-      },
-      {
-        "cell": 1029000048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "速度下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "statImmune": [
-            "spe"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "速度不會降低。"
-      },
-      {
-        "cell": 1029000049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "團結一心！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12900,
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12900,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12900,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率回復團結一心！的使用次數 1 次。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029000050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "時空流浪者之三連箭：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98000,
-        "value": 25
-      },
-      {
-        "cell": 1029000051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "攻擊提升時拍組招式威力提升5",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014805,
-          "name": "攻擊提升時拍組招式威力提升5",
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1029000052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "時空流浪者之三連箭：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98000,
-        "value": 25
-      },
-      {
-        "cell": 1029000053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "時空流浪者之三連箭：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98000,
-        "value": 25
-      }
+        encoded: true, desc: "當自己的攻擊提高時，會提高拍組招式的威力。"
+      }),
+      tile(1029000052, 0, -3, 5, 60, { name: "時空流浪者之三連箭：威力+25", moveLevel: 3, kind: "power", moveId: 98000, value: 25 }),
+      tile(1029000053, 0, 3, 5, 60, { name: "時空流浪者之三連箭：威力+25", moveLevel: 3, kind: "power", moveId: 98000, value: 25 })
     ],
     "luckyExclusive": [
       {

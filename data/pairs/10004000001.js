@@ -1,5 +1,6 @@
 /* 鬥子＆龍捲雲（化身形態） — 來源：brybry 遊戲資料表（trainerId 10004000001，2026-12-14 取得，首次推出 2025-09-05）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10004000001",
     "releaseDate": "2025-09-05",
@@ -316,812 +317,148 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1000400100,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000400101,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000400102,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000400103,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000400104,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000400105,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000400106,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000400107,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000400108,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "name": "枯葉風暴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 846,
-        "value": 2
-      },
-      {
-        "cell": 1000400109,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "name": "枯葉風暴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 846,
-        "value": 2
-      },
-      {
-        "cell": 1000400110,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1000400111,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "name": "枯葉風暴：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 846,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 846,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
+      tile(1000400100, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000400101, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000400102, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000400103, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000400104, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000400105, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000400106, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000400107, 3, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000400108, 2, -2, 3, 36, { name: "枯葉風暴：威力+2", kind: "power", moveId: 846, value: 2 }),
+      tile(1000400109, 1, -2, 3, 36, { name: "枯葉風暴：威力+2", kind: "power", moveId: 846, value: 2 }),
+      tile(1000400110, 1, -3, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1000400111, 2, -3, 7, 84, {
+        name: "枯葉風暴：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 846,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 846, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000400112,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "name": "枯葉風暴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 846,
-        "value": 2
-      },
-      {
-        "cell": 1000400113,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "name": "攻擊時速度提升Ｇ9",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18093809,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000400112, 3, -3, 3, 36, { name: "枯葉風暴：威力+2", moveLevel: 2, kind: "power", moveId: 846, value: 2 }),
+      tile(1000400113, 2, -4, 9, 108, {
+        name: "攻擊時速度提升Ｇ9", moveLevel: 3, kind: "passive",
+        effect: { id: 18093809, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1000400114, 3, -4, 10, 120, {
+        name: "依特攻升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13014901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1000400114,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "name": "依特攻升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13014901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1000400115, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000400116, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000400117, -1, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000400118, -3, 4, 5, 60, { name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1000400119, -2, 4, 3, 36, { name: "枯葉風暴・嚴冬：威力+2", kind: "power", moveId: 6148, value: 2 }),
+      tile(1000400120, -1, 4, 3, 36, { name: "枯葉風暴・嚴冬：威力+2", kind: "power", moveId: 6148, value: 2 }),
+      tile(1000400121, -3, 5, 3, 36, { name: "枯葉風暴・嚴冬：威力+2", moveLevel: 2, kind: "power", moveId: 6148, value: 2 }),
+      tile(1000400122, -2, 5, 8, 96, {
+        name: "藍天領域時攻擊招式威力↓2", moveLevel: 2, kind: "passive",
+        effect: { id: 13021102, notes: "當領域為藍天領域時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當領域為藍天領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1000400123, -1, 5, 8, 96, {
+        name: "藍天領域時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12011002, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "flying" } }],
+          notes: "藍天領域時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
         },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000400115,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000400116,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000400117,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000400118,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ]
+        encoded: true, desc: "當領域為藍天領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1000400124, -3, 6, 10, 120, {
+        name: "藍天領域時間延長3", moveLevel: 3, kind: "passive",
+        effect: { id: 19027003, extends: [{ field: "zone", key: "flying", sec: 30 }] }, encoded: true,
+        desc: "領域變成藍天領域的瞬間在場上時，會延長藍天領域的持續時間。"
+      }),
+      tile(1000400125, -2, 6, 10, 120, {
+        name: "必中化", moveLevel: 3, kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1000400126, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000400127, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000400128, 1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000400129, 3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000400130, 2, 2, 3, 36, { name: "枯葉風暴・嚴冬：威力+2", kind: "power", moveId: 6148, value: 2 }),
+      tile(1000400131, 1, 3, 7, 84, {
+        name: "枯葉風暴・嚴冬：招式後招式計量槽增加3", kind: "passive", moveId: 6148,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6148, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1000400119,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "name": "枯葉風暴・嚴冬：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6148,
-        "value": 2
-      },
-      {
-        "cell": 1000400120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "name": "枯葉風暴・嚴冬：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6148,
-        "value": 2
-      },
-      {
-        "cell": 1000400121,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "name": "枯葉風暴・嚴冬：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6148,
-        "value": 2
-      },
-      {
-        "cell": 1000400122,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "name": "藍天領域時攻擊招式威力↓2",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13021102,
-          "notes": "當領域為藍天領域時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000400132, 3, 2, 3, 36, { name: "枯葉風暴・嚴冬：威力+2", moveLevel: 2, kind: "power", moveId: 6148, value: 2 }),
+      tile(1000400133, 2, 3, 7, 84, {
+        name: "絕佳強化：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 19160,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19160, do: [{ op: "restoreUse", moveId: 19160, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "當領域為藍天領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1000400123,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "name": "藍天領域時招式計量槽加速2",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011002,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "flying"
-              }
-            }
-          ],
-          "notes": "藍天領域時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1000400134, 1, 4, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1000400135, 3, 3, 10, 120, {
+        name: "首次拍組招式後賦予特殊增強Ｇ2", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17069102,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", who: "allies", cat: "spec", n: 2 }] }]
         },
-        "encoded": true,
-        "desc": "當領域為藍天領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1000400124,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "name": "藍天領域時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19027003,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "flying",
-              "sec": 30
-            }
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
+      }),
+      tile(1000400136, 2, 4, 10, 120, {
+        name: "依對手速度降幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011301,
+          power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "領域變成藍天領域的瞬間在場上時，會延長藍天領域的持續時間。"
-      },
-      {
-        "cell": 1000400125,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "name": "必中化",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
+        encoded: true, desc: "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1000400137, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000400138, -3, 1, 5, 60, { name: "枯葉風暴：命中率+10", moveId: 846, kind: "accuracy", value: 10 }),
+      tile(1000400139, -2, 0, 3, 36, { name: "枯葉風暴：威力+2", kind: "power", moveId: 846, value: 2 }),
+      tile(1000400140, -1, -1, 3, 36, { name: "枯葉風暴：威力+2", kind: "power", moveId: 846, value: 2 }),
+      tile(1000400141, -3, 0, 5, 60, { name: "枯葉風暴：命中率+10", moveLevel: 2, moveId: 846, kind: "accuracy", value: 10 }),
+      tile(1000400142, -2, -1, 8, 96, {
+        name: "枯葉風暴：下降機率提升１", moveLevel: 2, kind: "passive", moveId: 846,
+        effect: {
+          id: 22010301, statDropChanceMultiplier: 2,
+          notes: "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高枯葉風暴本身的追加效果：枯葉風暴的速度−1 30% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1000400126,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000400127,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000400128,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000400129,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000400130,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "name": "枯葉風暴・嚴冬：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6148,
-        "value": 2
-      },
-      {
-        "cell": 1000400131,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "name": "枯葉風暴・嚴冬：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 6148,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6148,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1000400143, -1, -2, 7, 84, {
+        name: "把你吹飛！：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 10048,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10048, do: [{ op: "restoreUse", moveId: 10048, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000400132,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "name": "枯葉風暴・嚴冬：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6148,
-        "value": 2
-      },
-      {
-        "cell": 1000400133,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "name": "絕佳強化：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19160,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19160,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19160,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000400134,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1000400135,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "name": "首次拍組招式後賦予特殊增強Ｇ2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17069102,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1000400136,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "name": "依對手速度降幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011301,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000400137,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000400138,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "name": "枯葉風暴：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveId": 846,
-        "kind": "accuracy",
-        "value": 10
-      },
-      {
-        "cell": 1000400139,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "name": "枯葉風暴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 846,
-        "value": 2
-      },
-      {
-        "cell": 1000400140,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "name": "枯葉風暴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 846,
-        "value": 2
-      },
-      {
-        "cell": 1000400141,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "name": "枯葉風暴：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "moveId": 846,
-        "kind": "accuracy",
-        "value": 10
-      },
-      {
-        "cell": 1000400142,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "name": "枯葉風暴：下降機率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 846,
-        "effect": {
-          "id": 22010301,
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高枯葉風暴本身的追加效果：枯葉風暴的速度−1 30% → 60%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1000400143,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "name": "把你吹飛！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10048,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10048,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10048,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000400144,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "name": "上場時特攻提升２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1000400145,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "name": "異常無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17011701,
-          "immune": [
-            "paralysis",
-            "poison",
-            "toxic",
-            "burn",
-            "sleep",
-            "freeze"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入異常狀態。"
-      },
-      {
-        "cell": 1000400146,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "name": "不亞於雷鳴的暴風之 飛行光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 121900,
-        "value": 25
-      },
-      {
-        "cell": 1000400147,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "name": "不亞於雷鳴的暴風之 飛行光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 121900,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1000400144, -3, -1, 9, 108, {
+        name: "上場時特攻提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1000400145, -2, -2, 10, 120, {
+        name: "異常無效", moveLevel: 3, kind: "passive",
+        effect: { id: 17011701, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入異常狀態。"
+      }),
+      tile(1000400146, 0, 3, 5, 60, { name: "不亞於雷鳴的暴風之 飛行光線：威力+25", moveLevel: 3, kind: "power", moveId: 121900, value: 25 }),
+      tile(1000400147, 0, -3, 5, 60, { name: "不亞於雷鳴的暴風之 飛行光線：威力+25", moveLevel: 3, kind: "power", moveId: 121900, value: 25 })
     ],
     "luckyExclusive": [
       {

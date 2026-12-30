@@ -78,7 +78,7 @@ node scripts/build-pairs.cjs
 
 它照 `order.json` 的順序把所有拍組檔接成 `data/pairs-all.js`，三個頁面都只載入這一個檔。之後改了任何一個拍組檔也要重跑一次；忘了的話 `node --test` 會失敗。
 
-要在傷害計算器和隊伍編輯器顯示頭像時，將基礎星數版 PNG 放進 `data/pokemon/`，並在 [pair-picker.js](../../pair-picker.js) 的 `pairIcons` 填入 ID 和不含副檔名的檔名。
+要在傷害計算器和隊伍編輯器顯示頭像時，將基礎星數版 PNG 存成 `data/pokemon/<trainerId>.png`。
 
 ## 4. 驗收
 

@@ -1,5 +1,6 @@
 /* 莉佳（2025春季）＆蘭螳花 — 來源：brybry 遊戲資料表（trainerId 10008410000，2026-12-14 取得，首次推出 2025-02-02）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10008410000",
     "releaseDate": "2025-02-02",
@@ -418,850 +419,177 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1000841000,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000841001,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000841002,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000841003,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000841004,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000841005,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000841006,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000841007,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000841008,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000841009,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000841010,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉風暴：威力+3",
-        "kind": "power",
-        "moveId": 437,
-        "value": 3
-      },
-      {
-        "cell": 1000841011,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "飛葉風暴：威力+3",
-        "kind": "power",
-        "moveId": 437,
-        "value": 3
-      },
-      {
-        "cell": 1000841012,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉風暴：威力+3",
-        "kind": "power",
-        "moveId": 437,
-        "value": 3
-      },
-      {
-        "cell": 1000841013,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "飛葉風暴：攻擊時賦予麻痺４",
-        "kind": "passive",
-        "moveId": 437,
-        "effect": {
-          "id": 17049704,
-          "triggers": [
+      tile(1000841000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000841001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000841002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000841003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000841004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000841005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000841006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000841007, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000841008, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000841009, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000841010, 2, -4, 3, 36, { name: "飛葉風暴：威力+3", kind: "power", moveId: 437, value: 3 }),
+      tile(1000841011, 1, -4, 3, 36, { moveLevel: 2, name: "飛葉風暴：威力+3", kind: "power", moveId: 437, value: 3 }),
+      tile(1000841012, 3, -5, 3, 36, { name: "飛葉風暴：威力+3", kind: "power", moveId: 437, value: 3 }),
+      tile(1000841013, 2, -5, 8, 96, {
+        moveLevel: 2, name: "飛葉風暴：攻擊時賦予麻痺４", kind: "passive", moveId: 437,
+        effect: {
+          id: 17049704,
+          triggers: [{ on: "afterAttackHit", moveId: 437, do: [{ op: "status", who: "hitTargets", kind: "paralysis", chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入麻痺狀態。"
+      }),
+      tile(1000841014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "飛葉風暴：攻擊時下次不消耗計量槽或賦予特殊增強(１)", kind: "passive", moveId: 437,
+        effect: {
+          id: 17068801,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "moveId": 437,
-              "do": [
+              on: "afterAttackHit", moveId: 437,
+              do: [
                 {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "paralysis",
-                  "chance": 0.5
+                  op: "randomOne",
+                  of: [[{ op: "freeNext", who: "self" }], [{ op: "upNext", who: "self", cat: "spec", n: 1 }]], best: 1
                 }
               ]
             }
           ],
-          "notes": "等級 4 → ５０％機率。依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「讓自己變成下次計量槽消耗０狀態，或提高自己的下次特殊招式威力增強１階段」是二選一，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時取特殊增強，擲骰時各一半（遊戲資料沒有機率，是假設）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入麻痺狀態。"
-      },
-      {
-        "cell": 1000841014,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "飛葉風暴：攻擊時下次不消耗計量槽或賦予特殊增強(１)",
-        "kind": "passive",
-        "moveId": 437,
-        "effect": {
-          "id": 17068801,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 437,
-              "do": [
-                {
-                  "op": "randomOne",
-                  "of": [
-                    [
-                      {
-                        "op": "freeNext",
-                        "who": "self"
-                      }
-                    ],
-                    [
-                      {
-                        "op": "upNext",
-                        "who": "self",
-                        "cat": "spec",
-                        "n": 1
-                      }
-                    ]
-                  ],
-                  "best": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「讓自己變成下次計量槽消耗０狀態，或提高自己的下次特殊招式威力增強１階段」是二選一，依「隨機抽選的效果」設定（預設當作沒發生）；當作最有利時取特殊增強，擲骰時各一半（遊戲資料沒有機率，是假設）。"
+        encoded: true,
+        desc: "使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態，或提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1000841015, 3, -6, 7, 84, {
+        moveLevel: 2, name: "開花結果吧：招式後招式次數回復２", kind: "passive", moveId: 10088,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10088, do: [{ op: "restoreUse", moveId: 10088, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態，或提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1000841015,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "開花結果吧：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10088,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10088,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10088,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1000841016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "飛葉風暴：攻擊時賦予拍組招式增強(２)９", kind: "passive", moveId: 437,
+        effect: {
+          id: 17077809,
+          triggers: [{ on: "afterAttackHit", moveId: 437, do: [{ op: "upNext", n: 2, cat: "sync", who: "self" }] }],
+          notes: "階級 9 → 必定發動。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000841016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "飛葉風暴：攻擊時賦予拍組招式增強(２)９",
-        "kind": "passive",
-        "moveId": 437,
-        "effect": {
-          "id": 17077809,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 437,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動。"
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
+      }),
+      tile(1000841017, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000841018, -3, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000841019, -2, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000841020, -3, 3, 3, 36, { moveLevel: 2, name: "飛葉風暴：威力+3", kind: "power", moveId: 437, value: 3 }),
+      tile(1000841021, -1, 2, 3, 36, { name: "飛葉風暴：威力+3", kind: "power", moveId: 437, value: 3 }),
+      tile(1000841022, -2, 3, 4, 48, { moveLevel: 2, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1000841023, -3, 4, 7, 84, {
+        moveLevel: 2, name: "飛葉風暴：招式後招式計量槽增加２", kind: "passive", moveId: 437,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 437, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
-      },
-      {
-        "cell": 1000841017,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000841018,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000841019,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000841020,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "飛葉風暴：威力+3",
-        "kind": "power",
-        "moveId": 437,
-        "value": 3
-      },
-      {
-        "cell": 1000841021,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "飛葉風暴：威力+3",
-        "kind": "power",
-        "moveId": 437,
-        "value": 3
-      },
-      {
-        "cell": 1000841022,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1000841023,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "飛葉風暴：招式後招式計量槽增加２",
-        "kind": "passive",
-        "moveId": 437,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000841024, -1, 3, 10, 120, {
+        moveLevel: 3, name: "飛葉風暴：攻擊時特攻特防↓９", kind: "passive", moveId: 437,
+        effect: {
+          id: 18120609,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 437,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000841024,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "飛葉風暴：攻擊時特攻特防↓９",
-        "kind": "passive",
-        "moveId": 437,
-        "effect": {
-          "id": 18120609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 437,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
+              on: "afterAttackHit", moveId: 437,
+              do: [
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
-      },
-      {
-        "cell": 1000841025,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "飛葉風暴：攻擊時賦予畏縮３",
-        "kind": "passive",
-        "moveId": 437,
-        "effect": {
-          "id": 17041303,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 437,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "target",
-                  "kind": "flinch",
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
+      }),
+      tile(1000841025, -2, 4, 10, 120, {
+        moveLevel: 3, name: "飛葉風暴：攻擊時賦予畏縮３", kind: "passive", moveId: 437,
+        effect: {
+          id: 17041303,
+          triggers: [{ on: "afterAttackHit", moveId: 437, do: [{ op: "status", who: "target", kind: "flinch", chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1000841026,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000841027,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000841028,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000841029,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "能量球・繚亂：威力+4",
-        "kind": "power",
-        "moveId": 6107,
-        "value": 4
-      },
-      {
-        "cell": 1000841030,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "能量球・繚亂：威力+4",
-        "kind": "power",
-        "moveId": 6107,
-        "value": 4
-      },
-      {
-        "cell": 1000841031,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "開花結果吧：招式後賦予特殊增強(１)９",
-        "kind": "passive",
-        "moveId": 10088,
-        "effect": {
-          "id": 17048709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10088,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動。開花結果吧是訓練家招式，只會觸發 afterTrainer。"
+        encoded: true, desc: "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1000841026, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000841027, 3, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000841028, 2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000841029, 1, 1, 3, 36, { name: "能量球・繚亂：威力+4", kind: "power", moveId: 6107, value: 4 }),
+      tile(1000841030, 3, 0, 3, 36, { moveLevel: 2, name: "能量球・繚亂：威力+4", kind: "power", moveId: 6107, value: 4 }),
+      tile(1000841031, 2, 1, 7, 84, {
+        moveLevel: 2, name: "開花結果吧：招式後賦予特殊增強(１)９", kind: "passive", moveId: 10088,
+        effect: {
+          id: 17048709,
+          triggers: [{ on: "afterTrainer", moveId: 10088, do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }],
+          notes: "階級 9 → 必定發動。開花結果吧是訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1000841032,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次樹果次數為０時樹果次數回復３",
-        "kind": "passive",
-        "effect": {
-          "id": 13062103,
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 18501,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 18501,
-                  "n": 3
-                }
-              ]
-            }
-          ],
-          "notes": "「有樹果效果的招式」指木子果（18501）。"
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1000841032, 1, 2, 10, 120, {
+        moveLevel: 3, name: "首次樹果次數為０時樹果次數回復３", kind: "passive",
+        effect: {
+          id: 13062103,
+          triggers: [{ on: "firstDepleteMove", moveId: 18501, do: [{ op: "restoreUse", moveId: 18501, n: 3 }] }],
+          notes: "「有樹果效果的招式」指木子果（18501）。"
         },
-        "encoded": true,
-        "desc": "當自己有樹果效果的招式的使用次數首次變成０時，會幫此種招式的使用次數回復３次。"
-      },
-      {
-        "cell": 1000841033,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
+        encoded: true,
+        desc: "當自己有樹果效果的招式的使用次數首次變成０時，會幫此種招式的使用次數回復３次。"
+      }),
+      tile(1000841033, 3, 1, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1000841034, 2, 2, 10, 120, {
+        moveLevel: 3, name: "依特攻升幅威力提升", kind: "passive",
+        effect: {
+          id: 13014901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1000841034,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依特攻升幅威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 13014901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1000841035, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1000841036, -2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000841037, -1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000841038, -3, -1, 5, 60, {
+        name: "混亂無效", kind: "passive", effect: { id: 17010701, immune: ["confusion"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入混亂狀態。"
+      }),
+      tile(1000841039, -2, -2, 3, 36, { name: "能量球・繚亂：威力+4", kind: "power", moveId: 6107, value: 4 }),
+      tile(1000841040, -3, -2, 3, 36, { name: "能量球・繚亂：威力+4", kind: "power", moveId: 6107, value: 4 }),
+      tile(1000841041, -1, -3, 3, 36, { moveLevel: 2, name: "能量球・繚亂：威力+4", kind: "power", moveId: 6107, value: 4 }),
+      tile(1000841042, -2, -3, 4, 48, { moveLevel: 2, name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1000841043, -3, -3, 8, 96, {
+        moveLevel: 2, name: "晴天時異常無效", kind: "passive",
+        effect: { id: 17011001, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: "sunny" },
+        encoded: true, desc: "當天氣為日照強烈時，不會陷入異常狀態。"
+      }),
+      tile(1000841044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "依對手特防降幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16011601,
+          power: [{ scope: "sync", stat: "spd", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000841035,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1000841036,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000841037,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000841038,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "混亂無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010701,
-          "immune": [
-            "confusion"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1000841045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "攻擊時樹果次數回復９", kind: "passive",
+        effect: {
+          id: 13062209, triggers: [{ on: "afterAttackHit", do: [{ op: "restoreUse", moveId: 18501, n: 1 }] }],
+          notes: "階級 9 → 必定發動；「有樹果效果的招式」指木子果（18501）。"
         },
-        "encoded": true,
-        "desc": "不會陷入混亂狀態。"
-      },
-      {
-        "cell": 1000841039,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "能量球・繚亂：威力+4",
-        "kind": "power",
-        "moveId": 6107,
-        "value": 4
-      },
-      {
-        "cell": 1000841040,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "能量球・繚亂：威力+4",
-        "kind": "power",
-        "moveId": 6107,
-        "value": 4
-      },
-      {
-        "cell": 1000841041,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "能量球・繚亂：威力+4",
-        "kind": "power",
-        "moveId": 6107,
-        "value": 4
-      },
-      {
-        "cell": 1000841042,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "防禦+10",
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1000841043,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "晴天時異常無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17011001,
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": "sunny"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1000841044,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手特防降幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16011601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spd",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000841045,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊時樹果次數回復９",
-        "kind": "passive",
-        "effect": {
-          "id": 13062209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 18501,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動；「有樹果效果的招式」指木子果（18501）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會幫自己有樹果效果的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000841046,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "孕育色彩鮮艷的感謝之草之光線：威力+25",
-        "kind": "power",
-        "moveId": 115200,
-        "value": 25
-      },
-      {
-        "cell": 1000841047,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "孕育色彩鮮艷的感謝之草之光線：威力+25",
-        "kind": "power",
-        "moveId": 115200,
-        "value": 25
-      }
+        encoded: true, desc: "使出招式攻擊成功時，會幫自己有樹果效果的招式的使用次數回復１次。"
+      }),
+      tile(1000841046, 0, -3, 5, 60, { moveLevel: 3, name: "孕育色彩鮮艷的感謝之草之光線：威力+25", kind: "power", moveId: 115200, value: 25 }),
+      tile(1000841047, 0, 3, 5, 60, { moveLevel: 3, name: "孕育色彩鮮艷的感謝之草之光線：威力+25", kind: "power", moveId: 115200, value: 25 })
     ],
     "luckyExclusive": [
       {

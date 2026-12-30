@@ -1,5 +1,6 @@
 /* 伯特＆爆香猿 — 來源：brybry 遊戲資料表（trainerId 10145000000，2026-12-14 取得，首次推出 2025-10-23）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10145000000",
     "releaseDate": "2025-10-23",
@@ -272,846 +273,161 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1014500000,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014500001,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014500002,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014500003,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014500004,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014500005,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014500006,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014500007,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014500008,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014500009,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "舞火之閃焰衝鋒：威力+2",
-        "kind": "power",
-        "moveId": 6156,
-        "value": 2
-      },
-      {
-        "cell": 1014500010,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "舞火之閃焰衝鋒：威力+2",
-        "kind": "power",
-        "moveId": 6156,
-        "value": 2
-      },
-      {
-        "cell": 1014500011,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "舞火之閃焰衝鋒：威力+2",
-        "kind": "power",
-        "moveId": 6156,
-        "value": 2
-      },
-      {
-        "cell": 1014500012,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "舞火之閃焰衝鋒：招式後招式計量槽增加3",
-        "kind": "passive",
-        "moveId": 6156,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6156,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 說明寫 40%，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1014500000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014500001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014500002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014500003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014500004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014500005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014500006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014500007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014500008, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014500009, 1, -3, 3, 36, { name: "舞火之閃焰衝鋒：威力+2", kind: "power", moveId: 6156, value: 2 }),
+      tile(1014500010, 2, -4, 3, 36, { name: "舞火之閃焰衝鋒：威力+2", kind: "power", moveId: 6156, value: 2 }),
+      tile(1014500011, 3, -5, 3, 36, { name: "舞火之閃焰衝鋒：威力+2", kind: "power", moveId: 6156, value: 2 }),
+      tile(1014500012, 1, -4, 7, 84, {
+        moveLevel: 2, name: "舞火之閃焰衝鋒：招式後招式計量槽增加3", kind: "passive", moveId: 6156,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6156, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 說明寫 40%，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014500013,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "moveLevel": 2
-      },
-      {
-        "cell": 1014500014,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "拍組招式後附帶回復",
-        "kind": "passive",
-        "effect": {
-          "id": 17045501,
-          "notes": "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014500013, 2, -5, 4, 48, { name: "攻擊+10", kind: "stat", stat: "atk", value: 10, moveLevel: 2 }),
+      tile(1014500014, 3, -6, 7, 84, {
+        moveLevel: 2, name: "拍組招式後附帶回復", kind: "passive", effect: { id: 17045501, notes: "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。" },
+        encoded: false, desc: "使出拍組招式後，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1014500015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "依攻擊升幅威力提升", kind: "passive",
+        effect: {
+          id: 13013401, power: [{ scope: "move", perStage: 0.05, stat: "atk", cap: 0.3, value: 0 }],
+          notes: "官方效果資料（PassiveSkillElement 13013401）：自己的攻擊每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1014500015,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依攻擊升幅威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 13013401,
-          "power": [
-            {
-              "scope": "move",
-              "perStage": 0.05,
-              "stat": "atk",
-              "cap": 0.3,
-              "value": 0
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013401）：自己的攻擊每提高 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "自己的攻擊提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1014500016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "攻擊時防禦下降９", kind: "passive",
+        effect: { id: 18040709, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
+      }),
+      tile(1014500017, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014500018, -2, 3, 5, 60, { name: "速度下降無效", kind: "passive", effect: { id: 18020501, statImmune: ["spe"] }, encoded: true, desc: "速度不會降低。" }),
+      tile(1014500019, -3, 4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014500020, -1, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014500021, -2, 4, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014500022, -3, 5, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014500023, -1, 4, 7, 84, {
+        moveLevel: 2, name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1014500024, -2, 5, 7, 84, {
+        moveLevel: 2, name: "上場時速度提升２", kind: "passive",
+        effect: { id: 18041802, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spe", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的速度２階段。"
+      }),
+      tile(1014500025, -3, 6, 7, 84, {
+        moveLevel: 2, name: "鬥陣時ＨＰ回復1", kind: "passive", effect: { id: 11014401, notes: "回復自己的ＨＰ不影響輸出，未編碼。" },
+        encoded: false, desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1014500026, -1, 5, 10, 120, {
+        moveLevel: 3, name: "拍組招式瞄準要害１", kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1014500027, -2, 6, 10, 120, {
+        moveLevel: 3, name: "合眾鬥陣（物理）時拍組招式威力↑9", kind: "passive",
+        effect: {
+          id: 16017109, power: [{ scope: "sync", value: 0.9, cond: { k: "circle", key: "unova_phys" } }],
+          notes: "等級 9 → +90%（官方效果資料 16017109）。"
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1014500016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊時防禦下降９",
-        "kind": "passive",
-        "effect": {
-          "id": 18040709,
-          "triggers": [
+        encoded: true, desc: "當我方場地為合眾鬥陣（物理）時，會提高拍組招式的威力。"
+      }),
+      tile(1014500028, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014500029, 3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014500030, 2, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014500031, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014500032, 3, 0, 7, 84, {
+        moveLevel: 2, name: "合眾的熱情：招式後招式次數回復2", kind: "passive", moveId: 8212,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 8212, do: [{ op: "restoreUse", moveId: 8212, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1014500033, 2, 1, 8, 96, {
+        moveLevel: 2, name: "狠狠燃燒！：招式後賦予拍組招式增強(３)9", kind: "passive", moveId: 11450,
+        effect: {
+          id: 17073509,
+          triggers: [{ on: "afterTrainer", moveId: 11450, do: [{ op: "upNext", who: "self", cat: "sync", n: 3 }] }],
+          notes: "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的下次拍組招式威力增強３階段。"
+      }),
+      tile(1014500034, 1, 2, 7, 84, {
+        moveLevel: 2, name: "狠狠燃燒！：招式後招式次數回復2", kind: "passive", moveId: 11450,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11450, do: [{ op: "restoreUse", moveId: 11450, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1014500035, 3, 1, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後場地變成合眾鬥陣（物理）", kind: "passive",
+        effect: {
+          id: 19060901,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "circle", key: "unova_phys", name: "合眾鬥陣（物理）", cat: "phys", tag: "合眾" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1014500017,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014500018,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "name": "速度下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020501,
-          "statImmune": [
-            "spe"
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會讓我方場地變成合眾鬥陣（物理）。"
+      }),
+      tile(1014500036, 2, 2, 10, 120, {
+        moveLevel: 3, name: "訓練家出招後賦予物理增強(１)9", kind: "passive",
+        effect: { id: 17045609, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1014500037, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014500038, -3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014500039, -2, 0, 3, 36, { name: "舞火之閃焰衝鋒：威力+2", kind: "power", moveId: 6156, value: 2 }),
+      tile(1014500040, -1, -1, 3, 36, { name: "舞火之閃焰衝鋒：威力+2", kind: "power", moveId: 6156, value: 2 }),
+      tile(1014500041, -3, 0, 4, 48, { name: "攻擊+10", kind: "stat", stat: "atk", value: 10, moveLevel: 2 }),
+      tile(1014500042, -2, -1, 10, 120, {
+        moveLevel: 2, name: "守住：招式後攻擊提升2", kind: "passive", moveId: 182,
+        effect: {
+          id: 18045302,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 182, do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }]
         },
-        "encoded": true,
-        "desc": "速度不會降低。"
-      },
-      {
-        "cell": 1014500019,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014500020,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014500021,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014500022,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014500023,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "招式成功時，會提高自己的攻擊２階段。"
+      }),
+      tile(1014500043, -1, -2, 7, 84, {
+        moveLevel: 2, name: "異常機率提升４", kind: "passive",
+        effect: {
+          id: 22010104, statusChanceMultiplier: 5, statusFamily: "abnormal",
+          notes: "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：舞火之閃焰衝鋒的灼傷 10% → 50%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1014500024,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "上場時速度提升２",
-        "kind": "passive",
-        "effect": {
-          "id": 18041802,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1014500044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "效果絕佳時威力提升３", kind: "passive",
+        effect: {
+          id: 13010403, power: [{ scope: "move", value: 0.3, cond: "superEffective" }],
+          notes: "等級 3 → +30%（官方效果資料 13010403）。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的速度２階段。"
-      },
-      {
-        "cell": 1014500025,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鬥陣時ＨＰ回復1",
-        "kind": "passive",
-        "effect": {
-          "id": 11014401,
-          "notes": "回復自己的ＨＰ不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1014500026,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式瞄準要害１",
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1014500027,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "合眾鬥陣（物理）時拍組招式威力↑9",
-        "kind": "passive",
-        "effect": {
-          "id": 16017109,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "circle",
-                "key": "unova_phys"
-              }
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 16017109）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為合眾鬥陣（物理）時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1014500028,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014500029,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014500030,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014500031,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014500032,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "合眾的熱情：招式後招式次數回復2",
-        "kind": "passive",
-        "moveId": 8212,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8212,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 8212,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1014500033,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "狠狠燃燒！：招式後賦予拍組招式增強(３)9",
-        "kind": "passive",
-        "moveId": 11450,
-        "effect": {
-          "id": 17073509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11450,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "sync",
-                  "n": 3
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次拍組招式威力增強３階段。"
-      },
-      {
-        "cell": 1014500034,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "狠狠燃燒！：招式後招式次數回復2",
-        "kind": "passive",
-        "moveId": 11450,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11450,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11450,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1014500035,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後場地變成合眾鬥陣（物理）",
-        "kind": "passive",
-        "effect": {
-          "id": 19060901,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "unova_phys",
-                  "name": "合眾鬥陣（物理）",
-                  "cat": "phys",
-                  "tag": "合眾"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方場地變成合眾鬥陣（物理）。"
-      },
-      {
-        "cell": 1014500036,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "訓練家出招後賦予物理增強(１)9",
-        "kind": "passive",
-        "effect": {
-          "id": 17045609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1014500037,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014500038,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014500039,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "舞火之閃焰衝鋒：威力+2",
-        "kind": "power",
-        "moveId": 6156,
-        "value": 2
-      },
-      {
-        "cell": 1014500040,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "舞火之閃焰衝鋒：威力+2",
-        "kind": "power",
-        "moveId": 6156,
-        "value": 2
-      },
-      {
-        "cell": 1014500041,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "moveLevel": 2
-      },
-      {
-        "cell": 1014500042,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "守住：招式後攻擊提升2",
-        "kind": "passive",
-        "moveId": 182,
-        "effect": {
-          "id": 18045302,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 182,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1014500043,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "異常機率提升４",
-        "kind": "passive",
-        "effect": {
-          "id": 22010104,
-          "statusChanceMultiplier": 5,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：舞火之閃焰衝鋒的灼傷 10% → 50%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1014500044,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "效果絕佳時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13010403,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13010403）。"
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1014500045,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "合眾鬥陣（物理）時間延長3",
-        "kind": "passive",
-        "effect": {
-          "id": 19026803,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "unova_phys",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成合眾鬥陣（物理）的瞬間在場上時，會延長合眾鬥陣（物理）的持續時間。"
-      },
-      {
-        "cell": 1014500046,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "name": "燃燒的紅色試煉之 火之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 122500,
-        "value": 25,
-        "moveLevel": 3
-      },
-      {
-        "cell": 1014500047,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "name": "燃燒的紅色試煉之 火之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 122500,
-        "value": 25,
-        "moveLevel": 3
-      }
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1014500045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "合眾鬥陣（物理）時間延長3", kind: "passive",
+        effect: { id: 19026803, extends: [{ field: "circle", key: "unova_phys", sec: 30 }] }, encoded: true,
+        desc: "我方場地變成合眾鬥陣（物理）的瞬間在場上時，會延長合眾鬥陣（物理）的持續時間。"
+      }),
+      tile(1014500046, 0, -3, 5, 60, { name: "燃燒的紅色試煉之 火之衝擊：威力+25", kind: "power", moveId: 122500, value: 25, moveLevel: 3 }),
+      tile(1014500047, 0, 3, 5, 60, { name: "燃燒的紅色試煉之 火之衝擊：威力+25", kind: "power", moveId: 122500, value: 25, moveLevel: 3 })
     ],
     "luckyExclusive": [
       {

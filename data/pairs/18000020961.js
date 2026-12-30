@@ -1,5 +1,6 @@
 /* 訓練家＆雷公 — 來源：brybry 遊戲資料表（trainerId 18000020961，2026-12-14 取得，首次推出 2024-08-28）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "18000020961",
     "releaseDate": "2024-08-28",
@@ -246,714 +247,141 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800099001,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800099002,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1800099003,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800099004,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800099005,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800099006,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800099007,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1800099008,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800099009,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "電擊：威力+4",
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1800099010,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800099011,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "電擊：威力+4",
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1800099012,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "電擊：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 84,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 84,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
+      tile(1800099001, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800099002, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1800099003, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800099004, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800099005, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800099006, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800099007, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1800099008, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800099009, 1, -3, 3, 36, { name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1800099010, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800099011, 2, -4, 3, 36, { name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1800099012, 1, -4, 7, 84, {
+        moveLevel: 2, name: "電擊：招式後招式計量槽增加３", kind: "passive", moveId: 84,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 84, do: [{ op: "gauge", n: 1, chance: 0.4 }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800099013,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "電擊：威力+4",
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1800099014,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1800099015,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "異常機率提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 22010103,
-          "statusChanceMultiplier": 4,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升３：依官方效果資料 22010103，成功率變成 4 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：電擊的麻痺 10% → 40%、雷電牙的麻痺 10% → 40%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800099013, 3, -5, 3, 36, { name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1800099014, 2, -5, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1800099015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "異常機率提升３", kind: "passive",
+        effect: {
+          id: 22010103, statusChanceMultiplier: 4, statusFamily: "abnormal",
+          notes: "異常機率提升３：依官方效果資料 22010103，成功率變成 4 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：電擊的麻痺 10% → 40%、雷電牙的麻痺 10% → 40%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1800099016,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "無傷上場時附帶回復",
-        "kind": "passive",
-        "effect": {
-          "id": 17041601,
-          "notes": "在 HP 全滿狀態上場時變成附帶回復狀態：只影響我方 HP，未模擬。"
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1800099016, 3, -6, 9, 108, {
+        moveLevel: 2, name: "無傷上場時附帶回復", kind: "passive",
+        effect: { id: 17041601, notes: "在 HP 全滿狀態上場時變成附帶回復狀態：只影響我方 HP，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1800099017, 2, -6, 10, 120, {
+        moveLevel: 3, name: "攻擊時攻擊提升Ｇ９", kind: "passive",
+        effect: { id: 18111509, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
+      }),
+      tile(1800099018, -2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800099019, -3, 3, 5, 60, { name: "麻痺無效", kind: "passive", effect: { id: 17010301, immune: ["paralysis"] }, encoded: true, desc: "不會陷入麻痺狀態。" }),
+      tile(1800099020, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800099021, -2, 3, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1800099022, -3, 4, 3, 36, { moveLevel: 2, name: "雷電牙：命中率+5", kind: "accuracy", moveId: 422, value: 5 }),
+      tile(1800099023, -1, 3, 3, 36, { moveLevel: 2, name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1800099024, -2, 4, 10, 120, {
+        moveLevel: 2, name: "被攻擊時特防提升３", kind: "passive",
+        effect: { id: 18043303, triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "self", stat: "spd", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有４０％的機率會提高自己的特防１階段。"
+      }),
+      tile(1800099025, -3, 5, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後招式次數回復１", kind: "passive",
+        effect: {
+          id: 16020101, triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", n: 1 }] }],
+          notes: "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
         },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1800099017,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊時攻擊提升Ｇ９",
-        "kind": "passive",
-        "effect": {
-          "id": 18111509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
+      }),
+      tile(1800099026, -1, 4, 10, 120, {
+        moveLevel: 3, name: "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19001,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800099027, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800099028, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800099029, 1, 2, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1800099030, 3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800099031, 2, 2, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1800099032, 1, 3, 7, 84, {
+        moveLevel: 2, name: "雷電牙：招式後招式計量槽增加３", kind: "passive", moveId: 422,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 422, do: [{ op: "gauge", n: 1, chance: 0.4 }] }]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1800099018,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800099019,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "name": "麻痺無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800099033, 3, 2, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1800099034, 2, 3, 7, 84, {
+        moveLevel: 2, name: "與雷同馳：招式後招式次數回復２", kind: "passive", moveId: 17017,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 17017, do: [{ op: "restoreUse", moveId: 17017, n: 1, chance: 0.3 }] }]
         },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1800099020,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800099021,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "雷電牙：威力+4",
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1800099022,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "雷電牙：命中率+5",
-        "kind": "accuracy",
-        "moveId": 422,
-        "value": 5
-      },
-      {
-        "cell": 1800099023,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "雷電牙：威力+4",
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1800099024,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "被攻擊時特防提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 18043303,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spd",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800099035, 1, 4, 10, 120, {
+        moveLevel: 3, name: "妨害機率提升１", kind: "passive",
+        effect: {
+          id: 22010201, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：雷電牙的畏縮 10% → 20%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有４０％的機率會提高自己的特防１階段。"
-      },
-      {
-        "cell": 1800099025,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後招式次數回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 16020101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1800099036, 3, 3, 10, 120, {
+        moveLevel: 2, name: "首次上場時場地招式計量槽加速", kind: "passive",
+        effect: { id: 12010801, triggers: [{ on: "battleStart", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1800099037, 2, 4, 10, 120, {
+        moveLevel: 3, name: "與雷同馳：招式後閃避率提升Ｇ１", kind: "passive", moveId: 17017,
+        effect: {
+          id: 18047301,
+          triggers: [{ on: "afterTrainer", moveId: 17017, do: [{ op: "stat", who: "allies", stat: "eva", n: 1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800099026,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "迷你傷藥Ｇ：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19001,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的閃避率１階段。"
+      }),
+      tile(1800099038, -2, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800099039, -1, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800099040, -3, 0, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1800099041, -2, -1, 3, 36, { name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1800099042, -1, -2, 3, 36, { moveLevel: 2, name: "電擊：威力+4", kind: "power", moveId: 84, value: 4 }),
+      tile(1800099043, -3, -1, 4, 48, { moveLevel: 2, name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1800099044, -2, -2, 10, 120, {
+        moveLevel: 2, name: "被攻擊時防禦提升３", kind: "passive",
+        effect: { id: 18043203, triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "self", stat: "def", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有４０％的機率會提高自己的防禦１階段。"
+      }),
+      tile(1800099045, -1, -3, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後挺住", kind: "passive",
+        effect: { id: 17043401, notes: "首次使出拍組招式時變成挺住狀態只影響我方 HP，引擎沒有挺住狀態，未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成挺住狀態。"
+      }),
+      tile(1800099046, -3, -2, 10, 120, {
+        moveLevel: 3, name: "被攻擊時ＨＰ回復４", kind: "passive",
+        effect: {
+          id: 11012904,
+          triggers: [{ on: "hitByMove", do: [{ op: "healMaxHp", who: "self", percent: 6.25, chance: 0.5 }] }],
+          notes: "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
         },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800099027,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800099028,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800099029,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "雷電牙：威力+4",
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1800099030,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800099031,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "雷電牙：威力+4",
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1800099032,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "雷電牙：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 422,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 422,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800099033,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "雷電牙：威力+4",
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1800099034,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "與雷同馳：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 17017,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 17017,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 17017,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800099035,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "妨害機率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 22010201,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：雷電牙的畏縮 10% → 20%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1800099036,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "首次上場時場地招式計量槽加速",
-        "kind": "passive",
-        "effect": {
-          "id": 12010801,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1800099037,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "與雷同馳：招式後閃避率提升Ｇ１",
-        "kind": "passive",
-        "moveId": 17017,
-        "effect": {
-          "id": 18047301,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 17017,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "eva",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的閃避率１階段。"
-      },
-      {
-        "cell": 1800099038,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800099039,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800099040,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 5,
-        "orbs": 60,
-        "name": "畏縮無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1800099041,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "電擊：威力+4",
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1800099042,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "電擊：威力+4",
-        "kind": "power",
-        "moveId": 84,
-        "value": 4
-      },
-      {
-        "cell": 1800099043,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "速度+10",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1800099044,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "被攻擊時防禦提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 18043203,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有４０％的機率會提高自己的防禦１階段。"
-      },
-      {
-        "cell": 1800099045,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後挺住",
-        "kind": "passive",
-        "effect": {
-          "id": 17043401,
-          "notes": "首次使出拍組招式時變成挺住狀態只影響我方 HP，引擎沒有挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1800099046,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "被攻擊時ＨＰ回復４",
-        "kind": "passive",
-        "effect": {
-          "id": 11012904,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "self",
-                  "percent": 6.25,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有５０％的機率會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800099047,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "搖撼雷鳴之電之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 110300,
-        "value": 25
-      },
-      {
-        "cell": 1800099048,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "搖撼雷鳴之電之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 110300,
-        "value": 25
-      }
+        encoded: true, desc: "受到招式攻擊時，有５０％的機率會回復自己的ＨＰ。"
+      }),
+      tile(1800099047, 0, -3, 5, 60, { moveLevel: 3, name: "搖撼雷鳴之電之衝擊：威力+25", kind: "power", moveId: 110300, value: 25 }),
+      tile(1800099048, 0, 3, 5, 60, { moveLevel: 3, name: "搖撼雷鳴之電之衝擊：威力+25", kind: "power", moveId: 110300, value: 25 })
     ],
     "luckyExclusive": [],
     "notes": [

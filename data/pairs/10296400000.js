@@ -1,5 +1,6 @@
 /* 奇樹（2024秋季）＆振翼髮 — 來源：brybry 遊戲資料表（trainerId 10296400000，2026-12-14 取得，首次推出 2024-10-15）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10296400000",
     "releaseDate": "2024-10-15",
@@ -308,750 +309,155 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1029640000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029640001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029640002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029640003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029640004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029640005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029640006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029640007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029640008,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029640009,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029640010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "暗影球：威力+4",
-        "kind": "power",
-        "moveId": 247,
-        "value": 4
-      },
-      {
-        "cell": 1029640011,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "暗影球：威力+4",
-        "kind": "power",
-        "moveId": 247,
-        "value": 4
-      },
-      {
-        "cell": 1029640012,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "暗影球：威力+4",
-        "kind": "power",
-        "moveId": 247,
-        "value": 4
-      },
-      {
-        "cell": 1029640013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "暗影球：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 247,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 247,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1029640000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029640001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029640002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029640003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029640004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029640005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029640006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029640007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029640008, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029640009, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029640010, 2, -4, 3, 36, { name: "暗影球：威力+4", kind: "power", moveId: 247, value: 4 }),
+      tile(1029640011, 3, -5, 3, 36, { name: "暗影球：威力+4", kind: "power", moveId: 247, value: 4 }),
+      tile(1029640012, 1, -4, 3, 36, { moveLevel: 2, name: "暗影球：威力+4", kind: "power", moveId: 247, value: 4 }),
+      tile(1029640013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "暗影球：招式後招式計量槽增加３", kind: "passive", moveId: 247,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 247, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1029640014,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "攻擊時賦予混亂４",
-        "kind": "passive",
-        "effect": {
-          "id": 17047404,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1029640014, 3, -6, 7, 84, {
+        moveLevel: 2, name: "攻擊時賦予混亂４", kind: "passive",
+        effect: {
+          id: 17047404,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1029640015,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手特防降幅威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 13013901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spd",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1029640015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "依對手特防降幅威力↑", kind: "passive",
+        effect: {
+          id: 13013901, power: [{ scope: "move", stat: "spd", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1029640016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "對手的特防降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1029640016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後計數加速１", kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1029640017, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029640018, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029640019, -3, 4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029640020, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029640021, -2, 4, 3, 36, { name: "恐怖暗影球：威力+2", kind: "power", moveId: 6084, value: 2 }),
+      tile(1029640022, -3, 5, 3, 36, { name: "恐怖暗影球：威力+2", kind: "power", moveId: 6084, value: 2 }),
+      tile(1029640023, -1, 4, 3, 36, { moveLevel: 2, name: "恐怖暗影球：威力+2", kind: "power", moveId: 6084, value: 2 }),
+      tile(1029640024, -2, 5, 7, 84, {
+        moveLevel: 2, name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1029640025, -3, 6, 7, 84, {
+        moveLevel: 2, name: "首次拍組招式後下次效果絕佳威力提升", kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1029640026, -1, 5, 10, 120, {
+        moveLevel: 3, name: "對手抵抗↓時拍組招式↑９", kind: "passive",
+        effect: {
+          id: 16016709, power: [{ scope: "sync", value: 0.9, cond: { k: "targetRebuff" } }],
+          notes: "階級 9 × 10% = +90%（官方效果資料 16016709）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1029640017,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029640018,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029640019,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029640020,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029640021,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "恐怖暗影球：威力+2",
-        "kind": "power",
-        "moveId": 6084,
-        "value": 2
-      },
-      {
-        "cell": 1029640022,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "恐怖暗影球：威力+2",
-        "kind": "power",
-        "moveId": 6084,
-        "value": 2
-      },
-      {
-        "cell": 1029640023,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "恐怖暗影球：威力+2",
-        "kind": "power",
-        "moveId": 6084,
-        "value": 2
-      },
-      {
-        "cell": 1029640024,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "當對手的屬性抵抗降低時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1029640027, -2, 6, 10, 120, {
+        moveLevel: 3, name: "拍組招式後賦予特殊增強(２)９", kind: "passive",
+        effect: { id: 17072009, triggers: [{ on: "afterSync", do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1029640028, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029640029, 3, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029640030, 2, 0, 3, 36, { name: "恐怖暗影球：威力+2", kind: "power", moveId: 6084, value: 2 }),
+      tile(1029640031, 1, 1, 3, 36, { name: "恐怖暗影球：威力+2", kind: "power", moveId: 6084, value: 2 }),
+      tile(1029640032, 3, 0, 9, 108, {
+        moveLevel: 2, name: "晴天時招式計量槽加速２", kind: "passive",
+        effect: { id: 12010202, gaugeAccel: [{ n: 2, cond: { k: "sunny" } }], notes: "晴天時計量槽累積 ×[1＋2×25%÷拍組數]（沿用既有拍組檔的寫法）。" },
+        encoded: true, desc: "當天氣為日照強烈時，招式計量槽會累積得較快。"
+      }),
+      tile(1029640033, 2, 1, 8, 96, {
+        moveLevel: 2, name: "晴天時ＨＰ回復１", kind: "passive",
+        effect: { id: 17040501, notes: "晴天時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1029640034, 1, 2, 7, 84, {
+        moveLevel: 2, name: "寶可夢出招後速度↑９", kind: "passive",
+        effect: {
+          id: 18040509, triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }],
+          notes: "階級 9 → 必定發動；「在寶可夢使出招式時」只算寶可夢招式（暗影球、恐怖暗影球），不含驅勁能量和訓練家招式。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1029640025,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的速度１階段。"
+      }),
+      tile(1029640035, 3, 1, 10, 120, {
+        moveLevel: 3, name: "驅勁能量：招式後下次不消耗計量槽９", kind: "passive", moveId: 19170,
+        effect: {
+          id: 17046509, triggers: [{ on: "afterTrainer", moveId: 19170, do: [{ op: "freeNext", who: "self" }] }],
+          notes: "階級 9 = 必定發動。驅勁能量是道具類招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1029640026,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手抵抗↓時拍組招式↑９",
-        "kind": "passive",
-        "effect": {
-          "id": 16016709,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "targetRebuff"
-              }
-            }
-          ],
-          "notes": "階級 9 × 10% = +90%（官方效果資料 16016709）。"
+        encoded: true, desc: "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1029640036, 2, 2, 10, 120, {
+        moveLevel: 3, name: "晴天時威力提升３", kind: "passive",
+        effect: { id: 13011103, power: [{ scope: "move", value: 0.3, cond: "sunny" }], notes: "等級 3 → +30%（官方效果資料 13011103）。" },
+        encoded: true, desc: "當天氣為日照強烈時，會提高招式的威力。"
+      }),
+      tile(1029640037, -2, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1029640038, -3, 1, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1029640039, -2, 0, 3, 36, { name: "暗影球：威力+4", kind: "power", moveId: 247, value: 4 }),
+      tile(1029640040, -1, -1, 3, 36, { name: "暗影球：威力+4", kind: "power", moveId: 247, value: 4 }),
+      tile(1029640041, -3, 0, 7, 84, {
+        moveLevel: 2, name: "無傷上場時附帶回復", kind: "passive",
+        effect: { id: 17041601, notes: "在 HP 全滿狀態上場時變成附帶回復狀態：只影響我方 HP，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1029640042, -2, -1, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1029640043, -1, -2, 7, 84, {
+        moveLevel: 2, name: "正在直播喔～！：招式後招式次數回復２", kind: "passive", moveId: 12968,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12968, do: [{ op: "restoreUse", moveId: 12968, n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當對手的屬性抵抗降低時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1029640027,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式後賦予特殊增強(２)９",
-        "kind": "passive",
-        "effect": {
-          "id": 17072009,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029640044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "訓練家出招後特攻提升９", kind: "passive",
+        effect: {
+          id: 18098709, triggers: [{ on: "afterTrainer", do: [{ op: "stat", who: "self", stat: "spa", n: 1 }] }],
+          notes: "階級 9 → 必定發動。「在訓練家使出招式時」編成任何訓練家招式或道具（afterTrainer，驅勁能量也算）。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1029640028,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029640029,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029640030,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "恐怖暗影球：威力+2",
-        "kind": "power",
-        "moveId": 6084,
-        "value": 2
-      },
-      {
-        "cell": 1029640031,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "恐怖暗影球：威力+2",
-        "kind": "power",
-        "moveId": 6084,
-        "value": 2
-      },
-      {
-        "cell": 1029640032,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "晴天時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12010202,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "sunny"
-              }
-            }
-          ],
-          "notes": "晴天時計量槽累積 ×[1＋2×25%÷拍組數]（沿用既有拍組檔的寫法）。"
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的特攻１階段。"
+      }),
+      tile(1029640045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "驅勁能量：招式後賦予特殊增強(１)９", kind: "passive", moveId: 19170,
+        effect: {
+          id: 17048709,
+          triggers: [{ on: "afterTrainer", moveId: 19170, do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }],
+          notes: "階級 9 → 必定發動。驅勁能量是道具類招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1029640033,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "晴天時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17040501,
-          "notes": "晴天時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1029640034,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "寶可夢出招後速度↑９",
-        "kind": "passive",
-        "effect": {
-          "id": 18040509,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動；「在寶可夢使出招式時」只算寶可夢招式（暗影球、恐怖暗影球），不含驅勁能量和訓練家招式。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1029640035,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "驅勁能量：招式後下次不消耗計量槽９",
-        "kind": "passive",
-        "moveId": 19170,
-        "effect": {
-          "id": 17046509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19170,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 = 必定發動。驅勁能量是道具類招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1029640036,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "晴天時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13011103,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "sunny"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13011103）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，會提高招式的威力。"
-      },
-      {
-        "cell": 1029640037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1029640038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "畏縮無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1029640039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "暗影球：威力+4",
-        "kind": "power",
-        "moveId": 247,
-        "value": 4
-      },
-      {
-        "cell": 1029640040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "暗影球：威力+4",
-        "kind": "power",
-        "moveId": 247,
-        "value": 4
-      },
-      {
-        "cell": 1029640041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "無傷上場時附帶回復",
-        "kind": "passive",
-        "effect": {
-          "id": 17041601,
-          "notes": "在 HP 全滿狀態上場時變成附帶回復狀態：只影響我方 HP，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1029640042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1029640043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "正在直播喔～！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 12968,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12968,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12968,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029640044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "訓練家出招後特攻提升９",
-        "kind": "passive",
-        "effect": {
-          "id": 18098709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動。「在訓練家使出招式時」編成任何訓練家招式或道具（afterTrainer，驅勁能量也算）。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的特攻１階段。"
-      },
-      {
-        "cell": 1029640045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "驅勁能量：招式後賦予特殊增強(１)９",
-        "kind": "passive",
-        "moveId": 19170,
-        "effect": {
-          "id": 17048709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19170,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動。驅勁能量是道具類招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1029640046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "追蹤當紅的離奇現象之幽靈光線：威力+25",
-        "kind": "power",
-        "moveId": 111100,
-        "value": 25
-      },
-      {
-        "cell": 1029640047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "追蹤當紅的離奇現象之幽靈光線：威力+25",
-        "kind": "power",
-        "moveId": 111100,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1029640046, 0, -3, 5, 60, { moveLevel: 3, name: "追蹤當紅的離奇現象之幽靈光線：威力+25", kind: "power", moveId: 111100, value: 25 }),
+      tile(1029640047, 0, 3, 5, 60, { moveLevel: 3, name: "追蹤當紅的離奇現象之幽靈光線：威力+25", kind: "power", moveId: 111100, value: 25 })
     ],
     "luckyExclusive": [
       {

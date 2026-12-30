@@ -1,5 +1,6 @@
 /* 火夏＆裙兒小姐（洗翠的樣子） — 來源：brybry 2.75 遊戲資料表（trainerId 10312000000，初登場 v2.61.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10312000000",
     "releaseDate": "2025-09-30",
@@ -358,978 +359,157 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1031200000,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1031200001,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1031200002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1031200003,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1031200004,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1031200005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1031200006,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1031200007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次拍組招式後賦予特殊增強Ｇ２",
-        "effect": {
-          "triggers": [
+      tile(1031200000, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1031200001, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1031200002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1031200003, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1031200004, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1031200005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1031200006, 0, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1031200007, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "首次拍組招式後賦予特殊增強Ｇ２",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 2, cat: "spec", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
+      }),
+      tile(1031200008, 1, -4, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後訓練家招式次數回復１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 13120, n: 1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1031200009, 0, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "攻擊時速度下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1031200010, 0, 4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "首次拍組招式後物理增強Ｇ２",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 2, cat: "phys", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強２階段。"
+      }),
+      tile(1031200011, -1, 4, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "攻擊時賦予物理／特殊增強(１)９",
+        effect: {
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }, { op: "upNext", n: 1, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1031200008,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1031200012, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1031200013, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1031200014, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 437, value: 3, name: "飛葉風暴：威力+3" }),
+      tile(1031200015, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 437, value: 3, name: "飛葉風暴：威力+3" }),
+      tile(1031200016, 3, -3, 7, 84, {
+        moveLevel: 2, moveId: 437, kind: "passive", name: "飛葉風暴：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 437, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1031200017, 2, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "攻擊時賦予混亂９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
+      }),
+      tile(1031200018, 1, -3, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1031200019, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依速度升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的速度提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1031200020, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1031200021, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1031200022, -3, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1031200023, -2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 402, value: 3, name: "種子炸彈：威力+3" }),
+      tile(1031200024, -1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 402, value: 3, name: "種子炸彈：威力+3" }),
+      tile(1031200025, -3, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 402, value: 3, name: "種子炸彈：威力+3" }),
+      tile(1031200026, -2, 3, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1031200027, -1, 3, 7, 84, {
+        moveLevel: 2, moveId: 13120, kind: "passive", name: "我想到了！：招式後附帶回復９", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1031200028, -3, 4, 10, 120, {
+        moveLevel: 3, moveId: 13120, kind: "passive", name: "我想到了！：訓練家招式後下次不消耗計量槽Ｇ９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 13120, do: [{ op: "freeNext", who: "allies" }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
+      }),
+      tile(1031200029, -2, 4, 10, 120, {
+        moveLevel: 3, moveId: 402, kind: "passive", name: "種子炸彈：攻擊時攻擊２↓９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 402, do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -2, chance: 1 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊２階段。"
+      }),
+      tile(1031200030, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1031200031, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1031200032, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1031200033, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1031200034, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 402, value: 3, name: "種子炸彈：威力+3" }),
+      tile(1031200035, 3, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 402, value: 3, name: "種子炸彈：威力+3" }),
+      tile(1031200036, 1, 3, 7, 84, {
+        moveLevel: 2, moveId: 402, kind: "passive", name: "種子炸彈：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 402, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1031200037, 2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "訓練家出招後場地招式計量槽加速９",
+        effect: { triggers: [{ on: "afterTrainer", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "在訓練家使出招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1031200038, 3, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1031200039, 1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時賦予物理／特殊增強３",
+        effect: {
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13120,
-                  "n": 1
-                }
-              ]
+              on: "battleStart",
+              do: [{ op: "upNext", n: 3, cat: "phys", who: "self" }, { op: "upNext", n: 3, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1031200009,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時速度下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "首次上場時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。"
+      }),
+      tile(1031200040, 2, 4, 10, 120, { moveLevel: 3, kind: "power", moveId: 116900, value: 50, name: "梳得很強又爆強的造型之花瓣舞：威力+50" }),
+      tile(1031200041, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1031200042, -2, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1031200043, -3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1031200044, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1031200045, -2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 437, value: 3, name: "飛葉風暴：威力+3" }),
+      tile(1031200046, -3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 437, value: 3, name: "飛葉風暴：威力+3" }),
+      tile(1031200047, -1, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 437, value: 3, name: "飛葉風暴：威力+3" }),
+      tile(1031200048, -2, -3, 5, 60, { moveLevel: 2, kind: "accuracy", moveId: 437, value: 10, name: "飛葉風暴：命中率+10" }),
+      tile(1031200049, -3, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "晴天時異常無效",
+        effect: { immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: "sunny" },
+        encoded: true, desc: "當天氣為日照強烈時，不會陷入異常狀態。"
+      }),
+      tile(1031200050, -1, -4, 10, 120, {
+        moveLevel: 3, moveId: 437, kind: "passive", name: "飛葉風暴：攻擊時特攻２↓９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 437, do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -2, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1031200010,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次拍組招式後物理增強Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1031200011,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "攻擊時賦予物理／特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1031200012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1031200013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1031200014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 437,
-        "value": 3,
-        "name": "飛葉風暴：威力+3"
-      },
-      {
-        "cell": 1031200015,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 437,
-        "value": 3,
-        "name": "飛葉風暴：威力+3"
-      },
-      {
-        "cell": 1031200016,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 437,
-        "kind": "passive",
-        "name": "飛葉風暴：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 437,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1031200017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時賦予混亂９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1031200018,
-        "energy": 4,
-        "orbs": 48,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1031200019,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依速度升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1031200020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1031200021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1031200022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1031200023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 402,
-        "value": 3,
-        "name": "種子炸彈：威力+3"
-      },
-      {
-        "cell": 1031200024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 402,
-        "value": 3,
-        "name": "種子炸彈：威力+3"
-      },
-      {
-        "cell": 1031200025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 402,
-        "value": 3,
-        "name": "種子炸彈：威力+3"
-      },
-      {
-        "cell": 1031200026,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1031200027,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 13120,
-        "kind": "passive",
-        "name": "我想到了！：招式後附帶回復９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1031200028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 13120,
-        "kind": "passive",
-        "name": "我想到了！：訓練家招式後下次不消耗計量槽Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13120,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1031200029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 402,
-        "kind": "passive",
-        "name": "種子炸彈：攻擊時攻擊２↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 402,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊２階段。"
-      },
-      {
-        "cell": 1031200030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1031200031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1031200032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1031200033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1031200034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 402,
-        "value": 3,
-        "name": "種子炸彈：威力+3"
-      },
-      {
-        "cell": 1031200035,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 402,
-        "value": 3,
-        "name": "種子炸彈：威力+3"
-      },
-      {
-        "cell": 1031200036,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 402,
-        "kind": "passive",
-        "name": "種子炸彈：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 402,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1031200037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "訓練家出招後場地招式計量槽加速９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1031200038,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1031200039,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時賦予物理／特殊增強３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。"
-      },
-      {
-        "cell": 1031200040,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 116900,
-        "value": 50,
-        "name": "梳得很強又爆強的造型之花瓣舞：威力+50"
-      },
-      {
-        "cell": 1031200041,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1031200042,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1031200043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1031200044,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1031200045,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 437,
-        "value": 3,
-        "name": "飛葉風暴：威力+3"
-      },
-      {
-        "cell": 1031200046,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 437,
-        "value": 3,
-        "name": "飛葉風暴：威力+3"
-      },
-      {
-        "cell": 1031200047,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 437,
-        "value": 3,
-        "name": "飛葉風暴：威力+3"
-      },
-      {
-        "cell": 1031200048,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 437,
-        "value": 10,
-        "name": "飛葉風暴：命中率+10"
-      },
-      {
-        "cell": 1031200049,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "晴天時異常無效",
-        "effect": {
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": "sunny"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1031200050,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "moveId": 437,
-        "kind": "passive",
-        "name": "飛葉風暴：攻擊時特攻２↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 437,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻２階段。"
-      },
-      {
-        "cell": 1031200051,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時賦予拍組招式增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
-      },
-      {
-        "cell": 1031200052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 116900,
-        "value": 25,
-        "name": "梳得很強又爆強的造型之花瓣舞：威力+25"
-      },
-      {
-        "cell": 1031200053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 116900,
-        "value": 25,
-        "name": "梳得很強又爆強的造型之花瓣舞：威力+25"
-      }
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻２階段。"
+      }),
+      tile(1031200051, -2, -4, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "攻擊時賦予拍組招式增強(２)９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 2, cat: "sync", who: "self" }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的下次拍組招式威力增強２階段。"
+      }),
+      tile(1031200052, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 116900, value: 25, name: "梳得很強又爆強的造型之花瓣舞：威力+25" }),
+      tile(1031200053, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 116900, value: 25, name: "梳得很強又爆強的造型之花瓣舞：威力+25" })
     ],
     "luckyExclusive": [
       {

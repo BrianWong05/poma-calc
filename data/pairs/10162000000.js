@@ -1,5 +1,6 @@
 /* 明輝＆帝牙盧卡 — 來源：brybry 遊戲資料表（trainerId 10162000000，2026-12-14 取得，首次推出 2022-01-13）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10162000000",
     "releaseDate": "2022-01-13",
@@ -279,873 +280,196 @@
       "notes": "PassiveSkillChild：15013509 使出龍之祈願時計數加速９（afterTrainer 加 moveId 19650）、17068709 訓練家招式後賦予特殊增強(１)９（道具類招式也算）。"
     },
     "grid": [
-      {
-        "cell": 1016200000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1016200001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1016200002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1016200003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1016200004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1016200005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016200006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1016200007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1016200008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1016200009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1016200010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016200011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "時光咆哮：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 459,
-        "value": 2
-      },
-      {
-        "cell": 1016200012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "時光咆哮：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 459,
-        "value": 2
-      },
-      {
-        "cell": 1016200013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "時光咆哮：招式後招式計量槽增加４",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 459,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 459,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1016200000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1016200001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1016200002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1016200003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1016200004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1016200005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016200006, 1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1016200007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1016200008, 1, -3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1016200009, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1016200010, 2, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016200011, 1, -4, 3, 36, { name: "時光咆哮：威力+2", moveLevel: 2, kind: "power", moveId: 459, value: 2 }),
+      tile(1016200012, 3, -5, 3, 36, { name: "時光咆哮：威力+2", kind: "power", moveId: 459, value: 2 }),
+      tile(1016200013, 2, -5, 7, 84, {
+        name: "時光咆哮：招式後招式計量槽增加４", moveLevel: 2, kind: "passive", moveId: 459,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 459, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1016200014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "時光咆哮：招式後計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 459,
-        "effect": {
-          "id": 15010601,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 459,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20％機率讓發動拍組招式所需的行動數減少 1 次，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1016200014, 1, -5, 10, 120, {
+        name: "時光咆哮：招式後計數加速１", moveLevel: 3, kind: "passive", moveId: 459,
+        effect: {
+          id: 15010601,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 459, do: [{ op: "syncCd", n: -1, chance: 0.2 }] }],
+          notes: "20％機率讓發動拍組招式所需的行動數減少 1 次，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1016200015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "時光咆哮：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 459,
-        "value": 2
-      },
-      {
-        "cell": 1016200016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "時光咆哮：攻擊時特防下降４",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 459,
-        "effect": {
-          "id": 18046404,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 459,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％機率降低對手特防 1 階段，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有２０％的機率會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1016200015, 3, -6, 3, 36, { name: "時光咆哮：威力+2", moveLevel: 2, kind: "power", moveId: 459, value: 2 }),
+      tile(1016200016, 2, -6, 9, 108, {
+        name: "時光咆哮：攻擊時特防下降４", moveLevel: 3, kind: "passive", moveId: 459,
+        effect: {
+          id: 18046404,
+          triggers: [{ on: "afterAttackHit", moveId: 459, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 0.5 }] }],
+          notes: "50％機率降低對手特防 1 階段，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1016200017,
-        "x": -2, "y": 1, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1016200018,
-        "x": -3, "y": 1, "z": 2,
-        "name": "時光咆哮：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "accuracy",
-        "moveId": 459,
-        "value": 5
-      },
-      {
-        "cell": 1016200019,
-        "x": -2, "y": 0, "z": 2,
-        "name": "速度強化＋：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19052,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19052,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19052,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會降低對手的特防１階段。"
+      }),
+      tile(1016200017, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1016200018, -3, 2, 3, 36, { name: "時光咆哮：命中率+5", kind: "accuracy", moveId: 459, value: 5 }),
+      tile(1016200019, -2, 2, 7, 84, {
+        name: "速度強化＋：招式後招式次數回復２", kind: "passive", moveId: 19052,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19052, do: [{ op: "restoreUse", moveId: 19052, n: 1, chance: 0.3 }] }],
+          notes: "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1016200020,
-        "x": -3, "y": 0, "z": 3,
-        "name": "時光咆哮：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 459,
-        "value": 5
-      },
-      {
-        "cell": 1016200021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016200022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1016200023,
-        "x": -3, "y": -1, "z": 4,
-        "name": "解除異常狀態",
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1016200020, -3, 3, 3, 36, { name: "時光咆哮：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 459, value: 5 }),
+      tile(1016200021, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016200022, -2, 3, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1016200023, -3, 4, 6, 72, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1016200024, -1, 3, 10, 120, {
+        name: "訓練家出招後下次效果絕佳威力提升４", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17047104, triggers: [{ on: "afterTrainer", do: [{ op: "seNext", who: "self", chance: 0.5 }] }],
+          notes: "50％機率變成下次效果絕佳威力提升狀態，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1016200024,
-        "x": -1, "y": -2, "z": 3,
-        "name": "訓練家出招後下次效果絕佳威力提升４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17047104,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％機率變成下次效果絕佳威力提升狀態，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "在訓練家使出招式時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1016200025, -2, 4, 10, 120, {
+        name: "必中化", moveLevel: 3, kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1016200026, 2, -1, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1016200027, 3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1016200028, 2, 0, 3, 36, { name: "時光咆哮：威力+2", kind: "power", moveId: 459, value: 2 }),
+      tile(1016200029, 1, 1, 3, 36, { name: "時光咆哮：威力+2", kind: "power", moveId: 459, value: 2 }),
+      tile(1016200030, 3, 0, 4, 48, { name: "速度+10", moveLevel: 2, kind: "stat", stat: "spe", value: 10 }),
+      tile(1016200031, 2, 1, 9, 108, {
+        name: "龍之領域時拍組招式威力提升４", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16014104, power: [{ scope: "sync", value: 0.4, cond: { k: "zone", type: "dragon" } }],
+          notes: "等級 4 → +40%（官方效果資料 16014104）。"
         },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，有５０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1016200025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "必中化",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
+        encoded: true, desc: "當領域為龍之領域時，會提高拍組招式的威力。"
+      }),
+      tile(1016200032, 1, 2, 10, 120, {
+        name: "龍之領域時威力提升２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13016202, power: [{ scope: "move", value: 0.2, cond: { k: "zone", type: "dragon" } }],
+          notes: "等級 2 → +20%（官方效果資料 13016202）；文字只寫「招式」，編成 scope move（含同步招式、不含拍組招式與極巨化招式），這是推測。"
         },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1016200026,
-        "x": 2, "y": -1, "z": -1,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
+        encoded: true, desc: "當領域為龍之領域時，會提高招式的威力。"
+      }),
+      tile(1016200033, 3, 1, 7, 84, {
+        name: "龍之祈願：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 19650,
+        effect: {
+          id: 12020103, triggers: [{ on: "afterTrainer", moveId: 19650, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1016200027,
-        "x": 3, "y": -2, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1016200028,
-        "x": 2, "y": -2, "z": 0,
-        "name": "時光咆哮：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 459,
-        "value": 2
-      },
-      {
-        "cell": 1016200029,
-        "x": 1, "y": -2, "z": 1,
-        "name": "時光咆哮：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 459,
-        "value": 2
-      },
-      {
-        "cell": 1016200030,
-        "x": 3, "y": -3, "z": 0,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1016200031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "龍之領域時拍組招式威力提升４",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16014104,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.4,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ],
-          "notes": "等級 4 → +40%（官方效果資料 16014104）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1016200034, 2, 2, 7, 84, {
+        name: "龍之祈願：招式後招式次數回復２", moveLevel: 3, kind: "passive", moveId: 19650,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19650, do: [{ op: "restoreUse", moveId: 19650, n: 1, chance: 0.3 }] }],
+          notes: "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1016200032,
-        "x": 1, "y": -3, "z": 2,
-        "name": "龍之領域時威力提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13016202,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13016202）；文字只寫「招式」，編成 scope move（含同步招式、不含拍組招式與極巨化招式），這是推測。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1016200035, -1, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016200036, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1016200037, -1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1016200038, -3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1016200039, -2, -2, 7, 84, {
+        name: "並肩作戰吧！：招式後招式次數回復２", kind: "passive", moveId: 11620,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11620, do: [{ op: "restoreUse", moveId: 11620, n: 1, chance: 0.3 }] }],
+          notes: "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1016200033,
-        "x": 3, "y": -4, "z": 1,
-        "name": "龍之祈願：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19650,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19650,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1016200040, -3, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1016200041, -1, -3, 5, 60, {
+        name: "特攻下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020301, statImmune: ["spa"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "特攻不會降低。"
+      }),
+      tile(1016200042, -2, -3, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1016200043, -3, -3, 7, 84, { name: "特攻+20", moveLevel: 2, kind: "stat", stat: "spa", value: 20 }),
+      tile(1016200044, -1, -4, 10, 120, {
+        name: "依速度升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010501,
+          power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], value: 0 }],
+          notes: "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1016200034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "龍之祈願：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19650,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19650,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19650,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "自己的速度提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1016200045, -2, -4, 10, 120, {
+        name: "龍之領域時招式計量槽加速２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 12010902, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dragon" } }],
+          notes: "龍之領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1016200035,
-        "x": -1, "y": 2, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016200036,
-        "x": -2, "y": 3, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1016200037,
-        "x": -1, "y": 3, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1016200038,
-        "x": -3, "y": 4, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1016200039,
-        "x": -2, "y": 4, "z": -2,
-        "name": "並肩作戰吧！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 11620,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11620,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11620,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "當領域為龍之領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1016200046, 0, -3, 5, 60, { name: "綻放溫柔光輝之時光咆哮：威力+25", moveLevel: 3, kind: "power", moveId: 86600, value: 25 }),
+      tile(1016200047, 0, 3, 5, 60, { name: "綻放溫柔光輝之時光咆哮：威力+25", moveLevel: 3, kind: "power", moveId: 86600, value: 25 }),
+      tile(1016200048, 0, -2, 7, 84, {
+        name: "特攻提升時威力提升１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13018401, power: [{ scope: "move", value: 0.1, cond: { k: "selfStatUp", stat: "spa" } }],
+          notes: "等級 1 → +10%（官方效果資料 13018401），條件是自己的特攻階段大於 0；文字只寫「招式」，編成 scope move，這是推測。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1016200040,
-        "x": -3, "y": 5, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1016200041,
-        "x": -1, "y": 4, "z": -3,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "當自己的特攻提高時，會提高招式的威力。"
+      }),
+      tile(1016200049, 0, -4, 10, 120, {
+        name: "時光咆哮：攻擊時特攻下降９", moveLevel: 4, kind: "passive", moveId: 459,
+        effect: {
+          id: 18105909,
+          triggers: [{ on: "afterAttackHit", moveId: 459, do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }] }],
+          notes: "「使出招式攻擊成功時」，說明沒有機率，編成 100% 發動；對手的特攻不影響我方輸出。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1016200042,
-        "x": -2, "y": 5, "z": -3,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1016200043,
-        "x": -3, "y": 6, "z": -3,
-        "name": "特攻+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1016200044,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依速度升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "value": 0
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010501），速度 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
+      }),
+      tile(1016200050, 0, -5, 10, 120, {
+        name: "拍組招式瞄準要害１", moveLevel: 5, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1016200051, 0, 2, 7, 84, {
+        name: "特攻提升時拍組招式威力提升２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16013302, power: [{ scope: "sync", value: 0.2, cond: { k: "selfStatUp", stat: "spa" } }],
+          notes: "等級 2 → +20%（官方效果資料 16013302），條件是自己的特攻階段大於 0。"
         },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1016200045,
-        "x": -2, "y": 6, "z": -4,
-        "name": "龍之領域時招式計量槽加速２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12010902,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ],
-          "notes": "龍之領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1016200046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "綻放溫柔光輝之時光咆哮：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 86600,
-        "value": 25
-      },
-      {
-        "cell": 1016200047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "綻放溫柔光輝之時光咆哮：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 86600,
-        "value": 25
-      },
-      {
-        "cell": 1016200048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "特攻提升時威力提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13018401,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spa"
-              }
-            }
-          ],
-          "notes": "等級 1 → +10%（官方效果資料 13018401），條件是自己的特攻階段大於 0；文字只寫「招式」，編成 scope move，這是推測。"
-        },
-        "encoded": true,
-        "desc": "當自己的特攻提高時，會提高招式的威力。"
-      },
-      {
-        "cell": 1016200049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "時光咆哮：攻擊時特攻下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 459,
-        "effect": {
-          "id": 18105909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 459,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「使出招式攻擊成功時」，說明沒有機率，編成 100% 發動；對手的特攻不影響我方輸出。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1016200050,
-        "x": 0, "y": 5, "z": -5,
-        "name": "拍組招式瞄準要害１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1016200051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "特攻提升時拍組招式威力提升２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16013302,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spa"
-              }
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 16013302），條件是自己的特攻階段大於 0。"
-        },
-        "encoded": true,
-        "desc": "當自己的特攻提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1016200052,
-        "x": -1, "y": -3, "z": 4,
-        "name": "異常無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17011701,
-          "immune": [
-            "paralysis",
-            "poison",
-            "toxic",
-            "burn",
-            "sleep",
-            "freeze"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入異常狀態。"
-      },
-      {
-        "cell": 1016200053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "龍之領域時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19025803,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "dragon",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成龍之領域的瞬間在場上時，會延長龍之領域的持續時間。"
-      }
+        encoded: true, desc: "當自己的特攻提高時，會提高拍組招式的威力。"
+      }),
+      tile(1016200052, -1, 4, 10, 120, {
+        name: "異常無效", moveLevel: 4, kind: "passive",
+        effect: { id: 17011701, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入異常狀態。"
+      }),
+      tile(1016200053, 1, 3, 10, 120, {
+        name: "龍之領域時間延長３", moveLevel: 5, kind: "passive",
+        effect: { id: 19025803, extends: [{ field: "zone", key: "dragon", sec: 30 }] }, encoded: true,
+        desc: "領域變成龍之領域的瞬間在場上時，會延長龍之領域的持續時間。"
+      })
     ],
     "luckyExclusive": [
       {

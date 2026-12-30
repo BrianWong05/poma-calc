@@ -37,3 +37,15 @@ t('三個頁面只載入 data/pairs-all.js，不再逐一載入拍組檔', () =>
     assert.ok(!/data\/pairs\/\d+\.js/.test(html), page + ' 還有單獨的拍組檔');
   }
 });
+
+t('每個拍組的頭像都能由編號直接找到，空位和未知拍組沒有頭像', () => {
+  const window = { PAIRS: Object.fromEntries(order.map(id => [id, { id }])) };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'pair-picker.js'), 'utf8'), { window });
+  const src = window.PairPicker.iconSrc;
+  assert.strictEqual(src(null), null);
+  assert.strictEqual(src({ id: 'unknown' }), null);
+  for (const pair of Object.values(window.PAIRS)) {
+    assert.strictEqual(src(pair), `data/pokemon/${pair.id}.png`);
+    assert.ok(fs.existsSync(path.join(root, src(pair))), pair.id);
+  }
+});

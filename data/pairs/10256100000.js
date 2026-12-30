@@ -1,5 +1,6 @@
 /* 美極套裝聶梓＆顫弦蠑螈（低調的樣子） — 來源：brybry 遊戲資料表（trainerId 10256100000，2026-12-14 取得，首次推出 2023-11-02）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10256100000",
     "releaseDate": "2023-11-02",
@@ -297,880 +298,192 @@
       "notes": "PassiveSkillChild：15013602 首次訓練家招式後計數加速２（afterTrainer firstForTrigger，比照 10296100000）、16012305 電氣場地時拍組招式威力提升５（拍組招式 +50%，等級 5 × 10%）、11010104 首次危機時ＨＰ回復４（firstPinch 觸發，回復最大 HP 的 40%）。"
     },
     "grid": [
-      {
-        "cell": 1025610000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1025610001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1025610002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1025610003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1025610004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1025610005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1025610006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "麻痺無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1025610007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "演唱會開始！：招式後下次效果絕佳威力提升9",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 12561,
-        "effect": {
-          "id": 17043509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ],
-              "moveId": 12561
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1025610008,
-        "x": -1, "y": 4, "z": -3,
-        "name": "我方引發天氣／場地／領域時賦予特殊增強(１)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17067709,
-          "triggers": [
-            {
-              "on": "teamSetWeather",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            },
-            {
-              "on": "teamSetTerrain",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            },
-            {
-              "on": "teamSetZone",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
+      tile(1025610000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1025610001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1025610002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1025610003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1025610004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1025610005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1025610006, 0, -2, 5, 60, {
+        name: "麻痺無效", moveLevel: 2, kind: "passive", effect: { id: 17010301, immune: ["paralysis"] }, encoded: true,
+        desc: "不會陷入麻痺狀態。"
+      }),
+      tile(1025610007, 0, -4, 9, 108, {
+        name: "演唱會開始！：招式後下次效果絕佳威力提升9", moveLevel: 4, kind: "passive", moveId: 12561,
+        effect: { id: 17043509, triggers: [{ on: "afterTrainer", do: [{ op: "seNext", who: "self" }], moveId: 12561 }] },
+        encoded: true, desc: "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1025610008, -1, -3, 10, 120, {
+        name: "我方引發天氣／場地／領域時賦予特殊增強(１)9", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17067709,
+          triggers: [
+            { on: "teamSetWeather", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] },
+            { on: "teamSetTerrain", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] },
+            { on: "teamSetZone", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }
           ],
-          "notes": "「當我方使天氣、場地或領域生效時」用 teamSetWeather／teamSetTerrain／teamSetZone 三個觸發表示（比照 10098100000）。"
+          notes: "「當我方使天氣、場地或領域生效時」用 teamSetWeather／teamSetTerrain／teamSetZone 三個觸發表示（比照 10098100000）。"
         },
-        "encoded": true,
-        "desc": "當我方使天氣、場地或領域生效時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1025610009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "當我方使天氣、場地或領域生效時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1025610009, 0, 2, 5, 60, {
+        name: "中毒無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1025610010, 0, 4, 10, 120, {
+        name: "首次上場時計數加速１", moveLevel: 4, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1025610011, 1, 3, 7, 84, {
+        name: "對手異常時拍組招式威力提升6", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 16015606, power: [{ scope: "sync", value: 0.6, cond: "targetAilment" }],
+          notes: "等級 6 → 拍組招式威力 +60%（官方效果資料 16015606）；「對手陷入異常狀態」以 targetAilment 判斷。"
         },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1025610010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "首次上場時計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當對手陷入異常狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1025610012, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1025610013, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1025610014, 3, -4, 5, 60, { name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1025610015, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1025610016, 2, -4, 3, 36, { name: "哀響破音：威力+3", kind: "power", moveId: 6036, value: 3 }),
+      tile(1025610017, 3, -5, 3, 36, { name: "哀響破音：威力+3", kind: "power", moveId: 6036, value: 3 }),
+      tile(1025610018, 1, -4, 3, 36, { name: "哀響破音：威力+3", moveLevel: 2, kind: "power", moveId: 6036, value: 3 }),
+      tile(1025610019, 2, -5, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1025610020, 3, -6, 8, 96, {
+        name: "劇毒領域時ＨＰ回復1", moveLevel: 2, kind: "passive",
+        effect: { id: 11014101, notes: "劇毒領域時寶可夢每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當領域為劇毒領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1025610021, 1, -5, 10, 120, {
+        name: "劇毒領域時拍組招式威力提升9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16017009, power: [{ scope: "sync", value: 0.9, cond: { k: "zone", type: "poison" } }],
+          notes: "等級 9 → 拍組招式威力 +90%（官方效果資料 16017009）。"
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1025610011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "對手異常時拍組招式威力提升6",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 16015606,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.6,
-              "cond": "targetAilment"
-            }
-          ],
-          "notes": "等級 6 → 拍組招式威力 +60%（官方效果資料 16015606）；「對手陷入異常狀態」以 targetAilment 判斷。"
+        encoded: true, desc: "當領域為劇毒領域時，會提高拍組招式的威力。"
+      }),
+      tile(1025610022, 2, -6, 10, 120, {
+        name: "劇毒領域時威力提升3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13080103, power: [{ scope: "move", value: 0.3, cond: { k: "zone", type: "poison" } }],
+          notes: "等級 3 → +30%（官方效果資料 13080103）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入異常狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1025610012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1025610013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1025610014,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ]
+        encoded: true, desc: "當領域為劇毒領域時，會提高招式的威力。"
+      }),
+      tile(1025610023, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1025610024, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1025610025, -3, 4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1025610026, -1, 3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1025610027, -2, 4, 3, 36, { name: "污泥炸彈：威力+3", kind: "power", moveId: 188, value: 3 }),
+      tile(1025610028, -3, 5, 3, 36, { name: "污泥炸彈：威力+3", kind: "power", moveId: 188, value: 3 }),
+      tile(1025610029, -1, 4, 3, 36, { name: "污泥炸彈：威力+3", moveLevel: 2, kind: "power", moveId: 188, value: 3 }),
+      tile(1025610030, -2, 5, 7, 84, {
+        name: "污泥炸彈：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 188,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", do: [{ op: "gauge", n: 1, chance: 0.4 }], requireHit: true, moveId: 188 }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1025610015,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1025610016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "哀響破音：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6036,
-        "value": 3
-      },
-      {
-        "cell": 1025610017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "哀響破音：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6036,
-        "value": 3
-      },
-      {
-        "cell": 1025610018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "哀響破音：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6036,
-        "value": 3
-      },
-      {
-        "cell": 1025610019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1025610020,
-        "x": 3, "y": 3, "z": -6,
-        "name": "劇毒領域時ＨＰ回復1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014101,
-          "notes": "劇毒領域時寶可夢每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1025610031, -3, 6, 8, 96, {
+        name: "污泥炸彈：電氣場地時威力提升5", moveLevel: 2, kind: "passive", moveId: 188,
+        effect: {
+          id: 13013705, power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "electric" }, moveId: 188 }],
+          notes: "等級 5 → +50%（官方效果資料 13013705）。"
         },
-        "encoded": false,
-        "desc": "當領域為劇毒領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1025610021,
-        "x": 1, "y": 4, "z": -5,
-        "name": "劇毒領域時拍組招式威力提升9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16017009,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "zone",
-                "type": "poison"
-              }
-            }
-          ],
-          "notes": "等級 9 → 拍組招式威力 +90%（官方效果資料 16017009）。"
+        encoded: true, desc: "當場地為電氣場地時，會提高招式的威力。"
+      }),
+      tile(1025610032, -1, 5, 10, 120, {
+        name: "異常機率提升２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 22010102, statusChanceMultiplier: 3, statusFamily: "abnormal",
+          notes: "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：打雷的麻痺 30% → 90%、污泥炸彈的中毒 30% → 90%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當領域為劇毒領域時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1025610022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "劇毒領域時威力提升3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13080103,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "zone",
-                "type": "poison"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13080103）。"
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1025610033, -2, 6, 10, 120, {
+        name: "攻擊異常中的對手時下次不消耗計量槽4", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17067804,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "freeNext", who: "self", chance: 0.5 }], if: "targetAilment" }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「對手陷入異常狀態」以 targetAilment 判斷。"
         },
-        "encoded": true,
-        "desc": "當領域為劇毒領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1025610023,
-        "x": -1, "y": -1, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1025610024,
-        "x": -2, "y": -1, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1025610025,
-        "x": -3, "y": -1, "z": 4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1025610026,
-        "x": -1, "y": -2, "z": 3,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1025610027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "污泥炸彈：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 188,
-        "value": 3
-      },
-      {
-        "cell": 1025610028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "污泥炸彈：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 188,
-        "value": 3
-      },
-      {
-        "cell": 1025610029,
-        "x": -1, "y": -3, "z": 4,
-        "name": "污泥炸彈：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 188,
-        "value": 3
-      },
-      {
-        "cell": 1025610030,
-        "x": -2, "y": -3, "z": 5,
-        "name": "污泥炸彈：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 188,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ],
-              "requireHit": true,
-              "moveId": 188
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "當對手陷入異常狀態且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1025610034, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1025610035, 3, -1, 3, 36, { name: "打雷：威力+3", kind: "power", moveId: 87, value: 3 }),
+      tile(1025610036, 2, 0, 7, 84, {
+        name: "打雷：招式後招式計量槽增加3", kind: "passive", moveId: 87,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", do: [{ op: "gauge", n: 1, chance: 0.4 }], requireHit: true, moveId: 87 }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1025610031,
-        "x": -3, "y": -3, "z": 6,
-        "name": "污泥炸彈：電氣場地時威力提升5",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 188,
-        "effect": {
-          "id": 13013705,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              },
-              "moveId": 188
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13013705）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1025610037, 1, 1, 3, 36, { name: "打雷：威力+3", kind: "power", moveId: 87, value: 3 }),
+      tile(1025610038, 3, 0, 9, 108, {
+        name: "電氣場地時攻擊招式威力↓3", moveLevel: 2, kind: "passive",
+        effect: { id: 13020603, notes: "電氣場地時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "當場地為電氣場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1025610039, 2, 1, 9, 108, {
+        name: "電氣場地時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "electric" } }],
+          notes: "電氣場地時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010602 也是 +50%）。"
         },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1025610032,
-        "x": -1, "y": -4, "z": 5,
-        "name": "異常機率提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 22010102,
-          "statusChanceMultiplier": 3,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：打雷的麻痺 30% → 90%、污泥炸彈的中毒 30% → 90%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "當場地為電氣場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1025610040, 1, 2, 5, 60, { name: "藍光電擊奏響多愁善感之破音：威力+25", moveLevel: 2, kind: "power", moveId: 99700, value: 25 }),
+      tile(1025610041, 3, 1, 7, 84, {
+        name: "電氣場地時間延長2", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19026602, extends: [{ field: "terrain", key: "electric", sec: 20 }],
+          notes: "電氣場地時間延長２：以 20 秒表示（階級 ２ × 10 秒，比照既有檔）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1025610033,
-        "x": -2, "y": -4, "z": 6,
-        "name": "攻擊異常中的對手時下次不消耗計量槽4",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17067804,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ],
-              "if": "targetAilment"
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。「對手陷入異常狀態」以 targetAilment 判斷。"
+        encoded: true, desc: "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
+      }),
+      tile(1025610042, 2, 2, 10, 120, {
+        name: "首次拍組招式後變成電氣場地", moveLevel: 3, kind: "passive",
+        effect: { id: 19021801, triggers: [{ on: "afterSync", do: [{ op: "terrain", type: "electric", ex: false }], first: true }] },
+        encoded: true, desc: "首次使出拍組招式時，會將場地變成電氣場地。"
+      }),
+      tile(1025610043, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1025610044, -3, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1025610045, -2, 0, 5, 60, { name: "打雷：命中率+10", kind: "accuracy", moveId: 87, value: 10 }),
+      tile(1025610046, -1, -1, 3, 36, { name: "打雷：威力+3", kind: "power", moveId: 87, value: 3 }),
+      tile(1025610047, -3, 0, 3, 36, { name: "打雷：威力+3", moveLevel: 2, kind: "power", moveId: 87, value: 3 }),
+      tile(1025610048, -2, -1, 8, 96, {
+        name: "演唱會開始！：招式後命中率提升1", moveLevel: 2, kind: "passive", moveId: 12561,
+        effect: {
+          id: 18106401,
+          triggers: [{ on: "afterTrainer", do: [{ op: "stat", who: "self", stat: "acc", n: 1 }], moveId: 12561 }]
         },
-        "encoded": true,
-        "desc": "當對手陷入異常狀態且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1025610034,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1025610035,
-        "x": 3, "y": -2, "z": -1,
-        "name": "打雷：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 87,
-        "value": 3
-      },
-      {
-        "cell": 1025610036,
-        "x": 2, "y": -2, "z": 0,
-        "name": "打雷：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 87,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ],
-              "requireHit": true,
-              "moveId": 87
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，會提高自己的命中率１階段。"
+      }),
+      tile(1025610049, -1, -2, 5, 60, { name: "藍光電擊奏響多愁善感之破音：威力+25", moveLevel: 2, kind: "power", moveId: 99700, value: 25 }),
+      tile(1025610050, -3, -1, 7, 84, {
+        name: "演唱會開始！：招式後招式次數回復2", moveLevel: 3, kind: "passive", moveId: 12561,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", do: [{ op: "restoreUse", moveId: 12561, n: 1, chance: 0.3 }], moveId: 12561 }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1025610037,
-        "x": 1, "y": -2, "z": 1,
-        "name": "打雷：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 87,
-        "value": 3
-      },
-      {
-        "cell": 1025610038,
-        "x": 3, "y": -3, "z": 0,
-        "name": "電氣場地時攻擊招式威力↓3",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13020603,
-          "notes": "電氣場地時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當場地為電氣場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1025610039,
-        "x": 2, "y": -3, "z": 1,
-        "name": "電氣場地時招式計量槽加速2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010602,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              }
-            }
-          ],
-          "notes": "電氣場地時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010602 也是 +50%）。"
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1025610040,
-        "x": 1, "y": -3, "z": 2,
-        "name": "藍光電擊奏響多愁善感之破音：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 99700,
-        "value": 25
-      },
-      {
-        "cell": 1025610041,
-        "x": 3, "y": -4, "z": 1,
-        "name": "電氣場地時間延長2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19026602,
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "electric",
-              "sec": 20
-            }
-          ],
-          "notes": "電氣場地時間延長２：以 20 秒表示（階級 ２ × 10 秒，比照既有檔）。"
-        },
-        "encoded": true,
-        "desc": "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
-      },
-      {
-        "cell": 1025610042,
-        "x": 2, "y": -4, "z": 2,
-        "name": "首次拍組招式後變成電氣場地",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19021801,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "terrain",
-                  "type": "electric",
-                  "ex": false
-                }
-              ],
-              "first": true
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將場地變成電氣場地。"
-      },
-      {
-        "cell": 1025610043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1025610044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1025610045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "打雷：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "accuracy",
-        "moveId": 87,
-        "value": 10
-      },
-      {
-        "cell": 1025610046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "打雷：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 87,
-        "value": 3
-      },
-      {
-        "cell": 1025610047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "打雷：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 87,
-        "value": 3
-      },
-      {
-        "cell": 1025610048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "演唱會開始！：招式後命中率提升1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12561,
-        "effect": {
-          "id": 18106401,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 1
-                }
-              ],
-              "moveId": 12561
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的命中率１階段。"
-      },
-      {
-        "cell": 1025610049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "藍光電擊奏響多愁善感之破音：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 99700,
-        "value": 25
-      },
-      {
-        "cell": 1025610050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "演唱會開始！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12561,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12561,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ],
-              "moveId": 12561
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1025610051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "上場時擊中要害率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1025610052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "藍光電擊奏響多愁善感之破音：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 99700,
-        "value": 25
-      },
-      {
-        "cell": 1025610053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "藍光電擊奏響多愁善感之破音：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 99700,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1025610051, -2, -2, 10, 120, {
+        name: "上場時擊中要害率提升１", moveLevel: 3, kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1025610052, 0, -3, 5, 60, { name: "藍光電擊奏響多愁善感之破音：威力+25", moveLevel: 3, kind: "power", moveId: 99700, value: 25 }),
+      tile(1025610053, 0, 3, 5, 60, { name: "藍光電擊奏響多愁善感之破音：威力+25", moveLevel: 3, kind: "power", moveId: 99700, value: 25 })
     ],
     "luckyExclusive": [
       {

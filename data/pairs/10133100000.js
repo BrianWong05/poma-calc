@@ -1,5 +1,6 @@
 /* 美極套裝小銀＆狃拉 — 來源：brybry 遊戲資料表（trainerId 10133100000，2026-12-14 取得，首次推出 2023-06-17）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10133100000",
     "releaseDate": "2023-06-17",
@@ -360,930 +361,225 @@
       "notes": "PassiveSkillChild：15010302 首次拍組招式後計數加速２、17045609 訓練家出招後賦予物理增強(１)９（afterTrainer）、18044209 命中時防禦下降９。三旋擊、三旋擊・碎連續攻擊 3 次，每次命中都降低防禦 1 階段，所以這兩招共 −3；只在寶可夢招式攻擊命中時觸發，不含拍組招式。與被動「首次拍組招式後計數加速２」同 ID 的效果各自獨立，兩個都會觸發。"
     },
     "grid": [
-      {
-        "cell": 1013310000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1013310001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013310002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013310003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013310004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1013310005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1013310006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "速度下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020501,
-          "statImmune": [
-            "spe"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "速度不會降低。"
-      },
-      {
-        "cell": 1013310007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "三旋擊：命中時防禦下降４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 813,
-        "effect": {
-          "id": 18044204,
-          "triggers": [
+      tile(1013310000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1013310001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013310002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013310003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013310004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1013310005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1013310006, 0, -2, 5, 60, {
+        name: "速度下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020501, statImmune: ["spe"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "速度不會降低。"
+      }),
+      tile(1013310007, 0, -4, 10, 120, {
+        name: "三旋擊：命中時防禦下降４", moveLevel: 4, kind: "passive", moveId: 813,
+        effect: {
+          id: 18044204,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "moveId": 813,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 0.5
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 0.5
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 0.5
-                }
+              on: "afterAttackHit", moveId: 813,
+              do: [
+                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.5 },
+                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.5 },
+                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.5 }
               ]
             }
           ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）；三旋擊連續攻擊 3 次，每次命中都有 50% 機率，所以編成 3 個獨立的 50% 效果。"
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）；三旋擊連續攻擊 3 次，每次命中都有 50% 機率，所以編成 3 個獨立的 50% 效果。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，有５０％的機率會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都有５０％的機率會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1013310008,
-        "x": 0, "y": 5, "z": -5,
-        "name": "拍組招式瞄準要害１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
+        encoded: true,
+        desc: "使出招式攻擊命中時，有５０％的機率會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都有５０％的機率會降低對手的防禦１階段。"
+      }),
+      tile(1013310008, 0, -5, 10, 120, {
+        name: "拍組招式瞄準要害１", moveLevel: 5, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1013310009, 0, 2, 5, 60, {
+        name: "命中率下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020601, statImmune: ["acc"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "命中率不會降低。"
+      }),
+      tile(1013310010, -1, 4, 10, 120, {
+        name: "命中時閃避率提升９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18108409,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "eva", n: 1, perHit: true }] }],
+          notes: "三旋擊、三旋擊・碎連續攻擊 3 次，每次命中各提高閃避率 1 階段，算 3 次能力提高（青木（度假服）的「我方能力↑時賦予拍組招式增強(１)9」會各算一次）。"
+        },
+        encoded: true,
+        desc: "使出招式攻擊命中時，會提高自己的閃避率１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的閃避率１階段。"
+      }),
+      tile(1013310011, 1, 3, 10, 120, {
+        name: "命中時能力下降９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18102209,
+          triggers: [
             {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1013310009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "命中率下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020601,
-          "statImmune": [
-            "acc"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "命中率不會降低。"
-      },
-      {
-        "cell": 1013310010,
-        "x": -1, "y": -3, "z": 4,
-        "name": "命中時閃避率提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18108409,
-          "triggers": [
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
+            },
             {
-              "on": "afterAttackHit",
-              "do": [
+              on: "afterAttackHit", moveId: 813,
+              do: [
                 {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1,
-                  "perHit": true
-                }
-              ]
-            }
-          ],
-          "notes": "三旋擊、三旋擊・碎連續攻擊 3 次，每次命中各提高閃避率 1 階段，算 3 次能力提高（青木（度假服）的「我方能力↑時賦予拍組招式增強(１)9」會各算一次）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會提高自己的閃避率１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1013310011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "命中時能力下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18102209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
+                  op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1,
+                  times: 2
                 }
               ]
             },
             {
-              "on": "afterAttackHit",
-              "moveId": 813,
-              "do": [
+              on: "afterAttackHit", moveId: 6022,
+              do: [
                 {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1,
-                  "times": 2
-                }
-              ]
-            },
-            {
-              "on": "afterAttackHit",
-              "moveId": 6022,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1,
-                  "times": 2
+                  op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1,
+                  times: 2
                 }
               ]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（三旋擊、三旋擊・碎）每次命中都會發動，另外加一個觸發補上多出來的次數。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（三旋擊、三旋擊・碎）每次命中都會發動，另外加一個觸發補上多出來的次數。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1013310012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1013310013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013310014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1013310015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1013310016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "三旋擊：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 813,
-        "value": 1
-      },
-      {
-        "cell": 1013310017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "三旋擊：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 813,
-        "value": 1
-      },
-      {
-        "cell": 1013310018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "三旋擊：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 813,
-        "value": 1
-      },
-      {
-        "cell": 1013310019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "三旋擊：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 813,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 813,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "使出招式攻擊命中時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1013310012, 1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1013310013, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013310014, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1013310015, 3, -4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1013310016, 2, -4, 3, 36, { name: "三旋擊：威力+1", kind: "power", moveId: 813, value: 1 }),
+      tile(1013310017, 1, -4, 3, 36, { name: "三旋擊：威力+1", moveLevel: 2, kind: "power", moveId: 813, value: 1 }),
+      tile(1013310018, 3, -5, 3, 36, { name: "三旋擊：威力+1", kind: "power", moveId: 813, value: 1 }),
+      tile(1013310019, 2, -5, 7, 84, {
+        name: "三旋擊：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 813,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 813, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1013310020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "冰雹時威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13011405,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ],
-          "notes": "等級 5 → 招式威力 +50%（官方效果資料 13011405）。需要冰雹天氣。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1013310020, 1, -5, 10, 120, {
+        name: "冰雹時威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13011405, power: [{ scope: "move", value: 0.5, cond: { k: "weather", key: "hail" } }],
+          notes: "等級 5 → 招式威力 +50%（官方效果資料 13011405）。需要冰雹天氣。"
         },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，會提高招式的威力。"
-      },
-      {
-        "cell": 1013310021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1013310022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "冰雹時拍組招式威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010905,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ],
-          "notes": "等級 5 → 拍組招式威力 +50%（官方效果資料 16010905）。需要冰雹天氣。"
+        encoded: true, desc: "當天氣為冰雹時，會提高招式的威力。"
+      }),
+      tile(1013310021, 3, -6, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1013310022, 2, -6, 10, 120, {
+        name: "冰雹時拍組招式威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010905, power: [{ scope: "sync", value: 0.5, cond: { k: "weather", key: "hail" } }],
+          notes: "等級 5 → 拍組招式威力 +50%（官方效果資料 16010905）。需要冰雹天氣。"
         },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1013310023,
-        "x": -2, "y": 1, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013310024,
-        "x": -3, "y": 1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1013310025,
-        "x": -2, "y": 0, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013310026,
-        "x": -3, "y": 0, "z": 3,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "當天氣為冰雹時，會提高拍組招式的威力。"
+      }),
+      tile(1013310023, -2, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013310024, -3, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1013310025, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013310026, -3, 3, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1013310027, -1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013310028, -2, 3, 8, 96, {
+        name: "速度強化＋：招式後閃避率提升１", moveLevel: 2, kind: "passive", moveId: 19052,
+        effect: {
+          id: 18046801,
+          triggers: [{ on: "afterTrainer", moveId: 19052, do: [{ op: "stat", who: "self", stat: "eva", n: 1 }] }],
+          notes: "閃避率本身不影響傷害，但算一次能力提高（allyStatUp）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1013310027,
-        "x": -1, "y": -1, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013310028,
-        "x": -2, "y": -1, "z": 3,
-        "name": "速度強化＋：招式後閃避率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19052,
-        "effect": {
-          "id": 18046801,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19052,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "閃避率本身不影響傷害，但算一次能力提高（allyStatUp）。"
+        encoded: true, desc: "招式成功時，會提高自己的閃避率１階段。"
+      }),
+      tile(1013310029, -3, 4, 7, 84, {
+        name: "速度強化＋：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 19052,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19052, do: [{ op: "restoreUse", moveId: 19052, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1013310029,
-        "x": -3, "y": -1, "z": 4,
-        "name": "速度強化＋：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19052,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19052,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19052,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1013310030, -1, 3, 10, 120, {
+        name: "依對手速度降幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011301,
+          power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1013310030,
-        "x": -1, "y": -2, "z": 3,
-        "name": "依對手速度降幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011301,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1013310031, -2, 4, 10, 120, {
+        name: "三旋擊：命中時ＨＰ回復１", moveLevel: 3, kind: "passive", moveId: 813,
+        effect: { id: 11012201, notes: "沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "使出招式攻擊命中時，有２０％的機率會回復自己的ＨＰ。若使出有連續效果的招式，則在每次攻擊命中時，都有２０％的機率會回復自己的ＨＰ。"
+      }),
+      tile(1013310032, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1013310033, 3, -1, 5, 60, {
+        name: "冰雹無效", kind: "passive", effect: { id: 17010501, notes: "不會受到冰雹所造成的傷害：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "不會受到冰雹所造成的傷害。"
+      }),
+      tile(1013310034, 2, 0, 3, 36, { name: "三旋擊：威力+1", kind: "power", moveId: 813, value: 1 }),
+      tile(1013310035, 1, 1, 3, 36, { name: "三旋擊：威力+1", kind: "power", moveId: 813, value: 1 }),
+      tile(1013310036, 3, 0, 3, 36, { name: "三旋擊：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 813, value: 5 }),
+      tile(1013310037, 2, 1, 8, 96, {
+        name: "上場時下次必中要害", moveLevel: 2, kind: "passive",
+        effect: { id: 17041201, triggers: [{ on: "battleStart", do: [{ op: "critNext", who: "self" }] }] },
+        encoded: true, desc: "上場時，會讓自己變成下次必中要害狀態。"
+      }),
+      tile(1013310038, 1, 2, 10, 120, {
+        name: "拍組招式後賦予物理增強(１)９", moveLevel: 3, kind: "passive",
+        effect: { id: 17046609, triggers: [{ on: "afterSync", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1013310039, 3, 1, 8, 96, {
+        name: "無傷上場時挺住", moveLevel: 2, kind: "passive",
+        effect: { id: 17040201, notes: "在 HP 全滿狀態上場時變成挺住狀態：只影響我方生存，引擎沒有追蹤挺住狀態，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1013310040, 2, 2, 10, 120, {
+        name: "訓練家出招後下次效果絕佳威力提升９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17047109, triggers: [{ on: "afterTrainer", do: [{ op: "seNext", who: "self" }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1013310031,
-        "x": -2, "y": -2, "z": 4,
-        "name": "三旋擊：命中時ＨＰ回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 813,
-        "effect": {
-          "id": 11012201,
-          "notes": "沒有公布回復量，未編碼。"
+        encoded: true, desc: "在訓練家使出招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1013310041, -1, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1013310042, -2, -1, 5, 60, {
+        name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1013310043, -1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1013310044, -3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1013310045, -2, -2, 3, 36, { name: "三旋擊・碎：威力+1", kind: "power", moveId: 6022, value: 1 }),
+      tile(1013310046, -3, -2, 3, 36, { name: "三旋擊・碎：威力+1", kind: "power", moveId: 6022, value: 1 }),
+      tile(1013310047, -1, -3, 3, 36, { name: "三旋擊・碎：威力+1", moveLevel: 2, kind: "power", moveId: 6022, value: 1 }),
+      tile(1013310048, -2, -3, 3, 36, { name: "三旋擊・碎：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 6022, value: 5 }),
+      tile(1013310049, -3, -3, 7, 84, {
+        name: "我可不能置之不顧：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11331,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11331, do: [{ op: "restoreUse", moveId: 11331, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": false,
-        "desc": "使出招式攻擊命中時，有２０％的機率會回復自己的ＨＰ。若使出有連續效果的招式，則在每次攻擊命中時，都有２０％的機率會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1013310032,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1013310033,
-        "x": 3, "y": -2, "z": -1,
-        "name": "冰雹無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010501,
-          "notes": "不會受到冰雹所造成的傷害：只影響我方受到的傷害，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1013310050, -1, -4, 10, 120, {
+        name: "依對手速度降幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013201, power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": false,
-        "desc": "不會受到冰雹所造成的傷害。"
-      },
-      {
-        "cell": 1013310034,
-        "x": 2, "y": -2, "z": 0,
-        "name": "三旋擊：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 813,
-        "value": 1
-      },
-      {
-        "cell": 1013310035,
-        "x": 1, "y": -2, "z": 1,
-        "name": "三旋擊：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 813,
-        "value": 1
-      },
-      {
-        "cell": 1013310036,
-        "x": 3, "y": -3, "z": 0,
-        "name": "三旋擊：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 813,
-        "value": 5
-      },
-      {
-        "cell": 1013310037,
-        "x": 2, "y": -3, "z": 1,
-        "name": "上場時下次必中要害",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17041201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會讓自己變成下次必中要害狀態。"
-      },
-      {
-        "cell": 1013310038,
-        "x": 1, "y": -3, "z": 2,
-        "name": "拍組招式後賦予物理增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17046609,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1013310039,
-        "x": 3, "y": -4, "z": 1,
-        "name": "無傷上場時挺住",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "在 HP 全滿狀態上場時變成挺住狀態：只影響我方生存，引擎沒有追蹤挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1013310040,
-        "x": 2, "y": -4, "z": 2,
-        "name": "訓練家出招後下次效果絕佳威力提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17047109,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1013310041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1013310042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1013310043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1013310044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1013310045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "三旋擊・碎：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6022,
-        "value": 1
-      },
-      {
-        "cell": 1013310046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "三旋擊・碎：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6022,
-        "value": 1
-      },
-      {
-        "cell": 1013310047,
-        "x": -1, "y": 4, "z": -3,
-        "name": "三旋擊・碎：威力+1",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6022,
-        "value": 1
-      },
-      {
-        "cell": 1013310048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "三旋擊・碎：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 6022,
-        "value": 5
-      },
-      {
-        "cell": 1013310049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "我可不能置之不顧：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11331,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11331,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11331,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1013310050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依對手速度降幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013201,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1013310051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "上場時命中率提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18090102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的命中率２階段。"
-      },
-      {
-        "cell": 1013310052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "為了你立志成為最強之三旋擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 95500,
-        "value": 25
-      },
-      {
-        "cell": 1013310053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "為了你立志成為最強之三旋擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 95500,
-        "value": 25
-      }
+        encoded: true, desc: "對手的速度降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1013310051, -2, -4, 10, 120, {
+        name: "上場時命中率提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18090102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "acc", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的命中率２階段。"
+      }),
+      tile(1013310052, 0, -3, 5, 60, { name: "為了你立志成為最強之三旋擊：威力+25", moveLevel: 3, kind: "power", moveId: 95500, value: 25 }),
+      tile(1013310053, 0, 3, 5, 60, { name: "為了你立志成為最強之三旋擊：威力+25", moveLevel: 3, kind: "power", moveId: 95500, value: 25 })
     ],
     "luckyExclusive": [
       {

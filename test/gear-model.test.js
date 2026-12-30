@@ -378,3 +378,16 @@ t('攻擊招式的防禦狀態：比再次使用、解除並攻擊的那一次�
   assert.ok(steps[0].protecting && steps[1].hits.center.min > 0);
   assert.strictEqual(r.move.best.dmg, steps[1].hits.center.min);
 });
+
+t('物理招式忽略特攻差異，保留平手順序和所有裝備列', () => {
+  let runs = 0;
+  const model = require('../gear-model')(E, { ...M, run(ctx) { runs++; return M.run(ctx); } });
+  const gear = { bandana: Array.from({ length: 20 }, (_, id) => ({ id, spa: id * 5, atk: 10 })) };
+  const r = model.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, gear });
+  for (const action of [r.move, r.sync]) {
+    assert.strictEqual(action.best.ids.bandana, 0);
+    assert.deepStrictEqual(action.rows.bandana.map(row => row.id), gear.bandana.map(g => g.id));
+    assert.ok(action.rows.bandana.every(row => row.dmg === action.best.dmg));
+  }
+  assert.ok(runs < gear.bandana.length);
+});
