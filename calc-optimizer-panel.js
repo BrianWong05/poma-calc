@@ -65,7 +65,7 @@ function optimizer(R) {
   function goalName() {
     return { dealt: '總傷害', raw: '溢出前傷害', fewest: '擊倒全部對手的行動數', chance: '擊倒成功率' }[goal] || `「${aimed.get(goal).name}」的傷害`;
   }
-  const measure = (d, result, trials) => O.measuring(goal, result, options => runPlan(d, options), trials);   // 用 yield* 取結果
+  const measure = (d, result, trials, reads) => O.measuring(goal, result, options => runPlan(d, { ...options, ranking: true, reads }), trials);   // 用 yield* 取結果
   const goalText = m => goal === 'fewest' ? (m.value == null ? (m.stuck ? '有行動放不出來，不算擊倒' : '沒有打倒全部對手') : `${m.value} 筆行動打倒全部對手`)
     : goalName() + ' ' + (goal === 'chance' ? Math.round(m.value * 100) + '%' : fmt(m.value));
   // 和目前（now）差多少。筆數或成功率一樣時，寫決定先後的傷害差多少
@@ -103,7 +103,7 @@ function optimizer(R) {
   async function searchGrid(i, slot, pair) {
     const budget = gridBudget(slot), faults = O.gridFaults(slot, pair, budget);
     const planOf = grid => ({ ...S, team: S.team.map((t, k) => k === i ? { ...slot, grid } : t) });
-    const confirmed = new Map();
+    const confirmed = new Map(), scores = O.gridScores(pair);
     let count = 0, finals = false;
     function* find() {
       const steps = O.bestGrid(slot, pair, budget, keepGrid, goal);
@@ -112,10 +112,16 @@ function optimizer(R) {
         const { grid, trials, final } = step.value;
         finals = !!final;
         yield;
-        const d = planOf(grid), result = runPlan(d), m = yield* measure(d, result, trials);
+        const { found, reads, save } = scores(grid, trials);
+        let entry = found;
+        if (!entry) {
+          const d = planOf(grid), result = runPlan(d, { ranking: true, reads });
+          entry = save(yield* measure(d, result, trials, reads), broken(result).length);
+        }
+        const { m, rank } = entry;
         if (final) confirmed.set(grid, m);
         else count++;
-        step = steps.next([-broken(result).length, ...m.rank]);
+        step = steps.next(rank);
       }
       const grid = step.value;
       if (!grid) return null;
@@ -171,6 +177,8 @@ function optimizer(R) {
     let now, count = 0, skipped = 0;
     function* tryAll() {
       now = yield* measure(S, R);
+      // 先讓「停止搜尋」生效，才開始累積候選結果。
+      if (goal === 'chance') yield 'progress';
       for (const candidate of candidates) {
         yield;
         const d = order ? { ...S, actions: candidate.actions } : { ...S, team: S.team.map((t, k) => k === i ? { ...slot, ...candidate.patch } : t) };

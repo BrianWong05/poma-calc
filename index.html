@@ -105,7 +105,7 @@ function challengeLineup(d) {
   }
 }
 // 算一份資料的整串行動：正在編輯的就是 S，A/B 比較的另一個方案用它存著的資料
-const runPlan = (d, { refreshCircles = false, trial, standing } = {}) => M.run({ refreshCircles, trial, standing, mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
+const runPlan = (d, { refreshCircles = false, trial, trialOnly, peers, ranking, reads, standing } = {}) => M.run({ refreshCircles, trial, trialOnly, peers, ranking, reads, standing, mode: d.mode, challenge: d.challenge, challengeLineup: challengeLineup(d), sparringStage: d.sparring.stage, towerStage: d.mode === 'tower' ? PasioTowers.stage(d.tower.type, d.tower.floor) : null, gym: gyms.forLeader(d.leader), pairs: PAIRS, team: d.team, leader: d.leader, round: d.round, tickets: d.round >= 4 ? d.tickets : 3, cheer: d.cheer, ruleSet: d.ruleSet, rules: d.rules, config: { ...d.config, ...(d.seMode && { seRuleMode: d.seMode }),
     gearBonus: (unit, move, kind, type, field) => CalculatorOptimizer.gearBonus(GearModel, gearLabels, unit, move, kind, type, field) },
   foes: currentFoes(d), allies: d.allies, field: d.field, actions: d.actions });
 

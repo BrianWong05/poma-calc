@@ -628,3 +628,40 @@ test('a rolled run draws every strike, target and effect on its own, at the show
   // a 30% effect
   near(solo('10000800000', 34).runs.filter(s => s.after.enemies.center.status.includes('paralysis')).length, .3, 'paralysis');
 });
+
+test('grid scores distinguish new bonuses, passive cells and different trial counts', () => {
+  const scores = O.gridScores(pair);
+  const find = (kind, fields = {}) => pair.grid.find(c => c.kind === kind && Object.keys(fields).every(k => c[k] === fields[k])).cell;
+  const attack = find('stat', { stat: 'atk' }), hp = find('stat', { stat: 'hp' });
+  const power = pair.grid.find(c => c.kind === 'power'), passive = pair.grid.find(c => c.effect);
+  const score = scores([], 20);
+  score.reads.add('atk');
+  score.reads.add(power.moveId);
+  const first = score.save({ rank: [42] }, 1);
+  assert.deepEqual(first.rank, [-1, 42]);
+  assert.equal(scores([hp], 20).found, first);
+  for (const cell of [power.cell, attack, passive.cell]) assert.equal(scores([cell], 20).found, undefined);
+  assert.equal(scores([], 100).found, undefined);
+});
+
+test('batched trials match every full replay across misses, MP refreshes and knockouts', () => {
+  const p = require('../data/pairs/10330000000');
+  const trainer = { slot: 0, key: 'm13300' };
+  const opts = { team: [{ ...slot, pairId: p.id, grid: [1033000029] }, slot, null], pairs: { [p.id]: p, [pair.id]: pair }, rules: [] };
+  for (const hp of [1, 100]) {
+    const replay = plan([trainer, punch, { ...punch, paused: true }, trainer, punch, { ...punch, key: 'sync' }], { foes: alone(hp) });
+    const todo = new Set(Array.from({ length: 40 }, (_, i) => i + 1));
+    let batches = 0;
+    for (const trial of todo) {
+      const batch = replay({ ...opts, trial, trialOnly: true, peers: [...todo].slice(1) });
+      batches++;
+      for (const { seed, won, total } of [{ seed: trial, ...batch }, ...batch.peers || []]) {
+        const full = replay({ ...opts, trial: seed }), at = O.clearedAt(full);
+        assert.equal(won, at >= 0 && !full.steps.slice(0, at + 1).some(s => s.unusable));
+        assert.equal(total, full.total);
+        assert.ok(todo.delete(seed));
+      }
+    }
+    assert.ok(batches > 1 && batches < 40);
+  }
+});

@@ -403,10 +403,26 @@
     state.rng = makeRng(seed);
     state.damageRng = makeRng(seed ^ 0xD1B54A35);
   }
-  const roll = state => { state.rolls++; return state.rng(); };
+  // 成功率試算讓走相同分支的種子共用戰鬥狀態。各自保留兩組亂數和敵方 HP。
+  // 命中、機率效果或擊倒時機不同的種子交回搜尋器，從頭照自己的分支重跑。
+  // 隨機抽選、連擊次數不定、反擊及讀取敵方 HP 的條件一律單獨跑。
+  function separate(state) { if (state?.peers) state.peers = null; }
+  function keepPeers(state, same) {
+    if (!state.peers) return;
+    const before = state.peers, peers = before.filter(same);
+    // 算另一種要害結果時也可能遇到需要單獨跑的條件。
+    state.peers = state.peers === before && peers.length ? peers : null;
+  }
+  const roll = state => { separate(state); state.rolls++; return state.rng(); };
   const drawDamageIndex = (state, size) => { state.rolls++; return Math.floor(state.damageRng() * size); };
   // 有機率的效果發不發生：skip 不發生、apply 發生、roll 擲骰
-  const chanceHappens = (state, chance) => state.cfg.chanceAssume === 'apply' || (state.cfg.chanceAssume === 'roll' && roll(state) < chance);
+  function chanceHappens(state, chance) {
+    if (state.cfg.chanceAssume !== 'roll') return state.cfg.chanceAssume === 'apply';
+    state.rolls++;
+    const hit = state.rng() < chance;
+    if (state.peers) keepPeers(state, peer => (peer.rng() < chance) === hit);
+    return hit;
+  }
 
   // ───────────────────────── 戰鬥狀態 ─────────────────────────
   function gaugeCap(cfg, rules) { return cfg.gaugeMax - (rules.has('C') ? 2 : 0); }
@@ -450,6 +466,11 @@
       // 擲骰／隨機抽用的亂數；計算頁每一筆行動前會換成那一筆自己的亂數
       rolls: 0,
     };
+    if (cfg.trialOnly && !cfg.foesStand && setup.peers?.length) state.peers = setup.peers.map(seed => {
+      const peer = { seed, rolls: 0, total: 0, hp: { left: enemies.left.hp, center: enemies.center.hp, right: enemies.right.hp } };
+      seedRolls(peer, seed);
+      return peer;
+    });
     seedRolls(state, cfg.randomSeed || 0);
     state.gauge = Math.min(cfg.gaugeStart, state.gaugeMax);
     state.foeGauge = clamp(Number(cfg.foeGaugeStart) || 0, 0, state.foeGaugeMax);
@@ -464,6 +485,8 @@
     for (const u of state.units) if (u) fire(state, u, 'battleStart', {});
     state.startAnim = { base: cfg.startDelay, parts: state.anim.parts, total: cfg.startDelay + animTotal(state, state.anim.parts) };
     state.anim = null;
+    // 排名時每步前補滿，開場仍要照常結束到期的場地。
+    if (cfg.summary) state.gauge = state.gaugeMax;
     advanceTime(state, state.startAnim.total, true);
     return state;
   }
@@ -520,8 +543,9 @@
     if (!alive(unit)) return;
     const seenTeamOnce = state._teamOnce || (state._teamOnce = new Set());
     for (const p of unit.passives) {
+      if (!p.triggers) continue;
       const skipOnReentry = ctx.reentry && on === 'battleStart' && /首次上場時/.test(p.desc || '');   // 再發揮時引發的其他效果（使天氣生效時…）照常
-      for (const tr of p.triggers || []) {
+      for (const tr of p.triggers) {
         if (skipOnReentry && !tr.refireOnMega) continue;   // 只有標了 refireOnMega 的再發揮：說明同時有「上場時」的那部分，或超級進化後才有的被動
         if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))
           && !(tr.on === 'afterMoveAtFoe' && ctx.moveTargets?.length && on === (ctx.move.cat === 'status' ? 'afterMove' : 'afterAttackHit'))) continue;
@@ -1082,6 +1106,27 @@
     applyEffects(state, actor, [{ op: 'status', who: 'hitTargets', kind }], { ...ctx, hitTargets: targets.map(e => e.pos) });
   }
 
+  // 單獨的招式次數回復只改 uses。照常擲骰，等後面真的讀到這一招的
+  // 剩餘次數才分開不同結果的種子（不少訓練家招式整場只用一次）。
+  function rollRestore(state, actor, ef, chance) {
+    const id = ef.moveId, used = actor.uses[id];
+    const hit = state.rng() < chance;
+    state.rolls++;
+    const same = state.peers?.filter(peer => (peer.rng() < chance) === hit);
+    if (!used || !actor.moves.some(m => moveInForm(actor, m).id === id)) return;
+    const value = hit ? Math.max(0, used - (ef.n || 1)) : used;
+    if (!same || !state.peers || same.length === state.peers.length) { actor.uses[id] = value; return; }
+    const store = n => Object.defineProperty(actor.uses, id, { value: n, writable: true, configurable: true, enumerable: true });
+    Object.defineProperty(actor.uses, id, {
+      configurable: true, enumerable: true, set: store,
+      get() {
+        keepPeers(state, peer => same.includes(peer));
+        store(value);
+        return value;
+      },
+    });
+  }
+
   function applyEffects(state, actor, effects, baseCtx) {
     if (!effects) return;
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
@@ -1116,6 +1161,11 @@
       if (ef.sameRoll) {   // 說明只寫一個機率的好幾個效果：第二個起照第一個的結果，不再擲一次
         if (!hit) continue;
       } else if (ef.op !== 'status' && chance < 1) {
+        if (state.peers && effects.length === 1 && ef.op === 'restoreUse' && ef.moveId != null
+            && Object.keys(ef).every(k => ['op', 'moveId', 'chance', 'n', 'if'].includes(k))) {
+          rollRestore(state, actor, ef, chance);
+          continue;
+        }
         hit = chanceHappens(state, chance);
         if (state.cfg.chanceAssume === 'roll') note(state, `${src}${Math.round(chance * 100)}% 機率的效果，擲骰${hit ? '發生了' : '沒有發生'}`);
         else if (!hit) note(state, `${src}${Math.round(chance * 100)}% 機率的效果，假設沒有發生`);
@@ -1448,7 +1498,7 @@
             if (block === 'has') continue;
             if (rollEach) {
               if (rolled == null || ef.who !== 'opps') {
-                rolled = roll(state) < chance;
+                rolled = chanceHappens(state, chance);
                 note(state, `${src}${ef.who === 'opps' ? '對手全體' : e.mon}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，擲骰${rolled ? '發生了' : '沒有發生'}`);
               }
               if (!rolled) continue;
@@ -1626,9 +1676,12 @@
       case 'pinch': case 'hpAtMost': return (ctx.actor === unit && ctx.hpPct !== undefined ? ctx.hpPct : unit.hpPct) <= (c.k === 'pinch' ? PINCH_HP_PCT : c.n);
       case 'hpAtLeastHalf': return unit.hpPct >= 50;
       case 'hpAtLeast': return unit.hpPct >= c.n;
-      case 'targetHpHalf': return !!tgt && foeHpPct(tgt) <= 50;
+      case 'targetHpHalf': separate(state); return !!tgt && foeHpPct(tgt) <= 50;
       case 'superEffective': return !!ctx.superEffective;
-      case 'crit': return !!ctx.crit;
+      case 'crit':
+        // 威力加算已逐擊計算。只有後續效果真的讀取這一招的要害結果才需要分開。
+        if (state?.peers && ctx.res && ctx.hit) keepPeers(state, peer => peer.crit === ctx.crit);
+        return !!ctx.crit;
       case 'tera': return !!unit.tera;
       case 'anyTerrain': return !!liveField(state, state.field.terrain);
       case 'lastSurvivor': return alive(unit) && unit.lastSurvivor;
@@ -1879,6 +1932,10 @@
     if (cfg.critAssume === 'roll' && opts.forceCrit == null) {
       const odds = strikeCrit || [pCrit];
       strikeCrit = Array.from({ length: opts.strikeCount ?? Math.floor(avgHits(hitRange(state, unit, move))) }, (_, i) => state.damageRng() < (odds[i] ?? odds.at(-1)) ? 1 : 0);
+      if (state.peers) for (const peer of state.peers) {
+        peer.crits = strikeCrit.map((_, i) => peer.damageRng() < (odds[i] ?? odds.at(-1)) ? 1 : 0);
+        peer.crit ||= peer.crits.includes(1);
+      }
       pCrit = Math.max(...strikeCrit);
     }
     // 威力
@@ -1894,6 +1951,9 @@
       basePow = Math.floor(basePow * Math.round(p.powerMultiplier.value * 100) / 100);
       ownPower += ` → ${p.name} ×${p.powerMultiplier.value}：${basePow}`;
     }
+    // 同一場搜尋裡每一組的加成都記下，包含目前沒有點的格子。
+    state.setup?.reads?.add(move.id);
+    state.setup?.reads?.add(move.cat === 'phys' ? 'atk' : 'spa');
     const gridPow = unit.gridPower[move.id] || 0;
     if (move.typeFrom) L('招式屬性', `${TYPE_ZH[type]}（${move.typeFrom}）`);
     L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa && !bare ? `、超覺醒 ${unit.sa}` : ''}：${levelPow}${ownPower}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
@@ -2084,6 +2144,7 @@
       }
       if (move.powerByHp) {
         const self = move.powerByHp.who !== 'target';
+        if (!self) separate(state);
         const hp = self ? unit.hpPct : foeHpPct(e);
         const step = move.powerByHp.steps.find(([min]) => hp >= min);
         const mult = step ? step[1] : 1;
@@ -2113,7 +2174,7 @@
     }
 
     const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
-    const statPassives = bare ? [] : unit.passives.filter(p => multipliedStats(p).includes(attackStat));
+    const statPassives = bare ? [] : unit.passives.filter(p => multiplies(p, attackStat));
     const statBoosts = statPassives.filter(p => checkCond(state, unit, p.statMultiplier.cond, {}));
     const idleStat = (p, mult, cond) => ({ name: p.name, bonus: `${STAT_ZH[attackStat]} ×${mult}`, need: needText(cond, unit), cond });
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
@@ -2148,7 +2209,7 @@
     function multFor(isCrit) {
       let m = 1;
       const parts = [];
-      const mul = (v, label) => { if (v !== 1) { m *= v; parts.push(`${label} ×${+v.toFixed(4)}`); } };
+      const mul = (v, label) => { if (v !== 1) { m *= v; if (!cfg.summary) parts.push(`${label} ×${+v.toFixed(4)}`); } };
       if (se) mul(unit.seNext ? 3 : 2, unit.seNext ? '效果絕佳＋下次效果絕佳威力提升' : '效果絕佳');
       if (isCrit) mul(1.5, '擊中要害');
       if (kind !== 'trainer') mul(1 + 0.5 * state.syncBuff, `氣魄 ${state.syncBuff}`);
@@ -2221,11 +2282,37 @@
     const total = (rows, value, hits = nHits) => rows.reduce((sum, row, i) => sum + value(row, i), 0) * (hits / rows.length);
     const rowSum = row => row.reduce((a, b) => a + b, 0);
     const average = rows => total(rows, rowSum) / ROLLS.length;
-    function rollsFor(isCrit) {
+    // 成功率試算只取抽中的那一段。先抽完所有要害，再依原順序逐擊抽傷害。
+    function baseFor(isCrit) {
       const pw = powerFor(isCrit), st = statsFor(isCrit), mu = multFor(isCrit);
-      const core = pw.p * st.A * 0.5 / st.D * mu.m;
-      const bases = rates.map((_, i) => weightSum ? core * (move.strikePower[i] * rates.length / weightSum) : core);
-      const rows = bases.map(base => ROLLS.map(r => Math.min(DAMAGE_CAP, Math.floor(base * r))));
+      return { pw, st, mu, core: pw.p * st.A * 0.5 / st.D * mu.m };
+    }
+    const strikeBase = (core, i) => weightSum ? core * (move.strikePower[i] * rates.length / weightSum) : core;
+    const damageAt = (base, r) => Math.min(DAMAGE_CAP, Math.floor(base * r));
+    if (opts.sampleOnly) {
+      const hits = opts.strikeCount ?? Math.floor(nHits), cache = [];
+      function sample(rng, crits) {
+        let damage = 0;
+        for (let i = 0; i < hits; i++) {
+          const crit = crits[i] ?? pCrit;
+          const core = cache[crit] ??= baseFor(crit === 1).core;
+          damage += damageAt(strikeBase(core, i), ROLLS[drawDamageIndex(rng, ROLLS.length)]);
+        }
+        return Math.round(damage);
+      }
+      const sampleTotal = br.zero ? 0 : sample(state, rates);
+      if (!br.zero && state.peers) keepPeers(state, peer => {
+        const dealt = Math.min(peer.hp[targetPos], sample(peer, peer.crits));
+        peer.total += dealt;
+        peer.hp[targetPos] -= dealt;
+        return (peer.hp[targetPos] <= 0) === (sampleTotal >= e.hp);
+      });
+      return { zero: br.zero, hits, strikeCrit, pCrit, sampleTotal };
+    }
+    function rollsFor(isCrit) {
+      const { pw, st, mu, core } = baseFor(isCrit);
+      const bases = rates.map((_, i) => strikeBase(core, i));
+      const rows = bases.map(base => ROLLS.map(r => damageAt(base, r)));
       return { pw, st, mu, rows, capped: bases.some(base => Math.floor(base) > DAMAGE_CAP),
         min: Math.round(total(rows, row => row[0], minHits)), max: Math.round(total(rows, row => row.at(-1), maxHits)), avg: average(rows) };
     }
@@ -2246,6 +2333,8 @@
       const plain = rowSum(nc.rows[i]);
       return plain + rates[i] * (rowSum(cr.rows[i]) - plain);
     }) / ROLLS.length : average(rows);
+    if (cfg.summary) return { zero: br.zero, min, avg: Math.round(avg), pCrit, strikeCrit, hits: opts.strikeCount ?? Math.floor(nHits),
+      analysis: { per: rows[0], strikes: rows.length > 1 ? rows : null }, lines: [] };
     const mean = rates.reduce((a, p, i) => a + p * (move.strikePower?.[i] ?? 1), 0) / (weightSum || rates.length);
     const show = cr && (mean >= 0.5 || cfg.critAssume === 'hit') && cfg.critAssume !== 'miss' ? cr : (nc || cr);
     L('威力加算區', show.pw.b.parts.length ? show.pw.b.parts.join('、') + `＝+${+(show.pw.b.numerator / show.pw.b.denominator).toFixed(2)}%` : '無');
@@ -2301,17 +2390,18 @@
     return passive ? value * passive.lastSurvivorStatScale : value;
   }
   // statMultiplier 的 stat 可以是一項或一串（「攻擊、…和速度會變成Ｎ倍」）
-  const multipliedStats = p => [].concat(p.statMultiplier?.stat ?? []);
+  const multiplies = (p, k) => p.statMultiplier && (Array.isArray(p.statMultiplier.stat) ? p.statMultiplier.stat.includes(k) : p.statMultiplier.stat === k);
   // 「…下降抗性Ｎ」：這項能力下降時少降 N × 10%；「麻痺抗性Ｎ」：麻痺的速度下降和行動失敗率少 N × 10%
   const dropResist = (u, stat) => Math.max(0, ...u.passives.map(p => p.dropResist?.[stat] || 0));
   const paralysisResist = u => Math.max(0, ...u.passives.map(p => p.paralysisResist || 0));
   function unitSpeed(state, u) {
+    state.setup?.reads?.add('spe');
     let total = formStat(u, 'spe') + u.flat.spe;
     if (u.tera && u.pair.teraScale) total = total * u.pair.teraScale / 100;
     total = survivorStat(u, 'spe', total);
     // 「…時，速度會變成Ｎ倍」：和攻擊一樣乘在加總後的數值上、能力階段之前；速度只影響計量槽累積的速度
     for (const p of u.passives) {
-      if (multipliedStats(p).includes('spe') && checkCond(state, u, p.statMultiplier.cond, {})) total = total * Math.round(p.statMultiplier.value * 100) / 100;
+      if (multiplies(p, 'spe') && checkCond(state, u, p.statMultiplier.cond, {})) total = total * Math.round(p.statMultiplier.value * 100) / 100;
     }
     let sp = Math.floor(total * stageMult(u.stages.spe, dropResist(u, 'spe'), true));
     if (u.status && u.status.paralysis) sp = Math.floor(sp * Math.round(50 + 50 * paralysisResist(u)) / 100);
@@ -2361,7 +2451,7 @@
     // 分成小段累積，場地效果（計量槽加速、領域等）中途結束時速度跟著改變
     while (sec > 1e-9) {
       const step = Math.min(sec, 0.5);
-      if (fillGauge) state.gauge = Math.min(state.gaugeMax, state.gauge + step / secPerBar(state));
+      if (fillGauge && state.gauge < state.gaugeMax) state.gauge = Math.min(state.gaugeMax, state.gauge + step / secPerBar(state));
       if (foe) state.foeGauge = Math.min(state.foeGaugeMax, state.foeGauge + step * foeGaugeRate(state));
       state.t += step; sec -= step;
       if (fillGauge) expireField(state);
@@ -2558,10 +2648,12 @@
 
   // 打一隻對手：算傷害、扣 HP、記進這次行動的結果
   function strikeFoe(state, res, u, move, pos, opts) {
+    if (opts.counter || opts.extraDamage || opts.aside || move === EXPLOSION) separate(state);
+    if (state.cfg.trialOnly) opts.sampleOnly = true;
     const d = calcDamage(state, u, move, pos, opts);
     const e = state.enemies[pos];
-    let damage = state.cfg.damageRoll === 'min' ? d.min : d.avg;
-    if (!d.zero && state.cfg.damageRoll === 'roll') {
+    let damage = d.sampleTotal ?? (state.cfg.damageRoll === 'min' ? d.min : d.avg);
+    if (!opts.sampleOnly && !d.zero && state.cfg.damageRoll === 'roll') {
       const { per, strikes } = d.analysis;
       d.sample = Array.from({ length: d.hits }, (_, i) => {
         const row = strikes ? strikes[i] : per;
@@ -2583,7 +2675,13 @@
     return d;
   }
 
-  function act(state, action) {
+  function act(state, action, capture = true) {
+    const res = performAction(state, action);
+    if (capture) res.after = snapshot(state);
+    return res;
+  }
+
+  function performAction(state, action) {
     state.events = [];
     state.foeActs = [];
     state.anim = null;
@@ -2596,7 +2694,7 @@
       const e = state.enemies[action.foe];
       if (e.ko) res.warn.push(`${e.mon}不在場上，不能行動`);
       else foeMove(state, action.foe, e, action);
-      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state); return res;
+      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); return res;
     }
     if (action.kind === 'faint' || (u && u.ko)) {
       if (action.kind === 'faint') faintAllies(state, [action.slot], res);
@@ -2604,16 +2702,15 @@
       res.t1 = state.t;
       res.events = state.events;
       res.foeActs = [];
-      res.after = snapshot(state);
       return res;
     }
     if (action.kind === 'wait') {
       const end = state.t + (action.seconds || 1);
       waitFor(state, () => end - state.t);
       expireUs(state);
-      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state); return res;
+      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); return res;
     }
-    if (!u) { res.warn.push('這個位置沒有拍組'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
+    if (!u) { res.warn.push('這個位置沒有拍組'); res.t1 = state.t; res.events = []; return res; }
     let move;
     if (action.kind === 'sync') move = u.sync;
     else if (action.kind === 'max') move = u.otherMax.find(m => m.id === action.moveId) || u.max;   // 沒指定或不是其他極巨化招式：用 max
@@ -2621,13 +2718,13 @@
     move = moveInForm(u, move);
     // overrideIf 在選招時決定：同一個動作裡途中才成立的（第一次拍組招式之前的超級進化）不換這一招，算傷害時也不再換
     if (move?.overrideIf) move = { ...move, overrideIf: null };
-    if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; res.after = snapshot(state); return res; }
+    if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; return res; }
     const replacementBlock = move.target === 'ally1' && state.units[action.allyTarget]?.ko
       ? '所選的隊友已瀕死' : moveReplacementBlock(u, move) || moveRequirementBlock(state, u, move, state.cfg.previewBuddyMoves ? res.warn : null);
     if (replacementBlock) {
       res.warn.push(replacementBlock);
       res.unusable = true;
-      res.t1 = state.t; res.events = []; res.after = snapshot(state);
+      res.t1 = state.t; res.events = [];
       return res;
     }
     const openAtStart = !moveRequirementBlock(state, u, move);   // 等待之後再檢查一次
@@ -2692,7 +2789,7 @@
     if (openAtStart && state.t > res.t0 && moveRequirementBlock(state, u, move, cfg.previewBuddyMoves ? res.warn : null)) {
       if (thawed) u.status.freeze = thawed;
       res.warn.push(`等待的期間開放條件（${move.requiresLabel}）不再成立，${move.name}又被封印，沒有使出`);
-      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); res.after = snapshot(state);
+      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice();
       return res;
     }
     if (thawed) note(state, `${u.name}的${STATUS_ZH.freeze}解除了`);
@@ -2723,7 +2820,6 @@
       res.foeActs = state.foeActs.slice();
       res.t1 = state.t;
       res.events = state.events.slice();
-      res.after = snapshot(state);
       return res;
     }
     if (releasingCharge) u.chargingMove = null;
@@ -2738,7 +2834,6 @@
       res.foeActs = state.foeActs.slice();
       res.t1 = state.t;
       res.events = state.events.slice();
-      res.after = snapshot(state);
       return res;
     }
     if (releasingProtect) { u.protecting = null; note(state, `${u.name}解除防禦狀態並攻擊`); }
@@ -2784,7 +2879,12 @@
     let rolledMiss = null;
     if (state.cfg.missAssume === 'roll') {
       const odds = mayMiss && hitOdds();
-      rolledMiss = tg.filter(p => state.damageRng() * 100 >= (odds && !noEvade(p) ? odds(state.enemies[p].stages.eva) : 100));
+      rolledMiss = tg.filter(p => {
+        const accuracy = odds && !noEvade(p) ? odds(state.enemies[p].stages.eva) : 100;
+        const miss = state.damageRng() * 100 >= accuracy;
+        if (state.peers) keepPeers(state, peer => (peer.damageRng() * 100 >= accuracy) === miss);
+        return miss;
+      });
     }
     const missedAt = p => rolledMiss ? rolledMiss.includes(p) : canMiss && !noEvade(p);
     const missed = tg.length > 0 && tg.every(missedAt);   // 整招都沒命中
@@ -2809,7 +2909,7 @@
     // 「…後攻擊」：這些效果在傷害之前發揮（奪走對手提高的能力後攻擊），沒命中的對手不算
     if (move.beforeHit) applyEffects(state, u, move.beforeHit, { actor: u, kind, move, form, hpPct, target, hitTargets: aimed, hit: !missed, missed });
     // 傷害當下的樣子（等計量槽時對手出招、beforeHit、拍組招式之前設的場地效果都可能改過），計算頁的「出招前」照這個列
-    res.stagesAtHit = stagesNow(state, u);
+    if (!cfg.summary) res.stagesAtHit = stagesNow(state, u);
     // 「有Ｎ％的機率還會再發揮下列所有效果」（chanceBonus）：每次使出只判定一次，威力倍率和 onHit 一起發生或一起不發生
     let bonusHit = false;
     if (move.chanceBonus && isAttack && n && !missed) {
@@ -2822,9 +2922,11 @@
     let strikeCount;
     if (isAttack && n && !missed && move.hitRange && cfg.damageRoll === 'roll') {
       const [low, high] = hitRange(state, u, move);
+      if (low !== high) separate(state);
       strikeCount = low === high ? low : low + drawDamageIndex(state, high - low + 1);
     }
     const hitTargets = [];
+    if (state.peers) for (const peer of state.peers) peer.crit = false;
     let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
     if (isAttack && n) {
       const spreadAll = move.target === 'oppAll' || (kind === 'max' && u.passives.some(p => p.maxTargetsAll));
@@ -2846,6 +2948,7 @@
     }
     // 「攻擊成功」：有打到目標；依設定決定被規則變成 0 傷害算不算
     const landed = cfg.zeroDamageHit ? hitTargets.length > 0 : anyHit;
+    if (state.peers && landed && move.onCrit) keepPeers(state, peer => peer.crit === critHappened);
     res.time = state.t;
     // 消耗下次類狀態
     let spentBoost = 0;
@@ -2994,7 +3097,6 @@
     res.t1 = state.t;
     res.events = state.events;
     res.foeActs = state.foeActs.slice();
-    res.after = snapshot(state);
     return res;
   }
 
@@ -3391,6 +3493,10 @@
   }
 
   function snapshot(state) {
+    if (state.cfg.summary) {
+      const { left, center, right } = state.enemies;
+      return { enemies: { left: { hp: left.hp }, center: { hp: center.hp }, right: { hp: right.hp } } };
+    }
     return {
       t: state.t, gauge: state.gauge, syncCd: state.syncCd, syncBuff: state.syncBuff, foeSyncCd: state.foeSyncCd, foeGauge: state.foeGauge,
       field: deep(state.field),

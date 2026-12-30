@@ -380,22 +380,24 @@
       enemyStart[p] = { hpPct: challenge ? (p === 'center' || challenge.count === 3 ? 100 : 0) : (f.present === false ? 0 : (f.hpPct ?? 100)), stages: NO_STAGES, status: [] };
     }
     // trial：擊倒成功率的其中一次模擬。傷害亂數、要害、命中、機率效果全部照機率抽，用它當種子
-    const trial = ctx.trial != null;
+    const trial = ctx.trial != null, trialOnly = trial && !!ctx.trialOnly;
+    const summary = trialOnly || ctx.ranking;
     const seed = (Number(trial ? ctx.trial : ctx.config?.randomSeed) || 0) >>> 0;
     // 對手不自己行動：引擎的「我方每 N 次行動，對手行動一次」設成 N＝Infinity，永遠輪不到。foeActs: false 讓需要受擊的同步招式視為已開放。
     // gaugeDuringAnim: false：計量槽每次都會補滿（still），動畫期間不用一段一段累積，計算快兩三成，結果一樣
     const st = E.createBattle({
+      peers: trialOnly && ctx.peers, reads: ctx.reads,
       gym: ctx.gym, leader: ctx.leader, round: ctx.round, tickets: ctx.tickets, cheer: ctx.cheer, ruleSet: ctx.ruleSet, rules: ctx.rules,
-      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, previewBuddyMoves: true, damageInsights: true, damageRoll: trial || ctx.config?.damageRoll === 'roll' ? 'roll' : 'min',
+      team: ctx.team, pairs: ctx.pairs, config: { ...(ctx.config || {}), randomSeed: seed, trialOnly, summary, previewBuddyMoves: true, damageInsights: !summary, damageRoll: trial || ctx.config?.damageRoll === 'roll' ? 'roll' : 'min',
         ...(trial && { chanceAssume: 'roll', randomAssume: 'roll', missAssume: 'roll' }), foesStand: ctx.standing === true, enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeDuringAnim: false }, enemyStart,
     });
     // 時間不走、計量槽補滿：每次引擎動過之後都撥回去。有些威力看計量槽的格數，所以補到真正的上限，不能當成無限。
     const still = () => { st.t = 0; st.gauge = st.gaugeMax = E.gaugeCap(E.DEFAULT_CONFIG, st.rules); };
     still();
-    const profile = profileOf(st.units, Object.values(st.enemies));
+    const profile = !summary && profileOf(st.units, Object.values(st.enemies));
 
     // 開場狀態（還沒套用手動調整）：畫面上的預設值。場地和對手的在下面，要套用它們自己的手動調整之前才讀
-    const base = {
+    const base = !summary && {
       rules: [...E.rulesFor(ctx.gym, st.leader, ctx.round, ctx.ruleSet)],
       allies: st.units.map(u => u && { atk: u.stages.atk, spa: u.stages.spa, upPhys: u.upNext.phys, upSpec: u.upNext.spec, upSync: u.upNext.sync, seNext: u.seNext,
         tera: !!u.tera, canTera: canTera(u), mega: !!u.mega, canMega: canMega(u), foeForm: foeForm(u) }),
@@ -423,7 +425,7 @@
     E.setAlliesHp(st, openHp);
     for (const [u, typed] of openHp) {
       const [phys, spec] = ['phys', 'spec'].map(k => u.upNext[k] - openUp[u.idx][k]);
-      if (u.hpPct > typed || phys || spec) base.allies[u.idx].hpResult = { hp: u.hpPct, phys, spec };
+      if (!summary && (u.hpPct > typed || phys || spec)) base.allies[u.idx].hpResult = { hp: u.hpPct, phys, spec };
     }
     st.units.forEach((u, i) => {
       const a = alliesIn[i] || {};
@@ -433,11 +435,11 @@
       if (!startsFainted(a) && a.form === true && foeFormKey(u)) E.changeForm(st, u, foeFormKey(u));
     });
     // 結果裡的 units 是整串行動跑完之後的，所以卡片上開場的能力值、鬥陣的拍組數現在先算好
-    const startStats = st.units.map(u => u && Object.fromEntries(['hp', 'atk', 'spa', 'spe'].map(k => [k, Math.floor(E.survivorStat(u, k, u.base[k] + u.formFlat[k]))])));
-    const regionCount = countRegions(st.units);
-    const startForms = st.units.map(u => u && { mega: !!u.mega, tera: !!u.tera });
+    const startStats = !summary && st.units.map(u => u && Object.fromEntries(['hp', 'atk', 'spa', 'spe'].map(k => [k, Math.floor(E.survivorStat(u, k, u.base[k] + u.formFlat[k]))])));
+    const regionCount = !summary && countRegions(st.units);
+    const startForms = !summary && st.units.map(u => u && { mega: !!u.mega, tera: !!u.tera });
     // 輸入的 HP、開場就超級進化或太晶化都可能改變場地和對手，所以現在才讀
-    Object.assign(base, readField(st), {
+    if (!summary) Object.assign(base, readField(st), {
       foes: Object.fromEntries(POS.map(p => {
         const e = st.enemies[p];
         return [p, { ...e.stages, rebuff: { ...e.rebuff }, brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0, status: Object.keys(e.status), states: Object.keys(e.states) }];
@@ -452,13 +454,13 @@
     E.keepOpen(st);   // 開場設定讓「封印條件：無」的招式開放過，第一筆再改掉也一直開放
 
     // 開場（首次上場時的被動、手動超級進化等）擲骰抽到的結果：用整頁的種子，只有換整頁的種子才會重抽
-    const startRolls = plain(st.events).filter(t => t.includes('擲骰'));
+    const startRolls = !summary && plain(st.events).filter(t => t.includes('擲骰'));
 
     // 逐筆執行
     const critDefault = st.cfg.critAssume;
     const dealt = { left: 0, center: 0, right: 0 };
     const steps = [];
-    const opening = { ...E.snapshot(st), field: readField(st) };
+    const opening = !summary && { ...E.snapshot(st), field: readField(st) };
     // 這次行動打到每隻對手的結果，順便加進累計
     const readHit = hh => {
       const hit = { analysis: hh.d.analysis, overkill: hh.overkill || 0, avg: hh.d.avg, min: hh.d.min, max: hh.d.max, dealt: hh.d.zero ? 0 : hh.dealt, zero: hh.d.zero || null, pCrit: hh.d.pCrit, ...(hh.d.strikeCrit && { strikeCrit: hh.d.strikeCrit }), lines: hh.d.lines };
@@ -468,7 +470,16 @@
     const readHits = res => Object.fromEntries(res.hits.map(hh => [hh.pos, readHit(hh)]));
     // 被動的追加傷害（破滅之願等）：同一隻可能也被招式打到，另外列
     const readExtra = res => (res.extra || []).map(hh => ({ ...readHit(hh), pos: hh.pos, name: hh.name, slot: hh.slot, moveId: hh.moveId }));
+    // 搜尋只看有沒有在擊倒前卡住、各目標扣了多少血。一般試算仍保留完整時間軸。
+    let stuck = false, cleared = false;
+    function record(res, lost = false) {
+      stuck ||= lost || !!res?.unusable;
+      for (const hit of res?.hits || []) if (!hit.d.zero) dealt[hit.pos] += hit.dealt;
+      for (const hit of res?.extra || []) if (!hit.d.zero) dealt[hit.pos] += hit.dealt;
+      cleared = POS.every(p => !(st.enemies[p].hp > 0));
+    }
     for (const [i, a] of (ctx.actions || []).entries()) {
+      if (cleared) break;
       const u = st.units[a.slot];
       // 行動當下誰還在場：選單照這一筆的狀態列，後面才退場的拍組前面仍可選
       if (ctx.refreshCircles) refreshCircleLevels(st.units, a.field);
@@ -477,6 +488,7 @@
       const only = challenge && challenge.count === 1;
       // 保留排軸索引供編輯、比較與時間軸使用，跳過所有行動效果。
       if (a.paused === true) {
+        if (trialOnly) { record(); continue; }
         const foe = a.foe && (only ? 'center' : a.foe);
         const opts = foe ? foeActionsOf(st, st.enemies[foe]) : u ? actionsOf(u) : [];
         const move = !foe && a.key === FAINT.key ? FAINT : selectMove(opts, a.key, foe);
@@ -486,6 +498,7 @@
         continue;
       }
       E.seedRolls(st, mixSeed(seed, a.seed ?? i));
+      if (st.peers) for (const peer of st.peers) E.seedRolls(peer, mixSeed(peer.seed, a.seed ?? i));
       const rolls = st.rolls;
       st.cfg.critAssume = trial ? 'roll' : a.crit === '1' ? 'hit' : 'miss';
       if (a.foe) {
@@ -497,8 +510,9 @@
         const guards = opt.noData && !opt.sync ? st.units.filter((x, k) => alive[k] && x.protecting).flatMap(x => x.moves.find(m => m.id === x.protecting).onGuard || []) : [];
         const foeMoveTypes = [...new Set(asks.map(t => t.foeMoveType).filter(Boolean))], foeMovePhys = asks.some(t => t.foeMoveCat) || guards.some(ef => ef.if?.k === 'foeMoveCat');
         const all = opt.aim === 'pick' ? a.all ?? opt.sync : undefined;
-        const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true });
+        const res = E.act(st, { kind: 'foe', foe, move: opt.noData ? { ...opt.move, typeKey: a.foeMoveType, cat: a.foeMovePhys ? '物理' : '特殊' } : opt.move, sync: opt.sync, slot: a.slot, all, miss: a.miss === true }, !trialOnly);
         still();
+        if (trialOnly) { record(res); continue; }
         // 對手的招式不算我方傷害；防禦狀態的反擊（絕冰雪崩）記在 res.extra，算進總傷害
         steps.push({ action: a, unit: null, foe, foeAct: res.foeActs[0], all, alive, opts, opt, foeMoveTypes, foeMovePhys, beforeField: null, beforeFoes: {}, beforeActor: null, actingHpPct: null, beforeBoosts: null, hits: {}, extra: readExtra(res), dmg: res.dmg, mega: false, tera: false,
           warn: [...(a.key && opt.key !== a.key ? [`這時沒有「${a.key}」可以用，先照「${opt.name}」計算`] : []), ...plain(res.warn)], events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls });
@@ -506,8 +520,9 @@
       }
       if ((a.key === FAINT.key || hpFaint) && alive[a.slot]) {
         const beforeActor = hpFaint ? { hpPct: u.hpPct, status: [] } : null;
-        const res = E.act(st, { slot: a.slot, kind: 'faint' });
+        const res = E.act(st, { slot: a.slot, kind: 'faint' }, !trialOnly);
         still();
+        if (trialOnly) { record(res); continue; }
         steps.push({ action: a, unit: u, alive, opts: actionsOf(u), opt: FAINT, beforeField: null, beforeFoes: {}, beforeActor, actingHpPct: 0, beforeBoosts: null,
           hits: readHits(res), dmg: res.dmg, mega: res.mega, tera: res.tera, warn: notes(res.warn), events: plain(res.events), after: res.after, fieldAfter: readField(st), rolled: st.rolls > rolls });
         continue;
@@ -527,17 +542,17 @@
       const lost = !!a.key && !!opt && opt.key !== a.key, own = lost && !u.pair.learnable && moveName([u.pair], a.key), repick = lost && !own;
       const was = repick && (moveName(Object.values(ctx.pairs), a.key) || (a.key === 'max' ? '極巨化招式' : ''));
       const lostText = lost ? (own ? `這時沒有「${own}」可以用` : `原本選的${was ? `「${was}」` : '招式'}要重選`) + `，先照「${opt.name}」計算` : null;
-      const beforeField = readField(st), regionCount = countRegions(st.units);
+      const beforeField = !summary && readField(st), regionCount = !summary && countRegions(st.units);
       if (opt && a.field) applyField(st, a.field, cheerKey(ctx.mode));
       const beforeFoes = {};
       for (const p of POS) {
         const e = st.enemies[p];
         if (!opt || e.ko || e.hp <= 0) continue;
-        beforeFoes[p] = { ...e.stages, rebuff: { ...e.rebuff },
+        if (!summary) beforeFoes[p] = { ...e.stages, rebuff: { ...e.rebuff },
           status: Object.keys(e.status), states: Object.keys(e.states), brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0 };
         if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
       }
-      const beforeActor = opt ? {
+      const beforeActor = !summary && opt ? {
         hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, tera: teraBefore, canTera: canTera(u), mega: megaBefore, canMega: canMega(u), foeForm: foeFormBefore,
         status: Object.keys(u.status).filter(k => u.status[k].until > st.t && u.status[k].acts > 0), states: Object.keys(u.states),
       } : null;
@@ -546,7 +561,7 @@
       const actingHpPct = opt ? u.hpPct : null;
       let beforeBoosts = null;
       const metronome = !!opt && !!E.METRONOME[opt.move.id];
-      if (opt && (opt.attack || metronome)) {
+      if (opt && (!summary || a.boosts) && (opt.attack || metronome)) {
         const kind = opt.kind === 'move' ? opt.move.cat : opt.kind;
         const hasStages = Object.hasOwn(u.upNext, kind);
         // 分類看兩種下次增強哪個高的招式（克拉拉的毒辣辣臂貝武器）：兩種都能改，改完再決定分類。揮指抽到物理、特殊都有可能，也兩種都能改
@@ -570,13 +585,20 @@
         if (typeof overrides.seNext === 'boolean') u.seNext = overrides.seNext;
       }
       // 套用手動設定後、招式改變能力前的階段；有打到對手時改用傷害當下的（shownStages）
-      const activeStages = opt && E.stagesNow(st, u);
+      const activeStages = !summary && opt && E.stagesNow(st, u);
       // 時間不走：畏縮、冰凍不用等，輪到自己行動就解除。讓引擎等的話，對手身上的畏縮會先過期
       for (const k of ['flinch', 'freeze']) if (u?.status[k]) u.status[k].until = st.t;
       // 在下次必中狀態，或這時的天氣讓它必中（下雨時的打雷、枯葉風暴這類 sureHitIf）：和對手的招式一樣，不給勾「沒命中」
       if (opt?.canMiss && E.sureHitNow(st, u, opt.move)) opt = { ...opt, canMiss: false };
       // 沒有目標選單的招式（打全體）照預設的中央：之前選過的目標留著，但畫面上看不到
-      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only || !opt.pickFoe ? 'center' : a.target, allyTarget: a.ally, syncCut: a.syncCut, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null });
+      const res = E.act(st, opt ? { slot: a.slot, kind: opt.kind, moveId: opt.moveId, target: only || !opt.pickFoe ? 'center' : a.target, allyTarget: a.ally, syncCut: a.syncCut, miss: a.miss === true && opt.canMiss } : { slot: a.slot, kind: 'move', moveId: null }, false);
+      if (summary) {
+        still();
+        if (trialOnly) record(res, lost);
+        else steps.push({ action: a, opt, dmg: res.dmg, hits: readHits(res), extra: readExtra(res), lost: lostText,
+          warn: [...(lost ? [lostText] : []), ...notes(res.warn)], unusable: lost || !!res.unusable, after: E.snapshot(st) });
+        continue;
+      }
       if (res.charging || res.protectEntry) opt = { ...opt, canMiss: false };   // 只進入等待攻擊、防禦狀態，沒有打出去
       still();
       const aim = only ? 'center' : a.target || 'center';
@@ -588,6 +610,10 @@
     st.cfg.critAssume = critDefault;
 
     const total = dealt.left + dealt.center + dealt.right;
+    if (trialOnly) {
+      const won = cleared && !stuck;
+      return { total, won, peers: st.peers?.map(({ seed, total }) => ({ seed, total, won })) };
+    }
     const foes = Object.fromEntries(POS.map(p => {
       const e = st.enemies[p];
       return [p, { pos: p, mon: e.mon, trainer: e.trainer, def: e.def, spd: e.spd, weak: e.weak, maxHp: e.maxHp, startHp: e.startHp, present: e.startHp > 0, dealt: dealt[p], hp: Math.max(0, e.startHp - dealt[p]), defDropImmune: e.defDropImmune }];

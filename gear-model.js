@@ -161,7 +161,6 @@
   function compare(ctx) {
     const info = attacksOf(ctx);
     if (!info) return null;
-    const memo = new Map();
     // 這一招出招前的增強（ctx.boosts 裡招式、拍組招式各一份）→ calc-model 行動的 boosts；沒設的照開場
     function boostsOf(act) {
       const b = (ctx.boosts || {})[act.kind] || {}, out = {};
@@ -169,42 +168,49 @@
       if (typeof b.seNext === 'boolean') out.seNext = b.seNext;
       return out;
     }
-    function hit(act, t) {
-      const key = `${act.key}|${t.atk}|${t.spa}|${t.move}|${t.sync}`;
-      if (!memo.has(key)) {
+    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: oneOfEach([...(ctx.conds || []), ...fieldConds(info.field)]) };
+    const lists = SLOTS.map(s => (gear[s.key] && gear[s.key].length ? gear[s.key] : [null]));
+    function rank(act) {
+      if (!act) return null;
+      // 這一招只讀一項攻擊能力和一種裝備倍率。分類可能在出招前改變，
+      // 先讓引擎決定實際用的能力，再合併等效的裝備，平手保留原本的第一件。
+      const memo = new Map();
+      let stat;
+      const keyOf = t => t[stat] + '|' + t[act.kind];
+      function hit(t) {
+        if (stat && memo.has(keyOf(t))) return memo.get(keyOf(t));
         const team = ctx.team.map((s, i) => (i === ctx.slot ? withGear(s, t) : s));
         const use = { slot: ctx.slot, key: act.key, target: 'center' }, first = { ...use, boosts: boostsOf(act) };
         const run = actions => M.run(setup(ctx, act.type === 'stellar' ? null : act.type, team, actions)).steps;
         let steps = run([first]);
         if (steps[0].charging || steps[0].protecting) steps = run([first, use]);   // 增強照開場設定，在進入等待（或防禦狀態）之前
         const h = steps.at(-1).hits.center;
-        memo.set(key, { ...(h ? { dmg: h.min, max: h.max, lines: h.lines } : { dmg: 0, max: 0, lines: [] }), before: steps[0].beforeBoosts });
+        stat = h?.analysis?.attackStat || (act.cat === 'phys' ? 'atk' : 'spa');
+        const result = { dmg: h?.min ?? 0, max: h?.max ?? 0, lines: h?.lines || [], before: steps[0].beforeBoosts };
+        memo.set(keyOf(t), result);
+        return result;
       }
-      return memo.get(key);
-    }
-    const gear = ctx.gear || {}, env = { tags: info.unit.pair.tags || [], labels: ctx.labels || {}, conds: oneOfEach([...(ctx.conds || []), ...fieldConds(info.field)]) };
-    const lists = SLOTS.map(s => (gear[s.key] && gear[s.key].length ? gear[s.key] : [null]));
-    function rank(act) {
-      if (!act) return null;
-      // 同一個部位裡，對這一招加得一模一樣的裝備只留第一件：整批截圖加進來時，組合才不會多到算很久。
-      // 一樣強的本來就是排前面的那件當最強，所以結果不變
+      hit(sum({}, act, env));
       const uniq = SLOTS.map((s, i) => {
         const seen = new Set();
-        return lists[i].filter(g => { const k = JSON.stringify(sum({ [s.key]: g }, act, env)); return !seen.has(k) && seen.add(k); });
+        return lists[i].filter(g => {
+          const k = keyOf(sum({ [s.key]: g }, act, env));
+          return !seen.has(k) && seen.add(k);
+        });
       });
       let best = null;
       for (const b of uniq[0]) for (const d of uniq[1]) for (const p of uniq[2]) {
-        const pick = { bracelet: b, bandana: d, pin: p }, dmg = hit(act, sum(pick, act, env)).dmg;
+        const pick = { bracelet: b, bandana: d, pin: p }, dmg = hit(sum(pick, act, env)).dmg;
         if (!best || dmg > best.dmg) best = { pick, dmg };
       }
       const rows = {};
       for (const s of SLOTS) {
         rows[s.key] = (gear[s.key] || []).map(g => {
-          const dmg = hit(act, sum({ ...best.pick, [s.key]: g }, act, env)).dmg;
+          const dmg = hit(sum({ ...best.pick, [s.key]: g }, act, env)).dmg;
           return { id: g.id, dmg, rel: best.dmg ? dmg / best.dmg - 1 : 0 };
         });
       }
-      const totals = sum(best.pick, act, env), top = hit(act, totals);
+      const totals = sum(best.pick, act, env), top = hit(totals);
       return { ...act, best: { ids: Object.fromEntries(SLOTS.map(s => [s.key, best.pick[s.key] ? best.pick[s.key].id : null])), dmg: best.dmg, max: top.max, totals, lines: top.lines }, rows, before: top.before };
     }
     const move = info.moves.find(m => m.key === ctx.moveKey) || info.moves[0] || null;
