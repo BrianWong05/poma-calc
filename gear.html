@@ -685,6 +685,14 @@ function render() {
     if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
   }
 }
+// 要算的東西都和上次一樣就用上次的結果：打完字先更新數字、之後再重畫整頁，不用算兩次。裝備的名稱不影響傷害，不看
+let ranked = { key: '', R: null };
+function ranking(team, slot) {
+  const ctx = { team, slot, moveKey: D.move, gear: D.gear, conds: GM.onGear(D.conds, D.gear), field: D.field, boosts: D.boosts };
+  const key = JSON.stringify(ctx, (k, v) => (k === 'name' ? undefined : v));
+  if (key !== ranked.key) ranked = { R: GM.compare({ ...ctx, pairs: PAIRS, labels: gearLabels }), key };
+  return ranked.R;
+}
 function fullView() {
   const teams = loadTeams();
   const src = teams.find(t => t.id === D.src);
@@ -695,7 +703,7 @@ function fullView() {
   const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
   if (team[cur]) {
-    try { R = GM.compare({ pairs: PAIRS, team, slot: cur, moveKey: D.move, gear: D.gear, labels: gearLabels, conds: GM.onGear(D.conds, D.gear), field: D.field, boosts: D.boosts }); } catch (e) { error = e.message; }
+    try { R = ranking(team, cur); } catch (e) { error = e.message; }
   }
   return [
     who(teams, base, team, cur, R),
