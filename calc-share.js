@@ -117,6 +117,7 @@ const { shareLink, takeShare, useShare, shareAsk, shareDone, shareMenu, sharePre
   async function openImage(kind) {
     const title = kind === 'compare' ? 'A/B 比較圖片' : '結果圖片';
     let blob = null, caption = '', error = null;
+    const at = location.hash;
     const stamp = new Date().toLocaleString('sv').slice(0, 16).replace(/\D/g, '');   // 瑞典的寫法是 2026-12-30 07:30，照這台裝置的時區
     const name = (kind === 'compare' ? 'poma-ab-' : 'poma-damage-') + stamp + '.png';
     try {
@@ -132,7 +133,8 @@ const { shareLink, takeShare, useShare, shareAsk, shareDone, shareMenu, sharePre
         blob = await CalcCard.result(sum);
       }
     } catch (err) { error = err; }
-    if (document.querySelector('.img-dialog')) return;   // 連點兩下：前一下的視窗已經開了
+    // 連點兩下：前一下的視窗已經開了。還在畫的時候按了上一頁：這是前一份計算的圖片
+    if (document.querySelector('.img-dialog') || location.hash !== at) return;
     const url = blob && URL.createObjectURL(blob), file = blob && new File([blob], name, { type: 'image/png' });
     const status = h('p', { class: 'note', role: 'status' });
     const button = (label, run) => h('button', { type: 'button', class: 'btn', onclick: run }, label);

@@ -65,6 +65,8 @@ test('opponent settings that have no effect in this battle are not differences',
   // 小剛的防禦不會下降，激鬥訓練 N 的對手不會陷入異常／妨害；其他設定照列
   const foes = { center: { def: -3, spd: -3 } }, spd = ['對手・中央・特防', '—', '-3'];
   assert.deepEqual(diff({}, { foes }), [spd]);
+  assert.deepEqual(diff({}, { foes: { center: { def: 3 } } }), [['對手・中央・防禦', '—', '3']]);
+  assert.deepEqual(diff({}, { actions: [{ ...hit, foes: { center: { def: -3 } } }] }), [['行動・第 1 筆・對手・中央・防禦', '—', '-3']]);   // 這一筆是指定成 0
   assert.deepEqual(diff({ leader: 'gym6-fighting' }, { leader: 'gym6-fighting', foes }), [['對手・中央・防禦', '—', '-3'], spd]);
   const status = { center: { ailment: 'burn', flinch: true, restrained: true } }, n = foes => ({ mode: 'sparring', sparring: { stage: 'n', foes } });
   assert.deepEqual(diff(n(), n(status)), [['對手・中央・禁止替換', '—', '是']]);

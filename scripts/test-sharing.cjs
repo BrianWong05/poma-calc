@@ -191,6 +191,17 @@ const server = http.createServer((req, res) => {
       await q.evaluate(() => history.back());
       await banner.waitFor({ state: 'detached' });
       await picture.waitFor({ state: 'detached' });
+      // The same when the picture is still being drawn.
+      await q.goForward();
+      await banner.waitFor();
+      await q.evaluate(() => {
+        const draw = CalcCard.result;
+        CalcCard.result = async sum => { CalcCard.result = draw; history.back(); await new Promise(done => setTimeout(done, 300)); return draw(sum); };
+      });
+      await viewer.click();
+      await banner.waitFor({ state: 'detached' });
+      await q.waitForTimeout(1000);
+      assert.equal(await picture.count(), 0);
 
       // A number still being typed belongs to my own calculation, not to the one the link opens.
       await q.evaluate(() => { S.mode = 'challenge'; S.det['challenge:defenses'] = true; panel = 'foes'; render(); });
