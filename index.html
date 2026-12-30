@@ -3414,7 +3414,13 @@ function optimizer(R) {
     const version = revision, current = () => version === revision && output.isConnected;
     const end = await O.inSlices(work, async () => {
       status.textContent = progress();
-      await new Promise(resolve => setTimeout(resolve, 0));
+      // 切到別的分頁時，瀏覽器一秒以上才叫一次計時器，改用不會被拖慢的訊息
+      await new Promise(resolve => {
+        if (!document.hidden) { setTimeout(resolve, 0); return; }
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = resolve;
+        port2.postMessage(null);
+      });
       return current() && !stopped;
     });
     return current() ? end : null;
