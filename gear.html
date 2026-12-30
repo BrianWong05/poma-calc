@@ -26,7 +26,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 .warn { font-size: var(--text-sm); color: var(--color-warn); }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
 
-/* ── 控制項（和 index.html 一樣）── */
+/* ── 控制項（和 calc.css 一樣）── */
 .inp { width: 100%; min-width: 0; min-height: var(--ctl-h); margin: 0; padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); transition: border-color var(--dur-short) var(--ease-out); }
 input.inp[type="number"] { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .btn.is-icon { flex: none; width: var(--ctl-h); padding: 0; color: var(--color-muted); }
@@ -405,7 +405,7 @@ function takeScan() {
   return true;
 }
 
-// ── 控制項（和 index.html 一樣，改了就存）──
+// ── 控制項（和 calc-ui.js 一樣，改了就存）──
 const fld = (label, control) => h('label', { class: 'fld' }, h('span', null, label), control);
 function numIn(fk, label, value, min, max, on) {
   return h('input', { class: 'inp', type: 'number', inputmode: 'numeric', 'aria-label': label, min, max, value, 'data-fk': fk,
@@ -430,7 +430,7 @@ function statusButton(fk, text, pressed, on, icon, ex) {
 }
 // Type icons from https://pomatools.site/assets/images/
 const typeLabel = (type, suffix) => h('span', { class: 'type-label' }, E.TYPE_ZH[type] ? h('img', { src: `data/types/${type}.png`, alt: '' }) : null, (E.TYPE_ZH[type] || '—') + suffix);
-// 選招式的選單（和 index.html 的 actionPicker 一樣）：options＝[{ value, name, icon?: () => 圖示, detail?: () => 第二行 }]
+// 選招式的選單（和 calc-ui.js 的 actionPicker 一樣）：options＝[{ value, name, icon?: () => 圖示, detail?: () => 第二行 }]
 function actionPicker(fk, label, value, options, on) {
   const id = `picker-${fk}`, selected = options.find(o => o.value === value);
   const trigger = h('button', { type: 'button', class: 'inp action-trigger', 'data-fk': fk, popovertarget: id, 'aria-label': `${label}：${selected.name}` },

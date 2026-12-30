@@ -1,4 +1,4 @@
-// 分享用的圖片：結果卡和 A/B 比較卡。資料由 index.html 的 resultSummary() 整理好，這裡只負責畫。
+// 分享用的圖片：結果卡和 A/B 比較卡。資料由 calc-report.js 的 resultSummary() 整理好，這裡只負責畫。
 // 先空跑一次量出高度，再照同樣的步驟畫到正式的 canvas 上。
 const CalcCard = (() => {
   // tokens.css 淺色主題的顏色（oklch 換成 hex，舊瀏覽器的 canvas 不認得 oklch）
