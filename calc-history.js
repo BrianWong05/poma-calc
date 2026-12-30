@@ -11,7 +11,7 @@ function undoable(where, text, change, at) {
   focusNext = 'undo';
   render();
   // 批次編輯、套用排軸可能改掉整份清單：提示在清單上方，不在畫面裡就捲過去
-  const shown = where === 'acts' && app.querySelector('[data-fk="undo"]');
+  const shown = where === 'acts' && byFk('undo');
   if (shown) reveal(shown.closest('.notice').getBoundingClientRect());
 }
 // Each live plan has its own bounded edit history. Switching plans does not add an edit.
@@ -65,7 +65,7 @@ function workflow() {
   const log = editHistory();
   const note = h('span', { class: 'note', role: 'status' });
   const input = h('input', { class: 'inp', maxlength: 60, placeholder: '配置名稱', 'aria-label': '配置名稱' });
-  const list = h('div', { class: 'build-list' });
+  const list = div('build-list');
   const read = () => arr(readJSON(buildsKey)).filter(b => typeof b?.name === 'string' && Array.isArray(b.data?.team) && Array.isArray(b.data.actions));
   function write(items, message) {
     try { localStorage.setItem(buildsKey, JSON.stringify(items)); }
@@ -79,22 +79,22 @@ function workflow() {
     const items = read();
     list.replaceChildren(...items.map(({ name, data }) => {
       let confirming = false;
-      const remove = h('button', { type: 'button', class: 'btn', onclick: () => {
+      const remove = btn(null, () => {
         if (!confirming) { confirming = true; remove.textContent = '確認刪除'; return; }
         write(read().filter(b => b.name !== name), '已刪除「' + name + '」');
-      } }, '刪除');
-      return h('div', { class: 'line' }, h('b', null, name), h('small', null, data.actions.length + ' 筆行動'),
-        h('button', { type: 'button', class: 'btn', onclick: () => {
+      }, '刪除');
+      return div('line', bold(name), small(data.actions.length + ' 筆行動'),
+        btn(null, () => {
           S.det = {}; S.open = { ally: null, foe: null }; batch = editingAction = null;
           undoable('top', cleared => '已載入「' + name + '」' + (cleared && '。換下來的拍組，' + cleared), () => swapAll(shape(data)));
-        } }, '載入'), remove);
+        }, '載入'), remove);
     }));
   }
   // 同名的再按一次才覆蓋；改了名稱就重新問。連點兩下、按住 Enter 都只算一下
   let replacing = false, pressed = -Infinity;   // pressed：上一次按下去的時間
   const askAgain = () => { replacing = false; save.textContent = '儲存'; note.textContent = ''; };
   input.oninput = () => { pressed = -Infinity; askAgain(); };
-  const save = h('button', { type: 'button', class: 'btn is-main', onkeydown: e => { if (e.repeat && e.key === 'Enter') e.preventDefault(); }, onclick: e => {
+  const save = buttonEl({ class: 'btn is-main', onkeydown: e => { if (e.repeat && e.key === 'Enter') e.preventDefault(); }, onclick: e => {
     const again = e.timeStamp - pressed < 500;
     pressed = e.timeStamp;
     if (again) return;
@@ -110,21 +110,21 @@ function workflow() {
   } }, '儲存');
   const drawer = h('details', { class: 'build-drawer', ontoggle: e => { if (e.target.open) refresh(); } },
     h('summary', { class: 'btn' }, '配置存檔'),
-    h('div', { class: 'card build-body' }, h('small', null, '將目前方案的對戰、隊伍、裝備與行動存到此瀏覽器。'),
-      h('div', { class: 'line' }, input, save), note, list));
+    div('card build-body', small('將目前方案的對戰、隊伍、裝備與行動存到此瀏覽器。'),
+      div('line', input, save), note, list));
   // 還沒開始自己算的時候才有：第一次打開，或全部清空。有自己調過的培養（留著的，或從模擬器帶來的）就不給：載入範例會換掉同一組的培養
   const unused = (CalcSave.isFresh() || packOf({ ...S, bench: {} }) === blankSnap) &&
     [...S.team, ...Object.values(S.bench)].every(t => !t || isExample(t) || codeOf(t) === codeOf(blankSlot(t.pairId)));
-  return h('div', { class: 'line workflow' },
-    h('button', { type: 'button', class: 'btn', 'data-fk': 'history:undo', disabled: !log.past.length, title: 'Ctrl / ⌘ Z', onclick: () => travel(false) }, '↶ 復原'),
-    h('button', { type: 'button', class: 'btn', 'data-fk': 'history:redo', disabled: !log.future.length, title: 'Ctrl / ⌘ Shift Z', onclick: () => travel(true) }, '↷ 重做'), drawer,
-    unused && h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'example', title: '換成排好的三人隊伍和行動，可以復原', onclick: loadExample }, '看範例'));
+  return div('line workflow',
+    buttonEl({ class: 'btn', 'data-fk': 'history:undo', disabled: !log.past.length, title: 'Ctrl / ⌘ Z', onclick: () => travel(false) }, '↶ 復原'),
+    buttonEl({ class: 'btn', 'data-fk': 'history:redo', disabled: !log.future.length, title: 'Ctrl / ⌘ Shift Z', onclick: () => travel(true) }, '↷ 重做'), drawer,
+    unused && buttonEl({ class: 'btn is-main', 'data-fk': 'example', title: '換成排好的三人隊伍和行動，可以復原', onclick: loadExample }, '看範例'));
 }
 
-const undoNote = where => (S.undo && S.undo.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, S.undo.text),
-  h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: () => {
+const undoNote = where => S.undo?.where === where && statusNote('notice', h('span', null, S.undo.text),
+  btn('undo', () => {
     for (let n = S.undo.steps; n > 0; n--) travel(false);   // 剛打完、還沒重畫的數字也各是一步，先退掉才輪到這裡說的那一步
-  } }, '復原')) : null);
+  }, '復原'));
 // 載入、分享帶進來的培養記下代碼。之後代碼沒變就是沒改過，不算自己調的
 const cameKey = KEY + '-came';
 const isExample = t => exampleCodes.includes(codeOf(t));

@@ -115,8 +115,11 @@
 
   // ───────────────────────── 小工具 ─────────────────────────
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const fmt = n => Math.round(n).toLocaleString('en-US');
-  const deep = o => JSON.parse(JSON.stringify(o));
+  const fmt = n => (Math.round(n) + 0).toLocaleString('en-US');   // + 0：-0 變成 0，不寫「-0」
+  // on[key] 加 n 階，最多 ±max 階
+  const shift = (on, key, n, max) => { on[key] = clamp((on[key] || 0) + n, -max, max); };
+  const namesOf = units => units.map(u => u.name).join('、');
+  const zhList = (table, keys) => keys.map(k => table[k]).join('、');
 
   function statAtLevel(arr, level) {
     const L = LEVEL_BREAKS;
@@ -135,25 +138,15 @@
     return m;
   }
 
+  // 超覺醒 2 和 4 加強的是寶可夢招式還是拍組招式（含極巨化），另一種在 3 加強；其他體系都不加強
+  const SA_FIRST = { strikeP: 'move', strikeS: 'move', sprint: 'move', tech: 'sync', field: 'sync' };
   // 招式威力（招式等級 1–5，超覺醒 2–4 依體系加成）
   function powerAtLevel(base, moveLevel, sa, role, kind) {
     if (!base) return 0;
-    let p = Math.floor(base + Math.floor(base * (clamp(moveLevel, 1, 5) - 1) * 5 / 100));
-    if (moveLevel >= 5 && sa >= 2) {
-      let s = 120;
-      const syncLike = kind === 'sync' || kind === 'max';
-      if (role === 'strikeP' || role === 'strikeS' || role === 'sprint') {
-        if (!syncLike && sa >= 2) s += 10;
-        if (syncLike && sa >= 3) s += 20;
-        if (!syncLike && sa >= 4) s += 30;
-      } else if (role === 'tech' || role === 'field') {
-        if (syncLike && sa >= 2) s += 10;
-        if (!syncLike && sa >= 3) s += 20;
-        if (syncLike && sa >= 4) s += 30;
-      }
-      p = Math.floor(base * s / 100);
-    }
-    return p;
+    if (!(moveLevel >= 5 && sa >= 2)) return Math.floor(base + Math.floor(base * (clamp(moveLevel, 1, 5) - 1) * 5 / 100));
+    const first = SA_FIRST[role], group = kind === 'sync' || kind === 'max' ? 'sync' : 'move';
+    const bonus = !first ? 0 : first === group ? (sa >= 4 ? 40 : 10) : (sa >= 3 ? 20 : 0);
+    return Math.floor(base * (120 + bonus) / 100);
   }
 
   function critChance(stage, isSyncLike, cfg) {
@@ -163,51 +156,42 @@
 
   // ───────────────────────── 對手 ─────────────────────────
   function rulesFor(gym, leader, round, ruleSet) {
-    const sets = leader.rules[round - 1] || [];
-    if (!sets.length) return [];
-    return sets[clamp(ruleSet || 0, 0, sets.length - 1)];
+    const sets = leader.rules[round - 1];
+    return sets?.length ? sets[clamp(ruleSet || 0, 0, sets.length - 1)] : [];
   }
 
   function buildEnemies(gym, leaderKey, round, start, cfg) {
-    cfg = cfg || DEFAULT_CONFIG;
     const leader = gym.leaders.find(l => l.key === leaderKey);
     const r = gym.rounds[round - 1];
-    const mech = (gym.mechanics && gym.mechanics[leaderKey]) || {};
+    const mech = gym.mechanics?.[leaderKey] || {};
     const out = {};
     for (const pos of ['center', 'left', 'right']) {
       const unit = pos === 'center' ? 'center' : 'side';
       const s = r[unit];
       const npc = leader.npcs[pos];
-      const st = (start && start[pos]) || {};
-      const hpPct = st.hpPct == null ? 100 : clamp(st.hpPct, 0, 100);
+      const st = start?.[pos] || {};
+      const hpPct = clamp(st.hpPct ?? 100, 0, 100);
       const startHp = hpPct === 0 ? 0 : Math.round(s.hp * hpPct / 100);
-      const tm = mech.trainedMind ? mech.trainedMind[unit] : null;
-      const tmRank = tm ? tm[Math.min(round, tm.length) - 1] : (mech.spdMit != null ? mech.spdMit : 5);
+      const tm = mech.trainedMind?.[unit];
       out[pos] = {
         pos, unit, trainer: npc.trainer, mon: npc.mon,
         maxHp: s.hp, hp: startHp, startHp,
         def: s.def, spd: s.spd, spe: s.spe || 0, weak: npc.weakKey ?? leader.weakKey,
-        stages: { def: 0, spd: 0, ...(st.stages || {}) },
-        // （防禦下降無效的館主，開場防禦不會是負的）
+        stages: { def: 0, spd: 0, ...st.stages },
         // GvG Lv4 預設被動：防禦／特防下降抗性 5；館主自己的被動可以覆蓋
-        mit: { def: mech.defDropImmune ? 0 : (mech.defMit != null ? mech.defMit : 5), spd: tmRank },
+        mit: { def: mech.defDropImmune ? 0 : mech.defMit ?? 5, spd: tm ? tm[Math.min(round, tm.length) - 1] : mech.spdMit ?? 5 },
         defDropImmune: !!mech.defDropImmune,
-        rebuff: { ...(st.rebuff || {}) },
-        brk: { phys: st.breakPhys ? cfg.breakActs : 0, spec: st.breakSpec ? cfg.breakActs : 0 },
+        rebuff: {},
+        brk: { phys: 0, spec: 0 },
         // 延續下來的妨害狀態照一般持續時間計算（從這場開始算）；異常狀態不會自然解除
-        status: Object.fromEntries((st.status || []).map(k => [k,
-          k === 'flinch' ? { until: cfg.flinchSec, acts: Infinity }
-            : k === 'confusion' ? { until: Infinity, acts: cfg.confusionActs }
-              : k === 'trap' ? { until: Infinity, acts: cfg.trapActs }
-                : { until: Infinity, acts: Infinity }])),
+        status: Object.fromEntries((st.status || []).map(k => [k, foeStatusDuration({ cfg, t: 0 }, k)])),
         states: {},
         nullUntil: 0,
         moves: npc.moves || [], sync: npc.sync || null, moveIdx: 0, moveUses: {},
-        statusImmune: new Set(mech.statusImmune || []),
+        statusImmune: new Set(mech.statusImmune),
         ko: hpPct <= 0,
       };
     }
-    for (const e of Object.values(out)) if (e.defDropImmune && e.stages.def < 0) e.stages.def = 0;
     return { leader, enemies: out, mech };
   }
 
@@ -217,23 +201,22 @@
   const potentialMax = (pair, slot) => (slot.ex6 ? 0 : (6 - (pair.rarity || 5)) * 20);
   // slot = { pairId, level, moveLevel, sa, ex6, exRole, potential（潛力等級，上限見 potentialMax）, grid:[cellId], lucky, gearPct（招式用）, gearSyncPct（拍組招式用）, extra:{atk,...}, moves:[moveId...] }
   function buildUnit(pair, slot, idx) {
-    const role = pair.role, exRole = pair.exRole;
-    const lvl = slot.level || 200;
+    const { role, exRole } = pair;
     const sa = pair.saPassive ? slot.sa || 0 : 0;
-    const saScale = sa >= 1 ? 1.1 : 1;
-    const base = {};
-    for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe']) base[k] = Math.floor(Math.floor(statAtLevel(pair.stats[k], lvl)) * saScale);
-    const flat = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-    const add = o => { for (const k in o) if (k in flat) flat[k] += o[k] || 0; };
     // 潛力＝遊戲的「成長潛力」（遊戲表 TrainerBuildupParameter）：★1–★5 每個階段 20 個，天生 5★ 每個 HP +5、其他 +2，
     // 天生 3★／4★ 每個只有 HP +2、其他 +1。★5 階段用滿 20 個才能用冠軍魂升 6★EX（2020/08/28 官方公告），
     // 所以勾了 6★EX 就把前面全部算滿；6★EX 之後沒有成長潛力可用（沒有對應的道具，PoMaTools、pasionavi 在 6★EX 也停用這一欄），
     // 資料表裡第 6 段的數值不算。沒勾時 slot.potential 是 6★EX 以前總共用了幾個。查證：PoMa/潛力_6★EX_能力強化.md
     const potLv = slot.ex6 ? potentialMax(pair, {}) : clamp(slot.potential || 0, 0, potentialMax(pair, slot));
     const [potHp, potOther] = (pair.rarity || 5) === 5 ? [5, 2] : [2, 1];
-    add({ hp: potHp * potLv, atk: potOther * potLv, def: potOther * potLv, spa: potOther * potLv, spd: potOther * potLv, spe: potOther * potLv });
-    if (slot.exRole && exRole) add(EX_ROLE_STATS[exRole] || {});
-    if (slot.extra) add(slot.extra);
+    const base = {}, flat = {};
+    for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe']) {
+      base[k] = Math.floor(Math.floor(statAtLevel(pair.stats[k], slot.level || 200)) * (sa >= 1 ? 1.1 : 1));
+      flat[k] = (k === 'hp' ? potHp : potOther) * potLv;
+    }
+    const add = o => { for (const k in o) if (k in flat) flat[k] += o[k] || 0; };
+    if (slot.exRole) add(EX_ROLE_STATS[exRole]);
+    add(slot.extra);
     // 潛力＋EX 體系＋裝備（＝遊戲隊伍畫面的能力值）：超級進化和型態變化的倍率連這一段一起乘（見 formStat），石盤和主題技能之後才加。
     // 裝備也乘：影片實測（莎莉娜（2026）裝備攻擊 +80，超級進化後的光霞和兩次拍組招式都要 (444＋40＋80)×1.2 才對到個位數）。
     const formFlat = { ...flat };
@@ -251,23 +234,16 @@
       else if (cell.kind === 'learn') gridLearn.push(cell.moveId);
     }
     // 招式：學院拍組這類可以從石盤學招式的，slot.moves 指定要帶哪 4 招
-    let moves = pair.moves.slice();
+    let moves = pair.moves;
     if (pair.learnable) {
       const pool = pair.moves.concat(pair.learnable);
-      const pick = slot.moves && slot.moves.length ? slot.moves : (pair.defaultMoves || []);
-      if (pick.length) moves = pick.map(id => pool.find(m => m.id === id)).filter(Boolean);
+      const pick = slot.moves?.length ? slot.moves : pair.defaultMoves;
+      if (pick.length) moves = pick.map(id => pool.find(m => m.id === id));
     }
-    const passives = (pair.passives || []).slice();
-    if (pair.teraMove) moves.push(pair.teraMove);
-    if (pair.followUpMove) moves.push(pair.followUpMove);
     const withGridAcc = m => gridAccuracy[m.id] ? { ...m, acc: Math.min(100, m.acc + gridAccuracy[m.id]) } : m;
-    moves = moves.map(withGridAcc);
-    if (sa >= 5) passives.unshift(pair.saPassive);
-    passives.push(...gridPassives);
-    if (slot.lucky) {
-      const L = typeof slot.lucky === 'object' ? slot.lucky : (LUCKY[slot.lucky] || (pair.luckyExclusive || []).find(x => x.key === slot.lucky));
-      if (L) passives.push({ ...L, fromLucky: true });
-    }
+    moves = [...moves, pair.teraMove, pair.followUpMove].filter(Boolean).map(withGridAcc);
+    const lucky = LUCKY[slot.lucky] || (pair.luckyExclusive || []).find(x => x.key === slot.lucky);
+    const passives = [...(sa >= 5 ? [pair.saPassive] : []), ...pair.passives, ...gridPassives, ...(lucky ? [{ ...lucky, fromLucky: true }] : [])];
     return {
       idx, pair, slot, role, exRole, hpPct: 100, ko: false, lastSurvivor: false, name: pair.short || pair.name,
       base, flat, formFlat, gridPower, gridLearn,
@@ -286,105 +262,90 @@
   }
 
   // 通用幸運技能（只收錄跟傷害或節奏有關的）；id 是遊戲的被動技能編號，匯入 PoMaTools 連結時用
-  const LUCKY = {
-    none: null,
+  const LUCKY = { none: null };
+  const wide = n => '０１２３４５６７８９'[n];
+  const power = (scope, cond) => n => ({ power: [{ scope, value: n / 10, cond }] });
+  const when = (on, ef) => ({ triggers: [{ on, do: [ef] }] });
+  // 上場時把自己的一項能力提高 n 階段
+  const entry = (stat, zh) => n => ({ desc: `上場時，會提高自己的${zh}${wide(n)}階段。`, ...when('battleStart', { op: 'stat', who: 'self', stat, n }) });
+  // 攻擊成功時（afterAttackHit）或寶可夢使出招式時（afterMove）有機率改變一項能力：１級 20%、２級 30%
+  const sometimes = (on, who, stat, zh) => n => ({
+    desc: `${on === 'afterMove' ? '在寶可夢使出招式' : '使出招式攻擊成功'}時，有${wide(n + 1)}０％的機率會${who === 'self' ? '提高自己' : '降低對手'}的${zh}１階段。`,
+    ...when(on, { op: 'stat', who, stat, n: who === 'self' ? 1 : -1, chance: (n + 1) / 10 }),
+  });
+  const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9], ONE = [0];   // ONE：不分級的
+  // [id（第 n 級是 id + n）, key, 名稱, 英文名稱, 有哪幾級, n => 說明和效果]
+  for (const [id, key, zh, en, levels, make] of [
     // 13016403「寶可夢招式及拍組招式效果絕佳時威力↑３」（Super Powered 3）：寶可夢招式和拍組招式。１、２沒有餅乾會給，不列
-    superPowered3: { id: 13016403, key: 'superPowered3', name: '寶可夢招式及拍組招式效果絕佳時威力↑３（Super Powered 3）', power: [{ scope: 'moveAndSync', value: 0.3, cond: 'superEffective' }] },
+    [13016400, 'superPowered', '寶可夢招式及拍組招式效果絕佳時威力↑', 'Super Powered', [3], power('moveAndSync', 'superEffective')],
     // 13010401、03「效果絕佳時威力提升N」（Superduper Effective N）：只有寶可夢招式。２沒有餅乾會給，不列
-    superduper1: { id: 13010401, key: 'superduper1', name: '效果絕佳時威力提升１（Superduper Effective 1）', power: [{ scope: 'move', value: 0.1, cond: 'superEffective' }] },
-    superduper3: { id: 13010403, key: 'superduper3', name: '效果絕佳時威力提升３（Superduper Effective 3）', power: [{ scope: 'move', value: 0.3, cond: 'superEffective' }] },
-    critStrike1: { id: 13010601, key: 'critStrike1', name: '擊中要害時威力提升１（Critical Strike 1）', power: [{ scope: 'all', value: 0.1, cond: 'crit' }] },
-    critStrike2: { id: 13010602, key: 'critStrike2', name: '擊中要害時威力提升２（Critical Strike 2）', power: [{ scope: 'all', value: 0.2, cond: 'crit' }] },
-    critStrike3: { id: 13010603, key: 'critStrike3', name: '擊中要害時威力提升３（Critical Strike 3）', power: [{ scope: 'all', value: 0.3, cond: 'crit' }] },
+    [13010400, 'superduper', '效果絕佳時威力提升', 'Superduper Effective', [1, 3], power('move', 'superEffective')],
+    [13010600, 'critStrike', '擊中要害時威力提升', 'Critical Strike', [1, 2, 3], power('all', 'crit')],
     // 13016303：「天氣變化時」指有任何一種天氣的期間（官方日文「天気が変化しているときだけ」），和奇巴納的石盤格子同一個技能
-    weathered3: { id: 13016303, key: 'weathered3', name: '天氣變化時寶可夢招式及拍組招式↑３（Weathered Warrior 3）', desc: '只有在天氣變化時，會提高招式的威力。只有在天氣變化時，會提高拍組招式的威力。', power: [{ scope: 'moveAndSync', value: 0.3, cond: { k: 'weather' } }] },
-    headStart1: { id: 15010101, key: 'headStart1', name: '首次上場時計數加速１（Head Start 1）', desc: '首次上場時，發動拍組招式所需的行動數會減少１次。', triggers: [{ on: 'battleStart', do: [{ op: 'syncCd', n: -1 }] }] },
-    adrenaline1: { id: 15010301, key: 'adrenaline1', name: '首次拍組招式後計數加速１（Adrenaline 1）', desc: '首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。', triggers: [{ on: 'afterSync', first: true, do: [{ op: 'syncCd', n: -1 }] }] },
-    supremeEntry: { id: 17043701, key: 'supremeEntry', name: '上場時下次效果絕佳威力提升（Supreme Entry）', desc: '上場時，會讓自己變成下次效果絕佳威力提升狀態。', triggers: [{ on: 'battleStart', do: [{ op: 'seNext', who: 'self' }] }] },
+    [13016300, 'weathered', '天氣變化時寶可夢招式及拍組招式↑', 'Weathered Warrior', [3], n => ({ desc: '只有在天氣變化時，會提高招式的威力。只有在天氣變化時，會提高拍組招式的威力。', ...power('moveAndSync', { k: 'weather' })(n) })],
+    [15010100, 'headStart', '首次上場時計數加速', 'Head Start', [1], () => ({ desc: '首次上場時，發動拍組招式所需的行動數會減少１次。', ...when('battleStart', { op: 'syncCd', n: -1 }) })],
+    [15010300, 'adrenaline', '首次拍組招式後計數加速', 'Adrenaline', [1], () => ({ desc: '首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。', triggers: [{ on: 'afterSync', first: true, do: [{ op: 'syncCd', n: -1 }] }] })],
+    [17043701, 'supremeEntry', '上場時下次效果絕佳威力提升', 'Supreme Entry', ONE, () => ({ desc: '上場時，會讓自己變成下次效果絕佳威力提升狀態。', ...when('battleStart', { op: 'seNext', who: 'self' }) })],
     // 威力：危機、沙暴、異常狀態時，和招式計量槽每格 +N%（Power Flux），都只加寶可夢招式
-    powerReserves1: { id: 13010101, key: 'powerReserves1', name: '危機時威力提升１（Power Reserves 1）', desc: '在陷入危機時，會提高招式的威力。', power: [{ scope: 'move', value: 0.1, cond: 'pinch' }] },
-    powerReserves2: { id: 13010102, key: 'powerReserves2', name: '危機時威力提升２（Power Reserves 2）', desc: '在陷入危機時，會提高招式的威力。', power: [{ scope: 'move', value: 0.2, cond: 'pinch' }] },
-    surgingSand1: { id: 13010201, key: 'surgingSand1', name: '沙暴時威力提升１（Surging Sand 1）', desc: '當天氣為沙暴時，會提高招式的威力。', power: [{ scope: 'move', value: 0.1, cond: { k: 'weather', key: 'sandstorm' } }] },
-    surgingSand2: { id: 13010202, key: 'surgingSand2', name: '沙暴時威力提升２（Surging Sand 2）', desc: '當天氣為沙暴時，會提高招式的威力。', power: [{ scope: 'move', value: 0.2, cond: { k: 'weather', key: 'sandstorm' } }] },
-    surgingSand3: { id: 13010203, key: 'surgingSand3', name: '沙暴時威力提升３（Surging Sand 3）', desc: '當天氣為沙暴時，會提高招式的威力。', power: [{ scope: 'move', value: 0.3, cond: { k: 'weather', key: 'sandstorm' } }] },
-    gritty1: { id: 13010301, key: 'gritty1', name: '異常狀態時威力提升１（Gritty 1）', desc: '當自己陷入異常狀態時，會提高招式的威力。', power: [{ scope: 'move', value: 0.1, cond: 'selfAilment' }] },
-    gritty2: { id: 13010302, key: 'gritty2', name: '異常狀態時威力提升２（Gritty 2）', desc: '當自己陷入異常狀態時，會提高招式的威力。', power: [{ scope: 'move', value: 0.2, cond: 'selfAilment' }] },
-    gritty3: { id: 13010303, key: 'gritty3', name: '異常狀態時威力提升３（Gritty 3）', desc: '當自己陷入異常狀態時，會提高招式的威力。', power: [{ scope: 'move', value: 0.3, cond: 'selfAilment' }] },
-    powerFlux1: { id: 13010501, key: 'powerFlux1', name: '威力隨招式計量槽提升１（Power Flux 1）', desc: '選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。', power: [{ scope: 'move', perGauge: 0.01 }] },
-    powerFlux2: { id: 13010502, key: 'powerFlux2', name: '威力隨招式計量槽提升２（Power Flux 2）', desc: '選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。', power: [{ scope: 'move', perGauge: 0.02 }] },
-    powerFlux3: { id: 13010503, key: 'powerFlux3', name: '威力隨招式計量槽提升３（Power Flux 3）', desc: '選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。', power: [{ scope: 'move', perGauge: 0.03 }] },
+    [13010100, 'powerReserves', '危機時威力提升', 'Power Reserves', [1, 2], n => ({ desc: '在陷入危機時，會提高招式的威力。', ...power('move', 'pinch')(n) })],
+    [13010200, 'surgingSand', '沙暴時威力提升', 'Surging Sand', [1, 2, 3], n => ({ desc: '當天氣為沙暴時，會提高招式的威力。', ...power('move', { k: 'weather', key: 'sandstorm' })(n) })],
+    [13010300, 'gritty', '異常狀態時威力提升', 'Gritty', [1, 2, 3], n => ({ desc: '當自己陷入異常狀態時，會提高招式的威力。', ...power('move', 'selfAilment')(n) })],
+    [13010500, 'powerFlux', '威力隨招式計量槽提升', 'Power Flux', [1, 2, 3], n => ({ desc: '選擇招式時，招式計量槽的剩餘量越多，招式的威力就提高得越多。', power: [{ scope: 'move', perGauge: n / 100 }] })],
     // 上場時提升自己的能力
-    fierceEntry1: { id: 18045901, key: 'fierceEntry1', name: '上場時攻擊提升１（Fierce Entry 1）', desc: '上場時，會提高自己的攻擊１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 1 }] }] },
-    fierceEntry2: { id: 18045902, key: 'fierceEntry2', name: '上場時攻擊提升２（Fierce Entry 2）', desc: '上場時，會提高自己的攻擊２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 2 }] }] },
-    grandEntry1: { id: 18045101, key: 'grandEntry1', name: '上場時特攻提升１（Grand Entry 1）', desc: '上場時，會提高自己的特攻１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spa', n: 1 }] }] },
-    grandEntry2: { id: 18045102, key: 'grandEntry2', name: '上場時特攻提升２（Grand Entry 2）', desc: '上場時，會提高自己的特攻２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spa', n: 2 }] }] },
-    sentryEntry1: { id: 18045601, key: 'sentryEntry1', name: '上場時防禦提升１（Sentry Entry 1）', desc: '上場時，會提高自己的防禦１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1 }] }] },
-    sentryEntry2: { id: 18045602, key: 'sentryEntry2', name: '上場時防禦提升２（Sentry Entry 2）', desc: '上場時，會提高自己的防禦２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'def', n: 2 }] }] },
-    wiseEntry1: { id: 18046601, key: 'wiseEntry1', name: '上場時特防提升１（Wise Entry 1）', desc: '上場時，會提高自己的特防１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spd', n: 1 }] }] },
-    wiseEntry2: { id: 18046602, key: 'wiseEntry2', name: '上場時特防提升２（Wise Entry 2）', desc: '上場時，會提高自己的特防２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spd', n: 2 }] }] },
-    speedyEntry1: { id: 18041801, key: 'speedyEntry1', name: '上場時速度提升１（Speedy Entry 1）', desc: '上場時，會提高自己的速度１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 1 }] }] },
-    speedyEntry2: { id: 18041802, key: 'speedyEntry2', name: '上場時速度提升２（Speedy Entry 2）', desc: '上場時，會提高自己的速度２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 2 }] }] },
-    sharpEntry1: { id: 18041901, key: 'sharpEntry1', name: '上場時擊中要害率提升１（Sharp Entry 1）', desc: '上場時，會提高自己的擊中要害率１階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'crit', n: 1 }] }] },
-    pinpointEntry2: { id: 18090102, key: 'pinpointEntry2', name: '上場時命中率提升２（Pinpoint Entry 2）', desc: '上場時，會提高自己的命中率２階段。', triggers: [{ on: 'battleStart', do: [{ op: 'stat', who: 'self', stat: 'acc', n: 2 }] }] },
+    [18045900, 'fierceEntry', '上場時攻擊提升', 'Fierce Entry', [1, 2], entry('atk', '攻擊')],
+    [18045100, 'grandEntry', '上場時特攻提升', 'Grand Entry', [1, 2], entry('spa', '特攻')],
+    [18045600, 'sentryEntry', '上場時防禦提升', 'Sentry Entry', [1, 2], entry('def', '防禦')],
+    [18046600, 'wiseEntry', '上場時特防提升', 'Wise Entry', [1, 2], entry('spd', '特防')],
+    [18041800, 'speedyEntry', '上場時速度提升', 'Speedy Entry', [1, 2], entry('spe', '速度')],
+    [18041900, 'sharpEntry', '上場時擊中要害率提升', 'Sharp Entry', [1], entry('crit', '擊中要害率')],
+    [18090100, 'pinpointEntry', '上場時命中率提升', 'Pinpoint Entry', [2], entry('acc', '命中率')],
     // 攻擊時、出招後、被攻擊時有機率發生的
-    madStrength1: { id: 18040601, key: 'madStrength1', name: '攻擊時攻擊提升１（Mad Strength 1）', desc: '使出招式攻擊成功時，有２０％的機率會提高自己的攻擊１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 1, chance: 0.2 }] }] },
-    madStrength2: { id: 18040602, key: 'madStrength2', name: '攻擊時攻擊提升２（Mad Strength 2）', desc: '使出招式攻擊成功時，有３０％的機率會提高自己的攻擊１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'self', stat: 'atk', n: 1, chance: 0.3 }] }] },
-    wittyHit2: { id: 18097902, key: 'wittyHit2', name: '攻擊時特攻提升２（Witty Hit 2）', desc: '使出招式攻擊成功時，有３０％的機率會提高自己的特攻１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'self', stat: 'spa', n: 1, chance: 0.3 }] }] },
-    defenseCrush1: { id: 18040701, key: 'defenseCrush1', name: '攻擊時防禦下降１（Defense Crush 1）', desc: '使出招式攻擊成功時，有２０％的機率會降低對手的防禦１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'hitTargets', stat: 'def', n: -1, chance: 0.2 }] }] },
-    defenseCrush2: { id: 18040702, key: 'defenseCrush2', name: '攻擊時防禦下降２（Defense Crush 2）', desc: '使出招式攻擊成功時，有３０％的機率會降低對手的防禦１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'hitTargets', stat: 'def', n: -1, chance: 0.3 }] }] },
-    mindGames2: { id: 18046402, key: 'mindGames2', name: '攻擊時特防下降２（Mind Games 2）', desc: '使出招式攻擊成功時，有３０％的機率會降低對手的特防１階段。', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'hitTargets', stat: 'spd', n: -1, chance: 0.3 }] }] },
-    fastTrack1: { id: 18040501, key: 'fastTrack1', name: '寶可夢出招後速度↑１（Fast-Track 1）', desc: '在寶可夢使出招式時，有２０％的機率會提高自己的速度１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 1, chance: 0.2 }] }] },
-    fastTrack2: { id: 18040502, key: 'fastTrack2', name: '寶可夢出招後速度↑２（Fast-Track 2）', desc: '在寶可夢使出招式時，有３０％的機率會提高自己的速度１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'spe', n: 1, chance: 0.3 }] }] },
-    stoic1: { id: 18040801, key: 'stoic1', name: '寶可夢出招後防禦↑１（Stoic 1）', desc: '在寶可夢使出招式時，有２０％的機率會提高自己的防禦１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1, chance: 0.2 }] }] },
-    stoic2: { id: 18040802, key: 'stoic2', name: '寶可夢出招後防禦↑２（Stoic 2）', desc: '在寶可夢使出招式時，有３０％的機率會提高自己的防禦１階段。', triggers: [{ on: 'afterMove', do: [{ op: 'stat', who: 'self', stat: 'def', n: 1, chance: 0.3 }] }] },
-    moveGaugeRefresh2: { id: 12020102, key: 'moveGaugeRefresh2', name: '招式後招式計量槽增加２（Move Gauge Refresh 2）', desc: '招式成功時，有３０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'afterMoveOrTrainer', requireHit: true, do: [{ op: 'gauge', n: 1, chance: 0.3 }] }] },
-    revengeBoost4: { id: 12020404, key: 'revengeBoost4', name: '被攻擊時招式計量槽增加４（Revenge Boost 4）', desc: '受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'hitByMove', do: [{ op: 'gauge', n: 1, chance: 0.5 }] }] },
+    [18040600, 'madStrength', '攻擊時攻擊提升', 'Mad Strength', [1, 2], sometimes('afterAttackHit', 'self', 'atk', '攻擊')],
+    [18097900, 'wittyHit', '攻擊時特攻提升', 'Witty Hit', [2], sometimes('afterAttackHit', 'self', 'spa', '特攻')],
+    [18040700, 'defenseCrush', '攻擊時防禦下降', 'Defense Crush', [1, 2], sometimes('afterAttackHit', 'hitTargets', 'def', '防禦')],
+    [18046400, 'mindGames', '攻擊時特防下降', 'Mind Games', [2], sometimes('afterAttackHit', 'hitTargets', 'spd', '特防')],
+    [18040500, 'fastTrack', '寶可夢出招後速度↑', 'Fast-Track', [1, 2], sometimes('afterMove', 'self', 'spe', '速度')],
+    [18040800, 'stoic', '寶可夢出招後防禦↑', 'Stoic', [1, 2], sometimes('afterMove', 'self', 'def', '防禦')],
+    [12020100, 'moveGaugeRefresh', '招式後招式計量槽增加', 'Move Gauge Refresh', [2], () => ({ desc: '招式成功時，有３０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'afterMoveOrTrainer', requireHit: true, do: [{ op: 'gauge', n: 1, chance: 0.3 }] }] })],
+    [12020400, 'revengeBoost', '被攻擊時招式計量槽增加', 'Revenge Boost', [4], () => ({ desc: '受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。', ...when('hitByMove', { op: 'gauge', n: 1, chance: 0.5 }) })],
     // 只影響顯示的命中率
-    troublemaker1: { id: 18050301, key: 'troublemaker1', name: '異常狀態命中率提升１（Troublemaker 1）', desc: '提高賦予異常狀態的變化招式的成功率。', accMultiplier: 2 },
+    [18050300, 'troublemaker', '異常狀態命中率提升', 'Troublemaker', [1], () => ({ desc: '提高賦予異常狀態的變化招式的成功率。', accMultiplier: 2 })],
     // 自己的能力不會降低、不會陷入異常／妨害狀態。睡眠無效（17010601）、束縛無效（17010901）沒有收錄：道館對手和我方拍組都不會讓我方陷入這兩種狀態（青木（浴衣）自己會睡著，但睡眠無效擋不了）
-    headstrong: { id: 18020101, key: 'headstrong', name: '攻擊下降無效（Headstrong）', desc: '攻擊不會降低。', statImmune: ['atk'] },
-    unbending: { id: 18020201, key: 'unbending', name: '防禦下降無效（Unbending）', desc: '防禦不會降低。', statImmune: ['def'] },
-    dauntless: { id: 18020301, key: 'dauntless', name: '特攻下降無效（Dauntless）', desc: '特攻不會降低。', statImmune: ['spa'] },
-    stalwart: { id: 18020401, key: 'stalwart', name: '特防下降無效（Stalwart）', desc: '特防不會降低。', statImmune: ['spd'] },
-    haste: { id: 18020501, key: 'haste', name: '速度下降無效（Haste）', desc: '速度不會降低。', statImmune: ['spe'] },
-    acuity: { id: 18020601, key: 'acuity', name: '命中率下降無效（Acuity）', desc: '命中率不會降低。', statImmune: ['acc'] },
-    antitoxin: { id: 17010101, key: 'antitoxin', name: '中毒無效（Antitoxin）', desc: '不會陷入中毒狀態和劇毒狀態。', immune: ['poison', 'toxic'] },
-    flameproof: { id: 17010201, key: 'flameproof', name: '灼傷無效（Flameproof）', desc: '不會陷入灼傷狀態。', immune: ['burn'] },
-    lithe: { id: 17010301, key: 'lithe', name: '麻痺無效（Lithe）', desc: '不會陷入麻痺狀態。', immune: ['paralysis'] },
-    antifreeze: { id: 17010401, key: 'antifreeze', name: '冰凍無效（Antifreeze）', desc: '不會陷入冰凍狀態。', immune: ['freeze'] },
-    clearheaded: { id: 17010701, key: 'clearheaded', name: '混亂無效（Clearheaded）', desc: '不會陷入混亂狀態。', immune: ['confusion'] },
-    unflappable: { id: 17010801, key: 'unflappable', name: '畏縮無效（Unflappable）', desc: '不會陷入畏縮狀態。', immune: ['flinch'] },
-    interferenceImmunity: { id: 17011201, key: 'interferenceImmunity', name: '妨害狀態無效（Interference Immunity）', desc: '不會陷入畏縮狀態、混亂狀態或束縛狀態。', immune: ['flinch', 'confusion', 'trap'] },
-    statusImmunity: { id: 17011701, key: 'statusImmunity', name: '異常無效（Status Immunity）', desc: '不會陷入異常狀態。', immune: ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'] },
+    [18020101, 'headstrong', '攻擊下降無效', 'Headstrong', ONE, () => ({ desc: '攻擊不會降低。', statImmune: ['atk'] })],
+    [18020201, 'unbending', '防禦下降無效', 'Unbending', ONE, () => ({ desc: '防禦不會降低。', statImmune: ['def'] })],
+    [18020301, 'dauntless', '特攻下降無效', 'Dauntless', ONE, () => ({ desc: '特攻不會降低。', statImmune: ['spa'] })],
+    [18020401, 'stalwart', '特防下降無效', 'Stalwart', ONE, () => ({ desc: '特防不會降低。', statImmune: ['spd'] })],
+    [18020501, 'haste', '速度下降無效', 'Haste', ONE, () => ({ desc: '速度不會降低。', statImmune: ['spe'] })],
+    [18020601, 'acuity', '命中率下降無效', 'Acuity', ONE, () => ({ desc: '命中率不會降低。', statImmune: ['acc'] })],
+    [17010101, 'antitoxin', '中毒無效', 'Antitoxin', ONE, () => ({ desc: '不會陷入中毒狀態和劇毒狀態。', immune: ['poison', 'toxic'] })],
+    [17010201, 'flameproof', '灼傷無效', 'Flameproof', ONE, () => ({ desc: '不會陷入灼傷狀態。', immune: ['burn'] })],
+    [17010301, 'lithe', '麻痺無效', 'Lithe', ONE, () => ({ desc: '不會陷入麻痺狀態。', immune: ['paralysis'] })],
+    [17010401, 'antifreeze', '冰凍無效', 'Antifreeze', ONE, () => ({ desc: '不會陷入冰凍狀態。', immune: ['freeze'] })],
+    [17010701, 'clearheaded', '混亂無效', 'Clearheaded', ONE, () => ({ desc: '不會陷入混亂狀態。', immune: ['confusion'] })],
+    [17010801, 'unflappable', '畏縮無效', 'Unflappable', ONE, () => ({ desc: '不會陷入畏縮狀態。', immune: ['flinch'] })],
+    [17011201, 'interferenceImmunity', '妨害狀態無效', 'Interference Immunity', ONE, () => ({ desc: '不會陷入畏縮狀態、混亂狀態或束縛狀態。', immune: ['flinch', 'confusion', 'trap'] })],
+    [17011701, 'statusImmunity', '異常無效', 'Status Immunity', ONE, () => ({ desc: '不會陷入異常狀態。', immune: ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'] })],
     // 灼傷抗性：減輕的灼傷傷害沒有模擬，只算攻擊少降多少
-    lessenBurn1: { id: 17020401, key: 'lessenBurn1', name: '灼傷抗性１（Lessen Burn 1）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.1, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn2: { id: 17020402, key: 'lessenBurn2', name: '灼傷抗性２（Lessen Burn 2）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.2, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn3: { id: 17020403, key: 'lessenBurn3', name: '灼傷抗性３（Lessen Burn 3）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.3, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn4: { id: 17020404, key: 'lessenBurn4', name: '灼傷抗性４（Lessen Burn 4）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.4, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn5: { id: 17020405, key: 'lessenBurn5', name: '灼傷抗性５（Lessen Burn 5）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.5, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn6: { id: 17020406, key: 'lessenBurn6', name: '灼傷抗性６（Lessen Burn 6）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.6, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn7: { id: 17020407, key: 'lessenBurn7', name: '灼傷抗性７（Lessen Burn 7）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.7, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn8: { id: 17020408, key: 'lessenBurn8', name: '灼傷抗性８（Lessen Burn 8）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.8, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-    lessenBurn9: { id: 17020409, key: 'lessenBurn9', name: '灼傷抗性９（Lessen Burn 9）', desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: 0.9, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' },
-  };
-  // 麻痺抗性、能力下降抗性：１～９級，每級少 10%。只抗防禦或特防下降的沒有收錄：我方受到的傷害沒有模擬
-  for (const [id, key, zh, en, desc, effect] of [
-    [17020200, 'lessenParalysis', '麻痺抗性', 'Lessen Paralysis', '減低麻痺狀態所造成的行動失敗率。減低麻痺狀態所造成的速度下降率。', n => ({ paralysisResist: n / 10 })],
-    [18010100, 'stoutHeart', '攻擊下降抗性', 'Stout Heart', '當攻擊降低時，會減低攻擊的下降率。', n => ({ dropResist: { atk: n } })],
-    [18010300, 'steadyResolve', '特攻下降抗性', 'Steady Resolve', '當特攻降低時，會減低特攻的下降率。', n => ({ dropResist: { spa: n } })],
-    [18010500, 'suddenSprint', '速度下降抗性', 'Sudden Sprint', '當速度降低時，會減低速度的下降率。', n => ({ dropResist: { spe: n } })],
-    [18010600, 'mindsEye', '命中率下降抗性', 'Mind’s Eye', '當命中率降低時，會減低命中率的下降率。', n => ({ dropResist: { acc: n } })],
-    [18010900, 'enlightenment', '全種類下降抗性', 'Enlightenment', '當某項能力降低時，會減低該能力的下降率。', n => ({ dropResist: { atk: n, def: n, spa: n, spd: n, spe: n, acc: n, eva: n } })],
-  ]) for (let n = 1; n <= 9; n++) LUCKY[key + n] = { id: id + n, key: key + n, name: `${zh}${'０１２３４５６７８９'[n]}（${en} ${n}）`, desc, ...effect(n) };
+    [17020400, 'lessenBurn', '灼傷抗性', 'Lessen Burn', LEVELS, n => ({ desc: '減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。', burnResist: n / 10, notCounted: '減輕灼傷造成的傷害：不計算我方受到的傷害。' })],
+    // 麻痺抗性、能力下降抗性：１～９級，每級少 10%。只抗防禦或特防下降的沒有收錄：我方受到的傷害沒有模擬
+    [17020200, 'lessenParalysis', '麻痺抗性', 'Lessen Paralysis', LEVELS, n => ({ desc: '減低麻痺狀態所造成的行動失敗率。減低麻痺狀態所造成的速度下降率。', paralysisResist: n / 10 })],
+    [18010100, 'stoutHeart', '攻擊下降抗性', 'Stout Heart', LEVELS, n => ({ desc: '當攻擊降低時，會減低攻擊的下降率。', dropResist: { atk: n } })],
+    [18010300, 'steadyResolve', '特攻下降抗性', 'Steady Resolve', LEVELS, n => ({ desc: '當特攻降低時，會減低特攻的下降率。', dropResist: { spa: n } })],
+    [18010500, 'suddenSprint', '速度下降抗性', 'Sudden Sprint', LEVELS, n => ({ desc: '當速度降低時，會減低速度的下降率。', dropResist: { spe: n } })],
+    [18010600, 'mindsEye', '命中率下降抗性', 'Mind’s Eye', LEVELS, n => ({ desc: '當命中率降低時，會減低命中率的下降率。', dropResist: { acc: n } })],
+    [18010900, 'enlightenment', '全種類下降抗性', 'Enlightenment', LEVELS, n => ({ desc: '當某項能力降低時，會減低該能力的下降率。', dropResist: { atk: n, def: n, spa: n, spd: n, spe: n, acc: n, eva: n } })],
+  ]) for (const n of levels) {
+    const name = zh + (n ? `${wide(n)}（${en} ${n}）` : `（${en}）`);
+    LUCKY[key + (n || '')] = { id: id + n, key: key + (n || ''), name, ...make(n) };
+  }
   /** 幸運技能的選單：[{ label, items: [[key, 名稱]] }]，專屬的排最前面；nameOf 可以把通用技能的名稱換一種寫法 */
   function luckyMenu(pair, nameOf = name => name) {
-    const group = label => ({ label, items: [] });
-    const own = group('專屬'), power = group('威力提升'), entry = group('上場時'), battle = group('戰鬥中'), guard = group('能力下降、狀態無效'), resist = group('抗性');
-    for (const x of pair.luckyExclusive || []) own.items.push([x.key, '專屬：' + x.name]);
-    for (const x of Object.values(LUCKY)) {
-      if (x) (x.power ? power : x.accMultiplier ? battle : !x.triggers ? (x.immune || x.statImmune ? guard : resist) : x.triggers[0].on === 'battleStart' ? entry : battle).items.push([x.key, nameOf(x.name)]);
-    }
-    return [own, power, entry, battle, guard, resist].filter(g => g.items.length);
+    const groups = { 專屬: [], 威力提升: [], 上場時: [], 戰鬥中: [], '能力下降、狀態無效': [], 抗性: [] };
+    const groupOf = x => (x.power ? '威力提升' : x.immune || x.statImmune ? '能力下降、狀態無效'
+      : x.triggers?.[0].on === 'battleStart' ? '上場時' : x.triggers || x.accMultiplier ? '戰鬥中' : '抗性');
+    for (const x of pair.luckyExclusive || []) groups.專屬.push([x.key, '專屬：' + x.name]);
+    for (const x of Object.values(LUCKY)) if (x) groups[groupOf(x)].push([x.key, nameOf(x.name)]);
+    return Object.entries(groups).map(([label, items]) => ({ label, items })).filter(g => g.items.length);
   }
 
   const newSeed = () => Math.floor(Math.random() * 2 ** 32);
@@ -428,14 +389,12 @@
   function gaugeCap(cfg, rules) { return cfg.gaugeMax - (rules.has('C') ? 2 : 0); }
 
   function createBattle(setup) {
-    const cfg = { ...DEFAULT_CONFIG, ...(setup.config || {}) };
-    if (cfg.enemyMode === 'time') cfg.enemyMode = 'gauge';   // 舊版「每隔固定秒數」改成對手計量槽
+    const cfg = { ...DEFAULT_CONFIG, ...setup.config };
     const gym = setup.gym;
     const { leader, enemies, mech } = buildEnemies(gym, setup.leader, setup.round, setup.enemyStart, cfg);
     const rules = new Set(setup.rules || rulesFor(gym, leader, setup.round, setup.ruleSet));
     if (rules.has('F')) cfg.fieldSec = Infinity;   // 場地效果永續
-    const extra = setup.round >= 4;
-    const tickets = extra ? clamp(setup.tickets || 3, 1, 3) : 3;
+    const tickets = setup.round >= 4 ? clamp(setup.tickets || 3, 1, 3) : 3;
     const tk = gym.tickets[tickets - 1];
     const [mm, ss] = tk.time.split(':').map(Number);
     const state = {
@@ -459,7 +418,7 @@
       foeSyncBuff: 0,   // 對手的氣魄：對手每使出 1 次拍組招式 +1
       foeActs: [],
       field: { circles: {}, zone: null, weather: null, terrain: null, hazard: null, oppPhysDR: false, oppSpecDR: false, oppNoRaise: null, critGuard: null, statusGuard: null, physDR: null, specDR: null },
-      units: [],
+      units: setup.team.map((slot, i) => slot && slot.pairId && setup.pairs[slot.pairId] ? buildUnit(setup.pairs[slot.pairId], slot, i) : null),
       enemies,
       log: [],
       events: [],
@@ -474,7 +433,6 @@
     seedRolls(state, cfg.randomSeed || 0);
     state.gauge = Math.min(cfg.gaugeStart, state.gaugeMax);
     state.foeGauge = clamp(Number(cfg.foeGaugeStart) || 0, 0, state.foeGaugeMax);
-    state.units = setup.team.map((slot, i) => slot && slot.pairId && setup.pairs[slot.pairId] ? buildUnit(setup.pairs[slot.pairId], slot, i) : null);
     // 主題技能：隨時都有的部分直接加進每對拍組的能力值，只限某屬性攻擊的部分在算傷害時才加（statsFor）
     state.theme = teamTheme(state.units);
     for (const u of state.units) if (u) for (const k in state.theme.all) u.flat[k] += state.theme.all[k];
@@ -482,7 +440,7 @@
     applyEnemyDebut(state, setup.round);
     // 我方開場：首次上場時的被動（這些提示也要時間）
     state.anim = { parts: {}, passives: new Set() };
-    for (const u of state.units) if (u) fire(state, u, 'battleStart', {});
+    fireAll(state, 'battleStart', {});
     state.startAnim = { base: cfg.startDelay, parts: state.anim.parts, total: cfg.startDelay + animTotal(state, state.anim.parts) };
     state.anim = null;
     // 排名時每步前補滿，開場仍要照常結束到期的場地。
@@ -501,11 +459,11 @@
     for (const u of us) for (const s of u.pair.themeSkills || []) {
       const pairs = us.filter(o => (o.pair.tags || []).includes(s.tag)).length;
       if (pairs < 2) continue;
-      const g = tags[s.tag] = tags[s.tag] || { tag: s.tag, pairs, type: null, hp: 0, atk: 0, spe: 0 };
-      g.hp += s.hp || 0; g.spe += s.spe || 0; g.atk += s.atk || 0;
-      all.hp += s.hp || 0; all.spe += s.spe || 0;
-      if (s.type) { g.type = s.type; byType[s.type] = (byType[s.type] || 0) + (s.atk || 0); }
-      else { all.atk += s.atk || 0; all.spa += s.atk || 0; }
+      const { type, hp = 0, atk = 0, spe = 0 } = s, g = tags[s.tag] ||= { tag: s.tag, pairs, type: null, hp: 0, atk: 0, spe: 0 };
+      g.hp += hp; g.spe += spe; g.atk += atk;
+      all.hp += hp; all.spe += spe;
+      if (type) { g.type = type; byType[type] = (byType[type] || 0) + atk; }
+      else { all.atk += atk; all.spa += atk; }
     }
     return { all, byType, active: Object.values(tags) };
   }
@@ -517,14 +475,12 @@
     if (m.weather) state.field.weather = { key: m.weather, until: Infinity, byEnemy: true };
     if (m.sun && round >= m.sun) state.field.weather = { key: 'sunny', permanent: true, byEnemy: true };
     if (m.entrySpdUp && round >= m.entrySpdUp.from) {
-      for (const e of Object.values(state.enemies)) if (!e.ko) e.stages.spd = clamp(e.stages.spd + m.entrySpdUp.n, -6, 6);
+      for (const e of liveFoes(state)) shift(e.stages, 'spd', m.entrySpdUp.n, 6);
     }
   }
 
   // ───────────────────────── 被動觸發 ─────────────────────────
-  function teamTagCount(state, tag) {
-    return state.units.filter(u => alive(u) && (u.pair.tags || []).includes(tag)).length;
-  }
+  const teamTagCount = (state, tag) => state.units.filter(u => alive(u) && (u.pair.tags || []).includes(tag)).length;
 
   // hitTargetIf：打到的對手裡，各自符合條件的那些
   function matchingHits(state, unit, cond, ctx) {
@@ -541,22 +497,22 @@
   }
   function fire(state, unit, on, ctx) {
     if (!alive(unit)) return;
-    const seenTeamOnce = state._teamOnce || (state._teamOnce = new Set());
+    const { move } = ctx, seenTeamOnce = state._teamOnce ||= new Set();
     for (const p of unit.passives) {
       if (!p.triggers) continue;
       const skipOnReentry = ctx.reentry && on === 'battleStart' && /首次上場時/.test(p.desc || '');   // 再發揮時引發的其他效果（使天氣生效時…）照常
       for (const tr of p.triggers) {
         if (skipOnReentry && !tr.refireOnMega) continue;   // 只有標了 refireOnMega 的再發揮：說明同時有「上場時」的那部分，或超級進化後才有的被動
         if (tr.on !== on && !(tr.on === 'afterMoveOrTrainer' && (on === 'afterMove' || on === 'afterTrainer'))
-          && !(tr.on === 'afterMoveAtFoe' && ctx.moveTargets?.length && on === (ctx.move.cat === 'status' ? 'afterMove' : 'afterAttackHit'))) continue;
+          && !(tr.on === 'afterMoveAtFoe' && ctx.moveTargets?.length && on === (move.cat === 'status' ? 'afterMove' : 'afterAttackHit'))) continue;
         if (tr.first && ctx.notFirst) continue;
         if (tr.firstMoveUse && ctx.notFirstMoveUse) continue;
         if (tr.kind && ctx.kind !== tr.kind) continue;
         if (tr.requireHit && !ctx.hit) continue;
-        if (tr.moveId && (!ctx.move || ctx.move.id !== tr.moveId)) continue;
-        if (tr.group && (!ctx.move || ctx.move.group !== tr.group)) continue;
-        if (tr.cat && (!ctx.move || ctx.move.cat !== tr.cat)) continue;
-        if (tr.moveType && (!ctx.move || ctx.move.type !== tr.moveType)) continue;
+        if (tr.moveId && move?.id !== tr.moveId) continue;
+        if (tr.group && move?.group !== tr.group) continue;
+        if (tr.cat && move?.cat !== tr.cat) continue;
+        if (tr.moveType && move?.type !== tr.moveType) continue;
         if (tr.zoneType && tr.zoneType !== ctx.zoneType) continue;
         if (tr.foeMoveType && tr.foeMoveType !== ctx.foeMoveType) continue;   // 「受到Ｘ屬性的招式攻擊時」
         if (tr.foeMoveCat && tr.foeMoveCat !== ctx.foeMoveCat) continue;   // 「受到物理招式攻擊時」
@@ -639,20 +595,20 @@
     if (who === 'self') return [actor];
     if (who === 'allies') return state.units.filter(alive);
     if (who === 'otherAllies') return state.units.filter(u => alive(u) && u !== actor);
-    if (who === 'actingAlly') return ctx.actor ? [ctx.actor] : [];
-    if (who === 'allyTarget') return ctx.allyTarget != null && alive(state.units[ctx.allyTarget]) ? [state.units[ctx.allyTarget]] : [actor];
-    return [];
+    if (who === 'actingAlly') return [ctx.actor];
+    const ally = state.units[ctx.allyTarget];   // allyTarget
+    return [alive(ally) ? ally : actor];
   }
+  // hitTargets：打到的對手；moveTargets：招式的對象，沒命中的也算
   function enemiesFor(state, who, ctx) {
-    const live = Object.values(state.enemies).filter(e => !e.ko);
-    if (who === 'target') return ctx.target && !state.enemies[ctx.target].ko ? [state.enemies[ctx.target]] : [];
-    if (who === 'opps') return live;
-    if (who === 'hitTargets') return (ctx.hitTargets || []).map(p => state.enemies[p]).filter(e => !e.ko);
-    if (who === 'moveTargets') return (ctx.moveTargets || []).map(p => state.enemies[p]).filter(e => !e.ko);   // 招式的對象，沒命中的也算
-    return [];
+    const at = who === 'opps' ? Object.keys(state.enemies) : who === 'target' ? [ctx.target] : ctx[who] || [];
+    return at.map(p => state.enemies[p]).filter(e => e && !e.ko);
   }
 
   function note(state, text) { state.events.push(text); }
+  const pct = p => `${Math.round(p * 100)}%`;
+  const signed = n => `${n > 0 ? '+' : ''}${n}`;
+  const rolledZh = happened => `擲骰${happened ? '發生了' : '沒有發生'}`;
   const secText = sec => (sec === Infinity ? '永續' : `${Math.round(sec * 100) / 100} 秒`);   // 四捨五入到 0.01 秒，不顯示浮點誤差
   // 動畫時間：只在我方行動的效果階段累積（開場和對手行動不算）
   const FX_KEY = { passive: 'fxPassive', field: 'fxField', statUp: 'fxStatUp', statDown: 'fxStatDown', syncCd: 'fxSyncCd', buff: 'fxBuff', status: 'fxStatus', other: 'fxOther', mega: 'fxMega' };
@@ -664,32 +620,22 @@
   }
   // 被動技能觸發的能力變化、下次增強、減拍、異常等標籤：跟名稱提示一起排隊，約 0.6 秒一個，不另外佔一格（10 支錄影逐格量測）
   const PASSIVE_IN_BANNER = new Set(['statUp', 'statDown', 'buff', 'syncCd', 'status', 'other']);
-  function animTotal(state, parts) {
-    let t = 0;
-    for (const [k, n] of Object.entries(parts)) t += n * (state.cfg[FX_KEY[k]] || 0);
-    return t;
-  }
+  const animTotal = (state, parts) => Object.entries(parts).reduce((t, [k, n]) => t + n * (state.cfg[FX_KEY[k]] || 0), 0);
   // 「每增加１對擁有某標籤的拍組，效果再增加」：n + perTagN × (數量 − 1)，絕對值不超過 cap
   function effN(state, ef, actor, ctx) {
-    if (ef.byTargetDrop) {
-      const { stat, amounts } = ef.byTargetDrop;
-      const stage = state.enemies[ctx.target]?.stages[stat] || 0;
+    const byDrop = ef.byTargetDrop || ef.byOwnDrop;   // byOwnDrop：「自己的防禦降低得越多…」，看自己這項能力降低的階數
+    if (byDrop) {
+      const { stat, amounts } = byDrop, stage = (ef.byTargetDrop ? state.enemies[ctx.target] : actor)?.stages[stat] || 0;
       return amounts[clamp(-stage, 0, amounts.length - 1)];
     }
-    if (ef.byOwnDrop) {   // 「自己的防禦降低得越多…」：看自己這項能力降低的階數
-      const { stat, amounts } = ef.byOwnDrop;
-      return amounts[clamp(-(actor.stages[stat] || 0), 0, amounts.length - 1)];
-    }
-    if (ef.byOwnHpSteps) {   // 「自己所剩ＨＰ的比例越低…」：[HP ≥ 門檻 %, 數量]，取第一個符合的（照 PasioNavi，HP% 取整數）
-      const hp = Math.floor(actor.hpPct);
-      return (ef.byOwnHpSteps.find(([min]) => hp >= min) || ef.byOwnHpSteps[ef.byOwnHpSteps.length - 1])[1];
-    }
+    // 「自己所剩ＨＰ的比例越低…」：[HP ≥ 門檻 %, 數量]，取第一個符合的（照 PasioNavi，HP% 取整數）
+    if (ef.byOwnHpSteps) return ef.byOwnHpSteps.find(([min]) => Math.floor(actor.hpPct) >= min)[1];
     if (ef.scale) {
       const values = {
         ...actor.stages, syncBoost: actor.upNext.sync, syncBuff: state.syncBuff,
         hitTargets: ctx.hitTargets?.length || 0, spentGauge: ctx.spentGauge ?? 0, spentBoost: ctx.spentBoost ?? 0,
         allyPairs: state.units.filter(alive).length,   // 「場上的我方拍組每１對」：還在場上的我方拍組，自己也算
-        burnedFoes: Object.values(state.enemies).filter(e => !e.ko && statusOrState(e, state.t).includes('burn')).length,   // 「對手的場地上陷入灼傷狀態的寶可夢」
+        burnedFoes: liveFoes(state).filter(e => hasStatusKind(e, state.t, 'burn')).length,   // 「對手的場地上陷入灼傷狀態的寶可夢」
       };
       const x = (values[ef.scale] || 0) + (ef.offset || 0);
       // table：照 PasioNavi 的分段表，用數值當索引（超過表長取最後一格）；沒有 table 時每 1 算 1，最多 cap
@@ -709,35 +655,47 @@
     }
     return sec;
   }
-  // 一般天氣／場地遇到同種 EX 時延長 30 秒，遇到異種 EX 則無法覆蓋。
-  function setWeatherOrTerrain(state, field, next) {
-    const cur = state.field[field];
-    const key = field === 'weather' ? 'key' : 'type';
-    const label = field === 'weather' ? '天氣' : '場地';
-    if (cur && cur.ex && cur.until > state.t) {
-      if (!next.ex) {
-        if (cur[key] !== next[key]) return `ＥＸ${label}期間無法設定其他${label}`;
-        cur.until += 30;
-        return `ＥＸ${label}延長 30 秒`;
-      }
-      if (cur[key] === next[key] && cur.until > next.until) return `ＥＸ${label}保留較長的剩餘時間`;
+  const FIELD_PROP = { weather: ['key', '天氣'], terrain: ['type', '場地'], zone: ['type', '領域'] };
+  // 天氣、場地、領域（field）變成 key，回傳說明文字。一般的遇到同種 EX 時延長 30 秒，遇到異種 EX 則無法覆蓋。
+  // 同一種的剩餘時間比較長就留著：EX 的，和不是 6★EX 場地型（bonus）設定的領域
+  function setField(state, field, key, ex, bonus = 0, more = {}) {
+    const cur = state.field[field], [prop, label] = FIELD_PROP[field], zone = field === 'zone', same = cur?.[prop] === key;
+    const sec = state.cfg.fieldSec + bonus + fieldExt(state, field, key), until = state.t + sec;
+    const kept = text => (zone ? fieldName(cur) : 'ＥＸ' + label) + text;
+    if (cur?.ex && !ex && cur.until > state.t) {
+      if (!same) return `ＥＸ${label}期間無法設定其他${label}`;
+      cur.until += 30;
+      return kept('延長 30 秒');
     }
-    state.field[field] = next;
-    return '';
+    if (same && cur.ex === ex && (zone ? !bonus : ex) && cur.until > until) return kept('保留較長的剩餘時間');
+    state.field[field] = { [prop]: key, ex, until, ...more };
+    return fieldName(state.field[field]) + (zone ? `（${bonus ? `延長 ${bonus} 秒` : secText(sec)}）` : '');
   }
-  function liveStatus(e, t) { return Object.keys(e.status).filter(k => e.status[k] && e.status[k].until > t && e.status[k].acts > 0); }
-  function liveStates(x, t) { return Object.keys(x.states || {}).filter(k => x.states[k].until > t && x.states[k].acts > 0); }
+  // 我方設定天氣、場地或領域：寫紀錄，場上真的是這一種了才觸發
+  function allySetsField(state, actor, field, key, src, { ex = false, bonus, ctx } = {}) {
+    note(state, src + setField(state, field, key, ex, bonus));
+    const cur = state.field[field], fieldCtx = { ...ctx, actor, fieldKey: key };
+    if ((cur.key || cur.type) !== key) return;
+    if (field === 'weather') {
+      fire(state, actor, 'selfSetWeather', fieldCtx);
+      fireAll(state, 'teamSetWeather', fieldCtx);
+    } else if (field === 'terrain') {
+      fire(state, actor, 'selfSetTerrain', fieldCtx);
+      fireAll(state, 'teamSetTerrain', fieldCtx);
+    } else {
+      fireAll(state, 'teamSetZone', { actor, zoneType: key });
+      fire(state, actor, 'selfSetZone', { actor, zoneType: key });
+    }
+  }
+  const liveIn = (on, t) => Object.keys(on).filter(k => on[k]?.until > t && on[k].acts > 0);
+  const liveStatus = (x, t) => liveIn(x.status, t), liveStates = (x, t) => liveIn(x.states, t);
   const statusOrState = (x, t) => liveStatus(x, t).concat(liveStates(x, t));
   // 這時的能力階段、下次威力增強、氣魄、異常／妨害等狀態、對手的爆擊狀態和場上狀態（計算頁的「出招前」）
   function stageStatus(x, t) {
-    const status = statusOrState(x, t);
+    const status = statusOrState(x, t), acts = k => (x.status[k] || x.states[k]).acts;
     // 在招式消耗次數之前複製數值。按秒解除的狀態沒有剩餘行動次數。
-    const remaining = {};
-    for (const k of status) {
-      const acts = (x.status[k] || x.states[k])?.acts;
-      if (Number.isFinite(acts) && k !== 'noEvade') remaining[k] = acts;
-    }
-    return { status, remaining };
+    const counted = status.filter(k => Number.isFinite(acts(k)) && k !== 'noEvade');
+    return { status, remaining: Object.fromEntries(counted.map(k => [k, acts(k)])) };
   }
   const stagesNow = (state, u) => ({
     t: state.t, cheer: state.cheer, syncBuff: state.syncBuff, foeSyncBuff: state.foeSyncBuff,
@@ -748,20 +706,23 @@
   });
   // 對手 e 陷不陷入得了 kind：'immune' 不會陷入、'null' 無效化狀態、'has' 已經有了（或已經有別的異常）、'terrain' 電氣場地擋下睡眠、null 可以
   function statusBlock(state, e, kind) {
-    if (e.statusImmune.has(kind) || (state.rules.has('I') && [...ABNORMAL, ...INTERFERENCE].includes(kind))) return 'immune';
+    if (e.statusImmune.has(kind) || state.rules.has('I')) return 'immune';
     if (e.nullUntil > state.t) return 'null';
-    const live = liveStatus(e, state.t);
-    if (live.includes(kind) || (ABNORMAL.includes(kind) && live.some(k => ABNORMAL.includes(k)))) return 'has';
+    if (statusTaken(e, state.t, kind)) return 'has';
     return kind === 'sleep' && state.field.terrain?.type === 'electric' ? 'terrain' : null;
   }
-  /** 對手陷入的狀態 kind 持續多久：畏縮照秒數，混亂、束縛照次數，異常狀態不會自然解除 */
-  function foeStatusDuration(state, kind) {
-    const c = state.cfg;
-    return kind === 'flinch' ? { until: state.t + c.flinchSec, acts: Infinity }
-      : kind === 'confusion' ? { until: Infinity, acts: c.confusionActs }
-        : kind === 'trap' ? { until: Infinity, acts: c.trapActs }
-          : { until: Infinity, acts: Infinity };
-  }
+  const BLOCK_ZH = { null: '處於無效化狀態，', terrain: '受到電氣場地的保護，', has: '已經有異常狀態，' };
+  /** 被 statusBlock 擋下時的說明文字 */
+  const blockedZh = (e, kind, block) => `${e.mon}${BLOCK_ZH[block] || ''}不會陷入${STATUS_ZH[kind]}`;
+  const STATUS_SEC = { flinch: 'flinchSec', noEvade: 'noEvadeSec' };
+  const STATUS_ACTS = { confusion: 'confusionActs', trap: 'trapActs', restrained: 'restrainedActs' };
+  /** 陷入的狀態 kind 持續多久：畏縮、無法閃避照秒數，混亂、束縛、禁止替換照次數，異常狀態不會自然解除 */
+  const foeStatusDuration = ({ t, cfg }, kind) => ({
+    until: t + (cfg[STATUS_SEC[kind]] ?? Infinity), acts: cfg[STATUS_ACTS[kind]] ?? Infinity,
+  });
+  /** 我方陷入的：冰凍和畏縮一樣照秒數解除；束縛不會自己解除 */
+  const ownStatusDuration = (state, kind) => (kind === 'trap' ? { until: Infinity, acts: Infinity }
+    : foeStatusDuration(state, kind === 'freeze' ? 'flinch' : kind));
   // 禁止替換：陷入的那一方使出寶可夢招式，那一招的效果都處理完才扣一次，照 PasioNavi（讓自己陷入的那一招也算第 1 次；
   // 拍組招式、極巨化、訓練家招式和道具不算）
   function countRestrained(state, x) {
@@ -773,7 +734,7 @@
   function endStatus(state, e, k, at) {
     delete e.status[k];
     if (state.mech.noStatusNull) { note(state, `${e.mon}的${STATUS_ZH[k]}解除`); return; }
-    e.nullUntil = (at != null ? at : state.t) + state.cfg.nullSec;
+    e.nullUntil = (at ?? state.t) + state.cfg.nullSec;
     note(state, `${e.mon}的${STATUS_ZH[k]}解除，${state.cfg.nullSec} 秒內不會再陷入異常／妨害`);
   }
 
@@ -813,29 +774,28 @@
     if (ctx.source || !move || kindOf(move) !== 'move' || move.target !== 'opp1') return false;
     for (const p of actor.passives) {
       const spread = p.spreadMoveDrop;
-      if (!spread || (p.moveId && p.moveId !== move.id) || (spread.statusOnly && move.cat !== 'status')) continue;
+      if (!spread || !boundTo(p, move) || (spread.statusOnly && move.cat !== 'status')) continue;
       const ok = spread.chance === 1 || chanceHappens(state, spread.chance);
       const rolled = spread.chance < 1 && state.cfg.chanceAssume === 'roll';
-      note(state, `［${p.name}］${spread.chance * 100}%${rolled ? ' 擲骰' : ''}：降能力判定範圍${ok ? '擴及對手全體' : '只作用於原目標'}`);
+      note(state, `［${p.name}］${pct(spread.chance)}${rolled ? ' 擲骰' : ''}：降能力判定範圍${ok ? '擴及對手全體' : '只作用於原目標'}`);
       if (ok) return true;
     }
     return false;
   }
 
   function chanceOf(state, actor, ef, ctx) {
-    const base = ef.chance ?? 1;
+    const base = ef.chance;
     if (base >= 1 || ctx.source || !ctx.move || kindOf(ctx.move) !== 'move') return base;
-    const sign = Math.sign(ef.n ?? ef.sign ?? 1);
+    const onFoes = ENEMY_WHO.has(ef.who), raises = (ef.n ?? ef.sign) > 0;
     const field = ef.op === 'status' ? 'statusChanceMultiplier'
-      : ef.op === 'stat' && sign < 0 && ENEMY_WHO.has(ef.who) ? 'statDropChanceMultiplier'
-      : ef.op === 'stat' && sign > 0 && !ENEMY_WHO.has(ef.who) ? 'statUpChanceMultiplier' : null;
+      : ef.op !== 'stat' || onFoes === raises ? null : onFoes ? 'statDropChanceMultiplier' : 'statUpChanceMultiplier';
     if (!field) return base;
     const family = ef.op === 'status' ? (ABNORMAL.includes(ef.kind) ? 'abnormal' : 'interference') : null;
     let extra = 0;
     for (const p of actor.passives) {
-      if (!p[field] || (p.moveId && p.moveId !== ctx.move.id)) continue;
+      if (!p[field] || !boundTo(p, ctx.move)) continue;
       if (family && p.statusFamily && p.statusFamily !== family) continue;
-      if (p.cond && !checkCond(state, actor, p.cond, ctx)) continue;
+      if (!checkCond(state, actor, p.cond, ctx)) continue;
       extra += p[field] - 1;
     }
     // 全體招式打到好幾個對手時，賦予異常／妨害狀態的機率也降低：２個 ×2/3、３個 ×1/2（照 PasioNavi；遊戲只在例外的招式寫「威力與追加效果的成功率也不會降低」）。
@@ -856,9 +816,7 @@
   function mainAttacker(state) {
     return state.units.filter(alive).reduce((a, u) => (!a || Math.max(u.base.atk, u.base.spa) > Math.max(a.base.atk, a.base.spa) ? u : a), null);
   }
-  function mainAttackStat(top) {
-    return top ? ownAttackStat(top) : 'atk';
-  }
+  const mainAttackStat = (top) => top ? ownAttackStat(top) : 'atk';
   // 這一招看對手的哪一項。defStat：「不根據對手的特防，而根據對手的防禦給予傷害」
   const defenseStat = move => move.defStat || (move.cat === 'phys' ? 'def' : 'spd');
   const COND_KEYS = new Set(['cond', 'if', 'hitTargetIf', 'requires', 'sureHitIf', 'failsUnless']);
@@ -929,111 +887,136 @@
     }
     return own;
   }
-  function applyBestRandom(state, actor, ef, ctx, src) {
-    const { randomStat, randomCat, sameStat, times, of, best, chance, if: _if, byTargetDrop, ...rest } = ef;
+  const doublesRaises = u => u.passives.some(p => p.doublesOwnRaises);
+  const doublesDrops = u => u.passives.some(p => p.doublesFoeDrops);
+  // 試算用：u 的能力 stat 提高 n 階之後的樣子（mostDamage 的 change）
+  const raisedBy = (u, stat, n) => [u, 'stages', { ...u.stages, [stat]: Math.min(6, u.stages[stat] + n * (doublesRaises(u) ? 2 : 1)) }];
+  const NO_GAIN = '隨機抽選的效果沒有對傷害有利的選項，假設沒有發生';
+  // 替一組對手選降低哪些能力：回傳 (這一組, 名稱) => { text, picks: [[能力, 次數, 理由], …] }
+  function bestDrops(state, actor, ef, ctx, count, n) {
+    const { randomStat } = ef, drop = n * (doublesDrops(actor) ? -2 : -1);   // 一次實際降幾階
+    const top = mainAttacker(state);
+    const mainDef = top?.sync?.defStat;
+    const main = mainDef || (mainAttackStat(top) === 'atk' ? 'def' : 'spd'), other = main === 'def' ? 'spd' : 'def';
+    // 主力的拍組招式有 defStat 時，主力自己的其他招式也可能看另一項（卡露妮（鎧甲）的波導彈看特防）
+    const otherUsed = state.units.some(u => (u !== top || mainDef) && alive(u) &&
+      [u.sync, ...u.moves].some(m => m && m.cat !== 'status' && defenseStat(m) === other));
+    const wanted = {};   // 隊伍條件「對手某能力下降時」用到的能力
+    walkTeam(state, (x, inCond) => { if (inCond && x.k === 'targetStatDown') wanted[x.stat] = (wanted[x.stat] || 0) + 1; });
+    const gainers = ef.gain ? unitsFor(state, actor, ef.gain, ctx) : [];
+    return (group, name) => {
+      const lost = (e, s) => (s === 'def' && e.defDropImmune ? 0 : Math.min(drop, (e.stages[s] || 0) + 6));   // 這個對手這一次會降幾階
+      const blocked = s => group.every(e => !lost(e, s));   // 有一個對手還能降就算能降
+      const choose = () => {
+        const cond = randomStat.filter(s => wanted[s] && !group.every(e => (e.stages[s] || 0) < 0) && !blocked(s)).sort((a, b) => wanted[b] - wanted[a])[0];
+        return [[main, ''], [cond, '隊伍條件用得到'], [otherUsed && other, '隊上有人用得到']]
+          .find(([s]) => randomStat.includes(s) && !blocked(s)) || [null];
+      };
+      const change = s => {
+        const gained = group.reduce((sum, e) => sum + lost(e, s), 0);
+        return [...group.map(e => [e, 'stages', { ...e.stages, [s]: (e.stages[s] || 0) - lost(e, s) }]),
+          ...gainers.map(u => raisedBy(u, s, gained))];
+      };
+      const why = name + (randomStat.includes(main) && blocked(main) ? `${STAT_ZH[main]}${main === 'def' && group.every(e => e.defDropImmune) ? '不會降低' : '已經 −6'}，` : '');
+      const picks = [], before = [...group, ...gainers].map(x => [x, x.stages]);
+      let left = count;
+      for (; left; left--) {
+        const [own, reason] = choose(), stat = mostDamage(state, group, own, randomStat.filter(s => !blocked(s)), change);
+        if (!stat) break;
+        for (const [x, , stages] of change(stat)) x.stages = stages;   // 下一次照降低之後的階數選，全部選好才真的套用
+        const p = picks.find(x => x[0] === stat);
+        if (p) p[1]++; else picks.push([stat, 1, stat === own && reason ? `（${reason}）` : '']);
+      }
+      for (const [x, stages] of before) x.stages = stages;
+      const text = picks.map(([stat, m, reason]) => `${STAT_ZH[stat]}${m > 1 ? `×${m}` : ''}${reason}`).join('、');
+      return { picks, text: text ? `隨機抽選，${why}當作抽到${text}${left ? `，其餘 ${left} 次沒有對傷害有利的選項` : ''}` : why + NO_GAIN };
+    };
+  }
+  // 替我方選提高哪一種能力
+  function bestRaise(state, { randomStat, sameStat, who }, units, name, count, n) {
+    const main = sameStat && who !== 'self' ? mainAttackStat(mainAttacker(state)) : ownAttackStat(units[0]);
+    const open = randomStat.filter(s => units.some(u => u.stages[s] < 6));
+    const why = randomStat.includes(main) && !open.includes(main) ? `${name}${STAT_ZH[main]}已經 +6，` : '';
+    const stat = mostDamage(state, Object.values(state.enemies), open.includes(main) ? main : null, open,
+      s => units.map(u => raisedBy(u, s, n * count)));
+    return stat ? { text: `隨機抽選，${why}當作抽到${STAT_ZH[stat]}`, picks: [[stat, count]] } : { text: why + NO_GAIN, picks: [] };
+  }
+  // 「真的隨機抽」：每一次各自抽
+  function rollStats(state, randomStat, name, count) {
+    const drawn = Array.from({ length: count }, () => randomStat[randomIndex(state, randomStat.length)]), times = {};
+    for (const x of drawn) times[x] = (times[x] || 0) + 1;
+    return { text: `隨機抽選，${name}擲骰抽到${zhList(STAT_ZH, drawn)}`, picks: Object.entries(times) };
+  }
+
+  // 隨機抽選的效果（隨機一種能力、隨機物理或特殊、隨機追加效果清單）：依設定當作沒發生、換成對傷害最有利的那一個，或擲骰抽
+  function applyRandom(state, actor, ef, ctx, src, targets) {
+    const how = state.cfg.randomAssume, best = how === 'best';
+    if (!best && how !== 'roll') { note(state, `${src}隨機抽選的效果，假設沒有發生`); return; }
     if (ef.op === 'randomOne') {
-      // best 是清單時依序選，會換掉場上別種領域的不選
-      const i = [].concat(best).find(k => !of[k].some(e => e.op === 'zone' && state.field.zone && state.field.zone.type !== e.type));
-      note(state, `${src}隨機抽選，當作抽到對傷害最有利的「${groupText(of[i]) || `第 ${i + 1} 組`}」`);
+      const { of, odds } = ef;
+      // best 是清單時依序選，會換掉場上別種領域的不選。擲骰時有寫 odds 就照各組的比重抽，沒有寫就每組機率相同
+      const i = best ? [].concat(ef.best).find(k => !of[k].some(e => e.op === 'zone' && state.field.zone && state.field.zone.type !== e.type))
+        : randomIndex(state, of.length, odds);
+      const text = `「${groupText(of[i]) || `第 ${i + 1} 組`}」`;
+      note(state, `${src}隨機抽選，${best ? `當作抽到對傷害最有利的${text}`
+        : `擲骰抽到${text}（${odds ? `機率 ${pct(odds[i] / odds.reduce((a, b) => a + b, 0))}` : `共 ${of.length} 組`}）`}`);
       applyEffects(state, actor, of[i], ctx);
       return;
     }
+    const { randomStat, randomCat, sameStat, times, chance, if: _if, byTargetDrop, ...rest } = ef;
     if (randomCat) {
-      const cat = mainAttackStat(mainAttacker(state)) === 'atk' ? 'phys' : 'spec';
-      note(state, `${src}隨機抽選，當作抽到${cat === 'phys' ? '物理' : '特殊'}`);
+      const cat = !best ? randomCat[randomIndex(state, randomCat.length)] : mainAttackStat(mainAttacker(state)) === 'atk' ? 'phys' : 'spec';
+      note(state, `${src}隨機抽選，${best ? '當作' : '擲骰'}抽到${CAT_ZH[cat]}`);
       applyEffects(state, actor, [{ ...rest, cat }], ctx);
       return;
     }
-    const NONE = '隨機抽選的效果沒有對傷害有利的選項，假設沒有發生';
-    const raised = (u, s, n) => [u, 'stages', { ...u.stages, [s]: Math.min(6, u.stages[s] + n * (u.passives.some(p => p.doublesOwnRaises) ? 2 : 1)) }];
-    if (ENEMY_WHO.has(ef.who)) {
-      const n0 = effN(state, ef, actor, ctx);
-      // 「依照降低的階段發揮相同次數」：每一階各算一次
-      const [k, per] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
-      if (per >= 0) return;
-      const drop = per * (actor.passives.some(p => p.doublesFoeDrops) ? -2 : -1);   // 一次實際降幾階
-      const top = mainAttacker(state);
-      const mainDef = top?.sync?.defStat;
-      const main = mainDef || (mainAttackStat(top) === 'atk' ? 'def' : 'spd'), other = main === 'def' ? 'spd' : 'def';
-      // 主力的拍組招式有 defStat 時，主力自己的其他招式也可能看另一項（卡露妮（鎧甲）的波導彈看特防）
-      const otherUsed = state.units.some(u => (u !== top || mainDef) && alive(u) &&
-        [u.sync, ...u.moves].some(m => m && m.cat !== 'status' && defenseStat(m) === other));
-      const wanted = {};   // 隊伍條件「對手某能力下降時」用到的能力
-      walkTeam(state, (x, inCond) => { if (inCond && x.k === 'targetStatDown') wanted[x.stat] = (wanted[x.stat] || 0) + 1; });
-      const targets = enemiesFor(state, ef.who, ctx), gainers = ef.gain ? unitsFor(state, actor, ef.gain, ctx) : [];
-      if (!targets.length) return;
-      // 每個對手各自選；寫明「相同能力」時所有對手選同一種，有一個對手還能降就算能降
-      for (const group of sameStat ? [targets] : targets.map(e => [e])) {
-        const lost = (e, s) => (s === 'def' && e.defDropImmune ? 0 : Math.min(drop, (e.stages[s] || 0) + 6));   // 這個對手這一次會降幾階
-        const blocked = s => group.every(e => !lost(e, s));
-        const choose = () => {
-          if (randomStat.includes(main) && !blocked(main)) return [main, ''];
-          const cond = randomStat.filter(s => wanted[s] && !group.every(e => (e.stages[s] || 0) < 0) && !blocked(s)).sort((a, b) => wanted[b] - wanted[a])[0];
-          if (cond) return [cond, '隊伍條件用得到'];
-          if (otherUsed && randomStat.includes(other) && !blocked(other)) return [other, '隊上有人用得到'];
-          return [null];
-        };
-        const change = s => {
-          const gained = group.reduce((n, e) => n + lost(e, s), 0);
-          return [...group.map(e => [e, 'stages', { ...e.stages, [s]: (e.stages[s] || 0) - lost(e, s) }]),
-            ...gainers.map(u => raised(u, s, gained))];
-        };
-        const why = randomStat.includes(main) && blocked(main) ? `${STAT_ZH[main]}${main === 'def' && group.every(e => e.defDropImmune) ? '不會降低' : '已經 −6'}，` : '';
-        const picks = [];   // [能力, 理由, 次數]
-        const before = [...group, ...gainers].map(x => [x, x.stages]);
-        let left = 0;
-        for (let i = 0; i < k; i++) {
-          const [own, reason] = choose(), stat = mostDamage(state, group, own, randomStat.filter(s => !blocked(s)), change);
-          if (!stat) { left = k - i; break; }
-          for (const [x, , stages] of change(stat)) x.stages = stages;   // 下一次照降低之後的階數選，全部選好才真的套用
-          const p = picks.find(x => x[0] === stat);
-          if (p) p[2]++; else picks.push([stat, stat === own ? reason : '', 1]);
-        }
-        for (const [x, stages] of before) x.stages = stages;
-        const name = !sameStat && targets.length > 1 ? group[0].mon : '';
-        if (!picks.length) { note(state, `${src}${name}${why}${NONE}`); continue; }
-        const text = picks.map(([stat, reason, m]) => `${STAT_ZH[stat]}${m > 1 ? `×${m}` : ''}${reason ? `（${reason}）` : ''}`).join('、');
-        note(state, `${src}隨機抽選，${name}${why}當作抽到${text}${left ? `，其餘 ${left} 次沒有對傷害有利的選項` : ''}`);
-        for (const [stat, , m] of picks) applyEffects(state, actor, [{ ...rest, who: sameStat ? ef.who : 'target', stat, n: per * m }], sameStat ? ctx : { ...ctx, target: group[0].pos });
+    const n0 = effN(state, ef, actor, ctx);
+    // 「依照降低的階段發揮相同次數」：每一階（±1）各算一次
+    const [count, n] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
+    if (!count || !n || !targets.length) return;
+    const foes = ENEMY_WHO.has(ef.who);
+    // 每個對象各自抽；寫明「相同能力」或只給自己時，同一次大家抽同一種
+    const groups = sameStat || ef.who === 'self' ? [[targets, ef.who, ctx, '']]
+      : foes ? targets.map(e => [[e], 'target', { ...ctx, target: e.pos }, e.mon])
+        : targets.map(u => [[u], 'allyTarget', { ...ctx, allyTarget: u.idx }, u.name]);
+    const pickDrops = best && foes && bestDrops(state, actor, ef, ctx, count, n);
+    for (const [group, who, c, name] of groups) {
+      const { text, picks } = !best ? rollStats(state, randomStat, name, count)
+        : foes ? pickDrops(group, targets.length > 1 ? name : '') : bestRaise(state, ef, group, name, count, n);
+      note(state, src + text);
+      for (const [stat, m] of picks) {   // 我方「發揮Ｎ次」：每次各算一次能力提高（allyStatUp）
+        const one = { ...rest, who, stat };
+        applyEffects(state, actor, foes ? [{ ...one, n: n * m }] : Array(m).fill({ ...one, n, skipCapped: best }), c);
       }
-      return;
     }
-    const n = effN(state, ef, actor, ctx);
-    if (n <= 0) { note(state, `${src}${NONE}`); return; }
-    const raise = (main, units, c, extra, name) => {
-      const open = randomStat.filter(s => units.some(u => u.stages[s] < 6)), why = randomStat.includes(main) && !open.includes(main) ? `${name}${STAT_ZH[main]}已經 +6，` : '';
-      const stat = mostDamage(state, Object.values(state.enemies), open.includes(main) ? main : null, open, s => units.map(u => raised(u, s, n * (times || 1))));
-      if (!stat) { note(state, `${src}${why}${NONE}`); return; }
-      note(state, `${src}隨機抽選，${why}當作抽到${STAT_ZH[stat]}`);
-      applyEffects(state, actor, Array(times || 1).fill({ ...rest, ...extra, stat, n, skipCapped: true }), c);   // 「發揮Ｎ次」：每次各算一次能力提高（allyStatUp）
-    };
-    if (ef.who === 'self' || sameStat) {
-      raise(ef.who === 'self' ? ownAttackStat(actor) : mainAttackStat(mainAttacker(state)), unitsFor(state, actor, ef.who, ctx), ctx, {}, '');
-      return;
-    }
-    for (const u of unitsFor(state, actor, ef.who, ctx)) raise(ownAttackStat(u), [u], { ...ctx, allyTarget: u.idx }, { who: 'allyTarget' }, u.name);
   }
 
   // 隨機追加效果清單抽到的那一組，寫成看得懂的字；有認不得的效果就回傳 null
   const WHO_ZH = { self: '自己', allies: '我方全體', hitTargets: '對手', target: '對手', opps: '對手全體' };
-  const UP_ZH = { phys: '物理', spec: '特殊', sync: '拍組' };
-  const GUARD_ZH = { crit: '要害防禦', status: '異常狀態防禦' };
+  const CAT_ZH = { phys: '物理', spec: '特殊', sync: '拍組', def: '防禦' };
+  const NEXT_ZH = { critNext: '必中要害', seNext: '效果絕佳威力提升', freeNext: '計量槽消耗０', sureNext: '必中' };
+  // 場地一邊持續一段時間的狀態（state.field 的欄位）：oppNoRaise 是對手場地（對手的能力都不會提高，照 PasioNavi：能力提高前看對象的場地），其他是我方場地
+  const SIDE_ZH = {
+    gaugeAccel: '招式計量槽加速', statGuard: '能力下降防禦', statusReflect: '異常狀態反彈', oppNoRaise: '能力無法提升',
+    critGuard: '要害防禦', statusGuard: '異常狀態防禦', physDR: '減輕物理傷害', specDR: '減輕特殊傷害',
+  };
+  const sideOn = (state, key) => !!liveField(state, state.field[key]);
+  const sideKey = ef => (ef.op === 'guardField' ? ef.kind + 'Guard' : ef.op === 'reductionField' ? ef.cat + 'DR'
+    : ef.op === 'noRaiseField' ? 'oppNoRaise' : ef.op.replace('Field', ''));
   function groupText(g) {
     if (!g.length) return '沒有效果';
-    const parts = g.map(ef => ef.op === 'stat' ? `${WHO_ZH[ef.who] || ''}${STAT_ZH[ef.stat]}${ef.n > 0 ? '+' : ''}${ef.n}`
-      : ef.op === 'upNext' ? `${WHO_ZH[ef.who] || ''}下次${UP_ZH[ef.cat]}招式威力增強+${ef.n}`
-        : ef.op === 'critNext' ? `${WHO_ZH[ef.who] || ''}下次必中要害`
-        : ef.op === 'status' ? `對手${STATUS_ZH[ef.kind]}`
-          : ef.op === 'zone' ? fieldName(ef)
-            : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
-              : ef.op === 'freeNext' ? '下次計量槽消耗０'
-                : ef.op === 'seNext' ? `${WHO_ZH[ef.who] || ''}下次效果絕佳威力提升`
-                  : ef.op === 'healMaxHp' ? `${WHO_ZH[ef.who] || ''}回復最大 HP 的 ${ef.percent}%`
-                    : ef.op === 'gaugeAccelField' ? '我方場地變成招式計量槽加速狀態'
-                      : ef.op === 'statGuardField' ? '我方場地變成能力下降防禦狀態'
-                        : ef.op === 'guardField' ? `我方場地變成${GUARD_ZH[ef.kind]}狀態`
-                        : ef.op === 'reductionField' ? `我方場地變成減輕${UP_ZH[ef.cat]}傷害狀態`
-                          : ef.op === 'note' ? ef.text : null);
+    const parts = g.map(ef => {
+      const who = WHO_ZH[ef.who] || '', side = SIDE_ZH[sideKey(ef)];
+      return ef.op === 'stat' ? `${who}${STAT_ZH[ef.stat]}${signed(ef.n)}`
+        : ef.op === 'upNext' ? `${who}下次${CAT_ZH[ef.cat]}招式威力增強+${ef.n}`
+          : NEXT_ZH[ef.op] ? `${ef.op === 'freeNext' ? '' : who}下次${NEXT_ZH[ef.op]}`
+            : side ? `我方場地變成${side}狀態`
+              : ef.op === 'status' ? `對手${STATUS_ZH[ef.kind]}`
+                : ef.op === 'zone' ? fieldName(ef)
+                  : ef.op === 'syncCd' ? `拍組倒數${ef.n}`
+                    : ef.op === 'healMaxHp' ? `${who}回復最大 HP 的 ${ef.percent}%`
+                      : ef.op === 'note' ? ef.text : null;
+    });
     return parts.every(Boolean) ? parts.join('、') : null;
   }
 
@@ -1043,65 +1026,21 @@
     return odds.findIndex(weight => (left -= weight) < 0);
   }
 
-  // 「真的隨機抽」：每一次、每一個對象各自抽；寫明「相同能力」或只給自己時，同一次大家抽同一種
-  function applyRolledRandom(state, actor, ef, ctx, src) {
-    const { randomStat, randomCat, sameStat, times, of, odds, chance, if: _if, byTargetDrop, ...rest } = ef;
-    const pick = list => list[Math.floor(roll(state) * list.length)];
-    if (ef.op === 'randomOne') {
-      // 有寫 odds 時照各組的比重抽，沒有寫就每組機率相同
-      const total = odds ? odds.reduce((a, b) => a + b, 0) : of.length;
-      const i = randomIndex(state, of.length, odds);
-      note(state, `${src}隨機抽選，擲骰抽到「${groupText(of[i]) || `第 ${i + 1} 組`}」（${odds ? `機率 ${Math.round(odds[i] / total * 100)}%` : `共 ${of.length} 組`}）`);
-      applyEffects(state, actor, of[i], ctx);
-      return;
-    }
-    if (randomCat) {
-      const cat = pick(randomCat);
-      note(state, `${src}隨機抽選，擲骰抽到${cat === 'phys' ? '物理' : '特殊'}`);
-      applyEffects(state, actor, [{ ...rest, cat }], ctx);
-      return;
-    }
-    const n0 = effN(state, ef, actor, ctx);
-    // 「依照降低的階段發揮相同次數」：每一次 ±1 各自抽
-    const [k, n] = byTargetDrop ? [Math.abs(n0), Math.sign(n0)] : [times || 1, n0];
-    const foes = ENEMY_WHO.has(ef.who) && enemiesFor(state, ef.who, ctx);
-    if (!k || !n || (foes && !foes.length)) return;
-    const groups = sameStat || ef.who === 'self' ? [[ef.who, ctx, '']]
-      : foes ? foes.map(e => ['target', { ...ctx, target: e.pos }, e.mon])
-        : unitsFor(state, actor, ef.who, ctx).map(u => ['allyTarget', { ...ctx, allyTarget: u.idx }, u.name]);
-    for (const [who, c, name] of groups) {
-      const drawn = Array.from({ length: k }, () => pick(randomStat));
-      note(state, `${src}隨機抽選，${name}擲骰抽到${drawn.map(x => STAT_ZH[x]).join('、')}`);
-      const count = {};
-      for (const x of drawn) count[x] = (count[x] || 0) + 1;
-      for (const [stat, m] of Object.entries(count)) {
-        applyEffects(state, actor, foes ? [{ ...rest, who, stat, n: n * m }] : Array(m).fill({ ...rest, who, stat, n }), c);   // 我方的每次各算一次能力提高（allyStatUp）
-      }
-    }
-  }
-
   // 每個對手先判定發動機率，成功的對手共用一次狀態抽選。
-  function applyRandomStatus(state, actor, ef, ctx, src, chance) {
-    let targets = enemiesFor(state, ef.who, ctx);
-    if (chance < 1 && state.cfg.chanceAssume === 'skip') {
-      note(state, `${src}隨機狀態機率 ${Math.round(chance * 100)}%，假設沒有發生`);
-      return;
-    }
-    if (state.cfg.randomAssume === 'skip') {
-      note(state, `${src}隨機抽選的效果，假設沒有發生`);
-      return;
-    }
-    if (chance < 1 && state.cfg.chanceAssume === 'roll') {
-      targets = targets.filter(e => {
-        const hit = chanceHappens(state, chance);
-        note(state, `${src}${e.mon}隨機狀態機率 ${Math.round(chance * 100)}%，擲骰${hit ? '發生了' : '沒有發生'}`);
-        return hit;
-      });
-    }
+  function applyRandomStatus(state, actor, ef, ctx, src, foes, chance) {
+    const { chanceAssume, randomAssume } = state.cfg, kinds = ef.randomKind, chanceText = `隨機狀態機率 ${pct(chance)}，`;
+    if (chance < 1 && chanceAssume === 'skip') { note(state, `${src}${chanceText}假設沒有發生`); return; }
+    if (randomAssume === 'skip') { note(state, `${src}隨機抽選的效果，假設沒有發生`); return; }
+    const targets = foes.filter(e => {
+      if (chance >= 1 || chanceAssume !== 'roll') return true;
+      const hit = chanceHappens(state, chance);
+      note(state, `${src}${e.mon}${chanceText}${rolledZh(hit)}`);
+      return hit;
+    });
     if (!targets.length) return;
-    const rolling = state.cfg.randomAssume === 'roll';
-    const kind = rolling ? ef.randomKind[Math.floor(roll(state) * ef.randomKind.length)] : bestStatusKind(state, ef.randomKind, targets);
-    if (!kind) { note(state, `${src}對手都不會再陷入${ef.randomKind.map(k => STATUS_ZH[k]).join('、')}，隨機抽選的效果沒有對傷害有利的選項，假設沒有發生`); return; }
+    const rolling = randomAssume === 'roll';
+    const kind = rolling ? kinds[randomIndex(state, kinds.length)] : bestStatusKind(state, kinds, targets);
+    if (!kind) { note(state, `${src}對手都不會再陷入${zhList(STATUS_ZH, kinds)}，${NO_GAIN}`); return; }
     note(state, `${src}隨機抽選，${rolling ? '擲骰抽到' : '當作陷入'}${STATUS_ZH[kind]}`);
     applyEffects(state, actor, [{ op: 'status', who: 'hitTargets', kind }], { ...ctx, hitTargets: targets.map(e => e.pos) });
   }
@@ -1127,10 +1066,18 @@
     });
   }
 
+  // 動畫時間的種類（FX_KEY）。其他效果真的發生時才算，寫在各自的 case
+  const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', sureNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', guardField: 'other', reductionField: 'other', noRaiseField: 'other', conditionNull: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', terrain: 'field', hazard: 'field', break: 'status', rebuff: 'status' };
+  const clampStage = (stat, n) => (stat === 'crit' ? clamp(n, 0, 3) : clamp(n, -6, 6));
+
   function applyEffects(state, actor, effects, baseCtx) {
     if (!effects) return;
+    const { cfg } = state, src = baseCtx.source ? `［${baseCtx.source}］` : '';
+    const say = text => note(state, src + text);
+    const fx = cat => addAnim(state, baseCtx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, baseCtx.source);
     // 同一個效果一次升／降好幾個能力：標籤錯開約 0.6 秒，但只佔一格時間（不論幾個能力、幾階段、幾個目標）
     const statShown = new Set();
+    const statFx = (side, cat) => { if (!statShown.has(side + cat)) { statShown.add(side + cat); fx(cat); } };
     let hit = false;   // 前一個有機率的效果有沒有發生（sameRoll 用）
     for (let ef of effects) {
       // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
@@ -1146,18 +1093,19 @@
         if (!ctx.hitTargets.length) continue;
       }
       if (ef.if && !checkCond(state, actor, ef.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
-      const src = ctx.source ? `［${ctx.source}］` : '';
-      const fx = cat => addAnim(state, ctx.source && PASSIVE_IN_BANNER.has(cat) ? null : cat, ctx.source);
-      // 沒有狀態可以解除：跳過，不算機率
-      if (ef.op === 'cure' && !unitsFor(state, actor, ef.who, ctx).some(u => curable(u, ef, state.t).length)) continue;
       // 命中後即使原目標已倒下，仍可擴及其餘對手。只改這次效果的對象，不改傷害目標。
       if (ef.op === 'stat' && ef.n < 0 && (ef.who === 'hitTargets' || ef.who === 'target')
           && ctx.hit && !ctx.source && ctx.hitTargets?.length) {
         baseCtx.spreadDrops ??= spreadMoveDrop(state, actor, ctx);
         if (baseCtx.spreadDrops) ef = { ...ef, who: 'opps' };
       }
+      // 效果的對象：對手，或我方拍組（沒寫 who 的是自己）
+      const onFoes = ENEMY_WHO.has(ef.who);
+      const targets = onFoes ? enemiesFor(state, ef.who, ctx) : unitsFor(state, actor, ef.who || 'self', ctx);
+      // 沒有狀態可以解除：跳過，不算機率
+      if (ef.op === 'cure' && !targets.some(u => curable(u, ef, state.t).length)) continue;
       // 有機率的效果：依設定當作沒發生、發生或擲骰（status 自己處理，提示文字比較清楚）
-      const chance = ef.chance != null ? chanceOf(state, actor, ef, ctx) : 1;
+      const chance = ef.chance != null ? chanceOf(state, actor, ef, ctx) : 1, rolling = cfg.chanceAssume === 'roll';
       if (ef.sameRoll) {   // 說明只寫一個機率的好幾個效果：第二個起照第一個的結果，不再擲一次
         if (!hit) continue;
       } else if (ef.op !== 'status' && chance < 1) {
@@ -1167,428 +1115,332 @@
           continue;
         }
         hit = chanceHappens(state, chance);
-        if (state.cfg.chanceAssume === 'roll') note(state, `${src}${Math.round(chance * 100)}% 機率的效果，擲骰${hit ? '發生了' : '沒有發生'}`);
-        else if (!hit) note(state, `${src}${Math.round(chance * 100)}% 機率的效果，假設沒有發生`);
+        if (rolling || !hit) say(`${pct(chance)} 機率的效果，${rolling ? rolledZh(hit) : '假設沒有發生'}`);
         if (!hit) continue;
       } else hit = true;
-      // 隨機抽選的效果（隨機一種能力、隨機妨害狀態、隨機追加效果清單）：依設定當作沒發生、換成對傷害最有利的那一個，或擲骰抽
-      if (ef.randomKind) {
-        applyRandomStatus(state, actor, ef, ctx, src, chance);
+      if (ef.randomKind) {   // 隨機妨害狀態
+        applyRandomStatus(state, actor, ef, ctx, src, targets, chance);
         continue;
       }
       if (ef.randomStat || ef.randomCat || ef.op === 'randomOne') {
-        if (state.cfg.randomAssume === 'best') applyBestRandom(state, actor, ef, ctx, src);
-        else if (state.cfg.randomAssume === 'roll') applyRolledRandom(state, actor, ef, ctx, src);
-        else note(state, `${src}隨機抽選的效果，假設沒有發生`);
+        applyRandom(state, actor, ef, ctx, src, targets);
         continue;
       }
       // 「從Ｎ～Ｍ提高任一階段」：下限一定會有，所以「當作沒發生」時只算下限；對象有好幾個時共用同一個結果
       if (ef.nRange) {
-        const [lo, hi] = ef.nRange, how = state.cfg.randomAssume;
+        const [lo, hi] = ef.nRange, how = cfg.randomAssume;
         const n = how === 'best' ? hi : how === 'roll' ? lo + randomIndex(state, hi - lo + 1, ef.odds) : lo;
-        note(state, `${src}隨機提高 ${lo}～${hi} 階，${how === 'best' ? `當作抽到 ${n} 階` : how === 'roll' ? `擲骰抽到 ${n} 階` : n ? `只算一定會有的 ${n} 階` : '假設沒有發生'}`);
+        say(`隨機提高 ${lo}～${hi} 階，${how === 'best' ? `當作抽到 ${n} 階` : how === 'roll' ? `擲骰抽到 ${n} 階` : n ? `只算一定會有的 ${n} 階` : '假設沒有發生'}`);
         if (!n) continue;
         ef = { ...ef, n };
       }
-      if (ef.byOwnDrop && !effN(state, ef, actor, ctx)) continue;   // 自己這項能力沒有降低：沒有效果，也不寫紀錄
-      const OP_FX = { upNext: 'buff', critNext: 'buff', seNext: 'buff', freeNext: 'buff', sureNext: 'buff', syncCd: 'syncCd', gauge: 'other', gaugeAccelField: 'other', statGuardField: 'other', statusReflectField: 'other', guardField: 'other', reductionField: 'other', noRaiseField: 'other', conditionNull: 'other', syncBuff: 'other', restoreUse: 'other', healMaxHp: 'other', circle: 'field', zone: 'field', weather: 'field', break: 'status', rebuff: 'status' };
+      let n = effN(state, ef, actor, ctx);
+      if (ef.byOwnDrop && !n) continue;   // 自己這項能力沒有降低：沒有效果，也不寫紀錄
       if (OP_FX[ef.op]) fx(OP_FX[ef.op]);
-      if (ef.op === 'mega' && !actor.mega) fx('mega');
+      // 這招沒命中（計算頁指定）或失敗：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）。status 要寫機率的假設，自己處理
+      if (ctx.missed && onFoes && !targets.length && ef.op !== 'status') continue;
       switch (ef.op) {
         case 'loseCurrentHp':
-          note(state, `${actor.name} 消耗當前 HP 的 ${ef.percent}%`);
-          setAllyHp(state, actor, actor.hpPct * (100 - ef.percent) / 100);
-          note(state, `${actor.name} 剩餘 HP ${+actor.hpPct.toFixed(2)}%`);
-          break;
         case 'loseMaxHp': {   // 「受到自己最大ＨＰ的Ｎ％的傷害」；「反衝傷害無效」不受傷
-          if (actor.passives.some(p => p.noRecoil && (!p.moveId || p.moveId === ctx.move?.id))) break;
-          note(state, `${actor.name} 消耗最大 HP 的 ${ef.percent}%`);
-          const hp = actor.hpPct - ef.percent;
-          if (hp <= 0) { faintAllies(state, [actor.idx], ctx.res); break; }
+          const ofMax = ef.op === 'loseMaxHp';
+          if (ofMax && actor.passives.some(p => p.noRecoil && boundTo(p, ctx.move))) break;
+          note(state, `${actor.name} 消耗${ofMax ? '最大' : '當前'} HP 的 ${ef.percent}%`);
+          const hp = ofMax ? actor.hpPct - ef.percent : actor.hpPct * (100 - ef.percent) / 100;
+          if (ofMax && hp <= 0) { faintAllies(state, [actor.idx], ctx.res); break; }
           setAllyHp(state, actor, hp);
           note(state, `${actor.name} 剩餘 HP ${+actor.hpPct.toFixed(2)}%`);
           break;
         }
         case 'healMaxHp': {
-          const all = unitsFor(state, actor, ef.who || 'self', ctx), targets = all.filter(u => !u.passives.some(p => p.noHeal));   // 「ＨＰ回復量變成０」
-          if (!targets.length) break;
+          const healed = targets.filter(u => !u.passives.some(p => p.noHeal));   // 「ＨＰ回復量變成０」
+          if (!healed.length) break;
           const percent = ef.percent + (ef.perMoveLevel || 0) * (actor.moveLevel - 1);
-          note(state, `${src}${ef.who === 'allies' && targets.length === all.length ? whoZh('allies') : targets.map(u => u.name).join('、')} 回復最大 HP 的 ${percent}%`);
-          for (const u of targets) setAllyHp(state, u, u.hpPct + percent);
+          say(`${ef.who === 'allies' && healed.length === targets.length ? whoZh('allies') : namesOf(healed)} 回復最大 HP 的 ${percent}%`);
+          for (const u of healed) setAllyHp(state, u, u.hpPct + percent);
           break;
         }
         case 'stat': {
-          let n = effN(state, ef, actor, ctx);
-          // 「降低對手的能力時，降低階段會變成２倍」：這組拍組造成的都算（招式、被動、石盤）
-          if (n < 0 && ENEMY_WHO.has(ef.who) && actor.passives.some(p => p.doublesFoeDrops)) n *= 2;
-          if (['self', 'allies', 'otherAllies', 'allyTarget', 'actingAlly'].includes(ef.who)) {
-            const targets = unitsFor(state, actor, ef.who, ctx);
+          const { stat } = ef, zh = STAT_ZH[stat];
+          if (!onFoes) {
             const affected = targets.filter(u => {
-              if (ef.skipCapped && u.stages[ef.stat] >= 6) return false;
-              if (n > 0 && u.passives.some(p => p.noRaise?.includes(ef.stat))) { note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會提高`); return false; }
-              if (n >= 0 || !statGuarded(state, u, ef.stat)) return true;
-              note(state, `${src}${u.name}的${STAT_ZH[ef.stat]}不會降低`);
-              return false;
+              if (ef.skipCapped && u.stages[stat] >= 6) return false;
+              const blocked = n > 0 ? u.passives.some(p => p.noRaise?.includes(stat)) : n < 0 && statGuarded(state, u, stat);
+              if (blocked) say(`${u.name}的${zh}不會${n > 0 ? '提高' : '降低'}`);
+              return !blocked;
             });
             if (!affected.length) break;
             // 「當自己的能力提高時，提高的階段變成２倍」：誰提高的都算，擊中要害率也算（遊戲的說明把它列為能力之一）
-            const doubled = u => n > 0 && u.passives.some(p => p.doublesOwnRaises);
+            const doubled = affected.filter(u => n > 0 && doublesRaises(u));
             // 「當自己的能力降低時，不但不會降低反而等量提高該能力」：自己的招式造成的降低也算
             const reversed = affected.filter(u => n < 0 && reversesDrop(u));
+            const normal = affected.filter(u => !reversed.includes(u));
             const dropped = [], raised = [];
             for (const u of affected) {
-              const before = u.stages[ef.stat];
-              u.stages[ef.stat] = clamp(u.stages[ef.stat] + (reversed.includes(u) ? -n : doubled(u) ? n * 2 : n), ef.stat === 'crit' ? 0 : -6, ef.stat === 'crit' ? 3 : 6);
-              if (reversed.includes(u) || u.stages[ef.stat] < before) dropped.push(u);
-              if (u.stages[ef.stat] > before && STAT_KEYS.includes(ef.stat)) raised.push(u);
+              const before = u.stages[stat];
+              u.stages[stat] = clampStage(stat, before + (reversed.includes(u) ? -n : doubled.includes(u) ? n * 2 : n));
+              if (reversed.includes(u) || u.stages[stat] < before) dropped.push(u);
+              if (u.stages[stat] > before && STAT_KEYS.includes(stat)) raised.push(u);
             }
-            const normal = affected.filter(u => !reversed.includes(u));
-            const subject = normal.length === targets.length ? whoZh(ef.who, actor) : normal.map(u => u.name).join('、');
-            if (normal.length) note(state, `${src}${subject}${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
-            for (const u of reversed) note(state, `${src}${u.name}的能力下降反轉：${STAT_ZH[ef.stat]}+${-n}`);
-            for (const u of affected.filter(doubled)) note(state, `${u.name}的${STAT_ZH[ef.stat]}提升變成２倍（+${n * 2}）`);
-            const cat = n > 0 || !normal.length ? 'statUp' : 'statDown';
-            if (!statShown.has('us' + cat)) { statShown.add('us' + cat); fx(cat); }
+            if (normal.length) say(`${normal.length === targets.length ? whoZh(ef.who, actor) : namesOf(normal)}${zh}${signed(n)}`);
+            for (const u of reversed) say(`${u.name}的能力下降反轉：${zh}+${-n}`);
+            for (const u of doubled) note(state, `${u.name}的${zh}提升變成２倍（+${n * 2}）`);
+            statFx('us', n > 0 || !normal.length ? 'statUp' : 'statDown');
             for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
             allyStatUp(state, raised);
-          } else {
-            const foes = enemiesFor(state, ef.who, ctx);
-            if (!foes.length && ctx.missed) break;   // 這招沒命中（計算頁指定）或失敗：沒有對象就不寫紀錄（對手被打倒、全倒時照舊）
-            if (n > 0 && foes.length && foeRaiseBlocked(state)) { note(state, `${src}對手場地處於能力無法提升狀態，對手${STAT_ZH[ef.stat]}沒有提高`); break; }
-            let absorbed = 0;
-            const mirror = n < 0 && !ctx.source && actor.passives.find(p => p.mirrorsFoeDrop?.[ef.stat]), mirrored = [];
-            for (const e of foes) {
-              if (ef.stat === 'def' && n < 0 && e.defDropImmune) { note(state, `${src}${e.mon}防禦不會降低`); continue; }
-              const before = e.stages[ef.stat] || 0;
-              e.stages[ef.stat] = clamp(before + n, -6, 6);
-              if (mirror && e.stages[ef.stat] < before) mirrored.push([e, e.stages[ef.stat] - before]);
-              if (ef.gain) {
-                const drop = before - e.stages[ef.stat];
-                if (drop > 0) {
-                  absorbed += drop;
-                  note(state, `${src}${e.mon}${STAT_ZH[ef.stat]}-${drop}`);
-                }
-              }
+            break;
+          }
+          // 「降低對手的能力時，降低階段會變成２倍」：這組拍組造成的都算（招式、被動、石盤）
+          if (n < 0 && doublesDrops(actor)) n *= 2;
+          if (n > 0 && targets.length && sideOn(state, 'oppNoRaise')) { say(`對手場地處於能力無法提升狀態，對手${zh}沒有提高`); break; }
+          let absorbed = 0;
+          const mirror = n < 0 && !ctx.source && actor.passives.find(p => p.mirrorsFoeDrop?.[stat]), mirrored = [];
+          for (const e of targets) {
+            if (stat === 'def' && n < 0 && e.defDropImmune) { say(`${e.mon}防禦不會降低`); continue; }
+            const before = e.stages[stat] || 0;
+            shift(e.stages, stat, n, 6);
+            const drop = before - e.stages[stat];
+            if (drop <= 0) continue;
+            if (mirror) mirrored.push([e, drop]);
+            if (ef.gain) {
+              absorbed += drop;
+              say(`${e.mon}${zh}-${drop}`);
             }
-            if (ef.gain && !absorbed) break;
-            if (!ef.gain) note(state, `${src}對手${STAT_ZH[ef.stat]}${n > 0 ? '+' : ''}${n}`);
-            const cat = n < 0 ? 'statDown' : 'statUp';
-            if (!statShown.has('foe' + cat)) { statShown.add('foe' + cat); fx(cat); }
-            if (absorbed) applyEffects(state, actor, [{ op: 'stat', who: ef.gain, stat: ef.stat, n: absorbed }], ctx);
-            // 「當招式的追加效果降低對手的防禦時，會讓特防也同等降低」：每個對手照這一次真的降低的階數
-            for (const [e, drop] of mirrored) applyEffects(state, actor, [{ op: 'stat', who: 'hitTargets', stat: mirror.mirrorsFoeDrop[ef.stat], n: drop }],
-              { ...ctx, hitTargets: Object.keys(state.enemies).filter(p => state.enemies[p] === e), source: mirror.name });
+          }
+          if (ef.gain && !absorbed) break;
+          if (!ef.gain) say(`對手${zh}${signed(n)}`);
+          statFx('foe', n < 0 ? 'statDown' : 'statUp');
+          if (absorbed) applyEffects(state, actor, [{ op: 'stat', who: ef.gain, stat, n: absorbed }], ctx);
+          // 「當招式的追加效果降低對手的防禦時，會讓特防也同等降低」：每個對手照這一次真的降低的階數
+          for (const [e, drop] of mirrored) {
+            applyEffects(state, actor, [{ op: 'stat', who: 'hitTargets', stat: mirror.mirrorsFoeDrop[stat], n: -drop }], { ...ctx, hitTargets: [e.pos], source: mirror.name });
           }
           break;
         }
         // 「當能力處於降低（對手）／提高（我方）狀態時，還會再讓該能力降低／提高的幅度變成２倍」：我方的擊中要害率也算（遊戲裡看過吉尼亞的，最多 +3）
         case 'doubleStages': {
-          const foes = ENEMY_WHO.has(ef.who);
           let any = false;
-          for (const x of foes ? enemiesFor(state, ef.who, ctx) : unitsFor(state, actor, ef.who, ctx)) {
-            const max = k => k === 'crit' ? 3 : 6, raised = STAT_KEYS.some(k => x.stages[k] > 0 && x.stages[k] < 6);
-            const changed = STATS_WITH_CRIT.filter(k => (foes ? x.stages[k] < 0 && x.stages[k] > -6 : x.stages[k] > 0 && x.stages[k] < max(k))).map(k => {
-              const before = x.stages[k];
-              x.stages[k] = clamp(before * 2, -6, max(k));
-              return `${STAT_ZH[k]}${before}→${x.stages[k]}`;
-            });
-            if (changed.length) { any = true; note(state, `${src}${x.mon || x.name}${foes ? '已降低' : '已提高'}的能力變成２倍：${changed.join('、')}`); }
-            if (raised && !foes) allyStatUp(state, [x]);   // 只有擊中要害率提高時不算
+          for (const x of targets) {
+            const old = { ...x.stages }, twice = k => clampStage(k, old[k] * 2);
+            const changed = STATS_WITH_CRIT.filter(k => (onFoes ? old[k] < 0 : old[k] > 0) && twice(k) !== old[k]);
+            if (!changed.length) continue;
+            any = true;
+            for (const k of changed) x.stages[k] = twice(k);
+            say(`${x.mon || x.name}${onFoes ? '已降低' : '已提高'}的能力變成２倍：${changed.map(k => `${STAT_ZH[k]}${old[k]}→${x.stages[k]}`).join('、')}`);
+            if (!onFoes && changed.some(k => k !== 'crit')) allyStatUp(state, [x]);   // 只有擊中要害率提高時不算
           }
-          if (any) fx(foes ? 'statDown' : 'statUp');
+          if (any) fx(onFoes ? 'statDown' : 'statUp');
           break;
         }
         case 'doubleUpNext': {
-          const units = unitsFor(state, actor, ef.who, ctx).filter(u => u.upNext[ef.cat] > 0 && u.upNext[ef.cat] < 10);
+          const units = targets.filter(u => u.upNext[ef.cat] > 0 && u.upNext[ef.cat] < 10);
           for (const u of units) {
             const before = u.upNext[ef.cat];
             u.upNext[ef.cat] = clamp(before * 2, 0, 10);
-            note(state, `${src}${u.name}下次${CAT_ZH[ef.cat]}威力增強變成２倍：${before}→${u.upNext[ef.cat]}`);
+            say(`${u.name}下次${CAT_ZH[ef.cat]}招式威力增強變成２倍：${before}→${u.upNext[ef.cat]}`);
             fire(state, u, 'boostReached', { actor: u, boost: ef.cat, from: before });
           }
           if (units.length) fx('buff');
           break;
         }
-        case 'gaugeToCrit': {
-          const n = Math.min(ef.max, Math.floor(state.gauge));
+        case 'gaugeToCrit':
+          n = Math.min(ef.max, Math.floor(state.gauge));
           state.gauge -= n;
           if (n) applyEffects(state, actor, [{ op: 'stat', who: 'allies', stat: 'crit', n }], ctx);
           break;
-        }
-        case 'cure': {
-          for (const u of unitsFor(state, actor, ef.who, ctx)) {
+        case 'cure':
+          for (const u of targets) {
             const gone = curable(u, ef, state.t);
             for (const k of gone) delete u.status[k];
-            if (gone.length) note(state, `${src}${u.name}的${gone.map(k => STATUS_ZH[k]).join('、')}解除了`);
+            if (gone.length) say(`${u.name}的${zhList(STATUS_ZH, gone)}解除了`);
           }
           break;
-        }
         case 'upNext': {
-          const n = effN(state, ef, actor, ctx);
-          const raised = unitsFor(state, actor, ef.who, ctx).map(u => [u, u.upNext[ef.cat]]);
+          const raised = targets.map(u => [u, u.upNext[ef.cat]]);
           for (const [u, from] of raised) u.upNext[ef.cat] = clamp(from + n, 0, 10);
-          note(state, `${src}${whoZh(ef.who, actor)}下次${CAT_ZH[ef.cat]}威力增強+${n}`);
+          say(`${whoZh(ef.who, actor)}下次${CAT_ZH[ef.cat]}招式威力增強+${n}`);
           for (const [u, from] of raised) fire(state, u, 'boostReached', { actor: u, boost: ef.cat, from });
           break;
         }
-        case 'critNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.critNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次必中要害`); break;
-        case 'seNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.seNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次效果絕佳威力提升`); break;
-        case 'freeNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.freeNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次計量槽消耗０`); break;
-        case 'sureNext': for (const u of unitsFor(state, actor, ef.who, ctx)) u.sureNext = true; note(state, `${src}${whoZh(ef.who, actor)}下次必中`); break;
+        case 'critNext': case 'seNext': case 'freeNext': case 'sureNext':
+          for (const u of targets) u[ef.op] = true;
+          say(`${whoZh(ef.who, actor)}下次${NEXT_ZH[ef.op]}`);
+          break;
         case 'syncCd': {
           const before = state.syncCd;
-          cutSyncCd(state, -effN(state, ef, actor, ctx));
-          note(state, `${src}拍組倒數 ${before}→${state.syncCd}`);
+          cutSyncCd(state, -n);
+          say(`拍組倒數 ${before}→${state.syncCd}`);
           break;
         }
-        case 'gauge': {
-          const n = effN(state, ef, actor, ctx);
+        case 'gauge':
           state.gauge = Math.min(state.gaugeMax, state.gauge + n);
-          note(state, `${src}計量槽+${n}`);
+          say(`計量槽+${n}`);
+          break;
+        // 我方場地變成招式計量槽加速、能力下降防禦、異常狀態反彈狀態。異常狀態反彈：對手給我方的異常狀態反彈給出招的對手（hitUs）
+        case 'gaugeAccelField': case 'statGuardField': case 'statusReflectField': {
+          const key = sideKey(ef);
+          state.field[key] = { until: state.t + cfg.fieldSec + fieldExt(state, key, key) };
+          say(`我方場地變成${SIDE_ZH[key]}狀態${key === 'gaugeAccel' ? '（×1.5）' : ''}`);
+          if (key === 'statGuard') fire(state, actor, 'selfSetStatGuard', { ...ctx, actor, fieldKey: key });
           break;
         }
-        case 'gaugeAccelField': {
-          state.field.gaugeAccel = { until: state.t + state.cfg.fieldSec + fieldExt(state, 'gaugeAccel', 'gaugeAccel') };
-          note(state, `${src}我方場地變成招式計量槽加速狀態（×1.5）`);
-          break;
-        }
-        case 'statGuardField': {
-          state.field.statGuard = { until: state.t + state.cfg.fieldSec };
-          note(state, `${src}我方場地變成能力下降防禦狀態`);
-          fire(state, actor, 'selfSetStatGuard', { ...ctx, actor, fieldKey: 'statGuard' });
-          break;
-        }
-        // 我方場地變成異常狀態反彈狀態：對手給我方的異常狀態反彈給出招的對手（hitUs）
-        case 'statusReflectField': {
-          state.field.statusReflect = { until: state.t + state.cfg.fieldSec };
-          note(state, `${src}我方場地變成異常狀態反彈狀態`);
-          break;
-        }
-        // 我方場地變成要害防禦／異常狀態防禦狀態（critGuard／statusGuard）：異常狀態防禦擋下對手給的異常狀態（hitUs）；
-        // 要害防禦只給條件用，引擎不算我方受到的傷害。已經是這個狀態時留下剩餘時間較長的那一個（照 PasioNavi）
-        case 'guardField': {
-          const key = ef.kind + 'Guard';
-          const sec = state.cfg.fieldSec + fieldExt(state, key);
-          if (!(state.field[key]?.until >= state.t + sec)) state.field[key] = { until: state.t + sec };
-          note(state, `${src}我方場地變成${GUARD_ZH[ef.kind]}狀態（${secText(state.field[key].until - state.t)}）`);
-          break;
-        }
-        // 我方場地變成減輕物理／特殊傷害狀態：引擎不算我方受到的傷害，只給條件用（physDR／specDR）。
+        // 我方場地變成要害防禦／異常狀態防禦（critGuard／statusGuard）或減輕物理／特殊傷害（physDR／specDR）狀態、對手場地變成能力無法提升狀態。
+        // 異常狀態防禦擋下對手給的異常狀態（hitUs）；要害防禦和減輕傷害只給條件用，引擎不算我方受到的傷害。
         // 已經是這個狀態時留下剩餘時間較長的那一個（照 PasioNavi）
-        case 'reductionField': {
-          const key = ef.cat + 'DR';
-          const sec = state.cfg.fieldSec + fieldExt(state, key);
-          if (!(state.field[key]?.until >= state.t + sec)) state.field[key] = { until: state.t + sec };
-          note(state, `${src}我方場地變成減輕${UP_ZH[ef.cat]}傷害狀態（${secText(state.field[key].until - state.t)}）`);
-          break;
-        }
-        // 對手場地變成能力無法提升狀態：已經是這個狀態時，留下剩餘時間較長的那一個（照 PasioNavi）
-        case 'noRaiseField': {
-          const sec = state.cfg.fieldSec + fieldExt(state, 'oppNoRaise');
-          const cur = state.field.oppNoRaise;
-          if (!(cur?.until >= state.t + sec)) state.field.oppNoRaise = { until: state.t + sec };
-          note(state, `${src}對手場地變成能力無法提升狀態（${secText(state.field.oppNoRaise.until - state.t)}）`);
+        case 'guardField': case 'reductionField': case 'noRaiseField': {
+          const key = sideKey(ef);
+          const until = state.t + (cfg.fieldSec + fieldExt(state, key));
+          if (!(state.field[key]?.until >= until)) state.field[key] = { until };
+          say(`${key === 'oppNoRaise' ? '對手' : '我方'}場地變成${SIDE_ZH[key]}狀態（${secText(state.field[key].until - state.t)}）`);
           break;
         }
         // 「變成異常狀態妨害賦予無效狀態」：這段時間不會陷入異常狀態、畏縮、混亂、束縛（hitUs），已經有的不解除；再給一次重新計時（照 PasioNavi）
-        case 'conditionNull': {
-          const targets = unitsFor(state, actor, ef.who, ctx);
-          for (const u of targets) u.nullUntil = state.t + state.cfg.nullSec;
-          note(state, `${src}${ef.who === 'allies' ? whoZh('allies') : targets.map(u => u.name).join('、')}變成異常狀態妨害賦予無效狀態（${secText(state.cfg.nullSec)}）`);
+        case 'conditionNull':
+          for (const u of targets) u.nullUntil = state.t + cfg.nullSec;
+          say(`${ef.who === 'allies' ? whoZh('allies') : namesOf(targets)}變成異常狀態妨害賦予無效狀態（${secText(cfg.nullSec)}）`);
           break;
-        }
-        // 「讓對手提高的能力回到初始狀態」：提高的能力（含命中率、閃避率）回到 0，降低的不變
-        case 'resetRaises':
-        case 'invertRaises': {
-          const invert = ef.op === 'invertRaises';
-          let any = false;
-          for (const e of enemiesFor(state, ef.who, ctx)) {
-            const raised = Object.keys(e.stages).filter(k => e.stages[k] > 0 && (!invert || k !== 'crit'));
-            for (const k of raised) e.stages[k] = invert ? -e.stages[k] : 0;
-            if (raised.length) { any = true; note(state, `${src}${e.mon}提高的能力${invert ? '轉為負值' : '回到初始狀態'}（${raised.map(k => STAT_ZH[k]).join('、')}）`); }
-          }
-          if (any && !statShown.has('foestatDown')) { statShown.add('foestatDown'); fx('statDown'); }
-          break;
-        }
-        // 「當對手的能力處於提高狀態時，會讓自己的能力也同等提高，並讓對手的能力回到初始狀態」：
+        // 「讓對手提高的能力回到初始狀態」：提高的能力（含命中率、閃避率）回到 0，降低的不變。
+        // stealRaises「當對手的能力處於提高狀態時，會讓自己的能力也同等提高，並讓對手的能力回到初始狀態」：
         // 每個對象提高的階段直接加到自己身上（超過 +6 的部分沒有），對手的回到 0。照 PasioNavi：
         // 奪來的不算一般的能力提高，「提高的階段變成２倍」不加倍
-        case 'stealRaises': {
-          const gained = {};
-          for (const e of enemiesFor(state, ef.who, ctx)) {
-            const raised = Object.keys(e.stages).filter(k => e.stages[k] > 0);
+        case 'resetRaises': case 'invertRaises': case 'stealRaises': {
+          const invert = ef.op === 'invertRaises', gained = {};
+          for (const e of targets) {
+            const raised = Object.keys(e.stages).filter(k => e.stages[k] > 0 && !(invert && k === 'crit'));
             if (!raised.length) continue;
-            note(state, `${src}${actor.name}奪走${e.mon}提高的能力（${raised.map(k => `${STAT_ZH[k]}+${e.stages[k]}`).join('、')}）`);
-            for (const k of raised) { gained[k] = (gained[k] || 0) + e.stages[k]; e.stages[k] = 0; }
+            if (ef.op === 'stealRaises') say(`${actor.name}奪走${e.mon}提高的能力（${raised.map(k => `${STAT_ZH[k]}+${e.stages[k]}`).join('、')}）`);
+            else say(`${e.mon}提高的能力${invert ? '轉為負值' : '回到初始狀態'}（${zhList(STAT_ZH, raised)}）`);
+            for (const k of raised) {
+              gained[k] = (gained[k] || 0) + e.stages[k];
+              e.stages[k] = invert ? -e.stages[k] : 0;
+            }
+            statFx('foe', 'statDown');   // 動畫：和 stat 一樣，同一串效果裡對手能力下降、我方能力上升各算一次
           }
           const stats = Object.keys(gained);
-          if (!stats.length) break;
-          for (const k of stats) actor.stages[k] = clamp((actor.stages[k] || 0) + gained[k], k === 'crit' ? 0 : -6, k === 'crit' ? 3 : 6);
-          note(state, `${src}${actor.name}${stats.map(k => `${STAT_ZH[k]}+${gained[k]}`).join('、')}`);
-          // 動畫：和 stat 一樣，同一串效果裡對手能力下降、我方能力上升各算一次
-          for (const key of ['foestatDown', 'usstatUp']) if (!statShown.has(key)) { statShown.add(key); fx(key.replace(/^(foe|us)/, '')); }
+          if (ef.op !== 'stealRaises' || !stats.length) break;
+          for (const k of stats) actor.stages[k] = clampStage(k, (actor.stages[k] || 0) + gained[k]);
+          say(`${actor.name}${stats.map(k => `${STAT_ZH[k]}+${gained[k]}`).join('、')}`);
+          statFx('us', 'statUp');
           break;
         }
-        case 'syncBuff': state.syncBuff += ef.n; note(state, `${src}氣魄+${ef.n}`); break;
+        case 'syncBuff': state.syncBuff += ef.n; say(`氣魄+${ef.n}`); break;
         case 'circle': {
           const level = clamp(teamTagCount(state, ef.tag), 1, 4);
           const ext = fieldExt(state, 'circle', ef.key);
           // 不同的鬥陣可以同時存在、倍率相乘；同一種鬥陣重新設定時重新計時
-          state.field.circles[ef.key] = { key: ef.key, name: ef.name, cat: ef.cat, tag: ef.tag, level, by: actor.idx, until: state.t + state.cfg.fieldSec + ext };
-          note(state, `${src}${ef.name}（${ef.tag} ${level} 對，${secText(state.cfg.fieldSec + ext)}）`);
+          state.field.circles[ef.key] = { key: ef.key, name: ef.name, cat: ef.cat, tag: ef.tag, level, by: actor.idx, until: state.t + cfg.fieldSec + ext };
+          say(`${ef.name}（${ef.tag} ${level} 對，${secText(cfg.fieldSec + ext)}）`);
           const fieldCtx = { ...ctx, actor, fieldKey: ef.key, notFirst: false };
           fire(state, actor, 'selfSetCircle', fieldCtx);
           fireAll(state, 'teamSetCircle', fieldCtx);
           break;
         }
-        case 'zone': setZone(state, actor, ef.type, !!ef.ex, src); break;
-        case 'terrain': {
-          const until = state.t + state.cfg.fieldSec + fieldExt(state, 'terrain', ef.type);
-          const message = setWeatherOrTerrain(state, 'terrain', { type: ef.type, ex: !!ef.ex, until });
-          note(state, src + (message || fieldName(ef)));
-          fx('field');
-          if (state.field.terrain?.type === ef.type) {
-            const fieldCtx = { ...ctx, actor, fieldKey: ef.type };
-            fire(state, actor, 'selfSetTerrain', fieldCtx);
-            fireAll(state, 'teamSetTerrain', fieldCtx);
-          }
+        case 'zone': case 'terrain': case 'weather':
+          if (ef.op === 'weather' && state.field.weather?.permanent) say('蓋掉對手的永久晴天（推測可行，改成一般持續時間）');
+          allySetsField(state, actor, ef.op, ef.key || ef.type, src, { ex: !!ef.ex, ctx });
           break;
-        }
-        case 'weather': {
-          if (state.field.weather && state.field.weather.permanent && state.field.weather.byEnemy) note(state, `${src}蓋掉對手的永久晴天（推測可行，改成一般持續時間）`);
-          const message = setWeatherOrTerrain(state, 'weather', { key: ef.key, ex: !!ef.ex, until: state.t + state.cfg.fieldSec + fieldExt(state, 'weather', ef.key) });
-          note(state, src + (message || fieldName(ef)));
-          if (state.field.weather?.key === ef.key) {
-            const fieldCtx = { ...ctx, actor, fieldKey: ef.key };
-            fire(state, actor, 'selfSetWeather', fieldCtx);
-            fireAll(state, 'teamSetWeather', fieldCtx);
-          }
+        case 'break':
+          for (const e of targets) e.brk[ef.cat] = Math.max(e.brk[ef.cat], cfg.breakActs);
+          say(`對手${CAT_ZH[ef.cat]}招式爆擊狀態`);
           break;
-        }
-        case 'break': {
-          const foes = enemiesFor(state, ef.who, ctx);
-          if (!foes.length && ctx.missed) break;   // 這招沒命中（計算頁指定）或失敗：沒有對象就不寫紀錄
-          for (const e of foes) e.brk[ef.cat] = Math.max(e.brk[ef.cat], state.cfg.breakActs);
-          note(state, `${src}對手${ef.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
-          break;
-        }
         case 'status': {
-          if (OTHER_STATES[ef.kind]) {   // 禁止替換、無法閃避（不支援 chance）；再陷入一次就重新計算
-            const list = ef.who === 'self' ? [actor] : enemiesFor(state, ef.who, ctx).filter(e => !e.statusImmune.has(ef.kind));
-            for (const x of list) x.states[ef.kind] = ef.kind === 'noEvade' ? { until: state.t + state.cfg.noEvadeSec, acts: Infinity } : { until: Infinity, acts: state.cfg.restrainedActs };
-            if (list.length) { note(state, `${src}${ef.who === 'self' ? actor.name : '對手'}陷入${OTHER_STATES[ef.kind]}狀態`); fx('status'); }
+          let { kind } = ef;
+          if (OTHER_STATES[kind]) {   // 禁止替換、無法閃避（不支援 chance）；再陷入一次就重新計算
+            const list = onFoes ? targets.filter(e => !e.statusImmune.has(kind)) : targets;
+            for (const x of list) x.states[kind] = foeStatusDuration(state, kind);
+            if (list.length) { say(`${onFoes ? '對手' : actor.name}陷入${OTHER_STATES[kind]}狀態`); fx('status'); }
             break;
           }
-          if (ef.who === 'self') {   // 「讓自己陷入…狀態」：和對手的效果一樣看免疫
-            const text = hitUs(state, actor, { status: ef.kind });
-            if (text) note(state, `${src}${text}`);
+          if (!onFoes) {   // 「讓自己陷入…狀態」：和對手的效果一樣看免疫
+            const text = hitUs(state, actor, { status: kind });
+            if (text) say(text);
             break;
           }
           // 「當我方讓對手陷入中毒狀態時，會變成讓對手陷入劇毒狀態」（奧利薇）：隊友造成的也算
-          if (ef.kind === 'poison' && state.units.some(u => alive(u) && u.passives.some(p => p.poisonToToxic))) ef = { ...ef, kind: 'toxic' };
-          // 擲骰時每個對手各擲一次；「有Ｎ％的機率會讓對手全體…」（opps）只寫一個機率，只擲一次，其他對手照同一個結果
-          const rollEach = chance < 1 && state.cfg.chanceAssume === 'roll';
-          if (chance < 1 && !rollEach && state.cfg.chanceAssume !== 'apply') { note(state, `${src}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，假設沒有發生`); break; }
+          if (kind === 'poison' && state.units.some(u => alive(u) && u.passives.some(p => p.poisonToToxic))) kind = 'toxic';
+          const zh = STATUS_ZH[kind], rollEach = chance < 1 && rolling;
+          if (chance < 1 && !rolling && cfg.chanceAssume !== 'apply') { say(`${zh}機率 ${pct(chance)}，假設沒有發生`); break; }
           let any = false, rolled;
-          for (const e of enemiesFor(state, ef.who, ctx)) {
-            const block = statusBlock(state, e, ef.kind);
-            if (block === 'immune') { note(state, `${src}${e.mon}不會陷入${STATUS_ZH[ef.kind]}`); continue; }
-            if (block === 'null') { note(state, `${src}${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[ef.kind]}`); continue; }
-            if (block === 'terrain') { note(state, `${src}${e.mon}受到電氣場地的保護，不會陷入睡眠`); continue; }
-            if (block === 'has') continue;
-            if (rollEach) {
-              if (rolled == null || ef.who !== 'opps') {
-                rolled = chanceHappens(state, chance);
-                note(state, `${src}${ef.who === 'opps' ? '對手全體' : e.mon}${STATUS_ZH[ef.kind]}機率 ${Math.round(chance * 100)}%，擲骰${rolled ? '發生了' : '沒有發生'}`);
-              }
-              if (!rolled) continue;
+          for (const e of targets) {
+            const block = statusBlock(state, e, kind);
+            if (block) {
+              if (block !== 'has') say(blockedZh(e, kind, block));
+              continue;
             }
-            if (e === state.enemies[ctx.target]) (ctx.inflictedOnTarget ??= new Set()).add(ef.kind);
-            e.status[ef.kind] = foeStatusDuration(state, ef.kind);
+            // 擲骰時每個對手各擲一次；「有Ｎ％的機率會讓對手全體…」（opps）只寫一個機率，只擲一次，其他對手照同一個結果
+            if (rollEach && (rolled == null || ef.who !== 'opps')) {
+              rolled = chanceHappens(state, chance);
+              say(`${ef.who === 'opps' ? '對手全體' : e.mon}${zh}機率 ${pct(chance)}，${rolledZh(rolled)}`);
+            }
+            if (rollEach && !rolled) continue;
+            if (e === state.enemies[ctx.target]) (ctx.inflictedOnTarget ??= new Set()).add(kind);
+            e.status[kind] = foeStatusDuration(state, kind);
             any = true;
           }
-          if (any) { note(state, `${src}對手${STATUS_ZH[ef.kind]}`); fx('status'); }
+          if (any) { say(`對手${zh}`); fx('status'); }
           break;
         }
         case 'rebuff': {
-          const foes = enemiesFor(state, ef.who, ctx), typeOf = e => (ef.type === 'weak' ? e.weak : ef.type);   // weak：各個對手自己的弱點屬性
-          if (!foes.length && ctx.missed) break;   // 這招沒命中（計算頁指定）或失敗：沒有對象就不寫紀錄
-          for (const e of foes) e.rebuff[typeOf(e)] = clamp((e.rebuff[typeOf(e)] || 0) + effN(state, ef, actor, ctx), -3, 3);
-          const types = ef.type === 'weak' ? [...new Set(foes.map(typeOf))] : [ef.type];
-          if (types.length) note(state, `${src}對手${types.map(type => TYPE_ZH[type]).join('、')}屬性抵抗${ef.n}`);
+          const typeOf = e => (ef.type === 'weak' ? e.weak : ef.type);   // weak：各個對手自己的弱點屬性
+          for (const e of targets) shift(e.rebuff, typeOf(e), n, 3);
+          const types = ef.type === 'weak' ? [...new Set(targets.map(typeOf))] : [ef.type];
+          if (types.length) say(`對手${zhList(TYPE_ZH, types)}屬性抵抗${ef.n}`);
           break;
         }
-        case 'invertDrops': {   // 「讓自己處於降低狀態的能力之負值轉為正值」：7 種能力，−N 變成 +N
-          for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
+        case 'invertDrops':   // 「讓自己處於降低狀態的能力之負值轉為正值」：7 種能力，−N 變成 +N
+        case 'clearDrops': {
+          const invert = ef.op === 'invertDrops';
+          for (const u of targets) {
             const lowered = STAT_KEYS.filter(k => u.stages[k] < 0);
             if (!lowered.length) continue;
-            note(state, `${src}${u.name}被降低的能力轉為提高：${lowered.map(k => `${STAT_ZH[k]}${u.stages[k]}→+${-u.stages[k]}`).join('、')}`);
-            for (const k of lowered) u.stages[k] = -u.stages[k];
-            fx('statUp');
-            allyStatUp(state, [u]);
-          }
-          break;
-        }
-        case 'clearDrops': {
-          for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
-            const lowered = STAT_KEYS.filter(k => u.stages[k] < 0);
-            for (const k of lowered) u.stages[k] = 0;
-            if (lowered.length) note(state, `${src}${u.name}被降低的能力回到初始狀態`);
+            say(`${u.name}被降低的能力${invert ? `轉為提高：${lowered.map(k => `${STAT_ZH[k]}${u.stages[k]}→+${-u.stages[k]}`).join('、')}` : '回到初始狀態'}`);
+            for (const k of lowered) u.stages[k] = invert ? -u.stages[k] : 0;
+            if (invert) { fx('statUp'); allyStatUp(state, [u]); }
           }
           break;
         }
         case 'clearPositiveStat': actor.stages[ef.stat] = Math.min(actor.stages[ef.stat], 0); break;
-        case 'clearSyncBoost': actor.upNext.sync = 0; break;
-        case 'clearBoost': actor.upNext[ef.cat] = 0; break;
+        case 'clearSyncBoost': case 'clearBoost': actor.upNext[ef.cat || 'sync'] = 0; break;
         case 'clearField':
           for (const key of ef.fields) {
-            // 劈瓦：解除對手場地的減輕物理／特殊傷害狀態（這兩個是 true／false）
-            if (key === 'oppPhysDR' || key === 'oppSpecDR') {
-              if (state.field[key]) note(state, `${src}解除對手場地的減輕${key === 'oppPhysDR' ? '物理' : '特殊'}傷害狀態`);
-              state.field[key] = false;
-            } else {
-              if (key !== 'hazard' && state.field[key]) note(state, `${src}${fieldName(state.field[key])}解除了`);
-              state.field[key] = null;
-            }
+            const wall = { oppPhysDR: '物理', oppSpecDR: '特殊' }[key];   // 劈瓦：解除對手場地的減輕物理／特殊傷害狀態（這兩個是 true／false）
+            if (state.field[key] && key !== 'hazard') say(wall ? `解除對手場地的減輕${wall}傷害狀態` : `${fieldName(state.field[key])}解除了`);
+            state.field[key] = wall ? false : null;
           }
           break;
         // 對手場地的傷害場地（隱形岩等）：只記種類，持續傷害和持續時間不模擬
-        case 'hazard': state.field.hazard = ef.type; note(state, `${src}對手場地變成${TYPE_ZH[ef.type]}傷害場地`); fx('field'); break;
-        case 'resistance': {
-          for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
-            u.resistance[ef.type] = clamp((u.resistance[ef.type] || 0) + ef.n, -3, 3);
-            note(state, `${src}${u.name}${TYPE_ZH[ef.type]}屬性抵抗 ${u.resistance[ef.type]}`);
+        case 'hazard': state.field.hazard = ef.type; say(`對手場地變成${TYPE_ZH[ef.type]}傷害場地`); break;
+        case 'resistance':
+          for (const u of targets) {
+            shift(u.resistance, ef.type, ef.n, 3);
+            say(`${u.name}${TYPE_ZH[ef.type]}屬性抵抗 ${u.resistance[ef.type]}`);
           }
           break;
-        }
-        case 'tera': {
+        case 'tera':
           if (actor.tera) break;
           actor.tera = true;
-          note(state, `${src}${actor.name}拍組太晶化`);
+          say(`${actor.name}拍組太晶化`);
           fire(state, actor, 'onTera', { ...ctx, actor });
           break;
-        }
         case 'spendUse': {
           const move = actor.moves.find(m => m.id === ef.moveId);
-          if (!move?.uses || (actor.uses[move.id] || 0) >= move.uses) break;
+          if (!move?.uses || usesLeft(actor, move) <= 0) break;
           spendUse(state, actor, move, ctx);
           applyEffects(state, actor, ef.effects, ctx);
           break;
         }
-        case 'restoreUse': {
+        case 'restoreUse':
           // 沒有 moveId（「自己的招式」沒指定哪一招）：每個有使用次數限制的招式各回復 n 次，和 PasioNavi 一樣
-          for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) {
+          for (const u of targets) {
             // 照當下的樣子找招式：超級進化後換掉的那一格（overrideIf）用換上去的招式編號和次數
             for (const m of u.moves.map(x => moveInForm(u, x)).filter(x => ef.moveId != null ? x.id === ef.moveId : x.uses > 0)) {
-              if (u.uses[m.id]) { u.uses[m.id] = Math.max(0, u.uses[m.id] - (ef.n || 1)); note(state, `${src}${m.name}的使用次數回復 ${ef.n || 1}`); }
+              if (u.uses[m.id]) { u.uses[m.id] = Math.max(0, u.uses[m.id] - (ef.n || 1)); say(`${m.name}的使用次數回復 ${ef.n || 1}`); }
             }
           }
           break;
-        }
         case 'form': changeForm(state, actor, ef.form, src); break;
         case 'explosion': {
           if (!ctx.res) break;
-          note(state, `${src}${actor.name}使出${EXPLOSION.name}`);
+          say(`${actor.name}使出${EXPLOSION.name}`);
           const tg = targetsOf(state, EXPLOSION, {}, actor), aside = ctx.res.hits.length > 0;
           for (const pos of tg) strikeFoe(state, ctx.res, actor, EXPLOSION, pos, { nTargets: tg.length, aside });
           break;
@@ -1597,19 +1449,16 @@
           // 被動的追加傷害：用這對拍組的能力算一下（不是招式，威力依招式等級），記在這次行動的 res.extra
           if (!ctx.res) break;
           const move = { id: 'extraDamage', name: ef.name || '追加傷害', group: 'extra', type: ef.type, cat: ef.cat, power: ef.power };
-          const at = (ef.who === 'target' ? [ctx.target] : ef.who === 'moveTargets' ? ctx.moveTargets : ef.who === 'opps' ? ['center', 'left', 'right'] : [])
-            .filter(p => p && !state.enemies[p].ko
-              && (!ef.foeIf || checkCond(state, actor, ef.foeIf, { ...ctx, target: p, targetEnemy: state.enemies[p] })));
-          for (const pos of at) {
-            note(state, `${src}${move.name}打${state.enemies[pos].mon}`);
-            strikeFoe(state, ctx.res, actor, move, pos, { nTargets: at.length, extraDamage: true });
+          const at = targets.filter(e => checkCond(state, actor, ef.foeIf, { ...ctx, target: e.pos, targetEnemy: e }));
+          for (const e of at) {
+            say(`${move.name}打${e.mon}`);
+            strikeFoe(state, ctx.res, actor, move, e.pos, { nTargets: at.length, extraDamage: true });
           }
           break;
         }
-        case 'mega': if (!actor.mega) { actor.mega = true; note(state, `${src}${actor.name}超級進化`); } break;
-        case 'open': for (const u of unitsFor(state, actor, ef.who || 'self', ctx)) u.open[ef.moveId] = true; break;
+        case 'mega': break;   // 使出拍組招式時就已經超級進化了（act）
         case 'note':
-          note(state, `${src}${ef.text}`);
+          say(`${ef.text}`);
           if (ef.syncCdUpTo) state.syncCdUpTo = { n: ef.syncCdUpTo, name: ctx.move.name };   // 減多少不知道，只給拍組招式的提醒用
           break;
         default: note(state, `（未支援的效果 ${ef.op}）`);
@@ -1620,7 +1469,6 @@
   const STAT_KEYS = ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva'];
   const STATS_WITH_CRIT = [...STAT_KEYS, 'crit'];
   const STAT_ZH = { atk: '攻擊', def: '防禦', spa: '特攻', spd: '特防', spe: '速度', acc: '命中率', eva: '閃避率', crit: '要害等級' };
-  const CAT_ZH = { phys: '物理招式', spec: '特殊招式', sync: '拍組招式' };
   const REGION_ZH = { kanto: '關都', johto: '城都', hoenn: '豐緣', sinnoh: '神奧', unova: '合眾', kalos: '卡洛斯', alola: '阿羅拉', galar: '伽勒爾', paldea: '帕底亞', pasio: '帕希歐' };
   // 不經過招式直接讓一組拍組太晶化（傷害計算頁的開場設定用）
   function terastallize(state, unit) { applyEffects(state, unit, [{ op: 'tera' }], {}); }
@@ -1642,19 +1490,21 @@
     unit.passives = opening.passives.map(p => (!p.fromGrid && !p.fromLucky && form.passives?.[p.id]) || p);
     unit.formScale = form.scale || null;
     unit.cureFirst = cureFirstOf(unit.passives);
-    const added = unit.moves.filter(m => !oldMoves.includes(m)).map(m => m.name).join('、');
+    const added = namesOf(unit.moves.filter(m => !oldMoves.includes(m)));
     const parts = [form.name && `變成${form.name}`, added && `${form.name ? '' : '的'}招式換成${added}`, unit.sync !== oldSync && `拍組招式換成${unit.sync.name}`];
     note(state, `${src}${unit.name}${parts.filter(Boolean).join('，')}`);
   }
   function whoZh(who, actor) { return who === 'self' ? actor.name : who === 'allies' ? '我方全體' : who === 'otherAllies' ? '其他隊友' : '隊友'; }
 
+  // 這個招式還剩幾次；沒有次數限制的是 Infinity
+  const usesLeft = (u, move) => (move.uses ? move.uses - (u.uses[move.id] || 0) : Infinity);
   // 拍組倒數減少 n。「封印狀態下…所需的行動數減少Ｎ次時」開放的招式照實際減少的數字累計：倒數已經是 0 就沒有減少，那一招剩餘次數是 0 時也不累計（彼特的說明）
   function cutSyncCd(state, n) {
     const before = state.syncCd;
     state.syncCd = Math.max(0, before - n);
     for (const u of state.units) {
       const m = u?.moves.find(x => x.requires?.k === 'syncCuts');
-      if (m && !(m.uses && (u.uses[m.id] || 0) >= m.uses)) u.syncCuts = (u.syncCuts || 0) + before - state.syncCd;
+      if (m && usesLeft(u, m) > 0) u.syncCuts = (u.syncCuts || 0) + before - state.syncCd;
     }
   }
 
@@ -1666,6 +1516,14 @@
   // ───────────────────────── 條件 ─────────────────────────
   // 對手所剩 HP 的 %。計算頁挑戰／對練模式和裝備比較的對手 HP 沒有上限，當作全滿
   const foeHpPct = e => (e.maxHp > 0 && e.maxHp < Infinity ? e.hp * 100 / e.maxHp : 100);
+  const liveFoes = state => Object.values(state.enemies).filter(e => !e.ko);
+  const hasAilment = (x, t) => liveStatus(x, t).some(k => ABNORMAL.includes(k));
+  // 已經陷入 kind，或 kind 是異常狀態而已經有別的異常狀態：不會再陷入
+  const statusTaken = (x, t, kind) => liveStatus(x, t).includes(kind) || (ABNORMAL.includes(kind) && hasAilment(x, t));
+  // 指名中毒的條件，劇毒也算
+  const hasStatusKind = (x, t, kind) => statusOrState(x, t).some(k => k === kind || (kind === 'poison' && k === 'toxic'));
+  // 能力提高（sign 1）或降低（−1）的階數加總，反方向的不算
+  const stageTotal = (stages, sign, keys = STATS_WITH_CRIT) => keys.reduce((sum, k) => sum + Math.max(0, (stages[k] || 0) * sign), 0);
   function checkCond(state, unit, cond, ctx) {
     if (!cond || cond === 'always') return true;
     const c = typeof cond === 'string' ? { k: cond } : cond;
@@ -1694,19 +1552,19 @@
       // 自己的型態：招式和它觸發的效果看出招當下的（ctx.form），打完才換型態的不影響這一招
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
-      case 'physDR': case 'specDR': return state.field[c.k]?.until > state.t;
+      case 'physDR': case 'specDR': return sideOn(state, c.k);
       // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這七種
-      case 'allyFieldEffect': return hasGaugeAccel(state) || ['statGuard', 'statusReflect', 'critGuard', 'statusGuard', 'physDR', 'specDR'].some(k => state.field[k]?.until > state.t);
+      case 'allyFieldEffect': return Object.keys(SIDE_ZH).some(k => k !== 'oppNoRaise' && sideOn(state, k));
       case 'anyField': return [state.field.weather, state.field.terrain, state.field.zone].some(f => liveField(state, f));
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
       case 'or': return c.of.some(x => checkCond(state, unit, x, ctx));
       case 'not': return !checkCond(state, unit, c.of, ctx);
       // 這個招式之前用過幾次（不含這一次）：min 預設 1；只給 max 時下限是 0
       case 'cast': {   // resetsCast 之後從那時候重新算；u.casts 本身不歸零（ownActions、replaces、動畫時間照舊看全部次數）
-        const n = ((unit.casts && unit.casts[c.moveId]) || 0) - ((unit.castsAtReset && unit.castsAtReset[c.moveId]) || 0);
+        const n = (unit.casts?.[c.moveId] || 0) - (unit.castsAtReset?.[c.moveId] || 0);
         return n >= (c.min ?? (c.max != null ? 0 : 1)) && (c.max == null || n <= c.max);
       }
-      case 'enemyCount': return Object.values(state.enemies).filter(e => !e.ko).length === c.n;
+      case 'enemyCount': return liveFoes(state).length === c.n;
       case 'hitCount': return (ctx.hitTargets || []).length === c.n;
       case 'strikesAtLeast':
         // 不抽次數時，沿用招式資料指定的假設。固定次數（例如消耗文柚果）仍照實判定。
@@ -1727,13 +1585,13 @@
       case 'targetNotRaised': return !!tgt && !Object.values(tgt.stages).some(n => n > 0);
       case 'targetStatus': return tgt && liveStatus(tgt, state.t).length > 0;
       case 'inflictedOnTarget': return !!ctx.inflictedOnTarget?.has(c.kind);
-      case 'selfAilment': return liveStatus(unit, state.t).some(k => ABNORMAL.includes(k));
+      case 'selfAilment': return hasAilment(unit, state.t);
       case 'selfStatusKind': return statusOrState(unit, state.t).includes(c.kind);
-      case 'targetStatusKind': return tgt && statusOrState(tgt, state.t).some(k => k === c.kind || (c.kind === 'poison' && k === 'toxic'));
-      case 'targetAilment': return tgt && liveStatus(tgt, state.t).some(k => ABNORMAL.includes(k));
+      case 'targetStatusKind': return tgt && hasStatusKind(tgt, state.t, c.kind);
+      case 'targetAilment': return tgt && hasAilment(tgt, state.t);
       case 'targetRebuff': return tgt && Object.values(tgt.rebuff).some(n => n < 0);
-      case 'enemyRebuff': return Object.values(state.enemies).some(e => !e.ko && (c.type ? e.rebuff[c.type] < 0 : Object.values(e.rebuff).some(n => n < 0)));
-      case 'enemyStatus': return Object.values(state.enemies).some(e => !e.ko && statusOrState(e, state.t).some(k => c.kind ? k === c.kind || (c.kind === 'poison' && k === 'toxic') : ABNORMAL.includes(k)));
+      case 'enemyRebuff': return liveFoes(state).some(e => c.type ? e.rebuff[c.type] < 0 : Object.values(e.rebuff).some(n => n < 0));
+      case 'enemyStatus': return liveFoes(state).some(e => c.kind ? hasStatusKind(e, state.t, c.kind) : hasAilment(e, state.t));
       case 'ownMoveUsed': return !!unit.hasUsedMove;
       case 'ownMoves': return (unit.movesUsed || 0) >= c.n;   // 「自己使出Ｎ次招式時」：訓練家招式和道具也算
       case 'ownActions': return ownActionCount(unit) - (unit.ownActionsAtSeal || 0) >= c.n;   // 「自己使出招式、拍組招式或拍組極巨化招式共Ｎ次時」
@@ -1758,65 +1616,49 @@
       case 'selfStatUp': return unit.stages[c.stat] >= (c.n || 1);
       case 'selfStatDown': return STAT_KEYS.some(k => unit.stages[k] < 0);   // 自己有被降低的能力
       case 'statSum': return c.stats.reduce((sum, stat) => sum + unit.stages[stat], 0) >= c.n;
-      case 'statUpTotal': return STATS_WITH_CRIT.reduce((n, k) => n + Math.max(0, unit.stages[k]), 0) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」：擊中要害率也算（遊戲裡看過）
+      case 'statUpTotal': return stageTotal(unit.stages, 1) >= c.n;   // 「自己提高的能力總計為Ｎ階段以上時」：擊中要害率也算（遊戲裡看過）
       case 'firstUse': return !ctx.notFirst;
       case 'usesLeft': {   // 剩下的次數 = n；有 max 時是 max 以下（不管是使出還是被動扣掉的）
         const m = unit.moves.find(x => x.id === c.moveId);
-        const left = m?.uses > 0 ? m.uses - (unit.uses[c.moveId] || 0) : null;
+        const left = m?.uses > 0 ? usesLeft(unit, m) : null;
         return left != null && (c.max != null ? left <= c.max : left === (c.n || 0));
       }
       case 'zone': { const z = liveField(state, state.field.zone); return !!z && (!c.type || z.type === c.type); }
       case 'noWeather': return !liveField(state, state.field.weather);
-      case 'sunny': return liveField(state, state.field.weather)?.key === 'sunny';
-      case 'rain': return liveField(state, state.field.weather)?.key === 'rain';
+      case 'sunny': case 'rain': return liveField(state, state.field.weather)?.key === c.k;
       case 'weather': { const w = liveField(state, state.field.weather); return !!w && (!c.key || w.key === c.key) && (!c.ex || !!w.ex); }
       default: return false;
     }
   }
 
   // 傷害明細「沒有生效的加成」：條件要怎樣才成立。只寫會影響威力和攻擊能力值的條件，資料用到新的種類時測試會提醒
+  const NEED_ZH = {
+    superEffective: '效果絕佳', crit: '擊中要害', firstUse: '第一次使出', mega: '超級進化', lastSurvivor: '我方只剩自己',
+    pinch: `自己的 HP ${PINCH_HP_PCT | 0}% 以下`, hpReduced: '自己的 HP 不是全滿', unscathed: '自己的 HP 全滿', hpAtLeastHalf: '自己的 HP 50% 以上',
+    selfAilment: '自己陷入異常狀態', targetAilment: '對手陷入異常狀態', targetInterference: '對手陷入妨害狀態（畏縮、混亂、束縛）',
+    targetConfused: '對手混亂', targetFlinched: '對手畏縮', targetNotRaised: '對手沒有提高的能力', targetRebuff: '對手的屬性抵抗降低',
+    sunny: FIELD_ZH.sunny, rain: FIELD_ZH.rain, noWeather: '沒有天氣變化', anyTerrain: '場地變化', anyField: '天氣、場地或領域變化',
+    anyCircle: '任何一種鬥陣', gaugeAccel: '招式計量槽加速', allyFieldEffect: '僅影響我方場地的效果',
+  };
   function needText(cond, unit) {
     const c = typeof cond === 'string' ? { k: cond } : cond;
     const moveName = () => `「${unit.moves.find(m => m.id === c.moveId)?.name}」`;
-    const kind = k => STATUS_ZH[k] || OTHER_STATES[k];
+    const kind = STATUS_ZH[c.kind] || OTHER_STATES[c.kind];
     switch (c.k) {
-      case 'superEffective': return '效果絕佳';
-      case 'crit': return '擊中要害';
-      case 'firstUse': return '第一次使出';
-      case 'pinch': return `自己的 HP ${PINCH_HP_PCT | 0}% 以下`;
-      case 'hpReduced': return '自己的 HP 不是全滿';
-      case 'unscathed': return '自己的 HP 全滿';
-      case 'hpAtLeastHalf': return '自己的 HP 50% 以上';
-      case 'selfAilment': return '自己陷入異常狀態';
-      case 'selfStatusKind': return '自己' + kind(c.kind);
+      case 'selfStatusKind': return '自己' + kind;
+      case 'targetStatusKind': return '對手' + (c.kind === 'poison' ? '中毒或劇毒' : kind);
       case 'selfStatUp': return `自己的${STAT_ZH[c.stat]}提高`;
       case 'targetStatDown': return `對手的${STAT_ZH[c.stat]}降低`;
-      case 'targetNotRaised': return '對手沒有提高的能力';
-      case 'targetRebuff': return '對手的屬性抵抗降低';
-      case 'targetAilment': return '對手陷入異常狀態';
-      case 'targetInterference': return '對手陷入妨害狀態（畏縮、混亂、束縛）';
-      case 'targetStatusKind': return '對手' + (c.kind === 'poison' ? '中毒或劇毒' : kind(c.kind));
-      case 'targetConfused': return '對手混亂';
-      case 'targetFlinched': return '對手畏縮';
       case 'hazard': return `對手${TYPE_ZH[c.type]}傷害場地`;
-      case 'sunny': case 'rain': return FIELD_ZH[c.k];
       case 'weather': return c.key ? FIELD_ZH[c.key] : '天氣變化';
-      case 'noWeather': return '沒有天氣變化';
       case 'terrain': case 'zone': return FIELD_ZH[c.type];
-      case 'anyTerrain': return '場地變化';
-      case 'anyField': return '天氣、場地或領域變化';
-      case 'circle': { const [region, cat] = c.key.split('_'); return `${REGION_ZH[region]}鬥陣（${{ phys: '物理', spec: '特殊', def: '防禦' }[cat]}）`; }
-      case 'anyCircle': return '任何一種鬥陣';
-      case 'gaugeAccel': return '招式計量槽加速';
-      case 'allyFieldEffect': return '僅影響我方場地的效果';
-      case 'lastSurvivor': return '我方只剩自己';
-      case 'mega': return '超級進化';
+      case 'circle': { const [region, cat] = c.key.split('_'); return `${REGION_ZH[region]}鬥陣（${CAT_ZH[cat]}）`; }
       case 'form': return unit.pair.forms?.[c.form]?.name;
       case 'hasUse': return `${moveName()}還有剩餘次數`;
       case 'usesLeft': return `${moveName()}剩餘次數 ${c.n}`;
       case 'not': return '不是' + needText(c.of, unit);
       case 'and': return c.of.map(x => needText(x, unit)).join('、');
-      default: return undefined;
+      default: return NEED_ZH[c.k];
     }
   }
   // 被動的 power 這次沒有加成：成立時加多少、缺甚麼。met 是 cond 有成立、但依能力階數等算出來是 0。
@@ -1827,14 +1669,13 @@
     const own = holder === unit ? '自己' : holder.name;
     const enemy = pw.target === 'enemy', change = `${enemy ? '對手' : pw.perTotalStage ? own : '自己'}的${STAT_ZH[pw.stat] || '能力'}${enemy ? '降低' : '提高'}`;
     const stage = (up, down) => (enemy ? { k: 'targetStatDown', stat: down } : { k: 'selfStatUp', stat: up });
-    const [bonus, need, least] = pw.byStage ? ['最多 ' + pct(pw.byStage.at(-1)), change, stage(pw.stat, pw.stat)]
-      : pw.perStage ? ['最多 ' + pct(pw.cap), change, stage(pw.stat, pw.stat)]
+    const [bonus, need, least] = pw.byStage || pw.perStage ? ['最多 ' + pct(pw.byStage?.at(-1) ?? pw.cap), change, stage(pw.stat, pw.stat)]
       : pw.perTotalStage ? ['最多 ' + pct(pw.cap), change, (enemy || holder === unit) && stage('acc', 'eva')]   // 哪一項都可以，用不影響傷害的
       : pw.perSyncBuff ? ['最多 ' + pct(pw.cap), '氣魄提高', 'hasSyncBuff']
       : pw.byOwnHp ? ['最多 ' + pct(pw.value), `${own}的 HP 34% 以上`, holder === unit && { k: 'hpAtLeast', n: 34 }]
       : pw.perGauge ? [`每格 ${pct(pw.perGauge)}`, '有招式計量槽']
       : pw.syncPowerFlux ? ['最多 +100%', '有招式計量槽']
-      : pw.perBoost ? [`每階 ${pct(pw.perBoost)}`, `${own}的下次${CAT_ZH[pw.boost]}威力增強`, holder === unit && { phys: 'physBoost', spec: 'specialBoost', sync: 'syncBoost' }[pw.boost]]
+      : pw.perBoost ? [`每階 ${pct(pw.perBoost)}`, `${own}的下次${CAT_ZH[pw.boost]}招式威力增強`, holder === unit && { phys: 'physBoost', spec: 'specialBoost', sync: 'syncBoost' }[pw.boost]]
       : [pct(pw.value)];
     return { name, bonus, need: met ? need : needText(pw.cond, unit), cond: (met ? least : pw.cond) || null };
   }
@@ -1848,17 +1689,11 @@
   // 「威力隨ＨＰ提升」的分段：HP 全滿 1、超過 50% 一半、34%～50% 四分之一、不到 34% 沒有；% 無條件進位（官方效果資料 13011001～13011005，例如 25／13／7）
   function hpTierBonus(value, hpPct) { return Math.ceil(+(value * 100 * (hpPct >= 100 ? 1 : hpPct > 50 ? 0.5 : hpPct >= 34 ? 0.25 : 0)).toFixed(4)) / 100; }
 
-  function scopeMatches(scope, kind) {
-    switch (scope) {
-      case 'all': return true;
-      case 'move': return kind === 'move';
-      case 'sync': return kind === 'sync';
-      case 'max': return kind === 'max';
-      case 'moveAndSync': return kind === 'move' || kind === 'sync';
-      case 'syncAndMax': return kind === 'sync' || kind === 'max';
-      default: return false;
-    }
-  }
+  const scopeMatches = (scope, kind) => scope === 'all' || scope === kind
+    || (scope === 'moveAndSync' && (kind === 'move' || kind === 'sync')) || (scope === 'syncAndMax' && (kind === 'sync' || kind === 'max'));
+
+  // 寫了 moveId 的只對那一招
+  const boundTo = (x, move) => !x.moveId || x.moveId === move?.id;
 
   // 招式現在的樣子：太晶化，或 overrideIf 的條件（型態、超級進化、下次增強的高低、hasUse 指定招式的剩餘次數；只看這組拍組自己，所以不用 state）成立時換掉的欄位
   function moveInForm(unit, move) {
@@ -1870,7 +1705,7 @@
   // 回傳這一招打這個對手時的樣子；屬性已經依所選的目標決定過（typeFrom）就不再變，打全體時其他對手也用同一個屬性
   function moveAgainst(unit, move, e) {
     if (move.typeFrom || !e?.weak || kindOf(move) !== 'move' || move.cat === 'status') return move;
-    const p = unit.passives.find(x => x.typeToFoeWeakness && (!x.moveId || x.moveId === move.id) && (x.typeToFoeWeakness === 'any' || x.typeToFoeWeakness.includes(e.weak)));
+    const p = unit.passives.find(x => x.typeToFoeWeakness && boundTo(x, move) && (x.typeToFoeWeakness === 'any' || x.typeToFoeWeakness.includes(e.weak)));
     return p ? { ...move, type: e.weak, typeFrom: p.name } : move;
   }
   // 連續攻擊的次數 [最少, 最多]：hits 是固定次數；hitRange（「連續攻擊對手２～５次」）是隨機的，
@@ -1884,35 +1719,40 @@
   // 未抽樣時傷害用平均次數，逐擊效果和命中累計則無條件捨去。
   const avgHits = ([lo, hi]) => (lo + hi) / 2;
 
+  // 天氣、場地、領域讓同屬性招式的威力變高多少
+  const fieldPower = f => (f.ex ? 3 : 1.5);
+
   /** 計算一次攻擊對一個目標的傷害（不改變 state） */
-  function calcDamage(state, unit, move, targetPos, opts) {
-    opts = opts || {};
+  function calcDamage(state, unit, move, targetPos, opts = {}) {
     const cfg = state.cfg;
     const e = state.enemies[targetPos];
+    const absent = unit.ko ? '拍組已瀕死' : !e || e.ko ? '目標已被打倒' : '';
+    if (absent) return { zero: absent, min: 0, max: 0, avg: 0, lines: [] };
     const kind = kindOf(move);
-    // 裝備的威力加成分「招式」和「拍組招式」兩組，各管各的；極巨化招式都不吃
-    const baseGear = kind === 'move' ? unit.gearPct : kind === 'sync' ? unit.gearSyncPct : 0;
-    const br = { lines: [], zero: null };
-    const L = (label, value) => br.lines.push([label, value]);
-    if (unit.ko) return { zero: '拍組已瀕死', min: 0, max: 0, avg: 0, lines: [] };
-    if (!e || e.ko) return { zero: '目標已被打倒', min: 0, max: 0, avg: 0, lines: [] };
+    let zero = null;
+    const lines = [];
+    const L = (label, value) => { if (!cfg.summary) lines.push([label, value]); };
     // 被動的追加傷害（extraDamage）「不受一部分狀態變化的效果影響」：被動的威力加成照算（條件符合的才算，和其他加成加總），
     // 綁定某一招的（moveId）和石盤的「威力+N」對不上它的 id 所以不算，下次招式威力增強不算（PoMaTools 實測）；
     // 照 PasioNavi 不吃被動的能力倍率、下次必中要害和必中要害的被動、超覺醒的威力；裝備、能力階段、效果絕佳、氣魄、場地、鬥陣、屬性抵抗照算
     const bare = !!opts.extraDamage;
     if (!bare) move = moveAgainst(unit, moveInForm(unit, move), e);
-    const type = opts.typeOverride || move.type;
+    const { type } = move;
     const fieldType = type === 'stellar' ? 'normal' : type;
-    const gearPct = unit.slot.gearSet && typeof cfg.gearBonus === 'function' && (kind === 'move' || kind === 'sync')
-      ? cfg.gearBonus(unit, move, kind, type, state.field) : baseGear;
+    const attackStat = move.cat === 'phys' ? 'atk' : 'spa', defStat = defenseStat(move);
+    // 裝備的威力加成分「招式」和「拍組招式」兩組，各管各的；極巨化招式都不吃
+    const geared = kind === 'move' || kind === 'sync';
+    const gearPct = geared && unit.slot.gearSet && typeof cfg.gearBonus === 'function' ? cfg.gearBonus(unit, move, kind, type, state.field)
+      : kind === 'move' ? unit.gearPct : kind === 'sync' ? unit.gearSyncPct : 0;
     const se = type === e.weak;
     const nTargets = opts.nTargets || 1;
     // 規則
-    if (state.rules.has('P') && move.cat === 'phys') br.zero = '規則：物理攻擊傷害０';
-    if (state.rules.has('A') && move.cat === 'spec') br.zero = '規則：特殊攻擊傷害０';
-    if (state.rules.has('N') && !(type === 'normal' || se)) br.zero = '規則：只受一般屬性或效果絕佳的傷害';
-    if (state.rules.has('E') && !se) br.zero = '規則：非效果絕佳的傷害０';
-    if (state.rules.has('B') && !liveStatus(e, state.t).length) br.zero = '規則：對手未陷入異常／妨害狀態';
+    if (state.rules.has('P') && move.cat === 'phys') zero = '規則：物理攻擊傷害０';
+    if (state.rules.has('A') && move.cat === 'spec') zero = '規則：特殊攻擊傷害０';
+    if (state.rules.has('N') && !(type === 'normal' || se)) zero = '規則：只受一般屬性或效果絕佳的傷害';
+    if (state.rules.has('E') && !se) zero = '規則：非效果絕佳的傷害０';
+    if (state.rules.has('B') && !liveStatus(e, state.t).length) zero = '規則：對手未陷入異常／妨害狀態';
+    const hr = hitRange(state, unit, move), nHits = avgHits(hr), hits = opts.strikeCount ?? Math.floor(nHits);
     // 要害
     let pCrit, strikeCrit;   // strikeCrit：每打中一下要害率就提高的連續攻擊（招式或被動的 critPerHit），每一下各自的要害機率
     const critPerHit = !bare && kind === 'move' && move.hits > 1 ? unit.passives.reduce((a, p) => a + (p.critPerHit || 0), move.critPerHit || 0) : 0;
@@ -1921,7 +1761,7 @@
     else {
       // 被動「使出拍組招式攻擊時，容易擊中要害」之類：critStage: [{ scope, n }]
       let extra = 0;
-      for (const p of unit.passives) for (const c of p.critStage || []) if (scopeMatches(c.scope, kind) && (!c.moveId || c.moveId === move.id) && (!c.cond || checkCond(state, unit, c.cond, {}))) extra += c.n;
+      for (const p of unit.passives) for (const c of p.critStage || []) if (scopeMatches(c.scope, kind) && boundTo(c, move) && checkCond(state, unit, c.cond, {})) extra += c.n;
       // 拍組招式／極巨化招式本來低一階；有「容易擊中要害」時不再減一階，另外 +1（巴哈姆特 DaSi 實測 18/18）
       const easy = (move.critStage || 0) + extra;
       const at = n => critChance(unit.stages.crit + n + easy + (kind !== 'move' && easy > 0 ? 1 : 0), kind !== 'move', cfg);
@@ -1931,7 +1771,7 @@
     // 照機率抽（只有計算頁的擊倒成功率會設）：每一下各抽一次，抽完就當作一定是或一定不是要害
     if (cfg.critAssume === 'roll' && opts.forceCrit == null) {
       const odds = strikeCrit || [pCrit];
-      strikeCrit = Array.from({ length: opts.strikeCount ?? Math.floor(avgHits(hitRange(state, unit, move))) }, (_, i) => state.damageRng() < (odds[i] ?? odds.at(-1)) ? 1 : 0);
+      strikeCrit = Array.from({ length: hits }, (_, i) => state.damageRng() < (odds[i] ?? odds.at(-1)) ? 1 : 0);
       if (state.peers) for (const peer of state.peers) {
         peer.crits = strikeCrit.map((_, i) => peer.damageRng() < (odds[i] ?? odds.at(-1)) ? 1 : 0);
         peer.crit ||= peer.crits.includes(1);
@@ -1947,34 +1787,34 @@
     // 依據：官方資料是同一個欄位（moveOverrideParams），日文 wiki 的招式威力也已經含這個倍率。
     let ownPower = '';
     if (kind === 'move') for (const p of unit.passives) {
-      if (!p.powerMultiplier || (p.powerMultiplier.moveId && p.powerMultiplier.moveId !== move.id)) continue;
+      if (!p.powerMultiplier || !boundTo(p.powerMultiplier, move)) continue;
       basePow = Math.floor(basePow * Math.round(p.powerMultiplier.value * 100) / 100);
       ownPower += ` → ${p.name} ×${p.powerMultiplier.value}：${basePow}`;
     }
     // 同一場搜尋裡每一組的加成都記下，包含目前沒有點的格子。
     state.setup?.reads?.add(move.id);
-    state.setup?.reads?.add(move.cat === 'phys' ? 'atk' : 'spa');
+    state.setup?.reads?.add(attackStat);
     const gridPow = unit.gridPower[move.id] || 0;
     if (move.typeFrom) L('招式屬性', `${TYPE_ZH[type]}（${move.typeFrom}）`);
     L('基本威力', `${move.power} → 招式等級 ${lvl}${unit.sa && !bare ? `、超覺醒 ${unit.sa}` : ''}：${levelPow}${ownPower}${gridPow ? ` ＋ 石盤 ${gridPow}` : ''}`);
 
     const gaugeBars = opts.gaugeBars ?? Math.floor(state.gauge);
+    const boost = kind === 'move' && !bare ? unit.upNext[move.cat] || 0 : 0;   // 下次物理／特殊招式威力增強
     function bucketFor(isCrit) {
       let add = 0, gaugeSixths = 0;
       const parts = [], idle = [];   // idle：符合這一招、但這次沒有加成的 [名稱, power, cond 有沒有成立, 持有者]
       const ctx = { superEffective: se, crit: isCrit, targetEnemy: e, kind, notFirst: kind === 'sync' ? unit.firstSyncDone : !!unit.firstHitDone[move.id] };
-      const push = (v, label) => { if (v) { add += v; parts.push(`${label} +${Math.round(v * 100)}%`); } };
+      const push = (v, label) => { if (v) { add += v; parts.push(`${label} +${pct(v)}`); } };
       for (const u of state.units) {
         if (!alive(u)) continue;
         for (const p of u.passives) {
           for (const pw of p.power || []) {
             const who = pw.who || 'self';
-            if (who === 'self' && u !== unit) continue;
-            if (who === 'otherAllies' && u === unit) continue;
+            if (who === 'self' ? u !== unit : who === 'otherAllies' && u === unit) continue;
             if (!scopeMatches(pw.scope, kind)) continue;
             if (pw.cat && pw.cat !== move.cat) continue;
             if (pw.type && pw.type !== type && pw.type !== fieldType) continue;
-            if (pw.moveId && pw.moveId !== move.id) continue;
+            if (!boundTo(pw, move)) continue;
             if (!checkCond(state, unit, pw.cond, ctx)) { idle.push([p.name, pw, false, u]); continue; }
             if (pw.syncPowerFlux) {
               const bars = Math.min(6, gaugeBars);
@@ -1987,17 +1827,13 @@
             if (pw.perTag) v = Math.min(pw.cap || 9, pw.value + pw.perTag * (teamTagCount(state, pw.tag) - 1));
             if (pw.perSyncBuff) v = Math.min(pw.cap, pw.perSyncBuff * state.syncBuff);
             // 「自己的攻擊提高得越多」「對手的速度降低得越多」：自己這項能力提升的階數；target:'enemy' 是這個目標降低的階數
-            const stage = clamp(pw.target === 'enemy' ? -((ctx.targetEnemy && ctx.targetEnemy.stages[pw.stat]) || 0) : unit.stages[pw.stat] || 0, 0, 6);
+            const foe = pw.target === 'enemy', stage = clamp((foe ? -e.stages[pw.stat] : unit.stages[pw.stat]) || 0, 0, 6);
             if (pw.byStage) v = pw.byStage[stage];   // 官方逐階數字（0～6 階），拍組招式用
             if (pw.perStage) v = Math.min(pw.cap, pw.perStage * stage);   // 每階 perStage，上限 cap（招式每階 5% 上限 30%）
             // 「依能力升幅／降幅」把所有能力的階數加總：每階 perTotalStage，上限 cap。
             // target:'enemy' 看這個目標對手降低的階數，否則看這個被動持有者自己提升的階數（降低的不算）。
-            if (pw.perTotalStage) {
-              const stages = pw.target === 'enemy' ? (ctx.targetEnemy && ctx.targetEnemy.stages) || {} : u.stages;
-              const keys = pw.includeCrit ? STATS_WITH_CRIT : STAT_KEYS;
-              const total = keys.reduce((n, k) => n + Math.max(0, pw.target === 'enemy' ? -(stages[k] || 0) : stages[k] || 0), 0);
-              v = Math.min(pw.cap, pw.perTotalStage * total);
-            }
+            if (pw.perTotalStage) v = Math.min(pw.cap, pw.perTotalStage
+              * stageTotal((foe ? e : u).stages, foe ? -1 : 1, pw.includeCrit ? STATS_WITH_CRIT : STAT_KEYS));
             // 「威力隨ＨＰ提升Ｎ」：value 是 HP 全滿時的加成（等級 × 5%），依被動持有者剩餘 HP 分段
             if (pw.byOwnHp) v = hpTierBonus(pw.value, u.hpPct);
             // 「威力隨招式計量槽提升Ｎ」：選擇招式時每格計量槽 perGauge（Bulbapedia Power Flux：格數 × 等級 / 100），只算整格
@@ -2005,14 +1841,11 @@
             // 「自己的下次物理招式威力增強提高得越多，…威力就提高得越多」：每階 perBoost，沒有上限（PoMaTools BoostScaling）；看這一擊用掉之前的階數
             if (pw.perBoost) v = pw.perBoost * u.upNext[pw.boost];
             if (!v) idle.push([p.name, pw, true, u]);
-            push(v, pw.byOwnHp ? `${p.name}（剩餘 HP ${+u.hpPct.toFixed(2)}%）` : pw.perGauge ? `${p.name}（計量槽 ${gaugeBars} 格）` : pw.perBoost ? `${p.name}（下次${CAT_ZH[pw.boost]}威力增強 ${u.upNext[pw.boost]} 階）` : p.name);
+            push(v, pw.byOwnHp ? `${p.name}（剩餘 HP ${+u.hpPct.toFixed(2)}%）` : pw.perGauge ? `${p.name}（計量槽 ${gaugeBars} 格）` : pw.perBoost ? `${p.name}（下次${CAT_ZH[pw.boost]}招式威力增強 ${u.upNext[pw.boost]} 階）` : p.name);
           }
         }
       }
-      if (cfg.upNextMode !== 'multiply' && !bare) {
-        if (kind === 'move' && move.cat === 'phys') push(unit.upNext.phys * 0.4, `下次物理招式威力增強 ${unit.upNext.phys} 階`);
-        if (kind === 'move' && move.cat === 'spec') push(unit.upNext.spec * 0.4, `下次特殊招式威力增強 ${unit.upNext.spec} 階`);
-      }
+      if (boost && cfg.upNextMode !== 'multiply') push(boost * 0.4, `下次${CAT_ZH[move.cat]}招式威力增強 ${boost} 階`);
       if (kind === 'sync') push(unit.upNext.sync * 0.1, `下次拍組招式威力增強 ${unit.upNext.sync} 階`);
       if (state.cheer && cfg.cheerMode === 'additive' && kind !== 'trainer') push(0.5, '聲援');
       if (state.rules.has('S') && se && cfg.seRuleMode === 'additive') push(0.5, '規則：效果絕佳＋50%');
@@ -2030,65 +1863,50 @@
       const formMult = move.powerMultiplier || 1;
       let modifier = 1;
       const modParts = [], idleMods = [];
+      function multiply(label, mult, decimals = 2) {
+        modifier *= mult;
+        if (!cfg.summary) modParts.push(`${label} ×${decimals ? mult.toFixed(decimals) : mult}`);
+      }
       // mult 是條件成立之後的總倍率；now 是現在已經有的倍率
       const idleMove = (mult, need, cond = null, now = 1) => idleMods.push({ name: move.name, bonus: (now > 1 ? `×${+now.toFixed(3)} → ` : '') + `×${+mult.toFixed(3)}`, need, cond });
       if (move.powerMultiplier) modParts.push(`招式威力 ×${move.powerMultiplier}`);
       // 拍組太晶化後，和太晶屬性（＝拍組的屬性）相同的寶可夢招式威力 ×1.5；太晶招式和拍組招式不變。
       // 依據：官方更新公告（太晶屬性招式威力提高）、Serebii（1.5 倍）、PoMaTools 與 pasionavi 的太晶形態招式威力。星晶是招式自己的 ×2（teraOverride）。
       if (unit.tera && (move.group === 'move' || move.group === 'buddy') && move.type === unit.pair.type && move.id !== unit.pair.teraMove?.id) {
-        modifier *= 1.5; modParts.push('太晶屬性招式 ×1.5');
+        multiply('太晶屬性招式', 1.5, 0);
       }
-      if (move.pinchMultiplier && checkCond(state, unit, 'pinch', {})) {
-        modifier *= move.pinchMultiplier;
-        modParts.push(`危機時威力 ×${move.pinchMultiplier}`);
-      } else if (move.pinchMultiplier) idleMove(move.pinchMultiplier, needText('pinch', unit), 'pinch');
-      if (move.powerBySyncBuff) {
-        const mult = 1 + Math.min(10, state.syncBuff) * move.powerBySyncBuff;
-        modifier *= mult;
-        modParts.push(`依氣魄提升威力 ×${mult.toFixed(2)}`);
+      if (move.pinchMultiplier) {
+        if (checkCond(state, unit, 'pinch', {})) multiply('危機時威力', move.pinchMultiplier, 0);
+        else idleMove(move.pinchMultiplier, needText('pinch', unit), 'pinch');
       }
-      if (move.powerByBoost) {   // ×(1 + 階數 × powerByBoostPer)，沒寫 powerByBoostPer 時每階 +100%（6143，PoMaTools）
-        const mult = 1 + unit.upNext[move.powerByBoost] * (move.powerByBoostPer ?? 1);
-        modifier *= mult;
-        modParts.push(`依下次威力增強提升威力 ×${mult.toFixed(2)}`);
-      }
+      if (move.powerBySyncBuff) multiply('依氣魄提升威力', 1 + Math.min(10, state.syncBuff) * move.powerBySyncBuff);
+      // ×(1 + 階數 × powerByBoostPer)，沒寫 powerByBoostPer 時每階 +100%（6143，PoMaTools）
+      if (move.powerByBoost) multiply('依下次威力增強提升威力', 1 + unit.upNext[move.powerByBoost] * (move.powerByBoostPer ?? 1));
       if (move.powerByUsesSpent) {   // 「減少此招式的所有次數。減少的次數越多，威力就越大」：這一擊用掉的次數 = 出招前剩下的次數（倍率照 PoMaTools）
-        const n = move.uses - (unit.uses[move.id] || 0);
-        const mult = 1 + n * move.powerByUsesSpent;
-        modifier *= mult;
-        modParts.push(`減少 ${n} 次 ×${mult.toFixed(2)}`);
+        const n = usesLeft(unit, move);
+        multiply(`減少 ${n} 次`, 1 + n * move.powerByUsesSpent);
       }
       if (move.powerByFoeHits) {   // 「每受到１次招式攻擊威力提升」；最少照開放條件要被打的次數算（還沒被打過時的試算、對手不出招時）
         const { perHit, cap } = move.powerByFoeHits;
         const n = Math.max(unit.foeHits || 0, move.requires.n);
-        const mult = 1 + Math.min(cap, n * perHit);
-        modifier *= mult;
-        modParts.push(`受到 ${n} 次招式攻擊 ×${mult.toFixed(2)}`);
+        multiply(`受到 ${n} 次招式攻擊`, 1 + Math.min(cap, n * perHit));
       }
       if (move.powerByStreak) {   // 「此招式連續成功時，威力會提高（每使出１次＋２０％，最多６０％）」：之前連續成功的次數
         const { per, cap } = move.powerByStreak;
         const n = unit.lastMove?.id === move.id ? unit.lastMove.streak : 0;
-        const mult = 1 + Math.min(cap, n * per);
-        modifier *= mult;
-        if (n) modParts.push(`連續成功 ${n} 次 ×${mult.toFixed(2)}`);
+        if (n) multiply(`連續成功 ${n} 次`, 1 + Math.min(cap, n * per));
         else idleMove(1 + per, '上一次也使出這一招並成功');
       }
       if (move.powerByTargetStatus) {
-        const mult = 1 + liveStatus(e, state.t).reduce((sum, k) => sum + (move.powerByTargetStatus[k] || 0), 0);
-        modifier *= mult;
-        if (mult > 1) modParts.push(`依異常／妨害提升威力 ×${mult.toFixed(2)}`);
-        for (const [k, v] of Object.entries(move.powerByTargetStatus)) if (!liveStatus(e, state.t).includes(k)) idleMove(mult + v, '對手' + STATUS_ZH[k], { k: 'targetStatusKind', kind: k }, mult);
+        const live = liveStatus(e, state.t), mult = 1 + live.reduce((sum, k) => sum + (move.powerByTargetStatus[k] || 0), 0);
+        if (mult > 1) multiply('依異常／妨害提升威力', mult);
+        for (const [k, v] of Object.entries(move.powerByTargetStatus)) if (!live.includes(k)) idleMove(mult + v, '對手' + STATUS_ZH[k], { k: 'targetStatusKind', kind: k }, mult);
       }
-      if (move.powerByResistance) {
-        const ranks = Math.max(0, unit.resistance[move.powerByResistance] || 0);
-        const mult = 1 + ranks * 0.5;
-        modifier *= mult;
-        modParts.push(`依屬性抵抗提升威力 ×${mult.toFixed(2)}`);
-      }
+      if (move.powerByResistance) multiply('依屬性抵抗提升威力', 1 + Math.max(0, unit.resistance[move.powerByResistance] || 0) * 0.5);
       let met = 1;
       const unmet = [];
       for (const pm of move.powerIf || []) {
-        if (checkCond(state, unit, pm.cond, { targetEnemy: e, superEffective: se })) { modifier *= pm.mult; met *= pm.mult; modParts.push(`${pm.label || pm.cond} ×${pm.mult}`); }
+        if (checkCond(state, unit, pm.cond, { targetEnemy: e, superEffective: se })) { met *= pm.mult; multiply(pm.label || pm.cond, pm.mult, 0); }
         else unmet.push(pm);
       }
       // 一招有好幾項時只會成立一項（剩 3 次、2 次、1 次），比現在還低的不用列；「使用過Ｎ次以上」（cast）是一項一項乘上去的
@@ -2097,128 +1915,87 @@
         if (pm.cond.k === 'cast') idleMove(casts *= pm.mult, pm.label, pm.cond, met);
         else if (pm.mult > met) idleMove(pm.mult, pm.label, pm.cond, met);
       }
-      if (opts.powerMult) { modifier *= opts.powerMult; modParts.push(`反擊 ×${opts.powerMult}`); }   // 防禦狀態的反擊（counter）
+      if (opts.powerMult) multiply('反擊', opts.powerMult, 0);   // 防禦狀態的反擊（counter）
       if (opts.chanceBonus && move.chanceBonus?.powerMult) {   // act() 已經判定這次有發生
-        modifier *= move.chanceBonus.powerMult;
-        modParts.push(`${Math.round(move.chanceBonus.chance * 100)}% 機率的追加效果 ×${move.chanceBonus.powerMult}`);
+        multiply(`${pct(move.chanceBonus.chance)} 機率的追加效果`, move.chanceBonus.powerMult, 0);
       }
       const powerStat = move.powerByStatStage || (move.powerBySpeedStage ? 'spe' : null);
       if (powerStat) {
-        const stats = [].concat(powerStat);   // 多個能力時把各自提高的階數加總（咬碎・暴食：防禦＋特防）
-        const s = stats.reduce((sum, k) => sum + Math.max(0, unit.stages[k] || 0), 0);
-        const m = move.statStageTable ? move.statStageTable[Math.min(s, move.statStageTable.length - 1)]   // 分段（照 PoMaTools）
+        const stats = [].concat(powerStat), s = stageTotal(unit.stages, 1, stats);   // 多個能力時把各自提高的階數加總（咬碎・暴食：防禦＋特防）
+        const mult = move.statStageTable ? move.statStageTable[Math.min(s, move.statStageTable.length - 1)]   // 分段（照 PoMaTools）
           : 1 + Math.min(1, move.statStageDivisor ? s / move.statStageDivisor : s * 0.167);
-        modifier *= m; modParts.push(`${stats.map(k => STAT_ZH[k]).join('＋')}提高 ${s} 階 ×${m.toFixed(3)}`);
+        multiply(`${stats.map(k => STAT_ZH[k]).join('＋')}提高 ${s} 階`, mult, 3);
       }
       if (move.powerByOwnDrop) {   // 「自己的防禦降低得越多，威力就越大」：自己降低的階數查表（倍率照 PoMaTools）
         const { stat, bonus } = move.powerByOwnDrop;
-        const s = Math.min(6, Math.max(0, -(unit.stages[stat] || 0)));
-        const mult = 1 + bonus[s];
-        modifier *= mult;
-        if (s) modParts.push(`自己${STAT_ZH[stat]}降低 ${s} 階 ×${mult.toFixed(2)}`);
+        const s = clamp(-unit.stages[stat], 0, 6);
+        if (s) multiply(`自己${STAT_ZH[stat]}降低 ${s} 階`, 1 + bonus[s]);
         else idleMods.push({ name: move.name, bonus: `最多 ×${1 + bonus.at(-1)}`, need: `自己的${STAT_ZH[stat]}降低`, cond: { k: 'selfStatDown', stat } });
       }
       if (move.syncByTotalStages) {
-        const self = move.syncByTotalStages === 'self';
-        const stages = self ? unit.stages : e.stages;
-        const total = STATS_WITH_CRIT.reduce((sum, k) => sum + Math.max(0, (stages[k] || 0) * (self ? 1 : -1)), 0);
-        const mult = 1 + Math.min(total, 18) / 15;
-        modifier *= mult;
-        modParts.push(`${self ? '自己能力提高' : '對手能力降低'} ${total} 階 ×${mult.toFixed(3)}`);
+        const self = move.syncByTotalStages === 'self', total = self ? stageTotal(unit.stages, 1) : stageTotal(e.stages, -1);
+        multiply(`${self ? '自己能力提高' : '對手能力降低'} ${total} 階`, 1 + Math.min(total, 18) / 15, 3);
       }
       if (move.powerByTotalStages) {
-        const { perStage, cap = Infinity } = move.powerByTotalStages;
-        const total = STATS_WITH_CRIT.reduce((sum, k) => sum + Math.max(0, unit.stages[k] || 0), 0);
-        const mult = 1 + Math.min(cap, total * perStage);
-        modifier *= mult;
-        modParts.push(`自己能力提高 ${total} 階 ×${mult.toFixed(2)}`);
+        const { perStage, cap = Infinity } = move.powerByTotalStages, total = stageTotal(unit.stages, 1);
+        multiply(`自己能力提高 ${total} 階`, 1 + Math.min(cap, total * perStage));
       }
       if (move.powerByTargetDrops) {
-        const drops = move.powerByTargetDrops.reduce((sum, k) => sum + Math.max(0, -(e.stages[k] || 0)), 0);
-        const bonus = move.targetDropBonus;
-        const mult = 1 + (bonus
-          ? Math.min(bonus.cap, drops * bonus.perStage)
-          : Math.min(1, drops / (6 * move.powerByTargetDrops.length)));
-        modifier *= mult;
-        modParts.push(`對手能力降低 ${drops} 階 ×${mult.toFixed(3)}`);
+        const drops = stageTotal(e.stages, -1, move.powerByTargetDrops), bonus = move.targetDropBonus;
+        const gain = bonus ? Math.min(bonus.cap, drops * bonus.perStage) : Math.min(1, drops / (6 * move.powerByTargetDrops.length));
+        multiply(`對手能力降低 ${drops} 階`, 1 + gain, 3);
       }
       if (move.powerByHp) {
         const self = move.powerByHp.who !== 'target';
         if (!self) separate(state);
         const hp = self ? unit.hpPct : foeHpPct(e);
-        const step = move.powerByHp.steps.find(([min]) => hp >= min);
-        const mult = step ? step[1] : 1;
-        modifier *= mult;
-        modParts.push(`${self ? '自己' : '對手'}剩餘 HP ${+hp.toFixed(2)}% ×${mult}`);
+        multiply(`${self ? '自己' : '對手'}剩餘 HP ${+hp.toFixed(2)}%`, move.powerByHp.steps.find(([min]) => hp >= min)?.[1] ?? 1, 0);
       }
-      if (move.powerBySyncBoost) {
-        const mult = 1 + unit.upNext.sync / 10;
-        modifier *= mult;
-        modParts.push(`下次拍組招式威力增強 ${unit.upNext.sync} 階 ×${mult.toFixed(3)}`);
-      }
+      if (move.powerBySyncBoost) multiply(`下次拍組招式威力增強 ${unit.upNext.sync} 階`, 1 + unit.upNext.sync / 10, 3);
       if (move.variableGauge) {
         const spent = opts.spentGauge ?? Math.min(move.variableGauge, Math.floor(state.gauge));
-        const mult = 1 + spent * (move.powerByGaugeSpent ?? 1 / move.variableGauge);   // 沒有 powerByGaugeSpent：舊估算，用滿 ×2
-        modifier *= mult;
-        modParts.push(`消耗 ${spent} 格計量槽 ×${mult.toFixed(3)}`);
+        multiply(`消耗 ${spent} 格計量槽`, 1 + spent * (move.powerByGaugeSpent ?? 1 / move.variableGauge), 3);   // 沒有 powerByGaugeSpent：舊估算，用滿 ×2
       }
-      if (cfg.upNextMode === 'multiply' && kind === 'move' && move.cat !== 'status' && !bare) {
-        const r = move.cat === 'phys' ? unit.upNext.phys : unit.upNext.spec;
-        if (r) { modifier *= 1 + 0.4 * r; modParts.push(`下次${move.cat === 'phys' ? '物理' : '特殊'}招式威力增強 ${r} 階 ×${(1 + 0.4 * r).toFixed(1)}`); }
-      }
+      if (boost && cfg.upNextMode === 'multiply') multiply(`下次${CAT_ZH[move.cat]}招式威力增強 ${boost} 階`, 1 + 0.4 * boost, 1);
       // 分子先相乘再除，避免 4/6 等循環小數讓整數威力少 1。
       const scale = 100 * b.denominator;
       const boosted = Math.floor((basePow * formMult + gridPow) * (scale + b.numerator) / scale);
-      const p = Math.floor(boosted * Math.round(modifier * 1000) / 1000);
-      return { p, b, modifier, modParts, idleMods };
+      return { p: Math.floor(boosted * Math.round(modifier * 1000) / 1000), b, modParts, idleMods };
     }
 
-    const attackStat = move.cat === 'phys' ? 'atk' : 'spa';
     const statPassives = bare ? [] : unit.passives.filter(p => multiplies(p, attackStat));
     const statBoosts = statPassives.filter(p => checkCond(state, unit, p.statMultiplier.cond, {}));
     const idleStat = (p, mult, cond) => ({ name: p.name, bonus: `${STAT_ZH[attackStat]} ×${mult}`, need: needText(cond, unit), cond });
     for (const p of statBoosts) L(p.name, `${p.statMultiplier.label || `剩餘 HP ${+unit.hpPct.toFixed(2)}%`} ×${p.statMultiplier.value}`);
 
-    const hr = hitRange(state, unit, move), nHits = avgHits(hr);
-
     function statsFor(isCrit) {
-      const isPhys = move.cat === 'phys';
-      const sk = attackStat;
-      const dk = defenseStat(move);
-      let rawA = formStat(unit, sk) + unit.flat[sk];
-      const themeType = (state.theme && state.theme.byType[fieldType]) || 0;   // 屬性主題技能：只在使出這個屬性的攻擊時加
-      rawA += themeType;
-      // teraScale 是被動技能「拍組太晶化中５種能力↑」的倍率：太晶化不改基礎能力值，乘在加總後的數值上（pasionavi：376 → 413.6）
-      if (unit.tera && unit.pair.teraScale) rawA = rawA * unit.pair.teraScale / 100;
-      if (!bare) rawA = survivorStat(unit, sk, rawA);
-      for (const p of statBoosts) rawA = rawA * Math.round(p.statMultiplier.value * 100) / 100;
-      let aStage = unit.stages[sk];
+      // 屬性主題技能（byType）：只在使出這個屬性的攻擊時加
+      const rawA = rawStat(unit, attackStat, !bare && statBoosts, state.theme?.byType[fieldType]);
+      let aStage = unit.stages[attackStat];
       if (isCrit && aStage < 0) aStage = 0;
-      let A = Math.floor(rawA * Math.round(stageMult(aStage, dropResist(unit, sk), false) * 1000) / 1000);
-      if (isPhys && unit.status && unit.status.burn) {   // 灼傷：攻擊下降 20%；灼傷抗性讓下降的部分減少，「無視…攻擊下降」＝全部減掉
+      let A = Math.floor(rawA * Math.round(stageMult(aStage, dropResist(unit, attackStat), false) * 1000) / 1000);
+      if (move.cat === 'phys' && unit.status.burn) {   // 灼傷：攻擊下降 20%；灼傷抗性讓下降的部分減少，「無視…攻擊下降」＝全部減掉
         const resist = Math.max(0, ...unit.passives.map(p => p.ignoreBurn ? 1 : p.burnResist || 0));
         A = Math.floor(A * Math.round(80 + 20 * resist) / 100);
       }
-      let dStage = e.stages[dk] || 0;
+      let dStage = e.stages[defStat] || 0;
       if ((isCrit || move.ignoreRaisedDefense) && dStage > 0) dStage = 0;
-      const mit = e.mit[dk];
-      const D = Math.max(1, Math.floor(e[dk] * Math.round(stageMult(dStage, mit, false) * 1000) / 1000));
-      return { A, D, rawA, aStage, dStage, mit, sk, dk };
+      const D = Math.max(1, Math.floor(e[defStat] * Math.round(stageMult(dStage, e.mit[defStat], false) * 1000) / 1000));
+      return { A, D, rawA, aStage, dStage };
     }
 
     function multFor(isCrit) {
       let m = 1;
-      const parts = [];
+      const parts = [], f = state.field;
       const mul = (v, label) => { if (v !== 1) { m *= v; if (!cfg.summary) parts.push(`${label} ×${+v.toFixed(4)}`); } };
       if (se) mul(unit.seNext ? 3 : 2, unit.seNext ? '效果絕佳＋下次效果絕佳威力提升' : '效果絕佳');
       if (isCrit) mul(1.5, '擊中要害');
       if (kind !== 'trainer') mul(1 + 0.5 * state.syncBuff, `氣魄 ${state.syncBuff}`);
       // 天氣／場地／領域
-      const f = state.field;
       // 遊戲沒有的領域（火、水、電、草、超能力）：照屬性寫，不要和場地混在一起
-      if (f.zone && f.zone.type === fieldType) mul(f.zone.ex ? 3 : 1.5, (f.zone.ex ? 'ＥＸ' : '') + (ZONE_ZH[f.zone.type] || TYPE_ZH[f.zone.type] + '領域'));
-      if (f.weather && ((f.weather.key === 'sunny' && type === 'fire') || (f.weather.key === 'rain' && type === 'water'))) mul(f.weather.ex ? 3 : 1.5, '天氣');
-      if (f.terrain && f.terrain.type === type) mul(f.terrain.ex ? 3 : 1.5, '場地');
+      if (f.zone && f.zone.type === fieldType) mul(fieldPower(f.zone), (f.zone.ex ? 'ＥＸ' : '') + (ZONE_ZH[f.zone.type] || TYPE_ZH[f.zone.type] + '領域'));
+      if (f.weather && ((f.weather.key === 'sunny' && type === 'fire') || (f.weather.key === 'rain' && type === 'water'))) mul(fieldPower(f.weather), '天氣');
+      if (f.terrain && f.terrain.type === type) mul(fieldPower(f.terrain), '場地');
       // 鬥陣（招式和拍組招式，不含極巨化招式）
       if (kind !== 'max') for (const c of Object.values(f.circles)) {
         // 鬥陣：設定者自己也算 1 對 → 1 對 ×1.2、2 對 ×1.3、3 對 ×1.4（PoMaTools、PoMastersTool）
@@ -2232,37 +2009,32 @@
       const rb = e.rebuff[type] || 0;
       const rbNormal = type === 'stellar' ? Math.min(0, e.rebuff.normal || 0) : 0;
       if (rb < 0 && rbNormal < 0) mul(REBUFF_DOWN[-rb] + REBUFF_DOWN[-rbNormal] - 1, `星晶屬性抵抗 ${rb}＋一般屬性抵抗 ${rbNormal}`);
-      else if (rb < 0) mul(REBUFF_DOWN[-rb], `${TYPE_ZH[type]}屬性抵抗 ${rb}`);
       else {
-        if (rb > 0) mul(REBUFF_UP[rb], `${TYPE_ZH[type]}屬性抵抗 +${rb}`);
-        if (rbNormal < 0) mul(REBUFF_DOWN[-rbNormal], `一般屬性抵抗 ${rbNormal}`);
+        if (rb) mul(rb < 0 ? REBUFF_DOWN[-rb] : REBUFF_UP[rb], `${TYPE_ZH[type]}屬性抵抗 ${signed(rb)}`);
+        if (rbNormal) mul(REBUFF_DOWN[-rbNormal], `一般屬性抵抗 ${rbNormal}`);
       }
       // 爆擊狀態（只對寶可夢招式）
-      if (kind === 'move' && (move.cat === 'phys' ? e.brk.phys : e.brk.spec) > 0) mul(1.5, `${move.cat === 'phys' ? '物理' : '特殊'}招式爆擊狀態`);
+      if (kind === 'move' && e.brk[move.cat] > 0) mul(1.5, `${CAT_ZH[move.cat]}招式爆擊狀態`);
       // 「增加對手受到物理／特殊…攻擊時造成的傷害」（damageMultiplier，見 FORMAT.md）：持有者在場上時，全隊這個分類的攻擊另外相乘
       for (const u of state.units) {
         if (!alive(u)) continue;
         for (const p of u.passives) if (p.damageMultiplier?.cat === move.cat) mul(p.damageMultiplier.value, p.name);
       }
       // 多目標
-      if (kind === 'move' && !move.noSpread && nTargets > 1) mul(nTargets === 2 ? 2 / 3 : 0.5, `${nTargets} 個目標`);
-      if (kind === 'max' && !opts.maxNoSpread && nTargets > 1) mul(nTargets === 2 ? 2 / 3 : 0.5, `${nTargets} 個目標`);
+      const spread = kind === 'move' ? !move.noSpread : kind === 'max' && !opts.maxNoSpread;
+      if (spread && nTargets > 1) mul(nTargets === 2 ? 2 / 3 : 0.5, `${nTargets} 個目標`);
       // 「場地貫通攻擊」（ignoreFoeFieldDR）無視對手場地的減傷、「傷害貫通攻擊」（ignoreFoePassiveDR）無視對手的減傷被動：
-      // 寫在招式上的只對那一招，寫在被動上的有 moveId 時也只對那一招。回傳來源的名稱（招式名或被動、石盤名），沒有就是 null
-      const pierceBy = flag => (move[flag] && move.name) || unit.passives.find(p => p[flag] && (!p.moveId || p.moveId === move.id))?.name || null;
-      // 對手的減輕傷害場地（要害可以無視）
-      if (!isCrit && ((move.cat === 'phys' && f.oppPhysDR) || (move.cat === 'spec' && f.oppSpecDR))) {
-        const label = `對手場地減輕${move.cat === 'phys' ? '物理' : '特殊'}傷害`, by = pierceBy('ignoreFoeFieldDR');
+      // 寫在招式上的只對那一招，寫在被動上的有 moveId 時也只對那一招。明細寫出來源的名稱（招式名或被動、石盤名）
+      const reduce = (v, label, pierce) => {
+        const by = move[pierce] ? move.name : unit.passives.find(p => p[pierce] && boundTo(p, move))?.name;
         if (by) parts.push(`${label} ×1（${by}）`);
-        else mul(2 / 3, label);
-      }
+        else mul(v, label);
+      };
+      // 對手的減輕傷害場地（要害可以無視）
+      if (!isCrit && f[move.cat === 'phys' ? 'oppPhysDR' : 'oppSpecDR']) reduce(2 / 3, `對手場地減輕${CAT_ZH[move.cat]}傷害`, 'ignoreFoeFieldDR');
       // 晴天時攻擊招式威力↓５（只對寶可夢招式）：對手的被動
-      const ms = state.mech || {};
-      if (kind === 'move' && ms.sunscreen && state.setup.round >= ms.sunscreen && f.weather && f.weather.key === 'sunny') {
-        const by = pierceBy('ignoreFoePassiveDR');
-        if (by) parts.push(`對手：晴天時攻擊招式威力↓５ ×1（${by}）`);
-        else mul(0.5, '對手：晴天時攻擊招式威力↓５');
-      }
+      const sunscreen = kind === 'move' && f.weather?.key === 'sunny' && state.mech?.sunscreen;
+      if (sunscreen && state.setup.round >= sunscreen) reduce(0.5, '對手：晴天時攻擊招式威力↓５', 'ignoreFoePassiveDR');
       if (state.cheer && cfg.cheerMode === 'multiply') mul(1.5, '聲援');
       if (state.rules.has('S') && se && cfg.seRuleMode === 'multiply') mul(1.5, '規則：效果絕佳＋50%');
       for (const [code, hit] of [['P80', move.cat === 'phys'], ['A80', move.cat === 'spec'], ['M80', kind === 'move'], ['Y80', kind === 'sync' || kind === 'max'],
@@ -2279,7 +2051,7 @@
     const weightSum = move.strikePower?.reduce((a, b) => a + b, 0);
     // 保留原本固定模式的平均次數。抽樣時，範圍要涵蓋最少到最多次。
     const [minHits, maxHits] = cfg.damageRoll === 'roll' ? hr : [nHits, nHits];
-    const total = (rows, value, hits = nHits) => rows.reduce((sum, row, i) => sum + value(row, i), 0) * (hits / rows.length);
+    const total = (rows, value, count = nHits) => rows.reduce((sum, row, i) => sum + value(row, i), 0) * (count / rows.length);
     const rowSum = row => row.reduce((a, b) => a + b, 0);
     const average = rows => total(rows, rowSum) / ROLLS.length;
     // 成功率試算只取抽中的那一段。先抽完所有要害，再依原順序逐擊抽傷害。
@@ -2290,7 +2062,7 @@
     const strikeBase = (core, i) => weightSum ? core * (move.strikePower[i] * rates.length / weightSum) : core;
     const damageAt = (base, r) => Math.min(DAMAGE_CAP, Math.floor(base * r));
     if (opts.sampleOnly) {
-      const hits = opts.strikeCount ?? Math.floor(nHits), cache = [];
+      const cache = [];
       function sample(rng, crits) {
         let damage = 0;
         for (let i = 0; i < hits; i++) {
@@ -2300,21 +2072,20 @@
         }
         return Math.round(damage);
       }
-      const sampleTotal = br.zero ? 0 : sample(state, rates);
-      if (!br.zero && state.peers) keepPeers(state, peer => {
+      const sampleTotal = zero ? 0 : sample(state, rates);
+      if (!zero && state.peers) keepPeers(state, peer => {
         const dealt = Math.min(peer.hp[targetPos], sample(peer, peer.crits));
         peer.total += dealt;
         peer.hp[targetPos] -= dealt;
         return (peer.hp[targetPos] <= 0) === (sampleTotal >= e.hp);
       });
-      return { zero: br.zero, hits, strikeCrit, pCrit, sampleTotal };
+      return { zero, hits, strikeCrit, pCrit, sampleTotal };
     }
     function rollsFor(isCrit) {
       const { pw, st, mu, core } = baseFor(isCrit);
       const bases = rates.map((_, i) => strikeBase(core, i));
       const rows = bases.map(base => ROLLS.map(r => damageAt(base, r)));
-      return { pw, st, mu, rows, capped: bases.some(base => Math.floor(base) > DAMAGE_CAP),
-        min: Math.round(total(rows, row => row[0], minHits)), max: Math.round(total(rows, row => row.at(-1), maxHits)), avg: average(rows) };
+      return { pw, st, mu, rows, capped: bases.some(base => Math.floor(base) > DAMAGE_CAP) };
     }
 
     const nc = rates.some(p => p < 1) ? rollsFor(false) : null;
@@ -2326,50 +2097,54 @@
       return cr.rows[i].map((v, j) => p * v + (1 - p) * nc.rows[i][j]);
     });
     const expected = cfg.critAssume === 'expected';
-    const min = br.zero ? 0 : Math.round(total(rows, (row, i) => (expected && rates[i] < 1 ? nc.rows[i] : row)[0], minHits));
-    const max = br.zero ? 0 : Math.round(total(rows, (row, i) => (expected && rates[i] > 0 ? cr.rows[i] : row).at(-1), maxHits));
+    const min = zero ? 0 : Math.round(total(rows, (row, i) => (expected && rates[i] < 1 ? nc.rows[i] : row)[0], minHits));
+    const max = zero ? 0 : Math.round(total(rows, (row, i) => (expected && rates[i] > 0 ? cr.rows[i] : row).at(-1), maxHits));
     // 先加總各自的 11 段整數，再加權一次，避免逐段累加浮點誤差把 136.5 算成 136.499…。
-    const avg = br.zero ? 0 : expected && nc && cr ? total(rows, (_, i) => {
+    const avg = zero ? 0 : Math.round(expected && nc && cr ? total(rows, (_, i) => {
       const plain = rowSum(nc.rows[i]);
       return plain + rates[i] * (rowSum(cr.rows[i]) - plain);
-    }) / ROLLS.length : average(rows);
-    if (cfg.summary) return { zero: br.zero, min, avg: Math.round(avg), pCrit, strikeCrit, hits: opts.strikeCount ?? Math.floor(nHits),
-      analysis: { per: rows[0], strikes: rows.length > 1 ? rows : null }, lines: [] };
+    }) / ROLLS.length : average(rows));
+    if (cfg.summary) return { zero, min, avg, pCrit, strikeCrit, hits,
+      analysis: { per: rows[0], strikes: rows.length > 1 ? rows : null }, lines };
     const mean = rates.reduce((a, p, i) => a + p * (move.strikePower?.[i] ?? 1), 0) / (weightSum || rates.length);
     const show = cr && (mean >= 0.5 || cfg.critAssume === 'hit') && cfg.critAssume !== 'miss' ? cr : (nc || cr);
-    L('威力加算區', show.pw.b.parts.length ? show.pw.b.parts.join('、') + `＝+${+(show.pw.b.numerator / show.pw.b.denominator).toFixed(2)}%` : '無');
-    if (show.pw.modParts.length) L('招式條件', show.pw.modParts.join('、'));
-    L('最終威力', fmt(show.pw.p));
+    const { pw, st, mu } = show, { b } = pw, bonus = b.numerator / b.denominator;
+    L('威力加算區', b.parts.length ? b.parts.join('、') + `＝+${+bonus.toFixed(2)}%` : '無');
+    if (pw.modParts.length) L('招式條件', pw.modParts.join('、'));
+    L('最終威力', fmt(pw.p));
     // 卡片上的能力值＝遊戲隊伍裝備畫面（不含石盤和主題技能），這裡列出石盤能力格和加到這一招的每一個主題（全隊的，加上跟這一招同屬性的）
-    const themeAll = (state.theme && state.theme.all[show.st.sk]) || 0;
-    const gridA = unit.flat[show.st.sk] - unit.formFlat[show.st.sk] - themeAll;
-    const themeParts = state.theme ? state.theme.active.filter(a => a.atk && (!a.type || a.type === fieldType)).map(a => `${a.tag} +${a.atk}`) : [];
+    const gridA = unit.flat[attackStat] - unit.formFlat[attackStat] - (state.theme?.all[attackStat] || 0);
+    const themeParts = (state.theme?.active || []).filter(a => a.atk && (!a.type || a.type === fieldType)).map(a => `${a.tag} +${a.atk}`);
     const addParts = [gridA ? `石盤 +${gridA}` : '', themeParts.length ? `主題技能 ${themeParts.join('、')}` : ''].filter(Boolean);
-    L('攻擊方', `${show.st.sk === 'atk' ? '攻擊' : '特攻'} ${show.st.rawA}${addParts.length ? `（含${addParts.join('、')}）` : ''}${show.st.aStage ? `，${show.st.aStage > 0 ? '+' : ''}${show.st.aStage} 階${show.st.aStage < 0 && dropResist(unit, show.st.sk) ? `（下降抗性 ${dropResist(unit, show.st.sk)}）` : ''}` : ''} → ${show.st.A}`);
-    L('防禦方', `${show.st.dk === 'def' ? '防禦' : '特防'} ${e[show.st.dk]}${show.st.dStage ? `，${show.st.dStage > 0 ? '+' : ''}${show.st.dStage} 階${show.st.dStage < 0 && show.st.mit ? `（下降抗性 ${show.st.mit}）` : ''}` : ''} → ${show.st.D}`);
-    L('倍率', show.mu.parts.length ? show.mu.parts.join('、') + `＝×${+show.mu.m.toFixed(3)}` : '×1');
+    const stageText = (stage, resist) => stage ? `，${signed(stage)} 階${stage < 0 && resist ? `（下降抗性 ${resist}）` : ''}` : '';
+    L('攻擊方', `${STAT_ZH[attackStat]} ${st.rawA}${addParts.length ? `（含${addParts.join('、')}）` : ''}${stageText(st.aStage, dropResist(unit, attackStat))} → ${st.A}`);
+    L('防禦方', `${STAT_ZH[defStat]} ${e[defStat]}${stageText(st.dStage, e.mit[defStat])} → ${st.D}`);
+    L('倍率', mu.parts.length ? mu.parts.join('、') + `＝×${+mu.m.toFixed(3)}` : '×1');
     if (show.capped) L('單發傷害上限', fmt(DAMAGE_CAP));
     if (hr[1] > 1) {
       const count = opts.strikeCount ? `本次 ${opts.strikeCount}` : `平均 ${nHits}`;
       L('連續攻擊', hr[0] === hr[1] ? `${hr[1]} 次` : `${count} 次（${hr[0]}～${hr[1]} 次隨機）`);
     }
-    if (strikeCrit) L('各下要害機率', `${strikeCrit.map(p => `${Math.round(p * 100)}%`).join('、')}（每打中一下要害率 +${critPerHit}${move.strikePower ? `；威力 ${move.strikePower.join('：')}` : ''}）`);
+    if (strikeCrit) L('各下要害機率', `${strikeCrit.map(pct).join('、')}（每打中一下要害率 +${critPerHit}${move.strikePower ? `；威力 ${move.strikePower.join('：')}` : ''}）`);
+    const range = x => x && {
+      min: Math.round(total(x.rows, row => row[0], minHits)),
+      max: Math.round(total(x.rows, row => row.at(-1), maxHits)),
+      avg: Math.round(average(x.rows)),
+    };
     return {
-      zero: br.zero, min, max, avg: Math.round(avg), pCrit, ...(strikeCrit && { strikeCrit }), se, kind, hits: opts.strikeCount ?? Math.floor(nHits),
+      zero, min, max, avg, pCrit, ...(strikeCrit && { strikeCrit }), se, kind, hits,
       // 計算頁固定要害與命中結果，保留同一次算式取整後的單發亂數。
-      ...((cfg.damageInsights || cfg.damageRoll === 'roll') && !br.zero ? { analysis: {
-        hp: e.hp, per: rows[0], ...(rows.length > 1 && { strikes: rows }), counts: hr, additive: show.pw.b.parts, factors: show.mu.parts,
-        power: show.pw.p, attack: show.st.A, defense: show.st.D, attackStat: show.st.sk, defenseStat: show.st.dk,
-        multiplier: show.mu.m, bonus: show.pw.b.numerator / show.pw.b.denominator,
+      ...((cfg.damageInsights || cfg.damageRoll === 'roll') && !zero && { analysis: {
+        hp: e.hp, per: rows[0], ...(rows.length > 1 && { strikes: rows }), counts: hr, additive: b.parts, factors: mu.parts,
+        power: pw.p, attack: st.A, defense: st.D, attackStat, defenseStat: defStat, multiplier: mu.m, bonus,
         // 符合這一招、但這次條件不成立的加成：{ name, bonus, need, cond }
-        inactive: [...show.pw.b.idle.map(([name, pw, met, holder]) => idlePower(name, pw, met, unit, holder)), ...show.pw.idleMods,
+        inactive: [...b.idle.map(([name, power, met, holder]) => idlePower(name, power, met, unit, holder)), ...pw.idleMods,
           ...statPassives.filter(p => !statBoosts.includes(p)).map(p => idleStat(p, p.statMultiplier.value, p.statMultiplier.cond)),
           ...(bare || unit.lastSurvivor ? [] : unit.passives.filter(p => p.lastSurvivorStatScale).map(p => idleStat(p, p.lastSurvivorStatScale, 'lastSurvivor')))],
-      } } : {}),
-      lines: br.lines, crit: cr ? { min: cr.min, max: cr.max, avg: Math.round(cr.avg) } : null,
-      noCrit: nc ? { min: nc.min, max: nc.max, avg: Math.round(nc.avg) } : null,
+      } }),
+      lines, crit: range(cr), noCrit: range(nc),
       // 公式實際用的階段（和上面「攻擊方／防禦方」同一種情形）：要害或招式效果可能讓某些階段不算
-      usedStages: { crit: show === cr, sk: show.st.sk, aStage: show.st.aStage, dk: show.st.dk, dStage: show.st.dStage },
+      usedStages: { crit: show === cr, sk: attackStat, aStage: st.aStage, dk: defStat, dStage: st.dStage },
     };
   }
 
@@ -2394,30 +2169,31 @@
   // 「…下降抗性Ｎ」：這項能力下降時少降 N × 10%；「麻痺抗性Ｎ」：麻痺的速度下降和行動失敗率少 N × 10%
   const dropResist = (u, stat) => Math.max(0, ...u.passives.map(p => p.dropResist?.[stat] || 0));
   const paralysisResist = u => Math.max(0, ...u.passives.map(p => p.paralysisResist || 0));
+  // 能力階段之前的能力值。theme 是只在這一招加的主題技能；boosts 是條件成立的 statMultiplier 被動，沒給就不算被動的能力倍率
+  function rawStat(u, stat, boosts, theme = 0) {
+    let value = formStat(u, stat) + u.flat[stat] + theme;
+    // teraScale 是被動技能「拍組太晶化中５種能力↑」的倍率：太晶化不改基礎能力值，乘在加總後的數值上（pasionavi：376 → 413.6）
+    if (u.tera && u.pair.teraScale) value = value * u.pair.teraScale / 100;
+    if (!boosts) return value;
+    value = survivorStat(u, stat, value);
+    for (const p of boosts) value = value * Math.round(p.statMultiplier.value * 100) / 100;
+    return value;
+  }
   function unitSpeed(state, u) {
     state.setup?.reads?.add('spe');
-    let total = formStat(u, 'spe') + u.flat.spe;
-    if (u.tera && u.pair.teraScale) total = total * u.pair.teraScale / 100;
-    total = survivorStat(u, 'spe', total);
     // 「…時，速度會變成Ｎ倍」：和攻擊一樣乘在加總後的數值上、能力階段之前；速度只影響計量槽累積的速度
-    for (const p of u.passives) {
-      if (multiplies(p, 'spe') && checkCond(state, u, p.statMultiplier.cond, {})) total = total * Math.round(p.statMultiplier.value * 100) / 100;
-    }
-    let sp = Math.floor(total * stageMult(u.stages.spe, dropResist(u, 'spe'), true));
-    if (u.status && u.status.paralysis) sp = Math.floor(sp * Math.round(50 + 50 * paralysisResist(u)) / 100);
+    const boosts = u.passives.filter(p => multiplies(p, 'spe') && checkCond(state, u, p.statMultiplier.cond, {}));
+    let sp = Math.floor(rawStat(u, 'spe', boosts) * stageMult(u.stages.spe, dropResist(u, 'spe'), true));
+    if (u.status.paralysis) sp = Math.floor(sp * Math.round(50 + 50 * paralysisResist(u)) / 100);
     return sp;
   }
-  function usLive(u, t) { return Object.keys(u.status || {}).filter(k => u.status[k] && u.status[k].until > t && u.status[k].acts > 0); }
   // 「不會解除自己的睡眠狀態」（permanentStatus）的解除不了
-  function curable(u, ef, t) { return usLive(u, t).filter(k => (!ef.kinds || ef.kinds.includes(k)) && !u.passives.some(p => p.permanentStatus === k)); }
-  function hasGaugeAccel(state) {
-    const ga = state.field.gaugeAccel;
-    return !!ga && (ga.until == null || ga.until > state.t);
-  }
+  function curable(u, ef, t) { return liveStatus(u, t).filter(k => (!ef.kinds || ef.kinds.includes(k)) && !u.passives.some(p => p.permanentStatus === k)); }
+  const hasGaugeAccel = state => sideOn(state, 'gaugeAccel');
+  const teamSpeed = state => state.units.filter(alive).map(u => unitSpeed(state, u));
+  const barsPerSec = speeds => 0.1 + speeds.sort((a, b) => b - a).reduce((sum, s, i) => sum + [3, 2, 1][i] * s, 0) / 22500;
   function gaugeRate(state) {
-    const sp = state.units.filter(alive).map(u => unitSpeed(state, u)).sort((a, b) => b - a);
-    const w = [3, 2, 1];
-    let rate = 0.1 + sp.reduce((a, s, i) => a + w[i] * s, 0) / 22500;
+    let rate = barsPerSec(teamSpeed(state));
     if (hasGaugeAccel(state)) rate *= 1.5;
     // 「…時招式計量槽加速Ｎ」：×[1 + Σ(N × 25%) ÷ 拍組數]
     const us = state.units.filter(alive);
@@ -2425,15 +2201,11 @@
     for (const u of us) for (const p of u.passives) for (const g of p.gaugeAccel || []) if (checkCond(state, u, g.cond, {})) n += g.n;
     if (n) rate *= 1 + n * 0.25 / us.length;
     // 我方畏縮／冰凍中的拍組會讓計量槽變慢（單一拍組實測 ×0.1，多拍組時依人數分攤；推測）
-    const stuck = us.filter(u => usLive(u, state.t).some(k => k === 'flinch' || k === 'freeze')).length;
+    const stuck = us.filter(u => liveStatus(u, state.t).some(k => k === 'flinch' || k === 'freeze')).length;
     if (stuck) rate *= 1 - 0.9 * stuck / us.length;
     return rate;
   }
-  function teamSpeed(state) { return state.units.filter(alive).map(u => unitSpeed(state, u)); }
-  function secPerBar(state) {
-    if (state.cfg.secPerBar) return state.cfg.secPerBar;
-    return 1 / gaugeRate(state);
-  }
+  const secPerBar = state => state.cfg.secPerBar || 1 / gaugeRate(state);
   // 對手計量槽：跟我方同一條公式（還活著的對手速度 A≥B≥C），再乘上 datamine 的恢復速度 68.7%
   function foeSpeed(e, t) {
     let sp = Math.floor((e.spe || 0) * stageMult(e.stages.spe || 0, 0, true));
@@ -2441,9 +2213,8 @@
     return sp;
   }
   function foeGaugeRate(state) {
-    const sp = Object.values(state.enemies).filter(e => !e.ko).map(e => foeSpeed(e, state.t)).sort((a, b) => b - a);
-    if (!sp.length) return 0;
-    return state.cfg.foeGaugeRate * (0.1 + sp.reduce((a, s, i) => a + [3, 2, 1][i] * s, 0) / 22500);
+    const speeds = liveFoes(state).map(e => foeSpeed(e, state.t));
+    return speeds.length ? state.cfg.foeGaugeRate * barsPerSec(speeds) : 0;
   }
   // 時間前進。對手計量槽在對手自己出招時不累積（小剛錄影擬合）
   function advanceTime(state, sec, fillGauge, isEnemy) {
@@ -2484,10 +2255,8 @@
       const original = unit.moves.find(m => m.id === move.replaces);
       return `尚未開放（需先使出「${original.name}」）`;
     }
-    if (move.replaces && (unit.uses[move.id] || 0) >= move.uses) return '這個招式的次數已經用完';
-    if (unit.casts?.[move.id] && unit.moves.some(m => m.replaces === move.id)) {
-      return '這個招式已被替換';
-    }
+    if (move.replaces && usesLeft(unit, move) <= 0) return '這個招式的次數已經用完';
+    if (unit.casts?.[move.id] && unit.moves.some(m => m.replaces === move.id)) return '這個招式已被替換';
     return '';
   }
 
@@ -2510,12 +2279,20 @@
     }
   }
 
-  const openLabel = m => m.lockedUntilTeamSync ? `我方隊伍使出１次拍組${m.lockedUntilTeamSync === 'max' ? '極巨化' : ''}招式時` : m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
+  // 封印中的招式要等甚麼才開放（requires 和 lockedUntilOwnSync 見 moveRequirementBlock）；已經開放是 ''
+  function closedUntil(u, m) {
+    const open = u.open[m.id];
+    if (m.lockedUntilTeamSync && !open) return `我方隊伍使出１次拍組${m.lockedUntilTeamSync === 'max' ? '極巨化' : ''}招式時`;
+    if (m.lockedUntilOwnMove && !open) return m.lockedUntilOwnMove === true ? '自己使出１次招式時' : m.requiresLabel;
+    const stat = m.requiresRaisedStat || (open ? null : m.opensOnceStatRaised);
+    // 防禦狀態中的解除不看這個封印條件，和次數一樣（遊戲裡防禦中被降防禦會怎樣沒有確認，這樣才不會卡住）
+    return stat && u.stages[stat] <= 0 && u.protecting !== m.id ? `自己的${STAT_ZH[stat]}需要提升` : '';
+  }
 
-  // 「當場地為青草場地時，不會消耗招式計量槽」：freeIf 成立時這一招不耗計量槽
-  function freeByCond(state, unit, move) { return !!move.freeIf && checkCond(state, unit, move.freeIf, {}); }
   function moveGaugeCost(state, unit, move) {
-    if (unit.freeNext || unit.chargingMove === move.id || unit.protecting === move.id || freeByCond(state, unit, move)) return 0;
+    if (unit.freeNext || unit.chargingMove === move.id || unit.protecting === move.id) return 0;
+    // 「當場地為青草場地時，不會消耗招式計量槽」：freeIf 成立時這一招不耗計量槽
+    if (move.freeIf && checkCond(state, unit, move.freeIf, {})) return 0;
     // 「使出寶可夢招式時，會減少使用…」：變化招式也算，道具類招式不算（小銀（冠軍）的「城都的熱情」在遊戲裡仍是 2 格）。
     // 負數是「使出攻擊招式時，會多使用…」：變化招式不算。拍組招式、極巨化招式不用計量槽，兩種都不算
     const cuts = n => kindOf(move) === 'move' && (n > 0 || move.cat !== 'status');
@@ -2539,20 +2316,13 @@
     const out = [];
     for (const baseMove of u.moves) {
       const m = moveInForm(u, baseMove);
-      const kind = kindOf(m);
-      const usesLeft = m.uses ? m.uses - (u.uses[m.id] || 0) : Infinity;
+      const left = usesLeft(u, m);
       const requirement = moveRequirementBlock(state, u, m);
       if (m.hideWhenUnavailable && requirement) continue;
-      let why = moveReplacementBlock(u, m) || requirement || (usesLeft > 0 || u.protecting === m.id ? '' : '次數用完');
-      let ok = !why;
-      if (ok && (m.lockedUntilTeamSync || m.lockedUntilOwnMove) && !u.open[m.id]) { ok = false; why = `尚未開放（${openLabel(m)}）`; }
-      const requiredStat = m.requiresRaisedStat || (u.open[m.id] ? null : m.opensOnceStatRaised);
-      // 防禦狀態中的解除不看這個封印條件，和次數一樣（遊戲裡防禦中被降防禦會怎樣沒有確認，這樣才不會卡住）
-      if (ok && requiredStat && u.stages[requiredStat] <= 0 && u.protecting !== m.id) {
-        ok = false;
-        why = `尚未開放（自己的${STAT_ZH[requiredStat]}需要提升）`;
-      }
-      out.push({ kind: kind === 'trainer' ? 'trainer' : 'move', move: m, ok, why, usesLeft, cost: moveGaugeCost(state, u, m) });
+      const closed = closedUntil(u, m);
+      const why = moveReplacementBlock(u, m) || requirement || (left > 0 || u.protecting === m.id ? '' : '次數用完')
+        || (closed && `尚未開放（${closed}）`);
+      out.push({ kind: kindOf(m), move: m, ok: !why, why, usesLeft: left, cost: moveGaugeCost(state, u, m) });
     }
     if (u.sync) {
       const move = moveInForm(u, u.sync);
@@ -2567,18 +2337,17 @@
     return unit.passives.some(p => p.targetsAllScope && scopeMatches(p.targetsAllScope, kindOf(move)));
   }
 
+  // 這一招打不打對手全體
+  const hitsAll = (unit, move) => move.target === 'oppAll' || (move.group === 'max' && unit.passives.some(p => p.maxTargetsAll))
+      // 「招式的對象會變成全體」的被動：原本以１隻對手為對象的招式（含變化招式）改成全體，威力不分攤（spreadAll 只看招式原本的目標）
+      || (move.target === 'opp1' && targetsAllByPassive(unit, move))
+      // 6★EX 攻擊型：拍組招式攻擊對手全體，威力不會降低（拍組招式本來就沒有多目標減傷）
+      || (move.group === 'sync' && (hasExRole(unit, 'strikeP') || hasExRole(unit, 'strikeS')));
   function targetsOf(state, move, action, unit) {
     const live = ['center', 'left', 'right'].filter(p => !state.enemies[p].ko);
     if (!live.length) return [];
-    let t = move.target;
-    if (move.group === 'max' && unit && unit.passives.some(p => p.maxTargetsAll)) t = 'oppAll';
-    // 「招式的對象會變成全體」的被動：原本以１隻對手為對象的招式（含變化招式）改成全體，威力不分攤（spreadAll 只看招式原本的目標）
-    if (t === 'opp1' && unit && targetsAllByPassive(unit, move)) t = 'oppAll';
-    // 6★EX 攻擊型：拍組招式攻擊對手全體，威力不會降低（拍組招式本來就沒有多目標減傷）
-    if (move.group === 'sync' && unit && (hasExRole(unit, 'strikeP') || hasExRole(unit, 'strikeS'))) t = 'oppAll';
-    if (t === 'oppAll') return live;
-    if (t === 'opp1') return [action.target && live.includes(action.target) ? action.target : live.includes('center') ? 'center' : live[0]];
-    return [];
+    if (hitsAll(unit, move)) return live;
+    return move.target === 'opp1' ? [live.includes(action.target) ? action.target : live[0]] : [];
   }
 
   // 「瀕死時爆炸」使出的大爆炸（遊戲表 Move 153；沒有拍組直接帶這一招，所以放在引擎裡）
@@ -2635,7 +2404,7 @@
       return tg.reduce((sum, pos) => sum + calcDamage(state, u, m, pos, { nTargets: m.target === 'oppAll' ? tg.length : 1 }).avg, 0);
     };
     let pick, why = '擲骰抽到';
-    if (how === 'roll') pick = moves[Math.floor(roll(state) * moves.length)];
+    if (how === 'roll') pick = moves[randomIndex(state, moves.length)];
     else {
       const [top, most] = moves.map(m => [m, damage(m)]).reduce((a, b) => (b[1] > a[1] ? b : a));
       // 每一招都是 0（例如道館規則擋下）：分不出哪一招有利，不要多送追加效果
@@ -2648,7 +2417,9 @@
 
   // 打一隻對手：算傷害、扣 HP、記進這次行動的結果
   function strikeFoe(state, res, u, move, pos, opts) {
-    if (opts.counter || opts.extraDamage || opts.aside || move === EXPLOSION) separate(state);
+    // 被動的追加傷害、反擊、招式讓自己瀕死時的大爆炸另外記，計算頁才不會蓋掉招式本身打同一隻的結果
+    const extra = opts.counter || opts.extraDamage || opts.aside;
+    if (extra || move === EXPLOSION) separate(state);
     if (state.cfg.trialOnly) opts.sampleOnly = true;
     const d = calcDamage(state, u, move, pos, opts);
     const e = state.enemies[pos];
@@ -2664,8 +2435,7 @@
       d.lines.push(['本次傷害', parts + fmt(damage)]);
     }
     const dealt = Math.min(e.hp, damage);
-    // 被動的追加傷害、招式讓自己瀕死時的大爆炸另外記，計算頁才不會蓋掉招式本身打同一隻的結果
-    if (opts.extraDamage || opts.counter || opts.aside) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx, moveId: move.id } : {}), d, dealt, overkill: damage - dealt });
+    if (extra) (res.extra ||= []).push({ pos, mon: e.mon, name: opts.counter ? `${move.name}（反擊）` : move.name, ...(opts.counter ? { slot: u.idx, moveId: move.id } : {}), d, dealt, overkill: damage - dealt });
     else res.hits.push({ pos, mon: e.mon, d, dealt, overkill: damage - dealt });
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
@@ -2681,12 +2451,40 @@
     return res;
   }
 
+  // 行動到這裡為止：記下時間、事件和這段期間對手的出招
+  function finish(state, res) {
+    res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice();
+    return res;
+  }
+  // 不能行動：只留下原因
+  function refuse(state, res, reason) {
+    res.warn.push(reason);
+    res.t1 = state.t; res.events = [];
+    return res;
+  }
+  // 打中之後用掉這一種下次威力增強，回傳用掉的階數
+  function spendBoost(state, u, cat) {
+    const n = u.upNext[cat] || 0;
+    if (n) { note(state, `${u.name}下次${CAT_ZH[cat]}招式威力增強 ${n} 階用掉`); u.upNext[cat] = 0; }
+    return n;
+  }
+  function spendSeNext(state, u) {
+    if (u.seNext) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
+  }
+  // 要害機率 p 的這一下，「擊中要害時」的效果算不算
+  const critLands = (cfg, p) => p >= 1 || (p > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && p >= 0.5)));
+  function attackLanded(state, u, ctx) {
+    fire(state, u, 'afterAttackHit', { ...ctx, notFirst: u.firstAttackHitDone });
+    u.firstAttackHitDone = true;
+    fireAll(state, 'teamAttackHit', ctx);
+  }
+
   function performAction(state, action) {
     state.events = [];
     state.foeActs = [];
     state.anim = null;
     keepOpen(state);
-    const u = state.units[action.slot];
+    const cfg = state.cfg, u = state.units[action.slot];
     const res = { action, t0: state.t, waits: 0, hits: [], dmg: 0, warn: [], events: null, mega: !!u?.mega, tera: !!u?.tera };
     state.curRes = res;   // 對手出招時的反擊傷害記在這一筆（計算頁的對手行動，或我方等計量槽時對手先出招）
     // 計算頁的「對手行動」：對手用指定的招式打 slot，不花時間和計量槽
@@ -2694,23 +2492,20 @@
       const e = state.enemies[action.foe];
       if (e.ko) res.warn.push(`${e.mon}不在場上，不能行動`);
       else foeMove(state, action.foe, e, action);
-      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); return res;
+      return finish(state, res);
     }
-    if (action.kind === 'faint' || (u && u.ko)) {
+    if (action.kind === 'faint' || u?.ko) {
       if (action.kind === 'faint') faintAllies(state, [action.slot], res);
       else res.warn.push('瀕死的拍組無法行動或成為目標');
-      res.t1 = state.t;
-      res.events = state.events;
-      res.foeActs = [];
-      return res;
+      return finish(state, res);
     }
     if (action.kind === 'wait') {
       const end = state.t + (action.seconds || 1);
       waitFor(state, () => end - state.t);
       expireUs(state);
-      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice(); return res;
+      return finish(state, res);
     }
-    if (!u) { res.warn.push('這個位置沒有拍組'); res.t1 = state.t; res.events = []; return res; }
+    if (!u) return refuse(state, res, '這個位置沒有拍組');
     let move;
     if (action.kind === 'sync') move = u.sync;
     else if (action.kind === 'max') move = u.otherMax.find(m => m.id === action.moveId) || u.max;   // 沒指定或不是其他極巨化招式：用 max
@@ -2718,21 +2513,18 @@
     move = moveInForm(u, move);
     // overrideIf 在選招時決定：同一個動作裡途中才成立的（第一次拍組招式之前的超級進化）不換這一招，算傷害時也不再換
     if (move?.overrideIf) move = { ...move, overrideIf: null };
-    if (!move) { res.warn.push('找不到這個招式'); res.t1 = state.t; res.events = []; return res; }
-    const replacementBlock = move.target === 'ally1' && state.units[action.allyTarget]?.ko
-      ? '所選的隊友已瀕死' : moveReplacementBlock(u, move) || moveRequirementBlock(state, u, move, state.cfg.previewBuddyMoves ? res.warn : null);
-    if (replacementBlock) {
-      res.warn.push(replacementBlock);
+    if (!move) return refuse(state, res, '找不到這個招式');
+    const previewWarnings = cfg.previewBuddyMoves ? res.warn : null;
+    const blocked = move.target === 'ally1' && state.units[action.allyTarget]?.ko
+      ? '所選的隊友已瀕死' : moveReplacementBlock(u, move) || moveRequirementBlock(state, u, move, previewWarnings);
+    if (blocked) {
       res.unusable = true;
-      res.t1 = state.t; res.events = [];
-      return res;
+      return refuse(state, res, blocked);
     }
     const openAtStart = !moveRequirementBlock(state, u, move);   // 等待之後再檢查一次
-    const kind = kindOf(move);
+    const kind = kindOf(move), syncLike = kind === 'sync' || kind === 'max';
     const charging = (move.charges || move.chargeUnless) && !u.chargingMove && !(move.chargeUnless && checkCond(state, u, move.chargeUnless, {}));
-    const releasingCharge = u.chargingMove === move.id;
     res.move = move; res.kind = kind;
-    const cfg = state.cfg;
     // 超級進化：在第一次拍組招式之前自動發生，這次拍組招式就吃得到超級進化的能力值
     state.anim = { parts: {}, passives: new Set() };
     const megaNow = kind === 'sync' && u.pair.megaScale && !u.mega;
@@ -2748,10 +2540,10 @@
 
     // 我方畏縮／冰凍：等到解除才能行動
     expireUs(state);
-    const stuck = usLive(u, state.t).filter(k => k === 'flinch' || (k === 'freeze' && !move.thawsUser));
+    const stuck = liveStatus(u, state.t).filter(k => k === 'flinch' || (k === 'freeze' && !move.thawsUser));
     if (stuck.length) {
       const until = Math.max(...stuck.map(k => u.status[k].until));
-      res.warn.push(`${u.name}${stuck.map(k => STATUS_ZH[k]).join('、')}中，等 ${(until - state.t).toFixed(1)} 秒才能行動`);
+      res.warn.push(`${u.name}${zhList(STATUS_ZH, stuck)}中，等 ${(until - state.t).toFixed(1)} 秒才能行動`);
       waitFor(state, () => until - state.t);
       expireUs(state);
     }
@@ -2767,13 +2559,9 @@
       res.warn.push(`拍組倒數還剩 ${state.syncCd}，` + (cut?.n >= state.syncCd ? `但「${cut.name}」會再減少 0～${cut.n}（未模擬），不一定能使出拍組招式` : '這時還不能使出拍組招式'));
     }
     if (kind === 'max' && u.maxUsed) res.warn.push('這對拍組本場已經極巨化過了');
-    if (move.uses && (u.uses[move.id] || 0) >= move.uses && !releasingProtect) res.warn.push('這個招式的次數已經用完');
-    if ((move.lockedUntilTeamSync || move.lockedUntilOwnMove) && !u.open[move.id]) res.warn.push(`這個招式還沒開放（${openLabel(move)}）`);
-
-    const requiredStat = move.requiresRaisedStat || (u.open[move.id] ? null : move.opensOnceStatRaised);
-    if (requiredStat && u.stages[requiredStat] <= 0 && !releasingProtect) {
-      res.warn.push(`這個招式還沒開放（自己的${STAT_ZH[requiredStat]}需要提升）`);
-    }
+    if (usesLeft(u, move) <= 0 && !releasingProtect) res.warn.push('這個招式的次數已經用完');
+    const closed = closedUntil(u, move);
+    if (closed) res.warn.push(`這個招式還沒開放（${closed}）`);
     res.unusable = res.warn.length > 0;   // 到這裡的警告都是現在還不能使出；傷害照算
 
     // 計量槽：等到夠用再出招
@@ -2786,17 +2574,16 @@
     }
     // 等待（畏縮、冰凍、計量槽）的期間開放條件不再成立，例如最後一個天氣、場地或領域結束了：招式又被封印，不使出
     // （計算頁的拍組招式照算，和一開始就沒開放的一樣只加警告）
-    if (openAtStart && state.t > res.t0 && moveRequirementBlock(state, u, move, cfg.previewBuddyMoves ? res.warn : null)) {
+    if (openAtStart && state.t > res.t0 && moveRequirementBlock(state, u, move, previewWarnings)) {
       if (thawed) u.status.freeze = thawed;
       res.warn.push(`等待的期間開放條件（${move.requiresLabel}）不再成立，${move.name}又被封印，沒有使出`);
-      res.t1 = state.t; res.events = state.events; res.foeActs = state.foeActs.slice();
-      return res;
+      return finish(state, res);
     }
     if (thawed) note(state, `${u.name}的${STATUS_ZH.freeze}解除了`);
     // 出招那一刻的狀態：等待中才陷入的麻痺、混亂也算，等待中結束的不算
-    const statusNow = usLive(u, state.t);
-    if (statusNow.includes('paralysis') && kind !== 'sync' && kind !== 'max') res.warn.push(`${u.name}麻痺中：有 ${Math.round(250 * (1 - paralysisResist(u))) / 10}% 機率行動失敗（模擬當作成功）`);
-    const confused = kind === 'move' && (move.cat === 'phys' || move.cat === 'spec') && statusNow.includes('confusion') && u.status.confusion;
+    const statusNow = liveStatus(u, state.t);
+    if (statusNow.includes('paralysis') && !syncLike) res.warn.push(`${u.name}麻痺中：有 ${Math.round(250 * (1 - paralysisResist(u))) / 10}% 機率行動失敗（模擬當作成功）`);
+    const confused = kind === 'move' && move.cat !== 'status' && statusNow.includes('confusion') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
     const form = u.form;   // 等待的期間被打到，可能換了型態
     if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
@@ -2806,34 +2593,29 @@
     const spentGauge = move.variableGauge ? Math.min(move.variableGauge, Math.max(0, Math.floor(state.gauge - cost))) : 0;
     state.gauge = Math.max(0, state.gauge - cost - spentGauge);
 
-    if (charging) {
-      u.chargingMove = move.id;
-      note(state, `${u.name}進入等待攻擊狀態`);
-      // 「變成等待攻擊狀態時…」：招式自己的效果（onCharge），和「變成等待出招狀態或等待攻擊狀態時」的被動（charge）
-      const chargeCtx = { actor: u, kind, move, form, hpPct, target: action.target, hitTargets: [], hit: false };
-      if (move.onCharge) applyEffects(state, u, move.onCharge, chargeCtx);
-      fire(state, u, 'charge', chargeCtx);
-      if (confused) confused.acts--;
-      countRestrained(state, u);   // 等待攻擊的那一次也是使出寶可夢招式
-      advanceTime(state, animFor(state, u, move).sec, true);
-      res.charging = true;
-      res.foeActs = state.foeActs.slice();
-      res.t1 = state.t;
-      res.events = state.events.slice();
-      return res;
-    }
-    if (releasingCharge) u.chargingMove = null;
+    // 等待攻擊和只解除防禦的那一次沒有傷害，也不減拍組倒數、不算「招式後」。
     // 防禦狀態（碉堡、廣域防守）：再次使用同一招只解除，不耗計量槽和次數，也沒有其他效果（次數照 PasioNavi 在進入時算）
     // releaseAttacks（絕冰雪崩）：解除並攻擊，照一般招式打，只是不再扣次數、不減拍組倒數（照 PasioNavi）
-    if (releasingProtect && !move.releaseAttacks) {
-      u.protecting = null;
-      note(state, `${u.name}解除了防禦狀態`);
-      countRestrained(state, u);   // 和進入等待攻擊時一樣：算禁止替換、混亂的次數，不減拍組倒數、不算「招式後」
+    if (u.chargingMove === move.id) u.chargingMove = null;
+    if (charging || (releasingProtect && !move.releaseAttacks)) {
+      if (charging) {
+        u.chargingMove = move.id;
+        note(state, `${u.name}進入等待攻擊狀態`);
+        // 「變成等待攻擊狀態時…」：招式自己的效果（onCharge），和「變成等待出招狀態或等待攻擊狀態時」的被動（charge）
+        const chargeCtx = { actor: u, kind, move, form, hpPct, target: action.target, hitTargets: [], hit: false };
+        applyEffects(state, u, move.onCharge, chargeCtx);
+        fire(state, u, 'charge', chargeCtx);
+        if (confused) confused.acts--;
+      } else {
+        u.protecting = null;
+        note(state, `${u.name}解除了防禦狀態`);
+      }
+      countRestrained(state, u);   // 這一次也是使出寶可夢招式：算禁止替換的次數
       advanceTime(state, animFor(state, u, move).sec, true);
-      res.protectReleased = true;
+      res[charging ? 'charging' : 'protectReleased'] = true;
       res.foeActs = state.foeActs.slice();
       res.t1 = state.t;
-      res.events = state.events.slice();
+      res.events = state.events;
       return res;
     }
     if (releasingProtect) { u.protecting = null; note(state, `${u.name}解除防禦狀態並攻擊`); }
@@ -2859,47 +2641,41 @@
     move = moveAgainst(u, move, state.enemies[target]);
     const n = tg.length;
     const isAttack = move.cat === 'phys' || move.cat === 'spec';
-    // 指定沒命中（action.miss）：只有不是必中的寶可夢招式會沒命中，拍組招式和極巨化招式一定命中
-    const sureHit = sureHitNow(state, u, move);
     // 無法閃避的對手必定命中：每個對象分開看（全體招式只有其他對手沒命中），照 PasioNavi
     const noEvade = p => liveStates(state.enemies[p], state.t).includes('noEvade');
-    const mayMiss = tg.length > 0 && kind === 'move' && move.acc > 0 && !sureHit;
-    const canMiss = !!action.miss && mayMiss;
     // 命中率＝招式的命中 × 自己的命中率階段 ÷ 對象的閃避率階段（照 PasioNavi，兩邊用同一張倍率表）；無法閃避的對手不算。
     // 「異常狀態命中率提升Ｎ」（accMultiplier）只乘讓對手陷入異常狀態的變化招式，石盤格只乘它綁定的那一招。
     // 好幾個時把增加的部分相加，先乘在招式的命中上，以 100% 為上限，才算兩邊的階段：這個算法照 PasioNavi，還沒在遊戲裡確認。它另外設的最低 50%、最高 2 倍標了未檢證，沒有加。
-    const hitOdds = () => {
+    let odds = null;   // 對閃避率階段 eva 的命中率；一定命中的是 null
+    if ((isAttack || n) && kind === 'move' && move.acc && !sureHitNow(state, u, move)) {
       const rate = s => (s >= 0 ? (6 + s) / 6 : 6 / (6 - s));
       const ailing = !isAttack && [...(move.onUse || []), ...(move.onHit || [])].some(ef => ef.op === 'status' && ABNORMAL.includes(ef.kind));
-      const accUp = u.passives.reduce((sum, p) => sum + (ailing && p.accMultiplier && (!p.moveId || p.moveId === move.id) ? p.accMultiplier - 1 : 0), 1);
+      const accUp = u.passives.reduce((sum, p) => sum + (ailing && p.accMultiplier && boundTo(p, move) ? p.accMultiplier - 1 : 0), 1);
       const own = rate(u.stages.acc), ownAcc = own < 1 ? 1 - (1 - own) * (1 - 0.1 * dropResist(u, 'acc')) : own;
-      return eva => Math.min(100, Math.round(Math.min(100, move.acc * accUp) * ownAcc / rate(eva || 0)));
-    };
-    // 照機率抽（missAssume 是 'roll'，只有計算頁的擊倒成功率會設）：每個對象各抽一次。一定命中的也抽，換了配置後面抽到的數字才會一樣
-    let rolledMiss = null;
-    if (state.cfg.missAssume === 'roll') {
-      const odds = mayMiss && hitOdds();
-      rolledMiss = tg.filter(p => {
-        const accuracy = odds && !noEvade(p) ? odds(state.enemies[p].stages.eva) : 100;
-        const miss = state.damageRng() * 100 >= accuracy;
-        if (state.peers) keepPeers(state, peer => (peer.damageRng() * 100 >= accuracy) === miss);
-        return miss;
-      });
+      odds = eva => Math.min(100, Math.round(Math.min(100, move.acc * accUp) * ownAcc / rate(eva || 0)));
     }
-    const missedAt = p => rolledMiss ? rolledMiss.includes(p) : canMiss && !noEvade(p);
-    const missed = tg.length > 0 && tg.every(missedAt);   // 整招都沒命中
+    // 指定沒命中（action.miss）：只有不是必中的寶可夢招式會沒命中，拍組招式和極巨化招式一定命中
+    const canMiss = !!action.miss && n > 0 && !!odds;
+    // 照機率抽（missAssume 是 'roll'，只有計算頁的擊倒成功率會設）：每個對象各抽一次。一定命中的也抽，換了配置後面抽到的數字才會一樣
+    const rollMiss = cfg.missAssume === 'roll';
+    const aimed = tg.filter(p => {   // 有命中的對手
+      if (!rollMiss) return !canMiss || noEvade(p);
+      const accuracy = odds && !noEvade(p) ? odds(state.enemies[p].stages.eva) : 100;
+      const lands = state.damageRng() * 100 < accuracy;
+      if (state.peers) keepPeers(state, peer => (peer.damageRng() * 100 < accuracy) === lands);
+      return lands;
+    });
+    const missed = n > 0 && !aimed.length;   // 整招都沒命中
     // 「當對手未陷入…時，則會失敗」（failsUnless，變化招式）：打到的對手逐隻看，一隻都不符合就是招式失敗。
     // 失敗的招式沒有效果，也不算招式成功；計量槽、次數、拍組倒數照算。只有部分對手符合時算成功（沒有資料，是推測）
-    const aimed = tg.filter(p => !missedAt(p));
     const reached = move.failsUnless ? matchingHits(state, u, move.failsUnless, { hitTargets: aimed, move }) : aimed;
     const failed = aimed.length > 0 && !reached.length;
     if (failed) res.warn.push(`${move.name}失敗（${move.failsLabel}）`);
-    res.missed = tg.some(missedAt);   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
-    if (canMiss && !rolledMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
+    res.missed = aimed.length < n;   // 有對手真的沒被打中（變化招式沒有 hits，計算頁的標籤看這個）
+    if (canMiss && !rollMiss && tg.some(noEvade)) res.warn.push(`${tg.filter(noEvade).map(p => state.enemies[p].mon).join('、')}無法閃避：「沒命中」對它不算，照樣命中`);
     // 指定沒命中時也記下來（res.acc，全體招式各對象不同時是最低的，最高的在 res.accMax），計算頁要寫在「沒命中」旁邊
-    if ((isAttack || n) && kind === 'move' && move.acc && !sureHit) {
-      const odds = hitOdds();
-      const all = tg.length ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];
+    if (odds) {
+      const all = n ? tg.filter(p => !noEvade(p)).map(p => odds(state.enemies[p].stages.eva)) : [odds(0)];
       const acc = Math.min(...all), accMax = Math.max(...all);
       if (acc < 100) {
         Object.assign(res, { acc, accMax });
@@ -2913,10 +2689,10 @@
     // 「有Ｎ％的機率還會再發揮下列所有效果」（chanceBonus）：每次使出只判定一次，威力倍率和 onHit 一起發生或一起不發生
     let bonusHit = false;
     if (move.chanceBonus && isAttack && n && !missed) {
-      const pct = Math.round(move.chanceBonus.chance * 100);
-      bonusHit = chanceHappens(state, move.chanceBonus.chance);
-      if (cfg.chanceAssume === 'roll') note(state, `${move.name}的 ${pct}% 機率追加效果，擲骰${bonusHit ? '發生了' : '沒有發生'}`);
-      else if (!bonusHit) note(state, `${move.name}的 ${pct}% 機率追加效果，假設沒有發生`);
+      const { chance } = move.chanceBonus;
+      bonusHit = chanceHappens(state, chance);
+      const outcome = cfg.chanceAssume === 'roll' ? rolledZh(bonusHit) : bonusHit ? '' : '假設沒有發生';
+      if (outcome) note(state, `${move.name}的 ${pct(chance)} 機率追加效果，${outcome}`);
     }
     // 次數由整招決定，傷害則在 strikeFoe 內對各目標的每一擊分別抽取。
     let strikeCount;
@@ -2925,61 +2701,51 @@
       if (low !== high) separate(state);
       strikeCount = low === high ? low : low + drawDamageIndex(state, high - low + 1);
     }
-    const hitTargets = [];
     if (state.peers) for (const peer of state.peers) peer.crit = false;
     let critHappened = false, anyHit = false, kos = 0, landedHits = 0;
     if (isAttack && n) {
-      const spreadAll = move.target === 'oppAll' || (kind === 'max' && u.passives.some(p => p.maxTargetsAll));
+      const nTargets = move.target === 'oppAll' || (kind === 'max' && u.passives.some(p => p.maxTargetsAll)) ? n : 1;
+      const maxNoSpread = kind === 'max' && u.passives.some(p => p.maxHitsAllNoSpread);
       for (const pos of tg) {
-        if (missedAt(pos)) { res.hits.push({ pos, mon: state.enemies[pos].mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
-        const nT = spreadAll ? n : 1;
-        const maxNoSpread = kind === 'max' && u.passives.some(p => p.maxHitsAllNoSpread);
-        const d = strikeFoe(state, res, u, move, pos, { nTargets: nT, maxNoSpread, spentGauge, gaugeBars, chanceBonus: bonusHit, strikeCount });
         const e = state.enemies[pos];
+        if (!aimed.includes(pos)) { res.hits.push({ pos, mon: e.mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
+        const d = strikeFoe(state, res, u, move, pos, { nTargets, maxNoSpread, spentGauge, gaugeBars, chanceBonus: bonusHit, strikeCount });
         if (!d.zero) anyHit = true;
         if (!d.zero || cfg.zeroDamageHit) landedHits += d.hits;
         if (e.ko) kos++;
-        hitTargets.push(pos);
         const rates = d.strikeCrit || [d.pCrit];   // 有一下是要害就算擊中要害
-        const crit = rates.some(p => p >= 1 || (p > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && p >= 0.5))));
-        if (crit) critHappened = true;
-        if (rates.some(p => p > 0 && p < 1)) res.warn.push(`對${e.mon}的要害機率 ${rates.map(p => `${Math.round(p * 100)}%`).join('、')}（傷害用${cfg.critAssume === 'expected' ? '期望值' : cfg.critAssume === 'hit' ? '擊中' : '未擊中'}）`);
+        if (rates.some(p => critLands(cfg, p))) critHappened = true;
+        if (rates.some(p => p > 0 && p < 1)) res.warn.push(`對${e.mon}的要害機率 ${rates.map(pct).join('、')}（傷害用${cfg.critAssume === 'expected' ? '期望值' : cfg.critAssume === 'hit' ? '擊中' : '未擊中'}）`);
       }
     }
     // 「攻擊成功」：有打到目標；依設定決定被規則變成 0 傷害算不算
-    const landed = cfg.zeroDamageHit ? hitTargets.length > 0 : anyHit;
+    const landed = cfg.zeroDamageHit ? isAttack && aimed.length > 0 : anyHit;
     if (state.peers && landed && move.onCrit) keepPeers(state, peer => peer.crit === critHappened);
     res.time = state.t;
     // 消耗下次類狀態
-    let spentBoost = 0;
-    if (isAttack && landed && kind === 'move') {
-      spentBoost = u.upNext[move.cat] || 0;
-      if (move.cat === 'phys' && u.upNext.phys) { note(state, `${u.name}下次物理招式威力增強 ${u.upNext.phys} 階用掉`); u.upNext.phys = 0; }
-      if (move.cat === 'spec' && u.upNext.spec) { note(state, `${u.name}下次特殊招式威力增強 ${u.upNext.spec} 階用掉`); u.upNext.spec = 0; }
-    }
-    if (isAttack && landed && kind === 'sync' && u.upNext.sync) { note(state, `${u.name}下次拍組招式威力增強 ${u.upNext.sync} 階用掉`); u.upNext.sync = 0; }
-    if (isAttack && landed && u.critNext) { u.critNext = false; }
+    const spentBoost = landed && kind === 'move' ? spendBoost(state, u, move.cat) : 0;
+    if (landed && kind === 'sync') spendBoost(state, u, 'sync');
+    if (landed) u.critNext = false;
     if (kind === 'move' && n && u.sureNext) { u.sureNext = false; note(state, `${u.name}下次必中用掉`); }   // 只有以對手為對象的寶可夢招式用掉，照 PasioNavi
-    if (isAttack && landed && u.seNext && tg.some(p => state.enemies[p].weak === (move.type))) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
+    if (landed && tg.some(p => state.enemies[p].weak === move.type)) spendSeNext(state, u);
 
     // 招式效果。missed：沒命中或失敗（onMiss 和 res.missed 只看沒命中）
-    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, strikeCount, target, moveTargets: tg, hitTargets: isAttack ? (landed ? hitTargets : []) : reached, hit: isAttack ? landed : !missed && !failed, missed: missed || failed, superEffective: isAttack && landed && hitTargets.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst: !!u.firstHitDone[move.id], notFirstMoveUse: !!u.firstHitDone[move.id] };
+    const notFirst = !!u.firstHitDone[move.id];
+    const ctx = { res, actor: u, kind, move, form, hpPct, spentGauge, spentBoost, strikeCount, target, moveTargets: tg, hitTargets: isAttack && !landed ? [] : reached, hit: isAttack ? landed : !missed && !failed, missed: missed || failed, superEffective: landed && aimed.some(p => state.enemies[p].weak === move.type), crit: critHappened && landed, allyTarget: action.allyTarget, notFirst, notFirstMoveUse: notFirst };
     const restores = move.restoreUseIf && ctx.hit && checkCond(state, u, move.restoreUseIf, ctx);   // 看招式效果發揮之前的樣子（木子果會被這一招用掉）
-    if (move.onUse && !failed) applyEffects(state, u, move.onUse, ctx);
+    if (!failed) applyEffects(state, u, move.onUse, ctx);
     // 攻擊招式要打中；變化招式只要沒失敗、沒被標記沒命中就算（和 ctx.hit 相同）
-    if (move.onHit && ctx.hit) applyEffects(state, u, move.onHit, ctx);
-    if (move.onMiss && missed) applyEffects(state, u, move.onMiss, ctx);
+    if (ctx.hit) applyEffects(state, u, move.onHit, ctx);
+    if (missed) applyEffects(state, u, move.onMiss, ctx);
     if (bonusHit && ctx.hit) applyEffects(state, u, move.chanceBonus.onHit, ctx);
     if (confused) confused.acts--;   // 這一次行動還在混亂中，打完才扣
-    if (move.onFirstHit && landed && !u.firstHitDone[move.id]) {
+    if (move.onFirstHit && landed && !notFirst) {
       const limit = move.onFirstHit.find(ef => ef.syncCdUpTo)?.syncCdUpTo;
       if (limit) res.syncCutMax = limit;
-      const n = action.syncCut;
-      const chosen = limit && Number.isInteger(n) && n >= 0 && n <= limit;
-      const effects = chosen ? move.onFirstHit.map(ef => ef.syncCdUpTo ? { op: 'syncCd', n: -n } : ef) : move.onFirstHit;
-      applyEffects(state, u, effects, ctx);
+      const cut = action.syncCut, chosen = Number.isInteger(cut) && cut >= 0 && cut <= limit;
+      applyEffects(state, u, move.onFirstHit.map(ef => chosen && ef.syncCdUpTo ? { op: 'syncCd', n: -cut } : ef), ctx);
     }
-    if (move.onCrit && critHappened && landed) applyEffects(state, u, move.onCrit, ctx);
+    if (ctx.crit) applyEffects(state, u, move.onCrit, ctx);
     if (ctx.hit) u.firstHitDone[move.id] = true;
     // 上一次寶可夢招式的結果（跺腳的「上次使出的招式失敗時」、千重濤的「連續成功時」）；拍組招式、訓練家招式、道具不算也不中斷
     if (kind === 'move') {
@@ -2990,12 +2756,12 @@
       spendUse(state, u, move, ctx);
       if (restores) applyEffects(state, u, [{ op: 'restoreUse', moveId: move.id }], ctx);
     }
-    u.casts = u.casts || {}; u.casts[move.id] = (u.casts[move.id] || 0) + 1;
+    u.casts ||= {}; u.casts[move.id] = (u.casts[move.id] || 0) + 1;
     if (move.resetsCast != null) {   // 「在使出招式後，威力會恢復原狀」：記下那一招現在的次數，cast 條件從這裡重新算
-      u.castsAtReset = u.castsAtReset || {}; u.castsAtReset[move.resetsCast] = u.casts[move.resetsCast] || 0;
+      u.castsAtReset ||= {}; u.castsAtReset[move.resetsCast] = u.casts[move.resetsCast] || 0;
     }
     if (move.lockedUntilTeamSync || move.lockedUntilOwnSync || move.lockedUntilOwnMove) u.open[move.id] = false;
-    if (kind === 'move' || kind === 'trainer') {
+    if (!syncLike) {
       u.hasUsedMove = true;
       u.movesUsed = (u.movesUsed || 0) + 1;
       state.movesUsed = (state.movesUsed || 0) + 1;
@@ -3004,9 +2770,7 @@
 
     // 拍組倒數
     const countsCd = kind === 'move' || (kind === 'trainer' && cfg.trainerMoveCountsCd) || (kind === 'max' && cfg.maxMoveCountsCd);
-    if (countsCd && kind !== 'sync' && !releasingProtect) {
-      cutSyncCd(state, 1);
-    }
+    if (countsCd && !releasingProtect) cutSyncCd(state, 1);
 
     // 被動觸發
     if (kind === 'sync') {
@@ -3021,7 +2785,7 @@
       // 依據：影片實測（莎莉娜（2026）第一次拍組招式打完，檢查儀容！、威風凜凜的忍者、上場時物理／特殊增強５ 都再跳出來，
       // 卡洛斯鬥陣重新出現，下次物理招式威力增強多 5 階，第二次拍組招式也提早 3 次行動就能用）。
       if (megaNow) fire(state, u, 'battleStart', { ...ctx, reentry: true });
-      for (const o of state.units) if (o && o !== u) fire(state, o, 'allyAfterSync', ctx);
+      for (const o of state.units) if (o !== u) fire(state, o, 'allyAfterSync', ctx);
       u.firstSyncDone = true;
       for (const m of u.moves) if (m.lockedUntilOwnSync) u.open[m.id] = true;
       if (first && u.passives.some(p => p.restoreFirstBuddy)) {
@@ -3029,7 +2793,7 @@
       }
       // 6★EX
       if (first && u.slot.ex6) ex6Effect(state, u, u.role);
-      if (first && u.slot.exRole && u.exRole) ex6Effect(state, u, u.exRole);
+      if (first && u.slot.exRole) ex6Effect(state, u, u.exRole);
       // 開放「隊伍使出拍組招式時」開放的招式
       for (const o of state.units) if (o) for (const m of o.moves) if (m.lockedUntilTeamSync === true) o.open[m.id] = true;
       fireAll(state, 'teamSync', ctx);
@@ -3040,13 +2804,10 @@
       fireAll(state, 'teamMax', ctx);
     } else if (kind === 'trainer') {
       fire(state, u, 'afterTrainer', ctx);
-      for (const o of state.units) if (o && o !== u) fire(state, o, 'allyTrainer', ctx);
-    } else if (kind === 'move') {
-      if (landed && isAttack) {
-        fire(state, u, 'afterAttackHit', { ...ctx, notFirst: u.firstAttackHitDone });
-        u.firstAttackHitDone = true;
-        fireAll(state, 'teamAttackHit', ctx);
-      } else if (isAttack) {
+      for (const o of state.units) if (o !== u) fire(state, o, 'allyTrainer', ctx);
+    } else {
+      if (landed) attackLanded(state, u, ctx);
+      else if (isAttack) {
         if (n) fire(state, u, 'afterMoveAtFoe', ctx);   // 有打中時和 afterAttackHit 一起，變化招式和 afterMove 一起（fire）
         if (missed) fire(state, u, 'ownMiss', ctx);
       }
@@ -3063,41 +2824,34 @@
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）。
     // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3、拍組極巨化招式是 u8=4，對照 51704011 和 51704021）
-    if (kos && kind !== 'sync' && kind !== 'max') fire(state, u, 'afterKO', ctx);
+    if (kos && !syncLike) fire(state, u, 'afterKO', ctx);
     foesFainted(state);
     if (kind === 'move') countRestrained(state, u);
-    if (kind === 'sync' || kind === 'max') for (const k of curable(u, { kinds: SYNC_CURES }, state.t)) { delete u.status[k]; note(state, `${u.name}的${STATUS_ZH[k]}解除了`); }
+    if (syncLike) for (const k of curable(u, { kinds: SYNC_CURES }, state.t)) { delete u.status[k]; note(state, `${u.name}的${STATUS_ZH[k]}解除了`); }
 
     // 對手行動：我方每 enemyEvery 次行動（拍組招式、極巨化不計），對手依 中央→右→中央→左 行動一次
-    if (kind !== 'sync' && kind !== 'max') {
+    if (!syncLike) {
       state.playerActs++;
-      if (cfg.enemyMode === 'actions' && state.playerActs % cfg.enemyEvery === 0) { state.lastFoeAnim = null; if (enemyTurn(state)) advanceTime(state, state.lastFoeAnim != null ? state.lastFoeAnim : cfg.enemyAnim, true, true); }
+      if (cfg.enemyMode === 'actions' && state.playerActs % cfg.enemyEvery === 0) enemyTurn(state);
     }
 
     // 對手的拍組招式：倒數到 0 之後，我方再行動一次就輪到中央額外使出
-    if (state.foeSyncPending && kind !== 'sync') {
-      state.foeSyncPending--;
+    if (state.foeSyncPending && kind !== 'sync' && --state.foeSyncPending === 0) {
       const c = state.enemies.center;
-      if (state.foeSyncPending <= 0) {
-        if (c && !c.ko && c.sync && cfg.foeActs) { state.lastFoeAnim = null; foeMove(state, 'center', c, { sync: true }); advanceTime(state, state.lastFoeAnim != null ? state.lastFoeAnim : cfg.foeSyncAnim, true, true); }
-        else { state.foeSyncPending = 0; state.foeSyncCd = cfg.foeSyncCd; }
-      }
+      if (!c.ko && c.sync && cfg.foeActs) { foeMove(state, 'center', c, { sync: true }); advanceTime(state, cfg.foeSyncAnim, true, true); }
+      else state.foeSyncCd = cfg.foeSyncCd;
     }
 
     // 時間
-    const baseA = animFor(state, u, move);
-    const parts = state.anim ? state.anim.parts : {};
+    const { sec, src, whole = false } = animFor(state, u, move), { parts } = state.anim;
     state.anim = null;
-    const anim = baseA.sec + (baseA.whole ? 0 : animTotal(state, parts));
-    res.animParts = { base: baseA.sec, baseSrc: baseA.src, whole: !!baseA.whole, parts, total: anim };
+    const total = sec + (whole ? 0 : animTotal(state, parts));
+    res.animParts = { base: sec, baseSrc: src, whole, parts, total };
     const flinchedAtHit = new Set(Object.keys(state.enemies).filter(p => liveStatus(state.enemies[p], state.t).includes('flinch')));
-    advanceTime(state, anim, cfg.gaugeDuringAnim && kind !== 'sync' && kind !== 'max');
+    advanceTime(state, total, cfg.gaugeDuringAnim && !syncLike);
     // 依對手計量槽：這一招做完後，輪到的對手計量槽夠了就出招（一個空檔最多一次）
     if (cfg.enemyMode === 'gauge') foeGaugeTurn(state, flinchedAtHit);
-    res.t1 = state.t;
-    res.events = state.events;
-    res.foeActs = state.foeActs.slice();
-    return res;
+    return finish(state, res);
   }
 
   const ABNORMAL = ['paralysis', 'poison', 'toxic', 'burn', 'sleep', 'freeze'];
@@ -3112,27 +2866,22 @@
   /** u 不會陷入異常／妨害狀態 k。中毒無效也擋劇毒 */
   const usImmune = (state, u, k) => guarded(state, u, 'immune', 'teamImmune', ...(k === 'toxic' ? ['toxic', 'poison'] : [k]));
   const reversesDrop = u => u.passives.some(p => p.reverseStatDrop);
-  /** 對手場地的能力無法提升狀態：對手的能力都不會提高（照 PasioNavi：能力提高前看對象的場地） */
-  const foeRaiseBlocked = state => state.field.oppNoRaise?.until > state.t;
   /**
    * u 的能力 stat 不會降低。自己有「能力下降反轉」的先反轉，不會被擋（順序沒有資料，是推測）。
    * 「能力下降防禦狀態」只擋對手造成的降低（byFoe；照本傳的白霧，是推測）
    */
   const statGuarded = (state, u, stat, byFoe) => !reversesDrop(u)
-    && ((byFoe && state.field.statGuard?.until > state.t) || guarded(state, u, 'statImmune', 'teamStatImmune', stat));
+    && ((byFoe && sideOn(state, 'statGuard')) || guarded(state, u, 'statImmune', 'teamStatImmune', stat));
   /** 反彈：對手 e 的能力 stat 變化 n 階（防禦下降無效的照樣擋下）；回傳說明文字 */
   function reflectDrop(e, stat, n) {
     if (stat === 'def' && e.defDropImmune) return `${e.mon}防禦不會降低`;
-    e.stages[stat] = clamp((e.stages[stat] || 0) + n, -6, 6);
+    shift(e.stages, stat, n, 6);
     return `${e.mon}${STAT_ZH[stat]}${n}`;
   }
   /** 反彈：對手 e 陷入異常狀態 k（看對手的免疫、無效化和已經有的異常狀態）；回傳說明文字 */
   function reflectStatus(state, e, k) {
     const block = statusBlock(state, e, k);
-    if (block === 'immune') return `${e.mon}不會陷入${STATUS_ZH[k]}`;
-    if (block === 'null') return `${e.mon}處於無效化狀態，不會陷入${STATUS_ZH[k]}`;
-    if (block === 'terrain') return `${e.mon}受到電氣場地的保護，不會陷入睡眠`;
-    if (block === 'has') return `${e.mon}已經有異常狀態，不會陷入${STATUS_ZH[k]}`;
+    if (block) return blockedZh(e, k, block);
     e.status[k] = foeStatusDuration(state, k);
     return `${e.mon}${STATUS_ZH[k]}`;
   }
@@ -3141,10 +2890,9 @@
    * foe：造成這個效果的對手（對手的招式和被動才有），反彈效果反彈給他
    */
   function hitUs(state, u, fx, dropped, odds, foe) {
-    const cfg = state.cfg;
     if (fx.chance != null && fx.chance < 1) {
-      const happened = chanceHappens(state, fx.chance), text = `${fx.stat ? STAT_ZH[fx.stat] + (fx.n > 0 ? '+' : '') + fx.n : STATUS_ZH[fx.status]}機率 ${Math.round(fx.chance * 100)}%，`;
-      if (cfg.chanceAssume === 'roll') odds.add(`${u.name}${text}擲骰${happened ? '發生了' : '沒有發生'}`);
+      const happened = chanceHappens(state, fx.chance), text = `${fx.stat ? STAT_ZH[fx.stat] + signed(fx.n) : STATUS_ZH[fx.status]}機率 ${pct(fx.chance)}，`;
+      if (state.cfg.chanceAssume === 'roll') odds.add(u.name + text + rolledZh(happened));
       else if (!happened) odds.add(`${text}假設沒有發生`);
       if (!happened) return null;
     }
@@ -3155,35 +2903,29 @@
       if (fx.n < 0 && statGuarded(state, u, fx.stat, true)) return `${u.name}的${STAT_ZH[fx.stat]}不會降低`;
       const before = u.stages[fx.stat];
       const n = fx.n < 0 && reversesDrop(u) ? -fx.n : fx.n;
-      u.stages[fx.stat] = clamp(before + n, -6, 6);
+      shift(u.stages, fx.stat, n, 6);
       if (fx.n < 0 && (reversesDrop(u) || u.stages[fx.stat] < before)) dropped.push(u);
-      return u.stages[fx.stat] === before ? null : `${u.name}${STAT_ZH[fx.stat]}${n > 0 ? '+' : ''}${n}`;
+      return u.stages[fx.stat] === before ? null : `${u.name}${STAT_ZH[fx.stat]}${signed(n)}`;
     }
-    if (fx.status) {
-      const k = fx.status;
-      const fam = ABNORMAL.includes(k) ? 'abnormal' : 'interference';
-      if (usImmune(state, u, k)) return `${u.name}不會陷入${STATUS_ZH[k]}`;
-      if (usLive(u, state.t).includes(k)) return null;
-      if (fam === 'abnormal' && usLive(u, state.t).some(x => ABNORMAL.includes(x))) return null;   // 已經有異常狀態就不會再中別的
-      // 異常狀態妨害賦予無效狀態：畏縮、混亂、束縛和自己造成的都擋，比場地的異常狀態防禦、反彈先處理（照 PasioNavi）
-      if (u.nullUntil > state.t) return `${u.name}處於無效化狀態，不會陷入${STATUS_ZH[k]}`;
-      // 我方場地的異常狀態防禦狀態：只擋對手給的異常狀態，畏縮、混亂、束縛不擋（照 PasioNavi）。
-      // 自己造成的不擋、比異常狀態反彈先處理（中不了的不反彈），沒有資料，是推測
-      if (foe && fam === 'abnormal' && state.field.statusGuard?.until > state.t) return `異常狀態防禦狀態：${u.name}不會陷入${STATUS_ZH[k]}`;
-      // 我方場地的異常狀態反彈狀態：這一組中得了的異常狀態（不免疫、還沒有異常狀態）不會陷入，改由出招的對手陷入；
-      // 中不了的不反彈（使用者決定）。畏縮、混亂、束縛不算
-      if (foe && fam === 'abnormal' && state.field.statusReflect?.until > state.t) return `異常狀態反彈狀態：${reflectStatus(state, foe, k)}`;
-      // 「當自己陷入…狀態時，會讓賦予自己異常狀態的對手陷入相同的異常狀態」：只算對手給的；陷入後馬上解除的也算陷入過（推測）。
-      // 先讓對手陷入，說明接在自己的後面
-      let synced = '';
-      if (foe && u.passives.some(p => p.syncStatus?.includes(k) && checkCond(state, u, p.syncStatusIf, {}))) synced = `，${u.name}的同步：${reflectStatus(state, foe, k)}`;
-      if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了${synced}`; }
-      u.status[k] = k === 'flinch' || k === 'freeze' ? { until: state.t + cfg.flinchSec, acts: Infinity }
-        : k === 'confusion' ? { until: Infinity, acts: cfg.confusionActs }
-          : { until: Infinity, acts: Infinity };
-      return `${u.name}${STATUS_ZH[k]}${synced}`;
-    }
-    return null;
+    const k = fx.status;
+    const fam = ABNORMAL.includes(k) ? 'abnormal' : 'interference';
+    if (usImmune(state, u, k)) return `${u.name}不會陷入${STATUS_ZH[k]}`;
+    if (statusTaken(u, state.t, k)) return null;   // 已經有異常狀態就不會再中別的
+    // 異常狀態妨害賦予無效狀態：畏縮、混亂、束縛和自己造成的都擋，比場地的異常狀態防禦、反彈先處理（照 PasioNavi）
+    if (u.nullUntil > state.t) return `${u.name}處於無效化狀態，不會陷入${STATUS_ZH[k]}`;
+    // 我方場地的異常狀態防禦狀態：只擋對手給的異常狀態，畏縮、混亂、束縛不擋（照 PasioNavi）。
+    // 自己造成的不擋、比異常狀態反彈先處理（中不了的不反彈），沒有資料，是推測
+    if (foe && fam === 'abnormal' && sideOn(state, 'statusGuard')) return `異常狀態防禦狀態：${u.name}不會陷入${STATUS_ZH[k]}`;
+    // 我方場地的異常狀態反彈狀態：這一組中得了的異常狀態（不免疫、還沒有異常狀態）不會陷入，改由出招的對手陷入；
+    // 中不了的不反彈（使用者決定）。畏縮、混亂、束縛不算
+    if (foe && fam === 'abnormal' && sideOn(state, 'statusReflect')) return `異常狀態反彈狀態：${reflectStatus(state, foe, k)}`;
+    // 「當自己陷入…狀態時，會讓賦予自己異常狀態的對手陷入相同的異常狀態」：只算對手給的；陷入後馬上解除的也算陷入過（推測）。
+    // 先讓對手陷入，說明接在自己的後面
+    let synced = '';
+    if (foe && u.passives.some(p => p.syncStatus?.includes(k) && checkCond(state, u, p.syncStatusIf, {}))) synced = `，${u.name}的同步：${reflectStatus(state, foe, k)}`;
+    if (u.cureFirst.has(fam) && !u.cureUsed[fam]) { u.cureUsed[fam] = true; return `${u.name}陷入${STATUS_ZH[k]}，但馬上解除了${synced}`; }
+    u.status[k] = ownStatusDuration(state, k);
+    return `${u.name}${STATUS_ZH[k]}${synced}`;
   }
   function expireUs(state) {
     for (const u of state.units) if (u) for (const k of Object.keys(u.status)) {
@@ -3192,83 +2934,67 @@
     }
   }
 
-  /** targets 被位置 pos 的對手用招式 m 打到（sync＝對手的拍組招式）：記次數，發動「受到攻擊時」的效果 */
-  function takeHits(state, targets, pos, m, sync) {
-    const foeMoveCat = m.cat === '物理' ? 'phys' : 'spec';
-    for (const u of targets) {
-      if (!sync) u.foeHits = (u.foeHits || 0) + 1;
-      fire(state, u, sync ? 'hitBySync' : 'hitByMove', { actor: u, hitTargets: [pos], foeMoveType: m.typeKey, foeMoveCat });
-      fireAll(state, 'teamHit', { actor: u, hitTargets: [pos] });
-    }
-  }
-
   const POS_IDX = { left: 0, center: 1, right: 2 };
+  // 對手攻擊招式的分類；變化招式、訓練家招式不在裡面
+  const FOE_CAT = { 物理: 'phys', 特殊: 'spec' };
   // 我方這一招這時會不會必中：自己有必中的被動、在下次必中狀態（sureNext），或這時的天氣讓它必中（sureHitIf）。計算頁看它決定給不給勾「沒命中」
   const sureHitNow = (state, u, move) => u.sureNext || u.passives.some(p => p.sureHit) || !!(move.sureHitIf && checkCond(state, u, move.sureHitIf, {}));
   // 對手這一招會不會沒命中：只有攻擊招式會；沒有命中率的、這時的天氣讓它必中的和拍組招式一定命中
-  const foeCanMiss = (state, m, sync) => !sync && (m.cat === '物理' || m.cat === '特殊') && m.acc !== null && !(m.sureHitIf && checkCond(state, null, m.sureHitIf, {}));
+  const foeCanMiss = (state, m, sync) => !sync && !!FOE_CAT[m.cat] && m.acc !== null && !(m.sureHitIf && checkCond(state, null, m.sureHitIf, {}));
   /**
    * 對手出招：照資料裡的招式順序輪流；中央的拍組招式倒數到 0 時改用拍組招式。
    * opts.move：指定用這一招（sync＝它是拍組招式），不動順序、次數和倒數；slot＝單體時打哪一格，all＝有沒有打全體（沒寫就照招式），
    * miss＝沒命中（只對 foeCanMiss 的招式有效）
    */
-  function foeMove(state, pos, e, opts) {
-    opts = opts || {};
-    const cfg = state.cfg;
+  function foeMove(state, pos, e, opts = {}) {
+    const { cfg, setup: { gym, leader } } = state;
     if (!cfg.foeActs && !opts.move) return;
     const us = state.units.filter(alive);
     if (!us.length) return;
-    let m = opts.move || null, isSync = !!opts.sync;
+    const isSync = !!opts.sync;
+    let m = opts.move;
     if (!m && isSync) { m = e.sync; state.foeSyncCd = cfg.foeSyncCd; state.foeSyncPending = 0; }
     else if (!m) {
-      for (let i = 0; i < e.moves.length; i++) {
-        const idx = (e.moveIdx + i) % e.moves.length, c = e.moves[idx];
-        if (c.uses && (e.moveUses[idx] || 0) >= c.uses) continue;
-        m = c; e.moveIdx = idx + 1; e.moveUses[idx] = (e.moveUses[idx] || 0) + 1; break;
-      }
+      const idx = foeMoveIndex(e);
+      if (idx >= 0) { m = e.moves[idx]; e.moveIdx = idx + 1; e.moveUses[idx] = (e.moveUses[idx] || 0) + 1; }
       // 對手每次行動（含左右）拍組倒數 −1；到 0 後，中央在我方再行動一次之後額外使出拍組招式（不佔行動順序；錄影實測）
       state.foeSyncCd = Math.max(0, state.foeSyncCd - 1);
       if (state.foeSyncCd === 0 && !state.foeSyncPending) state.foeSyncPending = 2;
     }
     if (!m) return;
-    const isAttack = m.cat === '物理' || m.cat === '特殊';
-    let targets = [];
+    const foeMoveCat = FOE_CAT[m.cat];
     const one = state.units[opts.slot ?? POS_IDX[pos]];
     const aimedAll = opts.all ?? (isSync || m.target === '全體');
-    if (aimedAll) targets = us;
-    else if (m.target === '單體') targets = [alive(one) ? one : us[0]];
-    const aimed = targets;
+    const aimed = aimedAll ? us : m.target === '單體' ? [alive(one) ? one : us[0]] : [];
     // 防禦狀態：對手的物理／特殊寶可夢招式打到防禦中的拍組就無效（拍組招式、變化招式擋不下）。
     // 廣域防守（protect: 'spread'）只擋以我方全體為對象的招式，擋下時我方全體都不受這一招影響（照 PasioNavi）
     const guardOf = u => u.protecting && u.moves.find(x => x.id === u.protecting);
-    const guards = !isSync && isAttack ? targets.filter(u => guardOf(u) && (guardOf(u).protect !== 'spread' || aimedAll)) : [];
-    const blocked = guards.some(u => guardOf(u).protect === 'spread') ? targets : guards;
-    targets = targets.filter(u => !blocked.includes(u));
+    const guards = !isSync && foeMoveCat ? aimed.filter(u => guardOf(u) && (guardOf(u).protect !== 'spread' || aimedAll)) : [];
+    const blocked = guards.some(u => guardOf(u).protect === 'spread') ? aimed : guards;
+    const targets = aimed.filter(u => !blocked.includes(u));
     const nullified = blocked.length > 0 && !targets.length;   // 整招都被擋下：連對手自己的效果也沒有
     const missed = !nullified && !!opts.miss && foeCanMiss(state, m, isSync);   // 沒命中：沒有追加效果，也不算受到攻擊
     const out = missed ? ['沒命中'] : [], dropped = [], odds = new Set();   // odds：有機率的追加效果有沒有發生
-    if (blocked.length) out.push(`${guards.map(u => u.name).join('、')}的防禦狀態擋下了${nullified ? '這一招' : `對${blocked.map(u => u.name).join('、')}的攻擊`}`);
-    const gym = state.setup.gym;
-    for (const fx of (!missed && !nullified && gym.enemyMoveFx && gym.enemyMoveFx[m.zh]) || []) {
+    if (blocked.length) out.push(`${namesOf(guards)}的防禦狀態擋下了${nullified ? '這一招' : `對${namesOf(blocked)}的攻擊`}`);
+    const land = (u, fx, by = '') => { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(by + r); };
+    for (const fx of (!missed && !nullified && gym.enemyMoveFx?.[m.zh]) || []) {
       if (fx.who === 'foeTeam') {
-        if (foeRaiseBlocked(state)) { out.push(`對手場地處於能力無法提升狀態，${STAT_ZH[fx.stat]}沒有提高`); continue; }
-        for (const o of Object.values(state.enemies)) if (!o.ko) o.stages[fx.stat] = clamp((o.stages[fx.stat] || 0) + fx.n, -6, 6);
+        if (sideOn(state, 'oppNoRaise')) { out.push(`對手場地處於能力無法提升狀態，${STAT_ZH[fx.stat]}沒有提高`); continue; }
+        for (const o of liveFoes(state)) shift(o.stages, fx.stat, fx.n, 6);
         out.push(`對手全體${STAT_ZH[fx.stat]}+${fx.n}`);
       } else if (fx.who === 'field') {
-        const message = setWeatherOrTerrain(state, 'terrain', { type: fx.terrain, ex: false, until: state.t + cfg.fieldSec + fieldExt(state, 'terrain', fx.terrain), byEnemy: true });
-        out.push(message || FIELD_ZH[fx.terrain]);
-      } else for (const u of targets) { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(r); }
+        out.push(setField(state, 'terrain', fx.terrain, false, 0, { byEnemy: true }));
+      } else for (const u of targets) land(u, fx);
     }
-    const round = state.setup.round;
-    for (const p of (!missed && state.mech.onUs || [])) {
-      if (round < p.from || (p.unit === 'center' && pos !== 'center')) continue;
-      if (p.on === 'attack' && !(isAttack && !isSync)) continue;
+    for (const p of (!missed && state.mech.onUs) || []) {
+      if (state.setup.round < p.from || (p.unit === 'center' && pos !== 'center')) continue;
+      if (p.on === 'attack' && (isSync || !foeMoveCat)) continue;
       if (p.on === 'sync' && !isSync) continue;
-      for (const u of targets) for (const fx of p.fx) { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(`［${p.name}］${r}`); }
+      for (const u of targets) for (const fx of p.fx) land(u, fx, `［${p.name}］`);
     }
-    const tgtTxt = aimed.length === us.length && aimed.length > 1 ? '我方全體' : aimed.map(u => u.name).join('、');
+    const tgtTxt = aimed.length === us.length && aimed.length > 1 ? '我方全體' : namesOf(aimed);
     // 錄影實測：對手道具類招式約 4.1 秒；對手拍組招式只有「要認真了！」橫幅算時間，約 1.5 秒
-    state.lastFoeAnim = isSync ? state.cfg.foeSyncAnim : foeAnim(state, m.zh);
+    state.lastFoeAnim = isSync ? cfg.foeSyncAnim : gym.enemyAnimByLeader?.[leader]?.[m.zh] ?? gym.enemyAnim?.[m.zh] ?? cfg.enemyAnim;
     state.foeActs.push({ pos, mon: e.mon, move: m.zh, sync: isSync, target: tgtTxt, fx: out, sec: state.lastFoeAnim });
     note(state, `${e.mon}使出${isSync ? '拍組招式' : ''}「${m.zh}」${tgtTxt ? '→' + tgtTxt : ''}${out.length ? '：' + out.join('、') : ''}`);
     for (const text of odds) note(state, text);
@@ -3282,13 +3008,19 @@
       const guard = guardOf(u);
       u.protecting = null;
       note(state, `${u.name}的防禦狀態解除了`);
-      const ctx = { actor: u, hitTargets: [pos], foeMoveType: m.typeKey, foeMoveCat: m.cat === '物理' ? 'phys' : 'spec' };
+      const ctx = { actor: u, hitTargets: [pos], foeMoveType: m.typeKey, foeMoveCat };
       if (guard.counter) counterAttack(state, u, guard, pos);
-      if (guard.onGuard) applyEffects(state, u, guard.onGuard, { ...ctx, source: guard.name });
+      applyEffects(state, u, guard.onGuard, { ...ctx, source: guard.name });
       fire(state, u, 'protectGuard', ctx);
     }
-    if (missed) for (const u of targets) fire(state, u, 'foeMiss', { actor: u, hitTargets: [pos] });
-    else if (isAttack) takeHits(state, targets, pos, m, isSync);
+    // 攻擊招式沒命中，或打到了（記次數，發動「受到攻擊時」的效果）
+    if (foeMoveCat) for (const u of targets) {
+      const ctx = { actor: u, hitTargets: [pos] };
+      if (missed) { fire(state, u, 'foeMiss', ctx); continue; }
+      if (!isSync) u.foeHits = (u.foeHits || 0) + 1;
+      fire(state, u, isSync ? 'hitBySync' : 'hitByMove', { ...ctx, foeMoveType: m.typeKey, foeMoveCat });
+      fireAll(state, 'teamHit', ctx);
+    }
     if (isSync) for (const k of SYNC_CURES) if (e.status[k]) endStatus(state, e, k);
     state.anim = anim;
     return m;
@@ -3303,192 +3035,114 @@
     const d = strikeFoe(state, res, u, move, pos, { nTargets: 1, powerMult: move.counter.powerMult, counter: true });
     if (d.zero && !state.cfg.zeroDamageHit) return;
     // 下次類狀態照 act() 的攻擊成功用掉（PasioNavi 把反擊當一般的出招重跑，有沒有用掉沒有確認）
-    const se = e.weak === move.type, cfg = state.cfg;
-    const crit = d.pCrit >= 1 || (d.pCrit > 0 && (cfg.critAssume === 'hit' || (cfg.critAssume === 'expected' && d.pCrit >= 0.5)));
-    if (u.upNext[move.cat]) { note(state, `${u.name}下次${CAT_ZH[move.cat]}威力增強 ${u.upNext[move.cat]} 階用掉`); u.upNext[move.cat] = 0; }
+    const superEffective = e.weak === move.type, crit = critLands(state.cfg, d.pCrit);
+    spendBoost(state, u, move.cat);
     u.critNext = false;
-    if (se && u.seNext) { u.seNext = false; note(state, `${u.name}下次效果絕佳威力提升用掉`); }
-    const ctx = { res, actor: u, kind: 'move', move, form: u.form, hpPct: u.hpPct, target: pos, hitTargets: [pos], hit: true, superEffective: se, crit };
-    if (move.counter.onHit) applyEffects(state, u, move.counter.onHit, ctx);
-    fire(state, u, 'afterAttackHit', { ...ctx, notFirst: u.firstAttackHitDone });
-    u.firstAttackHitDone = true;
-    fireAll(state, 'teamAttackHit', ctx);
+    if (superEffective) spendSeNext(state, u);
+    const ctx = { res, actor: u, kind: 'move', move, form: u.form, hpPct: u.hpPct, target: pos, hitTargets: [pos], hit: true, superEffective, crit };
+    applyEffects(state, u, move.counter.onHit, ctx);
+    attackLanded(state, u, ctx);
     if (e.ko) fire(state, u, 'afterKO', ctx);   // 「打倒對手時」；ownHits／teamHits 不加（不是出招）
     foesFainted(state);
   }
+  /** 對手照順序輪到的招式在 e.moves 的位置，跳過次數用完的；都用完是 -1 */
+  function foeMoveIndex(e) {
+    for (let i = 0; i < e.moves.length; i++) {
+      const idx = (e.moveIdx + i) % e.moves.length, { uses } = e.moves[idx];
+      if (!uses || (e.moveUses[idx] || 0) < uses) return idx;
+    }
+    return -1;
+  }
   function foeNext(state, pos, e) {
     if (pos === 'center' && e.sync && state.foeSyncPending) return e.sync.zh + '（拍組招式）';
-    for (let i = 0; i < e.moves.length; i++) {
-      const idx = (e.moveIdx + i) % e.moves.length, c = e.moves[idx];
-      if (c.uses && (e.moveUses[idx] || 0) >= c.uses) continue;
-      return c.zh;
-    }
-    return '';
+    return e.moves[foeMoveIndex(e)]?.zh ?? '';
   }
 
   /** 招式動畫佔用的倒數時間：自訂 → 錄影實測（move.anim）→ 分類預設 */
   function animFor(state, u, move) {
-    const cfg = state.cfg;
-    const key = `${u.pair.id}:${move.id}`;
-    const ov = cfg.animOverrides && cfg.animOverrides[key];
+    const cfg = state.cfg, custom = cfg.animOverrides?.[`${u.pair.id}:${move.id}`];
     // whole＝整招時間（已含每次都會出現的效果提示），不再另加
-    if (ov != null && ov !== '') return { sec: Number(ov), src: 'custom', key, whole: move.animTotal != null };
+    if (custom != null && custom !== '') return { sec: Number(custom), src: 'custom', whole: move.animTotal != null };
     if (move.animTotal != null) {
       // [第一次, 之後] 或單一數字；第一次常多出首次觸發的被動和場地
-      const nth = (u.casts && u.casts[move.id]) || 1;
-      const v = Array.isArray(move.animTotal) ? move.animTotal[Math.min(nth, move.animTotal.length) - 1] : move.animTotal;
-      return { sec: v, src: 'measuredTotal', key, whole: true };
+      const secs = [].concat(move.animTotal), nth = u.casts?.[move.id] || 1;
+      return { sec: secs[Math.min(nth, secs.length) - 1], src: 'measuredTotal', whole: true };
     }
-    if (move.anim != null) return { sec: move.anim, src: 'measured', key };
+    if (move.anim != null) return { sec: move.anim, src: 'measured' };
     const kind = kindOf(move);
     const sec = kind === 'sync' ? cfg.animSync : kind === 'max' ? cfg.animMax : kind === 'trainer' ? cfg.animTrainer : move.group === 'buddy' ? cfg.animBuddy : cfg.animMove;
-    return { sec, src: 'default', key };
-  }
-  function foeAnim(state, moveName) {
-    const g = state.setup.gym;
-    const byLeader = g.enemyAnimByLeader && g.enemyAnimByLeader[state.setup.leader];
-    if (byLeader && byLeader[moveName] != null) return byLeader[moveName];
-    const m = g.enemyAnim && g.enemyAnim[moveName];
-    return m != null ? m : state.cfg.enemyAnim;
+    return { sec, src: 'default' };
   }
 
   const ENEMY_ORDER = ['center', 'right', 'center', 'left'];
-  /** 下一個輪到的對手和他要用的招式、要用掉幾格計量槽（不改變狀態） */
+  /** 下一個輪到的對手和他要用的招式要用掉幾格計量槽（不改變狀態） */
   function foePeek(state) {
-    const cfg = state.cfg;
     for (let i = 0; i < 4; i++) {
       const pos = ENEMY_ORDER[(state.enemyIdx + i) % 4], e = state.enemies[pos];
       if (e.ko) continue;
-      let move = null;
-      for (let j = 0; j < e.moves.length && !move; j++) {
-        const idx = (e.moveIdx + j) % e.moves.length, m = e.moves[idx];
-        if (!(m.uses && (e.moveUses[idx] || 0) >= m.uses)) move = m;
-      }
-      const raw = move && move.gauge != null ? Number(move.gauge) : cfg.foeTrainerCost;
-      return { pos, e, move, cost: Math.min(raw, state.foeGaugeMax) };
+      const cost = Number(e.moves[foeMoveIndex(e)]?.gauge ?? state.cfg.foeTrainerCost);
+      return { pos, cost: Math.min(cost, state.foeGaugeMax) };
     }
     return null;
   }
   /** 依對手計量槽：計量槽夠付輪到的招式就出招，出招後依「招式後計量槽回復」補回一些 */
   function foeGaugeTurn(state, flinchedAtHit) {
     const nx = foePeek(state);
-    if (!nx || state.foeGauge < nx.cost - 1e-6) return false;
+    if (!nx || state.foeGauge < nx.cost - 1e-6) return;
     state.foeGauge = Math.max(0, state.foeGauge - nx.cost);
-    state.lastFoeAnim = null;
-    if (enemyTurn(state, flinchedAtHit)) {
-      advanceTime(state, state.lastFoeAnim != null ? state.lastFoeAnim : state.cfg.enemyAnim, true, true);
-      state.foeGauge = Math.min(state.foeGaugeMax, state.foeGauge + state.cfg.foeRefresh);
-    }
+    if (enemyTurn(state, flinchedAtHit)) state.foeGauge = Math.min(state.foeGaugeMax, state.foeGauge + state.cfg.foeRefresh);
     // 拍組倒數到 0：一樣在我方再行動一次之後使出（這裡已經在我方行動之後）
     if (state.foeSyncPending === 2) state.foeSyncPending = 1;
-    return true;
   }
+  // 輪到的對手行動，時間照他出招的動畫前進；沒有行動就不花時間，回傳 false。
   // flinchedAtHit：我方這一招打中時就畏縮的位置（畏縮會取消對手排好的招式，就算動畫結束時已經過了畏縮秒數）
   function enemyTurn(state, flinchedAtHit) {
+    state.lastFoeAnim = null;
     for (let tries = 0; tries < 4; tries++) {
       const pos = ENEMY_ORDER[state.enemyIdx % 4];
       state.enemyIdx++;
       const e = state.enemies[pos];
       if (e.ko) continue;
-      if (liveStatus(e, state.t).includes('flinch') || (flinchedAtHit && flinchedAtHit.has(pos))) { note(state, `${e.mon}畏縮中，沒有行動`); return false; }
+      if (liveStatus(e, state.t).includes('flinch') || flinchedAtHit?.has(pos)) { note(state, `${e.mon}畏縮中，沒有行動`); return false; }
       const used = foeMove(state, pos, e);
       if (used?.cat !== '訓練家招式') countRestrained(state, e);   // 道具不算；沒有模擬對手出招時照樣扣，和混亂、束縛一樣
-      for (const c of ['phys', 'spec']) if (e.brk[c] > 0) { e.brk[c]--; if (!e.brk[c]) note(state, `${e.mon}的${c === 'phys' ? '物理' : '特殊'}招式爆擊狀態解除`); }
-      for (const k of ['confusion', 'trap']) {
-        const s = e.status[k];
-        if (s && s.acts !== Infinity) { s.acts--; if (s.acts <= 0) endStatus(state, e, k); }
-      }
+      for (const c of ['phys', 'spec']) if (e.brk[c] > 0 && !--e.brk[c]) note(state, `${e.mon}的${CAT_ZH[c]}招式爆擊狀態解除`);
+      for (const k of ['confusion', 'trap']) if (e.status[k] && --e.status[k].acts <= 0) endStatus(state, e, k);
+      advanceTime(state, state.lastFoeAnim ?? state.cfg.enemyAnim, true, true);
       return true;
     }
     return false;
   }
   function expireStatus(state) {
     for (const e of Object.values(state.enemies)) {
-      const f = e.status.flinch;
-      if (f && f.until <= state.t) endStatus(state, e, 'flinch', f.until);
-      const ne = e.states.noEvade;
-      if (ne && ne.until <= state.t) { delete e.states.noEvade; note(state, `${e.mon}的無法閃避解除`); }
+      const { flinch } = e.status;
+      if (flinch?.until <= state.t) endStatus(state, e, 'flinch', flinch.until);
+      if (e.states.noEvade?.until <= state.t) { delete e.states.noEvade; note(state, `${e.mon}的無法閃避解除`); }
     }
   }
 
   function expireField(state) {
     const f = state.field;
     for (const [key, c] of Object.entries(f.circles)) if (state.t >= c.until) { note(state, `${c.name}結束了`); delete f.circles[key]; }
-    if (f.gaugeAccel && f.gaugeAccel.until != null && state.t >= f.gaugeAccel.until) { note(state, '招式計量槽加速狀態結束了'); f.gaugeAccel = null; }
-    if (f.statGuard && state.t >= f.statGuard.until) { note(state, '能力下降防禦狀態結束了'); f.statGuard = null; }
-    if (f.statusReflect && state.t >= f.statusReflect.until) { note(state, '異常狀態反彈狀態結束了'); f.statusReflect = null; }
-    if (f.oppNoRaise && state.t >= f.oppNoRaise.until) { note(state, '對手場地的能力無法提升狀態結束了'); f.oppNoRaise = null; }
-    for (const kind of ['crit', 'status']) {
-      const key = kind + 'Guard';
-      if (f[key] && state.t >= f[key].until) { note(state, `我方場地的${GUARD_ZH[kind]}狀態結束了`); f[key] = null; }
+    for (const key in SIDE_ZH) if (f[key]?.until <= state.t) {
+      const at = ['gaugeAccel', 'statGuard', 'statusReflect'].includes(key) ? '' : key === 'oppNoRaise' ? '對手場地的' : '我方場地的';
+      note(state, `${at}${SIDE_ZH[key]}狀態結束了`);
+      f[key] = null;
     }
-    for (const cat of ['phys', 'spec']) {
-      const key = cat + 'DR';
-      if (f[key] && state.t >= f[key].until) { note(state, `我方場地的減輕${UP_ZH[cat]}傷害狀態結束了`); f[key] = null; }
-    }
-    for (const k of ['zone', 'weather', 'terrain']) {
-      if (f[k] && f[k].until != null && !f[k].permanent && state.t >= f[k].until) {
-        note(state, `${fieldName(f[k])}結束了`);
-        f[k] = null;
-      }
-    }
-  }
-
-  function setZone(state, actor, type, ex, src, bonus = 0) {
-    const cur = state.field.zone;
-    const duration = state.cfg.fieldSec + bonus + fieldExt(state, 'zone', type);
-    if (cur && cur.ex && !ex && cur.until > state.t) {
-      if (cur.type !== type) {
-        note(state, `${src}ＥＸ領域期間無法設定其他領域`);
-        return;
-      }
-      cur.until += 30;
-      note(state, `${src}${fieldName(cur)}延長 30 秒`);
-    } else if (!bonus && cur && cur.type === type && cur.ex === ex && cur.until > state.t + duration) {
-      note(state, `${src}${fieldName(cur)}保留較長的剩餘時間`);
-    } else {
-      state.field.zone = { type, ex, until: state.t + duration };
-      note(state, `${src}${fieldName(state.field.zone)}（${bonus ? '延長 ' + bonus + ' 秒' : secText(duration)}）`);
-    }
-    fireZoneTriggers(state, actor, type);
-  }
-
-  function fireZoneTriggers(state, actor, zoneType) {
-    fireAll(state, 'teamSetZone', { actor, zoneType });
-    fire(state, actor, 'selfSetZone', { actor, zoneType });
+    for (const k of ['zone', 'weather', 'terrain']) if (f[k]?.until <= state.t) { note(state, `${fieldName(f[k])}結束了`); f[k] = null; }
   }
 
   function fieldRoleEffect(state, u, type) {
-    const cfg = state.cfg, bonus = 50;
-    const src = '［6★EX 場地型］';
-    if (type === 'fire' || type === 'water') {
-      const key = type === 'fire' ? 'sunny' : 'rain';
-      const message = setWeatherOrTerrain(state, 'weather', { key, ex: false, until: state.t + cfg.fieldSec + bonus + fieldExt(state, 'weather', key) });
-      note(state, src + (message || FIELD_ZH[key]));
-      if (state.field.weather?.key === key) {
-        const ctx = { actor: u, fieldKey: key };
-        fire(state, u, 'selfSetWeather', ctx);
-        fireAll(state, 'teamSetWeather', ctx);
-      }
-    } else if (type === 'electric' || type === 'grass' || type === 'psychic') {
-      const message = setWeatherOrTerrain(state, 'terrain', { type, ex: false, until: state.t + cfg.fieldSec + bonus + fieldExt(state, 'terrain', type) });
-      note(state, src + (message || FIELD_ZH[type]));
-      if (state.field.terrain?.type === type) {
-        const ctx = { actor: u, fieldKey: type };
-        fire(state, u, 'selfSetTerrain', ctx);
-        fireAll(state, 'teamSetTerrain', ctx);
-      }
-    } else {
-      setZone(state, u, type, false, src, bonus);
-    }
+    const key = { fire: 'sunny', water: 'rain' }[type] || type;
+    const field = key !== type ? 'weather' : ['electric', 'grass', 'psychic'].includes(type) ? 'terrain' : 'zone';
+    allySetsField(state, u, field, key, '［6★EX 場地型］', { bonus: 50 });
   }
 
   function ex6Effect(state, u, role) {
     switch (role) {
       case 'support': state.syncBuff += 1; note(state, '［6★EX 輔助型］氣魄額外+1'); break;
       case 'sprint': cutSyncCd(state, 3); note(state, `［6★EX 速戰型］拍組倒數−3 → ${state.syncCd}`); break;
-      case 'multi': if (u.pair.type) for (const e of Object.values(state.enemies)) if (!e.ko) e.rebuff[u.pair.type] = clamp((e.rebuff[u.pair.type] || 0) - 1, -3, 3); note(state, `［6★EX 複合型］對手${TYPE_ZH[u.pair.type]}屬性抵抗−1`); break;
-      default: break;
+      case 'multi': if (u.pair.type) for (const e of liveFoes(state)) shift(e.rebuff, u.pair.type, -1, 3); note(state, `［6★EX 複合型］對手${TYPE_ZH[u.pair.type]}屬性抵抗−1`); break;
     }
   }
 
@@ -3499,9 +3153,9 @@
     }
     return {
       t: state.t, gauge: state.gauge, syncCd: state.syncCd, syncBuff: state.syncBuff, foeSyncCd: state.foeSyncCd, foeGauge: state.foeGauge,
-      field: deep(state.field),
+      field: JSON.parse(JSON.stringify(state.field)),
       units: state.units.map(u => u && { ko: u.ko, stages: { ...u.stages }, upNext: { ...u.upNext }, critNext: u.critNext, seNext: u.seNext, freeNext: u.freeNext, sureNext: u.sureNext, mega: u.mega,
-        status: usLive(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })),
+        status: liveStatus(u, state.t).map(k => ({ k, left: u.status[k].until !== Infinity ? Math.max(0, u.status[k].until - state.t) : null })),
         states: liveStates(u, state.t), nullified: u.nullUntil > state.t }),
       enemies: Object.fromEntries(Object.entries(state.enemies).map(([k, e]) => [k, {
         hp: e.hp, ko: e.ko, stages: { ...e.stages }, rebuff: { ...e.rebuff },
@@ -3518,20 +3172,14 @@
     const state = createBattle(setup);
     const start = snapshot(state);
     const startEvents = state.events.slice();
-    const steps = [];
-    for (const a of actions) {
-      steps.push(act(state, a));
-    }
+    const steps = actions.map(a => act(state, a));
     // 出手時間（等完計量槽、動畫開始前）超過時間限制的步驟不算傷害
-    let total = 0, lastInTime = start;
-    for (const s of steps) {
-      const hitAt = s.time != null ? s.time : s.t0 + (s.waits || 0);
-      s.late = hitAt > state.timeLimit + 1e-9;
-      if (!s.late) { total += s.dmg; if (s.after) lastInTime = s.after; }
-    }
-    const totalAll = steps.reduce((a, s) => a + s.dmg, 0);
-    const totalMax = ['center', 'left', 'right'].reduce((a, p) => a + state.enemies[p].maxHp, 0);
-    return { state, start, startEvents, startAnim: state.startAnim, steps, total, totalAll, lastInTime, totalMax, overTime: steps.some(s => s.late) };
+    for (const s of steps) s.late = (s.time ?? s.t0 + s.waits) > state.timeLimit + 1e-9;
+    const inTime = steps.filter(s => !s.late), lastInTime = inTime.at(-1)?.after ?? start;
+    const damage = list => list.reduce((a, s) => a + s.dmg, 0);
+    const totalMax = Object.values(state.enemies).reduce((a, e) => a + e.maxHp, 0);
+    return { state, start, startEvents, startAnim: state.startAnim, steps, total: damage(inTime), totalAll: damage(steps),
+      lastInTime, totalMax, overTime: inTime.length < steps.length };
   }
 
   // ───────────────────────── 分數 ─────────────────────────
@@ -3553,6 +3201,7 @@
 
   return {
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, REGION_ZH, fieldName, needText, cellNote, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
+    clamp, fmt, boundTo, clampStage, defenseStat, hitsAll, liveStatus, ownStatusDuration, teamTagCount,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, keepOpen, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };

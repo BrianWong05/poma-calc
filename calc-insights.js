@@ -2,22 +2,19 @@
 function damageSeries(steps) {
   const pairs = new Map(), moves = new Map();
   let total = 0;
-  const add = (key, value) => moves.set(key, (moves.get(key) || 0) + value);
+  function add(slot, name, damage) {
+    if (!damage) return;
+    moves.set(name, (moves.get(name) || 0) + damage);
+    pairs.set(slot, (pairs.get(slot) || 0) + damage);
+    total += damage;
+  }
   const points = steps.map(({ action, opt, hits, extra = [] }) => {
-    const damage = Object.values(hits).reduce((sum, hit) => sum + hit.dealt, 0);
-    if (damage) add(opt?.name || '其他傷害', damage);
-    let amount = damage;
-    if (damage) pairs.set(action.slot, (pairs.get(action.slot) || 0) + damage);
-    for (const hit of extra) {
-      if (hit.dealt) add(hit.name || '追加傷害', hit.dealt);
-      // 對手行動那一筆的反擊算給出手的拍組（action.slot 是被打的位置）
-      const by = hit.slot ?? action.slot;
-      if (hit.dealt) pairs.set(by, (pairs.get(by) || 0) + hit.dealt);
-      amount += hit.dealt;
-    }
-    total += amount;
+    const before = total;
+    for (const hit of Object.values(hits)) add(action.slot, opt?.name || '其他傷害', hit.dealt);
+    // 對手行動那一筆的反擊算給出手的拍組（action.slot 是被打的位置）
+    for (const hit of extra) add(hit.slot ?? action.slot, hit.name || '追加傷害', hit.dealt);
     // 對手行動那一筆的傷害只會是反擊，名字寫反擊的招式
-    return { amount, total, name: (action.foe && extra[0]?.name) || opt?.name || (action.foe ? '對手行動' : '未選招式') };
+    return { amount: total - before, total, name: (action.foe && extra[0]?.name) || opt?.name || (action.foe ? '對手行動' : '未選招式') };
   });
   return { pairs, moves, points, total };
 }
@@ -49,13 +46,13 @@ function settingChanges(a, b) {
 
 // 每擊獨立。相同總傷害合併計數，保留取整或封頂造成的重複結果。
 function hitRangeStats({ per, strikes, counts: [low, high], hp }) {
-  const min = strikes ? strikes.reduce((sum, row) => sum + row[0], 0) : per[0] * low;
-  const max = strikes ? strikes.reduce((sum, row) => sum + row.at(-1), 0) : per.at(-1) * high;
+  const rows = strikes || Array(high).fill(per);
+  const min = rows.slice(0, low).reduce((sum, row) => sum + row[0], 0);
+  const max = rows.reduce((sum, row) => sum + row.at(-1), 0);
   if (!Number.isFinite(hp) || hp <= 0) return { min, max, chance: null };
   if (hp <= min || hp > max) return { min, max, chance: hp <= min ? 1 : 0 };
   let totals = new Map([[0, 1]]), ways = 1, chance = 0;
-  for (let n = 1; n <= high; n++) {
-    const row = strikes ? strikes[n - 1] : per;
+  for (const [i, row] of rows.entries()) {
     const next = new Map();
     for (const [sum, count] of totals) for (const damage of row) {
       const total = Math.min(hp, sum + damage);
@@ -64,7 +61,7 @@ function hitRangeStats({ per, strikes, counts: [low, high], hp }) {
     totals = next;
     ways *= row.length;
     // 先算各次數自己的機率，避免組合較多的長連擊佔比較高。
-    if (n >= low) chance += (totals.get(hp) || 0) / ways;
+    if (i + 1 >= low) chance += (totals.get(hp) || 0) / ways;
   }
   return { min, max, chance: chance / (high - low + 1) };
 }
@@ -110,24 +107,19 @@ function compareActions(a, b) {
   });
 }
 
-// 同一個被動可以出現多次。兩邊各抵消一次，保留多出來的項目和列出的順序。
-function changedParts(a, b) {
-  const right = b.slice(), left = [];
-  for (const part of a) {
-    const i = right.indexOf(part);
-    if (i < 0) left.push(part);
-    else right.splice(i, 1);
-  }
-  return [left, right];
-}
-
 function hitChanges(a, b) {
   const rows = [];
   function change(label, x, y) {
     if (x !== y) rows.push([label, x, y]);
   }
+  // 同一個被動可以出現多次。兩邊各抵消一次，保留多出來的項目和列出的順序。
   function parts(label, x, y) {
-    const [left, right] = changedParts(x, y);
+    const right = y.slice(), left = [];
+    for (const part of x) {
+      const i = right.indexOf(part);
+      if (i < 0) left.push(part);
+      else right.splice(i, 1);
+    }
     if (left.length || right.length) rows.push([label, left, right]);
   }
   const result = hit => !hit ? '無此傷害' : hit.zero || '命中';
@@ -163,11 +155,10 @@ function actionDamageChanges(a, b) {
   const pairs = new Map();
   function collect(step, side) {
     if (!step) return;
-    const seen = new Map();
     function put(pos, hit, extra, slot) {
       const source = JSON.stringify([pos, extra, slot]);
-      const n = seen.get(source) || 0;
-      seen.set(source, n + 1);
+      let n = 0;
+      while (pairs.get(source + n)?.[side]) n++;
       const key = source + n;
       if (!pairs.has(key)) pairs.set(key, { pos, extra, slot, n });
       pairs.get(key)[side] = hit;

@@ -6,25 +6,22 @@
 })(typeof self !== 'undefined' ? self : this, function (PAIRS, E, gyms, M, PairSlot, PasioTowers) {
   'use strict';
 
-  const { readSlot } = PairSlot;
-  const POS = M.POS, POS_ZH = { left: '左', center: '中央', right: '右' }, SLOT_ZH = ['左', '中央', '右'];
+  const { obj, arr, SLOT_ZH, readSlot } = PairSlot;
+  const POS_ZH = { left: '左', center: '中央', right: '右' };
   const MODE_ZH = { gym: '道館對戰', challenge: '傷害挑戰', sparring: '激鬥訓練', tower: '帕希歐塔' };
   const DATA = ['mode', 'challenge', 'sparring', 'tower', 'leader', 'round', 'tickets', 'cheer', 'ruleSet', 'rules', 'seMode', 'config', 'team', 'foes', 'allies', 'field', 'actions', 'bench'];
   // 這一頁改得到的計算設定。舊的對戰模擬器還留下別的（下次增強怎麼算、要害機率…），這裡看不到也改不了，一律不用
   const CONFIG_KEYS = ['damageRoll', 'chanceAssume', 'randomAssume', 'randomSeed'];
-  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  const arr = v => (Array.isArray(v) ? v : []);
-  const blankFoes = () => Object.fromEntries(POS.map(p => [p, { rebuff: {} }]));
+  const within = (v, lo, hi, other) => E.clamp(Number(v) || other, lo, hi);
+  const blankFoes = () => M.byPos(() => ({ rebuff: {} }));
   const RULE_ORDER = ['S', 'N', 'P', 'A', 'E', 'B', 'C', 'D'];   // 特殊規則在選單裡的順序（引擎 RULE_ZH 的代碼）
   const CHALLENGE_RULES = ['P80', 'A80', 'I', 'B80', 'M80', 'Y80', 'F', 'T80'];   // 傷害激鬥的規則（照遊戲資料的編號順序）
 
   // 把讀進來的資料補成這一頁要的形狀：不認得的館主換成第一位，不認得的拍組當空位，舊存檔缺的欄位補上
-  function readFoes(value) {
-    return Object.fromEntries(POS.map(p => {
-      const f = M.migrateFoeStatus(obj(obj(value)[p]));
-      return [p, { ...f, rebuff: obj(f.rebuff) }];
-    }));
-  }
+  const readFoes = value => M.byPos(p => {
+    const f = M.migrateFoeStatus(obj(obj(value)[p]));
+    return { ...f, rebuff: obj(f.rebuff) };
+  });
   const currentFoes = d => d.mode === 'tower' ? d.tower.foes : d.mode === 'sparring' ? d.sparring.foes : d.foes;
   // 舊存檔：消耗次數的「剩下一半以下時」以前和「首次ＨＰ減半時」共用「開場前已觸發」，現在是自己的「不要發動」。
   // 新的存檔不換：那是清掉石盤的「首次ＨＰ減半時」之後留著的勾，沒有要關掉別的被動
@@ -39,30 +36,32 @@
   function shape(d) {
     d = obj(d);
     const G = gyms.forLeader(d.leader);
+    const challenge = obj(d.challenge), sparring = obj(d.sparring), tower = obj(d.tower);
+    const { circlePhys, circleSpec, circleDef, ...field } = obj(d.field);   // 前三項是舊欄位，鬥陣現在記在 circles
     const team = [0, 1, 2].map(i => readSlot(arr(d.team)[i]));
     return {
       mode: ['challenge', 'sparring', 'tower'].includes(d.mode) ? d.mode : 'gym',
       sparring: {
-        stage: Object.hasOwn(M.SPARRING, d.sparring?.stage) ? d.sparring.stage : 'hop',
-        foes: readFoes(d.sparring?.foes),
+        stage: Object.hasOwn(M.SPARRING, sparring.stage) ? sparring.stage : 'hop',
+        foes: readFoes(sparring.foes),
       },
       tower: {
-        foes: readFoes(d.tower?.foes),
-        type: Object.hasOwn(PasioTowers.types, d.tower?.type) ? d.tower.type : 'normal',
-        floor: Number.isInteger(d.tower?.floor) && d.tower.floor >= 1 && d.tower.floor <= 40 ? d.tower.floor : 1,
+        foes: readFoes(tower.foes),
+        type: Object.hasOwn(PasioTowers.types, tower.type) ? tower.type : 'normal',
+        floor: Number.isInteger(tower.floor) && tower.floor >= 1 && tower.floor <= 40 ? tower.floor : 1,
       },
       challenge: {
-        weak: E.TYPE_KEYS.slice(2).includes(d.challenge?.weak) ? d.challenge.weak : 'fighting',
-        count: d.challenge?.count === 3 ? 3 : 1,
-        def: Math.max(1, Math.min(9999, Number(d.challenge?.def) || 83)),
-        spd: Math.max(1, Math.min(9999, Number(d.challenge?.spd) || 83)),
-        rule: CHALLENGE_RULES.includes(d.challenge?.rule) ? d.challenge.rule : '',
-        seRule: !!d.challenge?.seRule,
-        cheer: !!d.challenge?.cheer,   // 和道館對戰的分開存：舊存檔可能是在道館對戰勾了聲援才切過來的，總傷害不能變
+        weak: E.TYPE_KEYS.slice(2).includes(challenge.weak) ? challenge.weak : 'fighting',
+        count: challenge.count === 3 ? 3 : 1,
+        def: within(challenge.def, 1, 9999, 83),
+        spd: within(challenge.spd, 1, 9999, 83),
+        rule: CHALLENGE_RULES.includes(challenge.rule) ? challenge.rule : '',
+        seRule: !!challenge.seRule,
+        cheer: !!challenge.cheer,   // 和道館對戰的分開存：舊存檔可能是在道館對戰勾了聲援才切過來的，總傷害不能變
       },
       leader: G.leaders.some(l => l.key === d.leader) ? d.leader : G.leaders[0].key,
-      round: Math.min(G.rounds.length, Math.max(1, Number(d.round) || 7)),
-      tickets: Math.min(3, Math.max(1, Number(d.tickets) || 3)),
+      round: within(d.round, 1, G.rounds.length, 7),
+      tickets: within(d.tickets, 1, 3, 3),
       cheer: !!d.cheer, ruleSet: Number(d.ruleSet) || 0,
       config: Object.fromEntries(Object.entries(obj(d.config)).filter(([k]) => CONFIG_KEYS.includes(k))),
       // 特殊規則：null＝照這一輪；seMode：null＝加算（模擬器的存檔寫在 config.seRuleMode）
@@ -70,10 +69,8 @@
       seMode: (d.seMode || obj(d.config).seRuleMode) === 'multiply' ? 'multiply' : null,
       team,
       foes: readFoes(d.foes),
-      allies: [0, 1, 2].map(i => readAlly(arr(d.allies)[i], team[i], i, d.challenge?.cheer == null)),   // challenge.cheer 是分開之後才加的，每份新存檔都有
-      field: (({ circlePhys, circleSpec, circleDef, ...f }) => (f.circles == null ? f : { ...f, circles: arr(f.circles)
-        .filter(c => c && M.REGIONS.some(r => r[1] === c.region) && M.CIRCLE_CAT[c.cat])
-        .map(c => ({ region: c.region, cat: c.cat, level: Math.min(3, Math.max(1, Number(c.level) || 1)) })) }))(obj(d.field)),
+      allies: [0, 1, 2].map(i => readAlly(arr(d.allies)[i], team[i], i, challenge.cheer == null)),   // challenge.cheer 是分開之後才加的，每份新存檔都有
+      field: field.circles == null ? field : { ...field, circles: M.readCircles(arr(field.circles)) },
       actions: arr(d.actions).filter(a => a && [0, 1, 2].includes(a.slot)).map(a => a.foes ? { ...a, foes: Object.fromEntries(Object.entries(a.foes).map(([p, f]) => [p, M.migrateFoeStatus(obj(f))])) } : a),
       bench: obj(d.bench),
     };
@@ -99,6 +96,6 @@
   // 幸運技能的名稱。沒有的、舊存檔選過但選單已經拿掉的（引擎也當作沒有），都是空字串
   const luckyName = (t, pair) => E.LUCKY[t.lucky]?.name || pair?.luckyExclusive?.find(x => x.key === t.lucky)?.name || '';
 
-  return { shape, packOf, noIds, codeOf, blankFoes, currentFoes, damageMode, damageNote, luckCfg, rolling, luckyName,
+  return { arr, shape, packOf, noIds, codeOf, blankFoes, currentFoes, damageMode, damageNote, luckCfg, rolling, luckyName,
     POS_ZH, SLOT_ZH, MODE_ZH, RULE_ORDER, CHALLENGE_RULES, BOOST_LABEL, stageLabels, BREAKS };
 });

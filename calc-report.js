@@ -7,10 +7,8 @@
 })(typeof self !== 'undefined' ? self : this, function (Plan, PAIRS, E, gyms, M, GearModel, gearLabels, gridBudget, insights, iconSrc, location) {
   'use strict';
 
-  const { settingChanges, compareActions, damageSeries } = insights;
-  const { currentFoes, damageMode, damageNote, luckCfg, rolling, luckyName, POS_ZH, SLOT_ZH, MODE_ZH, BOOST_LABEL, stageLabels, BREAKS } = Plan, { POS } = M;
-  const arr = v => (Array.isArray(v) ? v : []);
-  const fmt = n => (Math.round(n) + 0).toLocaleString('en-US');   // 和 calc-ui.js 的一樣
+  const { settingChanges, compareActions, damageSeries } = insights, { POS } = M, { fmt } = E;
+  const { currentFoes, damageMode, damageNote, luckCfg, rolling, luckyName, arr, POS_ZH, SLOT_ZH, MODE_ZH, BOOST_LABEL, stageLabels, BREAKS } = Plan;
   // 這一筆每一下的要害機率，追加的傷害也算
   const critRates = s => [...Object.values(s.hits), ...s.extra || []].flatMap(x => x.strikeCrit || x.pCrit);
 
@@ -75,13 +73,14 @@
     const plan = (name, { data: d, result: r }) => ({ name, total: r?.total ?? null, steps: d.actions.length, team: teamSummary(d) });
     const changes = planDiff(A, B);
     const sameMode = A.data.mode === B.data.mode;
-    const actions = sameMode && A.result && B.result ? compareActions(A.result.steps, B.result.steps) : [];
+    const comparable = sameMode && A.result && B.result;
+    const actions = comparable ? compareActions(A.result.steps, B.result.steps) : [];
     const point = x => (x ? fmt(x.amount) + ' ' + x.name : '—');
     return {
       date: new Date().toLocaleDateString('zh-TW'),
       battle: sameMode ? battleLabels(A.data) : ['兩個方案的對戰模式不同'],
       a: plan('A', A), b: plan('B', B),
-      difference: sameMode && A.result && B.result ? damageDifference(A.result.total, B.result.total) : '',
+      difference: comparable ? damageDifference(A.result.total, B.result.total) : '',
       changes: { rows: changes.slice(0, 12).map(c => [c.label, c.a, c.b]), more: changes.length > 12 ? `…另 ${changes.length - 12} 項` : '' },
       actions: { rows: actions.slice(0, 20).map((r, i) => ({ n: i + 1, a: point(r.first), b: point(r.second), delta: r.delta, cumulative: r.cumulative })),
         more: actions.length > 20 ? `…另 ${actions.length - 20} 筆` : '' },
@@ -102,6 +101,8 @@
   // 一件裝備的名稱和加成：名稱一樣的，數值可能不一樣
   const gearText = g => g && [g.name, g.move && `招式 +${g.move}%`, g.sync && `拍組招式 +${g.sync}%`,
     g.tags?.length && '標籤：' + g.tags.map(id => gearLabels[id] || id).join('／'), ...arr(g.skills).map(id => gearLabels[id] || id)].filter(Boolean).join('、');
+  const mapValues = (o, value) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, value(v, k)]));
+  const keepIf = (o, keep) => Object.fromEntries(Object.entries(o).filter(([k, v]) => keep(k, v)));
   function planSettings(d, result) {
     const firstMove = slot => result?.units[slot] && M.actionsOf(result.units[slot])[0]?.name;   // 沒有指定招式時用的那一招
     const G = gyms.forLeader(d.leader);
@@ -113,8 +114,8 @@
     if (!rolling(d)) delete config.randomSeed;
     // 留著但沒有作用的不列，和卡片一樣：不會陷入異常／妨害的關卡之前勾的狀態、不會降防禦的對手（小剛）開場的負數
     const immune = result?.base.rules.includes('I');
-    const foesOf = (foes, opening) => Object.fromEntries(Object.entries(foes).map(([p, x]) => [p, Object.fromEntries(Object.entries(x).filter(([k, v]) =>
-      !(immune && (k === 'ailment' || E.INTERFERENCE.includes(k))) && !(opening && k === 'def' && v < 0 && result?.foes[p]?.defDropImmune)))]));
+    const foesOf = (foes, opening) => mapValues(foes, (x, p) => keepIf(x, (k, v) =>
+      !(immune && (k === 'ailment' || E.INTERFERENCE.includes(k))) && !(opening && k === 'def' && v < 0 && result?.foes[p]?.defDropImmune)));
     return { mode: d.mode, battle, config, field: d.field, foes: foesOf(currentFoes(d), true), allies: d.allies,
       team: d.team.map(t => t && { ...t, lucky: luckyName(t, PAIRS[t.pairId]) && t.lucky, gridBudget: gridBudget(t), gearSet: t.gearSet && {
         ...Object.fromEntries(GearModel.SLOTS.map(s => [s.zh, gearText(t.gearSet.pick[s.key])])),
@@ -149,7 +150,8 @@
       for (const k in unset) if (a[k] == null && b[k] != null && (!step?.opt || uses[k](step))) a[k] = unset[k];
     }
     const flags = x => ({ ailment: x.status.find(k => M.AILMENTS.includes(k)) || '', brkPhys: x.brkPhys, brkSpec: x.brkSpec, ...Object.fromEntries([...E.INTERFERENCE, ...M.STATES].map(k => [k, [...x.status, ...x.states].includes(k)])) });
-    const rest = (x, y, base) => Object.fromEntries(Object.entries(x).filter(([k, v]) => y?.[k] != null || JSON.stringify(v) !== JSON.stringify(base[k])));
+    const rest = (x, y, base) => keepIf(x, (k, v) => y?.[k] != null || JSON.stringify(v) !== JSON.stringify(base[k]));
+    const trimFoes = (a, b, foes) => { a.foes = mapValues(a.foes, (x, p) => rest(x, b?.foes?.[p], foes[p] ? flags(foes[p]) : {})); };
     // 按鈕、鬥陣、HP 設成和沿用的一樣：和沒設過一樣，不列。選單看得出「固定」和「沿用」，照列。
     // 這一筆沒有出招（停用、瀕死退場、對手行動、空位），或沒有那隻對手：看另一邊沿用的
     function trim(a, b, s, other) {
@@ -159,8 +161,7 @@
         actor: { ...flags(s.beforeActor), hpPct: +s.beforeActor.hpPct.toFixed(2) } };
       for (const k of ['confusion', 'restrained']) if (base.actor[k]) delete base.actor[k];   // 自己的混亂、禁止替換有次數，重新設定會重算
       for (const k in base) if (a[k]) a[k] = rest(a[k], b?.[k], base[k]);
-      const foes = { ...other?.beforeFoes, ...s.beforeFoes };
-      if (a.foes) a.foes = Object.fromEntries(Object.entries(a.foes).map(([p, x]) => [p, rest(x, b?.foes?.[p], foes[p] ? flags(foes[p]) : {})]));
+      if (a.foes) trimFoes(a, b, { ...other?.beforeFoes, ...s.beforeFoes });
     }
     const steps = A.result?.steps || [], itsSteps = B.result?.steps || [];
     B.data.actions.slice(0, A.data.actions.length).forEach(({ key }, i) => {
@@ -172,9 +173,8 @@
       fill(its, mine, itsStep);
     });
     // 對手開場的狀態也一樣：很舊的存檔會把沒有的狀態都存成「否」
-    const trimOpening = (a, b, result) => { if (result) a.foes = Object.fromEntries(Object.entries(a.foes).map(([p, x]) => [p, rest(x, b.foes[p], flags(result.base.foes[p]))])); };
-    trimOpening(here, other, A.result);
-    trimOpening(other, here, B.result);
+    if (A.result) trimFoes(here, other, A.result.base.foes);
+    if (B.result) trimFoes(other, here, B.result.base.foes);
     here.actions.forEach((a, i) => trim(a, other.actions[i], steps[i], itsSteps[i]));
     other.actions.forEach((a, i) => trim(a, here.actions[i], itsSteps[i], steps[i]));
     // 改過又填回預設值的，和沒改過一樣
@@ -205,13 +205,11 @@
       if (Array.isArray(v) || k === 'ailment' && v === '') return '無';   // 清空的鬥陣、清除的異常狀態
       if (v == null || v === '') return '—';
       if (typeof v === 'boolean') return v ? '是' : '否';
-      if (k === 'damageRoll') return v === 'roll' ? '逐擊抽取' : '最低';
-      if (k === 'rule') return E.RULE_ZH[v] || v;
       if (k === 'pairId') return PAIRS[v]?.name || v;
-      if (k === 'lucky') return E.LUCKY[v]?.name || Object.values(PAIRS).flatMap(p => p.luckyExclusive || []).find(x => x.key === v)?.name || v;
-      if (k === 'slot' || k === 'ally') return SLOT_ZH[v] || v;
+      if (k === 'lucky') return Object.values(PAIRS).map(pair => luckyName({ lucky: v }, pair)).find(Boolean) || v;
       // 同一個代號在不同欄位是不同的東西：electric 是電氣場地、poison 是中毒，不是屬性
-      const own = { terrain: M.TERRAIN, zone: M.ZONE, cat: M.CIRCLE_CAT, ailment: E.STATUS_ZH }[k];
+      const own = { terrain: M.TERRAIN, zone: M.ZONE, cat: M.CIRCLE_CAT, ailment: E.STATUS_ZH, rule: E.RULE_ZH, slot: SLOT_ZH, ally: SLOT_ZH,
+        damageRoll: { roll: '逐擊抽取', min: '最低' } }[k];
       if (own) return own[v] || v;
       return MODE_ZH[v] || POS_ZH[v] || E.TYPE_ZH[v] || M.WEATHER[v] ||
         ({ roll:'擲骰', skip:'不發生', best:'最有利', apply:'發生', additive:'加算', multiply:'乘算' })[v] || String(v);

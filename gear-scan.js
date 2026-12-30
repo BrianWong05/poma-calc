@@ -1,29 +1,45 @@
 // Coordinates are in a 923-wide reference frame relative to each mint tag strip.
 const GearScan = (() => {
+  const SLOTS=['手繩','領巾','胸針'];
+  // How many pixels of a box have a colour, looking at every step-th of a row.
+  function countPixels({width,data},{x,y,w,h},matches,step=1){
+    let count=0;
+    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i+=step){
+      const k=4*(j*width+i);
+      if(matches(data[k],data[k+1],data[k+2]))count++;
+    }
+    return count;
+  }
+  // The numbers of a range that pass a test, such as the columns of a bar.
+  function where(from,to,test){
+    const found=[];
+    for(let i=from;i<to;i++)if(test(i))found.push(i);
+    return found;
+  }
+  // Copy a column of the screenshot without resampling the glyphs.
+  function cropPanel({data,width,height},left,w){
+    const pixels=new Uint8ClampedArray(w*height*4);
+    for(let y=0;y<height;y++){
+      const start=4*(y*width+left);
+      pixels.set(data.subarray(start,start+4*w),4*y*w);
+    }
+    return {width:w,height,data:pixels,left};
+  }
   // Repeated banks of cyan skill bars distinguish adjacent screenshots from
   // one wide card. Measure each bank separately to remove screenshot margins.
   function panels(image){
-    const {width,height,data}=image;
+    const {width,height}=image;
+    // The columns that show a bar's colour, below top, over more than a share
+    // of the screenshot's height.
+    const columns=(from,to,top,share,matches)=>
+      where(from,to,x=>countPixels(image,{x,y:top,w:1,h:height-top},matches)>height*share);
     // Tablet screenshots may centre the entire team inside wide gutters.
     // Recover the content width only if all three title bars line up.
     if(height>width*1.2 && height<width*1.65){
-      let first=width,last=0;
-      for(let x=Math.floor(width*.36);x<width;x++){
-        let count=0;
-        for(let y=Math.floor(height*.4);y<height;y++){
-          const i=4*(y*width+x);
-          if(data[i]<140 && data[i+2]-data[i]>100 && data[i+1]>175 && data[i+2]>200)count++;
-        }
-        if(count>height*.035){first=Math.min(first,x);last=x;}
-      }
-      const scale=(last-first+1)/442,w=Math.round(923*scale),left=Math.round(first-431*scale);
+      const bar=columns(Math.floor(width*.36),width,Math.floor(height*.4),.035,(r,g,b)=>r<140 && b-r>100 && g>175 && b>200);
+      const scale=(bar.at(-1)-bar[0]+1)/442,w=Math.round(923*scale),left=Math.round(bar[0]-431*scale);
       if(w>width*.62 && w<width*.9 && left>0 && left+w<width && Math.abs(left*2+w-width)<width*.05){
-        const pixels=new Uint8ClampedArray(w*height*4);
-        for(let y=0;y<height;y++){
-          const i=4*(y*width+left);
-          pixels.set(data.subarray(i,i+4*w),y*w*4);
-        }
-        const panel={width:w,height,data:pixels,left,centeredTeam:true};
+        const panel=cropPanel(image,left,w);
         if(locate(panel).length===3)return [panel];
       }
     }
@@ -36,36 +52,20 @@ const GearScan = (() => {
         const base=Math.round(col*span);
         // The bars start 47% into a screenshot. Icons further left can turn
         // the same cyan in edited pictures.
+        const active=columns(base+Math.floor(span*.4),base+Math.floor(span),0,.025,
+          (r,g,b)=>g>150 && b>180 && g-r>90 && b-r>110).map(x=>x-base);
         // A bar is more than one column wide.
-        let first=-1,last=0,active=0,wide=false;
-        for(let x=Math.floor(span*.4);x<Math.floor(span);x++){
-          let hits=0;
-          for(let i=4*(base+x);i<data.length;i+=4*width){
-            const r=data[i],g=data[i+1],b=data[i+2];
-            if(g>150 && b>180 && g-r>90 && b-r>110)hits++;
-          }
-          const bar=hits>height*.025;
-          if(bar){
-            if(wide){if(first<0)first=x-1;last=x;}
-            active++;
-          }
-          wide=bar;
-        }
+        const bar=active.filter((x,i)=>active[i-1]===x-1 || active[i+1]===x+1),first=bar[0]??-1,last=bar.at(-1);
         // A menu or inventory can occupy the other half of a side-by-side capture.
-        if(count===2 && active<span*.05 && width>=height*.8)continue;
+        if(count===2 && active.length<span*.05 && width>=height*.8)continue;
         // Compression can hide the bars behind their lettering. Few active
         // columns then need two located cards.
-        const thin=active<span*.29;
-        if(first<span*.41 || first>span*.52 || last<span*.86 || active<span*.15)break;
+        const thin=active.length<span*.29;
+        if(first<span*.41 || first>span*.52 || last<span*.86 || active.length<span*.15)break;
         const scale=(last-first+1)/442;
         const w=Math.min(Math.round(923*scale),Math.floor(span));
         const left=base+Math.max(0,Math.min(Math.floor(span)-w,Math.round(first-431*scale)));
-        const pixels=new Uint8ClampedArray(w*height*4);
-        for(let y=0;y<height;y++){
-          const i=4*(y*width+left);
-          pixels.set(data.subarray(i,i+4*w),y*w*4);
-        }
-        const part={width:w,height,data:pixels,left},tops=locate(part);
+        const part=cropPanel(image,left,w),tops=locate(part);
         // Bars that reach the right edge belong to cropped cells, unless whole
         // cards follow each other at their usual distance.
         const clipped=part.clipped=last-first>span*.51 && last>span*.96 &&
@@ -82,11 +82,10 @@ const GearScan = (() => {
 
   // Horizontal separators in a cropped grid survive even when both the
   // gear icon and the end of every skill are outside the screenshot.
-  function gridRows({width,height,data}){
-    const cuts=[0];
+  function gridRows(image){
+    const {width,height}=image,cuts=[0];
     for(let y=0;y<height;y++){
-      let dark=0;
-      for(let x=0;x<width;x+=3)if(data[4*(y*width+x)+1]<130)dark++;
+      const dark=countPixels(image,{x:0,y,w:width,h:1},(r,g)=>g<130,3);
       if(dark*3>width*.7 && y-cuts.at(-1)>width*.34)cuts.push(y);
     }
     if(height-cuts.at(-1)>width*.34)cuts.push(height);
@@ -94,8 +93,8 @@ const GearScan = (() => {
     return cuts.slice(1).map((end,i)=>({top:cuts[i],height:end-cuts[i]}));
   }
 
-  function locate({data, width, height}, pale=false) {
-    const cards = [], scale = width / 923;
+  function locate(image, pale=false) {
+    const {data, width, height} = image, cards = [], scale = width / 923;
     // Share of cyan effect bar, colour changes included, between two offsets.
     const cyan=(top,from,to)=>{
       let count=0,total=0;
@@ -117,39 +116,32 @@ const GearScan = (() => {
     // the thin mint line to compression. Follow the bottom of each title.
     let headers;
     if(height>width*.8){
+      const titles=[], left=Math.round(width*.3), right=width*.94;
       let run=0, gap=0;
       for(let y=0;y<height;y++){
         let dark=0, mint=0;
-        for(let x=Math.round(width*.3);x<width*.94;x+=3){
-          const i=(y*width+x)*4;
-          if(data[i]<135 && data[i+1]<185 && data[i+2]-data[i]>42) dark++;
-          if(data[i+1]>190 && data[i+1]-data[i]>30 && data[i+2]>165) mint++;
+        for(let x=left;x<right;x+=3){
+          const i=(y*width+x)*4, r=data[i], g=data[i+1], b=data[i+2];
+          if(r<135 && g<185 && b-r>42) dark++;
+          if(g>190 && g-r>30 && b>165) mint++;
         }
-        if(dark*3>width*.33) { run++; gap=0; }
-        else {
-          if(run>scale*24 && mint*3>width*.25 && y+198*scale<height) cards.push(y);
-          if(mint*3>width*.25 || ++gap>3) run=0;
-        }
+        if(dark*3>width*.33) { run++; gap=0; continue; }
+        const edge=mint*3>width*.25;
+        if(run>scale*24 && edge && y+198*scale<height) titles.push(y);
+        if(edge || ++gap>3) run=0;
       }
-      if(cards.length===3){
-        if(height<width*1.18)return cards;
+      if(titles.length===3){
+        if(height<width*1.18)return titles;
         // Old plain gear sits under the same title bar but has no effects.
-        const skill=cards.filter(y=>cyan(y,68,150)>.05);
+        const skill=titles.filter(y=>cyan(y,68,150)>.05);
         if(skill.length && skill.length<3)return skill;
-        if(cards.slice(1).every((y,i)=>Math.abs(y-cards[i]-287*scale)<18*scale))headers=cards.slice();
+        if(titles.slice(1).every((y,i)=>Math.abs(y-titles[i]-287*scale)<18*scale))headers=titles;
       }
-      cards.length=0;
     }
     // Mint's red is about 145, and near 100 once a wide-gamut screenshot has
     // been converted to sRGB.
-    const strip=Array.from({length:height},(_,y)=>{
-      let count = 0;
-      for (let x = 0; x < width; x += 3) {
-        const i = (y * width + x) * 4;
-        if (data[i] > 75 && data[i] < (pale?200:175) && data[i+1] > 198 && data[i+2] > 170 && data[i+2] < 235) count++;
-      }
-      return count * 3 > width * .4;
-    });
+    const strip=Array.from({length:height},(_,y)=>countPixels(image,{x:0,y,w:width,h:1},
+      (r,g,b)=>r>75 && r<(pale?200:175) && g>198 && b>170 && b<235,3)*3>width*.4);
     for (let y = 0; y < height; y++) {
       if (!strip[y] || strip[y-1] || y + 198 * scale >= height || (cards.length && y - cards.at(-1) <= 205 * scale)) continue;
       // The rim of a title bar can blend into one mint-like row 6 units above
@@ -160,7 +152,7 @@ const GearScan = (() => {
     }
     // Keep the original mint-strip alignment when the two methods agree.
     if(headers && (cards.length!==3 || headers.some((y,i)=>Math.abs(y-cards[i])>3)))return headers;
-    return !cards.length && !pale ? locate({data,width,height},true) : cards;
+    return !cards.length && !pale ? locate(image,true) : cards;
   }
 
   // Average ink density in small cells. Keep the outline of blue text and
@@ -214,14 +206,19 @@ const GearScan = (() => {
     }
     return true;
   }
-  function match(patch, bank, limit) {
-    let best=Infinity, second=Infinity, key='';
-    for(const [id,examples] of Object.entries(bank)) {
-      const score=Math.min(...examples.map(hash=>distance(patch.hash,hash)));
-      if(score<best) { second=best; best=score; key=id; }
+  // The entry with the closest example, its distance and the runner-up's.
+  function nearest(entries, distanceTo) {
+    let best=Infinity, second=Infinity, id='';
+    for(const [key,examples] of entries) {
+      const score=Math.min(...examples.map(distanceTo));
+      if(score<best) { second=best; best=score; id=key; }
       else second=Math.min(second,score);
     }
-    return {id:best<=limit && best<second*.82 ? key : '',score:best};
+    return {id,best,second};
+  }
+  function match(patch, bank, limit) {
+    const {id,best,second}=nearest(Object.entries(bank),hash=>distance(patch.hash,hash));
+    return {id:best<=limit && best<second*.82 ? id : '',score:best};
   }
 
   // A scrolling caption can hide the percentage. Compare overlapping columns
@@ -249,15 +246,9 @@ const GearScan = (() => {
     const k=image.width/923;
     return cards.length===3 && cards.every(({top})=>{
       if(top<45*k)return false;
-      let left=266,right=0;
-      for(let x=60;x<266;x++){
-        let ink=0;
-        for(let y=-42;y<-9;y++){
-          const pos=Math.round(top+y*k)*image.width+Math.round(x*k);
-          if(image.data[4*pos]>185)ink++;
-        }
-        if(ink>=3){left=Math.min(left,x);right=x;}
-      }
+      const inked=where(60,266,x=>where(-42,-9,y=>
+        image.data[4*(Math.round(top+y*k)*image.width+Math.round(x*k))]>185).length>=3);
+      const left=inked[0],right=inked.at(-1);
       return right-left>=40 && right-left<=59 && Math.abs((left+right)/2-166)<14;
     });
   }
@@ -266,12 +257,9 @@ const GearScan = (() => {
     const cards=locate(image).map(top=>register(image,top,bank));
     const result=classify(cards,bank,names,language || (chineseTitles(image,cards)?'zh-TW':undefined));
     // Team screens have a fixed order. Inventory rows may repeat the same slot.
-    const slots=['手繩','領巾','胸針'];
     if(image.height>image.width*1.5 && cards.length===3 && cards[0].top>image.height*.32 &&
        cards.slice(1).every((c,i)=>Math.abs(c.top-cards[i].top-287*image.width/923)<image.width*.02) &&
-       result.cards.every((c,i)=>!c.slot || c.slot===slots[i])){
-      result.cards.forEach((c,i)=>{c.slot=slots[i];});
-    }
+       result.cards.every((c,i)=>!c.slot || c.slot===SLOTS[i]))result.cards.forEach((c,i)=>{c.slot=SLOTS[i];});
     result.cards.forEach((card,i)=>Object.defineProperty(card,'keys',{value:fieldKeys(cards[i],result.lang)}));
     return result;
   }
@@ -280,18 +268,14 @@ const GearScan = (() => {
       // (reference x=431..873) to recover both scale and horizontal offset.
       const frames=[[0,image.width/923]];
       if(image.height<image.width*1.18){
-        let left=image.width,right=0;
-        for(let x=Math.floor(image.width*.38);x<image.width;x++){
-          let hits=0;
-          for(let y=73;y<145;y+=2){
-            const i=4*(Math.round(top+y*image.width/923)*image.width+x);
-            const [r,g,b]=image.data.subarray(i,i+3);
-            if(r<165 && g>150 && b>180 && b-r>65) hits++;
-          }
-          if(hits>=3){left=Math.min(left,x);right=x;}
-        }
-        const scale=(right-left+1)/442;
-        if(scale>image.width/1050 && scale<image.width/780) frames.push([left-431*scale,scale]);
+        // Every other unit from 73 to 143 below the edge.
+        const bar=where(Math.floor(image.width*.38),image.width,x=>where(0,36,n=>{
+          const i=4*(Math.round(top+(73+2*n)*image.width/923)*image.width+x);
+          const [r,g,b]=image.data.subarray(i,i+3);
+          return r<165 && g>150 && b>180 && b-r>65;
+        }).length>=3);
+        const scale=(bar.at(-1)-bar[0]+1)/442;
+        if(scale>image.width/1050 && scale<image.width/780) frames.push([bar[0]-431*scale,scale]);
       }
       let best=Infinity, result;
       for(const [origin,scale] of frames)
@@ -339,7 +323,7 @@ const GearScan = (() => {
   function tagTemplates(ref){
     if(!ref.verified?.tags)return ref.tags;
     if(!mergedTags.has(ref)){
-      const tags=Object.fromEntries(Object.entries(ref.tags).map(([id,list])=>[id,list.slice()]));
+      const tags=structuredClone(ref.tags);
       for(const [hash,id] of Object.entries(ref.verified.tags))(tags[id]??=[]).push(hash);
       mergedTags.set(ref,tags);
     }
@@ -351,29 +335,21 @@ const GearScan = (() => {
       [id,refs.map(tagVector).filter(Boolean)]));
     const input=tagVector(hash);
     if(!input)return '';
-    let best=0,next=0,id='';
-    for(const [key,refs] of tagCache.get(templates)){
-      let score=0;
-      for(const ref of refs){
-        let dot=0;
-        for(let i=0;i<input.length;i++)dot+=input[i]*ref[i];
-        score=Math.max(score,dot);
-      }
-      if(score>best){next=best;best=score;id=key;}
-      else next=Math.max(next,score);
-    }
+    // The more alike two glyphs are, the higher their product.
+    const {id,best,second}=nearest(tagCache.get(templates),ref=>{
+      let dot=0;
+      for(let i=0;i<input.length;i++)dot+=input[i]*ref[i];
+      return -dot;
+    });
+    const score=-best,lead=second-best;
     // A near-identical glyph is the same tag from another image decoder.
     // Different tags in the bank never score above .98 against each other.
-    if(best>.995 && best-next>.015)return id;
-    return best>(lang==='zh-TW' ? .96 : .94) && best-next>.035?id:'';
+    if(score>.995 && lead>.015)return id;
+    return score>(lang==='zh-TW' ? .96 : .94) && lead>.035?id:'';
   }
   function readTag(p,templates,lang) {
     if(p.white<450) return p.plain>1500 ? '' : null;
-    if(lang==='en'||lang==='zh-TW'){
-      const exact=Object.keys(templates).filter(id=>templates[id].includes(p.hash));
-      if(exact.length)return exact.length===1?exact[0]:'';
-      return alignedTag(p.hash,templates,lang);
-    }
+    if(lang==='en'||lang==='zh-TW')return alignedTag(p.hash,templates,lang);
     const id=match(p,templates,.85).id;
     // Blank margins dominate single-character tags. Check the glyph itself.
     const center=hash=>Array.from({length:10},(_,i)=>hash.slice(i*52+20,i*52+32)).join('');
@@ -404,7 +380,6 @@ const GearScan = (() => {
   }
   function classify(cards,bank,names,language){
     if(!cards.length) throw Error('未能定位裝備，請使用完整裝備卡片或列表截圖。');
-    const languages=Object.keys(bank.languages);
     const values=cards.flatMap(c=>c.stats.map(r=>r.value).filter(v=>v.ink>=35));
     const english=values.length>=2 && values.every(v=>!hasPlus(v.hash));
     const shapes={};
@@ -418,16 +393,15 @@ const GearScan = (() => {
       const hash=numberShape(p.hash);
       return exact || (hash?match({hash},shapes,2.1).id:'');
     }
-    const ranks=languages.map(lang=>{
-      const ref=bank.languages[lang];
+    const closest=()=>Object.entries(bank.languages).map(([lang,ref])=>{
       let score=0;
       for(const c of cards) {
         for(const tag of c.tags)if(tag.white>=450)score+=match(tag,ref.tags,Infinity).score;
         for(const p of c.skills) if(p.cyan>600) score+=match(p,ref.skills,Infinity).score;
       }
       return {lang,score};
-    }).sort((a,b)=>a.score-b.score);
-    const lang=language||(english?'en':ranks[0].lang), ref=bank.languages[lang];
+    }).sort((a,b)=>a.score-b.score)[0].lang;
+    const lang=language||(english?'en':closest()), ref=bank.languages[lang];
     return {lang,cards:cards.map(c=>({
       top:c.top,slot:match(c.slot,bank.slots,1.8).id,
       tags:c.tags.map(p=>ref.verified?.tags?.[p.hash] || readTag(p,tagTemplates(ref),lang)),
@@ -436,12 +410,13 @@ const GearScan = (() => {
       }),
       skills:c.skills.map(p=>{
         if(p.cyan<600) return null;
-        const reviewed=ref.verified?.skills?.[p.hash];
-        if(reviewed && names.skills[reviewed].isBest===p.orange)
-          return {id:reviewed,orange:p.orange,suggestions:[]};
-        const id=match(p,ref.skills,p.orange ? .25:.72).id;
-        const valid=id && names.skills[id].isBest===p.orange && ref.skills[id].some(hash=>localMatch(p.hash,hash));
-        return {id:valid?id:'',orange:p.orange, suggestions:valid?[]:fragments(p,ref,names)};
+        const fits=id=>id && names.skills[id].isBest===p.orange;
+        let id=ref.verified?.skills?.[p.hash];
+        if(!fits(id)){
+          id=match(p,ref.skills,p.orange ? .25:.72).id;
+          if(!fits(id) || !ref.skills[id].some(hash=>localMatch(p.hash,hash)))id='';
+        }
+        return {id,orange:p.orange,suggestions:id?[]:fragments(p,ref,names)};
       })
     }))};
   }
@@ -466,9 +441,8 @@ const GearScan = (() => {
       const [key,id]=row,[lang,kind,hash,extra]=key.split(':');
       if(!['en','ja','zh-TW'].includes(lang)||extra!==undefined||!Object.hasOwn(sizes,kind)||
          hash?.length!==sizes[kind]||!/^[a-f0-9]+$/.test(hash))throw Error('圖樣格式不符');
-      const valid=kind==='skill'?Object.hasOwn(names.skills,id):
-        kind==='tag'?Object.hasOwn(names.tags,id):
-        kind==='slot'?['手繩','領巾','胸針'].includes(id):
+      const valid=kind==='skill' || kind==='tag'?Object.hasOwn(names[kind+'s'],id):
+        kind==='slot'?SLOTS.includes(id):
         kind==='type'?/^[hadsrv]$/.test(id):/^[1-9]\d{0,2}$/.test(id);
       if(!valid)throw Error('欄位內容不符');
       out.set(key,id);
@@ -479,15 +453,11 @@ const GearScan = (() => {
     if(!key || memory.has(key))return '';
     const [lang,kind,hash]=key.split(':');
     const limits={skill:.65,tag:.75,value:.65,type:.45,slot:1};
-    const ref={};
-    for(const [k,id] of memory){
-      if(k.startsWith(lang+':'+kind+':'))(ref[id]??=[]).push(k.slice(k.lastIndexOf(':')+1));
-    }
+    const ref={},prefix=lang+':'+kind+':';
+    for(const [k,id] of memory)if(k.startsWith(prefix))(ref[id]??=[]).push(k.slice(prefix.length));
     const id=match({hash},ref,limits[kind]).id;
-    if(!id)return '';
-    if(kind==='skill'&&!ref[id].some(other=>localMatch(hash,other)))return '';
-    if(kind==='tag')return readTag({hash,white:500},ref);
-    return id;
+    if(!id || kind==='skill' && !ref[id].some(other=>localMatch(hash,other)))return '';
+    return kind==='tag'?readTag({hash,white:500},ref):id;
   }
   // Keep repeated skills, but ignore display order when comparing gear.
   function fingerprint(card){
@@ -514,30 +484,25 @@ const GearScan = (() => {
   // patterns were built on. Remove the profile so the stored values arrive.
   function untagged(bytes){
     const text=(from,length)=>String.fromCharCode(...bytes.subarray(from,from+length));
-    const parts=[];
-    if(bytes[0]===0xff && bytes[1]===0xd8){
-      let at=2;
-      parts.push(bytes.subarray(0,2));
-      while(at+4<=bytes.length && bytes[at]===0xff && bytes[at+1]!==0xda){
-        const end=at+2+(bytes[at+2]<<8|bytes[at+3]);
-        if(bytes[at+1]!==0xe2 || text(at+4,11)!=='ICC_PROFILE')parts.push(bytes.subarray(at,end));
-        at=end;
-      }
-      parts.push(bytes.subarray(at));
-    }else if(text(1,3)==='PNG'){
-      let at=8;
-      parts.push(bytes.subarray(0,8));
-      while(at+12<=bytes.length){
-        const end=at+12+((bytes[at]<<24|bytes[at+1]<<16|bytes[at+2]<<8|bytes[at+3])>>>0);
-        if(!['iCCP','gAMA','cHRM','cICP'].includes(text(at+4,4)))parts.push(bytes.subarray(at,end));
-        at=end;
-      }
-    }else return bytes;
+    const jpeg=bytes[0]===0xff && bytes[1]===0xd8;
+    if(!jpeg && text(1,3)!=='PNG')return bytes;
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let at=jpeg?2:8;
+    const parts=[bytes.subarray(0,at)];
+    while(at+(jpeg?4:12)<=bytes.length){
+      if(jpeg && (bytes[at]!==0xff || bytes[at+1]===0xda))break;
+      const end=jpeg?at+2+view.getUint16(at+2):at+12+view.getUint32(at);
+      const profile=jpeg?bytes[at+1]===0xe2 && text(at+4,11)==='ICC_PROFILE':
+        ['iCCP','gAMA','cHRM','cICP'].includes(text(at+4,4));
+      if(!profile)parts.push(bytes.subarray(at,end));
+      at=end;
+    }
+    if(jpeg)parts.push(bytes.subarray(at));
     const out=new Uint8Array(parts.reduce((sum,part)=>sum+part.length,0));
     let offset=0;
     for(const part of parts){out.set(part,offset);offset+=part.length;}
     return out;
   }
-  return {untagged,gridRows,panels,similar,fingerprint,fieldKeys,corrections,applyCorrections,locate,register,features,fragments,readTag,read};
+  return {countPixels,untagged,gridRows,panels,similar,fingerprint,fieldKeys,corrections,applyCorrections,locate,register,features,fragments,readTag,read};
 })();
 if(typeof module!=='undefined') module.exports=GearScan;

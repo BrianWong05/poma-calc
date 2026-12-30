@@ -11,9 +11,8 @@ try {
 let otherCache = { plan: null, result: null };
 function otherTotal() {
   if (otherCache.plan !== comparison) {
-    let result = null;
-    try { result = runPlan(shape(comparison.data)); } catch {}
-    otherCache = { plan: comparison, result };
+    otherCache = { plan: comparison, result: null };
+    try { otherCache.result = runPlan(shape(comparison.data)); } catch {}
   }
   return otherCache.result?.total ?? null;
 }
@@ -35,30 +34,30 @@ function setComparison(next, keep = editingPlan()) {
   }
   comparison = next;
   editHistory().current = pack();
-  try {
-    if (next) sessionStorage.setItem(compareKey, JSON.stringify(next));
-    else sessionStorage.removeItem(compareKey);
-  } catch {}
+  try { putItem(sessionStorage, compareKey, next && JSON.stringify(next)); } catch {}
   render();
 }
 // comparison 存的是沒在編輯的那一個
 function editingPlan() { return comparison?.name === 'A' ? 'B' : 'A'; }
 
+// 兩個方案並列的表格。first 是第一欄的標題，bodies 是裝著 diffRow() 的 tbody
+const diffTable = (attrs, first, ...bodies) => h('table', attrs,
+  h('thead', null, h('tr', null, [first, '方案 A', '方案 B'].map(t => h('th', { scope: 'col' }, t)))), bodies);
+const diffRow = (label, a, b, cls) => h('tr', { class: cls }, h('th', { scope: 'row' }, label), h('td', null, a), h('td', null, b));
+const signedDamage = n => (n > 0 ? '+' : '') + fmt(n);
+
 function compareSettings(R) {
   const changes = settingRows(R);
-  return more('compare:changes', '設定差異', changes.length ? `${changes.length} 項` : '設定相同', () =>
-    changes.length ? h('div', { class: 'diff-scroll' }, h('table', { class: 'diff-table' },
-      h('thead', null, h('tr', null, ['設定','方案 A','方案 B'].map(t => h('th', { scope: 'col' }, t)))),
-      h('tbody', null, changes.map(({ label, a, b }) => h('tr', null, h('th', { scope: 'row' }, label),
-        h('td', null, a), h('td', null, b)))))) :
-      h('p', { class: 'note' }, '兩個方案的設定相同。'));
+  return more('compare:changes', '設定差異', changes.length ? `${changes.length} 項` : '設定相同', () => changes.length
+    ? div('diff-scroll', diffTable({ class: 'diff-table' }, '設定', h('tbody', null, changes.map(({ label, a, b }) => diffRow(label, a, b)))))
+    : paragraph('note', '兩個方案的設定相同。'));
 }
 
 // R＝null：正在編輯的方案算不出來，面板照樣顯示，還能切到另一個方案或結束比較
 function comparePanel(R) {
   const current = editingPlan();
   const snapshot = () => ({ name: current, data: JSON.parse(pack()) });
-  if (!comparison) return h('button', { type: 'button', class: 'btn', 'data-fk': 'compare',
+  if (!comparison) return buttonEl({ class: 'btn', 'data-fk': 'compare',
     title: '保留目前方案 A，複製一份編輯方案 B', onclick: () => {
       focusNext = 'compare:B';
       S.undo = null;   // 提示的「復原」是方案 A 的，接下來編輯的是 B
@@ -67,14 +66,14 @@ function comparePanel(R) {
 
   function loadOtherPlan() {
     putBack(shape(comparison.data));
-    S.det = { 'compare:step': S.det['compare:step'], 'compare:actions': S.det['compare:actions'], 'compare:changes': S.det['compare:changes'], 'acts:analysis': S.det['acts:analysis'] };
+    S.det = Object.fromEntries(['compare:step', 'compare:actions', 'compare:changes', 'acts:analysis'].map(key => [key, S.det[key]]));
     S.open = { foe: null, ally: null };
     S.undo = null;
   }
+  const totals = { [current]: R?.total, [comparison.name]: otherTotal() };
   function option(name) {
-    const active = name === current;
-    const plan = active ? { data: S, total: R?.total } : { data: comparison.data, total: otherTotal() };
-    const select = h('button', { type: 'button', class: 'plan', 'data-fk': 'compare:' + name,
+    const active = name === current, { actions } = active ? S : comparison.data;
+    const select = buttonEl({ class: 'plan', 'data-fk': 'compare:' + name,
       'aria-pressed': String(active), onclick: () => {
         if (active) return;
         const saved = snapshot();
@@ -82,38 +81,36 @@ function comparePanel(R) {
         setComparison(saved);
       } },
       h('span', null, '方案 ' + name, active ? ' · 編輯中' : ''),
-      h('b', null, plan.total == null ? '算不出來' : fmt(plan.total)), h('small', null, plan.data.actions.length + ' 筆行動'));
+      bold(totals[name] == null ? '算不出來' : fmt(totals[name])), small(actions.length + ' 筆行動'));
     const label = '移除方案 ' + name;
-    const close = h('button', { type: 'button', class: 'plan-close', title: label, 'aria-label': label,
+    const close = buttonEl({ class: 'plan-close', title: label, 'aria-label': label,
       onclick: () => confirmRemoval(name, close) }, '×');
-    return h('div', { class: 'plan-wrap' }, select, close);
+    return div('plan-wrap', select, close);
   }
   const different = S.mode !== comparison.data.mode;
-  const difference = different || !R ? '' : current === 'A'
-    ? damageDifference(R.total, otherTotal()) : damageDifference(otherTotal(), R.total);
-  const controls = h('div', { class: 'line' });
-  const hint = h('small', null, different ? '兩個方案的對戰模式不同' : '總傷害比較・點選方案切換編輯');
+  const both = R && otherCache.result && bothPlans(R);   // 兩個方案都算得出來才比較
+  const difference = different ? '' : damageDifference(totals.A, totals.B);
+  const hint = small(different ? '兩個方案的對戰模式不同' : '總傷害比較・點選方案切換編輯'), controls = div('line', hint);
   function confirmRemoval(remove, trigger) {
     const keep = remove === current ? comparison.name : current;
     // 內嵌預覽可能封鎖 window.confirm，直接在比較列確認。
-    const cancel = h('button', { type: 'button', class: 'btn', onclick: () => {
+    const cancel = btn(null, () => {
       controls.replaceChildren(hint);
       trigger.focus();
-    } }, '取消');
+    }, '取消');
     controls.replaceChildren(
-      h('small', null, `結束比較後將保留方案 ${keep}，移除方案 ${remove}。`),
-      h('div', { class: 'line' }, cancel,
-        h('button', { type: 'button', class: 'btn is-main', onclick: () => {
+      small(`結束比較後將保留方案 ${keep}，移除方案 ${remove}。`),
+      div('line', cancel,
+        buttonEl({ class: 'btn is-main', onclick: () => {
           focusNext = 'compare';
           if (remove === current) loadOtherPlan();
           setComparison(null, keep);
         } }, `保留方案 ${keep} 並結束比較`)));
     cancel.focus();
   }
-  controls.append(hint);
   return h('section', { class: 'comparison', 'aria-label': '方案比較' },
     option('A'), option('B'),
     difference && h('strong', { class: 'damage-difference' }, difference),
-    controls, R && otherCache.result && compareSettings(R),
-    R && otherCache.result && !different && (R.steps.length || otherCache.result.steps.length) > 0 && CalcAnalysis.compare(...bothPlans(R).map(x => x.result)));
+    controls, both && compareSettings(R),
+    both && !different && both.some(x => x.result.steps.length) && CalcAnalysis.compare(...both.map(x => x.result)));
 }

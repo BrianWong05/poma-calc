@@ -3,6 +3,8 @@ const themeKey = 'poma-theme', darkSystem = matchMedia('(prefers-color-scheme: d
 let themeChoice = null;   // 使用者選的 'dark'／'light'；null 是跟著系統
 const sunPath = 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4', moonPath = 'M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z';
 
+// 有內容才存，沒有就刪掉那一份
+function putItem(store, key, text) { if (text) store.setItem(key, text); else store.removeItem(key); }
 function showTheme() {
   document.documentElement.dataset.theme = themeChoice || (darkSystem.matches ? 'dark' : 'light');
   document.querySelectorAll('.theme-switch').forEach(labelThemeButton);
@@ -25,7 +27,7 @@ function themeButton() {
   button.onclick = () => {
     const dark = document.documentElement.dataset.theme !== 'dark';
     themeChoice = dark === darkSystem.matches ? null : dark ? 'dark' : 'light';   // 換回和系統一樣就不記，之後繼續跟著系統
-    try { if (themeChoice) localStorage.setItem(themeKey, themeChoice); else localStorage.removeItem(themeKey); } catch {}
+    try { putItem(localStorage, themeKey, themeChoice); } catch {}
     showTheme();
   };
   labelThemeButton(button);

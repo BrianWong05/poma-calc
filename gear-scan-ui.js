@@ -93,22 +93,23 @@ $('learnClear').onclick=()=>{
   if(!confirm('清除所有本機學習紀錄？已掃描的裝備會保留。'))return;
   memory.clear();persist('已清除學習紀錄。');
 };
-function draw(card,parent,lang,canvas,keys){
-  const row=el('div',parent);row.className='card';
+function draw(card,parent,lang,canvas){
+  const {keys}=card,row=el('div',parent);row.className='card';
   const label=el('label',row);label.hidden=true;label.className='warn';label.style.gridColumn='1 / -1';
   const check=el('input',label);check.type='checkbox';check.style.width='auto';
   duplicates.set(card,{label,check,text:el('span',label)});
   const left=el('div',row),right=el('div',row);right.className='fields';
   select(left,'部位',{'':'確認部位',手繩:'手繩',領巾:'領巾',胸針:'胸針'},card.slot,x=>{card.slot=x;remember(keys?.slot,x);});
-  const crop=el('canvas',left),width=card.width||canvas.width,scale=width/923;
+  const crop=el('canvas',left),scale=card.width/923;
   const y=card.clipped?card.top:Math.max(0,card.top-Math.round(55*scale));
-  crop.width=width;crop.height=card.clipped?card.height:card.full?canvas.height:Math.min(canvas.height-y,card.top-y+Math.round(211*scale));
-  crop.getContext('2d').drawImage(canvas,-(card.left||0),-y);
+  crop.width=card.width;crop.height=card.clipped?card.height:card.full?canvas.height:Math.min(canvas.height-y,card.top-y+Math.round(211*scale));
+  crop.getContext('2d').drawImage(canvas,-card.left,-y);
   if(keys && memory.size){
     const hints=[];
-    function hint(key,title,display){
+    function hint(key,title,display,fits=()=>true){
       const id=GearScan.similar(key,memory);
-      if(id)hints.push(title+' · '+display(id));
+      if(!id || !fits(id))return '';
+      hints.push(title+' · '+display(id));
       return id;
     }
     if(!card.slot)hint(keys.slot,'部位',id=>id);
@@ -123,11 +124,8 @@ function draw(card,parent,lang,canvas,keys){
     keys.skills.forEach((key,i)=>{
       const skill=card.skills[i];
       if(!skill || skill.id)return;
-      const id=GearScan.similar(key,memory);
-      if(id && names.skills[id].isBest===skill.orange){
-        skill.suggestions=[...new Set([id,...(skill.suggestions||[])])];
-        hints.push('技能 '+(i+1)+' · '+names.skills[id]['zh-TW']);
-      }
+      const id=hint(key,'技能 '+(i+1),id=>names.skills[id]['zh-TW'],id=>names.skills[id].isBest===skill.orange);
+      if(id)skill.suggestions=[...new Set([id,...(skill.suggestions||[])])];
     });
     if(hints.length){
       el('h3',left,'相似圖樣建議（請核對）');
@@ -142,7 +140,7 @@ function draw(card,parent,lang,canvas,keys){
   const values=el('div',right);values.className='trio';
   card.stats.forEach((stat,i)=>{
     const box=el('div',values);
-    const type=select(box,'能力 '+(i+1),{'':'待確認',none:'無',...stats},stat?.type??(stat?'':'none'),v=>{
+    const type=select(box,'能力 '+(i+1),{'':'待確認',none:'無',...stats},stat?.type??'none',v=>{
       card.stats[i]=v==='none'?null:{type:v,value:input.value};
       input.disabled=v==='none';input.oninput();
       remember(keys?.stats[i].type,card.stats[i]?.type);
@@ -174,8 +172,7 @@ function draw(card,parent,lang,canvas,keys){
       const id=card.skills[i]?.id??'none',query=normalize(search.value);
       node.length=2;
       const priority=new Set(skill?.suggestions||[]);
-      const ids=[...priority,...Object.keys(names.skills).filter(k=>!priority.has(k))];
-      for(const key of ids){
+      for(const key of new Set([...priority,...Object.keys(names.skills)])){
         const x=names.skills[key];
         if(key!==id&&query&&!Object.keys(languages).some(l=>normalize(x[l]).includes(query)))continue;
         if(!query && key!==id && !priority.has(key) && document.activeElement!==node)continue;
@@ -258,11 +255,10 @@ async function scan(files){
       const result=await scanPanels(image,message=>el('p',panel,message).className='warn');
       if(!result)throw Error('未能定位裝備，請使用完整裝備卡片或列表截圖。');
       el('small',bar,(languages[result.lang]||'手動確認')+' · '+result.cards.length+' 件');
-      result.cards.forEach(card=>{
-        const keys=card.keys;
-        if(keys)GearScan.applyCorrections(card,keys,memory);
-        draw(card,panel,card.lang||result.lang,canvas,keys);
-      });
+      for(const card of result.cards){
+        if(card.keys)GearScan.applyCorrections(card,card.keys,memory);
+        draw(card,panel,card.lang||result.lang,canvas);
+      }
       entries.push({file:file.name,...result});
     }catch(e){
       // Keep what the scan already explained, such as a feather screen cut too closely.

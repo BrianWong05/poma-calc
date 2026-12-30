@@ -97,8 +97,7 @@
   height: 2.5rem;
 }
 
-.build-fields,
-.row.build-fields {
+.build-fields {
   align-items: end;
 }
 
@@ -110,7 +109,6 @@
 
 .build-fields input,
 .build-fields select {
-  box-sizing: border-box;
   height: var(--ctl-h);
 }
 
@@ -129,7 +127,6 @@
   border: 1px solid var(--color-rule);
   border-radius: .5rem;
   background: var(--color-card);
-  color: inherit;
   cursor: pointer;
 }
 
@@ -139,13 +136,7 @@
   background: var(--color-fill);
 }
 
-.level-options button:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 .level-options img {
-  display: block;
   max-width: 100%;
   height: auto;
 }
@@ -212,7 +203,6 @@
   border: 0;
   border-radius: 50%;
   background: var(--color-fill);
-  color: var(--color-ink);
   cursor: pointer;
 }
 .theme-switch:focus-visible { outline: 2px solid var(--color-focus); }

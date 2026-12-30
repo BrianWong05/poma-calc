@@ -13,24 +13,24 @@ const GridBoard = (() => {
   const note = c => GymEngine.cellNote(c), idle = c => note(c) === '不影響傷害';
   const seen = {}, scroll = {};   // 每一面盤最後點的格子、捲到哪裡（不存檔）
 
-  function zoomButtons(h, key) {
-    const button = (dir, sign, label) => h('button', { type: 'button', 'aria-label': label, 'data-dir': dir, 'data-fk': `zoom:${key}:${sign}`, onclick: () => HexZoom.step(key, Number(dir)) }, sign === '-' ? '−' : '+');
-    return h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key }, button('-1', '-', '縮小'), h('output', null), button('1', '+', '放大'));
+  function zoomButtons(key) {
+    const button = (dir, sign, label) => buttonEl({ 'aria-label': label, 'data-dir': dir, 'data-fk': `zoom:${key}:${sign}`, onclick: () => HexZoom.step(key, dir) }, sign === '-' ? '−' : '+');
+    return h('div', { class: 'hexzoom', role: 'group', 'aria-label': '石盤縮放', 'data-hex': key }, button(-1, '-', '縮小'), h('output'), button(1, '+', '放大'));
   }
 
   // picked：選了的格子。key：這一面盤的代號，換拍組就要不同。fk：格子 data-fk 的開頭。
   // onPick：點了一格，傳回新的一組選了的格子。cost：說明裡寫這一格要花什麼
-  function create(h, pair, picked, { key, fk, onPick, cost = c => `能量 ${c.energy || 0}` }) {
+  function create(pair, picked, { key, fk, onPick, cost = c => `能量 ${c.energy || 0}` }) {
     const cells = pair.grid || [], on = new Set(picked);
-    const info = h('p', { class: 'hexinfo' });
-    const show = c => info.replaceChildren(...(c ? [h('b', null, c.name), `　${cost(c)}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, note(c) && '・', note(c) && h('b', null, note(c)), c.desc && h('br'), c.desc].filter(Boolean)
+    const info = paragraph('hexinfo');
+    const show = c => info.replaceChildren(...(c ? [bold(c.name), `　${cost(c)}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, note(c) && '・', note(c) && bold(note(c)), c.desc && h('br'), c.desc].filter(Boolean)
       : ['點格子選取或取消，格子的說明會顯示在這裡。']));
     show(cells.find(c => c.cell === seen[key]));
     // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
     const row = c => c.z + c.x / 2;
     const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
     const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
-    const tile = c => h('button', { type: 'button', class: 'hex k-' + kindOf(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `${fk}:cell:${c.cell}`,
+    const tile = c => buttonEl({ class: 'hex k-' + kindOf(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `${fk}:cell:${c.cell}`,
       title: `${c.desc ? c.desc + '　' : ''}${cost(c)}${note(c) && '・' + note(c)}`, onmouseenter: () => show(c), onfocus: () => show(c),
       onclick: () => { if (!on.delete(c.cell)) on.add(c.cell); seen[key] = c.cell; onPick([...on]); } }, h('span', null, c.name));
     const board = h('div', { class: 'hexwrap', 'data-hex': key },
@@ -39,7 +39,7 @@ const GridBoard = (() => {
     const legend = h('ul', { class: 'hexkey', 'aria-label': '格子顏色' },
       KINDS.filter(([k]) => cells.some(c => kindOf(pair, c) === k)).map(([k, label]) => h('li', null, h('i', { style: `--hex-c:var(--hex-${k})` }), label)),
       cells.some(idle) && h('li', null, h('i', { class: 'is-idle', style: '--hex-c:var(--color-fill)' }), '斜線：不影響傷害'));
-    return { zoom: zoomButtons(h, key), board, info, legend };
+    return { zoom: zoomButtons(key), board, info, legend };
   }
 
   const boards = () => document.querySelectorAll('.hexwrap');

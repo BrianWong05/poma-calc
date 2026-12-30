@@ -11,11 +11,11 @@ function gridBudget(slot) {
   return Number.isInteger(slot.gridBudget) ? Math.max(MIN_GRID_BUDGET, Math.min(max, slot.gridBudget)) : max;
 }
 
-// typed：直接打數字時用的重畫（傷害計算頁要等按著的那一下放開），沒給就和按鈕一樣
-function budgetControl(h, slot, key, label, refresh, typed = refresh) {
+// typed：直接打數字時用的重畫，要等按著的那一下放開
+function budgetControl(slot, key, label, typed) {
   const value = gridBudget(slot), max = maxGridBudget(slot);
   const clamp = n => Math.round(Math.max(MIN_GRID_BUDGET, Math.min(max, n)));
-  function set(n, done = refresh) {
+  function set(n, done = edit) {
     const next = clamp(n);
     if (next === max) delete slot.gridBudget;
     else slot.gridBudget = next;
@@ -42,16 +42,17 @@ function budgetControl(h, slot, key, label, refresh, typed = refresh) {
     plus);
 }
 
-function gridEnergyStatus(h, used, budget, count) {
-  const left = budget - used;
-  const state = left < 0 ? ' is-over' : left === 0 ? ' is-full' : '';
-  const balance = left < 0 ? `⚠ 超出 ${-left} 點` : left === 0 ? '已用完' : `剩餘 ${left} 點`;
+// 選了的格子用掉多少能量和滴晶。hint 寫在「石盤」旁邊，meter 畫在盤面上面
+function gridUsage(pair, slot) {
+  const on = new Set(slot.grid), cells = (pair.grid || []).filter(c => on.has(c.cell)), budget = gridBudget(slot);
+  const sum = k => cells.reduce((n, c) => n + (c[k] || 0), 0), used = sum('energy'), left = budget - used;
+  const [state, balance] = left < 0 ? [' is-over', `⚠ 超出 ${-left} 點`] : left === 0 ? [' is-full', '已用完'] : ['', `剩餘 ${left} 點`];
   return {
-    hint: h('span', { class: 'grid-energy-hint' + state },
-      h('strong', null, balance), `・${used}/${budget} 點・${count} 格`),
+    used, orbs: sum('orbs'),
+    hint: span('grid-energy-hint' + state, strong(balance), `・${used}/${budget} 點・${on.size} 格`),
     meter: () => h('div', { class: 'grid-energy' + state, role: 'status' },
       h('span', null, '已用能量 ', h('b', { class: 'num' }, used), ` / ${budget}`),
-      h('strong', null, balance),
+      strong(balance),
       h('div', { class: 'grid-energy-track', 'aria-hidden': 'true' },
         h('div', { style: `width:${Math.min(100, used / budget * 100)}%` }))),
   };

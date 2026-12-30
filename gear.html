@@ -23,31 +23,14 @@ addEventListener('error', e => {
 <link rel="stylesheet" href="components.css">
 <link rel="stylesheet" href="pair-picker.css">
 <style>
-/* 和傷害計算（index.html）、我的隊伍（teams.html）同一套樣式。
+/* 和傷害計算（index.html）、我的隊伍（teams.html）同一套樣式，共用的在 components.css。
  * 上面切換「簡單」和「詳細」。簡單：不選拍組，填 A、B 兩套裝備的數字，直接寫哪一套強、強幾 %。詳細的
  * 版面：拍組（從哪一隊開始、哪一格、比哪一招；選中那一格可以換拍組、改培養和石盤）→ 最強組合（招式、拍組招式各一張）→ 三個部位的候選裝備，每件下面直接寫它差多少。
  * 寬螢幕三個部位並排；窄螢幕上下排 */
-button, select, input { font: inherit; color: inherit; }
-h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 
-.page { max-width: 84rem; margin: 0 auto; padding: var(--space-md) max(var(--space-sm), env(safe-area-inset-right)) var(--space-xl) max(var(--space-sm), env(safe-area-inset-left)); }
 .notice > span { flex: 1 1 12rem; min-width: 0; }
-.sec-h h2 { min-width: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .warn { font-size: var(--text-sm); color: var(--color-warn); }
-.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
-
-/* ── 控制項（和 calc.css 一樣）── */
-.inp { width: 100%; min-width: 0; min-height: var(--ctl-h); margin: 0; padding: 0 var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); transition: border-color var(--dur-short) var(--ease-out); }
-input.inp[type="number"] { padding-inline: var(--space-2xs); font-family: var(--font-display); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; }
-.btn.is-icon { flex: none; width: var(--ctl-h); padding: 0; color: var(--color-muted); }
-details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(--space-2xs); }
-.bd { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: var(--space-3xs) var(--space-xs); font-size: var(--text-sm); }
-.bd dt { color: var(--color-muted); }
-.bd dd { overflow-wrap: anywhere; }
-
-/* 選招式的選單：和傷害計算行動清單裡選招式的一樣（圖示、名稱、屬性・分類） */
-.type-label { display: inline-flex; align-items: center; gap: var(--space-3xs); vertical-align: middle; }
-.type-label img { flex: none; width: 1rem; height: 1rem; object-fit: contain; }
+.btn.is-icon { flex: none; color: var(--color-muted); }
 
 /* ── 簡單比較：A、B 兩套 ── */
 .mode { max-width: 20rem; margin-top: var(--space-2xs); }
@@ -63,34 +46,22 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .who-a { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 @media (min-width: 48rem) { .who-a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); }
-.sc { display: grid; justify-items: center; gap: var(--space-4xs); min-width: 0; padding: var(--space-2xs) var(--space-3xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-card); text-align: center; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.sc:hover { background: var(--color-fill); }
-.sc b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); font-weight: 400; font-size: var(--text-md); white-space: nowrap; }
-.sc.is-empty b { color: var(--color-muted); }
+.sc { gap: var(--space-4xs); }
 .sc small { font-size: var(--text-xs); color: var(--color-accent); }
-.sc[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
 /* 選中那一格：換拍組、培養、石盤。改動只存在這一頁 */
 .slot-ed { display: grid; gap: var(--space-2xs); }
-.slot-ed .pair-trigger { min-height: 3.5rem; }   /* 頭像和計算頁、隊伍頁一樣 48px */
-.slot-ed .pair-trigger img { width: 3rem; height: 3rem; }
 .chk:has(input:disabled), .chk input:disabled { cursor: default; }
 .chk:has(input:disabled):hover { color: var(--color-ink); }
-
-/* 石盤：格子照遊戲裡的位置排，放不下就在框裡捲動。其他樣式在 components.css */
-.hexwrap { --hex-r: calc(2.25rem * var(--hex-z, 1)); touch-action: pan-x pan-y; max-height: min(46rem, 78vh); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); overflow: auto; overscroll-behavior: contain auto; }
-.hex > span { position: relative; display: -webkit-box; max-width: 66%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; text-wrap: balance; }
 
 /* ── 最強組合 ── */
 .best { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
 @media (min-width: 48rem) { .best { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .bc { display: grid; gap: var(--space-2xs); padding: var(--space-xs) var(--space-sm) var(--space-2xs); }
-.bc h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2xs); font-weight: 500; font-size: var(--text-md); }
-.bc h3 small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 /* 標題旁邊：出招前的增強（和傷害計算行動清單裡的一樣：圖示＋階數、下次效果絕佳按鈕） */
 .bc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3xs) var(--space-sm); }
 /* 招式名稱長的時候在標題裡換行，增強留在右邊；兩張卡並排時才對得齊。真的太窄（320px）增強才到下一行 */
-.bc-h h3 { flex: 1 1 5rem; min-width: 0; }
-.bc-h h3 small { white-space: normal; }
+.bc h3 { flex: 1 1 5rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2xs); min-width: 0; font-weight: 500; font-size: var(--text-md); }
+.bc h3 small { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; font-size: var(--text-sm); color: var(--color-muted); }
 .act-boosts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); }
 .act-boosts .fld { grid-template-columns: auto 6.5rem; align-items: center; gap: var(--space-2xs); }
 .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); }
@@ -103,15 +74,13 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .combo dd.is-none { color: var(--color-muted); }
 
 /* ── 三個部位的候選裝備 ── */
-.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
 @media (min-width: 60rem) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
-.col { display: grid; gap: var(--space-2xs); min-width: 0; padding: var(--space-xs) var(--space-sm) var(--space-sm); }
-.col-h { display: flex; align-items: baseline; gap: var(--space-2xs); min-height: var(--ctl-h); }
-.col-h h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); }
+.col-h { align-items: baseline; }
 .col-h small { font-size: var(--text-xs); color: var(--color-muted); }
-.gear { display: grid; gap: var(--space-2xs); margin: 0; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); }
+.gear { display: grid; gap: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-rule); border-radius: var(--radius-row); background: var(--color-paper); }
 .gear.is-best { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
 .gear-h { display: flex; align-items: center; gap: var(--space-2xs); }
+.inp { padding-inline: var(--space-sm); }   /* 排在 pair-picker.css 後面：選拍組的按鈕也是這個內距 */
 .gear-h .inp { flex: 1 1 auto; font-family: var(--font-display); }
 .res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs); }
 .res > div { display: grid; min-width: 0; }
@@ -120,9 +89,9 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .res b { font-family: var(--font-display); font-weight: 400; font-variant-numeric: tabular-nums lining-nums; }
 .res i { font-style: normal; font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .res i.is-top { color: var(--color-accent); font-weight: 500; }
-.empty { padding: var(--space-2xs) 0; font-size: var(--text-md); color: var(--color-muted); }
+.empty { padding: var(--space-2xs) 0; }
 /* 截圖加入的裝備：標籤和技能照辨識結果列出來，這次不算的技能變淡、後面寫原因 */
-.sk { display: grid; gap: var(--space-4xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-muted); }
+.sk { display: grid; gap: var(--space-4xs); padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-muted); }
 .sk li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2xs); }
 .sk li.is-on { color: var(--color-ink); }
 .sk small { font-size: var(--text-xs); }
@@ -130,31 +99,9 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 .conds h3 { font-weight: 500; font-size: var(--text-md); }
 
 /* ── 場上：和傷害計算（index.html）的「場上」同一套：天氣、場地、領域是圖示按鈕，鬥陣一個一列 ── */
-.fld > span small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: var(--ctl-h); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper); overflow: hidden; }
-.seg button { padding: 0; border: 0; border-inline-start: 1px solid var(--color-rule); background: transparent; color: var(--color-ink); font-size: var(--text-md); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
-.seg button:first-child { border-inline-start: 0; }
-.seg button:hover { background: var(--color-fill); }
-.seg button:active { background: var(--color-rule); }
-.seg button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
-.seg button:disabled { background: transparent; color: var(--color-rule); cursor: not-allowed; }
-.seg button:focus-visible { outline-offset: -2px; }
-.status-options { display: flex; flex-wrap: wrap; gap: var(--space-3xs); }
-.btn.status-btn { gap: var(--space-3xs); padding-inline: var(--space-2xs); border-radius: var(--radius-row); font-size: var(--text-sm); white-space: normal; }
-.status-btn .ex-mark { color: var(--color-accent); font-size: var(--text-2xs); font-weight: 700; }
-.status-btn[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-fill); box-shadow: inset 0 0 0 1px var(--color-accent); }
-.status-icon { flex: none; width: 1.25rem; height: 1.25rem; }
 .strip { display: grid; gap: var(--space-2xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); }
-.circles { display: grid; gap: var(--space-2xs); padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
-.circles-h { font-size: var(--text-xs); color: var(--color-muted); }
-.circles-h small { margin-inline-start: var(--space-2xs); color: var(--color-accent); }
+.circles { display: grid; gap: var(--space-2xs); }
 .circles > .btn { justify-self: start; }
-.cl { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
-/* 手機：第一行地區＋移除，第二行種類、對數各半 */
-.crow { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
-.crow > .sel { flex: 1 1 calc(100% - var(--ctl-h) - var(--space-2xs) - 1px); min-width: 0; }
-.crow > .btn { order: 1; }
-.crow > .seg { order: 2; flex: 1 1 calc(50% - var(--space-2xs)); }
 @media (min-width: 40rem) {
   .crow { display: grid; grid-template-columns: minmax(6rem, 1fr) 11rem 10rem auto; grid-template-areas: "reg cat lv del"; }
   .crow > .sel { grid-area: reg; }
@@ -164,7 +111,6 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 }
 @media (min-width: 60rem) {
   .circles, .strip > .note { flex: 1 0 100%; }
-  .cl { grid-template-columns: repeat(auto-fill, minmax(min(100%, 33rem), 1fr)); column-gap: var(--space-sm); }
   .strip { display: flex; flex-wrap: wrap; align-items: end; column-gap: var(--space-xs); }
   .strip > .field-picker { flex: 1 1 15rem; }
 }
@@ -188,27 +134,13 @@ details.more > .in { display: grid; gap: var(--space-2xs); padding-bottom: var(-
 <script src="grid-board.js" charset="utf-8"></script>
 <script src="site-nav.js" charset="utf-8"></script>
 <script src="pair-picker.js" charset="utf-8"></script>
+<script src="page-controls.js"></script>
+<script src="team-editor.js"></script>
 <script>
 'use strict';
 // 停在這裡：照常畫的話隊伍會是空的，或少了一塊，接著改任何東西都會蓋掉原本的存檔
 if (lostFile || !window.PAIRS) throw new Error((lostFile || 'data/pairs-all.js') + ' 載入失敗');
-const E = window.GymEngine, PAIRS = window.PAIRS, GM = window.GearModel, M = window.CalcModel;
-const SLOT_ZH = ['左', '中央', '右'];
-const fmt = n => Math.round(n).toLocaleString('en-US');
-const app = document.getElementById('app');
-
-function h(tag, attrs, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) {
-    if (v == null || v === false) continue;
-    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'class') el.className = v;
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
-  return el;
-}
-
+const GM = window.GearModel, M = window.CalcModel;
 // ── 資料 ──
 // 這一頁自己的存檔：{ gear: { bracelet|bandana|pin: [{ id, name, atk, spa, move, sync }] }, src: 'calc'|我的隊伍的 id, slot, move,
 //   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] }, conds: [對戰時成立的條件],
@@ -217,55 +149,46 @@ function h(tag, attrs, ...kids) {
 //   mode: 'simple'|'full'（簡單／詳細）, duel: { cat: 'phys'|'spec', sets: [{ main: 手繩攻擊或領巾特攻, pin: 胸針, move: 招式 %, sync: 拍組招式 % } ×2] } }。
 // 截圖加入的裝備多了 tags（標籤 id）、skills（技能 id）：招式 %、拍組招式 % 不用填，照拍組、招式和 conds 從技能算（gear-model.js 的 fires）
 // 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿；在這一頁換拍組、改培養只存在 over，不寫回去
-const GEAR_KEY = 'gym5-gear-v1', SCAN_KEY = 'gym5-gear-scan-v1', TEAMS_KEY = 'gym5-calc-teams-v1', CALC_KEY = 'gym5-calc-v1', SIM_KEY = 'gym5-sim-v2';
-const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
-const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-const arr = v => (Array.isArray(v) ? v : []);
+const GEAR_KEY = 'gym5-gear-v1', SCAN_KEY = 'gym5-gear-scan-v1';
 const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
-const { blankSlot, readSlot } = window.PairSlot;   // 拍組的培養：預設值和舊存檔的補法（pair-slot.js）
 function loadGear() {
-  const d = obj(readJSON(GEAR_KEY)), g = obj(d.gear);
+  const d = obj(readJSON(GEAR_KEY)), g = obj(d.gear), field = obj(d.field), duel = obj(d.duel);
   const gear = Object.fromEntries(GM.SLOTS.map(s => [s.key, arr(g[s.key]).filter(x => x && x.id != null)
     .map(x => ({ id: String(x.id), name: String(x.name || '?'), atk: num(x.atk), spa: num(x.spa), move: num(x.move), sync: num(x.sync),
-      ...(Array.isArray(x.skills) ? { tags: arr(x.tags).map(String), skills: x.skills.map(String) } : {}) }))]));
+      ...(Array.isArray(x.skills) && { tags: arr(x.tags).map(String), skills: x.skills.map(String) }) }))]));
   return {
     gear,
     src: typeof d.src === 'string' ? d.src : 'calc',
     slot: Number.isInteger(d.slot) ? d.slot : null,
     move: typeof d.move === 'string' ? d.move : '',
-    over: Object.fromEntries(Object.entries(obj(d.over)).map(([k, v]) => [k, [0, 1, 2].map(i => {
-      const x = arr(v)[i];
-      return x === false ? false : readSlot(x);
-    })])),
+    over: Object.fromEntries(Object.entries(obj(d.over)).map(([k, v]) =>
+      [k, [0, 1, 2].map(i => arr(v)[i] !== false && readSlot(arr(v)[i]))])),
     conds: GM.oneOfEach(GM.onGear(arr(d.conds), gear)),
-    field: (f => ({
-      ...Object.fromEntries(['weather', 'terrain', 'zone'].filter(k => typeof f[k] === 'string').map(k => [k, f[k]])),
-      ...(Array.isArray(f.circles) ? { circles: f.circles.filter(c => c && M.REGIONS.some(r => r[1] === c.region) && M.CIRCLE_CAT[c.cat])
-        .map(c => ({ region: c.region, cat: c.cat, level: Math.min(3, Math.max(1, Number(c.level) || 1)) })) } : {}),
-    }))(obj(d.field)),
+    field: {
+      ...Object.fromEntries(['weather', 'terrain', 'zone'].filter(k => typeof field[k] === 'string').map(k => [k, field[k]])),
+      ...(Array.isArray(field.circles) && { circles: M.readCircles(field.circles) }),
+    },
     boosts: Object.fromEntries(['move', 'sync'].map(k => {
       const b = obj(obj(d.boosts)[k]);
-      return [k, { ...(Number.isInteger(b.up) && b.up >= 0 && b.up <= 10 ? { up: b.up } : {}), ...(typeof b.seNext === 'boolean' ? { seNext: b.seNext } : {}) }];
+      return [k, { ...(Number.isInteger(b.up) && b.up >= 0 && b.up <= 10 && { up: b.up }), ...(typeof b.seNext === 'boolean' && { seNext: b.seNext }) }];
     })),
     mode: d.mode === 'full' ? 'full' : 'simple',
-    duel: { cat: obj(d.duel).cat === 'spec' ? 'spec' : 'phys', sets: [0, 1].map(i => {
-      const x = obj(arr(obj(d.duel).sets)[i]);
+    duel: { cat: duel.cat === 'spec' ? 'spec' : 'phys', sets: [0, 1].map(i => {
+      const x = obj(arr(duel.sets)[i]);
       return { main: num(x.main ?? 60), pin: num(x.pin), move: num(x.move), sync: num(x.sync) };
     }) },
   };
 }
-let D = loadGear(), saveFailed = false, focusNext = null;
+let D, saveFailed = false;
 let unsaved = null;   // 這次匯入的兩份原文：localStorage 的 raw 和上次只存到 sessionStorage 的 backup
 function saveGear(data) {
+  const saveData = () => localStorage.setItem(GEAR_KEY, data);
   const now = unsaved?.raw && localStorage.getItem(SCAN_KEY);
-  if (!now || !now.startsWith(unsaved.raw.slice(0, -1))) {
-    localStorage.setItem(GEAR_KEY, data);
-    return;
-  }
+  if (!now || !now.startsWith(unsaved.raw.slice(0, -1))) return saveData();
   // 一般情況先存好裝備再清暫存。另一個分頁接在後面送來的，必須保留。
   if (now === unsaved.raw) {
     try {
-      localStorage.setItem(GEAR_KEY, data);
+      saveData();
       localStorage.removeItem(SCAN_KEY);
       return;
     } catch (e) { if (e.name !== 'QuotaExceededError') throw e; }
@@ -276,18 +199,16 @@ function saveGear(data) {
   localStorage.setItem(SCAN_KEY, now);
   sessionStorage.setItem(SCAN_KEY, backup);
   try {
-    if (rest) localStorage.setItem(SCAN_KEY, rest);
-    else localStorage.removeItem(SCAN_KEY);
+    putItem(localStorage, SCAN_KEY, rest);
   } catch (e) {
-    if (unsaved.backup) sessionStorage.setItem(SCAN_KEY, unsaved.backup);
-    else sessionStorage.removeItem(SCAN_KEY);
+    putItem(sessionStorage, SCAN_KEY, unsaved.backup);
     throw e;
   }
   // 現在唯一一份在分頁。若存檔、放回原位都失敗，下次重試不能再動後來送來的裝備。
   unsaved.raw = null;
   unsaved.backup = backup;
   try {
-    localStorage.setItem(GEAR_KEY, data);
+    saveData();
   } catch (e) {
     if (localStorage.getItem(SCAN_KEY) === rest) {
       const restored = rest ? JSON.stringify([...unsaved.rows, ...JSON.parse(rest)]) : backup;
@@ -307,45 +228,21 @@ function save() {
     unsaved = null;
   } catch (e) { saveFailed = true; }
 }
-const loadTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))
-  .map(x => ({ ...x, team: [0, 1, 2].map(i => readSlot(x.team[i])) }));
-// 計算器現在的隊伍：計算器還沒存過，就和計算器一樣照舊的對戰模擬器（頁面已移除）留下的那一隊。
-// 計算器正在問要留哪一份時，這個分頁的還沒存檔，放在 sessionStorage
-function calcTeam() {
-  let own = null;
-  try { own = JSON.parse(sessionStorage.getItem(CALC_KEY + '-own')); } catch {}
-  const c = own || readJSON(CALC_KEY), d = obj(c && Array.isArray(c.team) ? c : readJSON(SIM_KEY));
-  return [0, 1, 2].map(i => readSlot(arr(d.team)[i]));
-}
-const pairShort = id => (PAIRS[id] ? PAIRS[id].short || PAIRS[id].name : id);
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
 // ── 這一頁換過的拍組 ──
 // 隊伍原本的三格（base）蓋上這一頁的改動（over）＝實際拿來算的三格
 const overOf = () => (D.over[D.src] ||= [null, null, null]);
-const effTeam = base => base.map((t, i) => { const o = (D.over[D.src] || [])[i]; return o === false ? null : o || t; });
-const bench = {};   // 換下來的拍組培養，換回來還在（這一頁開著的時候）
+const overAt = i => D.over[D.src]?.[i];
+const effTeam = base => base.map((t, i) => (overAt(i) === false ? null : overAt(i) || t));
 function setPair(base, i, id) {
-  const o = overOf(), cur = effTeam(base)[i];
-  if (cur) bench[cur.pairId] = cur;
+  const next = swapPair(effTeam(base)[i], id), own = base[i];
   // 換回隊伍原本的拍組就用隊伍裡的培養；其他拍組先用預設培養
-  if (!id) o[i] = base[i] ? false : null;
-  else if (base[i] && base[i].pairId === id) o[i] = null;
-  else o[i] = bench[id] || blankSlot(id);
-  delete bench[id];
+  overOf()[i] = !next ? (own ? false : null) : own?.pairId === id ? null : next;
   D.slot = i; D.move = '';
-}
-// 改培養：還照著隊伍的那一格，先複製一份到這一頁再改
-function slotForEdit(base, i) {
-  const o = overOf();
-  if (!o[i]) o[i] = JSON.parse(JSON.stringify(base[i]));
-  return o[i];
 }
 
 // ── 畫面狀態（不存檔）──
 // det：打開的折疊區；done：上一個可以復原的改動（刪除裝備、改回隊伍原本的）
 const U = { det: {}, done: null };
-const edit = () => { save(); render(); };
 // 打完數字或名稱：先存檔、更新比較的結果，其他的等按著的那一下放開再重畫（redraw-later.js）
 function typed() {
   save();
@@ -355,36 +252,19 @@ function typed() {
     const fresh = next.querySelectorAll(part);
     app.querySelectorAll(part).forEach((el, i) => el.replaceWith(fresh[i]));
   }
-  redrawDue = true;
-  redrawSoon();
+  redrawLater();
 }
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const snapshot = () => JSON.stringify({ gear: D.gear, over: D.over });
-// grid：清除石盤時原本選的格子，復原只放回這些格子
-function change(where, back, text, fn, grid) {
-  const before = snapshot();
-  fn();
-  save();
-  U.done = { where, back, text, before, after: snapshot(), grid };
-  focusNext = 'undo';
-  render();
-  if (grid) app.querySelector('[data-fk="undo"]')?.closest('.notice').scrollIntoView({ block: 'nearest' });   // 按鈕在畫面最底時，提示會被切掉
-}
-function undo() {
-  const d = U.done, was = JSON.parse(d.before), after = JSON.parse(d.after);
+function restore({ before, after, was }) {
+  const old = JSON.parse(before), then = JSON.parse(after);
   // 只退回那一次改動，之後打的數字、名稱留著
-  for (const k in was.gear) D.gear[k] = was.gear[k].map(g => D.gear[k].find(x => x.id === g.id) || g);
-  for (const [src, o] of Object.entries(after.over)) o.forEach((t, i) => {
-    const old = was.over[src]?.[i] ?? null, now = D.over[src][i];
-    if (JSON.stringify(old) === JSON.stringify(t)) return;
-    D.over[src][i] = d.grid && JSON.stringify(now) !== JSON.stringify(t) ? { ...now, grid: d.grid } : old;
+  for (const k in old.gear) D.gear[k] = old.gear[k].map(g => D.gear[k].find(x => x.id === g.id) || g);
+  for (const [src, o] of Object.entries(then.over)) o.forEach((t, i) => {
+    const prev = old.over[src]?.[i] ?? null, now = D.over[src][i];
+    if (!same(prev, t)) D.over[src][i] = was && !same(now, t) ? { ...now, ...was } : prev;
   });
-  save();
-  U.done = null;
-  focusNext = d.back;
-  render();
 }
-const doneNote = where => (U.done && U.done.where === where ? h('p', { class: 'notice', role: 'status' }, h('span', null, U.done.text),
-  h('button', { type: 'button', class: 'btn', 'data-fk': 'undo', onclick: undo }, '復原')) : null);
 
 // 新的一件：名稱用還沒用過的字母。手繩、領巾先填 ★3 裝備升滿（Lv 15）的 +60；胸針的主能力是 HP，攻擊、特攻從 0 開始
 const freeName = list => { const used = new Set(list.map(g => g.name)); return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c => !used.has(c)) || String(list.length + 1); };
@@ -412,269 +292,157 @@ function takeScan() {
   return true;
 }
 
-// ── 控制項（和 calc-ui.js 一樣，改了就存）──
-const fld = (label, control) => h('label', { class: 'fld' }, h('span', null, label), control);
-function numIn(fk, label, value, min, max, on) {
-  return h('input', { class: 'inp', type: 'number', inputmode: 'numeric', 'aria-label': label, min, max, value, 'data-fk': fk,
-    onchange: e => { if (e.target.value !== '') on(Math.max(min, Math.min(max, Math.round(Number(e.target.value))))); typed(); } });
-}
-// 選項＝[值, 文字, 停用]，或一組 { label, items: [選項] }
-function sel(fk, label, value, options, on) {
-  const opt = ([v, t, off]) => h('option', { value: v, selected: String(v) === String(value), disabled: off }, t);
-  return h('span', { class: 'sel' }, h('select', { class: 'inp', 'aria-label': label, 'data-fk': fk, onchange: e => { on(e.target.value); edit(); } },
-    options.map(o => (Array.isArray(o) ? opt(o) : h('optgroup', { label: o.label }, o.items.map(opt))))));
-}
-const grp = (label, control, note) => h('div', { class: 'fld' }, h('span', null, label, note || null), control);
-function seg(fk, label, cur, options, on) {
-  return h('div', { class: 'seg', role: 'group', 'aria-label': label }, options.map(([v, t, off]) =>
-    h('button', { type: 'button', 'aria-pressed': String(String(cur) === String(v)), disabled: off, 'data-fk': `${fk}:${v}`, onclick: () => { on(v); edit(); } }, t)));
-}
-// Status icons from https://pomatools.site/assets/images/filter/
-const statusIcon = key => h('img', { class: 'status-icon', src: `data/status/${key}.png`, alt: '' });
-function statusButton(fk, text, pressed, on, icon, ex) {
-  return h('button', { type: 'button', class: 'btn status-btn', 'data-fk': fk, 'aria-pressed': String(pressed), 'aria-label': icon ? text : null, title: icon ? text : null,
-    onclick: () => { on(); edit(); } }, icon ? statusIcon(icon) : text, ex ? h('span', { class: 'ex-mark', 'aria-hidden': 'true' }, 'EX') : null);
-}
+const { numIn, sel, seg, chk, more, actionPicker } = pageControls(typed, () => U.det, { integer: true });
 // Type icons from https://pomatools.site/assets/images/
-const typeLabel = (type, suffix) => h('span', { class: 'type-label' }, E.TYPE_ZH[type] ? h('img', { src: `data/types/${type}.png`, alt: '' }) : null, (E.TYPE_ZH[type] || '—') + suffix);
-// 選招式的選單（和 calc-ui.js 的 actionPicker 一樣）：options＝[{ value, name, icon?: () => 圖示, detail?: () => 第二行 }]
-function actionPicker(fk, label, value, options, on) {
-  const id = `picker-${fk}`, selected = options.find(o => o.value === value);
-  const trigger = h('button', { type: 'button', class: 'inp action-trigger', 'data-fk': fk, popovertarget: id, 'aria-label': `${label}：${selected.name}` },
-    selected.icon?.(), h('span', null, selected.name));
-  const menu = h('div', { id, class: 'action-menu', popover: 'auto', role: 'group', 'aria-label': label,
-    onbeforetoggle: e => { if (e.newState === 'open') positionPicker(menu, trigger); },
-    onkeydown: menuKeys(),
-  }, options.map(o => h('button', { type: 'button', class: 'action-option', autofocus: o === selected, 'aria-pressed': String(o === selected),
-    onclick: () => {
-      menu.hidePopover();
-      if (o === selected) return;
-      on(o.value);
-      focusNext = fk;
-      edit();
-    },
-  }, o.icon?.(), h('span', null, h('strong', null, o.name), o.detail && h('small', null, o.detail())))));
-  return h('div', { class: 'sel' }, trigger, menu);
-}
-const chk = (fk, label, checked, on, disabled) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked, disabled, 'data-fk': fk, onchange: e => { on(e.target.checked); edit(); } }), label);
-function more(key, title, build, hint) {
-  const open = !!U.det[key];
-  return h('details', { class: 'more', open: open || null, ontoggle: e => { if (open !== e.target.open) { U.det[key] = e.target.open; render(); } } },
-    h('summary', { 'data-fk': 'det:' + key }, h('span', null, title), hint ? h('small', null, hint) : null), open ? h('div', { class: 'in' }, build()) : null);
-}
-
-// ── 選中那一格的培養和石盤（和 teams.html 一樣，少了裝備欄位：裝備在下面比）──
-const shortName = name => name.replace(/（[^（]*[A-Za-z][^（]*）$/, '');   // 幸運技能的名稱去掉後面的英文
-function buildFields(base, i, t, pair) {
-  const set = (k, v) => { slotForEdit(base, i)[k] = v; };
-  const pick = (k, v) => { set(k, v); edit(); };
-  const potMax = E.potentialMax(pair, t);
-  const lucky = [['', '沒有幸運技能'], ...E.luckyMenu(pair, shortName)];
-  return [
-    moveLevelPicker(h, `b-move-level-${i}`, t.moveLevel, SLOT_ZH[i], v => pick('moveLevel', v)),
-    pair.saPassive && awakeningLevelPicker(h, `b-awakening-level-${i}`, t.sa, SLOT_ZH[i], v => pick('sa', v)),
-    h('div', { class: 'g2 build-fields' }, fld('等級', numIn(`b:${i}:level`, `${SLOT_ZH[i]}・等級`, t.level, 1, 200, v => set('level', v))),
-      potentialPicker(h, 'fld', `b:${i}:potential`, SLOT_ZH[i], t.potential, potMax, v => pick('potential', v))),
-    h('div', { class: 'line' }, chk(`b:${i}:ex6`, '6★EX', !!t.ex6, v => set('ex6', v)), pair.exRole ? chk(`b:${i}:exRole`, 'EX 體系', !!t.exRole, v => set('exRole', v)) : null),
-    fld('幸運技能', sel(`b:${i}:lucky`, `${SLOT_ZH[i]}・幸運技能`, typeof t.lucky === 'string' ? t.lucky : '', lucky, v => set('lucky', v))),
-    h('p', { class: 'note' }, t.ex6 ? '潛力是遊戲裡的「成長潛力」，6★EX 已經算滿。' : `潛力是遊戲裡的「成長潛力」，填 6★EX 以前總共用了幾個（0–${potMax}）。`)];
-}
-function gridBoard(base, i, t, pair) {
-  const key = `${i}:${pair.id}`, clear = `b:${i}:grid:none`, note = `${D.src}:${clear}`;
-  const grid = GridBoard.create(h, pair, t.grid, { key, fk: `b:${i}`, onPick: cells => { slotForEdit(base, i).grid = cells; edit(); } });
-  return [
-    h('div', { class: 'line' }, grid.zoom), grid.board, grid.info,
-    doneNote(note),
-    h('div', { class: 'line' },
-      h('button', { type: 'button', class: 'btn', 'data-fk': clear, disabled: !t.grid.length,
-        onclick: () => change(note, clear, `已清除「${pairShort(pair.id)}」的石盤。`, () => { slotForEdit(base, i).grid = []; }, t.grid) }, '清除石盤'),
-      grid.legend)];
-}
+const typeLabel = (type, suffix) => span('type-label', E.TYPE_ZH[type] ? h('img', { src: `data/types/${type}.png`, alt: '' }) : null, (E.TYPE_ZH[type] || '—') + suffix);
 
 // ── 拍組：哪一隊、哪一格、比哪一招；選中那一格可以換拍組、改培養和石盤 ──
 function slotEditor(base, team, i) {
-  const t = team[i], pair = t && PAIRS[t.pairId], changed = (D.over[D.src] || [])[i] != null;
-  const cells = pair ? pair.grid || [] : [], on = new Set(t ? t.grid : []);
-  const used = cells.filter(c => on.has(c.cell)).reduce((a, c) => a + (c.energy || 0), 0);
-  const usage = t && gridEnergyStatus(h, used, gridBudget(t), on.size);
-  const moveLevel = t ? t.moveLevel || 1 : 1;
-  return h('div', { class: 'slot-ed' },
-    h('div', { class: 'fld' }, h('span', null, `${SLOT_ZH[i]}的拍組`), PairPicker.create(h, {
-      fk: `pair:${i}`, position: SLOT_ZH[i], team, slot: i, pairs: PAIRS, types: E.TYPE_ZH, roles: E.ROLE_ZH,
-      onSelect: id => { setPair(base, i, id); focusNext = `pair:${i}`; edit(); },
-    })),
-    changed ? h('p', { class: 'notice', role: 'status' },
-      h('span', null, base[i] ? `這一格在這一頁換過拍組或改過培養，隊伍裡是 ${pairShort(base[i].pairId)}。` : '這一格是在這一頁加上去的，隊伍裡是空位。'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': `revert:${i}`,
-        onclick: () => change('slot', `pair:${i}`, base[i] ? `已改回隊伍裡的 ${pairShort(base[i].pairId)}。` : '已改回空位。', () => { overOf()[i] = null; D.move = ''; }) }, '改回隊伍原本的')) : null,
+  const t = team[i], old = base[i] && pairShort(base[i].pairId);   // old：隊伍原本的拍組
+  return div('slot-ed',
+    teamPickerField(`${SLOT_ZH[i]}的拍組`, `pair:${i}`, team, i, id => setPair(base, i, id)),
+    overAt(i) != null && statusNote('notice',
+      h('span', null, old ? `這一格在這一頁換過拍組或改過培養，隊伍裡是 ${old}。` : '這一格是在這一頁加上去的，隊伍裡是空位。'),
+      btn(`revert:${i}`, () => change('slot', `pair:${i}`, old ? `已改回隊伍裡的 ${old}。` : '已改回空位。', () => { overOf()[i] = null; D.move = ''; }), '改回隊伍原本的')),
     doneNote('slot'),
-    pair ? more(`build:${i}`, '培養', () => buildFields(base, i, t, pair),
-      [`Lv ${t.level}・`, h('img', { class: 'move-level-badge', src: `data/status/move-level-${moveLevel}.png`, alt: `招式等級 ${moveLevel}` }),
-        pair.saPassive && h('img', { class: 'move-level-badge', src: awakeningLevelImage(Number(t.sa)), alt: awakeningLevelLabel(Number(t.sa)) }),
-        t.ex6 ? '・6★EX' : '', t.exRole ? '・EX 體系' : '']) : null,
-    pair ? more(`grid:${i}`, '石盤', () => [usage.meter(), gridBoard(base, i, t, pair)], usage.hint) : null);
+    t && slotFields(base[i], i, t, PAIRS[t.pairId]));
+}
+function slotFields(own, i, t, pair) {
+  // 還照著隊伍的那一格，先複製一份到這一頁再改
+  const set = (k, v) => { (overOf()[i] ||= structuredClone(own))[k] = v; };
+  const { hint, meter } = gridUsage(pair, t);
+  return [
+    more(`build:${i}`, '培養', buildHint(t), () => [
+      trainingFields('b', i, t, pair, set),
+      fld('幸運技能', luckySel('b', i, t, pair, set)),
+      potentialNote(pair, t)]),
+    more(`grid:${i}`, '石盤', hint, () => [meter(), editableGrid('b', i, t, pair, set, { owner: D.src, key: `${i}:${pair.id}` })])];
 }
 function who(teams, base, team, cur, R) {
   const opts = [['calc', '計算器現在的隊伍'], ...teams.map(t => [t.id, '我的隊伍：' + t.name])];
-  const over = D.over[D.src] || [];
-  return h('section', { class: 'sec', 'aria-labelledby': 'h-who' },
-    h('div', { class: 'sec-h' }, h('h2', { id: 'h-who' }, '拍組')),
-    h('div', { class: 'who card' },
-      h('div', { class: 'who-a' },
+  return section('h-who', '拍組',
+    div('who card',
+      div('who-a',
         fld('隊伍', sel('src', '從哪一隊開始', D.src, opts, v => { D.src = v; D.slot = null; D.move = ''; })),
-        R && R.moves.length ? h('div', { class: 'fld' }, h('span', null, '招式'), actionPicker('move', '要比的招式', R.move.key,
-          R.moves.map(m => ({ value: m.key, name: m.name, icon: m.buddy ? () => statusIcon('bmove') : null, detail: () => typeLabel(m.type, `・${m.group}`) })), v => { D.move = v; })) : null),
-      h('div', { class: 'slots', role: 'group', 'aria-label': '要比裝備的拍組' }, [0, 1, 2].map(i => {
-        const t = team[i];
-        return h('button', { type: 'button', class: 'sc' + (t ? '' : ' is-empty'), 'aria-pressed': String(i === cur), 'data-fk': `slot:${i}`,
-          onclick: () => { if (i !== cur) { D.slot = i; D.move = ''; edit(); } } },
-          h('span', { class: 'pos' }, SLOT_ZH[i]), h('b', null, t ? pairShort(t.pairId) : '空位'), over[i] != null ? h('small', null, '這頁改過') : null);
-      })),
+        R?.moves.length > 0 && grp('招式', actionPicker('move', '要比的招式', R.move.key,
+          R.moves.map(m => ({ value: m.key, name: m.name, icon: m.buddy ? () => statusIcon('bmove') : null, detail: () => typeLabel(m.type, `・${m.group}`) })), v => { D.move = v; }))),
+      slotTabs('slots', '要比裝備的拍組', 'slot', team, cur, i => { if (i !== cur) { D.slot = i; D.move = ''; edit(); } },
+        (t, i) => overAt(i) != null && small('這頁改過')),
       slotEditor(base, team, cur),
-      team[cur] ? null : h('p', { class: 'empty' }, '這一格是空位。選一組拍組就能開始比裝備。'),
-      h('p', { class: 'note' }, '三格都可以換成任何拍組，培養和石盤也可以在這裡改；改動只存在這一頁，不會改到傷害計算或我的隊伍。'
+      team[cur] ? null : paragraph('empty', '這一格是空位。選一組拍組就能開始比裝備。'),
+      paragraph('note', '三格都可以換成任何拍組，培養和石盤也可以在這裡改；改動只存在這一頁，不會改到傷害計算或我的隊伍。'
         + '等級、招式等級、超覺醒、石盤、幸運技能，和這三格湊出來的主題技能都會算。培養裡填的裝備加成和額外攻擊／特攻不算，改用下面的裝備。')));
 }
 
 // ── 場上：天氣、場地、領域、鬥陣，畫法和傷害計算的「場上」一樣。沒改過的照開場（上場時的被動放出來的也算）；改過的存在 D.field，換隊伍、換拍組也留著 ──
 function fieldCard(R) {
   const o = D.field, b = R.base, f = R.field;
-  const put = (k, v) => { if (JSON.stringify(v) === JSON.stringify(b[k])) delete o[k]; else o[k] = v; };
-  const note = (k, t) => (o[k] != null ? h('small', null, `開場是 ${t}`) : null);
-  // 一排圖示按鈕；choices＝[值, 文字]，圖示是 data/status/field-<值>.png，「無」沒有圖示
-  const picker = (k, label, choices) => {
-    const g = grp(label, h('div', { class: 'status-options', role: 'group', 'aria-label': label }, choices.map(([v, t]) =>
-      statusButton(`field:${k}:${v}`, t, f[k] === v, () => put(k, v), v === 'none' ? null : 'field-' + v.replace('+ex', ''), v.endsWith('+ex')))), note(k, (choices.find(c => c[0] === b[k]) || [0, b[k]])[1]));
-    g.classList.add('field-picker');
-    return g;
-  };
+  const put = (k, v) => ovSet(o, k, v, b[k]);
+  // 一排圖示按鈕；names＝{ 值: 文字 }，圖示是 data/status/field-<值>.png，「無」沒有圖示
+  const picker = (k, label, names, keys = Object.keys(names)) => div('fld field-picker',
+    h('span', null, label, o[k] != null && small(`開場是 ${names[b[k]]}`)),
+    controlGroup('status-options', label, keys.map(v => statusButton(`field:${k}:${v}`, names[v], f[k] === v, () => put(k, v),
+      v !== 'none' && 'field-' + v.replace('+ex', ''), null, v.endsWith('+ex') && h('span', { class: 'ex-mark', 'aria-hidden': 'true' }, 'EX')))));
   // 領域只列隊伍會打的屬性（和傷害計算一樣），加上現在設的、開場的那一個
-  const zones = ['none', ...R.profile.types.filter(t => GM.ZONE_TYPES.includes(t)).flatMap(t => [t, t + '+ex'])];
-  for (const z of [b.zone, f.zone]) if (!zones.includes(z)) zones.push(z);
-  const cur = f.circles, nameOf = c => `${c.region}鬥陣（${M.CIRCLE_CAT[c.cat]}）`;
-  // 隊伍裡拍組多的地區排前面；鬥陣的強度預設是隊伍裡這個地區有幾對
-  const regions = M.REGIONS.map(r => r[1]).sort((x, y) => R.regionCount[y] - R.regionCount[x]);
-  const lvOf = region => Math.min(3, Math.max(1, R.regionCount[region]));
-  // 同地區同種類只能有一個：別列用掉的不能選。地區選單隊伍裡有的地區排前面一組
-  const taken = (i, region, cat) => cur.some((x, j) => j !== i && x.region === region && x.cat === cat);
-  const regionOpts = (i, c) => {
-    const one = r => [r, r, taken(i, r, c.cat)];
-    const mine = regions.filter(r => R.regionCount[r] > 0), other = regions.filter(r => !R.regionCount[r]);
-    return mine.length && other.length ? [{ label: '隊伍裡有的', items: mine.map(one) }, { label: '其他地區', items: other.map(one) }] : regions.map(one);
-  };
-  const setRow = (i, c) => put('circles', cur.map((x, j) => (j === i ? c : x)));
-  const cat = (R.move || R.sync || {}).cat, cats = [cat, ...Object.keys(M.CIRCLE_CAT).filter(k => k !== cat)].filter(k => M.CIRCLE_CAT[k]);
-  const free = regions.flatMap(region => cats.map(c => ({ region, cat: c }))).filter(k => !taken(-1, k.region, k.cat));
-  const baseText = b.circles.length ? b.circles.map(c => `${nameOf(c)} ${c.level} 對`).join('、') : '無';
-  return h('section', { class: 'sec', 'aria-labelledby': 'h-field' },
-    h('div', { class: 'sec-h' }, h('h2', { id: 'h-field' }, '場上')),
-    h('div', { class: 'strip card' },
-      picker('weather', '天氣', Object.entries(M.WEATHER)), picker('terrain', '場地', Object.entries(M.TERRAIN)), picker('zone', '領域', zones.map(z => [z, M.ZONE[z]])),
-      h('div', { class: 'circles' },
-        h('p', { class: 'circles-h' }, '鬥陣', o.circles ? h('small', null, `開場是 ${baseText}`) : null),
-        cur.length ? h('ul', { class: 'cl' }, cur.map((c, i) => h('li', { class: 'crow' },
-          sel(`field:circle:${i}:region`, `第 ${i + 1} 個鬥陣・地區`, c.region, regionOpts(i, c), v => setRow(i, { region: v, cat: c.cat, level: lvOf(v) })),
-          seg(`field:circle:${i}:cat`, `第 ${i + 1} 個鬥陣・種類`, c.cat, Object.entries(M.CIRCLE_CAT).map(([k, t]) => [k, t, taken(i, c.region, k)]), v => setRow(i, { ...c, cat: v })),
-          seg(`field:circle:${i}:lv`, `第 ${i + 1} 個鬥陣・拍組數`, c.level, [[1, '1 對'], [2, '2 對'], [3, '3 對']], v => setRow(i, { ...c, level: Number(v) })),
-          h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `移除${nameOf(c)}`, 'data-fk': `field:circle:${i}:del`,
-            onclick: () => { put('circles', cur.filter((x, j) => j !== i)); focusNext = 'field:circle:add'; edit(); } }, '✕')))) : h('p', { class: 'note' }, '場上沒有鬥陣。'),
-        h('button', { type: 'button', class: 'btn', 'data-fk': 'field:circle:add', disabled: !free.length,
-          onclick: () => { put('circles', [...cur, { ...free[0], level: lvOf(free[0].region) }]); focusNext = `field:circle:${cur.length}:region`; edit(); } }, '加一個鬥陣')),
-      h('p', { class: 'note' }, '沒改的話照開場（拍組上場時自己放的天氣、領域、鬥陣也算）。石盤和被動裡「鬥陣時…」「晴天時…」這類有條件的威力，要場上有才會算；靠招式放出來的要在這裡設。'
+  const zones = new Set(['none', ...R.profile.types.filter(t => GM.ZONE_TYPES.includes(t)).flatMap(t => [t, t + '+ex']), b.zone, f.zone]);
+  const first = (R.move || R.sync)?.cat;   // 新加的鬥陣：還沒用掉的第一個地區，這一招的分類排前面
+  return section('h-field', '場上',
+    div('strip card',
+      picker('weather', '天氣', M.WEATHER), picker('terrain', '場地', M.TERRAIN), picker('zone', '領域', M.ZONE, [...zones]),
+      circleEditor({ fk: 'field:circle', list: f.circles, count: R.regionCount, base: b.circles, was: o.circles && '開場是', relevel: true,
+        prefer: ({ region, cat }, i, free) => region === free[0].region && cat === first, set: list => put('circles', list) }),
+      paragraph('note', '沒改的話照開場（拍組上場時自己放的天氣、領域、鬥陣也算）。石盤和被動裡「鬥陣時…」「晴天時…」這類有條件的威力，要場上有才會算；靠招式放出來的要在這裡設。'
         + '鬥陣的對數是隊伍裡有那個地區標籤的拍組數。這裡的設定換隊伍、換拍組也會留著。')));
 }
 
 // ── 最強組合：招式、拍組招式各一張 ──
+const KINDS = [['move', '招式'], ['sync', '拍組招式']];
 // 標題旁邊的增強：下次物理／特殊招式↑（照這一招的分類）或下次拍組招式↑的階數、下次效果絕佳威力提升。
 // 沒改的照開場（a.before）；選回開場的值就是取消。存在 D.boosts，換隊伍、換拍組也留著
-const BOOST_LABEL = { phys: '下次物理招式威力增強', spec: '下次特殊招式威力增強', sync: '下次拍組招式威力增強' };
 // Boost icons from https://pomatools.site/assets/images/
-const BOOST_ICONS = { phys: 'boost_physical', spec: 'boost_special', sync: 'boost_sync' };
+const BOOSTS = { phys: ['下次物理招式威力增強', 'boost_physical'], spec: ['下次特殊招式威力增強', 'boost_special'], sync: ['下次拍組招式威力增強', 'boost_sync'] };
 function boostCtl(kind, title, a) {
   const o = D.boosts[kind], b = a.before;
-  const put = (k, v, open) => { if (v === open) delete o[k]; else o[k] = v; };
-  const up = o.up ?? b.stages, se = o.seNext ?? b.seNext;
-  return h('div', { class: 'act-boosts' },
-    b.stages != null ? h('label', { class: 'fld', title: BOOST_LABEL[b.kind] }, statusIcon(BOOST_ICONS[b.kind]),
-      sel(`boost:${kind}:up`, `${title}・${BOOST_LABEL[b.kind]}`, up,
-        Array.from({ length: 11 }, (_, n) => [n, `${n} 階` + (n === b.stages && up !== n ? '（開場）' : '')]), v => put('up', Number(v), b.stages))) : null,
-    statusButton(`boost:${kind}:se`, '下次效果絕佳威力提升' + (se !== b.seNext ? `（開場${b.seNext ? '有' : '沒有'}）` : ''), se, () => put('seNext', !se, b.seNext), 'seNext'));
+  const up = o.up ?? b.stages, se = o.seNext ?? b.seNext, [label, icon] = BOOSTS[b.kind];
+  return div('act-boosts',
+    b.stages != null ? h('label', { class: 'fld', title: label }, statusIcon(icon),
+      sel(`boost:${kind}:up`, `${title}・${label}`, up,
+        Array.from({ length: 11 }, (_, n) => [n, `${n} 階` + (n === b.stages && up !== n ? '（開場）' : '')]), v => ovSet(o, 'up', Number(v), b.stages))) : null,
+    statusButton(`boost:${kind}:se`, '下次效果絕佳威力提升' + (se !== b.seNext ? `（開場${b.seNext ? '有' : '沒有'}）` : ''), se, () => ovSet(o, 'seNext', !se, b.seNext), 'seNext'));
 }
-function bestCard(R, kind) {
-  const a = R[kind], title = kind === 'move' ? '招式' : '拍組招式';
-  if (!a) return h('article', { class: 'bc card' }, h('h3', null, title), h('p', { class: 'note' }, kind === 'move' ? '這組拍組沒有攻擊招式。' : '這組拍組的拍組招式沒有傷害。'));
+function bestCard(R, kind, title) {
+  const a = R[kind];
+  if (!a) return h('article', { class: 'bc card' }, h('h3', null, title), paragraph('note', kind === 'move' ? '這組拍組沒有攻擊招式。' : '這組拍組的拍組招式沒有傷害。'));
   const t = a.best.totals;
-  const adds = [t.atk && `攻擊 +${t.atk}`, t.spa && `特攻 +${t.spa}`, kind === 'move' ? t.move && `招式 +${t.move}%` : t.sync && `拍組招式 +${t.sync}%`].filter(Boolean);
+  const adds = [t.atk && `攻擊 +${t.atk}`, t.spa && `特攻 +${t.spa}`, t[kind] && `${title} +${t[kind]}%`].filter(Boolean);
   return h('article', { class: 'bc card', 'aria-label': `${title}最強的組合` },
-    h('div', { class: 'bc-h' }, h('h3', null, title, h('small', null, a.name)), boostCtl(kind, title, a)),
-    h('p', { class: 'big' }, h('b', null, fmt(a.best.dmg)), h('small', { class: 'num' }, `亂數最高 ${fmt(a.best.max)}`)),
+    div('bc-h', h('h3', null, title, small(a.name)), boostCtl(kind, title, a)),
+    paragraph('big', bold(fmt(a.best.dmg)), h('small', { class: 'num' }, `亂數最高 ${fmt(a.best.max)}`)),
     h('dl', { class: 'combo' }, GM.SLOTS.map(s => {
       const g = D.gear[s.key].find(x => x.id === a.best.ids[s.key]);
       return h('div', null, h('dt', null, s.zh), h('dd', { class: g ? null : 'is-none' }, g ? g.name : '沒裝'));
     })),
-    h('p', { class: 'note' }, adds.length ? '裝備合計：' + adds.join('、') : '還沒有裝備。'),
-    more(`bd:${kind}`, '算式', () => h('dl', { class: 'bd', 'aria-label': `${title}的傷害算式` }, a.best.lines.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))));
+    paragraph('note', adds.length ? '裝備合計：' + adds.join('、') : '還沒有裝備。'),
+    more(`bd:${kind}`, '算式', null, () => h('dl', { class: 'bd', 'aria-label': `${title}的傷害算式` }, a.best.lines.map(([k, v]) => [h('dt', null, k), h('dd', null, v)]))));
 }
-function best(R, pair) {
-  return h('section', { class: 'sec', 'aria-labelledby': 'h-best' },
-    h('div', { class: 'sec-h' }, h('h2', { id: 'h-best' }, '最強組合')),
-    h('div', { class: 'best' }, bestCard(R, 'move'), bestCard(R, 'sync')),
-    h('p', { class: 'notice' }, `傷害是開場第一個行動打標準對手（防禦／特防 ${GM.DEF}、HP 全滿、弱點是這一招的屬性、場上照上面的設定、增強和下次效果絕佳照標題旁邊的設定、計量槽是滿的、沒有能力變化）、沒擊中要害、亂數最低，跟傷害計算格子裡的數字一樣。`
+function best(R) {
+  return section('h-best', '最強組合',
+    div('best', KINDS.map(([kind, title]) => bestCard(R, kind, title))),
+    paragraph('notice', `傷害是開場第一個行動打標準對手（防禦／特防 ${GM.DEF}、HP 全滿、弱點是這一招的屬性、場上照上面的設定、增強和下次效果絕佳照標題旁邊的設定、計量槽是滿的、沒有能力變化）、沒擊中要害、亂數最低，跟傷害計算格子裡的數字一樣。`
       + '裝備的威力加成是獨立的倍率，所以哪一件比較強、差幾 %，換成別的對手、場地或能力階段都一樣（碰到單發傷害上限 9,999,999 時例外）。'
-      + (pair.megaScale ? '這組拍組會超級進化：招式照開場（超級進化以前）算，拍組招式照超級進化後算。' : '')));
+      + (R.unit.pair.megaScale ? '這組拍組會超級進化：招式照開場（超級進化以前）算，拍組招式照超級進化後算。' : '')));
 }
 
 // ── 三個部位的候選裝備 ──
-const relText = r => { const p = -r * 100; return p < 0.005 ? '一樣強' : `−${p.toFixed(p < 1 ? 2 : 1)}%`; };
-function resCell(R, kind, s, g) {
-  const a = R[kind], label = kind === 'move' ? '招式' : '拍組招式';
-  if (!a) return h('div', null, h('small', null, label), h('span', null, h('i', null, '—')));
+const pct = v => { const p = Math.abs(v) * 100; return `${p.toFixed(p < 1 ? 2 : 1)}%`; };
+const relText = r => (-r * 100 < 0.005 ? '一樣強' : '−' + pct(r));
+const result = (R, s, g) => R && div('res', KINDS.map(([kind, label]) => {
+  const a = R[kind];
+  if (!a) return h('div', null, small(label), h('span', null, h('i', null, '—')));
   const row = a.rows[s.key].find(x => x.id === g.id), top = a.best.ids[s.key] === g.id;
-  return h('div', null, h('small', null, label), h('span', null, h('b', null, fmt(row.dmg)), h('i', { class: top ? 'is-top' : null }, top ? '最強' : relText(row.rel))));
-}
-const gearHead = (s, g) => h('div', { class: 'gear-h' },
-  h('input', { class: 'inp', type: 'text', maxlength: 20, value: g.name, 'aria-label': `${s.zh}的名稱`, 'data-fk': `g:${g.id}:name`,
-    onchange: e => { g.name = e.target.value.trim() || g.name; typed(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
-  h('button', { type: 'button', class: 'btn is-icon', 'aria-label': `刪除${s.zh} ${g.name}`, 'data-fk': `g:${g.id}:del`,
-    onclick: () => change(s.key, `add:${s.key}`, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕'));
+  return h('div', null, small(label), h('span', null, bold(fmt(row.dmg)), h('i', { class: top ? 'is-top' : null }, top ? '最強' : relText(row.rel))));
+}));
+// 能力值用選的：範圍照遊戲技能羽毛（GM.statOptions）
+const statSel = (fk, label, s, stat, value, on) => sel(fk, label, value,
+  GM.statOptions(s.key, stat, value).map(v => [v, v ? `+${v}` : '沒有']), v => on(Number(v)));
 // 截圖加入的裝備，技能這次不算的原因（GM.fires）
 const SKILL_OFF = { tag: '標籤不合', move: '這一招不適用', cond: '條件沒勾', none: '不影響傷害' };
 function gearRow(R, s, g) {
-  const isBest = R && ['move', 'sync'].some(k => R[k] && R[k].best.ids[s.key] === g.id);
-  const n = (k, label, max) => fld(label, numIn(`g:${g.id}:${k}`, `${s.zh} ${g.name}・${label}`, g[k], 0, max, v => { g[k] = v; }));
-  // 能力值用選的：範圍照遊戲技能羽毛（GM.statOptions）
-  const stats = s.stats.map(k => fld(GM.STAT_ZH[k], sel(`g:${g.id}:${k}`, `${s.zh} ${g.name}・${GM.STAT_ZH[k]}`, g[k],
-    GM.statOptions(s.key, k, g[k]).map(v => [v, v ? `+${v}` : '沒有']), v => { g[k] = Number(v); })));
-  const pcts = [n('move', '招式 %', 15), n('sync', '拍組招式 %', 15)];
-  if (g.skills) return h('div', { class: 'gear' + (isBest ? ' is-best' : ''), role: 'group', 'aria-label': `${s.zh} ${g.name}` },
-    gearHead(s, g), h('div', { class: s.stats.length === 1 ? 'g3' : 'g2' }, stats),
-    h('p', { class: 'note' }, '標籤：' + g.tags.map(id => gearLabels[id] || id).join('／')),
-    h('ul', { class: 'sk', 'aria-label': '技能' }, g.skills.map(id => {
-      const kind = GM.skillOf(id).kind, st = !kind ? 'none' : R && R[kind] ? GM.fires(g, id, R[kind], R.env) : 'on';
-      return h('li', { class: st === 'on' ? 'is-on' : null }, gearLabels[id] || id, st === 'on' ? null : h('small', null, SKILL_OFF[st]));
-    })),
-    R ? h('div', { class: 'res' }, resCell(R, 'move', s, g), resCell(R, 'sync', s, g)) : null);
-  return h('div', { class: 'gear' + (isBest ? ' is-best' : ''), role: 'group', 'aria-label': `${s.zh} ${g.name}` },
-    gearHead(s, g),
-    s.stats.length === 1 ? h('div', { class: 'g3' }, stats, pcts) : [h('div', { class: 'g2' }, stats), h('div', { class: 'g2' }, pcts)],
-    g.move + g.sync > 15 ? h('p', { class: 'warn' }, '一件裝備最多 3 個技能、每個最多 5%，招式和拍組招式加起來不會超過 15%。') : null,
-    R ? h('div', { class: 'res' }, resCell(R, 'move', s, g), resCell(R, 'sync', s, g)) : null);
+  const isBest = KINDS.some(([k]) => R?.[k]?.best.ids[s.key] === g.id), name = `${s.zh} ${g.name}`;
+  const stats = s.stats.map(k => fld(GM.STAT_ZH[k], statSel(`g:${g.id}:${k}`, `${name}・${GM.STAT_ZH[k]}`, s, k, g[k], v => { g[k] = v; })));
+  const one = stats.length === 1, pcts = KINDS.map(([k, zh]) =>
+    fld(zh + ' %', numIn(`g:${g.id}:${k}`, `${name}・${zh} %`, g[k], 0, 15, v => { g[k] = v; })));
+  return controlGroup('gear' + (isBest ? ' is-best' : ''), name,
+    div('gear-h',
+      nameIn(`g:${g.id}:name`, `${s.zh}的名稱`, g.name, 20, v => { g.name = v || g.name; }),
+      buttonEl({ class: 'btn is-icon', 'aria-label': '刪除' + name, 'data-fk': `g:${g.id}:del`,
+        onclick: () => change(s.key, `add:${s.key}`, `已刪除${s.zh}「${g.name}」。`, () => { D.gear[s.key] = D.gear[s.key].filter(x => x.id !== g.id); }) }, '✕')),
+    g.skills ? [
+      div(one ? 'g3' : 'g2', stats),
+      paragraph('note', '標籤：' + g.tags.map(id => gearLabels[id] || id).join('／')),
+      h('ul', { class: 'sk', 'aria-label': '技能' }, g.skills.map(id => {
+        const kind = GM.skillOf(id).kind, st = !kind ? 'none' : R?.[kind] ? GM.fires(g, id, R[kind], R.env) : 'on';
+        return h('li', { class: st === 'on' ? 'is-on' : null }, gearLabels[id] || id, st === 'on' ? null : small(SKILL_OFF[st]));
+      }))] : [
+      one ? div('g3', stats, pcts) : [div('g2', stats), div('g2', pcts)],
+      g.move + g.sync > 15 ? paragraph('warn', '一件裝備最多 3 個技能、每個最多 5%，招式和拍組招式加起來不會超過 15%。') : null],
+    result(R, s, g));
 }
 // 截圖加入的裝備裡，要看對戰才知道成不成立的條件（天氣、對手的狀態、擊中要害…）：有勾的才算。只列裝備上有的
 function condBar(R) {
   const on = R ? R.env.conds : GM.onGear(D.conds, D.gear);   // 勾了的，加上場上的天氣、場地、領域帶來的
   const field = R ? GM.fieldConds(R.field) : [];
   const seen = new Map();
-  for (const s of GM.SLOTS) for (const g of D.gear[s.key]) for (const id of g.skills || []) {
+  for (const g of Object.values(D.gear).flat()) for (const id of g.skills || []) {
     const k = GM.skillOf(id);
     if (k.kind && !k.cat && !k.type && !seen.has(k.cond)) seen.set(k.cond, (gearLabels['3001' + id.slice(4)] || id).replace(/招式威力提升.*$/, ''));
   }
   if (!seen.size) return null;
   return h('div', { class: 'conds card', role: 'group', 'aria-labelledby': 'h-conds' }, h('h3', { id: 'h-conds' }, '對戰時會成立的條件'),
-    h('div', { class: 'line' }, [...seen].sort((a, b) => a[0] - b[0]).map(([c, name]) =>
+    div('line', [...seen].sort((a, b) => a[0] - b[0]).map(([c, name]) =>
       chk(`cond:${c}`, name, GM.holds(on, c), v => { D.conds = v ? GM.oneOfEach([...D.conds, c]) : D.conds.filter(x => x !== c); },
         !GM.oneOfEach([c, ...field]).includes(c) || (!D.conds.includes(c) && GM.holds(on, c))))),   // 場上已經有同類的別種，或已經自動成立：不用勾
-    h('p', { class: 'note' }, '截圖加入的裝備，帶這些條件的技能要有勾才算。物理／特殊、屬性的技能會照要比的那一招自動判斷；裝備和拍組沒有相同的標籤時，技能都不算。'
+    paragraph('note', '截圖加入的裝備，帶這些條件的技能要有勾才算。物理／特殊、屬性的技能會照要比的那一招自動判斷；裝備和拍組沒有相同的標籤時，技能都不算。'
       + '勾了天氣、場地或領域，「天氣場地領域變化時」會跟著成立；對手的個別狀態也會帶著「對手異常狀態時」或「對手妨害時」成立。'
       + '天氣只能勾一種，場地、領域、對手的異常狀態也一樣；危機和無傷只能勾一個。'
       + '上面「場上」有的天氣、場地、領域會自動成立，不用再勾，也不能改勾別種。'));
@@ -682,66 +450,51 @@ function condBar(R) {
 function gearCol(R, s) {
   const list = D.gear[s.key];
   return h('article', { class: 'col card', 'aria-labelledby': `h-${s.key}` },
-    h('div', { class: 'col-h' }, h('h3', { id: `h-${s.key}` }, s.zh), h('small', null, `${s.stats.map(k => GM.STAT_ZH[k]).join('、')}・${list.length} 件`)),
-    list.length ? null : h('p', { class: 'empty' }, `還沒有${s.zh}。`),
+    div('col-h', h('h3', { id: `h-${s.key}` }, s.zh), small(`${s.stats.map(k => GM.STAT_ZH[k]).join('、')}・${list.length} 件`)),
+    list.length ? null : paragraph('empty', `還沒有${s.zh}。`),
     list.map(g => gearRow(R, s, g)),
     doneNote(s.key),
-    h('div', { class: 'line' }, h('button', { type: 'button', class: 'btn', 'data-fk': `add:${s.key}`, onclick: () => addGear(s) }, `＋ 新增${s.zh}`)));
+    div('line', btn(`add:${s.key}`, () => addGear(s), `＋ 新增${s.zh}`)));
 }
 
 // ── 簡單比較：不選拍組，A、B 兩套直接比（GM.duel）──
 function duelView() {
-  const { cat, sets } = D.duel, stat = cat === 'phys' ? 'atk' : 'spa', statZh = GM.STAT_ZH[stat];
-  const main = GM.SLOTS[cat === 'phys' ? 0 : 1], AB = ['A 套', 'B 套'];
+  const { cat, sets } = D.duel, AB = ['A 套', 'B 套'];
+  const main = GM.SLOTS[cat === 'phys' ? 0 : 1], [stat] = main.stats, statZh = GM.STAT_ZH[stat];
   const row = (label, control) => [h('span', null, label), sets.map((x, i) => control(x, i, `${AB[i]}・${label}`))];
-  const statRow = (s, k) => row(s.zh + statZh, (x, i, label) => sel(`duel:${i}:${k}`, label, x[k],
-    GM.statOptions(s.key, stat, x[k]).map(v => [v, v ? `+${v}` : '沒有']), v => { x[k] = Number(v); }));
-  const pctRow = (label, k) => row(label, (x, i, l) => numIn(`duel:${i}:${k}`, l, x[k], 0, 45, v => { x[k] = v; }));
-  const pct = v => { const p = Math.abs(v) * 100; return `${p.toFixed(p < 1 ? 2 : 1)}%`; };
-  const result = (title, k) => {
+  const statRow = (s, k) => row(s.zh + statZh, (x, i, label) => statSel(`duel:${i}:${k}`, label, s, stat, x[k], v => { x[k] = v; }));
+  const pctRow = ([k, zh]) => row(zh + ' %', (x, i, label) => numIn(`duel:${i}:${k}`, label, x[k], 0, 45, v => { x[k] = v; }));
+  const winner = ([k, title]) => {
     const r = GM.duel(...sets.map(x => ({ stat: x.main + x.pin, pct: x[k] })));
     return h('div', null, h('h2', null, title),
-      h('p', { class: 'big' }, h('b', null, r.win == null ? '一樣強' : `${AB[r.win]}強 ${pct(r.mid)}`)),
-      r.flip ? h('p', { class: 'warn' }, `要看拍組：原本的${statZh}低於 ${r.flip.at} 是 ${AB[r.flip.below]}強，高於 ${r.flip.at} 是 ${AB[r.flip.above]}強。`)
-        : r.win != null && pct(r.lo) !== pct(r.hi) ? h('p', { class: 'note' }, `原本的${statZh} ${GM.TYPICAL.lo} 的拍組強 ${pct(r.lo)}，${GM.TYPICAL.hi} 的強 ${pct(r.hi)}。`) : null);
+      paragraph('big', bold(r.win == null ? '一樣強' : `${AB[r.win]}強 ${pct(r.mid)}`)),
+      r.flip ? paragraph('warn', `要看拍組：原本的${statZh}低於 ${r.flip.at} 是 ${AB[r.flip.below]}強，高於 ${r.flip.at} 是 ${AB[r.flip.above]}強。`)
+        : r.win != null && pct(r.lo) !== pct(r.hi) ? paragraph('note', `原本的${statZh} ${GM.TYPICAL.lo} 的拍組強 ${pct(r.lo)}，${GM.TYPICAL.hi} 的強 ${pct(r.hi)}。`) : null);
   };
   return h('section', { class: 'duel card', 'aria-label': '兩套裝備比較' },
     seg('duel:cat', '招式的分類', cat, [['phys', '物理招式'], ['spec', '特殊招式']], v => { D.duel.cat = v; }),
-    h('div', { class: 'duel-in' }, h('span'), AB.map(t => h('b', null, t)),
-      statRow(main, 'main'), statRow(GM.SLOTS[2], 'pin'), pctRow('招式 %', 'move'), pctRow('拍組招式 %', 'sync')),
-    h('div', { class: 'duel-out' }, result('招式', 'move'), result('拍組招式', 'sync')),
-    h('p', { class: 'note' }, `兩個 % 填這一套三件裝備會發動的技能加總。結果用不含裝備的${statZh} ${GM.TYPICAL.mid} 計算（Lv 200、6★EX 拍組的中間值）；碰到單發傷害上限時例外。要指定拍組或一次比很多件，請切到「詳細」。`));
+    div('duel-in', h('span'), AB.map(t => bold(t)),
+      statRow(main, 'main'), statRow(GM.SLOTS[2], 'pin'), KINDS.map(pctRow)),
+    div('duel-out', KINDS.map(winner)),
+    paragraph('note', `兩個 % 填這一套三件裝備會發動的技能加總。結果用不含裝備的${statZh} ${GM.TYPICAL.mid} 計算（Lv 200、6★EX 拍組的中間值）；碰到單發傷害上限時例外。要指定拍組或一次比很多件，請切到「詳細」。`));
 }
 
 function render() {
-  redrawDue = false;
-  const fk = focusNext || (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null);
-  focusNext = null;
-  GridBoard.keepScroll();
-  if (U.done && U.done.after !== snapshot()) U.done = null;
-  app.replaceChildren(h('div', { class: 'page' },
-    h('header', { class: 'top' }, h('h1', null, '裝備比較'),
-      siteNav(h, 'gear')),
-    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '裝備尚未存好，重新整理可能會失去手動修改。' +
-      (unsaved?.backup ? '截圖裝備暫存在這個分頁，請勿關閉。清出空間後，在這個分頁重新整理即可重試。' :
-        unsaved ? '從截圖加入的裝備還留著，重新整理會再加一次。' : '')) : null,
-    h('div', { class: 'mode' }, seg('mode', '比較方式', D.mode, [['simple', '簡單'], ['full', '詳細']], v => { D.mode = v; })),
-    D.mode === 'simple' ? duelView() : fullView()));
-  GridBoard.mount();
-  if (fk) {
-    const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
-    if (el) el.focus({ preventScroll: true });
-    if (el?.type === 'number') el.select();   // 用 Tab 移到下一個數字欄時本來就會全選，重畫後照樣
-  }
+  drawPage('gear', '裝備比較', '裝備尚未存好，重新整理可能會失去手動修改。' +
+    (unsaved?.backup ? '截圖裝備暫存在這個分頁，請勿關閉。清出空間後，在這個分頁重新整理即可重試。' :
+      unsaved ? '從截圖加入的裝備還留著，重新整理會再加一次。' : ''), () => [
+    div('mode', seg('mode', '比較方式', D.mode, [['simple', '簡單'], ['full', '詳細']], v => { D.mode = v; })),
+    D.mode === 'simple' ? duelView() : fullView()]);
 }
 // 要算的東西都和上次一樣就用上次的結果：打完字先更新數字、之後再重畫整頁，不用算兩次。裝備的名稱不影響傷害，不看
-let ranked = { key: '', R: null };
+let ranked = {};
 function ranking(team, slot) {
   const ctx = { team, slot, moveKey: D.move, gear: D.gear, conds: GM.onGear(D.conds, D.gear), field: D.field, boosts: D.boosts };
   const key = JSON.stringify(ctx, (k, v) => (k === 'name' ? undefined : v));
   if (key !== ranked.key) ranked = { R: GM.compare({ ...ctx, pairs: PAIRS, labels: gearLabels }), key };
   return ranked.R;
 }
+function calcTeam() { return calcNow().team; }
 function fullView() {
   const teams = loadTeams();
   const src = teams.find(t => t.id === D.src);
@@ -749,7 +502,7 @@ function fullView() {
   if (!src) D.src = 'calc';
   const team = effTeam(base);
   // 選中的那一格：沒選過就是第一組有拍組的；選了空位也照樣選著，才能在那一格放拍組
-  const cur = Number.isInteger(D.slot) && D.slot >= 0 && D.slot <= 2 ? D.slot : Math.max(0, team.findIndex(Boolean));
+  const cur = [0, 1, 2].includes(D.slot) ? D.slot : Math.max(0, team.findIndex(Boolean));
   let R = null, error = '';
   if (team[cur]) {
     try { R = ranking(team, cur); } catch (e) { error = e.message; }
@@ -757,25 +510,20 @@ function fullView() {
   return [
     who(teams, base, team, cur, R),
     error ? h('p', { class: 'notice is-warn', role: 'alert' }, '算不出來：' + error) : null,
-    R ? fieldCard(R) : null,
-    R ? best(R, PAIRS[team[cur].pairId]) : null,
+    R && [fieldCard(R), best(R)],
     h('section', { class: 'sec', 'aria-labelledby': 'h-gear' },
-      h('div', { class: 'sec-h' }, h('h2', { id: 'h-gear' }, '裝備'), h('a', { class: 'btn', href: 'gear-scan.html', 'data-fk': 'scan' }, '從截圖加入裝備')),
+      div('sec-h', h('h2', { id: 'h-gear' }, '裝備'), h('a', { class: 'btn', href: 'gear-scan.html', 'data-fk': 'scan' }, '從截圖加入裝備')),
       doneNote('scan'),
       condBar(R),
-      h('div', { class: 'trio' }, GM.SLOTS.map(s => gearCol(R, s))),
-      h('p', { class: 'notice' }, '手動新增的裝備，招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
+      div('trio', GM.SLOTS.map(s => gearCol(R, s))),
+      paragraph('notice', '手動新增的裝備，招式 %、拍組招式 % 填這件裝備在那場對戰會發動的技能加總，例如「晴天時招式威力提升」只有晴天才算。裝備和拍組要有相同的標籤，技能才會發動。'
         + '每件下面的差距是跟同部位最強的那件比，另外兩個部位用最強組合裡的那兩件。'),
-      h('p', { class: 'notice' }, '改了就會存在這個瀏覽器。'))];
+      paragraph('notice', '改了就會存在這個瀏覽器。'))];
 }
-// 另一個分頁改了裝備、隊伍或計算器，或從別頁按上一頁回來：重新讀。還沒存好的截圖裝備不在存檔裡，從送來的那一份再加一次
+// 重新讀：還沒存好的截圖裝備不在存檔裡，從送來的那一份再加一次
 function reload() { D = loadGear(); unsaved = null; takeScan() || render(); }
-window.addEventListener('storage', e => {
-  if (e.key === GEAR_KEY || e.key === null) reload();
-  else if (e.key === TEAMS_KEY || e.key === CALC_KEY) { redrawDue = true; redrawSoon(); }   // 正在用的選單和視窗不能被換掉
-});
-window.addEventListener('pageshow', e => { if (e.persisted) reload(); });
-takeScan() || render();
+watchSaves(GEAR_KEY, reload, TEAMS_KEY, CALC_KEY);
+reload();
 </script>
 <script>
 // 到這裡還是「正在載入」：有檔案沒載到，或載到了但跑不起來

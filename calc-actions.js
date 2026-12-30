@@ -30,25 +30,23 @@ function revealAction(index, highlight = false) {
 function batchEditor(R) {
   const chosen = S.actions.filter(a => batch.has(a));
   const targets = S.actions.filter((a, i) => batch.has(a) && !a.foe && R.steps[i].opt?.pickFoe);
-  function apply(change, count = chosen.length) {
+  // 一次改 list 這幾筆
+  const edit = (text, list, change) => buttonEl({ class: 'btn', disabled: !list.length, onclick: () => {
     editingAction = null;
-    undoable('acts', `已批次編輯 ${count} 筆行動。`, change);
-  }
+    undoable('acts', `已批次編輯 ${list.length} 筆行動。`, change);
+  } }, text);
   const all = chosen.length === S.actions.length;
-  return h('div', { class: 'batch-editor card' },
-    h('div', { class: 'line' },
-      h('button', { type: 'button', class: 'btn', onclick: () => { batch = new Set(all ? [] : S.actions); batch.snap = pack(); render(); } }, all ? '取消全選' : '全選'),
+  return div('batch-editor card',
+    div('line',
+      btn(null, () => { batch = new Set(all ? [] : S.actions); batch.snap = pack(); render(); }, all ? '取消全選' : '全選'),
       h('span', null, '已選 ' + chosen.length + ' 筆'),
-      h('button', { type: 'button', class: 'btn', disabled: !chosen.length, onclick: () => apply(() => {
+      edit('複製所選', chosen, () => {
         const copies = chosen.map(a => ({ ...structuredClone(a), id: ++S.seq, seed: newSeed() }));
         S.actions.splice(S.actions.indexOf(chosen.at(-1)) + 1, 0, ...copies);
-      }) }, '複製所選'),
-      h('button', { type: 'button', class: 'btn', disabled: !chosen.length, onclick: () => apply(() => {
-        S.actions = S.actions.filter(a => !batch.has(a));
-      }) }, '刪除所選')),
-    h('div', { class: 'line' }, h('small', null, '更改單體目標（' + targets.length + ' 筆）'),
-      POS.filter(p => R.foes[p].present).map(p => h('button', { type: 'button', class: 'btn', disabled: !targets.length,
-        onclick: () => apply(() => targets.forEach(a => { a.target = p; }), targets.length) }, '打' + POS_ZH[p]))),
+      }),
+      edit('刪除所選', chosen, () => { S.actions = S.actions.filter(a => !batch.has(a)); })),
+    div('line', small('更改單體目標（' + targets.length + ' 筆）'),
+      POS.filter(p => R.foes[p].present).map(p => edit('打' + POS_ZH[p], targets, () => targets.forEach(a => { a.target = p; })))),
     R.steps.map((s, i) => {
       const a = S.actions[i];
       return h('label', { class: 'batch-row' }, h('input', { type: 'checkbox', checked: batch.has(a), 'data-fk': 'batch:' + i,
@@ -84,12 +82,9 @@ function startSort(e, from) {
     const speed = y < top + 40 ? -10 : y > bottom - 40 ? 10 : 0;
     if (speed && !final) window.scrollBy(0, speed);
     rows[to].classList.remove('drop-before', 'drop-after');
-    to = from;
-    rows.forEach((row, i) => {
-      const box = row.getBoundingClientRect();
-      if (i < from && y < box.bottom) to = Math.min(to, i);
-      if (i > from && y > box.top) to = i;
-    });
+    const above = rows.findIndex((row, i) => i < from && y < row.getBoundingClientRect().bottom);
+    const below = rows.findLastIndex((row, i) => i > from && y > row.getBoundingClientRect().top);
+    to = below >= 0 ? below : above >= 0 ? above : from;
     if (to !== from) rows[to].classList.add(to < from ? 'drop-before' : 'drop-after');
     if (speed && !final) frame = requestAnimationFrame(() => update());
   }
@@ -125,64 +120,58 @@ function copyAction(idx, at = idx + 1) {
 }
 
 function actRow(R, s, idx) {
-  const paused = s.action.paused === true;
-  const pauseButton = h('button', { type: 'button', class: 'btn pause-step', 'data-fk': `act:${s.action.id}:pause`,
-    'aria-label': `${paused ? '啟用' : '停用'}第 ${idx + 1} 筆`, onclick: () => {
-      if (paused) delete S.actions[idx].paused;
-      else S.actions[idx].paused = true;
-      render();
-    } }, paused ? '啟用' : '停用');
-  const syncClass = s.opt?.kind === 'sync' ? ' sync-step' : '';
-  const a = s.action, u = s.unit, opts = s.opts, o = s.opt;
-  const action = S.actions[idx];
-  const folded = simpleActions ? editingAction !== action : !!action.fold;
+  const { action: a, unit: u, opts, opt: o } = s;
+  const nth = stepLabel(idx), fk = key => `act:${a.id}:${key}`;
+  const foeName = p => `對手${POS_ZH[p]}・${R.foes[p].mon}`, foeAt = p => `${POS_ZH[p]} ${R.foes[p].mon}`;
+  const actor = s.foe ? foeName(s.foe) : u?.name || `${SLOT_ZH[a.slot]}（空位）`;
+  const paused = a.paused === true, syncClass = o?.kind === 'sync' ? ' sync-step' : '';
+  const folded = simpleActions ? editingAction !== a : !!a.fold;
   const fold = () => {
-    if (simpleActions) editingAction = folded ? action : null;
-    else if (folded) delete action.fold;
-    else action.fold = true;
-    focusNext = `act:${a.id}:fold`;
+    if (simpleActions) editingAction = folded ? a : null;
+    else ovSet(a, 'fold', !folded, false);
+    focusNext = fk('fold');
     render();
     revealAction(idx);
   };
-  const swap = to => () => moveAction(idx, to);
   const copy = () => copyAction(idx);
-  const del = () => {
-    const who = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || `${SLOT_ZH[a.slot]}（空位）`;
-    undoable('del', `已刪除第 ${idx + 1} 筆：${who}${o ? '・' + o.name : ''}`, () => { S.actions.splice(idx, 1); }, idx);
-  };
-  const tool = (icon, label, attrs) => withIcon(h('button', { type: 'button', class: 'btn is-icon', 'aria-label': label, title: label.replace(`第 ${idx + 1} 筆`, ''), ...attrs }), icon);
-  const foldWord = folded ? '展開' : '收合';
-  const menuId = `act-menu-${a.id}`;
-  const more = h('button', { type: 'button', class: 'btn is-icon t-more', 'aria-label': `第 ${idx + 1} 筆的更多動作`, title: '更多', popovertarget: menuId, 'data-fk': `act:${a.id}:more` });
-  // 打開時焦點放在第一項，上下鍵切換項目
-  const item = (icon, label, run, first) => withIcon(h('button', { type: 'button', class: 'action-option', autofocus: !!first, onclick: () => { menu.hidePopover(); run(); } }, h('span', null, label)), icon);
-  const menu = h('div', { id: menuId, class: 'action-menu tool-menu', popover: 'auto', role: 'group', 'aria-label': `第 ${idx + 1} 筆的更多動作`,
-    onbeforetoggle: e => { if (e.newState === 'open') placeMenu(menu, more, 208); }, onkeydown: menuKeys() },
-    !paused && item(folded ? 'unfold' : 'fold', foldWord, fold, true), item('copy', '複製', copy, paused),
-    s.alive.some(Boolean) && item('insert', '在這筆前插入我方行動', () => insertAction(idx, addAction)),
-    s.alive.some(Boolean) && POS.some(p => R.foes[p].present) && item('insert', '在這筆前插入對手行動', () => insertAction(idx, addFoeAction)),
-    item('del', '刪除', del));
-  const tools = h('div', { class: 'tools' }, pauseButton,
+  const del = () => undoable('del', `已刪除${nth}：${actor}${o ? '・' + o.name : ''}`, () => { S.actions.splice(idx, 1); }, idx);
+  const tool = (key, label, onclick, attrs, icon = key) => withIcon(buttonEl({ class: 'btn is-icon', 'aria-label': label, title: label.replace(nth, ''),
+    'data-fk': fk(key), onclick, ...attrs }), icon);
+  const wide = { class: 'btn is-icon t-wide' };
+  const foldWord = folded ? '展開' : '收合', foldIcon = folded ? 'unfold' : 'fold';
+  const more = buttonEl({ class: 'btn is-icon t-more', 'aria-label': nth + '的更多動作', title: '更多',
+    popovertarget: `act-menu-${a.id}`, 'data-fk': fk('more') });
+  const insert = add => () => insertAction(add, runPlan({ ...S, actions: S.actions.slice(0, idx) }), idx, true);
+  const canAct = s.alive.some(Boolean);
+  const menu = toolMenu(more, nth + '的更多動作', 208, [
+    !paused && [foldIcon, foldWord, fold],
+    ['copy', '複製', copy],
+    canAct && ['insert', '在這筆前插入我方行動', insert(addAction)],
+    canAct && POS.some(p => R.foes[p].present) && ['insert', '在這筆前插入對手行動', insert(addFoeAction)],
+    ['del', '刪除', del]]);
+  const tools = div('tools',
+      buttonEl({ class: 'btn pause-step', 'data-fk': fk('pause'), 'aria-label': (paused ? '啟用' : '停用') + nth,
+        onclick: () => { ovSet(a, 'paused', !paused, false); render(); } }, paused ? '啟用' : '停用'),
       S.actions.length > 1 && h('span', { class: 'grip', title: '拖曳調整順序', 'aria-hidden': 'true',
         onpointerdown: e => startSort(e, idx) }, '⠿'),
-      !paused && tool(folded ? 'unfold' : 'fold', `${foldWord}第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'aria-expanded': String(!folded), 'data-fk': `act:${a.id}:fold`, onclick: fold }),
-      tool('copy', `複製第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'data-fk': `act:${a.id}:copy`, onclick: copy }),
-      tool('up', `第 ${idx + 1} 筆往上移`, { disabled: idx === 0, 'data-fk': `act:${a.id}:up`, onclick: swap(idx - 1) }),
-      tool('down', `第 ${idx + 1} 筆往下移`, { disabled: idx === S.actions.length - 1, 'data-fk': `act:${a.id}:down`, onclick: swap(idx + 1) }),
-      tool('del', `刪除第 ${idx + 1} 筆`, { class: 'btn is-icon t-wide', 'data-fk': `act:${a.id}:del`, onclick: del }),
+      !paused && tool('fold', foldWord + nth, fold, { ...wide, 'aria-expanded': String(!folded) }, foldIcon),
+      tool('copy', '複製' + nth, copy, wide),
+      tool('up', nth + '往上移', () => moveAction(idx, idx - 1), { disabled: idx === 0 }),
+      tool('down', nth + '往下移', () => moveAction(idx, idx + 1), { disabled: idx === S.actions.length - 1 }),
+      tool('del', '刪除' + nth, del, wide),
       withIcon(more, 'more'), menu);
   if (paused) {
-    const actor = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : u?.name || SLOT_ZH[a.slot];
     return h('li', { class: 'act card is-folded paused-step' + syncClass },
-      h('span', null, `${idx + 1} · ${actor} · ${s.opt.name}`), tools);
+      h('span', null, `${idx + 1} · ${s.foe || u ? actor : SLOT_ZH[a.slot]} · ${o.name}`), tools);
   }
+  const picker = (key, label, ...rest) => actionPicker(fk(key), `${nth}・${label}`, ...rest);
   const allies = R.units.map((unit, i) => {
     const pair = S.team[i] && PAIRS[S.team[i].pairId];
     return { value: i, name: unit?.name || `${SLOT_ZH[i]}（空位）`, disabled: !s.alive[i] && i !== a.slot,
-      icon: () => PairPicker.icon(h, pair), detail: () => [SLOT_ZH[i], pair?.mon].filter(Boolean).join('・') };
+      icon: () => PairPicker.icon(pair), detail: () => [SLOT_ZH[i], pair?.mon].filter(Boolean).join('・') };
   });
   // 對手也可以行動：這一筆就是那隻對手用哪一招打我方
-  const foes = POS.filter(p => p === s.foe || R.foes[p].present).map(p => ({ value: p, name: `對手${POS_ZH[p]}・${R.foes[p].mon}`, icon: () => foePortrait(p, R.foes[p].mon), detail: () => '使出招式打我方' }));
+  const foes = POS.filter(p => p === s.foe || R.foes[p].present).map(p => ({ value: p, name: foeName(p), icon: () => foePortrait(p, R.foes[p].mon), detail: () => '使出招式打我方' }));
   const moves = s.foe ? opts.map(({ key, name, move: m, aim, sync, noData }) => ({ value: key, name, icon: sync ? () => statusIcon('sync-move') : null,
     detail: () => noData ? '打我方一組或全體' : aim ? typeLabel(m.typeKey, `・${m.cat}・${aim === 'one' ? '單體' : aim === 'all' ? '全體' : '拍組招式'}`) : m.cat })) : opts.map(x => {
     const icon = { sync: 'sync-move', max: 'dynamax' }[x.kind] || (x.move.group === 'buddy' ? 'bmove' : null);
@@ -191,19 +180,19 @@ function actRow(R, s, idx) {
       detail: () => x.attack ? typeLabel(x.move.type || u.pair.type, `・${x.group}`) : x.group };
   });
   if (!s.foe && s.alive[a.slot]) moves.push({ value: M.FAINT.key, name: M.FAINT.name, detail: () => '這一步退場，之後不能再行動' });
-  const who = actionPicker(`act:${a.id}:slot`, `第 ${idx + 1} 筆・誰行動`, s.foe || a.slot, [...allies, ...foes],
+  const who = picker('slot', '誰行動', s.foe || a.slot, [...allies, ...foes],
     v => { if (POS.includes(v)) { a.foe = v; a.slot = hitSlot(R, v); } else { delete a.foe; a.slot = v; } a.key = ''; delete a.boosts; delete a.actor; delete a.all; delete a.miss; delete a.syncCut; }, '選擇拍組');
-  const mv = actionPicker(`act:${a.id}:key`, `第 ${idx + 1} 筆・招式`, o?.key, moves,
+  const mv = picker('key', '招式', o?.key, moves,
     v => { a.key = v; delete a.syncCut; delete a.boosts; delete a.all; if (a.actor?.hpPct === 0) delete a.actor.hpPct; }, '選擇招式', 1, !!a.key && a.key !== o?.key);
   const living = allies.filter(({ value }) => s.alive[value]);
-  const tg = o?.pickFoe ? actionPicker(`act:${a.id}:target`, `第 ${idx + 1} 筆・目標`,
+  const tg = o?.pickFoe ? picker('target', '目標',
     (S.mode === 'challenge' || S.mode === 'sparring') && !R.foes.left.present ? 'center' : a.target || 'center',
     POS.filter(p => S.mode === 'gym' || R.foes[p].present).map(p => ({
       value: p, name: `打${POS_ZH[p]}・${R.foes[p].mon}`, icon: () => foePortrait(p, R.foes[p].mon),
     })), v => { a.target = v; }, '選擇目標')
-    : o?.pickAlly ? actionPicker(`act:${a.id}:ally`, `第 ${idx + 1} 筆・對象`, a.ally ?? a.slot,
+    : o?.pickAlly ? picker('ally', '對象', a.ally ?? a.slot,
       living.map(({ value, name, icon }) => ({ value, name: `給${name}`, icon })), v => { a.ally = v; }, '選擇對象')
-    : o && (o.aim === 'one' || o.aim === 'pick') ? actionPicker(`act:${a.id}:hits`, `第 ${idx + 1} 筆・打我方哪一組`,
+    : o && (o.aim === 'one' || o.aim === 'pick') ? picker('hits', '打我方哪一組',
       s.all ? 'all' : s.alive[a.slot] ? a.slot : s.alive.indexOf(true),
       [...living.map(({ value, name, icon }) => ({ value, name: `打${SLOT_ZH[value]}・${name}`, icon })),
         ...(o.aim === 'pick' ? [{ value: 'all', name: '打我方全體' }] : [])],
@@ -220,15 +209,15 @@ function actRow(R, s, idx) {
   const odds = t => h('small', { class: 'odds' }, t);
   const critPct = [...new Set(pc.filter(p => p > 0 && p < 1).map(p => Math.round(p * 100)))].sort((x, y) => x - y);
   const critOdds = critPct.length ? odds(critPct.length > 1 ? `${critPct[0]}–${critPct.at(-1)}%` : `${critPct[0]}%`) : null;
-  const crit = !attacks ? null : fixed ? h('span', { class: 'locked' }, pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
-    : chk(`act:${a.id}:crit`, ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
+  const crit = !attacks ? null : fixed ? span('locked', pc[0] >= 1 ? [statusIcon('sure-crit-next'), '必中要害'] : '不會擊中要害')
+    : chk(fk('crit'), ['擊中要害', critOdds], a.crit === '1', v => { a.crit = v ? '1' : '0'; }, false, 'sure-crit-next');
   // 必中的招式、拍組招式、極巨化招式不會沒命中，只進入等待攻擊的那一筆不會攻擊，都不給勾
-  const miss = o && o.canMiss ? chk(`act:${a.id}:miss`, ['沒命中', s.acc != null ? odds(`${s.accMax > s.acc ? 100 - s.accMax + '–' : ''}${100 - s.acc}%`) : null], a.miss === true, v => { if (v) a.miss = true; else delete a.miss; }) : null;
+  const miss = o && o.canMiss ? chk(fk('miss'), ['沒命中', s.acc != null ? odds(`${s.accMax > s.acc ? 100 - s.accMax + '–' : ''}${100 - s.acc}%`) : null], a.miss === true, v => ovSet(a, 'miss', v, false)) : null;
   // 沒有對手招式資料時：隊上有「受到火屬性的招式攻擊時」「受到物理招式攻擊時」這種效果才給勾
-  const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(`act:${a.id}:foeType:${t}`, `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => { if (v) a.foeMoveType = t; else delete a.foeMoveType; })) : [];
-  if (s.foeMovePhys) foeTypes.push(chk(`act:${a.id}:foePhys`, '物理招式', a.foeMovePhys === true, v => { if (v) a.foeMovePhys = true; else delete a.foeMovePhys; }));
+  const foeTypes = s.foe ? s.foeMoveTypes.map(t => chk(fk('foeType:' + t), `${E.TYPE_ZH[t]}屬性`, a.foeMoveType === t, v => ovSet(a, 'foeMoveType', v && t, false))) : [];
+  if (s.foeMovePhys) foeTypes.push(chk(fk('foePhys'), '物理招式', a.foeMovePhys === true, v => ovSet(a, 'foeMovePhys', v, false)));
   // 真的擲骰時：這一筆有擲骰才給「重抽」，只換這一筆的種子
-  const reroll = rolling(S) && s.rolled ? h('button', { type: 'button', class: 'btn', 'aria-label': `第 ${idx + 1} 筆重新抽`, 'data-fk': `act:${a.id}:reroll`, onclick: () => { a.seed = newSeed(); render(); } }, '重抽') : null;
+  const reroll = rolling(S) && s.rolled ? buttonEl({ class: 'btn', 'aria-label': nth + '重新抽', 'data-fk': fk('reroll'), onclick: () => { a.seed = newSeed(); render(); } }, '重抽') : null;
   const rollNotes = rolling(S) ? s.events.filter(t => t.includes('擲骰')) : [];
   // 打不出傷害的行動直接列出變化；對手行動整筆都是變化，全部列。只進入等待攻擊的那一筆，等待寫在下面的提示裡，不佔兩個名額
   const waiting = s.charging ? `進入等待攻擊狀態，再次選擇「${o.name}」才會攻擊` : s.protecting ? `進入防禦狀態，再次選擇「${o.name}」才會攻擊` : null;
@@ -237,55 +226,51 @@ function actRow(R, s, idx) {
   const hits = [...Object.values(s.hits), ...extras];
   const sum = hits.reduce((t, hit) => t + rawDamage(hit), 0);
   const dealt = hits.reduce((t, hit) => t + hit.dealt, 0);
-  const share = R.total > 0 && h('span', { class: 'portion' }, '佔總傷害 ' + pct(dealt / R.total));
+  const share = R.total > 0 && span('portion', '佔總傷害 ' + pct(dealt / R.total));
   // 傷害是 0 的原因（規則、目標已被打倒…）寫在數字下面，不用打開算式才知道；勾了沒命中的不用再寫一次
   const zeroWhy = [...new Set(hitPos.map(p => s.hits[p].zero).filter(z => z && z !== '沒命中'))].map(z => {
     const at = hitPos.filter(p => s.hits[p].zero === z);
-    return (at.length === hitPos.length ? '' : at.map(p => `${POS_ZH[p]} ${R.foes[p].mon}`).join('、') + ' ') + `傷害是 0（${z}）`;
+    return (at.length === hitPos.length ? '' : at.map(foeAt).join('、') + ' ') + `傷害是 0（${z}）`;
   });
   // 對手都倒下（或都不在場）之後的攻擊沒有打到任何對象
   if (o?.attack && !hitPos.length && !Object.keys(s.beforeFoes).length) zeroWhy.push('傷害是 0（場上已經沒有對手）');
   // 選的那一隻已經倒下或不在場時，會改打別隻
-  const at = p => `${POS_ZH[p]} ${R.foes[p].mon}`;
-  const redirected = s.redirect && `${at(s.redirect.from)}${R.foes[s.redirect.from].present ? '已經倒下' : '不在場'}，改打${at(s.redirect.to)}`;
+  const redirected = s.redirect && `${foeAt(s.redirect.from)}${R.foes[s.redirect.from].present ? '已經倒下' : '不在場'}，改打${foeAt(s.redirect.to)}`;
   // 對手行動那一筆的傷害只有反擊，0 的原因也寫出來
   if (s.foe) for (const x of extras) if (x.zero) zeroWhy.push(`${x.name}傷害是 0（${x.zero}）`);
   const form = o && formOf(s);
-  const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(h, S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
-  const syncCut = s.syncCutMax ? sel(`act:${a.id}:syncCut`, `第 ${idx + 1} 筆・首次命中額外減少拍組倒數`, a.syncCut ?? '',
+  const face = s.foe ? (foePortrait(s.foe, R.foes[s.foe].mon) || '對手') : PairPicker.icon(S.team[a.slot] && PAIRS[S.team[a.slot].pairId]);
+  const syncCut = s.syncCutMax ? sel(fk('syncCut'), nth + '・首次命中額外減少拍組倒數', a.syncCut ?? '',
     [['', '額外減拍未指定'], ...Array.from({ length: s.syncCutMax + 1 }, (_, n) => [n, `額外減拍 ${n} 次`])],
-    v => { if (v === '') delete a.syncCut; else a.syncCut = Number(v); }, true) : null;
+    v => ovSet(a, 'syncCut', v && Number(v), ''), true) : null;
   if (folded) {
-    const name = s.foe ? `對手${POS_ZH[s.foe]}・${R.foes[s.foe].mon}` : allies[a.slot].name;
     return h('li', { class: 'act card is-folded' + syncClass },
       h('div', { class: 'face', 'aria-hidden': 'true' }, face),
-      h('button', { type: 'button', class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
-        h('small', null, idx + 1), h('span', null, name, '・', o?.name || '未選招式', waiting ? (s.protecting ? '（防禦狀態）' : '（等待攻擊）') : '', s.warn.length ? '（注意）' : ''),
-        attacks ? h('b', null, fmt(sum), R.total > 0 && h('small', null, ` (${pct(dealt / R.total)})`)) : null), tools);
+      buttonEl({ class: 'act-summary', onclick: fold, 'aria-expanded': 'false' },
+        small(idx + 1), h('span', null, actor, '・', o?.name || '未選招式', waiting ? (s.protecting ? '（防禦狀態）' : '（等待攻擊）') : '', s.warn.length ? '（注意）' : ''),
+        attacks ? bold(fmt(sum), R.total > 0 && small(` (${pct(dealt / R.total)})`)) : null), tools);
   }
+  const notes = [redirected, ...zeroWhy, rollNotes.join('；'), waiting, (!o?.attack || waiting) && shown.join('；')]
+    .filter(Boolean).map(t => h('p', null, t));
+  notes.push(...s.warn.map(w => paragraph('warn', '注意：' + w)));
   const actorStatus = s.beforeActor ? ActionState.actor(s, idx) : null;
   const flags = [actorStatus ? hpBadge(s.actingHpPct) : null, ...(actorStatus?.quickForms || []), crit, miss, syncCut, ...foeTypes, reroll].filter(Boolean);
   return h('li', { class: 'act card' + syncClass + (form ? ` is-${form}` : '') },
-    h('div', { class: 'face' }, face, formBadge(form), h('span', { class: 'n num', 'aria-hidden': 'true' }, idx + 1)),
-    h('div', { class: 'who' }, who),
-    h('div', { class: 'mv' }, mv),
-    tg ? h('div', { class: 'tg' }, tg) : null,
+    div('face', face, formBadge(form), h('span', { class: 'n num', 'aria-hidden': 'true' }, idx + 1)),
+    div('who', who),
+    div('mv', mv),
+    tg ? div('tg', tg) : null,
     tools,
-    attacks || flags.length ? h('div', { class: 'sum' },
+    attacks || flags.length ? div('sum',
       ActionState.summary(s.activeStages, a.id),
-      flags.length ? h('div', { class: 'flags' }, flags) : null,
-      attacks ? h('div', { class: 'hits' + (hitPos.length + extras.length > 1 ? ' is-all' : '') },
-        hitPos.map(p => h('div', { class: 'hit' }, h('small', null, hitPos.length === 1 && !extras.length && !redirected ? '本次傷害' : `${POS_ZH[p]} ${R.foes[p].mon}`), h('b', null, fmt(rawDamage(s.hits[p]))))),
-        extras.map(x => h('div', { class: 'hit' }, h('small', null, `${x.name}・${POS_ZH[x.pos]} ${R.foes[x.pos].mon}`), h('b', null, fmt(rawDamage(x))))),
-        hits.length !== 1 && h('div', { class: 'hit is-sum' }, h('small', null, '合計'), h('b', null, fmt(sum))),
-        sum > dealt ? h('div', { class: 'hit-account' },
-          h('span', null, '實際扣血 ', h('b', null, fmt(dealt))), h('span', { class: 'over' }, '溢出 ', fmt(sum - dealt)), share) : share) : null) : null,
-    s.warn.length || rollNotes.length || zeroWhy.length || redirected || waiting || !o?.attack && s.events.length ? h('div', { class: 'notes' },
-      redirected ? h('p', null, redirected) : null,
-      zeroWhy.map(t => h('p', null, t)),
-      rollNotes.length ? h('p', null, rollNotes.join('；')) : null,
-      waiting ? h('p', null, waiting) : null,
-      (!o?.attack || waiting) && shown.length ? h('p', null, shown.join('；')) : null, s.warn.map(w => h('p', { class: 'warn' }, '注意：' + w))) : null,
+      flags.length ? div('flags', flags) : null,
+      attacks ? div('hits' + (hitPos.length + extras.length > 1 ? ' is-all' : ''),
+        hitPos.map(p => div('hit', small(hitPos.length === 1 && !extras.length && !redirected ? '本次傷害' : foeAt(p)), bold(fmt(rawDamage(s.hits[p]))))),
+        extras.map(x => div('hit', small(x.name + '・' + foeAt(x.pos)), bold(fmt(rawDamage(x))))),
+        hits.length !== 1 && div('hit is-sum', small('合計'), bold(fmt(sum))),
+        sum > dealt ? div('hit-account',
+          h('span', null, '實際扣血 ', bold(fmt(dealt))), span('over', '溢出 ', fmt(sum - dealt)), share) : share) : null) : null,
+    notes.length > 0 && div('notes', notes),
     toggles([
       o && s.beforeField ? ActionState.field(R, s, idx) : null,
       actorStatus,
@@ -301,44 +286,44 @@ const LUCK = {
   best: { chanceAssume: 'apply', randomAssume: 'best', label: '機率效果當作發生，隨機效果取對傷害最有利的' },
   roll: { chanceAssume: 'roll', randomAssume: 'roll', label: '真的擲骰、隨機抽' },
 };
-// 沿用對戰模擬器的設定時可能不是這三種組合：顯示成「其他組合」，選任何一種都會生效
-const luckOf = c => { const v = luckCfg(c); return Object.keys(LUCK).find(k => LUCK[k].chanceAssume === v.chanceAssume && LUCK[k].randomAssume === v.randomAssume) || 'other'; };
 function luckRow(R) {
-  const luck = luckOf(S.config);
-  const optLabel = key => { const v = luckCfg(S.config)[key], m = E.CONFIG_META.find(x => x.key === key); return (m.options.find(o => o[0] === v) || [v, v])[1]; };
+  const now = luckCfg(S.config);
+  // 沿用對戰模擬器的設定時可能不是這三種組合：顯示成「其他組合」，選任何一種都會生效
+  const luck = Object.keys(LUCK).find(k => LUCK[k].chanceAssume === now.chanceAssume && LUCK[k].randomAssume === now.randomAssume) || 'other';
+  const optLabel = key => E.CONFIG_META.find(x => x.key === key).options.find(([v]) => v === now[key])?.[1] || now[key];
   const options = Object.entries(LUCK).map(([k, x]) => [k, x.label]);
   if (luck === 'other') options.unshift(['other', `其他組合（機率：${optLabel('chanceAssume')}；隨機：${optLabel('randomAssume')}）`, true]);
   function setLuck(v, changes) {
     S.config = { ...S.config, ...changes };
     if (v === 'roll' && S.config.randomSeed == null) S.config.randomSeed = newSeed();
   }
-  return h('div', { class: 'luck' },
+  return div('luck',
     sel('luck:damage', '傷害亂數', damageMode(S), [['min', '傷害：最低亂數'], ['roll', '傷害：逐擊、逐目標抽取']],
       v => setLuck(v, { damageRoll: v }), true),
     sel('luck:mode', '有機率和隨機抽選的效果', luck, options,
       v => { const { chanceAssume, randomAssume } = LUCK[v]; setLuck(v, { chanceAssume, randomAssume }); }, true),
-    rolling(S) ? h('button', { type: 'button', class: 'btn', 'data-fk': 'luck:reroll', onclick: () => { S.config = { ...S.config, randomSeed: newSeed() }; render(); } }, '全部重新抽') : null,
-    rolling(S) && R.startRolls.length ? h('p', { class: 'sec-note' }, '開場：' + R.startRolls.join('；') + '（只有「全部重新抽」會換）') : null);
+    rolling(S) ? btn('luck:reroll', () => { S.config = { ...S.config, randomSeed: newSeed() }; render(); }, '全部重新抽') : null,
+    rolling(S) && R.startRolls.length ? paragraph('sec-note', '開場：' + R.startRolls.join('；') + '（只有「全部重新抽」會換）') : null);
 }
 
+const aliveSlots = R => R.units.map(u => !!u && !u.ko);
 // 對手打單體時先當成打同一個位置的那一組，不在場就打第一組
-const hitSlot = (R, foe) => { const alive = R.units.map(u => !!u && !u.ko), i = POS.indexOf(foe); return alive[i] ? i : Math.max(0, alive.indexOf(true)); };
-function insertAction(index, add) {
-  const prefix = S.actions.slice(0, index);
-  const before = runPlan({ ...S, actions: prefix });
-  add(before, index);
-  if (simpleActions) editingAction = S.actions[index];
+const hitSlot = (R, foe) => { const alive = aliveSlots(R), i = POS.indexOf(foe); return alive[i] ? i : Math.max(0, alive.indexOf(true)); };
+// 用 add 加一筆行動，R 是到那一筆之前的計算。已經沒有拍組能行動、加不進去時，停在最後一筆
+function insertAction(add, R, index = S.actions.length, highlight = false) {
+  add(R, index);
+  const at = Math.min(index, S.actions.length - 1);
+  if (simpleActions) editingAction = S.actions[at];
   render();
-  revealAction(index, true);
+  revealAction(at, highlight);
 }
-function addFoeAction(R, index = S.actions.length) {
+function addFoeAction(R, index) {
   const last = S.actions.slice(0, index).findLast(a => !a.paused)?.foe, foe = last && R.foes[last].present ? last : R.foes.center.present ? 'center' : POS.find(p => R.foes[p].present);
   S.actions.splice(index, 0, { id: ++S.seq, foe, slot: hitSlot(R, foe), key: '', seed: newSeed() });
 }
-function addAction(R, index = S.actions.length) {
+function addAction(R, index) {
   const last = S.actions.slice(0, index).findLast(a => !a.foe && !a.paused);
-  const alive = i => !!R.units[i] && !R.units[i].ko;
-  const slot = last && alive(last.slot) ? last.slot : R.units.findIndex((u, i) => alive(i));
+  const alive = aliveSlots(R), slot = last && alive[last.slot] ? last.slot : alive.indexOf(true);
   if (slot < 0) return;
   // 換型態之後，上一筆的招式可能已經不在了：留空白＝新招式的第一個
   const again = last && last.slot === slot && M.actionsOf(R.units[slot]).some(o => o.key === last.key);
@@ -351,66 +336,57 @@ function actionSection(R) {
   const actRows = batch ? [] : R.steps.map((s, i) => actRow(R, s, i));
   if (S.undo?.where === 'del') actRows.splice(S.undo.at, 0, h('li', { class: 'act-gone' }, undoNote('del')));
   const tools = [['acts:optimize', '配置優化', '石盤、裝備、技能與排軸', () => optimizer(R)],
-    ...(R.steps.length ? [['acts:analysis', '傷害分析', `${R.steps.length} 筆行動・${fmt(R.total)}`, () => CalcAnalysis.chart(R)],
+    ...(R.steps.length ? [CalcAnalysis.chart(R),
       ['acts:timeline', '狀態時間軸', '開場與每筆行動後', () => CalcAnalysis.timeline(R)]] : [])];
   return h('section', { class: 'sec', 'aria-label': '行動' },
-      h('div', { class: 'sec-h acts-h' }, h('h2', null, '行動'), h('p', { class: 'sec-note' }, damageNote(S)), toggle('acts:help', '計算方式說明'),
+      div('sec-h acts-h', h('h2', null, '行動'), paragraph('sec-note', damageNote(S)), toggle('acts:help', '計算方式說明'),
         // 分享整個計算（對手、我方、場上、行動）；標題列在手機上已經放不下第三個按鈕
-        h('div', { class: 'acts-tools' },
-          S.actions.length > 0 && h('button', { type: 'button', class: batch ? 'btn is-main' : 'btn', 'data-fk': 'acts:batch',
-            'aria-pressed': String(!!batch), onclick: () => { batch = batch ? null : new Set(); render(); } }, batch ? '退出批次' : '批次編輯'),
-          h('button', { type: 'button', class: simpleActions ? 'btn is-main' : 'btn', disabled: !!batch, 'data-fk': 'acts:simple',
-            'aria-pressed': String(simpleActions), onclick: () => {
-              simpleActions = !simpleActions;
-              keepLayout();
-              editingAction = null;
-              render();
-            } }, '精簡模式'),
-          h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:clear', disabled: !!batch || !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
+        div('acts-tools',
+          S.actions.length > 0 && switchButton('acts:batch', !!batch, batch ? '退出批次' : '批次編輯',
+            () => { batch = batch ? null : new Set(); render(); }),
+          switchButton('acts:simple', simpleActions, '精簡模式', () => {
+            simpleActions = !simpleActions;
+            keepLayout();
+            editingAction = null;
+            render();
+          }, !!batch),
+          buttonEl({ class: 'btn', 'data-fk': 'acts:clear', disabled: !!batch || !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
           // 分享選單：連結、圖片和展示模式。複製好了按鈕本身也變色，手指按的地方就看得到
           shareMenu()),
-        S.det['acts:help'] ? h('p', { class: 'sec-note' }, '前面行動帶來的變化會留到後面。不算時間，每次行動前計量槽都當作是滿的。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害；對手的拍組招式會解除牠自己的睡眠、冰凍和畏縮，在道館和帕希歐塔，解除後牠會變成「異常／妨害無效」，一直到最後一筆；其他狀態不會因此結束）。') : null),
+        S.det['acts:help'] ? paragraph('sec-note', '前面行動帶來的變化會留到後面。不算時間，每次行動前計量槽都當作是滿的。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害；對手的拍組招式會解除牠自己的睡眠、冰凍和畏縮，在道館和帕希歐塔，解除後牠會變成「異常／妨害無效」，一直到最後一筆；其他狀態不會因此結束）。') : null),
       shareDone(),
       luckRow(R),
       ActionState.legacyNotice(),
       // 手機上三個標題排成一行，第一筆行動才不會被擠到畫面外
       compact.matches ? toggles(tools.map(([key, title, , build]) => ({ key, title, build }))) : tools.map(x => more(...x)),
       undoNote('acts'),
-      batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : h('p', { class: 'empty card' }, S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
-      R.steps.length ? h('p', { class: 'after end-state' }, '行動結束後',
-        h('span', null, '氣魄 ', h('b', null, R.syncBuff)), h('span', null, '拍組倒數 ', h('b', null, R.syncCd))) : null);
+      batch ? batchEditor(R) : actRows.length ? h('ol', { class: 'acts' }, actRows) : paragraph('empty card', S.team.some(Boolean) ? '還沒有行動。加一筆就會算出傷害。' : '我方還沒有拍組，先選拍組才能加行動。'),
+      R.steps.length ? paragraph('after end-state', '行動結束後',
+        h('span', null, '氣魄 ', bold(R.syncBuff)), h('span', null, '拍組倒數 ', bold(R.syncCd))) : null);
 }
 
 function tally(R) {
-  const present = POS.filter(p => R.foes[p].present);
   return h('footer', { class: 'tally', 'aria-label': '累計結果', 'aria-live': 'polite' },
-    h('div', { class: 'tally-foes' }, present.map(p => {
-      const f = R.foes[p];
-      if (f.maxHp === Infinity) return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p]), h('div', { class: 'tf-d' }, fmt(f.dealt)));
-      return h('div', { class: 'tf' }, h('div', { class: 'tf-n' }, POS_ZH[p], h('span', { class: 'tf-mon' }, ' ' + f.mon)), h('div', { class: 'tf-d' }, fmt(f.dealt)),
+    div('tally-foes', POS.filter(p => R.foes[p].present).map(p => {
+      const f = R.foes[p], limited = f.maxHp !== Infinity;
+      return div('tf', div('tf-n', POS_ZH[p], limited && span('tf-mon', ' ' + f.mon)), div('tf-d', fmt(f.dealt)), limited && [
         h('div', { class: 'bar', role: 'img', 'aria-label': `剩餘 HP ${pct(f.hp / f.maxHp)}` }, h('i', { class: f.hp <= f.maxHp * .2 ? "low" : f.hp <= f.maxHp * .5 ? "mid" : "", style: `width:${(f.hp / f.maxHp * 100).toFixed(2)}%` })),
-        h('div', { class: 'tf-r' }, h('span', { class: 'tf-mon' }, `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`,
-          h('span', { class: 'tf-hp' }, '剩餘 HP ' + fmt(f.hp))));
+        div('tf-r', span('tf-mon', `打掉 ${pct(f.dealt / f.maxHp)}・`), `剩 ${pct(f.hp / f.maxHp)}`,
+          span('tf-hp', '剩餘 HP ' + fmt(f.hp)))]);
     })),
-    h('div', { class: 'tally-sum' }, h('span', null, comparison && viewing() !== 'theirs' ? `方案 ${editingPlan()} 總傷害 ` : '總傷害 ', h('b', null, fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', h('b', null, fmt(R.score)))));
+    div('tally-sum', h('span', null, comparison && viewing() !== 'theirs' ? `方案 ${editingPlan()} 總傷害 ` : '總傷害 ', bold(fmt(R.total))), S.mode === 'gym' && h('span', null, '分數 ', bold(fmt(R.score)))));
 }
 
 // 固定在下面的一列：新增行動和總傷害
 function actionDock(R) {
-  const canAct = R.units.some(u => u && !u.ko);
-  function appendAction(add) {
-    batch = null;
-    add(redrawDue ? runPlan(S) : R);
-    if (simpleActions) editingAction = S.actions.at(-1);
-    render();
-    revealAction(S.actions.length - 1);
-  }
+  const canAct = aliveSlots(R).includes(true);
+  const append = add => () => { batch = null; insertAction(add, redrawDue ? runPlan(S) : R); };
   const repeatIndex = S.actions.findLastIndex(a => !a.paused);
-  return h('div', { class: 'action-dock' },
-    h('div', { class: 'addrow' },
-      h('button', { type: 'button', class: 'btn is-main', 'data-fk': 'acts:add', disabled: !canAct, onclick: () => appendAction(addAction) }, '＋我方行動'),
-      h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:add-foe', disabled: !canAct || !POS.some(p => R.foes[p].present), onclick: () => appendAction(addFoeAction) }, '＋對手行動'),
-      repeatIndex >= 0 && h('button', { type: 'button', class: 'btn', 'data-fk': 'acts:repeat',
+  return div('action-dock',
+    div('addrow',
+      buttonEl({ class: 'btn is-main', 'data-fk': 'acts:add', disabled: !canAct, onclick: append(addAction) }, '＋我方行動'),
+      buttonEl({ class: 'btn', 'data-fk': 'acts:add-foe', disabled: !canAct || !POS.some(p => R.foes[p].present), onclick: append(addFoeAction) }, '＋對手行動'),
+      repeatIndex >= 0 && buttonEl({ class: 'btn', 'data-fk': 'acts:repeat',
         disabled: !!batch, onclick: () => copyAction(repeatIndex, S.actions.length) }, '重複上一步')),
     tally(R));
 }

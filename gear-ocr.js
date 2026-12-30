@@ -1,52 +1,52 @@
 // Find caption regions and compare them with the stored caption patterns.
 const GearOCR=(()=>{
+  const {countPixels}=typeof module!=='undefined'?require('./gear-scan'):GearScan;
+  // The effect bars of gear cards and the new effects of a feather screen.
+  const isCyan=(r,g,b)=>g>156 && b>180 && g-r>90 && b-r>110;
+  const isViolet=(r,g,b)=>b>185 && b-g>55 && b-r>48 && g>72;
+  // Runs of consecutive pixel rows that pass a test: [first row, height].
+  function rowRuns(from,to,test){
+    const found=[];
+    for(let y=from,height=0;y<=to;y++){
+      if(y<to && test(y))height++;
+      else if(height){found.push([y-height,height]);height=0;}
+    }
+    return found;
+  }
   // Cropped feather comparisons can show cyan effects in the right column.
   // Require three equally spaced bars below the stats, with no team header.
-  function comparisonRows({width:w,height:h,data}){
+  function comparisonRows(image){
+    const {width:w,height:h}=image,left=Math.floor(w*.54);
     if(h<w || h>w*1.5)return [];
-    const rows=[];
-    let top;
-    for(let y=Math.floor(h*.6);y<=h;y++){
-      let count=0;
-      for(let x=Math.floor(w*.54);x<w*.895;x++){
-        const i=4*(y*w+x);
-        if(data[i]<90 && data[i+1]>180 && data[i+2]>200)count++;
-      }
-      if(count>w*.045)top??=y;
-      else if(top!==undefined){
-        if(y-top>w*.03 && y-top<w*.05)rows.push({x:Math.round(w*.54),y:top,w:Math.round(w*.355),h:y-top,violet:false});
-        top=undefined;
-      }
-    }
+    const rows=rowRuns(Math.floor(h*.6),h,y=>
+      countPixels(image,{x:left,y,w:Math.ceil(w*.895)-left,h:1},(r,g,b)=>r<90 && g>180 && b>200)>w*.045)
+      .filter(([,height])=>height>w*.03 && height<w*.05)
+      .map(([y,height])=>({x:Math.round(w*.54),y,w:Math.round(w*.355),h:height,violet:false}));
     return rows.length===3 && rows.slice(1).every((r,i)=>Math.abs(r.y-rows[i].y-w*.084)<w*.008)?rows:[];
   }
-  const cyanBar=(data,i)=>data[i+1]>156 && data[i+2]>180 && data[i+1]-data[i]>90 && data[i+2]-data[i]>110;
+  // The middle value of a list, which is left sorted.
+  const median=list=>list.sort((a,b)=>a-b)[list.length>>1];
   // Find long runs of cyan (gear cards) or violet (new feather effects).
-  function lines({width:w,height:h,data}){
-    const boxes=[];
+  function lines(image){
+    const {width:w,height:h,data}=image,boxes=[];
     for(const violet of [false,true]){
-      let run=null;
-      for(let y=0;y<=h;y++){
-        let n=0,left=w,right=0;
-        if(y<h)for(let x=Math.floor(w*(violet?.54:.06));x<w*(violet?.895:.97);x++){
+      const starts=[],ends=[];
+      const bars=rowRuns(0,h,y=>{
+        let n=0;
+        for(let x=Math.floor(w*(violet?.54:.06));x<w*(violet?.895:.97);x++){
           const i=4*(y*w+x),r=data[i],g=data[i+1],b=data[i+2];
-          if(violet?b>185&&b-g>55&&b-r>48&&g>72:cyanBar(data,i)){
-            left=Math.min(left,x);right=x;n++;
+          if(violet?isViolet(r,g,b):isCyan(r,g,b)){
+            if(!n++)starts[y]=x;
+            ends[y]=x;
           }
         }
-        if(n>w*.055){
-          if(!run)run={y,rows:[]};
-          run.rows.push([left,right]);
-        }else if(run){
-          const height=y-run.y;
-          if(height>w*.014&&height<w*.095){
-            const median=a=>a.sort((a,b)=>a-b)[Math.floor(a.length/2)];
-            let x=median(run.rows.map(a=>a[0])),end=median(run.rows.map(a=>a[1]));
-            if(!violet&&x>w*.24 && end>w*.89)x=Math.max(x,Math.round(w*.465));
-            if((end-x)/height>(violet?6:9) && (end-x)/height<15 && end-x>w*.25&&end-x<.88*w&&(!violet||x>w*.42))boxes.push({x,y:run.y,w:end-x+1,h:height,violet});
-          }
-          run=null;
-        }
+        return n>w*.055;
+      });
+      for(const [y,height] of bars){
+        if(height<=w*.014 || height>=w*.095)continue;
+        let x=median(starts.slice(y,y+height)),end=median(ends.slice(y,y+height));
+        if(!violet&&x>w*.24 && end>w*.89)x=Math.max(x,Math.round(w*.465));
+        if((end-x)/height>(violet?6:9) && (end-x)/height<15 && end-x>w*.25&&end-x<.88*w&&(!violet||x>w*.42))boxes.push({x,y,w:end-x+1,h:height,violet});
       }
     }
     const sorted=boxes.sort((a,b)=>a.y-b.y);
@@ -60,46 +60,26 @@ const GearOCR=(()=>{
         const spacing=Math.round(w*.062);
         // Both columns can be cyan on the same row, so inspect only the
         // upper and lower edges inside the right-hand plaque.
-        const cyanEdge=y=>{
-          let count=0;
-          for(let x=first.x;x<first.x+first.w;x++){
-            const p=4*(y*w+x);
-            if(data[p+1]>156 && data[p+2]>180 && data[p+1]-data[p]>90)count++;
-          }
-          return count>first.w*.55;
-        };
-        const gap=Math.abs(step-2*spacing)<spacing*.12;
-        if(gap || Math.abs(step-spacing)<spacing*.12){
-          const candidates=gap?[Math.round((first.y+last.y)/2)]:[first.y-step,last.y+step];
-          const locked=candidates.filter(y=>y>h*.55 && y+first.h<h &&
-            cyanEdge(y+2) && cyanEdge(y+first.h-3));
-          if(locked.length===1)return [...effects,{...first,y:locked[0]-1,violet:false}].sort((a,b)=>a.y-b.y);
-        }
+        const cyanEdge=y=>countPixels(image,{...first,y,h:1},(r,g,b)=>g>156 && b>180 && g-r>90)>first.w*.55;
+        const apart=n=>Math.abs(step-n*spacing)<spacing*.12;
+        const candidates=apart(2)?[Math.round((first.y+last.y)/2)]:apart(1)?[first.y-step,last.y+step]:[];
+        const locked=candidates.filter(y=>y>h*.55 && y+first.h<h &&
+          cyanEdge(y+2) && cyanEdge(y+first.h-3));
+        if(locked.length===1)return [...effects,{...first,y:locked[0]-1,violet:false}].sort((a,b)=>a.y-b.y);
       }
       return effects.slice(-3);
     }
     return sorted.filter(b=>!b.violet);
   }
   // Orange lettering marks the highest tier of an effect.
-  function orange(image,{x,y,w,h}){
-    let count=0;
-    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
-      const k=4*(j*image.width+i);
-      if(image.data[k]>200&&image.data[k+1]<163&&image.data[k+2]<138)count++;
-    }
-    return count>w*h*.015;
-  }
+  const orange=(image,box)=>countPixels(image,box,(r,g,b)=>r>200&&g<163&&b<138)>box.w*box.h*.015;
   // Normalize each visible caption independently of its card and screen size.
   // Sample the glyph interiors, excluding the frame and the lock at the left.
   function caption(image,box){
     const {x,y,w,h,violet}=box;
     if(h<10 || w<100 || x<0 || y<0 || x+w>image.width || y+h>image.height)return null;
-    const cells=new Float32Array(1600);
-    let red=0;
-    for(let j=0;j<h;j++)for(let i=Math.ceil(w*.05);i<w;i++){
-      const k=4*((y+j)*image.width+x+i);
-      if(image.data[k]-image.data[k+1]>55)red++;
-    }
+    const cells=new Float32Array(1600),lock=Math.ceil(w*.05);
+    const red=countPixels(image,{x:x+lock,y,w:w-lock,h},(r,g)=>r-g>55);
     const mode=violet?'v':red>w*h*.012?'o':'b';
     let total=0;
     for(let j=0;j<30;j++)for(let i=0;i<480;i++){
@@ -148,25 +128,22 @@ const GearOCR=(()=>{
         [id,list.map(ref=>({ref,cells:decode(ref)}))]));
     }
     const input=decode(hash);
-    let best=Infinity,next=Infinity,id='';
-    const scores=[];
-    for(const [key,examples] of captionCache.get(templates)){
+    const [best,...others]=captionCache.get(templates).map(([id,examples])=>{
       let score=Infinity;
       for(const {ref,cells} of examples){
         if(hash[0]!==ref[0])continue;
         if(hash===ref){score=0;break;}
         score=Math.min(score,Math.max(.001,captionDistance(input,cells,score)));
       }
-      scores.push([key,score]);
-      if(score<best){next=best;best=score;id=key;}
-      else next=Math.min(next,score);
-    }
-    if(!id || best>=next*.85 || best>4)return null;
-    if(scores.some(([key,score])=>key!==id && key.slice(0,6)===id.slice(0,6) && best>=score*.70))return null;
+      return {id,score};
+    }).sort((a,b)=>a.score-b.score);
+    // Tiers of one skill need a wider lead.
+    if(!best || best.score>4 ||
+       others.some(({id,score})=>best.score>=score*(id.slice(0,6)===best.id.slice(0,6)?.70:.85)))return null;
     // Decoders differ by a fraction of a grey level per cell. Different
     // skills in the bank are never closer than 3.8, so .5 is still the same
     // caption.
-    return {id,same:best<=.5,score:best};
+    return {...best,same:best.score<=.5};
   }
   // Average the most saturated quarter to isolate the coloured tile from
   // the white glyph and the light green background on compressed captures.
@@ -185,37 +162,41 @@ const GearOCR=(()=>{
     const n=Math.floor(pixels.length/4);
     if(!n || pixels[n-1][3]<35)return '';
     const rgb=[0,1,2].map(i=>pixels.slice(0,n).reduce((sum,p)=>sum+p[i],0)/n);
+    const [r,g,b]=rgb,gap=b-g,yellow=r<g*1.09,pure=r<g*1.02;
     // Special Defense remains bluer than Sp. Atk even in washed-out captures.
-    const ranked=Object.entries(iconColours).map(([id,ref])=>{
-      const gap=rgb[2]-rgb[1];
-      // Attack is a purer yellow than Defense: darkened, or with stronger
-      // colours, one can come as light as the other but keeps its hue. With
-      // paler colours Attack comes closer to Defense's, but not as red.
-      const yellow=rgb[0]<rgb[1]*1.09,pure=rgb[0]<rgb[1]*1.02;
-      const incompatible=(id==='s' && gap>24) || (id==='r' && gap<24) ||
-        (id==='a' && !yellow) || (id==='d' && (yellow && gap<-80 || pure && gap<-66));
-      return [id,incompatible?Infinity:Math.hypot(...rgb.map((v,i)=>v-ref[i]))];
-    }).sort((a,b)=>a[1]-b[1]);
+    // Attack is a purer yellow than Defense: darkened, or with stronger
+    // colours, one can come as light as the other but keeps its hue. With
+    // paler colours Attack comes closer to Defense's, but not as red.
+    const incompatible={s:gap>24,r:gap<24,a:!yellow,d:yellow && gap<-80 || pure && gap<-66};
+    const [[id,best],[,next]]=Object.entries(iconColours).filter(([id])=>!incompatible[id])
+      .map(([id,ref])=>[id,Math.hypot(...rgb.map((v,i)=>v-ref[i]))]).sort((a,b)=>a[1]-b[1]);
     // Sp. Atk is at most 16 bluer than it is green on clean screenshots, and
     // compression can bring Sp. Def down to 17.
-    if(ranked[0][0]==='s' && rgb[2]-rgb[1]>=17)return '';
-    return ranked[0][1]<32 && ranked[0][1]<ranked[1][1]*.75?ranked[0][0]:'';
+    if(id==='s' && gap>=17)return '';
+    return best<32 && best<next*.75?id:'';
+  }
+  // A field of a located card, in the reference frame of gear-scan.js.
+  function cardBox(image,top,x,y,w,h){
+    const k=image.width/923;
+    return {x:Math.round(x*k),y:Math.round(top+y*k),w:Math.round(w*k),h:Math.round(h*k)};
   }
   // On small JPEGs the cyan strip can split into pieces around the text.
   function rowBox(image,top,i){
-    const k=image.width/923;
-    const y=Math.round(top+(66+48*i)*k),h=Math.round(40*k);
-    if(y+h>image.height)return null;
-    return {x:Math.round(431*k),y,w:Math.round(442*k),h,violet:false};
+    const box=cardBox(image,top,431,66+48*i,442,40);
+    return box.y+box.h>image.height?null:{...box,violet:false};
   }
-  // The tag plaque and the stat value, right of its icon, of a located card.
-  function tagBox(image,top,i){
-    const k=image.width/923;
-    return {x:Math.round((283+213*i)*k),y:Math.round(top+11*k),w:Math.round(164*k),h:Math.round(36*k)};
-  }
-  function valueBox(image,top,i){
-    const k=image.width/923;
-    return {x:Math.round(281*k),y:Math.round(top+(66+48*i)*k),w:Math.round(120*k),h:Math.round(36*k)};
+  // The tag plaque and the stat value, right of its icon.
+  const tagBox=(image,top,i)=>cardBox(image,top,283+213*i,11,164,36);
+  const valueBox=(image,top,i)=>cardBox(image,top,281,66+48*i,120,36);
+  // One colour channel of a box's pixels, or only of those with the right
+  // red and green.
+  function levels({width,data},{x,y,w,h},channel,matches=()=>true){
+    const found=[];
+    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
+      const k=4*(j*width+i);
+      if(matches(data[k],data[k+1]))found.push(data[k+channel]);
+    }
+    return found;
   }
   // The gear detail dialog has one layout: its fields sit at fixed offsets
   // from the first effect bar, in units of the bar's width. A filled stat row
@@ -225,36 +206,24 @@ const GearOCR=(()=>{
     // The padlock right of a bar turns as cyan as the bar itself in some
     // colour conversions. A bar ends at the first column without cyan.
     const length=b=>{
-      for(let x=b.x+Math.round(b.w*.85);x<b.x+b.w;x++){
-        let y=b.y;
-        while(y<b.y+b.h && !cyanBar(image.data,4*(y*image.width+x)))y++;
-        if(y===b.y+b.h)return x-b.x;
-      }
-      return b.w;
+      let w=Math.round(b.w*.85);
+      while(w<b.w && countPixels(image,{x:b.x+w,y:b.y,w:1,h:b.h},isCyan))w++;
+      return w;
     };
     bars=bars.map(b=>({...b,w:length(b)}));
     const w=Math.max(...bars.map(b=>b.w)),left=Math.min(...bars.map(b=>b.x));
     let middle=bars[0].y+bars[0].h/2;
     const box=(from,to,offset,height)=>({x:Math.round(left+from*w),y:Math.round(middle+(offset-height/2)*w),
       w:Math.round((to-from)*w),h:Math.round(height*w)});
-    const filled=({x,y,w,h},test)=>{
-      let count=0;
-      for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
-        const k=4*(j*image.width+i);
-        if(test(image.data[k],image.data[k+1],image.data[k+2]))count++;
-      }
-      return count>w*h*.3?true:count<w*h*.05?false:null;
+    const filled=(area,test)=>{
+      const count=countPixels(image,area,test),size=area.w*area.h;
+      return count>size*.3?true:count<size*.05?false:null;
     };
     const yellow=(r,g,b)=>r>215&&g>195&&b<175&&r-b>55,white=(r,g,b)=>r>235&&g>235&&b>235;
-    const levels=({x,y,w,h},channel)=>{
-      const light=[];
-      for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)light.push(image.data[4*(j*image.width+i)+channel]);
-      return light.sort((a,b)=>a-b);
-    };
     // Lettering is far darker than its row. An edited picture can make a
     // plaque look unfilled, but an empty row has no lettering at all.
     const lettered=area=>{
-      const light=levels(area,1),middle=light[light.length>>1];
+      const light=levels(image,area,1),middle=median(light);
       return light.filter(v=>v<middle-60).length>light.length*.015;
     };
     const plaque=area=>{
@@ -263,8 +232,8 @@ const GearOCR=(()=>{
     };
     // Where an effect row is empty, the panel seen between the bars shows.
     const bare=area=>area.y+area.h<=image.height && [0,1,2].every(channel=>{
-      const gap=levels(box(0,1,-.065,.02),channel),panel=gap[gap.length>>1];
-      return levels(area,channel).filter(v=>Math.abs(v-panel)>12).length<area.w*area.h*.01;
+      const panel=median(levels(image,box(0,1,-.065,.02),channel));
+      return levels(image,area,channel).filter(v=>Math.abs(v-panel)>12).length<area.w*area.h*.01;
     });
     const tag=i=>box(.56,.98,-1.017+.129*i,.075),name=i=>box(.085,.5,-.4755+.1015*i,.07);
     // The header above the first stat is not yellow, which tells the first
@@ -316,92 +285,59 @@ const GearOCR=(()=>{
     // caption only the other end holds, and two screens side by side make
     // the header twice as wide but no taller.
     const bands=kind=>{
-      const loose=kind==='open';
-      const found=[];
-      let band=null,missed=0;
-      const close=()=>{
-        if(band && band.bottom-band.top+1>=(loose?w*.01:(band.R-band.L)*.03))found.push({y:(band.top+band.bottom)/2,L:band.L,R:band.R});
-        band=null;
-        missed=0;
-      };
-      for(let y=0;y<h;y++){
-        const row=rows[y]?.[kind] && rows[y];
-        const near=end=>Math.abs(row[end]-band.last[end])<=4;
-        if(row && band && (loose?near('L') || near('R'):near('L') && near('R'))){
+      const loose=kind==='open',found=[];
+      rows.forEach((row,y)=>{
+        if(!row[kind])return;
+        const band=found.at(-1),near=end=>Math.abs(row[end]-band.last[end])<=4;
+        if(band && y-band.bottom<=3 && (loose?near('L') || near('R'):near('L') && near('R')))
           Object.assign(band,{last:row,bottom:y,L:Math.min(band.L,row.L),R:Math.max(band.R,row.R)});
-          missed=0;
-          continue;
-        }
-        if(!row && band && ++missed<=2)continue;
-        close();
-        if(row)band={last:row,top:y,bottom:y,L:row.L,R:row.R};
-      }
-      close();
-      return found;
+        else found.push({last:row,top:y,bottom:y,L:row.L,R:row.R});
+      });
+      return found.map(({top,bottom,L,R})=>({y:(top+bottom)/2,L,R,W:R-L,height:bottom-top+1}))
+        .filter(band=>band.height>=(loose?w*.01:band.W*.03));
     };
-    const same=(a,b)=>Math.abs(b.L-a.L)<=(a.R-a.L)*.01 && Math.abs(b.R-a.R)<=(a.R-a.L)*.01;
+    const same=(a,b)=>Math.abs(b.L-a.L)<=a.W*.01 && Math.abs(b.R-a.R)<=a.W*.01;
+    const below=(a,b,gap)=>Math.abs(b.y-a.y-gap*a.W)<=.008*a.W;
     // Fields lie at fixed fractions of the header's width.
-    const place=(head,y,height,from,to)=>{
-      const W=head.R-head.L;
-      return {x:Math.round(head.L+from*W),y:Math.round(y-height*W/2),w:Math.round((to-from)*W),h:Math.round(height*W)};
-    };
-    const share=(area,test)=>{
-      if(!inside(image,area))return NaN;
-      let count=0;
-      for(let j=area.y;j<area.y+area.h;j++)for(let i=area.x;i<area.x+area.w;i++){
-        const k=4*(j*w+i);
-        if(test(data[k],data[k+1],data[k+2]))count++;
-      }
-      return count/(area.w*area.h);
-    };
+    const place=({L,W},y,height,from,to)=>({x:Math.round(L+from*W),y:Math.round(y-height*W/2),
+      w:Math.round((to-from)*W),h:Math.round(height*W)});
+    const share=(area,test)=>inside(image,area)?countPixels(image,area,test)/(area.w*area.h):NaN;
     // Other dark bars may lie between the headers.
     const triples=(list,fits)=>list.flatMap((a,i)=>list.slice(i+1).flatMap((b,j)=>
       list.slice(i+j+2).filter(c=>same(a,b) && same(a,c) && fits(a,b,c)).map(c=>[a,b,c])));
-    const screens=triples(bands('closed'),(a,b,c)=>{
-      const W=a.R-a.L;
-      return Math.abs(b.y-a.y-.370*W)<=.008*W && Math.abs(c.y-b.y-.400*W)<=.008*W;
-    });
+    const screens=triples(bands('closed'),(a,b,c)=>below(a,b,.370) && Math.abs(c.y-b.y-.400*a.W)<=.008*a.W);
     if(!screens.length){
       // A crop that cuts the panel's sides leaves the ratio of the gaps.
       const open=bands('open');
       const cut=triples(open,(a,b,c)=>{
-        const W=a.R-a.L,gap=c.y-b.y,ratio=(b.y-a.y)/gap;
-        return ratio>.89 && ratio<.96 && gap>=.12*W && gap<=1.2*W;
+        const gap=c.y-b.y,ratio=(b.y-a.y)/gap;
+        return ratio>.89 && ratio<.96 && gap>=.12*a.W && gap<=1.2*a.W;
       });
       // One that drops the tags header leaves the stats header .400W above
       // the effects header, as on the detail dialog. Only this screen
       // shows each stat row in two yellow columns with a gap between.
       const yellow=(r,g,b)=>r>150 && g>150 && (r+g)/2-b>50;
-      const split=(a,b)=>{
-        const W=a.R-a.L;
-        return same(a,b) && Math.abs(b.y-a.y-.400*W)<=.008*W && [0,1,2].every(i=>{
-          const y=a.y+(.1052+.0825*i)*W,part=(from,to)=>share(place(a,y,.02,from,to),yellow);
-          return part(.1,.4)>.5 && part(.47,.52)<.1 && part(.6,.82)>.5;
-        });
-      };
+      const split=(a,b)=>same(a,b) && below(a,b,.400) && [0,1,2].every(i=>{
+        const part=(from,to)=>share(place(a,a.y+(.1052+.0825*i)*a.W,.02,from,to),yellow);
+        return part(.1,.4)>.5 && part(.47,.52)<.1 && part(.6,.82)>.5;
+      });
       return cut.length || open.some((a,i)=>open.slice(i+1).some(b=>split(a,b)))?{incomplete:true}:null;
     }
     // Further screens lie wholly below, above or beside the first.
-    const apart=(s,t)=>s[0].y>t[2].y || s[2].y<t[0].y || s[0].L>t[0].R || s[0].R<t[0].L;
+    const apart=([first,,last],[top,,bottom])=>first.y>bottom.y || last.y<top.y || first.L>top.R || first.R<top.L;
     const kept=[];
     for(const s of screens)if(kept.every(t=>apart(s,t)))kept.push(s);
-    const [a,b,c]=kept[0],W=a.R-a.L;
+    const [a,b,c]=kept[0],{W}=a;
     const box=(y,height,from,to)=>place(a,y,height,from,to);
     // The median colour of an area's light pixels leaves out its lettering.
     const background=area=>{
-      if(!inside(image,area))return null;
-      const channels=[[],[],[]];
-      for(let j=area.y;j<area.y+area.h;j++)for(let i=area.x;i<area.x+area.w;i++){
-        const k=4*(j*w+i);
-        if(data[k]>140 && data[k+1]>140)for(const n of [0,1,2])channels[n].push(data[k+n]);
-      }
-      return channels[0].length*2>=area.w*area.h?channels.map(list=>list.sort((p,q)=>p-q)[list.length>>1]):null;
+      const channels=[0,1,2].map(n=>levels(image,area,n,(r,g)=>r>140 && g>140));
+      return channels[0].length*2>=area.w*area.h?channels.map(median):null;
     };
     // An empty field is slate grey, a tag icon is coloured and an effect
     // sits on a cyan or violet bar.
     const slate=(r,g,b)=>r>=110 && r<=180 && g-r>=25 && g-r<=70 && b-g>=5 && b-g<=35;
     const vivid=(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)>70;
-    const cyan=(r,g,b)=>g>156 && b>180 && g-r>90 && b-r>110,violet=(r,g,b)=>b>185 && b-g>55 && b-r>48 && g>72;
     return {
       others:kept.length-1,
       tags:[0,1,2].map(i=>{
@@ -418,7 +354,7 @@ const GearOCR=(()=>{
         return {name:box(y,.056,.611,.822),value,filled:contrast>30?true:Math.abs(contrast)<10?false:null};
       }),
       skills:[0,1,2].map(i=>{
-        const bar=box(c.y+(.107+.101*i)*W,.0528,.545,.974),blue=share(bar,cyan),purple=share(bar,violet);
+        const bar=box(c.y+(.107+.101*i)*W,.0528,.545,.974),blue=share(bar,isCyan),purple=share(bar,isViolet);
         return {...bar,violet:purple>blue,filled:blue+purple>.2?true:share(bar,slate)>.6?false:null};
       }),
     };

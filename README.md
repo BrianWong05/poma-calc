@@ -57,6 +57,8 @@ python3 -m http.server 8000
 | [`calc-analysis.js`](calc-analysis.js)、[`calc-insights.js`](calc-insights.js) | 傷害分析和狀態時間軸的面板、裡面的數字 |
 | [`calc-optimizer-panel.js`](calc-optimizer-panel.js)、[`calc-optimizer.js`](calc-optimizer.js) | 配置優化的面板、候選配置和排名 |
 | [`calc-ui.js`](calc-ui.js) | 傷害計算頁共用的數字格式和控制項 |
+| [`page-controls.js`](page-controls.js) | 傷害計算、我的隊伍、裝備比較共用的控制項和鬥陣清單 |
+| [`team-editor.js`](team-editor.js) | 我的隊伍和裝備比較共用的培養、石盤和存檔 |
 | [`team-io.js`](team-io.js) | 隊伍代碼與 PoMaTools 分享連結處理 |
 | [`gear-model.js`](gear-model.js) | 裝備比較頁的計算層 |
 | [`data/gym-events.js`](data/gym-events.js) | 道館期數與第 6 次預覽關卡 |

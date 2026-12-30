@@ -4,16 +4,16 @@
  * 也可以在盤面上用兩指開合，或按住 Ctrl／⌘ 滾滾輪（觸控板的開合手勢也是這個）。
  * 倍率只記在這一次開啟的頁面裡，不存檔。
  * 用滑鼠按住盤面拖曳可以移動盤面（拖曳中外框有 is-drag）；手指本來就能直接滑，不另外處理。 */
-(function (root) {
+const HexZoom = (() => {
   const STEPS = [0.3, 0.4, 0.5, 0.65, 0.8, 1, 1.25, 1.6];   // 按鈕一次跳一格
-  const MIN = STEPS[0], MAX = STEPS[STEPS.length - 1];
+  const MIN = STEPS[0], MAX = STEPS.at(-1);
   const levels = {};                                         // 盤面代號 → 倍率
   const get = key => levels[key] || 1;
-  const wrapOf = key => document.querySelector(`.hexwrap[data-hex="${CSS.escape(key)}"]`);
+  const find = (cls, key) => document.querySelector(`.${cls}[data-hex="${CSS.escape(key)}"]`);
 
   // 按鈕上的百分比和能不能再按
   function sync(key) {
-    const ui = document.querySelector(`.hexzoom[data-hex="${CSS.escape(key)}"]`), z = get(key);
+    const ui = find('hexzoom', key), z = get(key);
     if (!ui) return;
     ui.querySelector('output').textContent = Math.round(z * 100) + '%';
     for (const b of ui.querySelectorAll('button')) b.disabled = b.dataset.dir === '1' ? z >= MAX : z <= MIN;
@@ -36,8 +36,8 @@
 
   // 按鈕：往上或往下跳到最近的一格
   function step(key, dir) {
-    const wrap = wrapOf(key), z = get(key);
-    const next = dir > 0 ? STEPS.find(s => s > z + 1e-6) : STEPS.slice().reverse().find(s => s < z - 1e-6);
+    const wrap = find('hexwrap', key), z = get(key);
+    const next = STEPS.filter(s => (s - z) * dir > 1e-6).at(dir > 0 ? 0 : -1);
     if (wrap && next) set(wrap, next);
   }
 
@@ -79,20 +79,20 @@
         wrap.scrollTop = top - dy;
       };
       const end = () => {
-        root.removeEventListener('pointermove', move);
-        root.removeEventListener('pointerup', end);
-        root.removeEventListener('pointercancel', end);
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', end);
+        removeEventListener('pointercancel', end);
         if (!on) return;
         wrap.classList.remove('is-drag');
         skipClick = true;                              // 放開時瀏覽器可能還會送一次點選，不要當成選格子
         setTimeout(() => { skipClick = false; });
       };
-      root.addEventListener('pointermove', move);
-      root.addEventListener('pointerup', end);
-      root.addEventListener('pointercancel', end);
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', end);
+      addEventListener('pointercancel', end);
     });
     wrap.addEventListener('click', e => { if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
-  root.HexZoom = { STEPS, get, set, step, bind };
-})(typeof self !== 'undefined' ? self : this);
+  return { STEPS, get, set, step, bind };
+})();
