@@ -24,6 +24,56 @@ const card = value => ({ slot: '手繩', tags: [], skills: [], stats: [{ type: '
 const batch = (...values) => JSON.stringify([{ file: 'a.png', lang: 'zh-TW', cards: values.map(card) }]);
 
 const cases = {
+  // 原樣寫回暫存還行，但正式存檔、刪除後放回暫存都失敗。
+  async 'scan recovery after consecutive failures'({ p, go }) {
+    await go('gear');
+    await p.evaluate(scan => {
+      D.gear.bracelet = [{ id: 'own', name: '原有', atk: 40, spa: 0, move: 0, sync: 0 }];
+      edit();
+      localStorage.setItem(SCAN_KEY, scan);
+    }, batch(75));
+    await p.addInitScript(() => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        const fail = sessionStorage.getItem('test-fail');
+        if (fail && key === 'gym5-gear-scan-v1' &&
+            (this === localStorage ? this.getItem(key) === null : fail === 'both')) {
+          throw new DOMException('full', 'QuotaExceededError');
+        }
+        return write.call(this, key, value);
+      };
+    });
+    const fail = setting('test-fail');
+    const held = () => p.evaluate(() => D.gear.bracelet.map(g => g.atk));
+    const stored = () => p.evaluate(() => readJSON(GEAR_KEY).gear.bracelet.map(g => g.atk));
+    const pending = () => p.evaluate(() => [localStorage.getItem(SCAN_KEY), sessionStorage.getItem(SCAN_KEY)]);
+    const warning = p.locator('.notice.is-warn');
+    await block(p, 'gym5-gear-v1');
+    // 分頁也沒空間，不能刪原件
+    await fail(p, 'both');
+    await p.reload();
+    assert.deepEqual(await pending(), [batch(75), null]);
+    assert.deepEqual(await held(), [40, 75]);
+    // 放不回去，只剩分頁備份。重新整理不能丟失或重複加入
+    await fail(p, 'local');
+    for (let n = 0; n < 2; n++) {
+      await p.reload();
+      assert.deepEqual([await held(), await stored()], [[40, 75], [40]]);
+      assert.deepEqual(await pending(), [null, batch(75)]);
+      assert.match(await warning.innerText(), /請勿關閉/);
+    }
+    await fail(p, null);
+    await block(p, null);
+    // 另一批也送來了，兩份都要收好
+    await p.evaluate(scan => localStorage.setItem(SCAN_KEY, scan), batch(80));
+    for (let n = 0; n < 2; n++) {
+      await p.reload();
+      assert.deepEqual([await held(), await stored()], [[40, 75, 80], [40, 75, 80]]);
+      assert.deepEqual(await pending(), [null, null]);
+      assert.equal(await warning.count(), 0);
+    }
+  },
+
   // 截圖加入的裝備：存好之前，送來的那一份要留著；不管試幾次，都只加一次
   async 'scanned gear'({ p, go }) {
     const held = () => p.evaluate(() => D.gear.bracelet.map(g => g.atk));

@@ -248,24 +248,57 @@ function loadGear() {
   };
 }
 let D = loadGear(), saveFailed = false, focusNext = null;
-let unsaved = null;   // 從截圖加入、還沒存好的那一批（送來時的字串）。存好才刪掉送來的那一份，不然重新整理就兩邊都沒有了
-function save() {
-  let sent = null;
+let unsaved = null;   // 這次匯入的兩份原文：localStorage 的 raw 和上次只存到 sessionStorage 的 backup
+function saveGear(data) {
+  const now = unsaved?.raw && localStorage.getItem(SCAN_KEY);
+  if (!now || !now.startsWith(unsaved.raw.slice(0, -1))) {
+    localStorage.setItem(GEAR_KEY, data);
+    return;
+  }
+  // 一般情況先存好裝備再清暫存。另一個分頁接在後面送來的，必須保留。
+  if (now === unsaved.raw) {
+    try {
+      localStorage.setItem(GEAR_KEY, data);
+      localStorage.removeItem(SCAN_KEY);
+      return;
+    } catch (e) { if (e.name !== 'QuotaExceededError') throw e; }
+  }
+  // 空間不夠或要留下後來那一批：先備份再騰位置，備份失敗就不刪原件。
+  const rest = now === unsaved.raw ? null : '[' + now.slice(unsaved.raw.length);
+  const backup = JSON.stringify(unsaved.rows);
+  localStorage.setItem(SCAN_KEY, now);
+  sessionStorage.setItem(SCAN_KEY, backup);
   try {
-    const now = unsaved == null ? null : localStorage.getItem(SCAN_KEY);
-    if (now?.startsWith(unsaved.slice(0, -1))) {
-      localStorage.setItem(SCAN_KEY, now);   // 先原樣寫一次：什麼都存不進去的話就停在這裡，不會刪了放不回去
-      sent = now;
-      // 先騰出位置：空間快滿時，兩份一起放不下。另一個分頁後來又送來的接在後面，留著
-      if (now === unsaved) localStorage.removeItem(SCAN_KEY); else localStorage.setItem(SCAN_KEY, '[' + now.slice(unsaved.length));
+    if (rest) localStorage.setItem(SCAN_KEY, rest);
+    else localStorage.removeItem(SCAN_KEY);
+  } catch (e) {
+    if (unsaved.backup) sessionStorage.setItem(SCAN_KEY, unsaved.backup);
+    else sessionStorage.removeItem(SCAN_KEY);
+    throw e;
+  }
+  // 現在唯一一份在分頁。若存檔、放回原位都失敗，下次重試不能再動後來送來的裝備。
+  unsaved.raw = null;
+  unsaved.backup = backup;
+  try {
+    localStorage.setItem(GEAR_KEY, data);
+  } catch (e) {
+    if (localStorage.getItem(SCAN_KEY) === rest) {
+      const restored = rest ? JSON.stringify([...unsaved.rows, ...JSON.parse(rest)]) : backup;
+      localStorage.setItem(SCAN_KEY, restored);
+      unsaved.raw = backup;
+      unsaved.backup = null;
+      sessionStorage.removeItem(SCAN_KEY);
     }
-    localStorage.setItem(GEAR_KEY, JSON.stringify(D));
+    throw e;
+  }
+}
+function save() {
+  try {
+    saveGear(JSON.stringify(D));
+    if (unsaved?.backup) sessionStorage.removeItem(SCAN_KEY);
     saveFailed = false;
     unsaved = null;
-  } catch (e) {
-    saveFailed = true;
-    if (sent) try { localStorage.setItem(SCAN_KEY, sent); } catch {}
-  }
+  } catch (e) { saveFailed = true; }
 }
 const loadTeams = () => arr(readJSON(TEAMS_KEY)).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.team))
   .map(x => ({ ...x, team: [0, 1, 2].map(i => readSlot(x.team[i])) }));
@@ -357,11 +390,14 @@ function addGear(s) {
 }
 // 截圖辨識頁（gear-scan.html）按「加到裝備比較」送過來的裝備：收進候選清單，存好了就刪掉送來的那一份（save），重新整理不會再加一次
 function takeScan() {
-  const rows = readJSON(SCAN_KEY);
-  if (rows == null) return false;
-  const got = arr(rows).flatMap(r => arr(obj(r).cards)).map(GM.fromScan).filter(Boolean);
+  let backup = null, raw = null;
+  try { backup = sessionStorage.getItem(SCAN_KEY); } catch {}
+  try { raw = localStorage.getItem(SCAN_KEY); } catch {}
+  const parse = s => { try { return arr(JSON.parse(s)); } catch { return []; } };
+  const rows = [...parse(backup), ...parse(raw)];
+  const got = rows.flatMap(r => arr(obj(r).cards)).map(GM.fromScan).filter(Boolean);
   if (!got.length) return false;
-  unsaved = localStorage.getItem(SCAN_KEY);
+  unsaved = { raw, backup, rows };
   change('scan', 'scan', `已從截圖加入 ${got.length} 件裝備：` + GM.SLOTS.map(s => `${s.zh} ${got.filter(x => x.slot === s.key).length} 件`).join('、') + '。', () => {
     for (const { slot, gear } of got) D.gear[slot].push({ id: newId(), name: freeName(D.gear[slot]), ...gear });
     D.mode = 'full';   // 候選清單在「詳細」那邊
@@ -679,7 +715,9 @@ function render() {
   app.replaceChildren(h('div', { class: 'page' },
     h('header', { class: 'top' }, h('h1', null, '裝備比較'),
       siteNav(h, 'gear')),
-    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '這個瀏覽器不讓這一頁存資料，填的裝備重新整理後會不見。' + (unsaved ? '從截圖加入的裝備還留著，重新整理會再加一次。' : '')) : null,
+    saveFailed ? h('p', { class: 'notice is-warn', role: 'status' }, '裝備尚未存好，重新整理可能會失去手動修改。' +
+      (unsaved?.backup ? '截圖裝備暫存在這個分頁，請勿關閉。清出空間後，在這個分頁重新整理即可重試。' :
+        unsaved ? '從截圖加入的裝備還留著，重新整理會再加一次。' : '')) : null,
     h('div', { class: 'mode' }, seg('mode', '比較方式', D.mode, [['simple', '簡單'], ['full', '詳細']], v => { D.mode = v; })),
     D.mode === 'simple' ? duelView() : fullView()));
   GridBoard.mount();
