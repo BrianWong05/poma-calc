@@ -74,6 +74,18 @@ test('opponent settings that have no effect in this battle are not differences',
   assert.deepEqual(diff({}, { actions: [{ ...hit, foes: status }] }).map(r => r[0].split('・').at(-1)), ['異常狀態', '畏縮', '禁止替換']);
 });
 
+test('an opponent status from an old save is one difference, not one for every status it does not have', () => {
+  // 很舊的存檔只有一個 status，讀進來時沒有的狀態都存成「否」
+  const old = { foes: { center: { status: 'burn' } } }, burn = ['對手・中央・異常狀態', '灼傷', '—'];
+  assert.deepEqual(diff(old, {}), [burn]);
+  assert.deepEqual(diff({}, old), [[burn[0], '—', '灼傷']]);
+  assert.deepEqual(diff({ foes: { center: { status: '' } } }, {}), []);
+  const challenge = rule => ({ ...old, mode: 'challenge', challenge: { rule } });   // 只有一邊的對手不會陷入異常／妨害
+  assert.deepEqual(diff(challenge(''), challenge('I')), [['對戰・規則', '—', E.RULE_ZH.I], burn]);
+  // 另一邊有的狀態，這一邊的「否」照列
+  assert.deepEqual(diff(old, { foes: { center: { ailment: 'burn', flinch: true } } }), [['對手・中央・畏縮', '否', '是']]);
+});
+
 test('gear in the differences shows its name, bonuses and tags', () => {
   const wear = gear => ({ team: [null, { ...team[1], gearSet: { pick: { bracelet: gear }, conds: [] } }, null] });
   const [row] = diff({}, wear({ name: '紅手繩', move: 5, tags: ['t1'], skills: ['s1'] })).filter(r => r[2].includes('紅手繩'));

@@ -148,13 +148,13 @@
       const unset = { target: 'center', ally: a.slot, all: a.foe && !!step?.opt?.sync };
       for (const k in unset) if (a[k] == null && b[k] != null && (!step?.opt || uses[k](step))) a[k] = unset[k];
     }
+    const flags = x => ({ ailment: x.status.find(k => M.AILMENTS.includes(k)) || '', brkPhys: x.brkPhys, brkSpec: x.brkSpec, ...Object.fromEntries([...E.INTERFERENCE, ...M.STATES].map(k => [k, [...x.status, ...x.states].includes(k)])) });
+    const rest = (x, y, base) => Object.fromEntries(Object.entries(x).filter(([k, v]) => y?.[k] != null || JSON.stringify(v) !== JSON.stringify(base[k])));
     // 按鈕、鬥陣、HP 設成和沿用的一樣：和沒設過一樣，不列。選單看得出「固定」和「沿用」，照列。
     // 這一筆沒有出招（停用、瀕死退場、對手行動、空位），或沒有那隻對手：看另一邊沿用的
     function trim(a, b, s, other) {
       if (!s?.beforeActor?.stages) s = other;
       if (!s?.beforeActor?.stages) return;
-      const flags = x => ({ ailment: x.status.find(k => M.AILMENTS.includes(k)) || '', brkPhys: x.brkPhys, brkSpec: x.brkSpec, ...Object.fromEntries([...E.INTERFERENCE, ...M.STATES].map(k => [k, [...x.status, ...x.states].includes(k)])) });
-      const rest = (x, y, base) => Object.fromEntries(Object.entries(x).filter(([k, v]) => y?.[k] != null || JSON.stringify(v) !== JSON.stringify(base[k])));
       const base = { field: { ...s.beforeField, weather: null, terrain: null, zone: null, syncBuff: null }, boosts: { seNext: s.beforeBoosts?.seNext },
         actor: { ...flags(s.beforeActor), hpPct: +s.beforeActor.hpPct.toFixed(2) } };
       for (const k of ['confusion', 'restrained']) if (base.actor[k]) delete base.actor[k];   // 自己的混亂、禁止替換有次數，重新設定會重算
@@ -171,6 +171,10 @@
       fill(mine, its, step);
       fill(its, mine, itsStep);
     });
+    // 對手開場的狀態也一樣：很舊的存檔會把沒有的狀態都存成「否」
+    const trimOpening = (a, b, result) => { if (result) a.foes = Object.fromEntries(Object.entries(a.foes).map(([p, x]) => [p, rest(x, b.foes[p], flags(result.base.foes[p]))])); };
+    trimOpening(here, other, A.result);
+    trimOpening(other, here, B.result);
     here.actions.forEach((a, i) => trim(a, other.actions[i], steps[i], itsSteps[i]));
     other.actions.forEach((a, i) => trim(a, here.actions[i], itsSteps[i], steps[i]));
     // 改過又填回預設值的，和沒改過一樣
