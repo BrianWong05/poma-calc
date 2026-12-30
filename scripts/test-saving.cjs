@@ -95,6 +95,61 @@ const cases = {
     await other.close();
   },
 
+  // 計算器：存不進去的不能當成存過了。內容沒再變也要再試，重新整理還在；另一個分頁先存了別的，照樣要問
+  async 'calculation'({ p, go }) {
+    const count = () => p.evaluate(() => S.actions.length);
+    const stored = () => p.evaluate(() => readJSON(KEY)?.actions.length ?? null);
+    const kept = () => p.evaluate(() => JSON.parse(sessionStorage.getItem(ownKey))?.actions.length ?? null);
+    const warning = p.locator('.notice.is-warn', { hasText: '存不進' }), ask = p.locator('.notice', { hasText: '存檔裡有另一份計算' });
+    const warned = async () => [await warning.isVisible(), await ask.count()];
+    await go('index');
+    assert.deepEqual(await warned(), [false, 0]);
+    await block(p, 'gym5-calc-v1');
+    await p.locator('[data-fk="example"]').click();
+    assert.deepEqual([await count(), await stored(), await kept(), await warned()], [12, null, 12, [true, 0]]);
+    // 還是存不進去：重新整理，這個分頁的還在
+    await p.reload();
+    assert.deepEqual([await count(), await stored(), await kept(), await warned()], [12, null, 12, [true, 0]]);
+    // 存得進去了：一樣的內容，下一次重畫就存好，警告收起來
+    await block(p, null);
+    await p.evaluate(() => render());
+    assert.deepEqual([await count(), await stored(), await kept(), await warned()], [12, 12, null, [false, 0]]);
+    await p.reload();
+    assert.deepEqual([await count(), await warned()], [12, [false, 0]]);
+
+    // 存不進去之後退回存過的樣子：沒有東西沒存，警告收起來
+    await block(p, 'gym5-calc-v1');
+    await p.locator('[data-fk="acts:add"]').click();
+    assert.deepEqual([await count(), await stored(), await kept(), await warned()], [13, 12, 13, [true, 0]]);
+    await p.locator('[data-fk="history:undo"]').click();
+    assert.deepEqual([await count(), await kept(), await warned()], [12, null, [false, 0]]);
+    // 復原、重做的步數不受影響
+    await p.locator('[data-fk="history:redo"]').click();
+    assert.deepEqual([await count(), await kept(), await warned()], [13, 13, [true, 0]]);
+
+    // 打完數字的那條路也一樣
+    await p.evaluate(() => { S.team.find(Boolean).level = 150; renderTyped(); });
+    await p.waitForFunction(() => !redrawDue);
+    assert.equal(await p.evaluate(() => JSON.parse(sessionStorage.getItem(ownKey)).team.find(Boolean).level), 150);
+
+    // 存不進去的時候，另一個分頁存了別的：先問，不直接蓋掉
+    const other = await p.context().newPage();
+    await other.goto(pathToFileURL('index.html').href);
+    await other.locator('[data-fk="acts:add"]').click();
+    await other.locator('[data-fk="acts:add"]').click();
+    await block(p, null);
+    await p.evaluate(() => render());
+    assert.deepEqual([await count(), await stored(), await ask.count()], [13, 14, 1]);
+    // 留這一頁的，但又存不進去：還沒存好，下一次再試
+    await other.close();
+    await block(p, 'gym5-calc-v1');
+    await p.locator('[data-fk="tab:keep"]').click();
+    assert.deepEqual([await stored(), await kept(), await warned()], [14, 13, [true, 0]]);
+    await block(p, null);
+    await p.evaluate(() => render());
+    assert.deepEqual([await stored(), await kept(), await warned()], [13, null, [false, 0]]);
+  },
+
   // 上一批還沒存好就再掃一批：兩批都在
   async 'second scan'({ p, go }) {
     await go('gear-scan');

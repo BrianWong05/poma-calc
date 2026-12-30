@@ -3908,16 +3908,16 @@ function renderTyped() {
 }
 // 存到這台裝置。存檔是另一個分頁的就不動它，先放在這個分頁；一開始的樣子不用留，重新整理就換成那一份
 function store(snap) {
-  if (otherSave()) { keepHere(snap === freshSnap ? null : snap); return; }
+  const kept = snap === freshSnap ? null : snap;
+  if (otherSave()) { keepHere(kept); return; }
   // 存檔被另一個分頁刪掉了（它復原到一開始的樣子）：這一頁還在用的存回去
   if (snap !== savedSnap || seen === undefined || seen != null && readSave() == null) {
+    // 存不進去的也先放在這個分頁。savedSnap 不動：內容沒再變，下次重畫也會再試
+    try { if (kept) localStorage.setItem(KEY, kept); else localStorage.removeItem(KEY); } catch (e) { saveFailed = true; keepHere(kept); return; }
     savedSnap = snap;
-    try {
-      if (snap === freshSnap) localStorage.removeItem(KEY); else localStorage.setItem(KEY, snap);
-      seen = snap === freshSnap ? null : snap;
-      saveFailed = false;
-    } catch (e) { saveFailed = true; return; }
+    seen = kept;
   }
+  saveFailed = false;
   keepHere(null);
 }
 function keepHere(snap) { try { if (snap) sessionStorage.setItem(ownKey, snap); else sessionStorage.removeItem(ownKey); } catch {} }
@@ -3970,7 +3970,7 @@ function draw(failed) {
     render();
     revealAction(S.actions.length - 1);
   }
-  const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器不讓這一頁存資料，重新整理後會回到一開始的樣子。');
+  const saveNote = h('p', { class: 'notice is-warn', role: 'status', hidden: !saveFailed }, '這個瀏覽器存不進這一頁的計算，重新整理或關掉分頁後可能會不見。');
   const header = [
     top(h('div', { class: 'top-acts' }, !comparison && comparePanel(R), compact.matches ? resetButton : null)),
     workflow(), comparison && comparePanel(R), tabAsk(), shareAsk(), undoNote('top'), undoNote('team'),
