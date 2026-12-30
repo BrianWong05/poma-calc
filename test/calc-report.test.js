@@ -84,6 +84,10 @@ test('an opponent status from an old save is one difference, not one for every s
   assert.deepEqual(diff(challenge(''), challenge('I')), [['對戰・規則', '—', E.RULE_ZH.I], burn]);
   // 另一邊有的狀態，這一邊的「否」照列
   assert.deepEqual(diff(old, { foes: { center: { ailment: 'burn', flinch: true } } }), [['對手・中央・畏縮', '否', '是']]);
+  // 開場就有的狀態，關掉也照列
+  const off = solve({ ...base, foes: { center: { flinch: false } } }), same = solve(base);
+  for (const x of [off, same]) x.result.base.foes.center.status = ['flinch'];
+  assert.deepEqual(planDiff(off, same), [{ label: '對手・中央・畏縮', a: '否', b: '—' }]);
 });
 
 test('gear in the differences shows its name, bonuses and tags', () => {

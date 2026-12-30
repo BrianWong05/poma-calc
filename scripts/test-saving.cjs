@@ -31,16 +31,16 @@ async function lostScripts({ p, go }, page, works, broken, login) {
     localStorage.setItem('gym5-calc-teams-v1', JSON.stringify([{ id: 't', name: '測試隊', team: S.team }]));
     localStorage.setItem('gym5-gear-v1', JSON.stringify({ gear: { bracelet: [{ id: 'own', name: '原有', atk: 40, spa: 0, move: 0, sync: 0 }] }, src: 't', mode: 'full' }));
   });
-  const saved = q => q.evaluate(() => Object.fromEntries(['gym5-calc-v1', 'gym5-calc-teams-v1', 'gym5-gear-v1'].map(key => [key, localStorage.getItem(key)])));
+  const saved = q => q.evaluate(() => Object.fromEntries(['gym5-calc-v1', 'gym5-calc-teams-v1', 'gym5-gear-v1', 'gym5-gear-scan-v1'].map(key => [key, localStorage.getItem(key)])));
   const save = await saved(p);
   await go(page);
   const files = await p.evaluate(() => [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map(el => el.getAttribute('src') || el.getAttribute('href')).filter(file => !/^https:/.test(file)));
   assert.ok(files.length > 15);
-  // 最後送出的是 Safari 的樣子：擴充功能放進頁面的程式出錯時，檔名是網頁本身
+  // 最後放進去的是擴充功能的程式：出錯，檔名又取得和我們的一樣
   const open = async (file, answer) => {
     const q = await p.context().newPage();
     await q.route('**/' + file, answer);
-    await q.addInitScript(() => { new MutationObserver((_, seen) => { if (document.body) { seen.disconnect(); for (const src of ['https://extension.test/x.js', '//extension.test/x.js']) document.body.append(Object.assign(document.createElement('script'), { src })); dispatchEvent(new ErrorEvent('error', { filename: location.href })); } }).observe(document, { childList: true, subtree: true }); });
+    await q.addInitScript(() => { new MutationObserver((_, seen) => { if (document.body) { seen.disconnect(); for (const src of ['https://extension.test/x.js', '//extension.test/x.js']) document.body.append(Object.assign(document.createElement('script'), { src })); document.body.append(Object.assign(document.createElement('script'), { textContent: 'throw 1\n//# sourceURL=inject.js' })); } }).observe(document, { childList: true, subtree: true }); });
     await q.goto(p.url());
     const text = await q.locator('#app').innerText();
     if (/portraits|css/.test(file)) assert.match(text, works, file);
@@ -54,6 +54,7 @@ async function lostScripts({ p, go }, page, works, broken, login) {
   for (const file of broken) await open(file, route => route.fulfill({ contentType: 'text/javascript', body: 'throw 1' }));
   await p.context().route('http://poma.test/**', route => route.fulfill({ path: '.' + new URL(route.request().url()).pathname }));
   await p.goto(`http://poma.test/${page}.html`);
+  save['gym5-gear-scan-v1'] = batch(75);   // 裝備頁還沒收下的截圖裝備也要留著
   await p.evaluate(save => Object.entries(save).forEach(entry => localStorage.setItem(...entry)), save);
   await Promise.all(login.map(file => open(file, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>login</title>' }))));
 }
@@ -286,7 +287,27 @@ const cases = {
   // 每一頁都分成很多檔案，少了任何一個（或載到了但跑不起來）都要停在說明那一頁，不能動到存檔。人像、擴充功能放進來的檔案少了照樣能用
   'a script that does not load on the calculator page': ctx => lostScripts(ctx, 'index', /總傷害/, ['calc-ui.js', 'calc-compare.js'], ['theme.js', 'data/pairs-all.js', 'data/challenge-lineups.js', 'data/tower-portraits.js', 'hex-zoom.js', 'calc-settings.js', 'calc-analysis.js']),
   'a script that does not load on the teams page': ctx => lostScripts(ctx, 'teams', /加入隊伍/, ['team-io.js'], ['theme.js', 'data/pairs-all.js', 'engine.js', 'grid-board.js']),
-  'a script that does not load on the gear page': ctx => lostScripts(ctx, 'gear', /從截圖加入裝備/, ['gear-model.js'], ['theme.js', 'data/pairs-all.js', 'engine.js', 'grid-board.js']),
+  'a script that does not load on the gear page': ctx => lostScripts(ctx, 'gear', /從截圖加入裝備/, ['gear-model.js'], ['theme.js', 'data/pairs-all.js', 'engine.js', 'hex-zoom.js']),
+
+  // 還在載入時按了復原：那時有些檔案還沒到，按鍵會出錯，但頁面照樣要打開
+  async 'undo pressed while the page is loading'({ p }) {
+    const q = await p.context().newPage();
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await q.route('http://poma.test/**', async route => {
+      const { pathname } = new URL(route.request().url());
+      if (pathname === '/calc-share.js') await held;
+      await route.fulfill({ path: '.' + pathname });
+    });
+    const failed = q.waitForEvent('pageerror');
+    const opened = q.goto('http://poma.test/index.html');
+    await q.waitForFunction(() => typeof travel === 'function');
+    await q.keyboard.press('Control+z');
+    await failed;
+    release();
+    await opened;
+    assert.match(await q.locator('#app').innerText(), /總傷害/);
+  },
 };
 
 (async () => {

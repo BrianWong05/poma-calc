@@ -12,8 +12,10 @@
 // 記下載入失敗、或載到了但跑不起來的檔案（例如公共 Wi-Fi 換成了登入頁），開頁前（最下面）再看。擴充功能放進來的（別的網站的）也不算
 let lostFile = '';
 addEventListener('error', e => {
-  const src = e.target.localName === 'script' ? e.target.getAttribute('src') : e.filename?.replace(new URL('.', location.href).href, '');
-  if (/\.js\b/.test(src) && !/^\/\/|:/.test(src)) lostFile = src;
+  // 跑不起來的只看正在執行的那個檔案：別的程式可以幫自己取一樣的檔名，載入中按了按鍵也可能出錯
+  const el = e.target.localName === 'script' ? e.target : document.currentScript?.src === e.filename ? document.currentScript : null;
+  const src = el?.getAttribute('src');
+  if (src && !/^\/\/|:/.test(src)) lostFile = src;
 }, true);
 </script>
 <script src="theme.js" charset="utf-8"></script>
